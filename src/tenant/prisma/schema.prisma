@@ -1,0 +1,47 @@
+datasource db {
+  provider = "postgresql"
+  url      = env("PRISMA_TENANT_DB_URL")
+}
+
+generator client {
+  provider = "prisma-client"
+  output   = "./client"
+  // binaryTargets = ["native", "debian-openssl-3.0.x"]
+}
+
+generator kysely {
+  provider = "prisma-kysely"
+  output   = "./kysely"
+}
+
+generator dbml {
+  provider   = "prisma-dbml-generator"
+  output     = "../../../dbml"
+  outputName = "tenant.dbml"
+}
+
+model Tenant {
+  id             String   @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt      DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+  name           String
+  decisionTreeId Int?     @map("decision_tree_id")
+
+  projects Project[]
+
+  @@id([id])
+  @@map("tenants")
+}
+
+model Project {
+  id        String   @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+  tenantId  String   @map("tenant_id") @db.Uuid
+  name      String
+
+  tenant Tenant @relation(fields: [tenantId], references: [id])
+
+  @@id([tenantId, id])
+  @@map("projects")
+}

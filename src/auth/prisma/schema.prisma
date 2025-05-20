@@ -1,0 +1,21 @@
+datasource db {
+  provider = "postgresql"
+  url      = env("PRISMA_AUTH_DB_URL")
+}
+
+generator client {
+  provider      = "prisma-client"
+  output        = "./client"
+  binaryTargets = ["native", "debian-openssl-3.0.x"]
+}
+
+generator kysely {
+  provider = "prisma-kysely"
+  output   = "./kysely"
+}
+
+generator dbml {
+  provider   = "prisma-dbml-generator"
+  output     = "../../../dbml"
+  outputName = "auth.dbml"
+}
