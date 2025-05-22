@@ -8,11 +8,18 @@
   "scripts": {
     "dev": "encore run",
     "db:auth:migrate": "npx prisma migrate dev --schema=./src/auth/prisma/schema.prisma",
-    "db:auth:seed": "encore exec -- npx tsx ./src/tenant/prisma/seed.ts",
-    "db:auth:studio": "export PRISMA_TENANT_DB_URL=\"$(encore db conn-uri tenant)\" && echo $PRISMA_TENANT_DB_URL && prisma studio --schema=./src/auth/prisma/schema.prisma",
+    "db:auth:seed": "encore exec -- npx tsx ./src/auth/prisma/seed.ts",
+    "db:auth:studio": "export PRISMA_AUTH_DB_URL=\"$(encore db conn-uri auth)\" && echo $PRISMA_AUTH_DB_URL && prisma studio --schema=./src/auth/prisma/schema.prisma",
     "db:tenant:migrate": "npx prisma migrate dev --schema=./src/tenant/prisma/schema.prisma",
     "db:tenant:seed": "encore exec -- npx tsx ./src/tenant/prisma/seed.ts",
-    "db:tenant:studio": "export PRISMA_TENANT_DB_URL=\"$(encore db conn-uri tenant)\" && echo $PRISMA_TENANT_DB_URL && prisma studio --schema=./src/tenant/prisma/schema.prisma"
+    "db:tenant:studio": "export PRISMA_TENANT_DB_URL=\"$(encore db conn-uri tenant)\" && echo $PRISMA_TENANT_DB_URL && prisma studio --schema=./src/tenant/prisma/schema.prisma",
+    "db:work-item:migrate": "npx prisma migrate dev --schema=./src/work-item/prisma/schema.prisma",
+    "db:work-item:seed": "encore exec -- npx tsx ./src/work-item/prisma/seed.ts",
+    "db:work-item:studio": "export PRISMA_WORK_ITEM_DB_URL=postgresql://mds8w:shadow-d0n2skd37mcslml5qi80@127.0.0.1:9500/work_item?sslmode=disable && echo $PRISMA_WORK_ITEM_DB_URL && prisma studio --schema=./src/work-item/prisma/schema.prisma",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:work-item": "vitest run src/work-item",
+    "test:work-item:watch": "vitest src/work-item"
   },
   "devDependencies": {
     "@faker-js/faker": "^9.8.0",
@@ -20,11 +27,14 @@
     "prisma": "^6.8.2",
     "prisma-dbml-generator": "^0.12.0",
     "prisma-kysely": "^1.8.0",
-    "typescript": "^5.2.2"
+    "tsx": "^4.19.4",
+    "typescript": "^5.2.2",
+    "vitest": "^1.6.1"
   },
   "dependencies": {
     "@prisma/client": "^6.8.2",
-    "encore.dev": "^1.46.22"
+    "encore.dev": "^1.47.2",
+    "ts-node": "10.9.2"
   },
   "packageManager": "pnpm@10.10.0+sha512.d615db246fe70f25dcfea6d8d73dee782ce23e2245e3c4f6f888249fb568149318637dca73c2c5c8ef2a4ca0d5657fb9567188bfab47f566d1ee6ce987815c39"
 }

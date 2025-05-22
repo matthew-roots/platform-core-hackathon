@@ -1,5 +1,5 @@
 import { SQLDatabase } from "encore.dev/storage/sqldb";
-import { PrismaClient } from "./prisma/client";
+// import { PrismaClient } from "./prisma/client";
 
 const DB = new SQLDatabase("auth", {
   migrations: {
@@ -8,12 +8,12 @@ const DB = new SQLDatabase("auth", {
   },
 });
 
-const prisma = new PrismaClient({
-  datasources: {
-    db: {
-      url: DB.connectionString,
-    },
-  },
-});
+// const prisma = new PrismaClient({
+//   datasources: {
+//     db: {
+//       url: DB.connectionString,
+//     },
+//   },
+// });
 
-export { prisma };
+// export { prisma };

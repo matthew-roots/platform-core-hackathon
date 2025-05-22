@@ -145,3 +145,5 @@ encore.gen.cue
 # no matter how deep they are
 **/prisma/client
 **/prisma/kysely
+
+openapi.yaml
