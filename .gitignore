@@ -134,3 +134,14 @@ dist
 .yarn/build-state.yml
 .yarn/install-state.gz
 .pnp.*
+
+.encore
+encore.gen.go
+encore.gen.cue
+/.encore
+/encore.gen
+
+# ignore all folders named prisma/client, 
+# no matter how deep they are
+**/prisma/client
+**/prisma/kysely
