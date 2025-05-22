@@ -1,0 +1,13 @@
+{
+  "servers": {
+    "encore-stdio": {
+      "type": "stdio",
+      "command": "encore",
+      "args": [
+        "mcp",
+        "run",
+        "--app=platform-core"
+      ]
+    }
+  }
+}

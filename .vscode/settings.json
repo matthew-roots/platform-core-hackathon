@@ -1,4 +1,5 @@
 {
+  "chat.mcp.enabled": true,
   "editor.formatOnSave": true,
   "editor.defaultFormatter": "typespec.typespec-vscode",
   "typescript.tsdk": "node_modules\\typescript\\lib",
