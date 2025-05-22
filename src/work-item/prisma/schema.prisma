@@ -1,0 +1,84 @@
+datasource db {
+    provider = "postgresql"
+    url      = "postgresql://mds8w:shadow-d0n2skd37mcslml5qi80@127.0.0.1:9500/work_item?sslmode=disable"
+}
+
+generator client {
+    provider = "prisma-client"
+    output   = "./client"
+}
+
+generator kysely {
+    provider = "prisma-kysely"
+    output   = "./kysely"
+}
+
+generator dbml {
+    provider   = "prisma-dbml-generator"
+    output     = "../../../dbml"
+    outputName = "work-item.dbml"
+}
+
+model Item {
+    id        String    @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+    createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+    updatedAt DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+    deletedAt DateTime? @map("deleted_at") @db.Timestamptz(6)
+    tenantId  String    @map("tenant_id") @db.Uuid
+
+    displayId     BigInt?     @default(dbgenerated()) @map("display_id") @db.BigInt
+    projectId     String      @map("project_id") @db.Uuid
+    automationId  String      @default(dbgenerated("gen_random_uuid()")) @map("automation_id") @db.Uuid
+    clientId      String?     @map("client_id")
+    data          Json?       @db.Json
+    assignedTo    String?     @map("assigned_to") @db.Uuid
+    assignedBy    String?     @map("assigned_by") @db.Uuid
+    locked        Boolean     @default(false)
+    lockedBy      String?     @map("locked_by") @db.Uuid
+    priority      Int         @map("priority")
+    lastUpdatedBy String?     @map("last_updated_by") @db.Uuid
+    status        Status      @relation(fields: [statusId], references: [id])
+    statusId      Int         @map("status_id")
+    attempts      Int         @default(1) @map("attempts")
+    Tags          Tags[]
+    Documents     Documents[]
+
+    @@id([tenantId, id])
+    @@map("item")
+}
+
+model Status {
+    id         Int    @id @default(autoincrement())
+    statusName String @map("status_name")
+
+    Item Item[]
+}
+
+model Tags {
+    id        String    @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+    createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+    updatedAt DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+    deletedAt DateTime? @map("deleted_at") @db.Timestamptz(6)
+    tenantId  String    @map("tenant_id") @db.Uuid
+    value     String
+    itemId    String    @map("item_id") @db.Uuid
+    item      Item      @relation(fields: [tenantId, itemId], references: [tenantId, id])
+
+    @@id([id])
+    @@map("tags")
+}
+
+model Documents {
+    id         String   @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+    documentId String   @map("document_id")
+    createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+    updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+    tenantId  String   @map("tenant_id") @db.Uuid
+
+    itemId String @map("item_id") @db.Uuid
+    item   Item   @relation(fields: [tenantId, itemId], references: [tenantId, id])
+
+    @@id([tenantId, id])
+    @@map("documents")
+}
