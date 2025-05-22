@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "encore run",
     "db:auth:migrate": "npx prisma migrate dev --schema=./src/auth/prisma/schema.prisma",
-    "db:auth:seed": "encore exec -- npx tsx ./src/tenant/prisma/seed.ts",
+    "db:auth:seed": "encore exec -- npx tsx ./src/auth/prisma/seed.ts",
     "db:auth:studio": "export PRISMA_TENANT_DB_URL=\"$(encore db conn-uri tenant)\" && echo $PRISMA_TENANT_DB_URL && prisma studio --schema=./src/auth/prisma/schema.prisma",
     "db:tenant:migrate": "npx prisma migrate dev --schema=./src/tenant/prisma/schema.prisma",
     "db:tenant:seed": "encore exec -- npx tsx ./src/tenant/prisma/seed.ts",
