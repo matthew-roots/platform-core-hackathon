@@ -1,9 +1,7 @@
 {
-  "name": "encore-ts-starter",
+  "name": "platform-core",
   "private": true,
-  "version": "0.0.1",
-  "description": "Encore Typescript Starter",
-  "license": "MPL-2.0",
+  "version": "1.0.0",
   "type": "module",
   "scripts": {
     "dev": "encore run",
@@ -17,6 +15,7 @@
   "devDependencies": {
     "@faker-js/faker": "^9.8.0",
     "@types/node": "^20.5.7",
+    "json2yaml": "^1.1.0",
     "prisma": "^6.8.2",
     "prisma-dbml-generator": "^0.12.0",
     "prisma-kysely": "^1.8.0",
@@ -24,7 +23,8 @@
   },
   "dependencies": {
     "@prisma/client": "^6.8.2",
-    "encore.dev": "^1.46.22"
+    "encore.dev": "^1.47.1",
+    "kysely": "^0.28.2"
   },
   "packageManager": "pnpm@10.10.0+sha512.d615db246fe70f25dcfea6d8d73dee782ce23e2245e3c4f6f888249fb568149318637dca73c2c5c8ef2a4ca0d5657fb9567188bfab47f566d1ee6ce987815c39"
 }
