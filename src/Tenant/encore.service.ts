@@ -1,3 +1,3 @@
 import { Service } from "encore.dev/service";
 
-export default new Service("tenant");
+export default new Service("Tenant", {});
