@@ -5,12 +5,15 @@
   "type": "module",
   "scripts": {
     "dev": "encore run",
-    "db:auth:migrate": "npx prisma migrate dev --schema=./src/auth/prisma/schema.prisma",
-    "db:auth:seed": "encore exec -- npx tsx ./src/auth/prisma/seed.ts",
-    "db:auth:studio": "export PRISMA_AUTH_DB_URL=\"$(encore db conn-uri auth)\" && echo $PRISMA_AUTH_DB_URL && prisma studio --schema=./src/auth/prisma/schema.prisma",
-    "db:tenant:migrate": "npx prisma migrate dev --schema=./src/tenant/prisma/schema.prisma",
-    "db:tenant:seed": "encore exec -- npx tsx ./src/tenant/prisma/seed.ts",
-    "db:tenant:studio": "export PRISMA_TENANT_DB_URL=\"$(encore db conn-uri tenant)\" && echo $PRISMA_TENANT_DB_URL && prisma studio --schema=./src/tenant/prisma/schema.prisma"
+    "db:auth:migrate": "npx prisma migrate dev --schema=./src/Auth/db/schema.prisma",
+    "db:auth:reset": "npx prisma migrate reset --schema=./src/Auth/db/schema.prisma && encore db reset auth",
+    "db:auth:studio": "export PRISMA_AUTH_DB_URL=\"$(encore db conn-uri auth)\" && echo $PRISMA_AUTH_DB_URL && prisma studio --schema=./src/Auth/db/schema.prisma",
+    "db:tenant:migrate": "npx prisma migrate dev --schema=./src/Tenant/db/schema.prisma",
+    "db:tenant:reset": "npx prisma migrate reset --schema=./src/Tenant/db/schema.prisma && encore db reset tenant",
+    "db:tenant:studio": "export PRISMA_TENANT_DB_URL=\"$(encore db conn-uri tenant)\" && echo $PRISMA_TENANT_DB_URL && prisma studio --schema=./src/Tenant/db/schema.prisma",
+    "openapi:tenant": "encore gen client --lang=openapi --services=Tenant -o ./openapi/tenant.json && npx json2yaml ./openapi/tenant.json > ./openapi/tenant.yaml",
+    "db:reset": "pnpm db:auth:reset && pnpm db:tenant:reset",
+    "db:seed": "pnpm db:reset && encore exec -- npx tsx ./src/db/seed.ts"
   },
   "devDependencies": {
     "@faker-js/faker": "^9.8.0",

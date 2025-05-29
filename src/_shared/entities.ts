@@ -1,0 +1,34 @@
+import { Entity } from "@/_shared/base-models";
+
+export const apiKeyEntity: Entity = {
+  scope: "apikey",
+  actions: ["list", "create", "read", "delete"],
+} as const;
+
+export const projectEntity: Entity = {
+  scope: "project",
+  actions: ["list", "create", "read", "update", "delete", "submit"],
+} as const;
+
+export const tenantEntity: Entity = {
+  scope: "tenant",
+  actions: [
+    "list",
+    "create",
+    "read",
+    "update",
+    "delete",
+    "add-user",
+    "remove-user",
+  ],
+} as const;
+
+export const userEntity: Entity = {
+  scope: "user",
+  actions: ["create"],
+} as const;
+
+export const workItemsEntity: Entity = {
+  scope: "workitems",
+  actions: ["view", "assign", "update", "reprocess", "close", "save"],
+} as const;

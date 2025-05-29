@@ -1,9 +1,9 @@
 import { SQLDatabase } from "encore.dev/storage/sqldb";
-import { PrismaClient } from "./prisma/client";
+import { PrismaClient } from "@/Auth/db/client";
 
-const DB = new SQLDatabase("tenant", {
+const DB = new SQLDatabase("auth", {
   migrations: {
-    path: "./prisma/migrations",
+    path: "./db/migrations",
     source: "prisma",
   },
 });
