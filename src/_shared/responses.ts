@@ -30,3 +30,7 @@ export interface ErrorResponse {
   /** The error message */
   message: string;
 }
+
+export interface NoContentResponse {
+  /** No content response for successful delete operations */
+}

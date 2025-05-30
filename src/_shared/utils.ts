@@ -1,6 +1,10 @@
 import { APIError } from "encore.dev/api";
 import { getAuthData } from "~encore/auth";
-import { SingleResponse, PaginatedListResponse } from "@/_shared/responses";
+import {
+  SingleResponse,
+  PaginatedListResponse,
+  NoContentResponse,
+} from "@/_shared/responses";
 import { PER_PAGE } from "@/_shared/constants";
 
 export const getAuthDataOrThrow = () => {
@@ -45,4 +49,8 @@ export function paginatedResponse<T>({
       // prev: null,
     },
   };
+}
+
+export function noContentResponse(): NoContentResponse {
+  return {};
 }
