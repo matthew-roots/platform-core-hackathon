@@ -5,6 +5,11 @@ export const apiKeyEntity: Entity = {
   actions: ["list", "create", "read", "delete"],
 } as const;
 
+export const identityProviderEntity: Entity = {
+  scope: "identity-provider",
+  actions: ["list", "create", "read", "update", "delete"],
+} as const;
+
 export const projectEntity: Entity = {
   scope: "project",
   actions: ["list", "create", "read", "update", "delete", "submit"],

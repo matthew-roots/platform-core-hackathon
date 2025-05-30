@@ -214,7 +214,6 @@ export async function getAuthDataFromApiKey({
 }: ApiKeyDto): Promise<AuthData> {
   const apiKeyPrefix = apiKey.substring(0, API_KEY_PREFIX_LENGTH);
 
-  // find by prefix
   const apiKeyData = await _getApiKey(
     {
       apiKeyPrefix,
@@ -222,10 +221,6 @@ export async function getAuthDataFromApiKey({
     true, // include permissions
     true, // include hash
   );
-
-  if (!apiKeyData) {
-    throw new Error("API key not found");
-  }
 
   const {
     id: userID,

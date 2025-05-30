@@ -34,6 +34,12 @@ export interface AuthParams {
   apiKey?: Header<"X-API-Key">;
 }
 
+export interface IdentityProvider extends BaseModel {
+  name: string;
+  domainHint: string;
+  hostnames: string[];
+}
+
 /**
  * Permission is a union of Entity (represented as scope) and one of its Action
  */
