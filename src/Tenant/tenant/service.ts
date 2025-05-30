@@ -7,6 +7,7 @@ import { TenantByIdDto } from "@/Tenant/tenant/dto/tenant-by-id.dto";
 import { CreateTenantDto } from "@/Tenant/tenant/dto/create-tenant.dto";
 import { MutateTenantDto } from "@/Tenant/tenant/dto/mutate-tenant.dto";
 import { AuthData } from "@/Auth/models";
+import { tenantId } from "@/_shared/base-models";
 
 const notDeleted = {
   deletedBy: null,
@@ -28,23 +29,20 @@ export const TenantService = {
     };
   },
 
-  findById: async ({ id }: TenantByIdDto): Promise<Tenant | null> => {
+  findById: async (id: tenantId): Promise<Tenant | null> => {
     return await prisma.tenant.findUnique({ where: { id, ...notDeleted } });
   },
 
   create: async (data: CreateTenantDto): Promise<Tenant> => {
-    const authData: AuthData = getAuthData();
+    const authData = getAuthDataOrThrow();
 
     return await prisma.tenant.create({
       data: { ...data, createdBy: authData.userID },
     });
   },
 
-  update: async (
-    { id }: TenantByIdDto,
-    data: MutateTenantDto,
-  ): Promise<Tenant> => {
-    const authData: AuthData = getAuthData();
+  update: async (id: tenantId, data: MutateTenantDto): Promise<Tenant> => {
+    const authData = getAuthDataOrThrow();
 
     return await prisma.tenant.update({
       where: { id, ...notDeleted },
@@ -52,8 +50,8 @@ export const TenantService = {
     });
   },
 
-  delete: async ({ id }: TenantByIdDto): Promise<Tenant> => {
-    const authData: AuthData = getAuthData();
+  delete: async (id: tenantId): Promise<Tenant> => {
+    const authData = getAuthDataOrThrow();
 
     return await prisma.tenant.update({
       where: { id, ...notDeleted },

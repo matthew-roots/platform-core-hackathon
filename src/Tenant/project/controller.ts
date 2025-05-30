@@ -1,8 +1,11 @@
 import { api, APIError } from "encore.dev/api";
-import { getAuthData } from "~encore/auth";
 import { projectEntity } from "@/_shared/entities";
 import { hasPermissionTo } from "@/_shared/has-permission-to";
-import { singleResponse, paginatedResponse } from "@/_shared/utils";
+import {
+  getAuthDataOrThrow,
+  singleResponse,
+  paginatedResponse,
+} from "@/_shared/utils";
 import type {
   SingleResponse,
   PaginatedListResponse,
@@ -26,7 +29,7 @@ export const listProjects = api<
     tags: ["paginated"],
   },
   async ({ page = 1 }) => {
-    const authData = getAuthData();
+    const authData = getAuthDataOrThrow();
 
     hasPermissionTo(authData, "list", projectEntity);
 
@@ -47,7 +50,7 @@ export const createProject = api<CreateProjectDto, SingleResponse<Project>>(
     path: "/project",
   },
   async (project) => {
-    const authData = getAuthData();
+    const authData = getAuthDataOrThrow();
 
     hasPermissionTo(authData, "create", projectEntity);
 
@@ -57,7 +60,7 @@ export const createProject = api<CreateProjectDto, SingleResponse<Project>>(
       );
     }
 
-    const data = await ProjectService.create(project);
+    const data = await ProjectService.create(authData.tenantId, project);
 
     return singleResponse<Project>({ data });
   },
@@ -70,18 +73,18 @@ export const getProjectById = api<ProjectByIdDto, SingleResponse<Project>>(
     method: "GET",
     path: "/project/:id",
   },
-  async (project) => {
-    const authData = getAuthData();
+  async ({ id }) => {
+    const authData = getAuthDataOrThrow();
 
     hasPermissionTo(authData, "update", projectEntity);
 
-    if (!authData.projectIds.includes(project.id)) {
+    if (!authData.projectIds.includes(id)) {
       throw APIError.permissionDenied(
         "You are not allowed to access this project",
       );
     }
 
-    const data = await ProjectService.findById(project.id, authData.tenantId);
+    const data = await ProjectService.findById(authData.tenantId, id);
     if (!data) {
       throw APIError.notFound("Project not found");
     }
@@ -98,7 +101,7 @@ export const updateProject = api<MutateProjectDto, SingleResponse<Project>>(
     path: "/project/:id",
   },
   async (project) => {
-    const authData = getAuthData();
+    const authData = getAuthDataOrThrow();
 
     hasPermissionTo(authData, "update", projectEntity);
 
@@ -115,8 +118,8 @@ export const updateProject = api<MutateProjectDto, SingleResponse<Project>>(
     }
 
     const data = await ProjectService.update(
-      project.id,
       authData.tenantId,
+      project.id,
       project,
     );
     if (!data) {
@@ -134,18 +137,18 @@ export const deleteProject = api<ProjectByIdDto, SingleResponse<Project>>(
     method: "DELETE",
     path: "/project/:id",
   },
-  async (project) => {
-    const authData = getAuthData();
+  async ({ id }) => {
+    const authData = getAuthDataOrThrow();
 
     hasPermissionTo(authData, "update", projectEntity);
 
-    if (!authData.projectIds.includes(project.id)) {
+    if (!authData.projectIds.includes(id)) {
       throw APIError.permissionDenied(
         "You are not allowed to access this project",
       );
     }
 
-    const data = await ProjectService.delete(project.id, authData.tenantId);
+    const data = await ProjectService.delete(authData.tenantId, id);
     if (!data) {
       throw APIError.notFound("Project not found");
     }

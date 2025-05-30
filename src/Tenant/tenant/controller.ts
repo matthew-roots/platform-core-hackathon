@@ -1,12 +1,15 @@
 import { api, APIError } from "encore.dev/api";
-import { getAuthData } from "~encore/auth";
 import { hasPermissionTo } from "@/_shared/has-permission-to";
 import { tenantEntity } from "@/_shared/entities";
 import type {
   SingleResponse,
   PaginatedListResponse,
 } from "@/_shared/responses";
-import { singleResponse, paginatedResponse } from "@/_shared/utils";
+import {
+  getAuthDataOrThrow,
+  singleResponse,
+  paginatedResponse,
+} from "@/_shared/utils";
 import type { Tenant } from "@/Tenant/models";
 import { TenantService } from "@/Tenant/tenant/service";
 import { ListTenantsDto } from "@/Tenant/tenant/dto/list-tenants.dto";
@@ -23,7 +26,7 @@ export const listTenants = api<ListTenantsDto, PaginatedListResponse<Tenant>>(
     tags: ["paginated"],
   },
   async ({ page = 1 }) => {
-    const authData = getAuthData();
+    const authData = getAuthDataOrThrow();
 
     hasPermissionTo(authData, "list", tenantEntity);
 
@@ -43,7 +46,7 @@ export const createTenant = api<CreateTenantDto, SingleResponse<Tenant>>(
     path: "/tenant",
   },
   async (tenant) => {
-    const authData = getAuthData();
+    const authData = getAuthDataOrThrow();
 
     hasPermissionTo(authData, "create", tenantEntity);
 
@@ -60,7 +63,7 @@ export const getTenantById = api<TenantByIdDto, SingleResponse<Tenant>>(
     path: "/tenant/:id",
   },
   async ({ id }) => {
-    const authData = getAuthData();
+    const authData = getAuthDataOrThrow();
 
     hasPermissionTo(authData, "view", tenantEntity);
 
@@ -70,7 +73,7 @@ export const getTenantById = api<TenantByIdDto, SingleResponse<Tenant>>(
       );
     }
 
-    const data = await TenantService.findById({ id });
+    const data = await TenantService.findById(id);
     if (!data) {
       throw APIError.notFound("Tenant not found");
     }
@@ -87,7 +90,7 @@ export const updateTenant = api<MutateTenantDto, SingleResponse<Tenant>>(
     path: "/tenant/:id",
   },
   async (tenant) => {
-    const authData = getAuthData();
+    const authData = getAuthDataOrThrow();
 
     hasPermissionTo(authData, "edit", tenantEntity);
 
@@ -97,7 +100,7 @@ export const updateTenant = api<MutateTenantDto, SingleResponse<Tenant>>(
       );
     }
 
-    const data = await TenantService.update({ id: tenant.id }, tenant);
+    const data = await TenantService.update(tenant.id, tenant);
     if (!data) {
       throw APIError.notFound("Tenant not found");
     }
@@ -114,7 +117,7 @@ export const deleteTenant = api<TenantByIdDto, SingleResponse<Tenant>>(
     path: "/tenant/:id",
   },
   async ({ id }) => {
-    const authData = getAuthData();
+    const authData = getAuthDataOrThrow();
 
     hasPermissionTo(authData, "delete", tenantEntity);
 
@@ -124,7 +127,7 @@ export const deleteTenant = api<TenantByIdDto, SingleResponse<Tenant>>(
       );
     }
 
-    const data = await TenantService.delete({ id });
+    const data = await TenantService.delete(id);
     if (!data) {
       throw APIError.notFound("Tenant not found");
     }

@@ -1,5 +1,15 @@
+import { APIError } from "encore.dev/api";
+import { getAuthData } from "~encore/auth";
 import { SingleResponse, PaginatedListResponse } from "@/_shared/responses";
 import { PER_PAGE } from "@/_shared/constants";
+
+export const getAuthDataOrThrow = () => {
+  const authData = getAuthData();
+  if (!authData) {
+    throw APIError.unauthenticated("Authentication required");
+  }
+  return authData;
+};
 
 export const getOffset = (pageNumber: number, perPage: number = PER_PAGE) => {
   return {

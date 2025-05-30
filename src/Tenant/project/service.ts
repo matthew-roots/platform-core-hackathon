@@ -1,12 +1,10 @@
 import { tenantId } from "@/_shared/base-models";
-import { getOffset } from "@/_shared/utils";
+import { getAuthDataOrThrow, getOffset } from "@/_shared/utils";
 import { prisma } from "@/Tenant/database";
 import type { Project } from "@/Tenant/models";
 import { CreateProjectDto } from "@/Tenant/project/dto/create-project.dto";
 import { ListProjectsDto } from "@/Tenant/project/dto/list-projects.dto";
 import { MutateProjectDto } from "@/Tenant/project/dto/mutate-project.dto";
-import { ProjectByIdDto } from "@/Tenant/project/dto/project-by-id.dto";
-import { AuthData, getAuthData } from "~encore/auth";
 
 const notDeleted = {
   deletedBy: null,
@@ -37,7 +35,7 @@ export const ProjectService = {
 
   findById: async (
     tenantId: tenantId,
-    { id }: ProjectByIdDto,
+    id: Project["id"],
   ): Promise<Project | null> => {
     return await prisma.project.findUnique({
       where: { projectId: { id, tenantId }, ...notDeleted },
@@ -48,7 +46,7 @@ export const ProjectService = {
     tenantId: tenantId,
     data: CreateProjectDto,
   ): Promise<Project> => {
-    const authData: AuthData = getAuthData();
+    const authData = getAuthDataOrThrow();
 
     return await prisma.project.create({
       data: { ...data, tenantId, createdBy: authData.userID },
@@ -57,10 +55,10 @@ export const ProjectService = {
 
   update: async (
     tenantId: tenantId,
-    { id }: ProjectByIdDto,
+    id: Project["id"],
     data: MutateProjectDto,
   ): Promise<Project> => {
-    const authData: AuthData = getAuthData();
+    const authData = getAuthDataOrThrow();
 
     return await prisma.project.update({
       where: { projectId: { id, tenantId }, ...notDeleted },
@@ -68,11 +66,8 @@ export const ProjectService = {
     });
   },
 
-  delete: async (
-    tenantId: tenantId,
-    { id }: ProjectByIdDto,
-  ): Promise<Project> => {
-    const authData: AuthData = getAuthData();
+  delete: async (tenantId: tenantId, id: Project["id"]): Promise<Project> => {
+    const authData = getAuthDataOrThrow();
 
     return await prisma.project.update({
       where: { projectId: { id, tenantId }, ...notDeleted },
