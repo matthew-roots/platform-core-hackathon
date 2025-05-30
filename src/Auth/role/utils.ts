@@ -1,0 +1,10 @@
+import type { Role } from "@/Auth/models";
+import { flattenPermissions } from "@/Auth/permission/utils";
+
+export function flattenRoles(roles: Record<string, any>[]): Partial<Role>[] {
+  return roles.map(({ role }) => ({
+    id: role.id,
+    name: role.name,
+    permissions: flattenPermissions(role.permissions),
+  }));
+}
