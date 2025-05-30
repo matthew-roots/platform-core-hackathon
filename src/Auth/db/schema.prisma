@@ -4,8 +4,9 @@ datasource db {
 }
 
 generator client {
-  provider = "prisma-client"
-  output   = "./client"
+  provider        = "prisma-client"
+  output          = "./client"
+  previewFeatures = ["relationJoins"]
   // binaryTargets = ["native", "debian-openssl-3.0.x"]
 }
 
@@ -25,15 +26,16 @@ model ApiKey {
   tenantId     String    @map("tenant_id") @db.Uuid
   apiKeyPrefix String    @map("api_key_prefix") @db.VarChar(8)
   apiKeyHash   String    @map("api_key_hash") @db.VarChar(60)
+  projectIds   String[]  @map("project_ids")
   expiresAt    DateTime? @map("expires_at") @db.Timestamptz(6)
-  createdAt    DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
-  createdBy    String    @map("created_by") @db.Uuid
-  deletedAt    DateTime? @map("deleted_at") @db.Timestamptz(6)
-  deletedBy    String?   @map("deleted_by") @db.Uuid
+
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy String    @map("created_by") @db.Uuid
+  deletedAt DateTime? @map("deleted_at") @db.Timestamptz(6)
+  deletedBy String?   @map("deleted_by") @db.Uuid
 
   permissions ApiKeyPermission[]
-  roles       ApiKeyRoles[]
-  projects    ApiKeyProjects[]
+  roles       ApiKeyRole[]
 
   @@id(name: "apiKeyId", [tenantId, id])
   @@index([deletedAt, apiKeyPrefix, apiKeyHash], name: "IX_api_key_Lookup")
@@ -42,144 +44,125 @@ model ApiKey {
 }
 
 model ApiKeyPermission {
-  apiKeyId     String   @map("api_key_id") @db.Uuid
-  permissionId String   @map("permission_id") @db.Uuid
-  tenantId     String   @map("tenant_id") @db.Uuid
-  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
-  createdBy    String   @map("created_by") @db.Uuid
+  apiKeyId     String @map("api_key_id") @db.Uuid
+  permissionId String @map("permission_id") @db.Uuid
+  tenantId     String @map("tenant_id") @db.Uuid
 
-  apiKey     ApiKey     @relation(fields: [tenantId, apiKeyId], references: [tenantId, id])
-  permission Permission @relation(fields: [permissionId], references: [id])
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy String   @map("created_by") @db.Uuid
+
+  apiKey     ApiKey     @relation(fields: [tenantId, apiKeyId], references: [tenantId, id], onDelete: Cascade)
+  permission Permission @relation(fields: [permissionId], references: [id], onDelete: Cascade)
 
   @@id([apiKeyId, tenantId, permissionId])
   @@map("api_key_permissions")
 }
 
-model ApiKeyProjects {
-  apiKeyId  String   @map("api_key_id") @db.Uuid
-  tenantId  String   @map("tenant_id") @db.Uuid
-  projectId String   @map("project_id") @db.Uuid
+model ApiKeyRole {
+  apiKeyId String @map("api_key_id") @db.Uuid
+  tenantId String @map("tenant_id") @db.Uuid
+  roleId   String @map("role_id") @db.Uuid
+
   createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
   createdBy String   @map("created_by") @db.Uuid
 
-  apiKey ApiKey @relation(fields: [tenantId, apiKeyId], references: [tenantId, id])
-
-  @@id([apiKeyId, tenantId, projectId])
-  @@map("api_key_projects")
-}
-
-model ApiKeyRoles {
-  apiKeyId  String   @map("api_key_id") @db.Uuid
-  tenantId  String   @map("tenant_id") @db.Uuid
-  roleId    String   @map("role_id") @db.Uuid
-  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
-  createdBy String   @map("created_by") @db.Uuid
-
-  apiKey ApiKey @relation(fields: [tenantId, apiKeyId], references: [tenantId, id])
-  role   Role   @relation(fields: [tenantId, roleId], references: [tenantId, id])
+  apiKey ApiKey @relation(fields: [tenantId, apiKeyId], references: [tenantId, id], onDelete: Cascade)
+  role   Role   @relation(fields: [tenantId, roleId], references: [tenantId, id], onDelete: Cascade)
 
   @@id([apiKeyId, tenantId, roleId])
   @@map("api_key_roles")
 }
 
 model IdentityProvider {
-  id         String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  name       String    @db.VarChar(255)
-  domainHint String    @map("domain_hint") @db.Text
-  createdAt  DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
-  createdBy  String    @map("created_by") @db.Uuid
-  updatedAt  DateTime? @updatedAt @map("updated_at") @db.Timestamptz(6)
-  updatedBy  String?   @map("updated_by") @db.Uuid
-  deletedAt  DateTime? @map("deleted_at") @db.Timestamptz(6)
-  deletedBy  String?   @map("deleted_by") @db.Uuid
+  id         String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name       String   @db.VarChar(255)
+  domainHint String   @map("domain_hint") @db.VarChar(255)
+  hostnames  String[] @unique
 
-  hostnames      IdentityProviderHostname[]
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy String    @map("created_by") @db.Uuid
+  updatedAt DateTime? @updatedAt @map("updated_at") @db.Timestamptz(6)
+  updatedBy String?   @map("updated_by") @db.Uuid
+  deletedAt DateTime? @map("deleted_at") @db.Timestamptz(6)
+  deletedBy String?   @map("deleted_by") @db.Uuid
+
   userIdentities UserIdentity[]
 
   @@map("identity_providers")
 }
 
-model IdentityProviderHostname {
-  id                 String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  identityProviderId String    @map("identity_provider_id") @db.Uuid
-  hostname           String    @db.Text
-  createdAt          DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
-  createdBy          String    @map("created_by") @db.Uuid
-  updatedAt          DateTime? @updatedAt @map("updated_at") @db.Timestamptz(6)
-  updatedBy          String?   @map("updated_by") @db.Uuid
-
-  identityProvider IdentityProvider @relation(fields: [identityProviderId], references: [id])
-
-  @@unique([identityProviderId, hostname])
-  @@map("identity_provider_hostnames")
-}
-
 model Permission {
-  id        String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
-  createdBy String    @map("created_by") @db.Uuid
-  updatedAt DateTime? @updatedAt @map("updated_at") @db.Timestamptz(6)
-  updatedBy String?   @map("updated_by") @db.Uuid
-  scope     String    @db.VarChar(255)
-  action    String    @db.VarChar(255)
+  id     String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  scope  String @db.VarChar(255)
+  action String @db.VarChar(255)
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy String   @map("created_by") @db.Uuid
 
   roles             RolePermissions[]
-  userPermissions   UserPermission[]
+  userPermissions   UserTenantPermission[]
   apiKeyPermissions ApiKeyPermission[]
 
+  @@unique([scope, action])
   @@map("permissions")
 }
 
 model Role {
-  id        String    @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  tenantId  String    @map("tenant_id") @db.Uuid
+  id       String @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenantId String @map("tenant_id") @db.Uuid
+  name     String @db.VarChar(255)
+
   createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
   createdBy String    @map("created_by") @db.Uuid
   updatedAt DateTime? @updatedAt @map("updated_at") @db.Timestamptz(6)
   updatedBy String?   @map("updated_by") @db.Uuid
-  name      String    @db.VarChar(255)
+  deletedAt DateTime? @map("deleted_at") @db.Timestamptz(6)
+  deletedBy String?   @map("deleted_by") @db.Uuid
 
   permissions RolePermissions[]
-  UserRole    UserRole[]
-  ApiKeyRoles ApiKeyRoles[]
+  userRoles   UserTenantRole[]
+  apiKeyRoles ApiKeyRole[]
 
   @@id(name: "roleId", [tenantId, id])
   @@map("roles")
 }
 
 model RolePermissions {
-  role     Role   @relation(fields: [tenantId, roleId], references: [tenantId, id])
-  roleId   String @map("role_id") @db.Uuid
-  tenantId String @map("tenant_id") @db.Uuid
-  permission   Permission @relation(fields: [permissionId], references: [id])
-  permissionId String     @map("permission_id") @db.Uuid
+  roleId       String @map("role_id") @db.Uuid
+  tenantId     String @map("tenant_id") @db.Uuid
+  permissionId String @map("permission_id") @db.Uuid
+
   createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
   createdBy String   @map("created_by") @db.Uuid
-  updatedAt DateTime? @updatedAt @map("updated_at") @db.Timestamptz(6)
-  updatedBy String?   @map("updated_by") @db.Uuid
+
+  role       Role       @relation(fields: [tenantId, roleId], references: [tenantId, id], onDelete: Cascade)
+  permission Permission @relation(fields: [permissionId], references: [id], onDelete: Cascade)
 
   @@id([tenantId, roleId, permissionId])
   @@map("role_permissions")
 }
 
 model User {
-  id            String     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  firstName     String     @map("first_name") @db.VarChar(255)
-  lastName      String     @map("last_name") @db.VarChar(255)
-  status        UserStatus @default(INVITED)
-  createdAt     DateTime   @default(now()) @map("created_at") @db.Timestamptz(6)
-  createdBy     String     @default("00000000-0000-0000-0000-000000000000") @map("created_by") @db.Uuid // Default to a system user
-  updatedAt     DateTime?  @updatedAt @map("updated_at") @db.Timestamptz(6)
-  updatedBy     String?    @map("updated_by") @db.Uuid
-  activatedAt   DateTime?  @map("activated_at") @db.Timestamptz(6)
-  deletedAt     DateTime?  @map("deleted_at") @db.Timestamptz(6)
-  deletedBy     String?    @map("deleted_by") @db.Uuid
+  id          String     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  firstName   String     @map("first_name") @db.VarChar(255)
+  lastName    String     @map("last_name") @db.VarChar(255)
+  status      UserStatus @default(INVITED)
+  activatedAt DateTime?  @map("activated_at") @db.Timestamptz(6)
+
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy String    @map("created_by") @db.Uuid // Default to a system user
+  updatedAt DateTime? @updatedAt @map("updated_at") @db.Timestamptz(6)
+  updatedBy String?   @map("updated_by") @db.Uuid
+  deletedAt DateTime? @map("deleted_at") @db.Timestamptz(6)
+  deletedBy String?   @map("deleted_by") @db.Uuid
 
   emails      UserEmail[]
   identities  UserIdentity[]
-  permissions UserPermission[]
-  roles       UserRole[]
-  projects    UserProject[]
+  permissions UserTenantPermission[]
+  roles       UserTenantRole[]
+  tenants     UserTenant[]
+
+  @@map("users")
 }
 
 enum UserStatus {
@@ -189,9 +172,10 @@ enum UserStatus {
 }
 
 model UserEmail {
-  id        String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  userId    String    @map("user_id") @db.Uuid
-  email     String    @unique @db.Text
+  id     String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId String @map("user_id") @db.Uuid
+  email  String @unique @db.Text
+
   createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
   createdBy String    @map("created_by") @db.Uuid
   updatedAt DateTime? @updatedAt @map("updated_at") @db.Timestamptz(6)
@@ -206,11 +190,15 @@ model UserEmail {
 }
 
 model UserIdentity {
-  userId                 String   @map("user_id") @db.Uuid
-  emailId                String   @unique @map("email_id") @db.Uuid
-  identityProviderId     String   @map("identity_provider_id") @db.Uuid
-  identityProviderUserId String   @map("identity_provider_user_id") @db.Text // immutable identifier for the user in the identity provider
-  createdAt              DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  userId                 String @map("user_id") @db.Uuid
+  emailId                String @unique @map("email_id") @db.Uuid
+  identityProviderId     String @map("identity_provider_id") @db.Uuid
+  identityProviderUserId String @map("identity_provider_user_id") @db.VarChar(255) // immutable identifier for the user in the identity provider
+
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy String    @map("created_by") @db.Uuid
+  deletedAt DateTime? @map("deleted_at") @db.Timestamptz(6)
+  deletedBy String?   @map("deleted_by") @db.Uuid
 
   user             User             @relation(fields: [userId], references: [id])
   identityProvider IdentityProvider @relation(fields: [identityProviderId], references: [id])
@@ -221,45 +209,54 @@ model UserIdentity {
   @@map("user_identities")
 }
 
-model UserProject {
-  userId    String   @map("user_id") @db.Uuid
-  tenantId  String   @map("tenant_id") @db.Uuid
-  projectId String   @map("project_id") @db.Uuid
-  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
-  createdBy String   @map("created_by") @db.Uuid
+model UserTenant {
+  userId     String   @map("user_id") @db.Uuid
+  tenantId   String   @map("tenant_id") @db.Uuid
+  projectIds String[] @map("project_ids")
 
-  user User @relation(fields: [userId], references: [id])
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy String    @map("created_by") @db.Uuid
+  updatedAt DateTime? @updatedAt @map("updated_at") @db.Timestamptz(6)
+  updatedBy String?   @map("updated_by") @db.Uuid
+  deletedAt DateTime? @map("deleted_at") @db.Timestamptz(6)
+  deletedBy String?   @map("deleted_by") @db.Uuid
 
-  @@id([userId, tenantId, projectId])
-  @@map("user_projects")
+  user        User                   @relation(fields: [userId], references: [id])
+  permissions UserTenantPermission[]
+  roles       UserTenantRole[]
+
+  @@id([userId, tenantId])
+  @@map("user_tenants")
 }
 
-model UserPermission {
+model UserTenantPermission {
   userId       String @map("user_id") @db.Uuid
   tenantId     String @map("tenant_id") @db.Uuid
   permissionId String @map("permission_id") @db.Uuid
 
   user       User       @relation(fields: [userId], references: [id])
   permission Permission @relation(fields: [permissionId], references: [id])
+  tenant     UserTenant @relation(fields: [userId, tenantId], references: [userId, tenantId])
 
   createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
   createdBy String   @map("created_by") @db.Uuid
 
   @@id([userId, tenantId, permissionId])
-  @@map("user_permissions")
+  @@map("user_tenant_permissions")
 }
 
-model UserRole {
+model UserTenantRole {
   userId   String @map("user_id") @db.Uuid
   tenantId String @map("tenant_id") @db.Uuid
   roleId   String @map("role_id") @db.Uuid
 
-  user User @relation(fields: [userId], references: [id])
-  role Role @relation(fields: [tenantId, roleId], references: [tenantId, id])
+  user   User       @relation(fields: [userId], references: [id])
+  role   Role       @relation(fields: [tenantId, roleId], references: [tenantId, id])
+  tenant UserTenant @relation(fields: [userId, tenantId], references: [userId, tenantId])
 
   createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
   createdBy String   @map("created_by") @db.Uuid
 
   @@id([userId, tenantId, roleId])
-  @@map("user_roles")
+  @@map("user_tenant_roles")
 }

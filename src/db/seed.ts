@@ -1,24 +1,22 @@
 // encore exec -- npx tsx ./seed.ts
 
-import { faker } from "@faker-js/faker";
+import { de, faker } from "@faker-js/faker";
 import { generateApiKeyData } from "@/Auth/api-key/service";
 import { prisma as authPrisma } from "../Auth/database";
 import {
   ApiKey,
   ApiKeyPermission,
-  ApiKeyProjects,
   ApiKeyRoles,
   IdentityProvider,
-  IdentityProviderHostname,
   Permission,
   Role,
   RolePermissions,
   User,
   UserEmail,
   UserIdentity,
-  UserPermission,
-  UserProject,
-  UserRole,
+  UserTenant,
+  UserTenantPermission,
+  UserTenantRole,
 } from "../Auth/db/client";
 import { prisma as tenantPrisma } from "../Tenant/database";
 import { Tenant, Project } from "../Tenant/db/client";
@@ -48,17 +46,6 @@ const identityProviders = faker.helpers.multiple(createIdentityProvider, {
   count: 3,
 });
 
-const identityProviderHostnames = identityProviders.flatMap(
-  (identityProvider) => {
-    return faker.helpers.multiple(
-      () => createIdentityProviderHostname(identityProvider),
-      {
-        count: { min: 1, max: 3 },
-      },
-    );
-  },
-);
-
 const userIdentities: UserIdentity[] = [];
 for (const user of users) {
   const identityProvider = faker.helpers.arrayElement(identityProviders);
@@ -74,10 +61,10 @@ for (const entity of Object.values(entities)) {
     permissions.push(createPermission(entity.scope, action));
   }
 
-  // Add a few deleted permissions
-  for (let i = 0; i < 2; i++) {
-    permissions.push(createPermission(entity.scope, faker.word.verb(5), 1));
-  }
+  // // Add a few deleted permissions
+  // for (let i = 0; i < 2; i++) {
+  //   permissions.push(createPermission(entity.scope, faker.word.verb(5), 1));
+  // }
 }
 
 const tenants = faker.helpers.multiple(createTenant, {
@@ -126,26 +113,14 @@ for (let i = 0; i < 10; i++) {
 }
 
 const apiKeyPermissions: ApiKeyPermission[] = [];
-const apiKeyProjects: ApiKeyProjects[] = [];
 const apiKeyRoles: ApiKeyRoles[] = [];
 for (const apiKey of apiKeys) {
   const permissionsForApiKey = faker.helpers.arrayElements(permissions, {
-    min: 1,
+    min: 2,
     max: 3,
   });
   for (const permission of permissionsForApiKey) {
     apiKeyPermissions.push(createApiKeyPermission(apiKey, permission));
-  }
-
-  const projectsForApiKey = faker.helpers.arrayElements(
-    projects.filter((project) => project.tenantId === apiKey.tenantId),
-    {
-      min: 1,
-      max: 3,
-    },
-  );
-  for (const project of projectsForApiKey) {
-    apiKeyProjects.push(createApiKeyProject(apiKey, project));
   }
 
   const role = faker.helpers.arrayElement(
@@ -154,34 +129,34 @@ for (const apiKey of apiKeys) {
   apiKeyRoles.push(createApiKeyRole(apiKey, role));
 }
 
-const userPermissions: UserPermission[] = [];
-const userProjects: UserProject[] = [];
-const userRoles: UserRole[] = [];
+const userTenants = [];
+const userTenantPermissions: UserTenantPermission[] = [];
+const userTenantRoles: UserTenantRole[] = [];
 for (const user of users) {
   const tenant = faker.helpers.arrayElement(tenants);
-  const permissionsForUser = faker.helpers.arrayElements(permissions, {
-    min: 1,
-    max: 3,
-  });
-  for (const permission of permissionsForUser) {
-    userPermissions.push(createUserPermission(user, tenant, permission));
-  }
-
-  const projectsForUser = faker.helpers.arrayElements(
+  const tenantProjects = faker.helpers.arrayElements(
     projects.filter((project) => (project.tenantId = tenant.id)),
     {
       min: 1,
       max: 3,
     },
   );
-  for (const project of projectsForUser) {
-    userProjects.push(createUserProject(user, project));
+  userTenants.push(createUserTenant(user, tenant, tenantProjects));
+
+  const permissionsForUser = faker.helpers.arrayElements(permissions, {
+    min: 1,
+    max: 3,
+  });
+  for (const permission of permissionsForUser) {
+    userTenantPermissions.push(
+      createUserTenantPermission(user, tenant, permission),
+    );
   }
 
   const role = faker.helpers.arrayElement(
     roles.filter((role) => role.tenantId === tenant.id),
   );
-  userRoles.push(createUserRole(user, role));
+  userTenantRoles.push(createUserTenantRole(user, role));
 }
 
 /**
@@ -230,6 +205,15 @@ async function createApiKey(): Promise<ApiKey> {
     tenantId,
     apiKeyPrefix,
     apiKeyHash,
+    projectIds: faker.helpers.arrayElements(
+      projects
+        .filter((project) => project.tenantId === tenantId)
+        .map((p) => p.id),
+      {
+        min: 1,
+        max: 3,
+      },
+    ),
     ...created(),
     ...deleted(),
     expiresAt: faker.datatype.boolean()
@@ -258,15 +242,6 @@ function createApiKeyPermission(
   };
 }
 
-function createApiKeyProject(apiKey: ApiKey, project: Project): ApiKeyProjects {
-  return {
-    apiKeyId: apiKey.id,
-    tenantId: apiKey.tenantId,
-    projectId: project.id,
-    ...created(),
-  };
-}
-
 function createApiKeyRole(apiKey: ApiKey, role: Role): ApiKeyRoles {
   return {
     apiKeyId: apiKey.id,
@@ -281,35 +256,21 @@ function createIdentityProvider(): IdentityProvider {
     id: faker.string.uuid(),
     name: faker.company.name(),
     domainHint: faker.internet.domainName(),
+    hostnames: faker.helpers.multiple(() => faker.internet.domainName(), {
+      count: { min: 1, max: 3 },
+    }),
     ...created(),
     ...updated(),
     ...deleted(),
   };
 }
 
-function createIdentityProviderHostname(
-  identityProvider: IdentityProvider,
-): IdentityProviderHostname {
-  return {
-    id: faker.string.uuid(),
-    identityProviderId: identityProvider.id,
-    hostname: faker.internet.domainName(),
-    ...created(),
-    ...updated(),
-  };
-}
-
-function createPermission(
-  scope: string,
-  action: string,
-  probability = 0,
-): Permission {
+function createPermission(scope: string, action: string): Permission {
   return {
     id: faker.string.uuid(),
     scope,
     action,
     ...created(),
-    ...updated(probability),
   };
 }
 
@@ -331,6 +292,7 @@ function createRole(name: Role["name"], tenant: Tenant): Role {
     name,
     ...created(),
     ...updated(),
+    ...deleted(),
   };
 }
 
@@ -343,7 +305,6 @@ function createRolePermissions(
     tenantId: role.tenantId,
     permissionId: permission.id,
     ...created(),
-    ...updated(),
   };
 }
 
@@ -407,14 +368,31 @@ function createUserIdentity(
     identityProviderId: identityProvider.id,
     identityProviderUserId: faker.string.uuid(),
     createdAt: faker.date.past(),
+    createdBy: user.id,
+    ...deleted(0),
   };
 }
 
-function createUserPermission(
+function createUserTenant(
+  user: User,
+  tenant: Tenant,
+  projects: Project[],
+): UserTenant {
+  return {
+    userId: user.id,
+    tenantId: tenant.id,
+    projectIds: projects.map((project) => project.id),
+    ...created(),
+    ...updated(),
+    ...deleted(),
+  };
+}
+
+function createUserTenantPermission(
   user: User,
   tenant: Tenant,
   permission: Permission,
-): UserPermission {
+): UserTenantPermission {
   return {
     userId: user.id,
     tenantId: tenant.id,
@@ -423,16 +401,7 @@ function createUserPermission(
   };
 }
 
-function createUserProject(user: User, project: Project): UserProject {
-  return {
-    userId: user.id,
-    tenantId: project.tenantId,
-    projectId: project.id,
-    ...created(),
-  };
-}
-
-function createUserRole(user: User, role: Role): UserRole {
+function createUserTenantRole(user: User, role: Role): UserTenantRole {
   return {
     userId: user.id,
     tenantId: role.tenantId,
@@ -460,11 +429,6 @@ try {
     data: identityProviders,
   });
   console.log("Identity providers seeded successfully");
-
-  await authPrisma.identityProviderHostname.createMany({
-    data: identityProviderHostnames,
-  });
-  console.log("Identity provider hostnames seeded successfully");
 
   await authPrisma.userIdentity.createMany({
     data: userIdentities,
@@ -496,28 +460,23 @@ try {
   });
   console.log("Api key permissions seeded successfully");
 
-  await authPrisma.apiKeyProjects.createMany({
-    data: apiKeyProjects,
-  });
-  console.log("Api key projects seeded successfully");
-
   await authPrisma.apiKeyRoles.createMany({
     data: apiKeyRoles,
   });
   console.log("Api key roles seeded successfully");
 
-  await authPrisma.userPermission.createMany({
-    data: userPermissions,
+  await authPrisma.userTenant.createMany({
+    data: userTenants,
+  });
+  console.log("User tenants seeded successfully");
+
+  await authPrisma.userTenantPermission.createMany({
+    data: userTenantPermissions,
   });
   console.log("User permissions seeded successfully");
 
-  await authPrisma.userProject.createMany({
-    data: userProjects,
-  });
-  console.log("User projects seeded successfully");
-
-  await authPrisma.userRole.createMany({
-    data: userRoles,
+  await authPrisma.userTenantRole.createMany({
+    data: userTenantRoles,
   });
   console.log("User roles seeded successfully");
 } catch (error) {
