@@ -23,9 +23,19 @@ export const tenantEntity: Entity = {
   ],
 } as const;
 
+export const roleEntity: Entity = {
+  scope: "role",
+  actions: ["list", "create", "read", "update", "delete"],
+} as const;
+
 export const userEntity: Entity = {
   scope: "user",
   actions: ["create"],
+} as const;
+
+export const permissionEntity: Entity = {
+  scope: "permission",
+  actions: ["list", "create", "delete"],
 } as const;
 
 export const workItemsEntity: Entity = {
