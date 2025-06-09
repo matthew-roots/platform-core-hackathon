@@ -1,11 +1,22 @@
 import { APIError } from "encore.dev/api";
 import { getAuthData } from "~encore/auth";
+import { OmitMetadata, tenantId } from "@/_shared/base-models";
 import {
   SingleResponse,
   PaginatedListResponse,
   NoContentResponse,
 } from "@/_shared/responses";
 import { PER_PAGE } from "@/_shared/constants";
+
+export function checkTenantAccess(tenantId: tenantId) {
+  const authData = getAuthDataOrThrow();
+
+  if (tenantId !== authData.tenantId) {
+    throw APIError.permissionDenied(
+      "You are not allowed to access this tenant",
+    );
+  }
+}
 
 export const getAuthDataOrThrow = () => {
   const authData = getAuthData();
@@ -21,6 +32,21 @@ export const getOffset = (pageNumber: number, perPage: number = PER_PAGE) => {
     skip: perPage * (pageNumber - 1),
   };
 };
+
+export function omitMetadata<T extends Record<string, any>>(
+  obj: T,
+): OmitMetadata<T> {
+  const {
+    createdAt,
+    createdBy,
+    updatedAt,
+    updatedBy,
+    deletedAt,
+    deletedBy,
+    ...clean
+  } = obj;
+  return clean as OmitMetadata<T>;
+}
 
 export function singleResponse<T>({ data }: { data: T }): SingleResponse<T> {
   return {

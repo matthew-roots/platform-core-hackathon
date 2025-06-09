@@ -1,9 +1,10 @@
 import log from "encore.dev/log";
 import { randomBytes } from "crypto";
 import { compare, hash } from "bcrypt";
-import { tenantId } from "@/_shared/base-models";
-import { getAuthDataOrThrow, getOffset } from "@/_shared/utils";
+import { Auth } from "~encore/clients";
+import { getAuthDataOrThrow, getOffset, omitMetadata } from "@/_shared/utils";
 import { prisma } from "@/Auth/database";
+import { ApiKeySelect, ApiKeyWhereInput } from "@/Auth/db/client/models";
 import { ApiKey, AuthData, SubjectType } from "@/Auth/models";
 import {
   API_KEY_LENGTH_BYTES,
@@ -13,26 +14,14 @@ import { permissionsSelect } from "@/Auth/permission/constants";
 import { flattenPermissions, toPermissionKey } from "@/Auth/permission/utils";
 import { rolesSelect } from "@/Auth/role/constants";
 import { flattenRoles } from "@/Auth/role/utils";
+import type { ApiKeyService } from "@/Auth/api-key/interfaces";
 import { ApiKeyDto } from "@/Auth/api-key/dto/api-key.dto";
 import { CreateApiKeyDto } from "@/Auth/api-key/dto/create-api-key.dto";
-import { ListApiKeysDto } from "./dto/list-api-keys.dto";
-import { ApiKeySelect, ApiKeyWhereInput } from "@/Auth/db/client/models";
+import { ListApiKeysDto } from "@/Auth/api-key/dto/list-api-keys.dto";
+import { ApiKeyResponseDto } from "@/Auth/api-key/dto/api-key-response.dto";
+import { ApiKeyWithHashAndPermissionsResponseDto } from "@/Auth/api-key/dto/api-key-with-hash-and-permissions-response.dto";
 
-type _ApiKeyPermissionsResult = {
-  roles: Record<string, any>[];
-  permissions: Record<string, any>[];
-};
-type ApiKeyWithHashResult = Omit<
-  ApiKey,
-  "createdAt" | "createdBy" | "deletedAt" | "deletedBy"
->;
-type ApiKeyResult = Omit<ApiKeyWithHashResult, "apiKeyHash">;
-type ApiKeyWithPermissionsResult = ApiKeyResult & _ApiKeyPermissionsResult;
-type ApiKeyWithHashAndPermissionsResult = ApiKeyWithHashResult &
-  _ApiKeyPermissionsResult;
-
-// columns to select from the API key table
-const apiKeySelect = {
+const apiKeySelect: ApiKeySelect = {
   id: true,
   tenantId: true,
   projectIds: true,
@@ -41,12 +30,13 @@ const apiKeySelect = {
   expiresAt: true,
 };
 
+// to be replaced with prisma-extension-soft-delete
 const notDeleted = {
   deletedAt: null,
 };
 
-export const ApiKeyService = {
-  findMany: async (tenantId: tenantId, { page = 1 }: ListApiKeysDto) => {
+export const apiKeyService: ApiKeyService<ApiKeyResponseDto> = {
+  findMany: async (tenantId, { page = 1 }: ListApiKeysDto) => {
     const where = {
       tenantId,
       ...notDeleted,
@@ -57,6 +47,7 @@ export const ApiKeyService = {
         select: apiKeySelect,
         where,
         ...getOffset(page),
+        orderBy: [{ createdAt: "desc" }],
       }),
       prisma.apiKey.count({
         where,
@@ -72,68 +63,54 @@ export const ApiKeyService = {
     };
   },
 
-  findById: async (
-    tenantId: tenantId,
-    id: ApiKey["id"],
-    includePermissions: boolean = false,
-  ) => {
-    const data = includePermissions
-      ? await _getApiKey({ id, tenantId }, true)
-      : await _getApiKey({ id, tenantId }, false);
-
-    const { apiKeyPrefix, projectIds, expiresAt } = data;
+  findById: async (tenantId, id) => {
+    const [apiKey, { data: roles }, { data: permissions }] = await Promise.all([
+      _getApiKey({ id, tenantId }),
+      Auth.listRoles({ apiKeyId: id }),
+      Auth.listPermissions({ apiKeyId: id }),
+    ]);
 
     return {
-      id,
-      tenantId,
-      projectIds,
-      apiKeyPrefix,
-      expiresAt,
-      isExpired: isExpired(expiresAt),
-      ...(includePermissions
-        ? {
-            permissions: (data as ApiKeyWithPermissionsResult).permissions,
-            roles: (data as ApiKeyWithPermissionsResult).roles,
-          }
-        : {}),
+      ...apiKey,
+      permissions: permissions.map(omitMetadata),
+      roles: roles.map(omitMetadata),
     };
   },
 
-  create: async (tenantId: tenantId, data: CreateApiKeyDto) => {
+  create: async (tenantId, data: CreateApiKeyDto) => {
     const authData = getAuthDataOrThrow();
     const { apiKey, apiKeyHash, apiKeyPrefix } = await generateApiKeyData();
     const { expiresAt } = data;
 
-    try {
-      const apiKeyData = await prisma.apiKey.create({
-        data: {
-          tenantId,
-          apiKeyHash,
-          apiKeyPrefix,
-          createdBy: authData.userID,
-          expiresAt,
-        },
-        select: apiKeySelect,
-      });
+    const apiKeyData = await prisma.apiKey.create({
+      data: {
+        tenantId,
+        apiKeyHash,
+        apiKeyPrefix,
+        createdBy: authData.userID,
+        expiresAt,
+      },
+      select: apiKeySelect,
+    });
 
-      return {
-        ...apiKeyData,
-        isExpired: isExpired(apiKeyData.expiresAt),
-        apiKey, // Return the raw key only once
-      };
-    } catch (error) {
-      const e = error as Error;
-      log.error("Failed to create API key:", { error: e.message });
-      throw new Error("Failed to create API key.");
-    }
+    return {
+      apiKey, // Return the raw key only once
+      ...apiKeyData,
+      isExpired: isExpired(apiKeyData.expiresAt),
+    };
   },
 
-  deactivate: async (tenantId: tenantId, id: ApiKey["id"]): Promise<ApiKey> => {
+  update: async (): Promise<ApiKeyResponseDto | null> => {
+    throw new Error("Update operation is not supported for API keys");
+  },
+
+  delete: async (tenantId, id): Promise<ApiKeyResponseDto> => {
     const authData = getAuthDataOrThrow();
 
     return await prisma.apiKey.update({
-      where: { apiKeyId: { id, tenantId } },
       data: { deletedAt: new Date(), deletedBy: authData.userID },
+      where: { apiKeyId: { id, tenantId } },
+      select: apiKeySelect,
     });
   },
 };
@@ -144,31 +121,19 @@ export const ApiKeyService = {
  */
 async function _getApiKey(
   apiKey: Pick<ApiKey, "id" | "tenantId">,
-  includePermissions: false,
-): Promise<ApiKeyResult>;
-async function _getApiKey(
-  apiKey: Pick<ApiKey, "id" | "tenantId">,
-  includePermissions: true,
-): Promise<ApiKeyWithPermissionsResult>;
+): Promise<ApiKeyResponseDto>;
 async function _getApiKey(
   apiKey: Pick<ApiKey, "apiKeyPrefix">,
-  includePermissions: true,
-  includeHash: true,
-): Promise<ApiKeyWithHashAndPermissionsResult>;
+): Promise<ApiKeyWithHashAndPermissionsResponseDto>;
 async function _getApiKey(
-  apiKey: Partial<ApiKey>,
-  includePermissions = false,
-  includeHash = false,
-): Promise<
-  | ApiKeyResult
-  | ApiKeyWithPermissionsResult
-  | ApiKeyWithHashAndPermissionsResult
-> {
+  apiKey: Pick<ApiKey, "id" | "tenantId"> | Pick<ApiKey, "apiKeyPrefix">,
+): Promise<ApiKeyResponseDto | ApiKeyWithHashAndPermissionsResponseDto> {
+  const includeHash = "apiKeyPrefix" in apiKey;
   const select: ApiKeySelect = {
     ...apiKeySelect,
-    ...(includeHash ? { apiKeyHash: true } : {}),
-    ...(includePermissions
+    ...(includeHash
       ? {
+          apiKeyHash: includeHash, // Include the hashed key only if requested
           roles: rolesSelect,
           permissions: permissionsSelect,
         }
@@ -176,21 +141,17 @@ async function _getApiKey(
   };
 
   const where: ApiKeyWhereInput = {
+    ...apiKey,
     ...notDeleted,
   };
-  if ("apiKeyPrefix" in apiKey) {
-    where.apiKeyPrefix = apiKey.apiKeyPrefix;
-  }
-  if ("id" in apiKey) {
-    where.id = apiKey.id;
-    where.tenantId = apiKey.tenantId;
-  }
 
   const data = await prisma.apiKey.findFirstOrThrow({
     select,
     where,
   });
 
+  // Destructure the data to control what is returned
+  // and avoid leaking sensitive information like apiKeyHash
   const { id, apiKeyPrefix, tenantId, projectIds, expiresAt } = data;
 
   return {
@@ -199,9 +160,10 @@ async function _getApiKey(
     tenantId,
     projectIds,
     expiresAt,
-    ...(includeHash ? { apiKeyHash: data.apiKeyHash } : {}),
-    ...(includePermissions
+    isExpired: isExpired(expiresAt),
+    ...(includeHash
       ? {
+          apiKeyHash: data.apiKeyHash,
           permissions: flattenPermissions(data.permissions),
           roles: flattenRoles(data.roles),
         }
@@ -214,13 +176,9 @@ export async function getAuthDataFromApiKey({
 }: ApiKeyDto): Promise<AuthData> {
   const apiKeyPrefix = apiKey.substring(0, API_KEY_PREFIX_LENGTH);
 
-  const apiKeyData = await _getApiKey(
-    {
-      apiKeyPrefix,
-    },
-    true, // include permissions
-    true, // include hash
-  );
+  const apiKeyData = await _getApiKey({
+    apiKeyPrefix,
+  });
 
   const {
     id: userID,
@@ -238,10 +196,6 @@ export async function getAuthDataFromApiKey({
   const permissions = Array.from(permissionsSet);
 
   await verifyApiKey(apiKey, apiKeyHash, expiresAt, permissions);
-
-  log.warn("Permissions from API key:", {
-    permissions,
-  });
 
   return {
     userID,

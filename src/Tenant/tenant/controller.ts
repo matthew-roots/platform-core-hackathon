@@ -1,137 +1,65 @@
-import { api, APIError } from "encore.dev/api";
-import { hasPermissionTo } from "@/_shared/has-permission-to";
+import { APIError } from "encore.dev/api";
+import { ApiPermission } from "@/_shared/permissions/decorator";
 import { tenantEntity } from "@/_shared/entities";
-import type {
-  SingleResponse,
-  PaginatedListResponse,
-} from "@/_shared/responses";
 import {
-  getAuthDataOrThrow,
   singleResponse,
   paginatedResponse,
+  checkTenantAccess,
 } from "@/_shared/utils";
-import type { Tenant } from "@/Tenant/models";
-import { TenantService } from "@/Tenant/tenant/service";
+import { tenantService } from "@/Tenant/tenant/service";
 import { ListTenantsDto } from "@/Tenant/tenant/dto/list-tenants.dto";
 import { CreateTenantDto } from "@/Tenant/tenant/dto/create-tenant.dto";
 import { TenantByIdDto } from "@/Tenant/tenant/dto/tenant-by-id.dto";
 import { MutateTenantDto } from "@/Tenant/tenant/dto/mutate-tenant.dto";
+import { TenantResponseDto } from "@/Tenant/tenant/dto/tenant-response.dto";
 
-export const listTenants = api<ListTenantsDto, PaginatedListResponse<Tenant>>(
-  {
-    auth: true,
-    expose: true,
-    method: "GET",
-    path: "/tenant",
-    tags: ["paginated"],
-  },
-  async ({ page = 1 }) => {
-    const authData = getAuthDataOrThrow();
-
-    hasPermissionTo(authData, "list", tenantEntity);
-
-    const { data, total } = await TenantService.findMany({
+export class TenantController {
+  @ApiPermission(tenantEntity, "list")
+  static async listTenants({ page = 1 }: ListTenantsDto) {
+    const { data, total } = await tenantService.findMany({
       page,
     });
     const response = { data, total, page };
-    return paginatedResponse<Tenant>(response);
-  },
-);
+    return paginatedResponse<TenantResponseDto>(response);
+  }
 
-export const createTenant = api<CreateTenantDto, SingleResponse<Tenant>>(
-  {
-    auth: true,
-    expose: true,
-    method: "POST",
-    path: "/tenant",
-  },
-  async (tenant) => {
-    const authData = getAuthDataOrThrow();
+  @ApiPermission(tenantEntity, "create")
+  static async createTenant(tenant: CreateTenantDto) {
+    const data = await tenantService.create(tenant);
+    return singleResponse<TenantResponseDto>({ data });
+  }
 
-    hasPermissionTo(authData, "create", tenantEntity);
+  @ApiPermission(tenantEntity, "read")
+  static async getTenantById({ id }: TenantByIdDto) {
+    checkTenantAccess(id);
 
-    const data = await TenantService.create(tenant);
-    return singleResponse<Tenant>({ data });
-  },
-);
-
-export const getTenantById = api<TenantByIdDto, SingleResponse<Tenant>>(
-  {
-    auth: true,
-    expose: true,
-    method: "GET",
-    path: "/tenant/:id",
-  },
-  async ({ id }) => {
-    const authData = getAuthDataOrThrow();
-
-    hasPermissionTo(authData, "view", tenantEntity);
-
-    if (id !== authData.tenantId) {
-      throw APIError.permissionDenied(
-        "You are not allowed to access this tenant",
-      );
-    }
-
-    const data = await TenantService.findById(id);
+    const data = await tenantService.findById(id);
     if (!data) {
       throw APIError.notFound("Tenant not found");
     }
 
-    return singleResponse<Tenant>({ data });
-  },
-);
+    return singleResponse<TenantResponseDto>({ data });
+  }
 
-export const updateTenant = api<MutateTenantDto, SingleResponse<Tenant>>(
-  {
-    auth: true,
-    expose: true,
-    method: "PATCH",
-    path: "/tenant/:id",
-  },
-  async (tenant) => {
-    const authData = getAuthDataOrThrow();
+  @ApiPermission(tenantEntity, "update")
+  static async updateTenant(data: MutateTenantDto) {
+    checkTenantAccess(data.id);
 
-    hasPermissionTo(authData, "edit", tenantEntity);
-
-    if (tenant.id !== authData.tenantId) {
-      throw APIError.permissionDenied(
-        "You are not allowed to access this tenant",
-      );
-    }
-
-    const data = await TenantService.update(tenant.id, tenant);
-    if (!data) {
+    const tenant = await tenantService.update(data.id, data);
+    if (!tenant) {
       throw APIError.notFound("Tenant not found");
     }
 
-    return singleResponse<Tenant>({ data });
-  },
-);
+    return singleResponse<TenantResponseDto>({ data: tenant });
+  }
 
-export const deleteTenant = api<TenantByIdDto, SingleResponse<Tenant>>(
-  {
-    auth: true,
-    expose: true,
-    method: "DELETE",
-    path: "/tenant/:id",
-  },
-  async ({ id }) => {
-    const authData = getAuthDataOrThrow();
+  @ApiPermission(tenantEntity, "delete")
+  static async deleteTenant({ id }: TenantByIdDto) {
+    checkTenantAccess(id);
 
-    hasPermissionTo(authData, "delete", tenantEntity);
-
-    if (id !== authData.tenantId) {
-      throw APIError.permissionDenied(
-        "You are not allowed to access this tenant",
-      );
-    }
-
-    const data = await TenantService.delete(id);
+    const data = await tenantService.delete(id);
     if (!data) {
       throw APIError.notFound("Tenant not found");
     }
-
-    return singleResponse<Tenant>({ data });
-  },
-);
+  }
+}

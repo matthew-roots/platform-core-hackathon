@@ -1,116 +1,102 @@
-import { api, APIError } from "encore.dev/api";
+import { APIError } from "encore.dev/api";
 import { roleEntity } from "@/_shared/entities";
-import { hasPermissionTo } from "@/_shared/has-permission-to";
+import { ApiPermission } from "@/_shared/permissions/decorator";
 import {
   getAuthDataOrThrow,
   singleResponse,
   paginatedResponse,
+  checkTenantAccess,
 } from "@/_shared/utils";
-import type {
-  SingleResponse,
-  PaginatedListResponse,
-} from "@/_shared/responses";
-import { RoleService } from "@/Auth/role/service";
+import { roleService } from "@/Auth/role/service";
 import type { RoleResponseDto } from "@/Auth/role/dto/role-response.dto";
 import type { ListRolesDto } from "@/Auth/role/dto/list-roles.dto";
 import type { CreateRoleDto } from "@/Auth/role/dto/create-role.dto";
 import type { UpdateRoleDto } from "@/Auth/role/dto/update-role.dto";
 import type { RoleByIdDto } from "@/Auth/role/dto/role-by-id.dto";
+import type { UserRolesDto } from "@/Auth/role/dto/user-roles.dto";
 
-export const listRoles = api<
-  ListRolesDto,
-  PaginatedListResponse<RoleResponseDto>
->(
-  {
-    auth: true,
-    expose: true,
-    method: "GET",
-    path: "/role",
-    tags: ["paginated"],
-  },
-  async ({ page = 1 }) => {
+export class RoleController {
+  @ApiPermission(roleEntity, "list")
+  static async listRoles({
+    page = 1,
+    apiKeyId,
+    userId,
+    tenantId,
+  }: ListRolesDto) {
     const authData = getAuthDataOrThrow();
 
-    hasPermissionTo(authData, "list", roleEntity);
+    if (tenantId) {
+      checkTenantAccess(tenantId);
+    }
 
-    const { data, total } = await RoleService.findMany(authData.tenantId, {
+    const { data, total } = await roleService.findMany(authData.tenantId, {
       page,
+      apiKeyId,
+      userId,
     });
 
     const response = { data, total, page };
     return paginatedResponse<RoleResponseDto>(response);
-  },
-);
+  }
 
-export const createRole = api<CreateRoleDto, SingleResponse<RoleResponseDto>>(
-  {
-    auth: true,
-    expose: true,
-    method: "PUT",
-    path: "/role",
-  },
-  async (role) => {
-    const authData = getAuthDataOrThrow();
+  @ApiPermission(roleEntity, "create")
+  static async createRole(data: CreateRoleDto) {
+    checkTenantAccess(data.tenantId);
 
-    hasPermissionTo(authData, "create", roleEntity);
-
-    if (role.tenantId !== authData.tenantId) {
-      throw APIError.permissionDenied(
-        "You are not allowed to access this tenant",
-      );
+    if (data.permissionIds.length === 0) {
+      throw APIError.invalidArgument("Role must have at least one permission");
     }
 
-    const data = await RoleService.create(authData.tenantId, role);
+    const role = await roleService.create(data.tenantId, data);
 
-    return singleResponse<RoleResponseDto>({ data });
-  },
-);
+    return singleResponse<RoleResponseDto>({ data: role });
+  }
 
-export const updateRole = api<UpdateRoleDto, SingleResponse<RoleResponseDto>>(
-  {
-    auth: true,
-    expose: true,
-    method: "PATCH",
-    path: "/role/:id",
-  },
-  async (role) => {
-    const authData = getAuthDataOrThrow();
+  @ApiPermission(roleEntity, "update")
+  static async updateRole(data: UpdateRoleDto) {
+    checkTenantAccess(data.tenantId);
 
-    hasPermissionTo(authData, "update", roleEntity);
-
-    // If tenantId is provided in body, validate it matches auth
-    if (role.tenantId && role.tenantId !== authData.tenantId) {
-      throw APIError.permissionDenied(
-        "You are not allowed to access this tenant",
-      );
+    if (data.permissionIds.length === 0) {
+      throw APIError.invalidArgument("Role must have at least one permission");
     }
 
-    const data = await RoleService.update(authData.tenantId, role.id, role);
-    if (!data) {
+    const role = await roleService.update(data.tenantId, data.id, data);
+    if (!role) {
       throw APIError.notFound("Role not found");
     }
 
-    return singleResponse<RoleResponseDto>({ data });
-  },
-);
+    return singleResponse<RoleResponseDto>({ data: role });
+  }
 
-export const deleteRole = api<RoleByIdDto, SingleResponse<RoleResponseDto>>(
-  {
-    auth: true,
-    expose: true,
-    method: "DELETE",
-    path: "/role/:id",
-  },
-  async ({ id }) => {
+  @ApiPermission(roleEntity, "delete")
+  static async deleteRole({ id }: RoleByIdDto) {
     const authData = getAuthDataOrThrow();
 
-    hasPermissionTo(authData, "delete", roleEntity);
-
-    const data = await RoleService.delete(authData.tenantId, id);
+    const data = await roleService.delete(authData.tenantId, id);
     if (!data) {
       throw APIError.notFound("Role not found");
     }
+  }
 
-    return singleResponse<RoleResponseDto>({ data });
-  },
-);
+  @ApiPermission(roleEntity, "grant")
+  static async assignRolesToUser(data: UserRolesDto) {
+    checkTenantAccess(data.tenantId);
+
+    const assignments = await roleService.grant(
+      data.tenantId,
+      data.userId,
+      data.roleIds,
+    );
+
+    return singleResponse({ data: assignments });
+  }
+
+  @ApiPermission(roleEntity, "revoke")
+  static async removeRolesFromUser(data: UserRolesDto) {
+    checkTenantAccess(data.tenantId);
+
+    await roleService.revoke(data.tenantId, data.userId, data.roleIds);
+
+    return singleResponse({ data: { success: true } });
+  }
+}

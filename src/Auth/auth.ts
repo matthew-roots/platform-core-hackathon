@@ -6,7 +6,7 @@ import { getAuthDataFromApiKey } from "@/Auth/api-key/service";
 import { getAuthDataFromToken } from "@/Auth/token/service";
 
 export const validateAuth = authHandler<AuthParams, AuthData>(
-  async ({ authorization, apiKey }): Promise<AuthData> => {
+  async ({ authorization, apiKey }) => {
     log.info("Authentication handler invoked", {
       authorization: !!authorization,
       apiKey: !!apiKey,

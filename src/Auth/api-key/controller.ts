@@ -1,120 +1,68 @@
-import { api, APIError } from "encore.dev/api";
+import { APIError } from "encore.dev/api";
 import { apiKeyEntity } from "@/_shared/entities";
-import { hasPermissionTo } from "@/_shared/has-permission-to";
+import { hasPermissionTo } from "@/_shared/permissions/has-permission-to";
+import { ApiPermission } from "@/_shared/permissions/decorator";
 import {
   getAuthDataOrThrow,
   singleResponse,
   paginatedResponse,
+  checkTenantAccess,
 } from "@/_shared/utils";
-import type {
-  SingleResponse,
-  PaginatedListResponse,
-} from "@/_shared/responses";
 import type { ApiKey } from "@/Auth/models";
-import { ApiKeyService } from "@/Auth/api-key/service";
-import type { ApiKeyDto } from "@/Auth/api-key/dto/api-key.dto";
+import { apiKeyService } from "@/Auth/api-key/service";
 import type { ListApiKeysDto } from "@/Auth/api-key/dto/list-api-keys.dto";
 import type { CreateApiKeyDto } from "@/Auth/api-key/dto/create-api-key.dto";
 import type { ApiKeyByIdDto } from "@/Auth/api-key/dto/api-key-by-id.dto";
-import { ApiKeyResponseDto } from "./dto/api-key-response.dto";
+import { ApiKeyResponseDto } from "@/Auth/api-key/dto/api-key-response.dto";
+import { ApiKeyWithPermissionsResponseDto } from "@/Auth/api-key/dto/api-key-with-permissions-response.dto";
 
-export const listApiKeys = api<
-  ListApiKeysDto,
-  PaginatedListResponse<ApiKeyResponseDto>
->(
-  {
-    auth: true,
-    expose: true,
-    method: "GET",
-    path: "/api-key",
-    tags: ["paginated"],
-  },
-  async ({ page = 1 }) => {
+export class ApiKeyController {
+  @ApiPermission(apiKeyEntity, "list")
+  static async listApiKeys({ page = 1 }: ListApiKeysDto) {
     const authData = getAuthDataOrThrow();
 
-    hasPermissionTo(authData, "list", apiKeyEntity);
-
-    const { data, total } = await ApiKeyService.findMany(authData.tenantId, {
+    const { data, total } = await apiKeyService.findMany(authData.tenantId, {
       page,
     });
 
     const response = { data, total, page };
     return paginatedResponse<ApiKeyResponseDto>(response);
-  },
-);
+  }
 
-export const createApiKey = api<
-  CreateApiKeyDto,
-  SingleResponse<ApiKeyResponseDto>
->(
-  {
-    auth: true,
-    expose: true,
-    method: "POST",
-    path: "/api-key",
-  },
-  async (apiKey) => {
-    const authData = getAuthDataOrThrow();
+  @ApiPermission(apiKeyEntity, "create")
+  static async createApiKey(data: CreateApiKeyDto) {
+    checkTenantAccess(data.tenantId);
 
-    hasPermissionTo(authData, "create", apiKeyEntity);
+    const apiKey = await apiKeyService.create(data.tenantId, data);
 
-    if (apiKey.tenantId !== authData.tenantId) {
-      throw APIError.permissionDenied(
-        "You are not allowed to access this tenant",
-      );
-    }
+    return singleResponse<ApiKeyResponseDto>({ data: apiKey });
+  }
 
-    const data = await ApiKeyService.create(authData.tenantId, apiKey);
-
-    return singleResponse<ApiKeyResponseDto>({ data });
-  },
-);
-
-export const getApiKeyById = api<
-  ApiKeyByIdDto,
-  SingleResponse<ApiKeyResponseDto>
->(
-  {
-    auth: true,
-    expose: true,
-    method: "GET",
-    path: "/api-key/:id",
-  },
-  async ({ id, includePermissions }) => {
+  @ApiPermission(apiKeyEntity, "read")
+  static async getApiKeyById({ id }: ApiKeyByIdDto) {
     const authData = getAuthDataOrThrow();
 
     // Always allow API key owner to read their own key
+    // but if you are not the owner, must have list permissions
     if (id !== authData.userID) {
-      hasPermissionTo(authData, "read", apiKeyEntity);
+      hasPermissionTo(authData, "list", apiKeyEntity);
     }
 
-    const data = await ApiKeyService.findById(
-      authData.tenantId,
-      id,
-      includePermissions,
-    );
-
-    return singleResponse<ApiKeyResponseDto>({ data });
-  },
-);
-
-export const deactivateApiKey = api<ApiKeyByIdDto, SingleResponse<ApiKey>>(
-  {
-    auth: true,
-    expose: true,
-    method: "DELETE",
-    path: "/api-key/:id",
-  },
-  async ({ id }) => {
-    const authData = getAuthDataOrThrow();
-
-    hasPermissionTo(authData, "deactivate", apiKeyEntity);
-
-    const data = await ApiKeyService.deactivate(authData.tenantId, id);
+    const data = await apiKeyService.findById(authData.tenantId, id);
     if (!data) {
       throw APIError.notFound("API key not found");
     }
 
-    return singleResponse<ApiKey>({ data });
-  },
-);
+    return singleResponse<ApiKeyResponseDto>({ data });
+  }
+
+  @ApiPermission(apiKeyEntity, "delete")
+  static async deactivateApiKey({ id }: ApiKeyByIdDto) {
+    const authData = getAuthDataOrThrow();
+
+    const data = await apiKeyService.delete(authData.tenantId, id);
+    if (!data) {
+      throw APIError.notFound("API key not found");
+    }
+  }
+}

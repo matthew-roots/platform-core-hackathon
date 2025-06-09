@@ -1,82 +1,45 @@
-import { api, APIError } from "encore.dev/api";
+import { APIError } from "encore.dev/api";
 import { projectEntity } from "@/_shared/entities";
-import { hasPermissionTo } from "@/_shared/has-permission-to";
+import { ApiPermission } from "@/_shared/permissions/decorator";
 import {
   getAuthDataOrThrow,
   singleResponse,
   paginatedResponse,
+  checkTenantAccess,
 } from "@/_shared/utils";
-import type {
-  SingleResponse,
-  PaginatedListResponse,
-} from "@/_shared/responses";
-import type { Project } from "@/Tenant/models";
-import { ProjectService } from "@/Tenant/project/service";
+import { projectService } from "@/Tenant/project/service";
 import { CreateProjectDto } from "@/Tenant/project/dto/create-project.dto";
 import { ListProjectsDto } from "@/Tenant/project/dto/list-projects.dto";
 import { MutateProjectDto } from "@/Tenant/project/dto/mutate-project.dto";
 import { ProjectByIdDto } from "@/Tenant/project/dto/project-by-id.dto";
+import { UserProjectsDto } from "@/Tenant/project/dto/user-projects.dto";
+import { ProjectResponseDto } from "./dto/project-response.dto";
 
-export const listProjects = api<
-  ListProjectsDto,
-  PaginatedListResponse<Project>
->(
-  {
-    auth: true,
-    expose: true,
-    method: "GET",
-    path: "/project",
-    tags: ["paginated"],
-  },
-  async ({ page = 1 }) => {
+export class ProjectController {
+  @ApiPermission(projectEntity, "list")
+  static async listProjects({ page = 1 }: ListProjectsDto) {
     const authData = getAuthDataOrThrow();
 
-    hasPermissionTo(authData, "list", projectEntity);
-
-    const { data, total } = await ProjectService.findMany(authData.tenantId, {
+    const { data, total } = await projectService.findMany(authData.tenantId, {
       page,
     });
 
     const response = { data, total, page };
-    return paginatedResponse<Project>(response);
-  },
-);
+    return paginatedResponse<ProjectResponseDto>(response);
+  }
 
-export const createProject = api<CreateProjectDto, SingleResponse<Project>>(
-  {
-    auth: true,
-    expose: true,
-    method: "POST",
-    path: "/project",
-  },
-  async (project) => {
+  @ApiPermission(projectEntity, "create")
+  static async createProject(data: CreateProjectDto) {
+    checkTenantAccess(data.tenantId);
+
+    const project = await projectService.create(data.tenantId, data);
+
+    return singleResponse<ProjectResponseDto>({ data: project });
+  }
+
+  @ApiPermission(projectEntity, "read")
+  static async getProjectById({ id }: ProjectByIdDto) {
     const authData = getAuthDataOrThrow();
-
-    hasPermissionTo(authData, "create", projectEntity);
-
-    if (project.tenantId !== authData.tenantId) {
-      throw APIError.permissionDenied(
-        "You are not allowed to access this tenant",
-      );
-    }
-
-    const data = await ProjectService.create(authData.tenantId, project);
-
-    return singleResponse<Project>({ data });
-  },
-);
-
-export const getProjectById = api<ProjectByIdDto, SingleResponse<Project>>(
-  {
-    auth: true,
-    expose: true,
-    method: "GET",
-    path: "/project/:id",
-  },
-  async ({ id }) => {
-    const authData = getAuthDataOrThrow();
-
-    hasPermissionTo(authData, "update", projectEntity);
 
     if (!authData.projectIds.includes(id)) {
       throw APIError.permissionDenied(
@@ -84,32 +47,19 @@ export const getProjectById = api<ProjectByIdDto, SingleResponse<Project>>(
       );
     }
 
-    const data = await ProjectService.findById(authData.tenantId, id);
+    const data = await projectService.findById(authData.tenantId, id);
     if (!data) {
       throw APIError.notFound("Project not found");
     }
 
-    return singleResponse<Project>({ data });
-  },
-);
+    return singleResponse<ProjectResponseDto>({ data });
+  }
 
-export const updateProject = api<MutateProjectDto, SingleResponse<Project>>(
-  {
-    auth: true,
-    expose: true,
-    method: "PATCH",
-    path: "/project/:id",
-  },
-  async (project) => {
+  @ApiPermission(projectEntity, "update")
+  static async updateProject(project: MutateProjectDto) {
     const authData = getAuthDataOrThrow();
 
-    hasPermissionTo(authData, "update", projectEntity);
-
-    if (project.tenantId !== authData.tenantId) {
-      throw APIError.permissionDenied(
-        "You are not allowed to access this tenant",
-      );
-    }
+    checkTenantAccess(project.tenantId);
 
     if (!authData.projectIds.includes(project.id)) {
       throw APIError.permissionDenied(
@@ -117,8 +67,8 @@ export const updateProject = api<MutateProjectDto, SingleResponse<Project>>(
       );
     }
 
-    const data = await ProjectService.update(
-      authData.tenantId,
+    const data = await projectService.update(
+      project.tenantId,
       project.id,
       project,
     );
@@ -126,21 +76,12 @@ export const updateProject = api<MutateProjectDto, SingleResponse<Project>>(
       throw APIError.notFound("Project not found");
     }
 
-    return singleResponse<Project>({ data });
-  },
-);
+    return singleResponse<ProjectResponseDto>({ data });
+  }
 
-export const deleteProject = api<ProjectByIdDto, SingleResponse<Project>>(
-  {
-    auth: true,
-    expose: true,
-    method: "DELETE",
-    path: "/project/:id",
-  },
-  async ({ id }) => {
+  @ApiPermission(projectEntity, "delete")
+  static async deleteProject({ id }: ProjectByIdDto) {
     const authData = getAuthDataOrThrow();
-
-    hasPermissionTo(authData, "update", projectEntity);
 
     if (!authData.projectIds.includes(id)) {
       throw APIError.permissionDenied(
@@ -148,11 +89,26 @@ export const deleteProject = api<ProjectByIdDto, SingleResponse<Project>>(
       );
     }
 
-    const data = await ProjectService.delete(authData.tenantId, id);
+    const data = await projectService.delete(authData.tenantId, id);
     if (!data) {
       throw APIError.notFound("Project not found");
     }
+  }
 
-    return singleResponse<Project>({ data });
-  },
-);
+  @ApiPermission(projectEntity, "add")
+  static async addUserToTenant(data: UserProjectsDto) {
+    checkTenantAccess(data.tenantId);
+
+    const membership = await projectService.addUser(data.tenantId, data);
+
+    return singleResponse({ data: membership });
+  }
+
+  @ApiPermission(projectEntity, "remove")
+  static async removeUserFromTenant(data: UserProjectsDto) {
+    checkTenantAccess(data.tenantId);
+
+    await projectService.removeUser(data.tenantId, data);
+    return singleResponse({ data: { success: true } });
+  }
+}

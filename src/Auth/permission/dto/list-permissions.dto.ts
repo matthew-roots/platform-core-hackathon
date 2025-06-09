@@ -1,7 +1,10 @@
-import { Query } from "encore.dev/api";
 import { Max, Min } from "encore.dev/validate";
+import { Query } from "encore.dev/api";
+import { IsUUID } from "@/_shared/validations";
+import { ListDto } from "@/_shared/service-interfaces";
 
-export interface ListPermissionsDto {
+export interface ListPermissionsDto extends ListDto {
   scope?: Query<string>;
-  page?: Query<number & (Min<1> & Max<100>)>;
+  apiKeyId?: Query<string & IsUUID>;
+  userId?: Query<string & IsUUID>;
 }

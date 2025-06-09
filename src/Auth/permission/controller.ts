@@ -1,64 +1,42 @@
-import { api, APIError } from "encore.dev/api";
+import { APIError } from "encore.dev/api";
 import { permissionEntity } from "@/_shared/entities";
-import { hasPermissionTo } from "@/_shared/has-permission-to";
+import { ApiPermission } from "@/_shared/permissions/decorator";
 import {
-  getAuthDataOrThrow,
   singleResponse,
   paginatedResponse,
+  getAuthDataOrThrow,
+  checkTenantAccess,
 } from "@/_shared/utils";
-import type {
-  SingleResponse,
-  PaginatedListResponse,
-} from "@/_shared/responses";
-import { PermissionService } from "@/Auth/permission/service";
+import { permissionService } from "@/Auth/permission/service";
 import type { PermissionResponseDto } from "@/Auth/permission/dto/permission-response.dto";
 import type { ListPermissionsDto } from "@/Auth/permission/dto/list-permissions.dto";
 import type { CreatePermissionDto } from "@/Auth/permission/dto/create-permission.dto";
 import type { PermissionByIdDto } from "@/Auth/permission/dto/permission-by-id.dto";
+import type { UserPermissionsDto } from "@/Auth/permission/dto/user-permissions.dto";
 
-export const listPermissions = api<
-  ListPermissionsDto,
-  PaginatedListResponse<PermissionResponseDto>
->(
-  {
-    auth: true,
-    expose: true,
-    method: "GET",
-    path: "/permission",
-    tags: ["paginated"],
-  },
-  async ({ scope, page = 1 }) => {
-    const authData = getAuthDataOrThrow();
-
-    hasPermissionTo(authData, "list", permissionEntity);
-
-    const { data, total } = await PermissionService.findMany({
+export class PermissionController {
+  @ApiPermission(permissionEntity, "list")
+  static async listPermissions({
+    scope,
+    page = 1,
+    apiKeyId,
+    userId,
+  }: ListPermissionsDto) {
+    const { data, total } = await permissionService.findMany({
       scope,
       page,
+      apiKeyId,
+      userId,
     });
 
     const response = { data, total, page };
     return paginatedResponse<PermissionResponseDto>(response);
-  },
-);
+  }
 
-export const createPermission = api<
-  CreatePermissionDto,
-  SingleResponse<PermissionResponseDto>
->(
-  {
-    auth: true,
-    expose: true,
-    method: "PUT",
-    path: "/permission",
-  },
-  async (permission) => {
-    const authData = getAuthDataOrThrow();
-
-    hasPermissionTo(authData, "create", permissionEntity);
-
+  @ApiPermission(permissionEntity, "create")
+  static async createPermission(permission: CreatePermissionDto) {
     try {
-      const data = await PermissionService.create(permission);
+      const data = await permissionService.create(permission);
       return singleResponse<PermissionResponseDto>({ data });
     } catch (error: any) {
       if (error.code === "P2002") {
@@ -68,29 +46,39 @@ export const createPermission = api<
       }
       throw APIError.internal("Failed to create permission");
     }
-  },
-);
+  }
 
-export const deletePermission = api<
-  PermissionByIdDto,
-  SingleResponse<PermissionResponseDto>
->(
-  {
-    auth: true,
-    expose: true,
-    method: "DELETE",
-    path: "/permission/:id",
-  },
-  async ({ id }) => {
-    const authData = getAuthDataOrThrow();
-
-    hasPermissionTo(authData, "delete", permissionEntity);
-
-    const data = await PermissionService.delete(id);
+  @ApiPermission(permissionEntity, "delete")
+  static async deletePermission({ id }: PermissionByIdDto) {
+    const data = await permissionService.delete(id);
     if (!data) {
       throw APIError.notFound("Permission not found");
     }
+  }
 
-    return singleResponse<PermissionResponseDto>({ data });
-  },
-);
+  @ApiPermission(permissionEntity, "grant")
+  static async assignPermissionsToUser(data: UserPermissionsDto) {
+    checkTenantAccess(data.tenantId);
+
+    const assignments = await permissionService.assignToUser(
+      data.tenantId,
+      data.userId,
+      data.permissionIds,
+    );
+
+    return singleResponse({ data: assignments });
+  }
+
+  @ApiPermission(permissionEntity, "revoke")
+  static async removePermissionsFromUser(data: UserPermissionsDto) {
+    checkTenantAccess(data.tenantId);
+
+    await permissionService.removeFromUser(
+      data.tenantId,
+      data.userId,
+      data.permissionIds,
+    );
+
+    return singleResponse({ data: { success: true } });
+  }
+}

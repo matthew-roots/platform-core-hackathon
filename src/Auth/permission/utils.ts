@@ -1,11 +1,40 @@
-import { Permission } from "../models";
+import { tenantId } from "@/_shared/base-models";
+import { Permission } from "@/Auth/models";
 
 export function flattenPermissions(
-  permissions: Record<string, any>[],
+  permissions: Record<string, any>[], //Permission[] | { permission: Permission }[],
+  relationField?: "apiKeyPermissions" | "userPermissions",
+  tenantId?: tenantId,
 ): Permission[] {
-  return permissions.map(({ permission }) => permission);
+  return permissions.flatMap((data) => {
+    data = data.permission || data; // Handle both cases where permission is nested
+
+    const permission: Permission = {
+      id: data.id,
+      scope: data.scope,
+      action: data.action,
+      createdAt: data.createdAt,
+      createdBy: data.createdBy,
+      key: toPermissionKey(data),
+    };
+
+    if (tenantId) {
+      permission.tenantId = tenantId;
+    }
+
+    if (relationField) {
+      return data[relationField].map((tenant: { tenantId: string }) => ({
+        ...permission,
+        tenantId: tenant.tenantId,
+      }));
+    }
+
+    return permission;
+  });
 }
 
-export function toPermissionKey(permission: Permission): Permission["key"] {
+export function toPermissionKey(
+  permission: Partial<Permission>,
+): Permission["key"] {
   return `${permission.scope}:${permission.action}`;
 }

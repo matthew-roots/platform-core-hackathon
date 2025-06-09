@@ -16,6 +16,10 @@ export interface Entity {
   readonly scope: Scope;
   readonly actions: Action[];
 }
+// export interface Entity<A extends string> {
+//   scope: string;
+//   actions: readonly A[]; // Use 'readonly' for immutability
+// }
 
 export type Scope = string; // & MatchesRegexp<"^[a-z-]+$">;
 
@@ -24,3 +28,8 @@ export interface TenantBaseModel extends BaseModel {
 }
 
 export type tenantId = string;
+
+export type OmitMetadata<T> = Omit<
+  T,
+  "createdAt" | "createdBy" | "updatedAt" | "updatedBy"
+>;

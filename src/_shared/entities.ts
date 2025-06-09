@@ -1,4 +1,4 @@
-import { Entity } from "@/_shared/base-models";
+import { Action, Entity } from "@/_shared/base-models";
 
 export const apiKeyEntity: Entity = {
   scope: "apikey",
@@ -12,35 +12,27 @@ export const identityProviderEntity: Entity = {
 
 export const projectEntity: Entity = {
   scope: "project",
-  actions: ["list", "create", "read", "update", "delete", "submit"],
+  actions: ["list", "create", "read", "update", "delete", "add", "remove"],
 } as const;
 
 export const tenantEntity: Entity = {
   scope: "tenant",
-  actions: [
-    "list",
-    "create",
-    "read",
-    "update",
-    "delete",
-    "add-user",
-    "remove-user",
-  ],
+  actions: ["list", "create", "read", "update", "delete"],
 } as const;
 
 export const roleEntity: Entity = {
   scope: "role",
-  actions: ["list", "create", "read", "update", "delete"],
+  actions: ["list", "create", "read", "update", "delete", "grant", "revoke"],
 } as const;
 
 export const userEntity: Entity = {
   scope: "user",
-  actions: ["create"],
+  actions: ["list", "create", "read", "update", "delete"],
 } as const;
 
 export const permissionEntity: Entity = {
   scope: "permission",
-  actions: ["list", "create", "delete"],
+  actions: ["list", "create", "delete", "grant", "revoke"],
 } as const;
 
 export const workItemsEntity: Entity = {

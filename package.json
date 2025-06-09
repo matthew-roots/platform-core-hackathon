@@ -5,9 +5,11 @@
   "type": "module",
   "scripts": {
     "dev": "encore run",
+    "db:auth:generate": "npx prisma generate --schema=./src/Auth/db/schema.prisma",
     "db:auth:migrate": "npx prisma migrate dev --schema=./src/Auth/db/schema.prisma",
     "db:auth:reset": "npx prisma migrate reset --schema=./src/Auth/db/schema.prisma && encore db reset auth",
     "db:auth:studio": "export PRISMA_AUTH_DB_URL=\"$(encore db conn-uri auth)\" && echo $PRISMA_AUTH_DB_URL && prisma studio --schema=./src/Auth/db/schema.prisma",
+    "db:tenant:generate": "npx prisma generate --schema=./src/Tenant/db/schema.prisma",
     "db:tenant:migrate": "npx prisma migrate dev --schema=./src/Tenant/db/schema.prisma",
     "db:tenant:reset": "npx prisma migrate reset --schema=./src/Tenant/db/schema.prisma && encore db reset tenant",
     "db:tenant:studio": "export PRISMA_TENANT_DB_URL=\"$(encore db conn-uri tenant)\" && echo $PRISMA_TENANT_DB_URL && prisma studio --schema=./src/Tenant/db/schema.prisma",
@@ -18,20 +20,23 @@
   "devDependencies": {
     "@faker-js/faker": "^9.8.0",
     "@types/bcrypt": "^5.0.2",
-    "@types/node": "^20.5.7",
     "@types/jsonwebtoken": "^9.0.9",
+    "@types/node": "^22.15.30",
     "json2yaml": "^1.1.0",
-    "prisma": "^6.8.2",
+    "prisma": "^6.9.0",
     "prisma-dbml-generator": "^0.12.0",
     "prisma-kysely": "^1.8.0",
-    "typescript": "^5.2.2"
+    "typescript": "^5.8.3"
   },
   "dependencies": {
     "@node-rs/bcrypt": "^1.10.7",
     "@node-rs/jsonwebtoken": "^0.5.9",
-    "@prisma/client": "^6.8.2",
+    "@prisma/adapter-pg": "^6.9.0",
+    "@prisma/client": "^6.9.0",
     "bcrypt": "^6.0.0",
-    "encore.dev": "^1.47.2",
+    "encore.dev": "^1.48.3",
+    "graphql": "^16.11.0",
+    "graphql-request": "^7.2.0",
     "jsonwebtoken": "^9.0.2",
     "kysely": "^0.28.2",
     "prisma-extension-soft-delete": "^2.0.1"

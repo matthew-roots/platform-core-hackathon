@@ -5,6 +5,7 @@ export function flattenRoles(roles: Record<string, any>[]): Partial<Role>[] {
   return roles.map(({ role }) => ({
     id: role.id,
     name: role.name,
+    tenantId: role.tenantId,
     permissions: flattenPermissions(role.permissions),
   }));
 }

@@ -1,3 +1,4 @@
+import { tenantId } from "@/_shared/base-models";
 import type { Permission } from "@/Auth/models";
 
 export interface PermissionResponseDto {
@@ -7,4 +8,5 @@ export interface PermissionResponseDto {
   key: Permission["key"];
   createdAt: Permission["createdAt"];
   createdBy: Permission["createdBy"];
+  tenantId?: tenantId;
 }

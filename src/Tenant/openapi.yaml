@@ -1,0 +1,701 @@
+openapi: 3.1.0
+info:
+  title: Tenant Service
+  version: 0.0.0
+tags:
+  - name: Tenants
+    description: Manage and View Tenants
+  - name: Projects
+    description: Manage and View Projects
+paths:
+  /project:
+    get:
+      operationId: listProjectsByTenantId
+      summary: List All Projects by Tenant ID
+      parameters:
+        - name: tenantId
+          in: query
+          required: true
+          schema:
+            allOf:
+              - $ref: '#/components/schemas/uuid'
+            readOnly: true
+          explode: false
+      responses:
+        '200':
+          description: The request has succeeded.
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - data
+                  - meta
+                  - links
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Project'
+                    description: The list of items
+                  meta:
+                    type: object
+                    properties:
+                      total:
+                        type: integer
+                        format: int32
+                        description: The total number of items
+                      perPage:
+                        type: integer
+                        format: int32
+                        description: The number of items per page
+                      page:
+                        type: integer
+                        format: int32
+                        description: The current page number
+                    required:
+                      - total
+                      - perPage
+                      - page
+                  links:
+                    type: object
+                    properties:
+                      next:
+                        type: string
+                        description: The URL of the next page
+                      prev:
+                        type: string
+                        description: The URL of the previous page
+        '400':
+          description: The server could not understand the request due to invalid syntax.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Access is unauthorized.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Access is forbidden.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: The server cannot find the requested resource.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      tags:
+        - Projects
+    post:
+      operationId: createProject
+      summary: Create New Project
+      parameters: []
+      responses:
+        '200':
+          description: The request has succeeded.
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - data
+                properties:
+                  data:
+                    allOf:
+                      - $ref: '#/components/schemas/Project'
+                    description: The item
+        '400':
+          description: The server could not understand the request due to invalid syntax.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Access is unauthorized.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Access is forbidden.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: The server cannot find the requested resource.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      tags:
+        - Projects
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProjectCreate'
+  /project/{projectId}:
+    get:
+      operationId: getProjectById
+      summary: Get Project by ID
+      parameters:
+        - name: projectId
+          in: path
+          required: true
+          schema:
+            allOf:
+              - $ref: '#/components/schemas/uuid'
+            readOnly: true
+      responses:
+        '200':
+          description: The request has succeeded.
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - data
+                properties:
+                  data:
+                    allOf:
+                      - $ref: '#/components/schemas/Project'
+                    description: The item
+        '400':
+          description: The server could not understand the request due to invalid syntax.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Access is unauthorized.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Access is forbidden.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: The server cannot find the requested resource.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      tags:
+        - Projects
+    patch:
+      operationId: updateProject
+      summary: Update Project
+      parameters:
+        - name: projectId
+          in: path
+          required: true
+          schema:
+            allOf:
+              - $ref: '#/components/schemas/uuid'
+            readOnly: true
+      responses:
+        '200':
+          description: The request has succeeded.
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - data
+                properties:
+                  data:
+                    allOf:
+                      - $ref: '#/components/schemas/Project'
+                    description: The item
+        '400':
+          description: The server could not understand the request due to invalid syntax.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Access is unauthorized.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Access is forbidden.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: The server cannot find the requested resource.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      tags:
+        - Projects
+      requestBody:
+        required: true
+        content:
+          application/merge-patch+json:
+            schema:
+              $ref: '#/components/schemas/ProjectMergePatchUpdate'
+    delete:
+      operationId: deleteProject
+      summary: Delete Project
+      parameters:
+        - name: projectId
+          in: path
+          required: true
+          schema:
+            allOf:
+              - $ref: '#/components/schemas/uuid'
+            readOnly: true
+      responses:
+        '204':
+          description: 'There is no content to send for this request, but the headers may be useful. '
+        '400':
+          description: The server could not understand the request due to invalid syntax.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Access is unauthorized.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Access is forbidden.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: The server cannot find the requested resource.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      tags:
+        - Projects
+  /tenant:
+    get:
+      operationId: listTenants
+      summary: List All Tenants
+      parameters: []
+      responses:
+        '200':
+          description: The request has succeeded.
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - data
+                  - meta
+                  - links
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Tenant'
+                    description: The list of items
+                  meta:
+                    type: object
+                    properties:
+                      total:
+                        type: integer
+                        format: int32
+                        description: The total number of items
+                      perPage:
+                        type: integer
+                        format: int32
+                        description: The number of items per page
+                      page:
+                        type: integer
+                        format: int32
+                        description: The current page number
+                    required:
+                      - total
+                      - perPage
+                      - page
+                  links:
+                    type: object
+                    properties:
+                      next:
+                        type: string
+                        description: The URL of the next page
+                      prev:
+                        type: string
+                        description: The URL of the previous page
+        '400':
+          description: The server could not understand the request due to invalid syntax.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Access is unauthorized.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Access is forbidden.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: The server cannot find the requested resource.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      tags:
+        - Tenants
+    post:
+      operationId: createTenant
+      summary: Create New Tenant
+      parameters: []
+      responses:
+        '200':
+          description: The request has succeeded.
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - data
+                properties:
+                  data:
+                    allOf:
+                      - $ref: '#/components/schemas/Tenant'
+                    description: The item
+        '400':
+          description: The server could not understand the request due to invalid syntax.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Access is unauthorized.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Access is forbidden.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: The server cannot find the requested resource.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      tags:
+        - Tenants
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TenantCreate'
+  /tenant/{tenantId}:
+    get:
+      operationId: getTenantById
+      summary: Get Tenant by ID
+      parameters:
+        - name: tenantId
+          in: path
+          required: true
+          schema:
+            allOf:
+              - $ref: '#/components/schemas/uuid'
+            readOnly: true
+      responses:
+        '200':
+          description: The request has succeeded.
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - data
+                properties:
+                  data:
+                    allOf:
+                      - $ref: '#/components/schemas/Tenant'
+                    description: The item
+        '400':
+          description: The server could not understand the request due to invalid syntax.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Access is unauthorized.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Access is forbidden.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: The server cannot find the requested resource.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      tags:
+        - Tenants
+    patch:
+      operationId: updateTenant
+      summary: Update Tenant
+      parameters:
+        - name: tenantId
+          in: path
+          required: true
+          schema:
+            allOf:
+              - $ref: '#/components/schemas/uuid'
+            readOnly: true
+      responses:
+        '200':
+          description: The request has succeeded.
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - data
+                properties:
+                  data:
+                    allOf:
+                      - $ref: '#/components/schemas/Tenant'
+                    description: The item
+        '400':
+          description: The server could not understand the request due to invalid syntax.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Access is unauthorized.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Access is forbidden.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: The server cannot find the requested resource.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      tags:
+        - Tenants
+      requestBody:
+        required: true
+        content:
+          application/merge-patch+json:
+            schema:
+              $ref: '#/components/schemas/TenantMergePatchUpdate'
+    delete:
+      operationId: deleteTenant
+      summary: Delete Tenant
+      parameters:
+        - name: tenantId
+          in: path
+          required: true
+          schema:
+            allOf:
+              - $ref: '#/components/schemas/uuid'
+            readOnly: true
+      responses:
+        '200':
+          description: The request has succeeded.
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - data
+                properties:
+                  data:
+                    allOf:
+                      - $ref: '#/components/schemas/Tenant'
+                    description: The item
+        '400':
+          description: The server could not understand the request due to invalid syntax.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Access is unauthorized.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Access is forbidden.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: The server cannot find the requested resource.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      tags:
+        - Tenants
+security:
+  - BearerAuth: []
+components:
+  schemas:
+    DateTime:
+      type: string
+      format: date-time
+      description: '[RFC3339](https://tools.ietf.org/html/rfc3339) formatted date-time string in UTC.'
+      examples:
+        - '2023-01-01T01:01:01.001Z'
+    Error:
+      type: object
+      required:
+        - status
+        - detail
+      properties:
+        status:
+          type: integer
+          format: int16
+          minimum: 400
+          maximum: 599
+          description: The HTTP status code generated by the origin server for this occurrence of the problem.
+          examples:
+            - 400
+        detail:
+          type: string
+          description: A human-readable explanation specific to this occurrence of the problem.
+          examples:
+            - The request body must be a JSON object.
+      unevaluatedProperties:
+        anyOf:
+          - type: string
+          - type: integer
+    Project:
+      type: object
+      required:
+        - id
+        - createdAt
+        - tenantId
+        - name
+      properties:
+        id:
+          allOf:
+            - $ref: '#/components/schemas/uuid'
+          readOnly: true
+        createdAt:
+          allOf:
+            - $ref: '#/components/schemas/DateTime'
+          readOnly: true
+        updatedAt:
+          allOf:
+            - $ref: '#/components/schemas/DateTime'
+          readOnly: true
+        tenantId:
+          $ref: '#/components/schemas/uuid'
+        name:
+          type: string
+    ProjectCreate:
+      type: object
+      required:
+        - tenantId
+        - name
+      properties:
+        tenantId:
+          $ref: '#/components/schemas/uuid'
+        name:
+          type: string
+    ProjectMergePatchUpdate:
+      type: object
+      properties:
+        name:
+          type: string
+      description: ''
+    Tenant:
+      type: object
+      required:
+        - id
+        - createdAt
+        - name
+      properties:
+        id:
+          allOf:
+            - $ref: '#/components/schemas/uuid'
+          readOnly: true
+        createdAt:
+          allOf:
+            - $ref: '#/components/schemas/DateTime'
+          readOnly: true
+        updatedAt:
+          allOf:
+            - $ref: '#/components/schemas/DateTime'
+          readOnly: true
+        name:
+          type: string
+        decisionTreeId:
+          $ref: '#/components/schemas/uuid'
+    TenantCreate:
+      type: object
+      required:
+        - name
+      properties:
+        name:
+          type: string
+        decisionTreeId:
+          $ref: '#/components/schemas/uuid'
+    TenantMergePatchUpdate:
+      type: object
+      properties:
+        name:
+          type: string
+        decisionTreeId:
+          anyOf:
+            - $ref: '#/components/schemas/uuid'
+            - type: 'null'
+      description: ''
+    uuid:
+      type: string
+      format: uuid
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: Bearer
