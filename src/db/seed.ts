@@ -1,31 +1,26 @@
 // encore exec -- npx tsx ./seed.ts
 
-import { de, faker } from "@faker-js/faker";
+import { faker } from "@faker-js/faker";
 import { generateApiKeyData } from "@/Auth/api-key/service";
 import { prisma as authPrisma } from "../Auth/database";
 import {
   ApiKey,
-  ApiKeyPermission,
-  ApiKeyRoles,
   IdentityProvider,
   Permission,
   Role,
   RolePermissions,
   User,
-  UserEmail,
   UserIdentity,
-  UserTenant,
-  UserTenantPermission,
   UserTenantRole,
+  UserTenantPermission,
 } from "../Auth/db/client";
 import { prisma as tenantPrisma } from "../Tenant/database";
-import { Tenant, Project } from "../Tenant/db/client";
+import { Tenant, Project, ProjectUser } from "../Tenant/db/client";
 import * as entities from "../_shared/entities";
 
 faker.seed(88);
 
-// Generate unique emails
-const emails = faker.helpers.uniqueArray(faker.internet.email, 1000);
+const DEFAULT_ID = "00000000-0000-0000-0000-000000000000";
 
 let otherUsersExist = false;
 
@@ -36,23 +31,30 @@ for (let i = 0; i < 10; i++) {
   otherUsersExist = true;
 }
 
-const userEmails = users.flatMap((user) =>
-  faker.helpers.multiple(() => createUserEmail(user), {
-    count: { min: 1, max: 2 },
+const identityProviders = [
+  {
+    id: DEFAULT_ID,
+    name: "Roots",
+    domainHint: "rootsautomation.com",
+    hostnames: ["rootsautomation.com", "roots.ai"],
+    ...created(true),
+    ...updated(0),
+    ...deleted(0),
+  },
+  ...faker.helpers.multiple(createIdentityProvider, {
+    count: 3,
   }),
-);
-
-const identityProviders = faker.helpers.multiple(createIdentityProvider, {
-  count: 3,
-});
+];
 
 const userIdentities: UserIdentity[] = [];
 for (const user of users) {
+  // Skip the default user for identities
+  if (user.id === DEFAULT_ID) {
+    continue;
+  }
+
   const identityProvider = faker.helpers.arrayElement(identityProviders);
-  const emailId = faker.helpers.arrayElement(
-    userEmails.filter((email) => email.userId === user.id),
-  ).id;
-  userIdentities.push(createUserIdentity(user, identityProvider, emailId));
+  userIdentities.push(createUserIdentity(user, identityProvider));
 }
 
 const permissions: Permission[] = [];
@@ -73,10 +75,19 @@ const tenants = faker.helpers.multiple(createTenant, {
 
 const roleNames = ["ROOTS_INTERNAL_ADMIN", "ADMIN", "ANNOTATOR"];
 const roles: Role[] = [];
+for (const name of roleNames) {
+  roles.push(createRole(name));
+}
 for (const tenant of tenants) {
-  for (const name of roleNames) {
-    roles.push(createRole(name, tenant));
-  }
+  const name = faker.word.noun({ length: { min: 3, max: 5 } }).toUpperCase();
+  faker.helpers.multiple(
+    () => {
+      roles.push(createRole(name, tenant));
+    },
+    {
+      count: { min: 1, max: 3 },
+    },
+  );
 }
 
 const rolePermissions: RolePermissions[] = [];
@@ -112,36 +123,21 @@ for (let i = 0; i < 10; i++) {
   apiKeys.push(await createApiKey());
 }
 
-const apiKeyPermissions: ApiKeyPermission[] = [];
-const apiKeyRoles: ApiKeyRoles[] = [];
-for (const apiKey of apiKeys) {
-  const permissionsForApiKey = faker.helpers.arrayElements(permissions, {
-    min: 2,
-    max: 3,
-  });
-  for (const permission of permissionsForApiKey) {
-    apiKeyPermissions.push(createApiKeyPermission(apiKey, permission));
-  }
-
-  const role = faker.helpers.arrayElement(
-    roles.filter((role) => role.tenantId === apiKey.tenantId),
-  );
-  apiKeyRoles.push(createApiKeyRole(apiKey, role));
-}
-
-const userTenants = [];
+const projectUsers = [];
 const userTenantPermissions: UserTenantPermission[] = [];
 const userTenantRoles: UserTenantRole[] = [];
 for (const user of users) {
   const tenant = faker.helpers.arrayElement(tenants);
   const tenantProjects = faker.helpers.arrayElements(
-    projects.filter((project) => (project.tenantId = tenant.id)),
+    projects.filter((project) => project.tenantId === tenant.id),
     {
       min: 1,
       max: 3,
     },
   );
-  userTenants.push(createUserTenant(user, tenant, tenantProjects));
+  for (const project of tenantProjects) {
+    projectUsers.push(createProjectUser(user, tenant, project));
+  }
 
   const permissionsForUser = faker.helpers.arrayElements(permissions, {
     min: 1,
@@ -154,9 +150,9 @@ for (const user of users) {
   }
 
   const role = faker.helpers.arrayElement(
-    roles.filter((role) => role.tenantId === tenant.id),
+    roles.filter((role) => role.tenantId === tenant.id || !role.tenantId),
   );
-  userTenantRoles.push(createUserTenantRole(user, role));
+  userTenantRoles.push(createuserTenantRole(user, role, tenant.id));
 }
 
 /**
@@ -166,12 +162,10 @@ function userId() {
   return faker.helpers.arrayElement(users).id;
 }
 
-function created() {
+function created(byDefaultUser: boolean = false) {
   return {
     createdAt: faker.date.past(),
-    createdBy: otherUsersExist
-      ? userId()
-      : "00000000-0000-0000-0000-000000000000",
+    createdBy: byDefaultUser || !otherUsersExist ? DEFAULT_ID : userId(),
   };
 }
 
@@ -214,6 +208,12 @@ async function createApiKey(): Promise<ApiKey> {
         max: 3,
       },
     ),
+    permissions: faker.helpers
+      .arrayElements(permissions, {
+        min: 2,
+        max: 3,
+      })
+      .map((p) => `${p.scope}:${p.action}`),
     ...created(),
     ...deleted(),
     expiresAt: faker.datatype.boolean()
@@ -224,31 +224,11 @@ async function createApiKey(): Promise<ApiKey> {
   console.log(
     `Generated ${key.deletedAt ? "DELETED" : "ACTIVE"} API Key:`,
     apiKey,
+    key.id,
     tenantId,
   );
 
   return key;
-}
-
-function createApiKeyPermission(
-  apiKey: ApiKey,
-  permission: Permission,
-): ApiKeyPermission {
-  return {
-    apiKeyId: apiKey.id,
-    permissionId: permission.id,
-    tenantId: apiKey.tenantId,
-    ...created(),
-  };
-}
-
-function createApiKeyRole(apiKey: ApiKey, role: Role): ApiKeyRoles {
-  return {
-    apiKeyId: apiKey.id,
-    tenantId: apiKey.tenantId,
-    roleId: role.id,
-    ...created(),
-  };
 }
 
 function createIdentityProvider(): IdentityProvider {
@@ -270,7 +250,7 @@ function createPermission(scope: string, action: string): Permission {
     id: faker.string.uuid(),
     scope,
     action,
-    ...created(),
+    ...created(true),
   };
 }
 
@@ -285,14 +265,14 @@ function createProject(tenant: Tenant): Project {
   };
 }
 
-function createRole(name: Role["name"], tenant: Tenant): Role {
+function createRole(name: Role["name"], tenant?: Tenant): Role {
   return {
     id: faker.string.uuid(),
-    tenantId: tenant.id,
+    tenantId: tenant ? tenant.id : null,
     name,
-    ...created(),
+    ...created(!tenant),
     ...updated(),
-    ...deleted(),
+    ...deleted(tenant ? 0.5 : 0),
   };
 }
 
@@ -312,7 +292,7 @@ function createTenant(): Tenant {
   const tenant = {
     id: faker.string.uuid(),
     name: faker.company.name(),
-    decisionTreeId: null,
+    decisionTreeCustomerId: faker.string.uuid(),
     ...created(),
     ...updated(),
     ...deleted(),
@@ -322,49 +302,45 @@ function createTenant(): Tenant {
 }
 
 function createUser(): User {
+  // Default user is always present and is deactivated
   const status = faker.helpers.arrayElement(
-    otherUsersExist
-      ? ["INVITED", "ACTIVE", "DEACTIVATED"]
-      : ["INVITED", "ACTIVE"],
+    otherUsersExist ? ["INVITED", "ACTIVE", "DEACTIVATED"] : ["DEACTIVATED"],
   );
 
+  const firstName = faker.person.firstName();
+  const lastName = faker.person.lastName();
+
   const user = {
-    id: faker.string.uuid(),
-    firstName: faker.person.firstName(),
-    lastName: faker.person.lastName(),
+    id: otherUsersExist ? faker.string.uuid() : DEFAULT_ID,
+    firstName,
+    lastName,
+    email: otherUsersExist
+      ? faker.internet.email({
+          firstName,
+          lastName,
+        })
+      : "-@roots.ai",
     status: status,
     createdAt: faker.date.past(),
     createdBy:
       otherUsersExist && faker.datatype.boolean(0.7)
         ? faker.helpers.arrayElement(users).id
-        : "00000000-0000-0000-0000-000000000000",
+        : DEFAULT_ID,
     ...updated(),
     activatedAt: status !== "INVITED" ? faker.date.recent() : null,
-    ...deleted(status === "DEACTIVATED" ? 1 : 0),
+    ...deleted(!otherUsersExist || status === "DEACTIVATED" ? 1 : 0),
   };
 
   return user;
 }
 
-function createUserEmail(user: User): UserEmail {
-  return {
-    id: faker.string.uuid(),
-    userId: user.id,
-    email: emails.pop()!,
-    ...created(),
-    ...updated(0),
-    ...deleted(0),
-  };
-}
-
 function createUserIdentity(
   user: User,
   identityProvider: IdentityProvider,
-  emailId: string,
 ): UserIdentity {
   return {
+    id: faker.string.uuid(),
     userId: user.id,
-    emailId: emailId,
     identityProviderId: identityProvider.id,
     identityProviderUserId: faker.string.uuid(),
     createdAt: faker.date.past(),
@@ -373,15 +349,15 @@ function createUserIdentity(
   };
 }
 
-function createUserTenant(
+function createProjectUser(
   user: User,
   tenant: Tenant,
-  projects: Project[],
-): UserTenant {
+  project: Project,
+): ProjectUser {
   return {
     userId: user.id,
     tenantId: tenant.id,
-    projectIds: projects.map((project) => project.id),
+    projectId: project.id,
     ...created(),
     ...updated(),
     ...deleted(),
@@ -401,10 +377,14 @@ function createUserTenantPermission(
   };
 }
 
-function createUserTenantRole(user: User, role: Role): UserTenantRole {
+function createuserTenantRole(
+  user: User,
+  role: Role,
+  tenantId: string,
+): UserTenantRole {
   return {
     userId: user.id,
-    tenantId: role.tenantId,
+    tenantId: tenantId,
     roleId: role.id,
     ...created(),
   };
@@ -419,11 +399,6 @@ try {
     data: users,
   });
   console.log("Users seeded successfully");
-
-  await authPrisma.userEmail.createMany({
-    data: userEmails,
-  });
-  console.log("User emails seeded successfully");
 
   await authPrisma.identityProvider.createMany({
     data: identityProviders,
@@ -455,21 +430,6 @@ try {
   });
   console.log("Api keys seeded successfully");
 
-  await authPrisma.apiKeyPermission.createMany({
-    data: apiKeyPermissions,
-  });
-  console.log("Api key permissions seeded successfully");
-
-  await authPrisma.apiKeyRoles.createMany({
-    data: apiKeyRoles,
-  });
-  console.log("Api key roles seeded successfully");
-
-  await authPrisma.userTenant.createMany({
-    data: userTenants,
-  });
-  console.log("User tenants seeded successfully");
-
   await authPrisma.userTenantPermission.createMany({
     data: userTenantPermissions,
   });
@@ -495,6 +455,11 @@ try {
     data: projects,
   });
   console.log("Projects seeded successfully");
+
+  await tenantPrisma.projectUser.createMany({
+    data: projectUsers,
+  });
+  console.log("User projects seeded successfully");
 } catch (error) {
   console.error("Error seeding:", error);
 } finally {
