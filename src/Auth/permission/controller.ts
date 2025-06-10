@@ -20,13 +20,11 @@ export class PermissionController {
   static async listPermissions({
     scope,
     page = 1,
-    apiKeyId,
     userId,
   }: ListPermissionsDto) {
     const { data, total } = await permissionService.findMany({
       scope,
       page,
-      apiKeyId,
       userId,
     });
 

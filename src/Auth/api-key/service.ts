@@ -25,6 +25,7 @@ const apiKeySelect: ApiKeySelect = {
   id: true,
   tenantId: true,
   projectIds: true,
+  permissions: true,
   apiKeyPrefix: true,
   apiKeyHash: false, // Don't return the hashed key
   expiresAt: true,
@@ -64,17 +65,12 @@ export const apiKeyService: ApiKeyService<ApiKeyResponseDto> = {
   },
 
   findById: async (tenantId, id) => {
-    const [apiKey, { data: roles }, { data: permissions }] = await Promise.all([
-      _getApiKey({ id, tenantId }),
-      Auth.listRoles({ apiKeyId: id }),
-      Auth.listPermissions({ apiKeyId: id }),
-    ]);
+    const apiKey = await _getApiKey({
+      tenantId,
+      id,
+    });
 
-    return {
-      ...apiKey,
-      permissions: permissions.map(omitMetadata),
-      roles: roles.map(omitMetadata),
-    };
+    return apiKey;
   },
 
   create: async (tenantId, data: CreateApiKeyDto) => {
@@ -109,7 +105,7 @@ export const apiKeyService: ApiKeyService<ApiKeyResponseDto> = {
 
     return await prisma.apiKey.update({
       data: { deletedAt: new Date(), deletedBy: authData.userID },
-      where: { apiKeyId: { id, tenantId } },
+      where: { apiKeyId: { tenantId, id } },
       select: apiKeySelect,
     });
   },
@@ -134,8 +130,6 @@ async function _getApiKey(
     ...(includeHash
       ? {
           apiKeyHash: includeHash, // Include the hashed key only if requested
-          roles: rolesSelect,
-          permissions: permissionsSelect,
         }
       : {}),
   };
@@ -152,7 +146,8 @@ async function _getApiKey(
 
   // Destructure the data to control what is returned
   // and avoid leaking sensitive information like apiKeyHash
-  const { id, apiKeyPrefix, tenantId, projectIds, expiresAt } = data;
+  const { id, apiKeyPrefix, apiKeyHash, tenantId, projectIds, expiresAt } =
+    data;
 
   return {
     id,
@@ -163,9 +158,7 @@ async function _getApiKey(
     isExpired: isExpired(expiresAt),
     ...(includeHash
       ? {
-          apiKeyHash: data.apiKeyHash,
-          permissions: flattenPermissions(data.permissions),
-          roles: flattenRoles(data.roles),
+          apiKeyHash,
         }
       : {}),
   };

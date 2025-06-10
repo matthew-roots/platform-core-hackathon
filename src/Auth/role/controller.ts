@@ -18,12 +18,7 @@ import type { UserRolesDto } from "@/Auth/role/dto/user-roles.dto";
 
 export class RoleController {
   @ApiPermission(roleEntity, "list")
-  static async listRoles({
-    page = 1,
-    apiKeyId,
-    userId,
-    tenantId,
-  }: ListRolesDto) {
+  static async listRoles({ page = 1, userId, tenantId }: ListRolesDto) {
     const authData = getAuthDataOrThrow();
 
     if (tenantId) {
@@ -32,7 +27,6 @@ export class RoleController {
 
     const { data, total } = await roleService.findMany(authData.tenantId, {
       page,
-      apiKeyId,
       userId,
     });
 

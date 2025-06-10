@@ -5,6 +5,5 @@ import { ListDto } from "@/_shared/service-interfaces";
 
 export interface ListPermissionsDto extends ListDto {
   scope?: Query<string>;
-  apiKeyId?: Query<string & IsUUID>;
   userId?: Query<string & IsUUID>;
 }
