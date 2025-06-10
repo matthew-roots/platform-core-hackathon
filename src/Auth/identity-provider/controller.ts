@@ -1,7 +1,11 @@
 import { APIError } from "encore.dev/api";
 import { identityProviderEntity } from "@/_shared/entities";
 import { ApiPermission } from "@/_shared/permissions/decorator";
-import { singleResponse, paginatedResponse } from "@/_shared/utils";
+import {
+  singleResponse,
+  paginatedResponse,
+  noContentResponse,
+} from "@/_shared/utils";
 import { identityProviderService } from "@/Auth/identity-provider/service";
 import type { IdentityProviderResponseDto } from "@/Auth/identity-provider/dto/identity-provider-response.dto";
 import type { ListIdentityProvidersDto } from "@/Auth/identity-provider/dto/list-identity-providers.dto";
@@ -52,5 +56,7 @@ export class IdentityProviderController {
     if (!data) {
       throw APIError.notFound("Identity provider not found");
     }
+
+    return noContentResponse();
   }
 }

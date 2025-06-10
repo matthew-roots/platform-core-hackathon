@@ -6,6 +6,8 @@ import {
   singleResponse,
   paginatedResponse,
   checkTenantAccess,
+  checkProjectAccess,
+  noContentResponse,
 } from "@/_shared/utils";
 import { projectService } from "@/Tenant/project/service";
 import { CreateProjectDto } from "@/Tenant/project/dto/create-project.dto";
@@ -41,11 +43,7 @@ export class ProjectController {
   static async getProjectById({ id }: ProjectByIdDto) {
     const authData = getAuthDataOrThrow();
 
-    if (!authData.projectIds.includes(id)) {
-      throw APIError.permissionDenied(
-        "You are not allowed to access this project",
-      );
-    }
+    checkProjectAccess(id);
 
     const data = await projectService.findById(authData.tenantId, id);
     if (!data) {
@@ -60,12 +58,7 @@ export class ProjectController {
     const authData = getAuthDataOrThrow();
 
     checkTenantAccess(project.tenantId);
-
-    if (!authData.projectIds.includes(project.id)) {
-      throw APIError.permissionDenied(
-        "You are not allowed to access this project",
-      );
-    }
+    checkProjectAccess(project.id);
 
     const data = await projectService.update(
       project.tenantId,
@@ -83,16 +76,14 @@ export class ProjectController {
   static async deleteProject({ id }: ProjectByIdDto) {
     const authData = getAuthDataOrThrow();
 
-    if (!authData.projectIds.includes(id)) {
-      throw APIError.permissionDenied(
-        "You are not allowed to access this project",
-      );
-    }
+    checkProjectAccess(id);
 
     const data = await projectService.delete(authData.tenantId, id);
     if (!data) {
       throw APIError.notFound("Project not found");
     }
+
+    return noContentResponse();
   }
 
   @ApiPermission(projectEntity, "add")

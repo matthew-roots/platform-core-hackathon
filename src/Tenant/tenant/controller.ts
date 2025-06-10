@@ -5,6 +5,7 @@ import {
   singleResponse,
   paginatedResponse,
   checkTenantAccess,
+  noContentResponse,
 } from "@/_shared/utils";
 import { tenantService } from "@/Tenant/tenant/service";
 import { ListTenantsDto } from "@/Tenant/tenant/dto/list-tenants.dto";
@@ -61,5 +62,7 @@ export class TenantController {
     if (!data) {
       throw APIError.notFound("Tenant not found");
     }
+
+    return noContentResponse();
   }
 }

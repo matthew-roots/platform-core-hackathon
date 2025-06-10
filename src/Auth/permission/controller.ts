@@ -6,6 +6,7 @@ import {
   paginatedResponse,
   getAuthDataOrThrow,
   checkTenantAccess,
+  noContentResponse,
 } from "@/_shared/utils";
 import { permissionService } from "@/Auth/permission/service";
 import type { PermissionResponseDto } from "@/Auth/permission/dto/permission-response.dto";
@@ -54,6 +55,8 @@ export class PermissionController {
     if (!data) {
       throw APIError.notFound("Permission not found");
     }
+
+    return noContentResponse();
   }
 
   @ApiPermission(permissionEntity, "grant")

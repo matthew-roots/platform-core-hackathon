@@ -18,6 +18,16 @@ export function checkTenantAccess(tenantId: tenantId) {
   }
 }
 
+export function checkProjectAccess(projectId: string) {
+  const authData = getAuthDataOrThrow();
+
+  if (!authData.projectIds.includes(projectId)) {
+    throw APIError.permissionDenied(
+      "You are not allowed to access this project",
+    );
+  }
+}
+
 export const getAuthDataOrThrow = () => {
   const authData = getAuthData();
   if (!authData) {

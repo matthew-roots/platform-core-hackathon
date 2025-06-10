@@ -5,6 +5,7 @@ import {
   singleResponse,
   paginatedResponse,
   getAuthDataOrThrow,
+  noContentResponse,
 } from "@/_shared/utils";
 import { userService } from "@/Auth/user/service";
 import type { UserResponseDto } from "@/Auth/user/dto/user-response.dto";
@@ -66,5 +67,7 @@ export class UserController {
     if (!data) {
       throw APIError.notFound("User not found");
     }
+
+    return noContentResponse();
   }
 }

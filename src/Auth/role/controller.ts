@@ -6,6 +6,7 @@ import {
   singleResponse,
   paginatedResponse,
   checkTenantAccess,
+  noContentResponse,
 } from "@/_shared/utils";
 import { roleService } from "@/Auth/role/service";
 import type { RoleResponseDto } from "@/Auth/role/dto/role-response.dto";
@@ -76,11 +77,17 @@ export class RoleController {
     if (!data) {
       throw APIError.notFound("Role not found");
     }
+
+    return noContentResponse();
   }
 
   @ApiPermission(roleEntity, "grant")
   static async assignRolesToUser(data: UserRolesDto) {
     checkTenantAccess(data.tenantId);
+
+    if (data.roleIds.length === 0) {
+      throw APIError.invalidArgument("At least one role must be specified");
+    }
 
     const assignments = await roleService.grant(
       data.tenantId,
@@ -94,6 +101,10 @@ export class RoleController {
   @ApiPermission(roleEntity, "revoke")
   static async removeRolesFromUser(data: UserRolesDto) {
     checkTenantAccess(data.tenantId);
+
+    if (data.roleIds.length === 0) {
+      throw APIError.invalidArgument("At least one role must be specified");
+    }
 
     await roleService.revoke(data.tenantId, data.userId, data.roleIds);
 

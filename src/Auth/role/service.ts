@@ -147,10 +147,6 @@ export const roleService: RoleService<RoleResponseDto> = {
   update: async (tenantId, id, roleData: UpdateRoleDto) => {
     const authData = getAuthDataOrThrow();
 
-    if (roleData.permissionIds.length === 0) {
-      throw new Error("Role must have at least one permission");
-    }
-
     const role = await prisma.$transaction(async (tx) => {
       const role = await tx.role.update({
         data: {
@@ -246,10 +242,6 @@ export const roleService: RoleService<RoleResponseDto> = {
 
   grant: async (tenantId, userId, roleIds) => {
     const authData = getAuthDataOrThrow();
-
-    if (roleIds.length === 0) {
-      throw new Error("No roles to assign");
-    }
 
     const { count } = await prisma.userTenantRole.createMany({
       data: roleIds.map((roleId) => ({

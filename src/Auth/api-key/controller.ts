@@ -7,6 +7,7 @@ import {
   singleResponse,
   paginatedResponse,
   checkTenantAccess,
+  noContentResponse,
 } from "@/_shared/utils";
 import type { ApiKey } from "@/Auth/models";
 import { apiKeyService } from "@/Auth/api-key/service";
@@ -64,5 +65,7 @@ export class ApiKeyController {
     if (!data) {
       throw APIError.notFound("API key not found");
     }
+
+    return noContentResponse();
   }
 }
