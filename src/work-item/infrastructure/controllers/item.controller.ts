@@ -1,43 +1,44 @@
 import { api, APIError, ErrCode } from "encore.dev/api";
 import { getAuthData } from "~encore/auth";
-import { prisma } from "../../database";
 import { ItemService } from "../../domain/services/item.service";
-import { PrismaItemRepository } from "../adapters/repositories/prisma-item.repository";
-import { AzureEventHubAdapter } from "../adapters/events/azure-event-hub.adapter";
+import { CosmosItemRepository } from "../adapters/repositories/cosmos-item.repository";
 import { CreateItemUseCase } from "../../application/use-cases/items/create-item.usecase";
 import { GetItemUseCase } from "../../application/use-cases/items/get-item.usecase";
-import { ListItemsUseCase } from "../../application/use-cases/items/list-items.usecase";
 import { UpdateItemUseCase } from "../../application/use-cases/items/update-item.usecase";
 import { DeleteItemUseCase } from "../../application/use-cases/items/delete-item.usecase";
-import { CreateItemRequestDto, GetItemsRequestDto, UpdateItemRequestDto, ItemResponseDto, ItemsListResponseDto } from "../../application/dtos/item.dto";
+import { ListItemsUseCase } from "../../application/use-cases/items/list-items.usecase";
+import { GetNextItemUseCase } from "../../application/use-cases/items/get-next-item.usecase";
+import { CreateItemRequestDto, GetItemsRequestDto, UpdateItemRequestDto, GetNextItemRequestDto, ItemResponseDto, ItemsListResponseDto, NextItemResponseDto } from "../../application/dtos/item.dto";
+import { ItemRequestMapper } from "../mappers/item-request.mapper";
+import { ItemResponseMapper } from "../mappers/item-response.mapper";
+import { SingleResponse, PaginatedListResponse  } from "../../../_shared/responses";
+import { IsUUID } from "../../../_shared/validations";
+import { getCosmosConfig } from "../config/cosmos.config";
 
 // Set up dependencies using the hexagonal architecture pattern
-const itemRepository = new PrismaItemRepository(prisma);
-const eventsService = new AzureEventHubAdapter();
-const itemService = new ItemService(itemRepository, eventsService);
+const { client, databaseId } = getCosmosConfig();
+const itemRepository = new CosmosItemRepository(client, databaseId); // Use CosmosDB repository with configuration
+const itemService = new ItemService(itemRepository);
 
 // Initialize use cases
 const createItemUseCase = new CreateItemUseCase(itemService);
 const getItemUseCase = new GetItemUseCase(itemService);
-const listItemsUseCase = new ListItemsUseCase(itemService);
 const updateItemUseCase = new UpdateItemUseCase(itemService);
 const deleteItemUseCase = new DeleteItemUseCase(itemService);
+const listItemsUseCase = new ListItemsUseCase(itemService);
+const getNextItemUseCase = new GetNextItemUseCase(itemService);
 
 /**
  * Create a new item
  */
-export const createItem = api<CreateItemRequestDto, ItemResponseDto>(
+export const createItem = api<CreateItemRequestDto, SingleResponse<ItemResponseDto>>(
   { method: "POST", path: "/items", auth: true },
-  async (params: CreateItemRequestDto): Promise<ItemResponseDto> => {
+  async (params: CreateItemRequestDto): Promise<SingleResponse<ItemResponseDto>> => {
     try {
       const auth = getAuthData();
-      console.log("asdsakldjaskldjkslajdklasjdklasjlkdjlk");
-      // Note: We're not accessing auth data directly as we don't know what the token will contain
-      return await createItemUseCase.execute({
-        ...params,
-        // Use the data provided in the request
-        assignedBy: params.assignedBy,
-      });
+      const createInput = ItemRequestMapper.toCreateInput(params, auth.tenantId);
+      const item = await createItemUseCase.execute(createInput);
+      return ItemResponseMapper.toSingleResponse(item);
     } catch (err) {
       console.error("Error creating item:", err);
       throw new APIError(ErrCode.Internal, "Failed to create item");
@@ -48,12 +49,14 @@ export const createItem = api<CreateItemRequestDto, ItemResponseDto>(
 /**
  * Get item by ID
  */
-export const getItemById = api<{ id: string }, ItemResponseDto>(
+export const getItemById = api<{ id: string & IsUUID }, SingleResponse<ItemResponseDto>>(
   { method: "GET", path: "/items/:id", auth: true },
-  async ({ id }: { id: string }): Promise<ItemResponseDto> => {
+  async ({ id }: { id: string & IsUUID }): Promise<SingleResponse<ItemResponseDto>> => {
     try {
-      // Auth check is handled by the auth: true flag
-      return await getItemUseCase.executeById(id);
+      const auth = getAuthData();
+      console.log(`Getting item by ID: ${id} for tenant: ${auth.tenantId}`);
+      const item = await getItemUseCase.executeById(id, auth.tenantId);
+      return ItemResponseMapper.toSingleResponse(item);
     } catch (err) {
       if (err instanceof APIError) {
         throw err;
@@ -65,52 +68,101 @@ export const getItemById = api<{ id: string }, ItemResponseDto>(
 );
 
 /**
- * Get item by project ID and display ID
+ * Get item by automation ID
  */
-export const getItemByDisplayId = api<{ projectId: string, displayId: number }, ItemResponseDto>(
-  { method: "GET", path: "/projects/:projectId/items/:displayId", auth: true },
-  async ({ projectId, displayId }: { projectId: string, displayId: number }): Promise<ItemResponseDto> => {
+export const getItemByAutomationId = api<{ automationId: string & IsUUID }, SingleResponse<ItemResponseDto>>(
+  { method: "GET", path: "/items/by-automation-id/:automationId", auth: true },
+  async ({ automationId }: { automationId: string & IsUUID }): Promise<SingleResponse<ItemResponseDto>> => {
     try {
-      // Convert string displayId to bigint
-      return await getItemUseCase.executeByDisplayId(projectId, displayId);
+      const auth = getAuthData();
+      const item = await getItemUseCase.executeByAutomationId(automationId, auth.tenantId);
+      return ItemResponseMapper.toSingleResponse(item);
     } catch (err) {
       if (err instanceof APIError) {
         throw err;
       }
-      console.error("Error getting item by display ID:", err);
+      console.error("Error getting item by automation ID:", err);
       throw new APIError(ErrCode.Internal, "Failed to get item");
     }
   }
 );
 
 /**
- * List items with filtering
+ * Requeue a work item by automation ID
  */
-export const listItems = api<GetItemsRequestDto, ItemsListResponseDto>(
-  { method: "GET", path: "/items", auth: true },
-  async (params: GetItemsRequestDto): Promise<ItemsListResponseDto> => {
+export const requeueItem = api<{ automationId: string & IsUUID }, SingleResponse<ItemResponseDto>>(
+  { method: "POST", path: "/items/requeue", auth: true },
+  async ({ automationId }: { automationId: string & IsUUID }): Promise<SingleResponse<ItemResponseDto>> => {
     try {
-      // Use only the filters provided in the request
-      return await listItemsUseCase.execute(params);
+      // Find the existing item by automation ID and create a copy
+      const auth = getAuthData();
+      const existingItem = await getItemUseCase.executeByAutomationId(automationId, auth.tenantId);
+      const createInput = {
+        tenantId: existingItem.tenantId,
+        projectId: existingItem.projectId,
+        automationId: existingItem.automationId,
+        clientId: existingItem.clientId,
+        priority: existingItem.priority,
+        statusId: 1, // Reset to initial status
+        data: existingItem.data,
+        assignedBy: existingItem.assignedBy,
+      };
+      const newItem = await createItemUseCase.execute(createInput);
+      return ItemResponseMapper.toSingleResponse(newItem);
     } catch (err) {
-      console.error("Error listing items:", err);
-      throw new APIError(ErrCode.Internal, "Failed to list items");
+      if (err instanceof APIError) {
+        throw err;
+      }
+      console.error("Error requeuing item:", err);
+      throw new APIError(ErrCode.Internal, "Failed to requeue item");
     }
   }
 );
 
 /**
- * List items by project ID
+ * Get next item in queue
  */
-export const listItemsByProject = api<{ projectId: string } & GetItemsRequestDto, ItemsListResponseDto>(
-  { method: "GET", path: "/projects/:projectId/items", auth: true },
-  async (params: { projectId: string } & GetItemsRequestDto): Promise<ItemsListResponseDto> => {
+export const getNextItem = api<GetNextItemRequestDto, SingleResponse<NextItemResponseDto>>(
+  { method: "POST", path: "/items/next", auth: true },
+  async (params: GetNextItemRequestDto): Promise<SingleResponse<NextItemResponseDto>> => {
     try {
-      const { projectId, ...filters } = params;
-      return await listItemsUseCase.executeByProject(projectId, filters);
+      const auth = getAuthData();
+      console.log(`Getting next item for project: ${params.projectId}, tenant: ${auth.tenantId}, user: ${auth.userID}`);
+      
+      const filters = ItemRequestMapper.toNextItemFilters(params, auth.tenantId);
+      const { item, previousStatus } = await getNextItemUseCase.execute(filters, auth.userID);
+      
+      return ItemResponseMapper.toNextItemSingleResponse(item, previousStatus);
     } catch (err) {
-      console.error("Error listing project items:", err);
-      throw new APIError(ErrCode.Internal, "Failed to list project items");
+      if (err instanceof APIError) {
+        throw err;
+      }
+      console.error("Error getting next item:", err);
+      throw new APIError(ErrCode.Internal, "Failed to get next item");
+    }
+  }
+);
+
+/**
+ * Get items by project ID with optional filtering and pagination
+ */
+export const getItemsByProjectId = api<{projectId: string & IsUUID}, PaginatedListResponse<ItemResponseDto>>(
+  { method: "GET", path: "/projects/:projectId/items", auth: true },
+  async ({ projectId }: { projectId: string & IsUUID }): Promise<PaginatedListResponse<ItemResponseDto>> => {
+    try {
+      const auth = getAuthData();
+      const filters = {
+        tenantId: auth.tenantId,
+      };
+      
+      const result = await listItemsUseCase.executeByProject(projectId, filters);
+      return ItemResponseMapper.toPaginatedResponse(result);
+    } catch (err) {
+      if (err instanceof APIError) {
+        throw err;
+      }
+      console.error("Error getting items by project ID:", err);
+      throw new APIError(ErrCode.Internal, "Failed to get items");
     }
   }
 );
@@ -118,13 +170,15 @@ export const listItemsByProject = api<{ projectId: string } & GetItemsRequestDto
 /**
  * Update item
  */
-export const updateItem = api<{ id: string } & UpdateItemRequestDto, ItemResponseDto>(
-  { method: "PUT", path: "/items/:id", auth: true },
-  async (params: { id: string } & UpdateItemRequestDto): Promise<ItemResponseDto> => {
+export const updateItem = api<{ id: string & IsUUID } & UpdateItemRequestDto, SingleResponse<ItemResponseDto>>(
+  { method: "PATCH", path: "/items/:id", auth: true },
+  async (params: { id: string & IsUUID } & UpdateItemRequestDto): Promise<SingleResponse<ItemResponseDto>> => {
     try {
       const { id, ...updateData } = params;
-      // Use only the data provided in the request
-      return await updateItemUseCase.execute(id, updateData);
+      const auth = getAuthData();
+      const updateInput = ItemRequestMapper.toUpdateInput(updateData);
+      const item = await updateItemUseCase.execute(id, auth.tenantId, updateInput);
+      return ItemResponseMapper.toSingleResponse(item);
     } catch (err) {
       if (err instanceof APIError) {
         throw err;
@@ -138,11 +192,12 @@ export const updateItem = api<{ id: string } & UpdateItemRequestDto, ItemRespons
 /**
  * Delete item
  */
-export const deleteItem = api<{ id: string }, void>(
+export const deleteItem = api<{ id: string & IsUUID }, void>(
   { method: "DELETE", path: "/items/:id", auth: true },
-  async ({ id }: { id: string }): Promise<void> => {
+  async ({ id }: { id: string & IsUUID }): Promise<void> => {
     try {
-      await deleteItemUseCase.execute(id);
+      const auth = getAuthData();
+      await deleteItemUseCase.execute(id, auth.tenantId);
     } catch (err) {
       if (err instanceof APIError) {
         throw err;
@@ -154,38 +209,48 @@ export const deleteItem = api<{ id: string }, void>(
 );
 
 /**
- * Get all items in the database without requiring authentication
- * This endpoint returns all items without pagination or filtering
+ * List all containers in Azure Cosmos DB (for testing connection)
  */
-export const getAllItems = api<{}, ItemsListResponseDto>(
-  { method: "GET", path: "/public/items", expose: true },
-  async (): Promise<ItemsListResponseDto> => {
+export const listCosmosContainers = api<{}, { containers: string[] }>(
+  { method: "GET", path: "/cosmos/containers", auth: false },
+  async (): Promise<{ containers: string[] }> => {
     try {
-      console.log("getAllItems endpoint called");
+      const { client, databaseId } = getCosmosConfig();
       
-      // Debug: Check if we can access the database directly
-      const itemCount = await prisma.item.count();
-      console.log(`Direct database check - Total items in database: ${itemCount}`);
+      // Get the database
+      const database = client.database(databaseId);
       
-      // List some details about recent items to verify what's in the DB
-      if (itemCount > 0) {
-        const sampleItems = await prisma.item.findMany({
-          take: 3,
-          orderBy: { createdAt: 'desc' }
-        });
-        console.log(`Sample items: ${sampleItems.map(item => item.id).join(', ')}`);
-      }
+      // List all containers in the database
+      const { resources: containers } = await database.containers.readAll().fetchAll();
       
-      // Call the list items use case with default settings
-      // Passing empty object will use default pagination and no filters
-      const result = await listItemsUseCase.execute({});
+      // Extract container ids
+      const containerIds = containers.map(container => container.id);
       
-      console.log(`Items found through use case: ${result.items.length}, total: ${result.total}`);
+      console.log(`Found ${containerIds.length} containers in database '${databaseId}':`, containerIds);
       
-      return result;
+      return {
+        containers: containerIds
+      };
     } catch (err) {
-      console.error("Error getting all items:", err);
-      throw new APIError(ErrCode.Internal, "Failed to retrieve items");
+      console.error("Error listing Cosmos DB containers:", err);
+      throw new APIError(ErrCode.Internal, `Failed to list containers: ${err instanceof Error ? err.message : 'Unknown error'}`);
+    }
+  }
+);
+
+// Legacy endpoints for backward compatibility
+export const getItemByDisplayId = api<{ projectId: string & IsUUID, displayId: number }, SingleResponse<ItemResponseDto>>(
+  { method: "GET", path: "/projects/:projectId/items/:displayId", auth: true },
+  async ({ projectId, displayId }: { projectId: string & IsUUID, displayId: number }): Promise<SingleResponse<ItemResponseDto>> => {
+    try {
+      const item = await getItemUseCase.executeByDisplayId(projectId, displayId);
+      return ItemResponseMapper.toSingleResponse(item);
+    } catch (err) {
+      if (err instanceof APIError) {
+        throw err;
+      }
+      console.error("Error getting item by display ID:", err);
+      throw new APIError(ErrCode.Internal, "Failed to get item");
     }
   }
 );

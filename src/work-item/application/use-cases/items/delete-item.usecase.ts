@@ -2,7 +2,7 @@ import { ItemService } from "../../../domain/services/item.service";
 import { APIError, ErrCode } from "encore.dev/api";
 
 /**
- * Use case for deleting an existing item
+ * Use case for deleting an item
  */
 export class DeleteItemUseCase {
   constructor(private itemService: ItemService) {}
@@ -10,14 +10,11 @@ export class DeleteItemUseCase {
   /**
    * Execute the use case
    */
-  async execute(id: string): Promise<void> {
-    // Check if the item exists
-    const existingItem = await this.itemService.findItemById(id);
-    if (!existingItem) {
+  async execute(id: string, tenantId: string): Promise<void> {
+    try {
+      await this.itemService.deleteItem(id, tenantId);
+    } catch (error) {
       throw new APIError(ErrCode.NotFound, `Item with ID ${id} not found`);
     }
-    
-    // Call domain service to delete the item
-    await this.itemService.deleteItem(id);
   }
 }

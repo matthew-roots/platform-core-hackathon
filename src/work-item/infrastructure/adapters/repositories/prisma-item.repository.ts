@@ -1,7 +1,6 @@
 import { PrismaClient } from "../../../prisma/client";
 import { Item, CreateItemInput, UpdateItemInput } from "../../../domain/entities/item.entity";
 import { ItemRepository, ItemFilters, ItemPaginated } from "../../../domain/ports/repositories/item.repository";
-import { randomUUID } from "crypto";
 
 /**
  * Prisma implementation of the ItemRepository
@@ -92,6 +91,21 @@ export class PrismaItemRepository implements ItemRepository {
       where: {
         projectId,
         displayId,
+        deletedAt: null
+      },
+      include: {
+        status: true
+      }
+    });
+    
+    return item ? this.mapToItemEntity(item) : null;
+  }
+
+  async findByAutomationId(projectId: string, automationId: string): Promise<Item | null> {
+    const item = await this.prisma.item.findFirst({
+      where: {
+        projectId,
+        automationId,
         deletedAt: null
       },
       include: {

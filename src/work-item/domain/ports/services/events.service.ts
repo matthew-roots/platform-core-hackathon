@@ -26,6 +26,7 @@ export enum EventType {
   ITEM_UPDATED = 'item.updated',
   ITEM_DELETED = 'item.deleted',
   ITEM_ASSIGNED = 'item.assigned',
+  ITEM_LOCKED = 'item.locked',
   ITEM_STATUS_CHANGED = 'item.status.changed',
   DOCUMENT_ADDED = 'document.added',
   DOCUMENT_REMOVED = 'document.removed',

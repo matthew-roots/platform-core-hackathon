@@ -1,14 +1,13 @@
 import { Item, CreateItemInput, UpdateItemInput } from "../entities/item.entity";
-import { ItemRepository, ItemFilters, ItemPaginated } from "../ports/repositories/item.repository";
-import { EventsService, EventType } from "../ports/services/events.service";
+import { ItemRepository, ItemFilters, ItemPaginated, NextItemFilters } from "../ports/repositories/item.repository";
+import { WorkItemStatus, getWorkItemStatusName } from "../../../_shared/constants";
 
 /**
  * Item service contains core business logic for working with items
  */
 export class ItemService {
   constructor(
-    private itemRepository: ItemRepository,
-    private eventsService?: EventsService
+    private itemRepository: ItemRepository
   ) {}
 
   /**
@@ -25,18 +24,13 @@ export class ItemService {
     
     const item = await this.itemRepository.create(itemData);
     
-    // Publish event if events service is available
-    // if (this.eventsService) {
-    //   await this.eventsService.publishEvent(EventType.ITEM_CREATED, item);
-    // }
-    
     return item;
   }
   
   /**
    * Find item by ID
    */
-  async findItemById(id: string, tenantId?: string): Promise<Item | null> {
+  async findItemById(id: string, tenantId: string): Promise<Item | null> {
     return this.itemRepository.findById(id, tenantId);
   }
   
@@ -45,6 +39,10 @@ export class ItemService {
    */
   async findItemByDisplayId(projectId: string, displayId: number): Promise<Item | null> {
     return this.itemRepository.findByDisplayId(projectId, displayId);
+  }
+
+  async findItemByAutomationId(projectId: string, automationId: string): Promise<Item | null> {
+    return this.itemRepository.findByAutomationId(projectId, automationId);
   }
   
   /**
@@ -64,7 +62,7 @@ export class ItemService {
   /**
    * Update an existing item
    */
-  async updateItem(id: string, data: UpdateItemInput, tenantId?: string): Promise<Item> {
+  async updateItem(id: string, tenantId: string, data: UpdateItemInput): Promise<Item> {
     // Ensure the item exists
     const existingItem = await this.itemRepository.findById(id, tenantId);
     if (!existingItem) {
@@ -77,28 +75,13 @@ export class ItemService {
       lastUpdatedBy: data.lastUpdatedBy || existingItem.lastUpdatedBy,
     }, existingItem.tenantId);
     
-    // Publish event if events service is available
-    if (this.eventsService) {
-      await this.eventsService.publishEvent(EventType.ITEM_UPDATED, updatedItem);
-      
-      // If status changed, publish additional event
-      if (data.statusId && data.statusId !== existingItem.statusId) {
-        await this.eventsService.publishEvent(EventType.ITEM_STATUS_CHANGED, {
-          itemId: id,
-          tenantId: existingItem.tenantId, 
-          oldStatusId: existingItem.statusId,
-          newStatusId: data.statusId,
-        });
-      }
-    }
-    
     return updatedItem;
   }
-  
+
   /**
    * Delete an item
    */
-  async deleteItem(id: string, tenantId?: string): Promise<void> {
+  async deleteItem(id: string, tenantId: string): Promise<void> {
     // Ensure the item exists
     const existingItem = await this.itemRepository.findById(id, tenantId);
     if (!existingItem) {
@@ -106,20 +89,12 @@ export class ItemService {
     }
     
     await this.itemRepository.delete(id, existingItem.tenantId);
-    
-    // Publish event if events service is available
-    if (this.eventsService) {
-      await this.eventsService.publishEvent(EventType.ITEM_DELETED, { 
-        id, 
-        tenantId: existingItem.tenantId 
-      });
-    }
   }
   
   /**
    * Assign an item to a user
    */
-  async assignItem(id: string, assignedTo: string, assignedBy: string, tenantId?: string): Promise<Item> {
+  async assignItem(id: string, assignedTo: string, assignedBy: string, tenantId: string): Promise<Item> {
     // Get the item first to ensure it exists and to get tenant ID if not provided
     const existingItem = await this.itemRepository.findById(id, tenantId);
     if (!existingItem) {
@@ -128,23 +103,13 @@ export class ItemService {
     
     const item = await this.itemRepository.assignItem(id, assignedTo, assignedBy, existingItem.tenantId);
     
-    // Publish event if events service is available
-    if (this.eventsService) {
-      await this.eventsService.publishEvent(EventType.ITEM_ASSIGNED, {
-        itemId: id,
-        tenantId: existingItem.tenantId,
-        assignedTo,
-        assignedBy,
-      });
-    }
-    
     return item;
   }
   
   /**
    * Lock an item to prevent concurrent edits
    */
-  async lockItem(id: string, lockedBy: string, tenantId?: string): Promise<Item> {
+  async lockItem(id: string, lockedBy: string, tenantId: string): Promise<Item> {
     // Get the item first to ensure it exists and to get tenant ID if not provided
     const existingItem = await this.itemRepository.findById(id, tenantId);
     if (!existingItem) {
@@ -157,13 +122,38 @@ export class ItemService {
   /**
    * Unlock an item
    */
-  async unlockItem(id: string, tenantId?: string): Promise<Item> {
+  async unlockItem(id: string, tenantId: string): Promise<Item> {
     // Get the item first to ensure it exists and to get tenant ID if not provided
     const existingItem = await this.itemRepository.findById(id, tenantId);
     if (!existingItem) {
       throw new Error(`Item with ID ${id} not found`);
     }
-    
+
     return this.itemRepository.unlockItem(id, existingItem.tenantId);
+  }
+
+  /**
+   * Find the next available item based on queue criteria
+   */
+  async findNextItem(filters: NextItemFilters): Promise<Item | null> {
+    return this.itemRepository.findNextItem(filters);
+  }
+
+  /**
+   * Lock an item and update its status to IN_PROGRESS
+   * This is typically called when getting the next item from a queue
+   */
+  async lockAndProgressItem(id: string, lastUpdatedBy: string, tenantId: string): Promise<Item> {
+    const updateData: UpdateItemInput = {
+      locked: true,
+      lockedBy: lastUpdatedBy,
+      statusId: WorkItemStatus.IN_PROGRESS,
+      statusName: getWorkItemStatusName(WorkItemStatus.IN_PROGRESS),
+      lastUpdatedBy
+    };
+
+    const updatedItem = await this.updateItem(id, tenantId, updateData);
+
+    return updatedItem;
   }
 }

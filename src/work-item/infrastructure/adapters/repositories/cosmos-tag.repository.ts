@@ -1,0 +1,144 @@
+import { CosmosClient, Container } from '@azure/cosmos';
+import { TagRepository } from '../../../domain/ports/repositories/tag.repository';
+import { EmbeddedTag, ProjectTagSummary, TagService } from '../../../domain/services/tag.service';
+import { IsUUID } from '../../../../_shared/validations';
+
+/**
+ * Cosmos DB implementation of the TagRepository
+ * Works with embedded tags within item documents
+ */
+export class CosmosTagRepository implements TagRepository {
+  private itemsContainer: Container;
+
+  constructor(
+    cosmosClient: CosmosClient,
+    databaseId: string = 'WorkItemManager'
+  ) {
+    const database = cosmosClient.database(databaseId);
+    this.itemsContainer = database.container('Items');
+  }
+
+  /**
+   * Add a tag to an item
+   */
+  async addTagToItem(itemId: string & IsUUID, tenantId: string & IsUUID, tagName: string): Promise<EmbeddedTag[]> {
+    // Validate tag name
+    const validation = TagService.validateTagName(tagName);
+    if (!validation.isValid) {
+      throw new Error(validation.error);
+    }
+
+    // Get the current item
+    const { resource: item } = await this.itemsContainer.item(itemId, tenantId).read();
+    if (!item || item.deletedAt) {
+      throw new Error(`Item with ID ${itemId} not found`);
+    }
+
+    // Get existing tags and add new tag
+    const existingTags: EmbeddedTag[] = item.tags || [];
+    const updatedTags = TagService.addTagToItem(existingTags, tagName);
+
+    // Update the item with new tags
+    const now = new Date();
+    await this.itemsContainer
+      .item(itemId, tenantId)
+      .patch([
+        { op: 'replace', path: '/tags', value: updatedTags },
+        { op: 'replace', path: '/updatedAt', value: now }
+      ]);
+
+    return updatedTags;
+  }
+
+  /**
+   * Remove tags from an item by tag IDs
+   */
+  async removeTagsFromItem(itemId: string & IsUUID, tenantId: string & IsUUID, tagIds: string[]): Promise<EmbeddedTag[]> {
+    // Get the current item
+    const { resource: item } = await this.itemsContainer.item(itemId, tenantId).read();
+    if (!item || item.deletedAt) {
+      throw new Error(`Item with ID ${itemId} not found`);
+    }
+
+    // Get existing tags and remove specified tags
+    const existingTags: EmbeddedTag[] = item.tags || [];
+    const updatedTags = TagService.removeTagsFromItem(existingTags, tagIds);
+
+    // Update the item with modified tags
+    const now = new Date();
+    await this.itemsContainer
+      .item(itemId, tenantId)
+      .patch([
+        { op: 'replace', path: '/tags', value: updatedTags },
+        { op: 'replace', path: '/updatedAt', value: now }
+      ]);
+
+    return updatedTags;
+  }
+
+  /**
+   * Get all tags for a specific item
+   */
+  async getTagsForItem(itemId: string & IsUUID, tenantId: string & IsUUID): Promise<EmbeddedTag[]> {
+    const { resource: item } = await this.itemsContainer.item(itemId, tenantId).read();
+    if (!item || item.deletedAt) {
+      throw new Error(`Item with ID ${itemId} not found`);
+    }
+
+    return item.tags || [];
+  }
+
+  /**
+   * Get aggregated tags for a project
+   */
+  async getProjectTags(projectId: string & IsUUID, tenantId: string & IsUUID): Promise<ProjectTagSummary[]> {
+    const querySpec = {
+      query: `
+        SELECT c.tags 
+        FROM c 
+        WHERE c.tenantId = @tenantId 
+        AND c.projectId = @projectId 
+        AND NOT IS_DEFINED(c.deletedAt)
+        AND IS_DEFINED(c.tags)
+        AND ARRAY_LENGTH(c.tags) > 0
+      `,
+      parameters: [
+        { name: '@tenantId', value: tenantId },
+        { name: '@projectId', value: projectId }
+      ]
+    };
+
+    const { resources: items } = await this.itemsContainer.items.query(querySpec).fetchAll();
+    
+    // Extract all tags arrays and aggregate them
+    const allTagsArrays: EmbeddedTag[][] = items.map(item => item.tags || []);
+    return TagService.aggregateProjectTags(allTagsArrays);
+  }
+
+  /**
+   * Find items that have a specific tag
+   */
+  async findItemsByTag(tagValue: string, projectId: string & IsUUID, tenantId: string & IsUUID): Promise<string[]> {
+    const normalizedTagValue = tagValue.toLowerCase();
+    
+    const querySpec = {
+      query: `
+        SELECT c.id 
+        FROM c 
+        JOIN tag IN c.tags
+        WHERE c.tenantId = @tenantId 
+        AND c.projectId = @projectId 
+        AND NOT IS_DEFINED(c.deletedAt)
+        AND LOWER(tag.value) = @tagValue
+      `,
+      parameters: [
+        { name: '@tenantId', value: tenantId },
+        { name: '@projectId', value: projectId },
+        { name: '@tagValue', value: normalizedTagValue }
+      ]
+    };
+
+    const { resources: items } = await this.itemsContainer.items.query(querySpec).fetchAll();
+    return items.map(item => item.id);
+  }
+}

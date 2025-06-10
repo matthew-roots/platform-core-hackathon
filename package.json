@@ -13,7 +13,11 @@
     "db:tenant:studio": "export PRISMA_TENANT_DB_URL=\"$(encore db conn-uri tenant)\" && echo $PRISMA_TENANT_DB_URL && prisma studio --schema=./src/tenant/prisma/schema.prisma",
     "db:work-item:migrate": "npx prisma migrate dev --schema=./src/work-item/prisma/schema.prisma",
     "db:work-item:seed": "encore exec -- npx tsx ./src/work-item/prisma/seed.ts",
-    "db:work-item:studio": "export PRISMA_WORK_ITEM_DB_URL=postgresql://mds8w:shadow-d0n2skd37mcslml5qi80@127.0.0.1:9500/work_item?sslmode=disable && echo $PRISMA_WORK_ITEM_DB_URL && prisma studio --schema=./src/work-item/prisma/schema.prisma",
+    "db:work-item:studio": "export PRISMA_WORK_ITEM_DB_URL=postgresql://platform-core:d0nnj9t37mcqjv1lhkng@127.0.0.1:9500/work_item?sslmode=disable && echo $PRISMA_WORK_ITEM_DB_URL && prisma studio --schema=./src/work-item/prisma/schema.prisma",
+    "start:work-item": "docker compose up -d && encore run",
+    "cosmos:init": "npx tsx initCosmos.ts && npx tsx scripts/seedCosmos.ts",
+    "cosmos:init:only": "npx tsx initCosmos.ts",
+    "cosmos:seed": "npx tsx scripts/seedCosmos.ts",
     "test": "vitest run",
     "test:watch": "vitest",
     "test:work-item": "vitest run src/work-item",
@@ -22,6 +26,7 @@
   "devDependencies": {
     "@faker-js/faker": "^9.8.0",
     "@types/node": "^20.5.7",
+    "@types/uuid": "^10.0.0",
     "json2yaml": "^1.1.0",
     "prisma": "^6.8.2",
     "prisma-dbml-generator": "^0.12.0",
@@ -31,10 +36,14 @@
     "vitest": "^1.6.1"
   },
   "dependencies": {
+    "@azure/cosmos": "^4.4.1",
+    "@azure/identity": "^4.10.0",
     "@prisma/client": "^6.8.2",
+    "dotenv": "^16.5.0",
     "encore.dev": "^1.47.2",
+    "kysely": "^0.28.2",
     "ts-node": "10.9.2",
-    "kysely": "^0.28.2"
+    "uuid": "^11.1.0"
   },
   "packageManager": "pnpm@10.10.0+sha512.d615db246fe70f25dcfea6d8d73dee782ce23e2245e3c4f6f888249fb568149318637dca73c2c5c8ef2a4ca0d5657fb9567188bfab47f566d1ee6ce987815c39"
 }

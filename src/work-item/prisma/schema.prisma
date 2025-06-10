@@ -1,6 +1,6 @@
 datasource db {
     provider = "postgresql"
-    url      = "postgresql://mds8w:shadow-d0n2skd37mcslml5qi80@127.0.0.1:9500/work_item?sslmode=disable"
+    url      = "postgresql://platform-core:shadow-d0nnj9t37mcqjv1lhkng@127.0.0.1:9500/work_item?sslmode=disable"
 }
 
 generator client {

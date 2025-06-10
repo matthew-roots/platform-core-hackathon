@@ -1,5 +1,5 @@
 import { ItemService } from "../../../domain/services/item.service";
-import { ItemResponseDto } from "../../dtos/item.dto";
+import { Item } from "../../../domain/entities/item.entity";
 import { APIError, ErrCode } from "encore.dev/api";
 
 /**
@@ -11,60 +11,36 @@ export class GetItemUseCase {
   /**
    * Get item by ID
    */
-  async executeById(id: string): Promise<ItemResponseDto> {
-    const item = await this.itemService.findItemById(id);
+  async executeById(id: string, tenantId: string): Promise<Item> {
+    const item = await this.itemService.findItemById(id, tenantId);
     if (!item) {
       throw new APIError(ErrCode.NotFound, `Item with ID ${id} not found`);
     }
     
-    return {
-      id: item.id,
-      tenantId: item.tenantId,
-      displayId: item.displayId,
-      projectId: item.projectId,
-      automationId: item.automationId,
-      clientId: item.clientId,
-      data: item.data,
-      assignedTo: item.assignedTo,
-      assignedBy: item.assignedBy,
-      locked: item.locked,
-      lockedBy: item.lockedBy,
-      priority: item.priority,
-      lastUpdatedBy: item.lastUpdatedBy,
-      statusId: item.statusId,
-      attempts: item.attempts,
-      createdAt: item.createdAt,
-      updatedAt: item.updatedAt
-    };
+    return item;
   }
   
   /**
    * Get item by project ID and display ID
    */
-  async executeByDisplayId(projectId: string, displayId: number): Promise<ItemResponseDto> {
+  async executeByDisplayId(projectId: string, displayId: number): Promise<Item> {
     const item = await this.itemService.findItemByDisplayId(projectId, displayId);
     if (!item) {
       throw new APIError(ErrCode.NotFound, `Item with display ID ${displayId} not found in project ${projectId}`);
     }
     
-    return {
-      id: item.id,
-      tenantId: item.tenantId,
-      displayId: item.displayId,
-      projectId: item.projectId,
-      automationId: item.automationId,
-      clientId: item.clientId,
-      data: item.data,
-      assignedTo: item.assignedTo,
-      assignedBy: item.assignedBy,
-      locked: item.locked,
-      lockedBy: item.lockedBy,
-      priority: item.priority,
-      lastUpdatedBy: item.lastUpdatedBy,
-      statusId: item.statusId,
-      attempts: item.attempts,
-      createdAt: item.createdAt,
-      updatedAt: item.updatedAt
-    };
+    return item;
+  }
+
+  /**
+   * Get item by automation ID
+   */
+  async executeByAutomationId(automationId: string, tenantId: string): Promise<Item> {
+    const item = await this.itemService.findItemByAutomationId(automationId, tenantId);
+    if (!item) {
+      throw new APIError(ErrCode.NotFound, `Item with automation ID ${automationId} not found`);
+    }
+    
+    return item;
   }
 }

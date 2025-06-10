@@ -1,22 +1,26 @@
 /**
  * Item entity representing core domain object
  */
+
+import { IsUUID } from "../../../_shared/validations"
 export interface Item {
-  id: string;
-  tenantId: string;
+  id: string & IsUUID;
+  tenantId: string & IsUUID;
   displayId?: number;
-  projectId: string;
-  automationId: string;
+  projectId: string & IsUUID;
+  automationId: string & IsUUID;
   clientId: string;
   data: Record<string, any>;
-  assignedTo: string;
-  assignedBy: string;
+  assignedTo: string & IsUUID;
+  assignedBy: string & IsUUID;
   locked: boolean;
-  lockedBy: string;
+  lockedBy: string & IsUUID;
   priority: number;
-  lastUpdatedBy: string;
+  lastUpdatedBy: string & IsUUID;
   statusId: number;
+  statusName: string;
   attempts: number;
+  nextReviewDate?: Date | null;
   createdAt: Date;
   updatedAt: Date;
   deletedAt?: Date | null;
@@ -26,15 +30,17 @@ export interface Item {
  * Input for creating a new Item
  */
 export interface CreateItemInput {
-  tenantId: string;
-  projectId: string;
-  automationId?: string;
+  tenantId: string & IsUUID;
+  projectId: string & IsUUID;
+  automationId?: string & IsUUID;
   clientId?: string;
   data?: Record<string, any>;
-  assignedTo?: string;
-  assignedBy?: string;
+  assignedTo?: string & IsUUID;
+  assignedBy?: string & IsUUID;
   priority?: number;
   statusId: number;
+  nextReviewDate?: Date | null;
+  deletedAt?: Date | null;
 }
 
 /**
@@ -42,12 +48,15 @@ export interface CreateItemInput {
  */
 export interface UpdateItemInput {
   data?: Record<string, any>;
-  assignedTo?: string;
-  assignedBy?: string;
+  assignedTo?: string & IsUUID;
+  assignedBy?: string & IsUUID;
   locked?: boolean;
-  lockedBy?: string;
+  lockedBy?: string & IsUUID;
   priority?: number;
-  lastUpdatedBy?: string;
+  lastUpdatedBy?: string & IsUUID;
   statusId?: number;
+  statusName?: string;
   attempts?: number;
+  nextReviewDate?: Date | null;
+  deletedAt?: Date | null;
 }
