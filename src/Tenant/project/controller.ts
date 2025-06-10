@@ -14,7 +14,7 @@ import { CreateProjectDto } from "@/Tenant/project/dto/create-project.dto";
 import { ListProjectsDto } from "@/Tenant/project/dto/list-projects.dto";
 import { MutateProjectDto } from "@/Tenant/project/dto/mutate-project.dto";
 import { ProjectByIdDto } from "@/Tenant/project/dto/project-by-id.dto";
-import { UserProjectsDto } from "@/Tenant/project/dto/user-projects.dto";
+import { UserProjectDto } from "@/Tenant/project/dto/user-project.dto";
 import { ProjectResponseDto } from "./dto/project-response.dto";
 
 export class ProjectController {
@@ -87,7 +87,7 @@ export class ProjectController {
   }
 
   @ApiPermission(projectEntity, "add")
-  static async addUserToTenant(data: UserProjectsDto) {
+  static async addUserToTenant(data: UserProjectDto) {
     checkTenantAccess(data.tenantId);
 
     const membership = await projectService.addUser(data.tenantId, data);
@@ -96,7 +96,7 @@ export class ProjectController {
   }
 
   @ApiPermission(projectEntity, "remove")
-  static async removeUserFromTenant(data: UserProjectsDto) {
+  static async removeUserFromTenant(data: UserProjectDto) {
     checkTenantAccess(data.tenantId);
 
     await projectService.removeUser(data.tenantId, data);
