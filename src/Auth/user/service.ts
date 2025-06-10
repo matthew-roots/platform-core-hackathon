@@ -1,12 +1,9 @@
 import log from "encore.dev/log";
 import { Auth } from "~encore/clients";
 import { getAuthDataOrThrow, getOffset, omitMetadata } from "@/_shared/utils";
-import { prisma } from "@/Auth/database";
-import type {
-  UserWhereUniqueInput,
-  UserUpdateInput,
-} from "@/Auth/db/client/models";
-import { UserStatus } from "@/Auth/db/client/enums";
+import { prisma } from "@/db/connection";
+import type { UserWhereUniqueInput, UserUpdateInput } from "@/db/client/models";
+import { UserStatus } from "@/db/client/enums";
 import type { UserService } from "@/Auth/user/interfaces";
 import type { CreateUserDto } from "@/Auth/user/dto/create-user.dto";
 import type { UpdateUserDto } from "@/Auth/user/dto/update-user.dto";

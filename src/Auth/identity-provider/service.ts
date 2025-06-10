@@ -1,6 +1,6 @@
 import log from "encore.dev/log";
 import { getOffset, getAuthDataOrThrow } from "@/_shared/utils";
-import { prisma } from "@/Auth/database";
+import { prisma } from "@/db/connection";
 import type { IdentityProviderService } from "@/Auth/identity-provider/interfaces";
 import { CreateIdentityProviderDto } from "@/Auth/identity-provider/dto/create-identity-provider.dto";
 import { UpdateIdentityProviderDto } from "@/Auth/identity-provider/dto/update-identity-provider.dto";

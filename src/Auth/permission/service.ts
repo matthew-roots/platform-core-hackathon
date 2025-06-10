@@ -1,10 +1,7 @@
 import log from "encore.dev/log";
 import { getAuthDataOrThrow, getOffset } from "@/_shared/utils";
-import { prisma } from "@/Auth/database";
-import {
-  PermissionSelect,
-  PermissionWhereInput,
-} from "@/Auth/db/client/models";
+import { prisma } from "@/db/connection";
+import { PermissionSelect, PermissionWhereInput } from "@/db/client/models";
 import { PermissionService } from "@/Auth/permission/interfaces";
 import type { ListPermissionsDto } from "@/Auth/permission/dto/list-permissions.dto";
 import type { CreatePermissionDto } from "@/Auth/permission/dto/create-permission.dto";

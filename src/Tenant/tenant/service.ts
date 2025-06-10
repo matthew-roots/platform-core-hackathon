@@ -6,7 +6,7 @@ import {
   SUBSCRIPTION_KEY_HEADER_NAME,
 } from "@/_shared/constants";
 import { getAuthDataOrThrow, getOffset } from "@/_shared/utils";
-import { prisma } from "@/Tenant/database";
+import { prisma } from "@/db/connection";
 import type { TenantService } from "@/Tenant/tenant/interfaces";
 import { ListTenantsDto } from "@/Tenant/tenant/dto/list-tenants.dto";
 import { CreateTenantDto } from "@/Tenant/tenant/dto/create-tenant.dto";

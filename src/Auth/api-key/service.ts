@@ -3,8 +3,8 @@ import { randomBytes } from "crypto";
 import { compare, hash } from "bcrypt";
 import { Auth } from "~encore/clients";
 import { getAuthDataOrThrow, getOffset, omitMetadata } from "@/_shared/utils";
-import { prisma } from "@/Auth/database";
-import { ApiKeySelect, ApiKeyWhereInput } from "@/Auth/db/client/models";
+import { prisma } from "@/db/connection";
+import { ApiKeySelect, ApiKeyWhereInput } from "@/db/client/models";
 import { ApiKey, AuthData, SubjectType } from "@/Auth/models";
 import {
   API_KEY_LENGTH_BYTES,

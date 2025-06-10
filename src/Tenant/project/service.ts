@@ -1,7 +1,7 @@
 import log from "encore.dev/log";
 import { tenantId } from "@/_shared/base-models";
 import { getAuthDataOrThrow, getOffset } from "@/_shared/utils";
-import { prisma } from "@/Tenant/database";
+import { prisma } from "@/db/connection";
 import type { ProjectService } from "@/Tenant/project/interfaces";
 import { CreateProjectDto } from "@/Tenant/project/dto/create-project.dto";
 import { ListProjectsDto } from "@/Tenant/project/dto/list-projects.dto";

@@ -1,7 +1,7 @@
 import log from "encore.dev/log";
 import { getAuthDataOrThrow, getOffset } from "@/_shared/utils";
-import { prisma } from "@/Auth/database";
-import { RoleSelect, RoleWhereInput } from "@/Auth/db/client/models";
+import { prisma } from "@/db/connection";
+import { RoleSelect, RoleWhereInput } from "@/db/client/models";
 import { permissionsSelect } from "@/Auth/permission/constants";
 import { flattenPermissions } from "@/Auth/permission/utils";
 import { CreateRoleDto } from "@/Auth/role/dto/create-role.dto";

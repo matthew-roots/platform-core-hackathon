@@ -1,12 +1,13 @@
 datasource db {
   provider = "postgresql"
-  url      = env("PRISMA_AUTH_DB_URL")
+  url      = env("CORE_DB_URL")
+  schemas  = ["auth", "tenant"]
 }
 
 generator client {
   provider        = "prisma-client"
   output          = "./client"
-  previewFeatures = ["relationJoins", "driverAdapters"]
+  previewFeatures = ["relationJoins", "driverAdapters", "multiSchema"]
   // binaryTargets = ["native", "debian-openssl-3.0.x"]
 }
 
@@ -17,8 +18,8 @@ generator kysely {
 
 generator dbml {
   provider   = "prisma-dbml-generator"
-  output     = "../../../dbml"
-  outputName = "auth.dbml"
+  output     = "../../"
+  outputName = "core.dbml"
 }
 
 model ApiKey {
@@ -39,6 +40,7 @@ model ApiKey {
   @@index([deletedAt, apiKeyPrefix, apiKeyHash], name: "IX_api_key_Lookup")
   @@index([tenantId], name: "IX_api_keys_tenant")
   @@map("api_keys")
+  @@schema("auth")
 }
 
 model IdentityProvider {
@@ -57,6 +59,7 @@ model IdentityProvider {
   userIdentities UserIdentity[]
 
   @@map("identity_providers")
+  @@schema("auth")
 }
 
 model Permission {
@@ -72,6 +75,7 @@ model Permission {
 
   @@unique([scope, action])
   @@map("permissions")
+  @@schema("auth")
 }
 
 model Role {
@@ -91,6 +95,7 @@ model Role {
 
   @@unique(name: "roleId", [tenantId, id])
   @@map("roles")
+  @@schema("auth")
 }
 
 model RolePermissions {
@@ -107,6 +112,7 @@ model RolePermissions {
   @@id([roleId, permissionId])
   @@unique([tenantId, roleId, permissionId])
   @@map("role_permissions")
+  @@schema("auth")
 }
 
 model User {
@@ -130,12 +136,15 @@ model User {
 
   @@unique([email, status], name: "userEmailUnique")
   @@map("users")
+  @@schema("auth")
 }
 
 enum UserStatus {
   INVITED
   ACTIVE
   DEACTIVATED
+
+  @@schema("auth")
 }
 
 model UserIdentity {
@@ -152,10 +161,10 @@ model UserIdentity {
 
   user             User             @relation(fields: [userId], references: [id])
   identityProvider IdentityProvider @relation(fields: [identityProviderId], references: [id])
-  // email            UserEmail        @relation(fields: [emailId], references: [id])
 
   @@unique([identityProviderId, identityProviderUserId])
   @@map("user_identities")
+  @@schema("auth")
 }
 
 model UserTenantPermission {
@@ -172,6 +181,7 @@ model UserTenantPermission {
 
   @@id([userId, tenantId, permissionId])
   @@map("user_tenant_permissions")
+  @@schema("auth")
 }
 
 model UserTenantRole {
@@ -188,4 +198,66 @@ model UserTenantRole {
 
   @@id([userId, tenantId, roleId])
   @@map("user_tenant_roles")
+  @@schema("auth")
+}
+
+model Tenant {
+  id                     String    @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name                   String
+  decisionTreeCustomerId String    @map("decision_tree_customer_id") @db.Uuid
+  // decisionTreeId Int?      @map("decision_tree_id")
+  createdAt              DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy              String    @map("created_by") @db.Uuid
+  updatedAt              DateTime? @updatedAt @map("updated_at") @db.Timestamptz(6)
+  updatedBy              String?   @map("updated_by") @db.Uuid
+  deletedAt              DateTime? @map("deleted_at") @db.Timestamptz(6)
+  deletedBy              String?   @map("deleted_by") @db.Uuid
+
+  projects Project[]
+  users    ProjectUser[]
+
+  @@id(name: "tenantId", [id])
+  @@map("tenants")
+  @@schema("tenant")
+}
+
+model Project {
+  id        String    @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenantId  String    @map("tenant_id") @db.Uuid
+  name      String
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy String    @map("created_by") @db.Uuid
+  updatedAt DateTime? @updatedAt @map("updated_at") @db.Timestamptz(6)
+  updatedBy String?   @map("updated_by") @db.Uuid
+  deletedAt DateTime? @map("deleted_at") @db.Timestamptz(6)
+  deletedBy String?   @map("deleted_by") @db.Uuid
+
+  tenant Tenant        @relation(fields: [tenantId], references: [id])
+  users  ProjectUser[]
+
+  @@id(name: "projectId", [tenantId, id])
+  @@map("projects")
+  @@schema("tenant")
+}
+
+model ProjectUser {
+  tenantId  String @map("tenant_id") @db.Uuid
+  projectId String @map("project_ids") @db.Uuid
+  userId    String @map("user_id") @db.Uuid
+
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy String    @map("created_by") @db.Uuid
+  updatedAt DateTime? @updatedAt @map("updated_at") @db.Timestamptz(6)
+  updatedBy String?   @map("updated_by") @db.Uuid
+  deletedAt DateTime? @map("deleted_at") @db.Timestamptz(6)
+  deletedBy String?   @map("deleted_by") @db.Uuid
+
+  tenant  Tenant  @relation(fields: [tenantId], references: [id])
+  project Project @relation(fields: [tenantId, projectId], references: [tenantId, id], onDelete: Cascade)
+
+  @@id([tenantId, projectId, userId], name: "projectUserId")
+  @@index([tenantId, projectId])
+  @@index([userId])
+  @@map("project_users")
+  @@schema("tenant")
 }

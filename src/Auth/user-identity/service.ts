@@ -1,5 +1,5 @@
 import { getAuthDataOrThrow } from "@/_shared/utils";
-import { prisma } from "@/Auth/database";
+import { prisma } from "@/db/connection";
 
 export interface CreateUserIdentityDto {
   userId: string;

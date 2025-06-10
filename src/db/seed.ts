@@ -2,20 +2,21 @@
 
 import { faker } from "@faker-js/faker";
 import { generateApiKeyData } from "@/Auth/api-key/service";
-import { prisma as authPrisma } from "../Auth/database";
+import { prisma } from "@/db/connection";
 import {
   ApiKey,
   IdentityProvider,
   Permission,
+  Project,
+  ProjectUser,
+  Tenant,
   Role,
   RolePermissions,
   User,
   UserIdentity,
   UserTenantRole,
   UserTenantPermission,
-} from "../Auth/db/client";
-import { prisma as tenantPrisma } from "../Tenant/database";
-import { Tenant, Project, ProjectUser } from "../Tenant/db/client";
+} from "./client";
 import * as entities from "../_shared/entities";
 
 faker.seed(88);
@@ -395,47 +396,47 @@ function createuserTenantRole(
  */
 
 try {
-  await authPrisma.user.createMany({
+  await prisma.user.createMany({
     data: users,
   });
   console.log("Users seeded successfully");
 
-  await authPrisma.identityProvider.createMany({
+  await prisma.identityProvider.createMany({
     data: identityProviders,
   });
   console.log("Identity providers seeded successfully");
 
-  await authPrisma.userIdentity.createMany({
+  await prisma.userIdentity.createMany({
     data: userIdentities,
   });
   console.log("User identities seeded successfully");
 
-  await authPrisma.permission.createMany({
+  await prisma.permission.createMany({
     data: permissions,
   });
   console.log("Permissions seeded successfully");
 
-  await authPrisma.role.createMany({
+  await prisma.role.createMany({
     data: roles,
   });
   console.log("Roles seeded successfully");
 
-  await authPrisma.rolePermissions.createMany({
+  await prisma.rolePermissions.createMany({
     data: rolePermissions,
   });
   console.log("Role permissions seeded successfully");
 
-  await authPrisma.apiKey.createMany({
+  await prisma.apiKey.createMany({
     data: apiKeys,
   });
   console.log("Api keys seeded successfully");
 
-  await authPrisma.userTenantPermission.createMany({
+  await prisma.userTenantPermission.createMany({
     data: userTenantPermissions,
   });
   console.log("User permissions seeded successfully");
 
-  await authPrisma.userTenantRole.createMany({
+  await prisma.userTenantRole.createMany({
     data: userTenantRoles,
   });
   console.log("User roles seeded successfully");
@@ -443,20 +444,21 @@ try {
   console.error("Error seeding:", error);
 } finally {
   // Disconnect from the database
-  await authPrisma.$disconnect();
+  await prisma.$disconnect();
 }
+
 try {
-  await tenantPrisma.tenant.createMany({
+  await prisma.tenant.createMany({
     data: tenants,
   });
   console.log("Tenants seeded successfully");
 
-  await tenantPrisma.project.createMany({
+  await prisma.project.createMany({
     data: projects,
   });
   console.log("Projects seeded successfully");
 
-  await tenantPrisma.projectUser.createMany({
+  await prisma.projectUser.createMany({
     data: projectUsers,
   });
   console.log("User projects seeded successfully");
@@ -464,5 +466,5 @@ try {
   console.error("Error seeding:", error);
 } finally {
   // Disconnect from the database
-  await tenantPrisma.$disconnect();
+  await prisma.$disconnect();
 }
