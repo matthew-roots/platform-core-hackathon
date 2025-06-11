@@ -28,7 +28,6 @@ model ApiKey {
   apiKeyPrefix String    @map("api_key_prefix") @db.VarChar(8)
   apiKeyHash   String    @map("api_key_hash") @db.VarChar(60)
   projectIds   String[]  @map("project_ids")
-  permissions  String[]  @map("permissions") @db.Text
   expiresAt    DateTime? @map("expires_at") @db.Timestamptz(6)
 
   createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
@@ -36,10 +35,45 @@ model ApiKey {
   deletedAt DateTime? @map("deleted_at") @db.Timestamptz(6)
   deletedBy String?   @map("deleted_by") @db.Uuid
 
+  permissions ApiKeyPermission[]
+  roles       ApiKeyRole[]
+
   @@id(name: "apiKeyId", [tenantId, id])
   @@index([deletedAt, apiKeyPrefix, apiKeyHash], name: "IX_api_key_Lookup")
   @@index([tenantId], name: "IX_api_keys_tenant")
   @@map("api_keys")
+  @@schema("auth")
+}
+
+model ApiKeyPermission {
+  apiKeyId     String @map("api_key_id") @db.Uuid
+  permissionId String @map("permission_id") @db.Uuid
+  tenantId     String @map("tenant_id") @db.Uuid
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy String   @map("created_by") @db.Uuid
+
+  apiKey     ApiKey     @relation(fields: [tenantId, apiKeyId], references: [tenantId, id], onDelete: Cascade)
+  permission Permission @relation(fields: [permissionId], references: [id], onDelete: Cascade)
+
+  @@id([apiKeyId, tenantId, permissionId])
+  @@map("api_key_permissions")
+  @@schema("auth")
+}
+
+model ApiKeyRole {
+  apiKeyId String @map("api_key_id") @db.Uuid
+  tenantId String @map("tenant_id") @db.Uuid
+  roleId   String @map("role_id") @db.Uuid
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy String   @map("created_by") @db.Uuid
+
+  apiKey ApiKey @relation(fields: [tenantId, apiKeyId], references: [tenantId, id], onDelete: Cascade)
+  role   Role   @relation(fields: [roleId], references: [id], onDelete: Cascade)
+
+  @@id([apiKeyId, tenantId, roleId])
+  @@map("api_key_roles")
   @@schema("auth")
 }
 
@@ -70,8 +104,9 @@ model Permission {
   createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
   createdBy String   @map("created_by") @db.Uuid
 
-  roles           RolePermissions[]
-  userPermissions UserTenantPermission[]
+  roles             RolePermissions[]
+  userPermissions   UserTenantPermission[]
+  apiKeyPermissions ApiKeyPermission[]
 
   @@unique([scope, action])
   @@map("permissions")
@@ -92,6 +127,7 @@ model Role {
 
   permissions RolePermissions[]
   userRoles   UserTenantRole[]
+  apiKeyRoles ApiKeyRole[]
 
   @@unique(name: "roleId", [tenantId, id])
   @@map("roles")
@@ -150,7 +186,7 @@ enum UserStatus {
 model UserIdentity {
   id                     String @id @default(uuid(7)) @db.Uuid
   userId                 String @map("user_id") @db.Uuid
-  // emailId                String @unique @map("email_id") @db.Uuid
+  emailId                String @unique @map("email_id") @db.Uuid
   identityProviderId     String @map("identity_provider_id") @db.Uuid
   identityProviderUserId String @map("identity_provider_user_id") @db.VarChar(255) // immutable identifier for the user in the identity provider
 

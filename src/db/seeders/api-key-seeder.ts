@@ -1,5 +1,5 @@
 import { faker } from "@faker-js/faker";
-import { ApiKey, Tenant, Project, Permission } from "../client";
+import { ApiKey, Tenant, Project, Permission, Role } from "../client";
 import { BaseSeeder } from "./base-seeder";
 import { generateApiKeyData } from "../../Auth/api-key/service";
 
@@ -7,6 +7,7 @@ export class ApiKeySeeder extends BaseSeeder {
   private tenants: Tenant[] = [];
   private projects: Project[] = [];
   private permissions: Permission[] = [];
+  private roles: Role[] = [];
 
   get name(): string {
     return "ApiKey";
@@ -31,6 +32,13 @@ export class ApiKeySeeder extends BaseSeeder {
    */
   setPermissions(permissions: Permission[]): void {
     this.permissions = permissions;
+  }
+
+  /**
+   * Set roles for API key role assignment
+   */
+  setRoles(roles: Role[]): void {
+    this.roles = roles;
   }
 
   async seedBaseData(): Promise<ApiKey[]> {
@@ -61,11 +69,15 @@ export class ApiKeySeeder extends BaseSeeder {
               })
             : [];
 
-        // Get random permissions
+        // Get random permissions (2-5 permissions)
         const selectedPermissions =
           this.permissions.length > 0
             ? faker.helpers.arrayElements(this.permissions, { min: 2, max: 5 })
             : [];
+
+        // Always assign ANNOTATOR role
+        const annotatorRole = this.roles.find((r) => r.name === "ANNOTATOR");
+        const selectedRoles = annotatorRole ? [annotatorRole] : [];
 
         const apiKeyData = {
           id: faker.string.uuid(),
@@ -73,7 +85,6 @@ export class ApiKeySeeder extends BaseSeeder {
           apiKeyPrefix,
           apiKeyHash,
           projectIds: selectedProjects.map((p) => p.id),
-          permissions: selectedPermissions.map((p) => `${p.scope}:${p.action}`),
           expiresAt: faker.datatype.boolean(0.7)
             ? faker.date.future({ years: 1 })
             : null,
@@ -85,6 +96,30 @@ export class ApiKeySeeder extends BaseSeeder {
           data: apiKeyData,
         });
 
+        // Create API key permissions relationships
+        if (selectedPermissions.length > 0) {
+          await this.prisma.apiKeyPermission.createMany({
+            data: selectedPermissions.map((permission) => ({
+              apiKeyId: createdApiKey.id,
+              tenantId: tenant.id,
+              permissionId: permission.id,
+              ...this.created(),
+            })),
+          });
+        }
+
+        // Create API key roles relationships
+        if (selectedRoles.length > 0) {
+          await this.prisma.apiKeyRole.createMany({
+            data: selectedRoles.map((role) => ({
+              apiKeyId: createdApiKey.id,
+              tenantId: tenant.id,
+              roleId: role.id,
+              ...this.created(),
+            })),
+          });
+        }
+
         apiKeys.push(createdApiKey);
 
         this.logger.info(
@@ -93,6 +128,9 @@ export class ApiKeySeeder extends BaseSeeder {
             apiKey: apiKey,
             id: createdApiKey.id,
             tenantId: tenant.id,
+            permissionsCount: selectedPermissions.length,
+            rolesCount: selectedRoles.length,
+            roles: selectedRoles.map((r) => r.name),
           },
         );
       } catch (error) {

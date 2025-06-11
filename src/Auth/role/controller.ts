@@ -8,6 +8,7 @@ import {
   checkTenantAccess,
   noContentResponse,
 } from "@/_shared/utils";
+import { SubjectType } from "@/Auth/models";
 import { roleService } from "@/Auth/role/service";
 import type { RoleResponseDto } from "@/Auth/role/dto/role-response.dto";
 import type { ListRolesDto } from "@/Auth/role/dto/list-roles.dto";
@@ -15,11 +16,26 @@ import type { CreateRoleDto } from "@/Auth/role/dto/create-role.dto";
 import type { UpdateRoleDto } from "@/Auth/role/dto/update-role.dto";
 import type { RoleByIdDto } from "@/Auth/role/dto/role-by-id.dto";
 import type { UserRolesDto } from "@/Auth/role/dto/user-roles.dto";
+import { hasPermissionTo } from "@/_shared/permissions/has-permission-to";
 
 export class RoleController {
-  @ApiPermission(roleEntity, "list")
-  static async listRoles({ page = 1, userId, tenantId }: ListRolesDto) {
+  static async listRoles({
+    page = 1,
+    apiKeyId,
+    userId,
+    tenantId,
+  }: ListRolesDto) {
     const authData = getAuthDataOrThrow();
+
+    // Only require permission check if not accessing own resources
+    const isAccessingOwnApiKey =
+      authData.userType === SubjectType.ApiKey && authData.userID === apiKeyId;
+    const isAccessingOwnUser =
+      authData.userType === SubjectType.User && authData.userID === userId;
+
+    if (!isAccessingOwnApiKey && !isAccessingOwnUser) {
+      hasPermissionTo(authData, "list", roleEntity);
+    }
 
     if (tenantId) {
       checkTenantAccess(tenantId);
@@ -27,6 +43,7 @@ export class RoleController {
 
     const { data, total } = await roleService.findMany(authData.tenantId, {
       page,
+      apiKeyId,
       userId,
     });
 

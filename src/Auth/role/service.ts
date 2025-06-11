@@ -33,11 +33,19 @@ export const roleService: RoleService<RoleResponseDto> = {
    * 1. List all roles for a tenant.
    * 2. List all roles for a specific API key or user.
    */
-  findMany: async (tenantId, { page = 1, userId }: ListRolesDto) => {
+  findMany: async (tenantId, { page = 1, apiKeyId, userId }: ListRolesDto) => {
     const where: RoleWhereInput = {
       ...notDeleted,
-      ...(userId ? {} : whereTenantId(tenantId)),
+      ...(apiKeyId || userId ? {} : whereTenantId(tenantId)),
     };
+
+    if (apiKeyId) {
+      where.apiKeyRoles = {
+        some: {
+          apiKeyId,
+        },
+      };
+    }
 
     if (userId) {
       where.userRoles = {

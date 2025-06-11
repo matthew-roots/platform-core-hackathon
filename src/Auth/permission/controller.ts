@@ -1,6 +1,7 @@
 import { APIError } from "encore.dev/api";
 import { permissionEntity } from "@/_shared/entities";
 import { ApiPermission } from "@/_shared/permissions/decorator";
+import { hasPermissionTo } from "@/_shared/permissions/has-permission-to";
 import {
   singleResponse,
   paginatedResponse,
@@ -8,6 +9,7 @@ import {
   checkTenantAccess,
   noContentResponse,
 } from "@/_shared/utils";
+import { SubjectType } from "@/Auth/models";
 import { permissionService } from "@/Auth/permission/service";
 import type { PermissionResponseDto } from "@/Auth/permission/dto/permission-response.dto";
 import type { ListPermissionsDto } from "@/Auth/permission/dto/list-permissions.dto";
@@ -16,15 +18,28 @@ import type { PermissionByIdDto } from "@/Auth/permission/dto/permission-by-id.d
 import type { UserPermissionsDto } from "@/Auth/permission/dto/user-permissions.dto";
 
 export class PermissionController {
-  @ApiPermission(permissionEntity, "list")
   static async listPermissions({
     scope,
     page = 1,
+    apiKeyId,
     userId,
   }: ListPermissionsDto) {
+    const authData = getAuthDataOrThrow();
+
+    // Only require permission check if not accessing own resources
+    const isAccessingOwnApiKey =
+      authData.userType === SubjectType.ApiKey && authData.userID === apiKeyId;
+    const isAccessingOwnUser =
+      authData.userType === SubjectType.User && authData.userID === userId;
+
+    if (!isAccessingOwnApiKey && !isAccessingOwnUser) {
+      hasPermissionTo(authData, "list", permissionEntity);
+    }
+
     const { data, total } = await permissionService.findMany({
       scope,
       page,
+      apiKeyId,
       userId,
     });
 

@@ -1,4 +1,4 @@
-// encore exec -- npx tsx ./seed-new.ts
+// encore exec -- npx tsx ./seed.ts
 
 import { prisma } from "./connection";
 import { SeedOrchestrator } from "./seed-orchestrator";
@@ -11,18 +11,18 @@ const logger = log.with({ component: "seed-main" });
  */
 async function main() {
   const orchestrator = new SeedOrchestrator(prisma);
-  
+
   try {
     // Get environment from command line args or detect
     const environment = process.argv[2]; // e.g., npm run db:seed development
-    
-    logger.info("Starting database seeding process", { 
-      environment: environment || 'auto-detected',
+
+    logger.info("Starting database seeding process", {
+      environment: environment || "auto-detected",
       args: process.argv.slice(2),
     });
 
     await orchestrator.seed(environment);
-    
+
     logger.info("Database seeding completed successfully");
   } catch (error) {
     logger.error("Database seeding failed", { error });
@@ -38,16 +38,16 @@ async function main() {
  */
 async function reset() {
   const orchestrator = new SeedOrchestrator(prisma);
-  
+
   try {
     const environment = process.argv[3]; // e.g., npm run db:seed reset development
-    
-    logger.info("Starting database reset and seeding", { 
-      environment: environment || 'auto-detected',
+
+    logger.info("Starting database reset and seeding", {
+      environment: environment || "auto-detected",
     });
 
     await orchestrator.reset(environment);
-    
+
     logger.info("Database reset and seeding completed successfully");
   } catch (error) {
     logger.error("Database reset and seeding failed", { error });
@@ -62,12 +62,12 @@ async function reset() {
  */
 async function clear() {
   const orchestrator = new SeedOrchestrator(prisma);
-  
+
   try {
     logger.info("Starting database clearing");
 
     await orchestrator.clear();
-    
+
     logger.info("Database clearing completed successfully");
   } catch (error) {
     logger.error("Database clearing failed", { error });
@@ -81,15 +81,15 @@ async function clear() {
 const command = process.argv[2];
 
 switch (command) {
-  case 'reset':
+  case "reset":
     reset();
     break;
-  case 'clear':
+  case "clear":
     clear();
     break;
-  case 'help':
-  case '--help':
-  case '-h':
+  case "help":
+  case "--help":
+  case "-h":
     console.log(`
 Database Seeding Commands:
 

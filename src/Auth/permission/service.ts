@@ -18,12 +18,21 @@ const permissionSelect: PermissionSelect = {
 };
 
 export const permissionService: PermissionService<PermissionResponseDto> = {
-  findMany: async ({ scope, page = 1, userId }: ListPermissionsDto) => {
+  findMany: async ({
+    scope,
+    page = 1,
+    apiKeyId,
+    userId,
+  }: ListPermissionsDto) => {
     const where: PermissionWhereInput = {
       ...(scope ? { scope } : {}),
     };
 
-    const relationField = userId ? "userPermissions" : undefined;
+    const relationField = apiKeyId
+      ? "apiKeyPermissions"
+      : userId
+      ? "userPermissions"
+      : undefined;
 
     if (relationField) {
       permissionSelect[relationField] = {
@@ -34,6 +43,7 @@ export const permissionService: PermissionService<PermissionResponseDto> = {
 
       where[relationField] = {
         some: {
+          ...(apiKeyId ? { apiKeyId } : {}),
           ...(userId ? { userId } : {}),
         },
       };

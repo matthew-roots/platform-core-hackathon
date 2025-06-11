@@ -19,25 +19,15 @@ export const permissionMiddleware = middleware(
 
     const key = `${endpoint}`;
     if (!entityServiceMap[key]) {
-      log.warn("No entity found for service and endpoint", {
-        service,
-        endpoint,
-        key,
-      });
-      throw APIError.notFound(
-        `No entity found for service: ${service} and endpoint: ${endpoint}`,
-      );
+      log.warn(`No entity:action found for "${service}:${endpoint}"`);
+    } else {
+      const [entity, action] = entityServiceMap[key];
+
+      const authData = getAuthDataOrThrow();
+
+      hasPermissionTo(authData, action, entity);
     }
 
-    const [entity, action] = entityServiceMap[key];
-
-    const authData = getAuthDataOrThrow();
-
-    hasPermissionTo(authData, action, entity);
-
-    // do something before the api handler
-    const resp = await next(req);
-    // do something after the api handler
-    return resp;
+    return next(req);
   },
 );
