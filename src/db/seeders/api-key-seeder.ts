@@ -71,9 +71,9 @@ export class ApiKeySeeder extends BaseSeeder {
 
         // Get random permissions (2-5 permissions)
         const selectedPermissions =
-          this.permissions.length > 0
+          i > 0
             ? faker.helpers.arrayElements(this.permissions, { min: 2, max: 5 })
-            : [];
+            : [...this.permissions];
 
         // Always assign ANNOTATOR role
         const annotatorRole = this.roles.find((r) => r.name === "ANNOTATOR");
