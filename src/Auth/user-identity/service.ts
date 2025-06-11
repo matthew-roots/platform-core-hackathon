@@ -15,7 +15,6 @@ export const UserIdentityService = {
     return await prisma.userIdentity.create({
       data: {
         userId: userData.userId,
-        emailId: userData.emailId,
         identityProviderId: userData.identityProviderId,
         identityProviderUserId: userData.identityProviderUserId,
         createdBy: authData.userID,
