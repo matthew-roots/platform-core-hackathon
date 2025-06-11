@@ -12,6 +12,13 @@ import { ListTenantsDto } from "@/Tenant/tenant/dto/list-tenants.dto";
 import { CreateTenantDto } from "@/Tenant/tenant/dto/create-tenant.dto";
 import { MutateTenantDto } from "@/Tenant/tenant/dto/mutate-tenant.dto";
 import { TenantResponseDto } from "@/Tenant/tenant/dto/tenant-response.dto";
+import {
+  TenantCreateInput,
+  TenantOrderByWithRelationInput,
+  TenantUpdateInput,
+  TenantWhereInput,
+  TenantWhereUniqueInput,
+} from "@/db/client/models";
 
 const notDeleted = {
   deletedAt: null,
@@ -44,8 +51,8 @@ export const tenantService: TenantService<TenantResponseDto> = {
   findMany: async ({ page = 1 }: ListTenantsDto) => {
     const [data, total] = await prisma.$transaction([
       prisma.tenant.findMany({
-        where: notDeleted,
-        orderBy: { name: "asc" },
+        where: { ...notDeleted } satisfies TenantWhereInput,
+        orderBy: { name: "asc" } satisfies TenantOrderByWithRelationInput,
         ...getOffset(page),
       }),
       prisma.tenant.count(),
@@ -58,7 +65,9 @@ export const tenantService: TenantService<TenantResponseDto> = {
   },
 
   findById: async (id) => {
-    return await prisma.tenant.findUnique({ where: { id, ...notDeleted } });
+    return await prisma.tenant.findUnique({
+      where: { id, ...notDeleted } satisfies TenantWhereUniqueInput,
+    });
   },
 
   create: async (data: CreateTenantDto): Promise<TenantResponseDto> => {
@@ -83,7 +92,7 @@ export const tenantService: TenantService<TenantResponseDto> = {
         ...data,
         decisionTreeCustomerId: customer.createCustomer.id,
         createdBy: authData.userID,
-      },
+      } satisfies TenantCreateInput,
     });
   },
 
@@ -91,8 +100,12 @@ export const tenantService: TenantService<TenantResponseDto> = {
     const authData = getAuthDataOrThrow();
 
     return await prisma.tenant.update({
-      where: { id, ...notDeleted },
-      data: { ...data, id, updatedBy: authData.userID },
+      where: { id, ...notDeleted } satisfies TenantWhereUniqueInput,
+      data: {
+        ...data,
+        id,
+        updatedBy: authData.userID,
+      } satisfies TenantUpdateInput,
     });
   },
 
@@ -103,8 +116,8 @@ export const tenantService: TenantService<TenantResponseDto> = {
       data: {
         deletedAt: new Date(),
         deletedBy: authData.userID,
-      },
-      where: { id, ...notDeleted },
+      } satisfies TenantUpdateInput,
+      where: { id, ...notDeleted } satisfies TenantWhereUniqueInput,
     });
   },
 };

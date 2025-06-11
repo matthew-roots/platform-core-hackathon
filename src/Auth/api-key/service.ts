@@ -4,7 +4,13 @@ import { compare, hash } from "bcrypt";
 import { Auth } from "~encore/clients";
 import { getAuthDataOrThrow, getOffset, omitMetadata } from "@/_shared/utils";
 import { prisma } from "@/db/connection";
-import { ApiKeySelect, ApiKeyWhereInput } from "@/db/client/models";
+import {
+  ApiKeySelect,
+  ApiKeyWhereInput,
+  ApiKeyOrderByWithRelationInput,
+  ApiKeyWhereUniqueInput,
+  ApiKeyCreateInput,
+} from "@/db/client/models";
 import { ApiKey, AuthData, SubjectType } from "@/Auth/models";
 import {
   API_KEY_LENGTH_BYTES,
@@ -37,7 +43,7 @@ const notDeleted = {
 
 export const apiKeyService: ApiKeyService<ApiKeyResponseDto> = {
   findMany: async (tenantId, { page = 1 }: ListApiKeysDto) => {
-    const where = {
+    const where: ApiKeyWhereInput = {
       tenantId,
       ...notDeleted,
     };
@@ -47,7 +53,9 @@ export const apiKeyService: ApiKeyService<ApiKeyResponseDto> = {
         select: apiKeySelect,
         where,
         ...getOffset(page),
-        orderBy: [{ createdAt: "desc" }],
+        orderBy: {
+          createdAt: "desc",
+        } as ApiKeyOrderByWithRelationInput,
       }),
       prisma.apiKey.count({
         where,
@@ -89,7 +97,7 @@ export const apiKeyService: ApiKeyService<ApiKeyResponseDto> = {
         apiKeyPrefix,
         createdBy: authData.userID,
         expiresAt,
-      },
+      } as ApiKeyCreateInput,
       select: apiKeySelect,
     });
 
@@ -109,7 +117,10 @@ export const apiKeyService: ApiKeyService<ApiKeyResponseDto> = {
 
     return await prisma.apiKey.update({
       data: { deletedAt: new Date(), deletedBy: authData.userID },
-      where: { apiKeyId: { id, tenantId } },
+      where: {
+        apiKeyId: { id, tenantId },
+        ...notDeleted,
+      } as ApiKeyWhereUniqueInput,
       select: apiKeySelect,
     });
   },

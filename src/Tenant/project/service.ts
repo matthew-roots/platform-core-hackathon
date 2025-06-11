@@ -1,5 +1,4 @@
 import log from "encore.dev/log";
-import { tenantId } from "@/_shared/base-models";
 import { getAuthDataOrThrow, getOffset } from "@/_shared/utils";
 import { prisma } from "@/db/connection";
 import type { ProjectService } from "@/Tenant/project/interfaces";
@@ -7,6 +6,16 @@ import { CreateProjectDto } from "@/Tenant/project/dto/create-project.dto";
 import { ListProjectsDto } from "@/Tenant/project/dto/list-projects.dto";
 import { MutateProjectDto } from "@/Tenant/project/dto/mutate-project.dto";
 import { ProjectResponseDto } from "@/Tenant/project/dto/project-response.dto";
+import {
+  ProjectCreateManyInput,
+  ProjectOrderByWithRelationInput,
+  ProjectUncheckedUpdateInput,
+  ProjectUpdateInput,
+  ProjectUserCreateManyInput,
+  ProjectUserUpdateInput,
+  ProjectUserWhereUniqueInput,
+  ProjectWhereUniqueInput,
+} from "@/db/client/models";
 
 const notDeleted = {
   deletedAt: null,
@@ -22,7 +31,7 @@ export const projectService: ProjectService<ProjectResponseDto> = {
     const [data, total] = await prisma.$transaction([
       prisma.project.findMany({
         where,
-        orderBy: { name: "asc" },
+        orderBy: { name: "asc" } satisfies ProjectOrderByWithRelationInput,
         ...getOffset(page),
       }),
       prisma.project.count({
@@ -38,7 +47,10 @@ export const projectService: ProjectService<ProjectResponseDto> = {
 
   findById: async (tenantId, id) => {
     return await prisma.project.findUnique({
-      where: { projectId: { tenantId, id }, ...notDeleted },
+      where: {
+        projectId: { tenantId, id },
+        ...notDeleted,
+      } satisfies ProjectWhereUniqueInput,
     });
   },
 
@@ -46,7 +58,11 @@ export const projectService: ProjectService<ProjectResponseDto> = {
     const authData = getAuthDataOrThrow();
 
     return await prisma.project.create({
-      data: { ...data, tenantId, createdBy: authData.userID },
+      data: {
+        ...data,
+        tenantId,
+        createdBy: authData.userID,
+      } satisfies ProjectCreateManyInput,
     });
   },
 
@@ -54,8 +70,16 @@ export const projectService: ProjectService<ProjectResponseDto> = {
     const authData = getAuthDataOrThrow();
 
     return await prisma.project.update({
-      where: { projectId: { tenantId, id }, ...notDeleted },
-      data: { ...data, id, tenantId, updatedBy: authData.userID },
+      where: {
+        projectId: { tenantId, id },
+        ...notDeleted,
+      } satisfies ProjectWhereUniqueInput,
+      data: {
+        ...data,
+        id,
+        tenantId,
+        updatedBy: authData.userID,
+      } satisfies ProjectUncheckedUpdateInput,
     });
   },
 
@@ -63,11 +87,14 @@ export const projectService: ProjectService<ProjectResponseDto> = {
     const authData = getAuthDataOrThrow();
 
     return await prisma.project.update({
-      where: { projectId: { tenantId, id }, ...notDeleted },
+      where: {
+        projectId: { tenantId, id },
+        ...notDeleted,
+      } satisfies ProjectWhereUniqueInput,
       data: {
         deletedAt: new Date(),
         deletedBy: authData.userID,
-      },
+      } satisfies ProjectUpdateInput,
     });
   },
 
@@ -81,7 +108,7 @@ export const projectService: ProjectService<ProjectResponseDto> = {
         projectId,
         userId,
         createdBy: authData.userID,
-      },
+      } satisfies ProjectUserCreateManyInput,
     });
 
     return true;
@@ -99,11 +126,11 @@ export const projectService: ProjectService<ProjectResponseDto> = {
           userId,
         },
         ...notDeleted,
-      },
+      } satisfies ProjectUserWhereUniqueInput,
       data: {
         deletedAt: new Date(),
         deletedBy: authData.userID,
-      },
+      } satisfies ProjectUserUpdateInput,
     });
 
     return true;

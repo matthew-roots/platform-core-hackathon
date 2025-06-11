@@ -1,7 +1,14 @@
 import log from "encore.dev/log";
 import { getAuthDataOrThrow, getOffset } from "@/_shared/utils";
 import { prisma } from "@/db/connection";
-import { PermissionSelect, PermissionWhereInput } from "@/db/client/models";
+import {
+  PermissionSelect,
+  PermissionWhereInput,
+  PermissionOrderByWithRelationInput,
+  PermissionWhereUniqueInput,
+  UserTenantPermissionCreateManyInput,
+  UserTenantPermissionWhereInput,
+} from "@/db/client/models";
 import { PermissionService } from "@/Auth/permission/interfaces";
 import type { ListPermissionsDto } from "@/Auth/permission/dto/list-permissions.dto";
 import type { CreatePermissionDto } from "@/Auth/permission/dto/create-permission.dto";
@@ -26,6 +33,10 @@ export const permissionService: PermissionService<PermissionResponseDto> = {
   }: ListPermissionsDto) => {
     const where: PermissionWhereInput = {
       ...(scope ? { scope } : {}),
+    };
+
+    const orderBy: PermissionOrderByWithRelationInput = {
+      createdAt: "desc",
     };
 
     const relationField = apiKeyId
@@ -53,7 +64,7 @@ export const permissionService: PermissionService<PermissionResponseDto> = {
       prisma.permission.findMany({
         select: permissionSelect,
         where,
-        orderBy: [{ scope: "asc" }, { action: "asc" }],
+        orderBy,
         ...getOffset(page),
       }),
 
@@ -94,8 +105,12 @@ export const permissionService: PermissionService<PermissionResponseDto> = {
   },
 
   delete: async (id): Promise<PermissionResponseDto | null> => {
+    const where: PermissionWhereUniqueInput = {
+      id,
+    };
+
     const permission = await prisma.permission.delete({
-      where: { id },
+      where,
     });
 
     return {
@@ -108,26 +123,30 @@ export const permissionService: PermissionService<PermissionResponseDto> = {
     const authData = getAuthDataOrThrow();
 
     const { count } = await prisma.userTenantPermission.createMany({
-      data: permissionIds.map((permissionId) => ({
-        tenantId,
-        userId,
-        permissionId,
-        createdBy: authData.userID,
-      })),
+      data: permissionIds.map(
+        (permissionId): UserTenantPermissionCreateManyInput => ({
+          tenantId,
+          userId,
+          permissionId,
+          createdBy: authData.userID,
+        }),
+      ),
     });
 
     return count === permissionIds.length;
   },
 
   removeFromUser: async (tenantId, userId, permissionIds) => {
-    const { count } = await prisma.userTenantPermission.deleteMany({
-      where: {
-        tenantId,
-        userId,
-        permissionId: {
-          in: permissionIds,
-        },
+    const where: UserTenantPermissionWhereInput = {
+      tenantId,
+      userId,
+      permissionId: {
+        in: permissionIds,
       },
+    };
+
+    const { count } = await prisma.userTenantPermission.deleteMany({
+      where,
     });
 
     return count === permissionIds.length;

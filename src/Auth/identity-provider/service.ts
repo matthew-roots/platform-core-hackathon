@@ -1,6 +1,12 @@
 import log from "encore.dev/log";
 import { getOffset, getAuthDataOrThrow } from "@/_shared/utils";
 import { prisma } from "@/db/connection";
+import {
+  IdentityProviderWhereInput,
+  IdentityProviderWhereUniqueInput,
+  IdentityProviderOrderByWithRelationInput,
+  IdentityProviderUpdateInput,
+} from "@/db/client/models";
 import type { IdentityProviderService } from "@/Auth/identity-provider/interfaces";
 import { CreateIdentityProviderDto } from "@/Auth/identity-provider/dto/create-identity-provider.dto";
 import { UpdateIdentityProviderDto } from "@/Auth/identity-provider/dto/update-identity-provider.dto";
@@ -13,7 +19,7 @@ const notDeleted = {
 export const identityProviderService: IdentityProviderService<IdentityProviderResponseDto> =
   {
     findMany: async ({ page = 1 }) => {
-      const where = {
+      const where: IdentityProviderWhereInput = {
         ...notDeleted,
       };
 
@@ -22,7 +28,7 @@ export const identityProviderService: IdentityProviderService<IdentityProviderRe
           where,
           orderBy: {
             name: "asc",
-          },
+          } as IdentityProviderOrderByWithRelationInput,
           ...getOffset(page),
         }),
         prisma.identityProvider.count({
@@ -41,7 +47,7 @@ export const identityProviderService: IdentityProviderService<IdentityProviderRe
         where: {
           id,
           ...notDeleted,
-        },
+        } as IdentityProviderWhereUniqueInput,
       });
 
       return identityProvider;
@@ -70,9 +76,14 @@ export const identityProviderService: IdentityProviderService<IdentityProviderRe
     update: async (id, data: UpdateIdentityProviderDto) => {
       const authData = getAuthDataOrThrow();
 
+      const where: IdentityProviderWhereUniqueInput = {
+        id,
+        ...notDeleted,
+      };
+
       // Check if identity provider exists
       const existing = await prisma.identityProvider.findUnique({
-        where: { id, ...notDeleted },
+        where,
       });
 
       if (!existing) {
@@ -80,13 +91,13 @@ export const identityProviderService: IdentityProviderService<IdentityProviderRe
       }
 
       const identityProvider = await prisma.identityProvider.update({
-        where: { id },
+        where,
         data: {
           ...(data.name !== undefined && { name: data.name }),
           ...(data.domainHint !== undefined && { domainHint: data.domainHint }),
           ...(data.hostnames !== undefined && { hostnames: data.hostnames }),
           updatedBy: authData.userID,
-        },
+        } as IdentityProviderUpdateInput,
       });
 
       log.info("Identity provider updated", {
@@ -100,9 +111,14 @@ export const identityProviderService: IdentityProviderService<IdentityProviderRe
     delete: async (id: string) => {
       const authData = getAuthDataOrThrow();
 
+      const where: IdentityProviderWhereUniqueInput = {
+        id,
+        ...notDeleted,
+      };
+
       // Check if identity provider exists
       const existing = await prisma.identityProvider.findUnique({
-        where: { id, ...notDeleted },
+        where,
       });
 
       if (!existing) {
@@ -110,7 +126,7 @@ export const identityProviderService: IdentityProviderService<IdentityProviderRe
       }
 
       const identityProvider = await prisma.identityProvider.update({
-        where: { id },
+        where,
         data: {
           deletedAt: new Date(),
           deletedBy: authData.userID,

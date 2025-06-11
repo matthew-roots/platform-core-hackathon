@@ -2,7 +2,13 @@ import log from "encore.dev/log";
 import { Auth } from "~encore/clients";
 import { getAuthDataOrThrow, getOffset, omitMetadata } from "@/_shared/utils";
 import { prisma } from "@/db/connection";
-import type { UserWhereUniqueInput, UserUpdateInput } from "@/db/client/models";
+import type {
+  UserWhereInput,
+  UserWhereUniqueInput,
+  UserUpdateInput,
+  UserOrderByWithRelationInput,
+  UserCreateInput,
+} from "@/db/client/models";
 import { UserStatus } from "@/db/client/enums";
 import type { UserService } from "@/Auth/user/interfaces";
 import type { CreateUserDto } from "@/Auth/user/dto/create-user.dto";
@@ -22,14 +28,17 @@ const userWhere = (id: UserWhereUniqueInput["id"]): UserWhereUniqueInput => ({
 
 export const userService: UserService<UserResponseDto> = {
   findMany: async ({ page = 1 }: ListUsersDto) => {
-    const where = {
+    const where: UserWhereInput = {
       ...notDeleted,
     };
 
     const [data, total] = await prisma.$transaction([
       prisma.user.findMany({
         where,
-        orderBy: [{ firstName: "asc", lastName: "asc" }],
+        orderBy: [
+          { firstName: "asc" },
+          { lastName: "asc" },
+        ] satisfies UserOrderByWithRelationInput[],
         ...getOffset(page),
       }),
 
@@ -76,7 +85,7 @@ export const userService: UserService<UserResponseDto> = {
         lastName: data.lastName,
         email: data.email,
         createdBy: authData.userID,
-      },
+      } satisfies UserCreateInput,
     });
 
     return user;
@@ -123,7 +132,7 @@ export const userService: UserService<UserResponseDto> = {
         data: {
           ...updates,
           updatedBy: authData.userID,
-        },
+        } satisfies UserUpdateInput,
       });
 
       return user;
@@ -141,7 +150,7 @@ export const userService: UserService<UserResponseDto> = {
         status: UserStatus.DEACTIVATED,
         deletedAt: new Date(),
         deletedBy: authData.userID,
-      },
+      } satisfies UserUpdateInput,
     });
 
     return user;

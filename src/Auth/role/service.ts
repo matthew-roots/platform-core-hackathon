@@ -1,7 +1,18 @@
 import log from "encore.dev/log";
 import { getAuthDataOrThrow, getOffset } from "@/_shared/utils";
 import { prisma } from "@/db/connection";
-import { RoleSelect, RoleWhereInput } from "@/db/client/models";
+import {
+  RoleCreateManyInput,
+  RoleOrderByWithRelationInput,
+  RolePermissionsCreateManyInput,
+  RolePermissionsWhereInput,
+  RoleSelect,
+  RoleUpdateInput,
+  RoleWhereInput,
+  RoleWhereUniqueInput,
+  UserTenantRoleCreateManyInput,
+  UserTenantRoleWhereInput,
+} from "@/db/client/models";
 import { permissionsSelect } from "@/Auth/permission/constants";
 import { flattenPermissions } from "@/Auth/permission/utils";
 import { CreateRoleDto } from "@/Auth/role/dto/create-role.dto";
@@ -59,7 +70,9 @@ export const roleService: RoleService<RoleResponseDto> = {
       prisma.role.findMany({
         select: roleSelect,
         where,
-        orderBy: [{ name: "desc" }],
+        orderBy: {
+          name: "desc",
+        } satisfies RoleOrderByWithRelationInput,
         ...getOffset(page),
       }),
       prisma.role.count({
@@ -85,7 +98,7 @@ export const roleService: RoleService<RoleResponseDto> = {
         ...whereTenantId(tenantId),
         id,
         ...notDeleted,
-      },
+      } satisfies RoleWhereUniqueInput,
     });
 
     if (!data) {
@@ -108,25 +121,27 @@ export const roleService: RoleService<RoleResponseDto> = {
           tenantId: tenantId,
           name: roleData.name,
           createdBy: authData.userID,
-        },
+        } satisfies RoleCreateManyInput,
       });
 
       // Add permissions if provided
       if (roleData.permissionIds && roleData.permissionIds.length > 0) {
         await tx.rolePermissions.createMany({
-          data: roleData.permissionIds.map((permissionId) => ({
-            roleId: role.id,
-            tenantId: tenantId,
-            permissionId,
-            createdBy: authData.userID,
-          })),
+          data: roleData.permissionIds.map(
+            (permissionId): RolePermissionsCreateManyInput => ({
+              roleId: role.id,
+              tenantId: tenantId,
+              permissionId,
+              createdBy: authData.userID,
+            }),
+          ),
         });
       }
 
       // Fetch the created role with permissions to return proper response
       const roleWithPermissions = await tx.role.findUnique({
         select: roleSelect,
-        where: { id: role.id },
+        where: { id: role.id } satisfies RoleWhereUniqueInput,
       });
 
       return roleWithPermissions;
@@ -152,14 +167,14 @@ export const roleService: RoleService<RoleResponseDto> = {
         data: {
           name: roleData.name,
           updatedBy: authData.userID,
-        },
+        } satisfies RoleUpdateInput,
         where: {
           roleId: {
             tenantId,
             id,
           },
           ...notDeleted,
-        },
+        } satisfies RoleWhereUniqueInput,
       });
 
       // Remove existing permissions
@@ -167,23 +182,25 @@ export const roleService: RoleService<RoleResponseDto> = {
         where: {
           roleId: role.id,
           tenantId,
-        },
+        } satisfies RolePermissionsWhereInput,
       });
 
       // Add new permissions
       await tx.rolePermissions.createMany({
-        data: roleData.permissionIds.map((permissionId) => ({
-          roleId: role.id,
-          tenantId,
-          permissionId,
-          createdBy: authData.userID,
-        })),
+        data: roleData.permissionIds.map(
+          (permissionId): RolePermissionsCreateManyInput => ({
+            roleId: role.id,
+            tenantId,
+            permissionId,
+            createdBy: authData.userID,
+          }),
+        ),
       });
 
       // Fetch the updated role with permissions to return proper response
       const roleWithPermissions = await tx.role.findUnique({
         select: roleSelect,
-        where: { id: role.id },
+        where: { id: role.id } satisfies RoleWhereUniqueInput,
       });
 
       return roleWithPermissions;
@@ -202,16 +219,18 @@ export const roleService: RoleService<RoleResponseDto> = {
   delete: async (tenantId, id) => {
     const authData = getAuthDataOrThrow();
 
+    const roleWhere: RoleWhereUniqueInput = {
+      roleId: {
+        tenantId,
+        id,
+      },
+      ...notDeleted,
+    };
+
     // First get the role with permissions before deleting
     const existingRole = await prisma.role.findUnique({
       select: roleSelect,
-      where: {
-        roleId: {
-          tenantId,
-          id,
-        },
-        ...notDeleted,
-      },
+      where: roleWhere,
     });
 
     if (!existingRole) {
@@ -219,21 +238,15 @@ export const roleService: RoleService<RoleResponseDto> = {
     }
 
     const role = await prisma.role.update({
-      where: {
-        roleId: {
-          tenantId,
-          id,
-        },
-        ...notDeleted,
-      },
+      where: roleWhere,
       data: {
         deletedAt: new Date(),
         deletedBy: authData.userID,
-      },
+      } satisfies RoleUpdateInput,
     });
 
     return {
-      ...existingRole,
+      ...role,
       permissions: existingRole.permissions
         ? flattenPermissions(existingRole.permissions)
         : [],
@@ -244,12 +257,14 @@ export const roleService: RoleService<RoleResponseDto> = {
     const authData = getAuthDataOrThrow();
 
     const { count } = await prisma.userTenantRole.createMany({
-      data: roleIds.map((roleId) => ({
-        tenantId,
-        userId,
-        roleId,
-        createdBy: authData.userID,
-      })),
+      data: roleIds.map(
+        (roleId): UserTenantRoleCreateManyInput => ({
+          tenantId,
+          userId,
+          roleId,
+          createdBy: authData.userID,
+        }),
+      ),
     });
 
     return count === roleIds.length;
@@ -263,7 +278,7 @@ export const roleService: RoleService<RoleResponseDto> = {
         roleId: {
           in: roleIds,
         },
-      },
+      } satisfies UserTenantRoleWhereInput,
     });
 
     return count === roleIds.length;
