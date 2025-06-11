@@ -23,7 +23,7 @@ generator dbml {
 }
 
 model ApiKey {
-  id           String    @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  id           String    @default(uuid(7)) @db.Uuid
   tenantId     String    @map("tenant_id") @db.Uuid
   apiKeyPrefix String    @map("api_key_prefix") @db.VarChar(8)
   apiKeyHash   String    @map("api_key_hash") @db.VarChar(60)
@@ -44,7 +44,7 @@ model ApiKey {
 }
 
 model IdentityProvider {
-  id         String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  id         String   @id @default(uuid(7)) @db.Uuid
   name       String   @db.VarChar(255)
   domainHint String   @map("domain_hint") @db.VarChar(255)
   hostnames  String[] @unique
@@ -63,7 +63,7 @@ model IdentityProvider {
 }
 
 model Permission {
-  id     String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  id     String @id @default(uuid(7)) @db.Uuid
   scope  String @db.VarChar(255)
   action String @db.VarChar(255)
 
@@ -79,7 +79,7 @@ model Permission {
 }
 
 model Role {
-  id       String  @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  id       String  @id @default(uuid(7)) @db.Uuid
   tenantId String? @map("tenant_id") @db.Uuid
   name     String  @db.VarChar(255)
 
@@ -116,7 +116,7 @@ model RolePermissions {
 }
 
 model User {
-  id          String     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  id          String     @id @default(uuid(7)) @db.Uuid
   firstName   String?    @map("first_name") @db.VarChar(255)
   lastName    String?    @map("last_name") @db.VarChar(255)
   email       String     @db.Text
@@ -148,7 +148,7 @@ enum UserStatus {
 }
 
 model UserIdentity {
-  id                     String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  id                     String @id @default(uuid(7)) @db.Uuid
   userId                 String @map("user_id") @db.Uuid
   // emailId                String @unique @map("email_id") @db.Uuid
   identityProviderId     String @map("identity_provider_id") @db.Uuid
@@ -202,7 +202,7 @@ model UserTenantRole {
 }
 
 model Tenant {
-  id                     String    @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  id                     String    @default(uuid(7)) @db.Uuid
   name                   String
   decisionTreeCustomerId String    @map("decision_tree_customer_id") @db.Uuid
   // decisionTreeId Int?      @map("decision_tree_id")
@@ -222,7 +222,7 @@ model Tenant {
 }
 
 model Project {
-  id        String    @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  id        String    @default(uuid(7)) @db.Uuid
   tenantId  String    @map("tenant_id") @db.Uuid
   name      String
   createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
