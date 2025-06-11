@@ -186,7 +186,6 @@ enum UserStatus {
 model UserIdentity {
   id                     String @id @default(uuid(7)) @db.Uuid
   userId                 String @map("user_id") @db.Uuid
-  emailId                String @unique @map("email_id") @db.Uuid
   identityProviderId     String @map("identity_provider_id") @db.Uuid
   identityProviderUserId String @map("identity_provider_user_id") @db.VarChar(255) // immutable identifier for the user in the identity provider
 

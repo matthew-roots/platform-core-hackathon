@@ -3,7 +3,6 @@ import { prisma } from "@/db/connection";
 
 export interface CreateUserIdentityDto {
   userId: string;
-  emailId: string;
   identityProviderId: string;
   identityProviderUserId: string;
 }
