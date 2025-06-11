@@ -1,4 +1,3 @@
-
 import { faker } from "@faker-js/faker";
 import { Permission } from "../client";
 import { BaseSeeder } from "./base-seeder";
@@ -16,7 +15,7 @@ export class PermissionSeeder extends BaseSeeder {
     for (const entity of Object.values(entities)) {
       for (const action of entity.actions) {
         const permissionId = `${entity.scope}:${action}`;
-        
+
         // Check if permission already exists
         const exists = await this.recordExists(this.prisma.permission, {
           scope: entity.scope,

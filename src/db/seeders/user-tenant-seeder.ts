@@ -1,6 +1,12 @@
-
 import { faker } from "@faker-js/faker";
-import { UserTenantPermission, UserTenantRole, User, Tenant, Permission, Role } from "../client";
+import {
+  UserTenantPermission,
+  UserTenantRole,
+  User,
+  Tenant,
+  Permission,
+  Role,
+} from "../client";
 import { BaseSeeder } from "./base-seeder";
 
 export class UserTenantSeeder extends BaseSeeder {
@@ -64,7 +70,10 @@ export class UserTenantSeeder extends BaseSeeder {
 
       for (const tenant of assignedTenants) {
         // Create user-tenant permissions
-        const userPermissions = await this.createUserTenantPermissions(user, tenant);
+        const userPermissions = await this.createUserTenantPermissions(
+          user,
+          tenant,
+        );
         results.push(...userPermissions);
 
         // Create user-tenant roles
@@ -78,7 +87,7 @@ export class UserTenantSeeder extends BaseSeeder {
 
   private async createUserTenantPermissions(
     user: User,
-    tenant: Tenant
+    tenant: Tenant,
   ): Promise<UserTenantPermission[]> {
     if (this.permissions.length === 0) return [];
 
@@ -94,11 +103,14 @@ export class UserTenantSeeder extends BaseSeeder {
     for (const permission of assignedPermissions) {
       try {
         // Check if user-tenant-permission already exists
-        const exists = await this.recordExists(this.prisma.userTenantPermission, {
-          userId: user.id,
-          tenantId: tenant.id,
-          permissionId: permission.id,
-        });
+        const exists = await this.recordExists(
+          this.prisma.userTenantPermission,
+          {
+            userId: user.id,
+            tenantId: tenant.id,
+            permissionId: permission.id,
+          },
+        );
 
         if (!exists) {
           const userPermission = await this.prisma.userTenantPermission.create({
@@ -124,14 +136,17 @@ export class UserTenantSeeder extends BaseSeeder {
     return permissions;
   }
 
-  private async createUserTenantRoles(user: User, tenant: Tenant): Promise<UserTenantRole[]> {
+  private async createUserTenantRoles(
+    user: User,
+    tenant: Tenant,
+  ): Promise<UserTenantRole[]> {
     if (this.roles.length === 0) return [];
 
     const roles: UserTenantRole[] = [];
 
     // Find applicable roles for this tenant (both global and tenant-specific)
     const applicableRoles = this.roles.filter(
-      role => role.tenantId === null || role.tenantId === tenant.id
+      (role) => role.tenantId === null || role.tenantId === tenant.id,
     );
 
     if (applicableRoles.length === 0) return [];

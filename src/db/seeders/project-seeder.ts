@@ -1,4 +1,3 @@
-
 import { faker } from "@faker-js/faker";
 import { Project, ProjectUser, Tenant, User } from "../client";
 import { BaseSeeder } from "./base-seeder";
@@ -61,7 +60,10 @@ export class ProjectSeeder extends BaseSeeder {
           // Assign users to project
           await this.createProjectUsers(project, tenant);
         } catch (error) {
-          this.logger.error("Failed to create test project", { error, data: projectData });
+          this.logger.error("Failed to create test project", {
+            error,
+            data: projectData,
+          });
         }
       }
     }
@@ -69,7 +71,10 @@ export class ProjectSeeder extends BaseSeeder {
     return projects;
   }
 
-  private async createProjectUsers(project: Project, tenant: Tenant): Promise<void> {
+  private async createProjectUsers(
+    project: Project,
+    tenant: Tenant,
+  ): Promise<void> {
     if (this.users.length === 0) return;
 
     // Assign 1-3 random users to the project

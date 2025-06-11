@@ -1,4 +1,3 @@
-
 import { PrismaClient } from "./client";
 import log from "encore.dev/log";
 import type { Environment } from "./seeders/config";
@@ -39,8 +38,12 @@ export class SeedOrchestrator {
 
     try {
       // 1. Identity Providers (needed for user identities)
-      const identityProviderSeeder = new IdentityProviderSeeder(this.prisma, config);
-      const { base: baseProviders, test: testProviders } = await identityProviderSeeder.run();
+      const identityProviderSeeder = new IdentityProviderSeeder(
+        this.prisma,
+        config,
+      );
+      const { base: baseProviders, test: testProviders } =
+        await identityProviderSeeder.run();
       const allProviders = [...baseProviders, ...testProviders];
 
       // 2. Permissions (needed for roles and user permissions)
@@ -99,7 +102,6 @@ export class SeedOrchestrator {
           userTenantRelations: userTenantRelations.length,
         },
       });
-
     } catch (error) {
       this.logger.error("Database seeding failed", { error });
       throw error;

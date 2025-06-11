@@ -1,4 +1,3 @@
-
 import { faker } from "@faker-js/faker";
 import { IdentityProvider } from "../client";
 import { BaseSeeder } from "./base-seeder";
@@ -23,7 +22,7 @@ export class IdentityProviderSeeder extends BaseSeeder {
     const provider = await this.upsertBaseData<IdentityProvider>(
       this.prisma.identityProvider,
       baseProvider,
-      { id: this.config.defaults.defaultUserId }
+      { id: this.config.defaults.defaultUserId },
     );
 
     return [provider];
@@ -34,7 +33,7 @@ export class IdentityProviderSeeder extends BaseSeeder {
     if (count === 0) return [];
 
     const providers: IdentityProvider[] = [];
-    
+
     for (let i = 0; i < count; i++) {
       const providerData = {
         id: faker.string.uuid(),
@@ -54,7 +53,10 @@ export class IdentityProviderSeeder extends BaseSeeder {
         });
         providers.push(provider);
       } catch (error) {
-        this.logger.error("Failed to create test identity provider", { error, data: providerData });
+        this.logger.error("Failed to create test identity provider", {
+          error,
+          data: providerData,
+        });
       }
     }
 

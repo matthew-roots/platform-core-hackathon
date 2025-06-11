@@ -1,4 +1,3 @@
-
 import { faker } from "@faker-js/faker";
 import { Tenant } from "../client";
 import { BaseSeeder } from "./base-seeder";
@@ -35,7 +34,10 @@ export class TenantSeeder extends BaseSeeder {
         });
         tenants.push(tenant);
       } catch (error) {
-        this.logger.error("Failed to create test tenant", { error, data: tenantData });
+        this.logger.error("Failed to create test tenant", {
+          error,
+          data: tenantData,
+        });
       }
     }
 

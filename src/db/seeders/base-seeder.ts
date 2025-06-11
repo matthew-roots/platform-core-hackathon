@@ -1,4 +1,3 @@
-
 import { faker } from "@faker-js/faker";
 import { PrismaClient } from "../client";
 import { SeedConfig } from "./config";
@@ -15,7 +14,7 @@ export abstract class BaseSeeder {
   constructor(prisma: PrismaClient, config: SeedConfig) {
     this.prisma = prisma;
     this.config = config;
-    
+
     // Initialize faker with consistent seed only once globally
     if (!fakerInitialized) {
       faker.seed(config.defaults.fakerSeed);
@@ -52,13 +51,17 @@ export abstract class BaseSeeder {
     try {
       // Always seed base data
       const baseData = await this.seedBaseData();
-      this.logger.info(`${this.name}: Base data seeded`, { count: baseData.length });
+      this.logger.info(`${this.name}: Base data seeded`, {
+        count: baseData.length,
+      });
 
       // Seed test data if configured
       let testData: any[] = [];
       if (this.config.generateTestData) {
         testData = await this.seedTestData();
-        this.logger.info(`${this.name}: Test data seeded`, { count: testData.length });
+        this.logger.info(`${this.name}: Test data seeded`, {
+          count: testData.length,
+        });
       }
 
       return { base: baseData, test: testData };
@@ -77,7 +80,9 @@ export abstract class BaseSeeder {
   } {
     return {
       createdAt: faker.date.past(),
-      createdBy: byDefaultUser ? this.config.defaults.defaultUserId : this.getRandomUserId(),
+      createdBy: byDefaultUser
+        ? this.config.defaults.defaultUserId
+        : this.getRandomUserId(),
     };
   }
 
@@ -88,7 +93,8 @@ export abstract class BaseSeeder {
     updatedAt: Date | null;
     updatedBy: string | null;
   } {
-    const shouldUpdate = this.config.generateTestData && faker.datatype.boolean(probability);
+    const shouldUpdate =
+      this.config.generateTestData && faker.datatype.boolean(probability);
 
     return {
       updatedAt: shouldUpdate ? faker.date.recent() : null,
@@ -103,7 +109,8 @@ export abstract class BaseSeeder {
     deletedAt: Date | null;
     deletedBy: string | null;
   } {
-    const shouldDelete = this.config.generateTestData && faker.datatype.boolean(probability);
+    const shouldDelete =
+      this.config.generateTestData && faker.datatype.boolean(probability);
 
     return {
       deletedAt: shouldDelete ? faker.date.recent() : null,
@@ -121,10 +128,7 @@ export abstract class BaseSeeder {
   /**
    * Check if record exists (for idempotent base data seeding)
    */
-  protected async recordExists(
-    model: any,
-    where: any
-  ): Promise<boolean> {
+  protected async recordExists(model: any, where: any): Promise<boolean> {
     try {
       const record = await model.findFirst({ where });
       return !!record;
@@ -140,7 +144,7 @@ export abstract class BaseSeeder {
   protected async upsertBaseData<T>(
     model: any,
     data: any,
-    where: any
+    where: any,
   ): Promise<T> {
     try {
       return await model.upsert({

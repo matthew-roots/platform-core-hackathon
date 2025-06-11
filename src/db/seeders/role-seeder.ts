@@ -1,4 +1,3 @@
-
 import { faker } from "@faker-js/faker";
 import { Role, RolePermissions, Permission, Tenant } from "../client";
 import { BaseSeeder } from "./base-seeder";
@@ -72,11 +71,16 @@ export class RoleSeeder extends BaseSeeder {
     const roles: Role[] = [];
 
     for (const tenant of this.tenants) {
-      const roleCount = faker.helpers.rangeToNumber({ min: 0, max: maxRolesPerTenant });
-      
+      const roleCount = faker.helpers.rangeToNumber({
+        min: 0,
+        max: maxRolesPerTenant,
+      });
+
       for (let i = 0; i < roleCount; i++) {
-        const roleName = faker.word.noun({ length: { min: 3, max: 5 } }).toUpperCase();
-        
+        const roleName = faker.word
+          .noun({ length: { min: 3, max: 5 } })
+          .toUpperCase();
+
         try {
           const role = await this.prisma.role.create({
             data: {
@@ -93,7 +97,11 @@ export class RoleSeeder extends BaseSeeder {
           // Create some permissions for this role
           await this.createRolePermissions(role);
         } catch (error) {
-          this.logger.error("Failed to create test role", { error, tenantId: tenant.id, roleName });
+          this.logger.error("Failed to create test role", {
+            error,
+            tenantId: tenant.id,
+            roleName,
+          });
         }
       }
     }
@@ -115,14 +123,14 @@ export class RoleSeeder extends BaseSeeder {
       case "ADMIN":
         permissionsForRole = this.permissions.filter(
           (permission) =>
-            permission.scope !== "tenant" && permission.action !== "delete"
+            permission.scope !== "tenant" && permission.action !== "delete",
         );
         break;
 
       case "ANNOTATOR":
         permissionsForRole = this.permissions.filter(
           (permission) =>
-            permission.scope === "project" && permission.action !== "create"
+            permission.scope === "project" && permission.action !== "create",
         );
         break;
 
@@ -131,9 +139,9 @@ export class RoleSeeder extends BaseSeeder {
         permissionsForRole = faker.helpers.arrayElements(
           this.permissions.filter(
             (permission) =>
-              permission.action !== "delete" && permission.action !== "create"
+              permission.action !== "delete" && permission.action !== "create",
           ),
-          { min: 2, max: 8 }
+          { min: 2, max: 8 },
         );
         break;
     }

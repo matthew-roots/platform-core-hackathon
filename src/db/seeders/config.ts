@@ -1,5 +1,4 @@
-
-export type Environment = 'development' | 'test' | 'production' | 'local';
+export type Environment = "development" | "test" | "production" | "local";
 
 export interface SeedConfig {
   environment: Environment;
@@ -25,7 +24,7 @@ export interface SeedConfig {
 export function getCurrentEnvironment(): Environment {
   // Check Encore metadata first
   try {
-    const { appMeta } = require('encore.dev');
+    const { appMeta } = require("encore.dev");
     const meta = appMeta();
     if (meta?.environment?.type) {
       return meta.environment.type as Environment;
@@ -33,9 +32,9 @@ export function getCurrentEnvironment(): Environment {
   } catch {
     // Fallback to NODE_ENV if Encore metadata not available
   }
-  
+
   const nodeEnv = process.env.NODE_ENV?.toLowerCase() as Environment;
-  return nodeEnv || 'development';
+  return nodeEnv || "development";
 }
 
 /**
@@ -43,7 +42,7 @@ export function getCurrentEnvironment(): Environment {
  */
 export function createSeedConfig(environment?: Environment): SeedConfig {
   const env = environment || getCurrentEnvironment();
-  
+
   const baseConfig: SeedConfig = {
     environment: env,
     generateTestData: false,
@@ -63,14 +62,14 @@ export function createSeedConfig(environment?: Environment): SeedConfig {
   };
 
   switch (env) {
-    case 'production':
+    case "production":
       // Production: Only base/required data
       return {
         ...baseConfig,
         generateTestData: false,
       };
 
-    case 'test':
+    case "test":
       // Test: Limited test data for reliable testing
       return {
         ...baseConfig,
@@ -86,8 +85,8 @@ export function createSeedConfig(environment?: Environment): SeedConfig {
         },
       };
 
-    case 'development':
-    case 'local':
+    case "development":
+    case "local":
     default:
       // Development/Local: Rich test data for development
       return {
