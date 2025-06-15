@@ -1,11 +1,6 @@
 import { Header } from "encore.dev/api";
-import {
-  BaseModel,
-  Entity,
-  Scope,
-  tenantId,
-  TenantBaseModel,
-} from "@/_shared/base-models";
+import { MatchesRegexp } from "encore.dev/validate";
+import { BaseModel, Entity, Scope, tenantId } from "@/_shared/base-models";
 import { IsUUID } from "@/_shared/validations";
 import { Project } from "@/Tenant/models";
 
@@ -28,8 +23,13 @@ export interface AuthData {
   permissions: Permission["key"][];
 }
 
+export interface TokenAuthData extends AuthData {
+  expires: Date;
+  audience: Entity["scope"];
+}
+
 export interface AuthParams {
-  authorization?: Header<"Authorization">;
+  authorization?: Header<"Authorization"> & MatchesRegexp<"^Bearer .+$">;
   apiKey?: Header<"X-API-Key">;
 }
 
@@ -80,15 +80,13 @@ export interface User extends BaseModel {
 //   email: string;
 // }
 
-export interface UserIdentity {
+export interface UserIdentity extends BaseModel {
   userId: string;
   emailId: string;
   identityProviderId: string;
   identityProviderUserId: string;
-  createdAt: Date;
-  createdBy: string;
-  deletedAt?: Date | null;
-  deletedBy?: string | null;
+  deletedAt: Date | null;
+  deletedBy: string | null;
 }
 
 export interface UserTenant {
@@ -136,7 +134,7 @@ export interface Token {
     | "https://development-platform.rootsautomation.net/"
     | "https://staging-platform.rootsautomation.net/";
   sub: `${Subject["type"]}:${Subject["id"]}`;
-  aud: Entity["scope"][];
+  aud: Entity["scope"];
   tid: tenantId;
   pids: Project["id"][];
   scp: Permission["key"][];

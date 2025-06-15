@@ -7,8 +7,7 @@ datasource db {
 generator client {
   provider        = "prisma-client"
   output          = "./client"
-  previewFeatures = ["relationJoins", "driverAdapters", "multiSchema"]
-  // binaryTargets = ["native", "debian-openssl-3.0.x"]
+  previewFeatures = ["relationJoins", "queryCompiler", "driverAdapters", "multiSchema"]
 }
 
 generator kysely {
@@ -187,14 +186,14 @@ model UserIdentity {
   id                     String @id @default(uuid(7)) @db.Uuid
   userId                 String @map("user_id") @db.Uuid
   identityProviderId     String @map("identity_provider_id") @db.Uuid
-  identityProviderUserId String @map("identity_provider_user_id") @db.VarChar(255) // immutable identifier for the user in the identity provider
+  identityProviderUserId String @unique @map("identity_provider_user_id") @db.VarChar(255) // immutable identifier for the user in the identity provider
 
   createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
   createdBy String    @map("created_by") @db.Uuid
   deletedAt DateTime? @map("deleted_at") @db.Timestamptz(6)
   deletedBy String?   @map("deleted_by") @db.Uuid
 
-  user             User             @relation(fields: [userId], references: [id])
+  user             User             @relation(fields: [userId], references: [id], onDelete: Cascade)
   identityProvider IdentityProvider @relation(fields: [identityProviderId], references: [id])
 
   @@unique([identityProviderId, identityProviderUserId])

@@ -10,6 +10,11 @@ export const identityProviderEntity: Entity = {
   actions: ["list", "create", "read", "update", "delete"],
 } as const;
 
+export const permissionEntity: Entity = {
+  scope: "permission",
+  actions: ["list", "create", "delete", "grant", "revoke"],
+} as const;
+
 export const projectEntity: Entity = {
   scope: "project",
   actions: ["list", "create", "read", "update", "delete", "add", "remove"],
@@ -30,9 +35,14 @@ export const userEntity: Entity = {
   actions: ["list", "create", "read", "update", "delete"],
 } as const;
 
-export const permissionEntity: Entity = {
-  scope: "permission",
-  actions: ["list", "create", "delete", "grant", "revoke"],
+export const userIdentityEntity: Entity = {
+  scope: "user-identity",
+  actions: ["list", "create", "read", "delete"],
+} as const;
+
+export const tokenEntity: Entity = {
+  scope: "token",
+  actions: ["authenticate", "refresh", "validate", "introspect"],
 } as const;
 
 export const workItemsEntity: Entity = {

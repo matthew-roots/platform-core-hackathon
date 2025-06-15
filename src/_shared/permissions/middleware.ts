@@ -11,7 +11,7 @@ export const permissionMiddleware = middleware(
     const {
       api: { service, endpoint, tags },
     } = req.requestMeta as APICallMeta;
-    log.info("Request", {
+    log.info("[middleware:permission] Request", {
       service,
       endpoint,
       tags,

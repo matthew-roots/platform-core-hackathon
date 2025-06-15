@@ -1,6 +1,19 @@
 import { tenantId } from "@/_shared/base-models";
 import { Permission } from "@/Auth/models";
 
+export function combinePermissions(
+  permissions: Pick<Permission, "scope" | "action">[],
+  roles: { permissions?: Pick<Permission, "scope" | "action">[] }[],
+): Permission["key"][] {
+  const combined = new Set<string>();
+
+  permissions.map((p) => combined.add(toPermissionKey(p)));
+
+  roles.map((r) => r.permissions?.map((p) => combined.add(toPermissionKey(p))));
+
+  return Array.from(combined);
+}
+
 export function flattenPermissions(
   permissions: Record<string, any>[], //Permission[] | { permission: Permission }[],
   relationField?: "apiKeyPermissions" | "userPermissions",

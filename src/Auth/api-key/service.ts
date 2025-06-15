@@ -1,6 +1,7 @@
 import log from "encore.dev/log";
 import { randomBytes } from "crypto";
 import { compare, hash } from "bcrypt";
+import { APIError } from "encore.dev/api";
 import { Auth } from "~encore/clients";
 import { getAuthDataOrThrow, getOffset, omitMetadata } from "@/_shared/utils";
 import { prisma } from "@/db/connection";
@@ -17,7 +18,11 @@ import {
   API_KEY_PREFIX_LENGTH,
 } from "@/Auth/api-key/constants";
 import { permissionsSelect } from "@/Auth/permission/constants";
-import { flattenPermissions, toPermissionKey } from "@/Auth/permission/utils";
+import {
+  combinePermissions,
+  flattenPermissions,
+  toPermissionKey,
+} from "@/Auth/permission/utils";
 import { rolesSelect } from "@/Auth/role/constants";
 import { flattenRoles } from "@/Auth/role/utils";
 import type { ApiKeyService } from "@/Auth/api-key/interfaces";
@@ -185,36 +190,42 @@ async function _getApiKey(
 export async function getAuthDataFromApiKey({
   apiKey,
 }: ApiKeyDto): Promise<AuthData> {
-  const apiKeyPrefix = apiKey.substring(0, API_KEY_PREFIX_LENGTH);
+  try {
+    const apiKeyPrefix = apiKey.substring(0, API_KEY_PREFIX_LENGTH);
 
-  const apiKeyData = await _getApiKey({
-    apiKeyPrefix,
-  });
+    const apiKeyData = await _getApiKey({
+      apiKeyPrefix,
+    });
 
-  const {
-    id: userID,
-    apiKeyHash,
-    tenantId,
-    projectIds,
-    expiresAt,
-  } = apiKeyData;
+    const {
+      id: userID,
+      apiKeyHash,
+      tenantId,
+      projectIds,
+      expiresAt,
+    } = apiKeyData;
 
-  const permissionsSet = new Set<string>();
-  apiKeyData.permissions.map((p) => permissionsSet.add(toPermissionKey(p)));
-  apiKeyData.roles.map((r) =>
-    r.permissions?.map((p) => permissionsSet.add(toPermissionKey(p))),
-  );
-  const permissions = Array.from(permissionsSet);
+    const permissions = combinePermissions(
+      apiKeyData.permissions,
+      apiKeyData.roles,
+    );
 
-  await verifyApiKey(apiKey, apiKeyHash, expiresAt, permissions);
+    await verifyApiKey(apiKey, apiKeyHash, expiresAt, permissions);
 
-  return {
-    userID,
-    userType: SubjectType.ApiKey,
-    tenantId,
-    projectIds,
-    permissions,
-  };
+    return {
+      userID,
+      userType: SubjectType.ApiKey,
+      tenantId,
+      projectIds,
+      permissions,
+    };
+  } catch (error) {
+    const e = error as Error;
+    log.error("Failed to authenticate with API Key:", {
+      error: e.message,
+    });
+    throw APIError.unauthenticated("Invalid API Key");
+  }
 }
 
 /**

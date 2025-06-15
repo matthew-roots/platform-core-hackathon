@@ -1,9 +1,10 @@
 import log from "encore.dev/log";
 import { APIError, Gateway } from "encore.dev/api";
 import { authHandler } from "encore.dev/auth";
-import { AuthData, AuthParams, Token } from "@/Auth/models";
+import { AuthData, AuthParams } from "@/Auth/models";
 import { getAuthDataFromApiKey } from "@/Auth/api-key/service";
-import { getAuthDataFromToken } from "@/Auth/token/service";
+import { getAuthDataFromAccessToken } from "@/Auth/token/service";
+import { extractTokenFromHeader } from "@/Auth/token/utils";
 
 export const validateAuth = authHandler<AuthParams, AuthData>(
   async ({ authorization, apiKey }) => {
@@ -13,34 +14,13 @@ export const validateAuth = authHandler<AuthParams, AuthData>(
     });
 
     if (authorization) {
-      log.info("Authorization header provided");
-      const token = authorization.replace(/^Bearer\s/, "");
+      const token = extractTokenFromHeader(authorization);
 
-      if (!token) {
-        throw APIError.unauthenticated("No token provided");
-      }
-
-      try {
-        return await getAuthDataFromToken({ token });
-      } catch (error) {
-        const e = error as Error;
-        log.error("Failed to authenticate with token:", { error: e.message });
-        throw APIError.unauthenticated("Invalid token");
-      }
+      return await getAuthDataFromAccessToken(token);
     }
 
     if (apiKey) {
-      log.info("API Key provided");
-
-      try {
-        return await getAuthDataFromApiKey({ apiKey });
-      } catch (error) {
-        const e = error as Error;
-        log.error("Failed to authenticate with API Key:", {
-          error: e.message,
-        });
-        throw APIError.unauthenticated("Invalid API Key");
-      }
+      return await getAuthDataFromApiKey({ apiKey });
     }
 
     log.warn("No authentication method provided");

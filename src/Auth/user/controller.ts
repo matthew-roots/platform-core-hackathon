@@ -26,13 +26,6 @@ export class UserController {
     return paginatedResponse<UserResponseDto>(response);
   }
 
-  @ApiPermission(userEntity, "create")
-  static async createUser(user: CreateUserDto) {
-    const data = await userService.create(user);
-
-    return singleResponse<UserResponseDto>({ data });
-  }
-
   @ApiPermission(userEntity, "read")
   static async getUserById({ id }: UserByIdDto) {
     const authData = getAuthDataOrThrow();
@@ -47,6 +40,13 @@ export class UserController {
     if (!data) {
       throw APIError.notFound("User not found");
     }
+
+    return singleResponse<UserResponseDto>({ data });
+  }
+
+  @ApiPermission(userEntity, "create")
+  static async createUser(user: CreateUserDto) {
+    const data = await userService.create(user);
 
     return singleResponse<UserResponseDto>({ data });
   }

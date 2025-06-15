@@ -58,22 +58,7 @@ export const userService: UserService<UserResponseDto> = {
       where: userWhere(id),
     });
 
-    if (!user) {
-      log.warn(`User with id ${id} not found`);
-      return null;
-    }
-
-    const [{ data: roles }, { data: permissions }] = await Promise.all([
-      Auth.listRoles({ userId: id }),
-      Auth.listPermissions({ userId: id }),
-    ]);
-
-    return {
-      ...user,
-      // emails: flattenEmails(user.emails),
-      permissions: permissions.map((p) => omitMetadata(p)),
-      roles: roles.map((r) => omitMetadata(r)),
-    };
+    return user;
   },
 
   create: async (data: CreateUserDto) => {

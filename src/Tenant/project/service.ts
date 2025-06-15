@@ -14,6 +14,7 @@ import {
   ProjectUserCreateManyInput,
   ProjectUserUpdateInput,
   ProjectUserWhereUniqueInput,
+  ProjectWhereInput,
   ProjectWhereUniqueInput,
 } from "@/db/client/models";
 
@@ -22,11 +23,20 @@ const notDeleted = {
 };
 
 export const projectService: ProjectService<ProjectResponseDto> = {
-  findMany: async (tenantId, { page = 1 }: ListProjectsDto) => {
-    const where = {
+  findMany: async (tenantId, { page = 1, userId }: ListProjectsDto) => {
+    const where: ProjectWhereInput = {
       tenantId,
       ...notDeleted,
     };
+
+    if (userId) {
+      where.users = {
+        some: {
+          userId,
+          ...notDeleted,
+        },
+      };
+    }
 
     const [data, total] = await prisma.$transaction([
       prisma.project.findMany({

@@ -19,11 +19,12 @@ import { ProjectResponseDto } from "./dto/project-response.dto";
 
 export class ProjectController {
   @ApiPermission(projectEntity, "list")
-  static async listProjects({ page = 1 }: ListProjectsDto) {
+  static async listProjects({ page = 1, userId }: ListProjectsDto) {
     const authData = getAuthDataOrThrow();
 
     const { data, total } = await projectService.findMany(authData.tenantId, {
       page,
+      userId,
     });
 
     const response = { data, total, page };
