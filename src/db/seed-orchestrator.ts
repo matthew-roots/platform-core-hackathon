@@ -1,4 +1,4 @@
-import { PrismaClient } from "./client";
+import { PrismaClient } from "./client/client";
 import log from "encore.dev/log";
 import type { Environment } from "./seeders/config";
 import {

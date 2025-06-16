@@ -1,19 +1,19 @@
 import { faker } from "@faker-js/faker";
 import {
-  UserTenantPermission,
-  UserTenantRole,
-  User,
-  Tenant,
-  Permission,
-  Role,
-} from "../client";
+  UserTenantPermissionModel,
+  UserTenantRoleModel,
+  UserModel,
+  TenantModel,
+  PermissionModel,
+  RoleModel,
+} from "../client/models";
 import { BaseSeeder } from "./base-seeder";
 
 export class UserTenantSeeder extends BaseSeeder {
-  private users: User[] = [];
-  private tenants: Tenant[] = [];
-  private permissions: Permission[] = [];
-  private roles: Role[] = [];
+  private users: UserModel[] = [];
+  private tenants: TenantModel[] = [];
+  private permissions: PermissionModel[] = [];
+  private roles: RoleModel[] = [];
 
   get name(): string {
     return "UserTenant";
@@ -22,40 +22,44 @@ export class UserTenantSeeder extends BaseSeeder {
   /**
    * Set users for user-tenant relationships
    */
-  setUsers(users: User[]): void {
+  setUsers(users: UserModel[]): void {
     this.users = users;
   }
 
   /**
    * Set tenants for user-tenant relationships
    */
-  setTenants(tenants: Tenant[]): void {
+  setTenants(tenants: TenantModel[]): void {
     this.tenants = tenants;
   }
 
   /**
    * Set permissions for user-tenant permissions
    */
-  setPermissions(permissions: Permission[]): void {
+  setPermissions(permissions: PermissionModel[]): void {
     this.permissions = permissions;
   }
 
   /**
    * Set roles for user-tenant roles
    */
-  setRoles(roles: Role[]): void {
+  setRoles(roles: RoleModel[]): void {
     this.roles = roles;
   }
 
-  async seedBaseData(): Promise<(UserTenantPermission | UserTenantRole)[]> {
+  async seedBaseData(): Promise<
+    (UserTenantPermissionModel | UserTenantRoleModel)[]
+  > {
     // No base user-tenant relationships required
     return [];
   }
 
-  async seedTestData(): Promise<(UserTenantPermission | UserTenantRole)[]> {
+  async seedTestData(): Promise<
+    (UserTenantPermissionModel | UserTenantRoleModel)[]
+  > {
     if (this.users.length === 0 || this.tenants.length === 0) return [];
 
-    const results: (UserTenantPermission | UserTenantRole)[] = [];
+    const results: (UserTenantPermissionModel | UserTenantRoleModel)[] = [];
 
     // Create user-tenant relationships
     for (const user of this.users) {
@@ -86,13 +90,13 @@ export class UserTenantSeeder extends BaseSeeder {
   }
 
   private async createUserTenantPermissions(
-    user: User,
-    tenant: Tenant,
-  ): Promise<UserTenantPermission[]> {
+    user: UserModel,
+    tenant: TenantModel,
+  ): Promise<UserTenantPermissionModel[]> {
     if (this.permissions.length === 0) return [];
 
     const { maxPermissionsPerUser } = this.config.dataAmounts;
-    const permissions: UserTenantPermission[] = [];
+    const permissions: UserTenantPermissionModel[] = [];
 
     // Assign random permissions to user for this tenant
     const assignedPermissions = faker.helpers.arrayElements(this.permissions, {
@@ -137,12 +141,12 @@ export class UserTenantSeeder extends BaseSeeder {
   }
 
   private async createUserTenantRoles(
-    user: User,
-    tenant: Tenant,
-  ): Promise<UserTenantRole[]> {
+    user: UserModel,
+    tenant: TenantModel,
+  ): Promise<UserTenantRoleModel[]> {
     if (this.roles.length === 0) return [];
 
-    const roles: UserTenantRole[] = [];
+    const roles: UserTenantRoleModel[] = [];
 
     // Find applicable roles for this tenant (both global and tenant-specific)
     const applicableRoles = this.roles.filter(

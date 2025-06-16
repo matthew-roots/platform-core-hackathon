@@ -1,5 +1,5 @@
 import { faker } from "@faker-js/faker";
-import { IdentityProvider } from "../client";
+import { IdentityProviderModel } from "../client/models";
 import { BaseSeeder } from "./base-seeder";
 
 export class IdentityProviderSeeder extends BaseSeeder {
@@ -7,7 +7,7 @@ export class IdentityProviderSeeder extends BaseSeeder {
     return "IdentityProvider";
   }
 
-  async seedBaseData(): Promise<IdentityProvider[]> {
+  async seedBaseData(): Promise<IdentityProviderModel[]> {
     // Base identity provider (Roots)
     const baseProvider = {
       id: this.config.defaults.defaultUserId,
@@ -19,7 +19,7 @@ export class IdentityProviderSeeder extends BaseSeeder {
       ...this.deleted(0),
     };
 
-    const provider = await this.upsertBaseData<IdentityProvider>(
+    const provider = await this.upsertBaseData<IdentityProviderModel>(
       this.prisma.identityProvider,
       baseProvider,
       { id: this.config.defaults.defaultUserId },
@@ -28,11 +28,11 @@ export class IdentityProviderSeeder extends BaseSeeder {
     return [provider];
   }
 
-  async seedTestData(): Promise<IdentityProvider[]> {
+  async seedTestData(): Promise<IdentityProviderModel[]> {
     const { identityProviders: count } = this.config.dataAmounts;
     if (count === 0) return [];
 
-    const providers: IdentityProvider[] = [];
+    const providers: IdentityProviderModel[] = [];
 
     for (let i = 0; i < count; i++) {
       const providerData = {

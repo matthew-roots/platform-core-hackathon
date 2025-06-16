@@ -1,5 +1,5 @@
 import { APIError } from "encore.dev/api";
-import { AuthData } from "@/Auth/models";
+import { AuthData } from "@/Identity/models";
 import { Action, Entity } from "@/_shared/base-models";
 
 export function hasPermissionTo(

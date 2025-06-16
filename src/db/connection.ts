@@ -1,6 +1,6 @@
 import log from "encore.dev/log";
 import { SQLDatabase } from "encore.dev/storage/sqldb";
-import { PrismaClient } from "@/db/client";
+import { PrismaClient } from "@/db/client/client";
 import { PrismaPg } from "@prisma/adapter-pg";
 
 const CoreDB = new SQLDatabase("core", {

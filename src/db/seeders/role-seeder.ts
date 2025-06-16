@@ -1,10 +1,10 @@
 import { faker } from "@faker-js/faker";
-import { Role, RolePermissions, Permission, Tenant } from "../client";
+import { RoleModel, PermissionModel, TenantModel } from "../client/models";
 import { BaseSeeder } from "./base-seeder";
 
 export class RoleSeeder extends BaseSeeder {
-  private permissions: Permission[] = [];
-  private tenants: Tenant[] = [];
+  private permissions: PermissionModel[] = [];
+  private tenants: TenantModel[] = [];
 
   get name(): string {
     return "Role";
@@ -13,20 +13,20 @@ export class RoleSeeder extends BaseSeeder {
   /**
    * Set permissions for role creation
    */
-  setPermissions(permissions: Permission[]): void {
+  setPermissions(permissions: PermissionModel[]): void {
     this.permissions = permissions;
   }
 
   /**
    * Set tenants for tenant-specific roles
    */
-  setTenants(tenants: Tenant[]): void {
+  setTenants(tenants: TenantModel[]): void {
     this.tenants = tenants;
   }
 
-  async seedBaseData(): Promise<Role[]> {
+  async seedBaseData(): Promise<RoleModel[]> {
     const baseRoleNames = ["ROOTS_INTERNAL_ADMIN", "ADMIN", "ANNOTATOR"];
-    const roles: Role[] = [];
+    const roles: RoleModel[] = [];
 
     for (const name of baseRoleNames) {
       // Check if role already exists
@@ -64,11 +64,11 @@ export class RoleSeeder extends BaseSeeder {
     return roles;
   }
 
-  async seedTestData(): Promise<Role[]> {
+  async seedTestData(): Promise<RoleModel[]> {
     const { maxRolesPerTenant } = this.config.dataAmounts;
     if (maxRolesPerTenant === 0 || this.tenants.length === 0) return [];
 
-    const roles: Role[] = [];
+    const roles: RoleModel[] = [];
 
     for (const tenant of this.tenants) {
       const roleCount = faker.helpers.rangeToNumber({
@@ -109,10 +109,10 @@ export class RoleSeeder extends BaseSeeder {
     return roles;
   }
 
-  private async createRolePermissions(role: Role): Promise<void> {
+  private async createRolePermissions(role: RoleModel): Promise<void> {
     if (this.permissions.length === 0) return;
 
-    let permissionsForRole: Permission[] = [];
+    let permissionsForRole: PermissionModel[] = [];
 
     // Define permissions based on role name
     switch (role.name) {
