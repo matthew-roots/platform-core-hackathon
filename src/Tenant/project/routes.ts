@@ -16,9 +16,7 @@ export const listProjects = api<
   PaginatedListResponse<ProjectResponseDto>
 >(
   { auth: true, expose: true, method: "GET", path: "/projects" },
-  async (params) => {
-    return ProjectController.listProjects(params);
-  },
+  ProjectController.listProjects,
 );
 
 export const createProject = api<
@@ -26,9 +24,7 @@ export const createProject = api<
   SingleResponse<ProjectResponseDto>
 >(
   { auth: true, expose: true, method: "POST", path: "/projects" },
-  async (params) => {
-    return ProjectController.createProject(params);
-  },
+  ProjectController.createProject,
 );
 
 export const getProjectById = api<
@@ -36,9 +32,7 @@ export const getProjectById = api<
   SingleResponse<ProjectResponseDto>
 >(
   { auth: true, expose: true, method: "GET", path: "/projects/:id" },
-  async (params) => {
-    return ProjectController.getProjectById(params);
-  },
+  ProjectController.getProjectById,
 );
 
 export const updateProject = api<
@@ -46,14 +40,10 @@ export const updateProject = api<
   SingleResponse<ProjectResponseDto>
 >(
   { auth: true, expose: true, method: "PATCH", path: "/projects/:id" },
-  async (params) => {
-    return ProjectController.updateProject(params);
-  },
+  ProjectController.updateProject,
 );
 
 export const deleteProject = api<ProjectByIdDto, NoContentResponse>(
   { auth: true, expose: true, method: "DELETE", path: "/projects/:id" },
-  async (params) => {
-    return ProjectController.deleteProject(params);
-  },
+  ProjectController.deleteProject,
 );

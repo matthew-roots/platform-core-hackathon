@@ -1,8 +1,8 @@
-import { StandardService } from "@/_shared/service-interfaces";
+import { StandardService, List } from "@/_shared/service-interfaces";
 import { ListPermissionsDto } from "./dto/list-permissions.dto";
 
 export interface PermissionService<T> extends StandardService<T> {
-  findMany(options: ListPermissionsDto): Promise<{ data: T[]; total: number }>;
+  findMany(options: ListPermissionsDto): Promise<List<T>>;
 
   assignToUser(
     tenantId: string,

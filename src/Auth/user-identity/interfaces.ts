@@ -1,4 +1,4 @@
-import { StandardService } from "@/_shared/service-interfaces";
+import { StandardService, List } from "@/_shared/service-interfaces";
 import { CreateUserIdentityDto } from "@/Auth/user-identity/dto/create-user-identity.dto";
 import { ListUserIdentitiesDto } from "@/Auth/user-identity/dto/list-user-identities.dto";
 
@@ -6,7 +6,7 @@ type id = string;
 type userId = string;
 
 export interface UserIdentityService<T> extends StandardService<T> {
-  findMany(query: ListUserIdentitiesDto): Promise<{ data: T[]; total: number }>;
+  findMany(options: ListUserIdentitiesDto): Promise<List<T>>;
   findById(id: id): Promise<T | null>;
   findByIdentityProviderUserId(
     identityProviderUserId: string,

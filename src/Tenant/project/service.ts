@@ -4,7 +4,7 @@ import { prisma } from "@/db/connection";
 import type { ProjectService } from "@/Tenant/project/interfaces";
 import { CreateProjectDto } from "@/Tenant/project/dto/create-project.dto";
 import { ListProjectsDto } from "@/Tenant/project/dto/list-projects.dto";
-import { MutateProjectDto } from "@/Tenant/project/dto/update-project.dto";
+import { UpdateProjectDto } from "@/Tenant/project/dto/update-project.dto";
 import { ProjectResponseDto } from "@/Tenant/project/dto/project-response.dto";
 import {
   ProjectCreateManyInput,
@@ -76,7 +76,7 @@ export const projectService: ProjectService<ProjectResponseDto> = {
     });
   },
 
-  update: async (tenantId, id, data: MutateProjectDto) => {
+  update: async (tenantId, id, data: UpdateProjectDto) => {
     const authData = getAuthDataOrThrow();
 
     return await prisma.project.update({
