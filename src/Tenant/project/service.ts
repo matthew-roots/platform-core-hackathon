@@ -4,7 +4,7 @@ import { prisma } from "@/db/connection";
 import type { ProjectService } from "@/Tenant/project/interfaces";
 import { CreateProjectDto } from "@/Tenant/project/dto/create-project.dto";
 import { ListProjectsDto } from "@/Tenant/project/dto/list-projects.dto";
-import { MutateProjectDto } from "@/Tenant/project/dto/mutate-project.dto";
+import { MutateProjectDto } from "@/Tenant/project/dto/update-project.dto";
 import { ProjectResponseDto } from "@/Tenant/project/dto/project-response.dto";
 import {
   ProjectCreateManyInput,

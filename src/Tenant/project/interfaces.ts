@@ -12,7 +12,7 @@ export interface ListProjectsDto extends ListDto {
   userId?: Query<string & IsUUID>;
 }
 export interface ProjectService<T> extends StandardServiceWithTenantId<T> {
-  findMany(tenantId: tenantId, data: ListProjectsDto): Promise<List<T>>;
+  findMany(tenantId: tenantId, options: ListProjectsDto): Promise<List<T>>;
   addUser(tenantId: tenantId, data: UserProjectDto): Promise<boolean>;
   removeUser(tenantId: tenantId, data: UserProjectDto): Promise<boolean>;
 }

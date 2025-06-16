@@ -10,7 +10,7 @@ import { prisma } from "@/db/connection";
 import type { TenantService } from "@/Tenant/tenant/interfaces";
 import { ListTenantsDto } from "@/Tenant/tenant/dto/list-tenants.dto";
 import { CreateTenantDto } from "@/Tenant/tenant/dto/create-tenant.dto";
-import { MutateTenantDto } from "@/Tenant/tenant/dto/mutate-tenant.dto";
+import { UpdateTenantDto } from "@/Tenant/tenant/dto/update-tenant.dto";
 import { TenantResponseDto } from "@/Tenant/tenant/dto/tenant-response.dto";
 import {
   TenantCreateInput,
@@ -96,7 +96,7 @@ export const tenantService: TenantService<TenantResponseDto> = {
     });
   },
 
-  update: async (id, data: MutateTenantDto) => {
+  update: async (id, data: UpdateTenantDto) => {
     const authData = getAuthDataOrThrow();
 
     return await prisma.tenant.update({

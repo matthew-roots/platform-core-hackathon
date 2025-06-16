@@ -11,7 +11,7 @@ import { tenantService } from "@/Tenant/tenant/service";
 import { ListTenantsDto } from "@/Tenant/tenant/dto/list-tenants.dto";
 import { CreateTenantDto } from "@/Tenant/tenant/dto/create-tenant.dto";
 import { TenantByIdDto } from "@/Tenant/tenant/dto/tenant-by-id.dto";
-import { MutateTenantDto } from "@/Tenant/tenant/dto/mutate-tenant.dto";
+import { UpdateTenantDto } from "@/Tenant/tenant/dto/update-tenant.dto";
 import { TenantResponseDto } from "@/Tenant/tenant/dto/tenant-response.dto";
 
 export class TenantController {
@@ -43,7 +43,7 @@ export class TenantController {
   }
 
   @ApiPermission(tenantEntity, "update")
-  static async updateTenant(data: MutateTenantDto) {
+  static async updateTenant(data: UpdateTenantDto) {
     checkTenantAccess(data.id);
 
     const tenant = await tenantService.update(data.id, data);

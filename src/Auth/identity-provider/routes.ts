@@ -32,7 +32,7 @@ export const createIdentityProvider = api<
   {
     auth: true,
     expose: true,
-    method: "PUT",
+    method: "POST",
     path: "/identity-provider",
   },
   IdentityProviderController.createIdentityProvider,

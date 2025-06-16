@@ -29,7 +29,7 @@ export const createRole = api<CreateRoleDto, SingleResponse<RoleResponseDto>>(
   {
     auth: true,
     expose: true,
-    method: "PUT",
+    method: "POST",
     path: "/role",
   },
   RoleController.createRole,

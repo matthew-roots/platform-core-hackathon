@@ -12,7 +12,7 @@ import {
 import { projectService } from "@/Tenant/project/service";
 import { CreateProjectDto } from "@/Tenant/project/dto/create-project.dto";
 import { ListProjectsDto } from "@/Tenant/project/dto/list-projects.dto";
-import { MutateProjectDto } from "@/Tenant/project/dto/mutate-project.dto";
+import { UpdateProjectDto } from "@/Tenant/project/dto/update-project.dto";
 import { ProjectByIdDto } from "@/Tenant/project/dto/project-by-id.dto";
 import { UserProjectDto } from "@/Tenant/project/dto/user-project.dto";
 import { ProjectResponseDto } from "./dto/project-response.dto";
@@ -33,9 +33,9 @@ export class ProjectController {
 
   @ApiPermission(projectEntity, "create")
   static async createProject(data: CreateProjectDto) {
-    checkTenantAccess(data.tenantId);
+    const authData = getAuthDataOrThrow();
 
-    const project = await projectService.create(data.tenantId, data);
+    const project = await projectService.create(authData.tenantId, data);
 
     return singleResponse<ProjectResponseDto>({ data: project });
   }
@@ -55,14 +55,13 @@ export class ProjectController {
   }
 
   @ApiPermission(projectEntity, "update")
-  static async updateProject(project: MutateProjectDto) {
+  static async updateProject(project: UpdateProjectDto) {
     const authData = getAuthDataOrThrow();
 
-    checkTenantAccess(project.tenantId);
     checkProjectAccess(project.id);
 
     const data = await projectService.update(
-      project.tenantId,
+      authData.tenantId,
       project.id,
       project,
     );
