@@ -1,0 +1,46 @@
+import { faker } from "@faker-js/faker";
+import { Tenant } from "../client";
+import { BaseSeeder } from "./base-seeder";
+
+export class TenantSeeder extends BaseSeeder {
+  get name(): string {
+    return "Tenant";
+  }
+
+  async seedBaseData(): Promise<Tenant[]> {
+    // No base tenants required - all tenants are considered test/business data
+    return [];
+  }
+
+  async seedTestData(): Promise<Tenant[]> {
+    const { tenants: count } = this.config.dataAmounts;
+    if (count === 0) return [];
+
+    const tenants: Tenant[] = [];
+
+    for (let i = 0; i < count; i++) {
+      const tenantData = {
+        id: faker.string.uuid(),
+        name: faker.company.name(),
+        decisionTreeCustomerId: faker.string.uuid(),
+        ...this.created(),
+        ...this.updated(),
+        ...this.deleted(),
+      };
+
+      try {
+        const tenant = await this.prisma.tenant.create({
+          data: tenantData,
+        });
+        tenants.push(tenant);
+      } catch (error) {
+        this.logger.error("Failed to create test tenant", {
+          error,
+          data: tenantData,
+        });
+      }
+    }
+
+    return tenants;
+  }
+}

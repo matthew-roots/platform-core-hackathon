@@ -1,4 +1,4 @@
 {
-	"id":   "platform-core",
+	"id":   "",
 	"lang": "typescript",
 }
