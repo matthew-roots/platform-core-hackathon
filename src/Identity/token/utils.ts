@@ -237,6 +237,6 @@ function getJwksClient(issuer: AcceptedIssuer): jwksClient.JwksClient {
 /**
  * Clear JWKS client cache (useful for testing or when rotating keys)
  */
-function clearJwksCache(): void {
+export function clearJwksCache(): void {
   jwksClients.clear();
 }

@@ -1,5 +1,4 @@
 import { IsURL, MinLen } from "encore.dev/validate";
-import { IsUUID } from "@/_shared/validations";
 import { UpdateDto } from "@/_shared/service-interfaces";
 
 export interface UpdateIdentityProviderDto extends UpdateDto {

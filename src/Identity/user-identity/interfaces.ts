@@ -3,7 +3,6 @@ import { CreateUserIdentityDto } from "@/Identity/user-identity/dto/create-user-
 import { ListUserIdentitiesDto } from "@/Identity/user-identity/dto/list-user-identities.dto";
 
 type id = string;
-type userId = string;
 
 export interface UserIdentityService<T> extends StandardService<T> {
   findMany(options: ListUserIdentitiesDto): Promise<List<T>>;

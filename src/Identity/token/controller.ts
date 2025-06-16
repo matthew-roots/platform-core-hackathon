@@ -1,13 +1,9 @@
 import { APIError } from "encore.dev/api";
-import {
-  singleResponse,
-  noContentResponse,
-  getAuthDataOrThrow,
-} from "@/_shared/utils";
+import { singleResponse, noContentResponse } from "@/_shared/utils";
 import { tokenService } from "@/Identity/token/service";
 import { getAuthDataFromApiKey } from "@/Identity/api-key/service";
 import { type AuthData } from "@/Identity/models";
-import type { RefreshTokenDto } from "@/Identity/token/dto/refresh-token.dto";
+// import type { RefreshTokenDto } from "@/Identity/token/dto/refresh-token.dto";
 import type { AuthenticateRequestDto } from "@/Identity/token/dto/authenticate-request.dto";
 import { IntrospectRequestDto } from "@/Identity/token/dto/introspect-request.dto";
 

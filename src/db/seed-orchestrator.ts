@@ -1,6 +1,5 @@
 import { PrismaClient } from "./client/client";
 import log from "encore.dev/log";
-import type { Environment } from "./seeders/config";
 import {
   createSeedConfig,
   getCurrentEnvironment,
@@ -53,7 +52,7 @@ export class SeedOrchestrator {
       // 3. Users (needed for created/updated by fields and relationships)
       const userSeeder = new UserSeeder(this.prisma, config);
       userSeeder.setIdentityProviders(allProviders);
-      const { base: baseUsers, test: testUsers } = await userSeeder.run();
+      await userSeeder.run();
       const allUsers = userSeeder.getUsers(); // Get all users including base ones
 
       // 4. Tenants (needed for tenant-specific data)

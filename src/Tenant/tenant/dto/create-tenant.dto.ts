@@ -1,4 +1,3 @@
-import { Tenant } from "@/Tenant/models";
 import { MaxLen, MinLen } from "encore.dev/validate";
 
 export interface CreateTenantDto {

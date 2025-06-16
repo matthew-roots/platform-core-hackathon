@@ -1,4 +1,4 @@
-import log from "encore.dev/log";
+// import log from "encore.dev/log";
 import { getAuthDataOrThrow, getOffset } from "@/_shared/utils";
 import { prisma } from "@/db/connection";
 import type { ProjectService } from "@/Tenant/project/interfaces";
@@ -112,7 +112,7 @@ export const projectService: ProjectService<ProjectResponseDto> = {
     const authData = getAuthDataOrThrow();
 
     const { projectId, userId } = data;
-    const assignments = await prisma.projectUser.create({
+    await prisma.projectUser.create({
       data: {
         tenantId,
         projectId,

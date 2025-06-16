@@ -1,5 +1,4 @@
 import { IsURL, MinLen } from "encore.dev/validate";
-import { IsUUID } from "@/_shared/validations";
 import { CreateDtoWithTenantId } from "@/_shared/service-interfaces";
 
 export interface CreateIdentityProviderDto extends CreateDtoWithTenantId {

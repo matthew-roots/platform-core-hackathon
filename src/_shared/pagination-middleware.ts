@@ -1,4 +1,4 @@
-import { APIError, middleware } from "encore.dev/api";
+// import { APIError, middleware } from "encore.dev/api";
 
 // export const permissionMiddleware = middleware(
 //   { target: { tags: ["paginated"] } },

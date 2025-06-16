@@ -1,5 +1,5 @@
+// import log from "encore.dev/log";
 import { APIError } from "encore.dev/api";
-import log from "encore.dev/log";
 import { Identity, Permissions, Tenant } from "~encore/clients";
 
 import { SubjectType } from "@/Identity/models";

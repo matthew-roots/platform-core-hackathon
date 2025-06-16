@@ -1,4 +1,3 @@
-import { IsUUID } from "@/_shared/validations";
 import { MaxLen, MinLen } from "encore.dev/validate";
 
 export interface CreateProjectDto {

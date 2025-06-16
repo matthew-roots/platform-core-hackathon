@@ -21,7 +21,6 @@ import { permissionsSelect } from "@/Permissions/permission/constants";
 import {
   combinePermissions,
   flattenPermissions,
-  toPermissionKey,
 } from "@/Permissions/permission/utils";
 import { rolesSelect } from "@/Permissions/role/constants";
 import { flattenRoles } from "@/Permissions/role/utils";

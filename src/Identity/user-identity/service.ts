@@ -1,4 +1,4 @@
-import log from "encore.dev/log";
+// import log from "encore.dev/log";
 import { getAuthDataOrThrow, getOffset } from "@/_shared/utils";
 import { prisma } from "@/db/connection";
 import type {

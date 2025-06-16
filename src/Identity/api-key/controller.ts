@@ -9,13 +9,11 @@ import {
   checkTenantAccess,
   noContentResponse,
 } from "@/_shared/utils";
-import type { ApiKey } from "@/Identity/models";
 import { apiKeyService } from "@/Identity/api-key/service";
 import type { ListApiKeysDto } from "@/Identity/api-key/dto/list-api-keys.dto";
 import type { CreateApiKeyDto } from "@/Identity/api-key/dto/create-api-key.dto";
 import type { ApiKeyByIdDto } from "@/Identity/api-key/dto/api-key-by-id.dto";
 import { ApiKeyResponseDto } from "@/Identity/api-key/dto/api-key-response.dto";
-import { ApiKeyWithPermissionsResponseDto } from "@/Identity/api-key/dto/api-key-with-permissions-response.dto";
 
 export class ApiKeyController {
   @ApiPermission(apiKeyEntity, "list")

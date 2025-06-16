@@ -14,8 +14,6 @@ export class PermissionSeeder extends BaseSeeder {
     // Generate permissions from all entities
     for (const entity of Object.values(entities)) {
       for (const action of entity.actions) {
-        const permissionId = `${entity.scope}:${action}`;
-
         // Check if permission already exists
         const exists = await this.recordExists(this.prisma.permission, {
           scope: entity.scope,

@@ -4,7 +4,6 @@ import { ApiPermission } from "@/_shared/permissions/decorator";
 import {
   singleResponse,
   paginatedResponse,
-  getAuthDataOrThrow,
   noContentResponse,
 } from "@/_shared/utils";
 import { userIdentityService } from "@/Identity/user-identity/service";

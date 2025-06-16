@@ -1,5 +1,5 @@
-import log from "encore.dev/log";
-import { getAuthDataOrThrow, getOffset, omitMetadata } from "@/_shared/utils";
+// import log from "encore.dev/log";
+import { getAuthDataOrThrow, getOffset } from "@/_shared/utils";
 import { prisma } from "@/db/connection";
 import type {
   UserWhereInput,

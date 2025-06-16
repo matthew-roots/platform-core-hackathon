@@ -4,7 +4,6 @@ import type {
   PaginatedListResponse,
   NoContentResponse,
 } from "@/_shared/responses";
-import type { ApiKey } from "@/Identity/models";
 import { ApiKeyController } from "@/Identity/api-key/controller";
 import type { ListApiKeysDto } from "@/Identity/api-key/dto/list-api-keys.dto";
 import type { CreateApiKeyDto } from "@/Identity/api-key/dto/create-api-key.dto";
