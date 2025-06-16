@@ -20,6 +20,7 @@ import { UpdateRoleDto } from "@/Auth/role/dto/update-role.dto";
 import { ListRolesDto } from "@/Auth/role/dto/list-roles.dto";
 import { RoleResponseDto } from "@/Auth/role/dto/role-response.dto";
 import type { RoleService } from "@/Auth/role/interfaces";
+import { APIError } from "encore.dev/api";
 
 const notDeleted = {
   deletedAt: null,
@@ -148,7 +149,7 @@ export const roleService: RoleService<RoleResponseDto> = {
     });
 
     if (!role) {
-      throw new Error("Failed to create role");
+      throw APIError.unknown("Failed to create role");
     }
 
     return {

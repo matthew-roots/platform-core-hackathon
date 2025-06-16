@@ -14,6 +14,7 @@ import type { ListPermissionsDto } from "@/Auth/permission/dto/list-permissions.
 import type { CreatePermissionDto } from "@/Auth/permission/dto/create-permission.dto";
 import { PermissionResponseDto } from "@/Auth/permission/dto/permission-response.dto";
 import { flattenPermissions } from "@/Auth/permission/utils";
+import { APIError } from "encore.dev/api";
 
 const permissionSelect: PermissionSelect = {
   id: true,
@@ -80,7 +81,7 @@ export const permissionService: PermissionService<PermissionResponseDto> = {
   },
 
   findById: async (id): Promise<PermissionResponseDto | null> => {
-    throw new Error("Method not implemented.");
+    throw APIError.unimplemented("Method not implemented.");
   },
 
   create: async (data: CreatePermissionDto): Promise<PermissionResponseDto> => {
@@ -101,7 +102,7 @@ export const permissionService: PermissionService<PermissionResponseDto> = {
   },
 
   update: async (id, data): Promise<PermissionResponseDto | null> => {
-    throw new Error("Method not implemented.");
+    throw APIError.unimplemented("Method not implemented.");
   },
 
   delete: async (id): Promise<PermissionResponseDto | null> => {

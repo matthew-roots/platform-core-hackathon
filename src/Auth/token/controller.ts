@@ -6,8 +6,8 @@ import {
 } from "@/_shared/utils";
 import {
   getAuthDataFromAccessToken,
-  getAuthDataFromIdentityToken,
-  getTokenFromAuthData,
+  getAuthDataFromToken,
+  getAccessTokenFromAuthData,
 } from "@/Auth/token/service";
 import { getAuthDataFromApiKey } from "@/Auth/api-key/service";
 import { SubjectType, type AuthData } from "@/Auth/models";
@@ -18,30 +18,31 @@ import type { IntrospectResponseDto } from "@/Auth/token/dto/introspect-response
 import { extractTokenFromHeader } from "@/Auth/token/utils";
 
 export class TokenController {
-  static async authenticate(req: AuthenticateRequestDto) {
+  static async authenticate({
+    token,
+    tenantId,
+    apiKey,
+  }: AuthenticateRequestDto) {
     let authData: AuthData;
 
     // Authenticate with identity token provided by SSO or Managed Identity
-    if (req.token) {
-      const token = extractTokenFromHeader(req.token);
-      const tenantId = req.tenantId;
-
+    if (token) {
       if (!tenantId) {
         throw APIError.failedPrecondition("Missing tenantId");
       }
 
-      authData = await getAuthDataFromIdentityToken(token, tenantId);
+      authData = await getAuthDataFromToken(token, tenantId);
     }
     // Authenticate with API key
-    else if (req.apiKey) {
-      authData = await getAuthDataFromApiKey({ apiKey: req.apiKey });
+    else if (apiKey) {
+      authData = await getAuthDataFromApiKey({ apiKey });
     }
     // Reject
     else {
       throw APIError.unauthenticated("Authentication failed");
     }
 
-    const accessToken = getTokenFromAuthData(authData);
+    const accessToken = getAccessTokenFromAuthData(authData);
 
     return singleResponse({
       data: {

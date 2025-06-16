@@ -1,28 +1,52 @@
-import { signSync } from "@node-rs/jsonwebtoken";
 import { APIError } from "encore.dev/api";
-import { secret } from "encore.dev/config";
 import log from "encore.dev/log";
 import { Auth, Tenant } from "~encore/clients";
 
 import { SubjectType } from "@/Auth/models";
 import type { AuthData, Token, TokenAuthData } from "@/Auth/models";
-import type { TokenClaims } from "@/Auth/token/interfaces";
+import type { JwtPayload } from "@/Auth/token/interfaces";
 import {
   authDataToAccessToken,
-  decodeAuthToken,
-  generateToken,
-  getClaimsFromIdentityToken,
-  tokenVerificationConfig,
+  decodeAccessToken,
+  signToken,
+  getClaimsFromTokenPayload,
+  getTokenType,
+  verifyAndDecodeToken,
 } from "@/Auth/token/utils";
-import { combinePermissions, toPermissionKey } from "../permission/utils";
+import { combinePermissions } from "../permission/utils";
 
-export function getTokenFromAuthData(authData: AuthData): string {
+export function getAccessTokenFromAuthData(authData: AuthData): string {
   const token = authDataToAccessToken(authData);
-  return generateToken(token);
+  return signToken(token);
 }
 
-export function getAuthDataFromAccessToken(token: string): TokenAuthData {
-  const claims = decodeAuthToken(token);
+export async function getAuthDataFromToken(
+  token: string,
+  tenantId: string,
+): Promise<AuthData> {
+  const payload = await verifyAndDecodeToken(token);
+  const tokenType = getTokenType(payload);
+
+  switch (tokenType) {
+    case "access":
+      return getAuthDataFromAccessToken(payload);
+    case "user":
+      return getAuthDataFromUserToken(payload, tenantId);
+    default:
+      throw APIError.unauthenticated("Not implemented");
+  }
+}
+
+export function getAuthDataFromAccessToken(
+  token: JwtPayload | string,
+): TokenAuthData {
+  let claims: Token;
+
+  if (typeof token === "string") {
+    claims = decodeAccessToken(token);
+  } else {
+    claims = token as Token;
+  }
 
   const [userType, userID] = claims.sub.split(":");
 
@@ -34,29 +58,14 @@ export function getAuthDataFromAccessToken(token: string): TokenAuthData {
     permissions: claims.scp,
     expires: new Date(claims.exp * 1000),
     audience: claims.aud,
-  };
-}
-
-export async function getAuthDataFromIdentityToken(
-  token: string,
-  tenantId: string,
-): Promise<AuthData> {
-  const claims = await getClaimsFromIdentityToken(
-    token,
-    tokenVerificationConfig,
-  );
-
-  if (claims.tokenType == "user") {
-    return getAuthDataFromUserToken(claims, tenantId);
-  }
-
-  throw APIError.unauthenticated("Not implemented");
+  } as TokenAuthData;
 }
 
 async function getAuthDataFromUserToken(
-  claims: TokenClaims,
+  payload: JwtPayload,
   tenantId: string,
 ): Promise<AuthData> {
+  const claims = await getClaimsFromTokenPayload(payload);
   const { subject } = claims;
 
   if (!subject) {

@@ -1,10 +1,8 @@
 import { tenantId } from "@/_shared/base-models";
 import { IsUUID } from "@/_shared/validations";
-import { AuthParams } from "@/Auth/models";
 
-export interface AuthenticateRequestDto extends AuthParams {
+export interface AuthenticateRequestDto {
   apiKey?: string;
-
   // OR
 
   token?: string;

@@ -9,37 +9,52 @@ import { APIError } from "encore.dev/api";
 import { secret } from "encore.dev/config";
 import {
   JwtPayload,
-  TokenVerificationConfig,
   TokenType,
   TokenClaims,
+  AcceptedIssuer,
 } from "@/Auth/token/interfaces";
 import log from "encore.dev/log";
 import { AuthData, Token } from "../models";
 
 // Cache for JWKS clients to avoid recreation
-const jwksClients = new Map<string, jwksClient.JwksClient>();
+const jwksClients = new Map<AcceptedIssuer, jwksClient.JwksClient>();
 
 const issuer = "https://platform.rootsautomation.com";
 const audience = "https://platform.rootsautomation.com";
 const expiresIn = 3600; // 1 hour
-
+const jwksCacheMaxAge = 600000; // 10 minutes
 const privateKey = secret("JWT_PRIVATE_KEY");
-const publicKey = secret("JWT_PUBLIC_KEY");
 
-export const tokenVerificationConfig: TokenVerificationConfig = {
-  acceptedIssuers: {
-    // Azure Managed Identity
-    "https://sts.windows.net/0e39e77c-3baf-4f4d-a6c5-312fcc53d5bd/":
-      "https://sts.windows.net/0e39e77c-3baf-4f4d-a6c5-312fcc53d5bd/discovery/v2.0/keys",
-
-    // Prod Azure AD B2C
-    "https://auth.rootsautomation.com/8b11f80d-85a3-4aeb-8d86-3867b4a28838/v2.0/":
-      "https://auth.rootsautomation.com/8b11f80d-85a3-4aeb-8d86-3867b4a28838/b2c_1_susi/discovery/v2.0/keys",
+export const acceptedIssuers: AcceptedIssuer[] = [
+  {
+    issuer: issuer,
+    algorithms: ["HS256" as Algorithm.HS256],
+    audience: audience,
+    jwksUri: "", // HS256 does not use JWKS
+    tokenType: "access",
   },
 
-  // Prod Platform in Azure B2C
-  expectedAudience: "24f16aa1-be37-469e-9f76-5561037db990",
-};
+  // Azure Managed Identity
+  {
+    issuer: "https://sts.windows.net/0e39e77c-3baf-4f4d-a6c5-312fcc53d5bd/",
+    algorithms: ["RS256" as Algorithm.RS256],
+    audience: "",
+    jwksUri:
+      "https://sts.windows.net/0e39e77c-3baf-4f4d-a6c5-312fcc53d5bd/discovery/v2.0/keys",
+    tokenType: "app",
+  },
+
+  // Prod Azure AD B2C
+  {
+    issuer:
+      "https://auth.rootsautomation.com/8b11f80d-85a3-4aeb-8d86-3867b4a28838/v2.0/",
+    algorithms: ["RS256" as Algorithm.RS256],
+    audience: "24f16aa1-be37-469e-9f76-5561037db990",
+    jwksUri:
+      "https://auth.rootsautomation.com/8b11f80d-85a3-4aeb-8d86-3867b4a28838/b2c_1_susi/discovery/v2.0/keys",
+    tokenType: "user",
+  },
+];
 
 export function authDataToAccessToken(authData: AuthData): Token {
   const now = Math.floor(Date.now() / 1000);
@@ -56,30 +71,36 @@ export function authDataToAccessToken(authData: AuthData): Token {
   };
 }
 
-export function generateToken(payload: Token) {
-  return signSync(payload, privateKey());
-}
-
-export function decodeAuthToken(token: string): Token {
-  return decodeToken(token, publicKey(), issuer, audience) as Token;
-}
-
 /**
- * Verify and decode bearer access token from Azure B2C or Azure Managed Identity
+ * Decode and verify bearer access token issued by our own platform, shortcutting around `verifyAndDecodeToken()`
  */
-export async function getClaimsFromIdentityToken(
-  token: string,
-  config: TokenVerificationConfig,
-): Promise<TokenClaims> {
-  const payload = await verifyAndDecodeToken(token, config);
+export function decodeAccessToken(token: string): Token {
+  const issuer = acceptedIssuers.find((iss) => iss.tokenType === "access")!;
 
-  const subject = getTokenSubject(payload);
-  const tokenType = getTokenType(payload);
+  try {
+    return decodeToken(token, privateKey(), issuer) as Token;
+  } catch (error) {
+    const e = error as Error;
+    log.error("Access Token verification failed", {
+      cause: e.cause,
+      message: e.message,
+      name: e.name,
+    });
+    throw APIError.unauthenticated("Access Token verification failed");
+  }
+}
+
+export async function getClaimsFromTokenPayload(
+  payload: JwtPayload,
+): Promise<TokenClaims> {
+  const subject = payload.sub;
+  if (!subject) {
+    throw APIError.unauthenticated("Token missing subject claim");
+  }
 
   const claims: TokenClaims = {
     audience: payload.aud,
     expires: payload.exp,
-    tokenType,
     subject,
   };
 
@@ -108,23 +129,16 @@ export function extractTokenFromHeader(header: string): string {
 }
 
 /**
- * Get and validate token subject
+ * Determine token type based on claims
+ * - Tokens issued by the Platform are access tokens
+ * - Azure Managed Identity includes 'idtyp' claim to indicate token type, we support only 'app'
+ * - Azure B2C user tokens typically do not include 'idtyp', so we default to 'user'
  */
-function getTokenSubject(payload: JwtPayload): string {
-  // Validate subject exists
-  const subject = payload.sub;
-  if (!subject) {
-    throw APIError.unauthenticated("Token missing subject claim");
+export function getTokenType(payload: JwtPayload): TokenType {
+  if (payload.iss === issuer && payload.aud === audience) {
+    return "access";
   }
 
-  return subject;
-}
-
-/**
- * Azure Managed Identity includes 'idtyp' claim to indicate token type
- * Azure B2C user tokens typically do not include 'idtyp', so we default to 'user'
- */
-function getTokenType(payload: JwtPayload): TokenType {
   const type = payload.idtyp;
   if (type && type !== "app") {
     throw APIError.unauthenticated(`Invalid token type: ${type}`);
@@ -135,12 +149,9 @@ function getTokenType(payload: JwtPayload): TokenType {
 }
 
 /**
- * Verify token signature and decode payload
+ * Verify token signature and decode payload when we don't know the issuer in advance
  */
-async function verifyAndDecodeToken(
-  token: string,
-  config: TokenVerificationConfig = tokenVerificationConfig,
-): Promise<JwtPayload> {
+export async function verifyAndDecodeToken(token: string): Promise<JwtPayload> {
   // Decode header to get key ID for JWKS lookup
   const header = decodeHeader(token);
   const keyId = header.keyId;
@@ -154,21 +165,21 @@ async function verifyAndDecodeToken(
   // Try verification with each accepted issuer until one succeeds
   let lastError: Error | null = null;
 
-  for (const issuer in config.acceptedIssuers) {
-    log.info("Verifying token with issuer", { issuer });
+  for (const issuer of acceptedIssuers) {
+    log.info("Verifying token with issuer", issuer);
 
     try {
-      const client = getJwksClient(issuer, config);
+      const client = getJwksClient(issuer);
       const key = await client.getSigningKey(keyId);
       const signingKey = key.getPublicKey();
 
-      return decodeToken(token, signingKey, issuer, config.expectedAudience);
+      return decodeToken(token, signingKey, issuer);
     } catch (error) {
       lastError =
         error instanceof Error
           ? error
           : new Error("Unknown verification error");
-      log.warn(`Token verification failed for ${issuer}`, {
+      log.warn(`Token verification failed for ${issuer.issuer}`, {
         cause: lastError.cause,
         message: lastError.message,
         name: lastError.name,
@@ -178,37 +189,40 @@ async function verifyAndDecodeToken(
     }
   }
 
-  throw APIError.unauthenticated(lastError?.message || "Unknown error");
+  throw APIError.unauthenticated("Invalid token");
 }
 
-export function decodeToken(
+function decodeToken(
   token: string,
   signingKey: string,
-  issuer: string,
-  audience: string,
+  issuer: AcceptedIssuer,
 ): JwtPayload {
+  log.warn("Decoding token with issuer", {
+    issuer: issuer.issuer,
+    audience: issuer.audience,
+    algorithms: issuer.algorithms,
+  });
+
   return verifySync(token, signingKey, {
-    algorithms: ["RS256" as Algorithm.RS256],
-    iss: [issuer], // Only check against this specific issuer
-    aud: [audience],
+    algorithms: issuer.algorithms,
+    iss: [issuer.issuer],
+    aud: [issuer.audience],
   }) satisfies JwtPayload;
+}
+
+export function signToken(payload: Token) {
+  return signSync(payload, privateKey());
 }
 
 /**
  * Get JWKS client for a given issuer
  */
-function getJwksClient(
-  issuer: string,
-  config: TokenVerificationConfig,
-): jwksClient.JwksClient {
+function getJwksClient(issuer: AcceptedIssuer): jwksClient.JwksClient {
   if (!jwksClients.has(issuer)) {
-    // Determine JWKS URI based on issuer
-    const jwksUri = config.acceptedIssuers[issuer];
-
     const client = jwksClient({
-      jwksUri,
+      jwksUri: issuer.jwksUri,
       cache: true,
-      cacheMaxAge: config.jwksCacheMaxAge ?? 600000, // 10 minutes
+      cacheMaxAge: jwksCacheMaxAge,
       rateLimit: true,
       jwksRequestsPerMinute: 5,
       timeout: 30000,
@@ -223,6 +237,6 @@ function getJwksClient(
 /**
  * Clear JWKS client cache (useful for testing or when rotating keys)
  */
-export function clearJwksCache(): void {
+function clearJwksCache(): void {
   jwksClients.clear();
 }

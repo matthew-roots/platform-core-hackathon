@@ -1,3 +1,13 @@
+import { Algorithm } from "@node-rs/jsonwebtoken";
+
+export interface AcceptedIssuer {
+  issuer: string;
+  algorithms: Algorithm[];
+  audience: string;
+  jwksUri: string;
+  tokenType: TokenType;
+}
+
 // standard claims https://datatracker.ietf.org/doc/html/rfc7519#section-4.1
 export interface JwtPayload {
   [key: string]: any;
@@ -10,21 +20,13 @@ export interface JwtPayload {
   jti?: string | undefined;
 }
 
-export type TokenType = "user" | "app";
+export type TokenType = "access" | "user" | "app";
 
 // Interface for verified token data
 export interface TokenClaims {
-  tokenType: TokenType;
   subject: string;
   audience: string | string[] | undefined;
   expires: number | undefined;
   oid?: string;
   appid?: string;
-}
-
-// Configuration for token verification
-export interface TokenVerificationConfig {
-  acceptedIssuers: Record<string, string>;
-  expectedAudience: string;
-  jwksCacheMaxAge?: number;
 }

@@ -10,6 +10,7 @@ import type {
 } from "@/db/client/models";
 import type { UserIdentityService } from "@/Auth/user-identity/interfaces";
 import type { UserIdentityResponseDto } from "@/Auth/user-identity/dto/user-identity-response.dto";
+import { APIError } from "encore.dev/api";
 
 // to be replaced with prisma-extension-soft-delete
 const notDeleted = {
@@ -100,7 +101,7 @@ export const userIdentityService: UserIdentityService<UserIdentityResponseDto> =
     },
 
     update: async () => {
-      throw new Error("Method not implemented.");
+      throw APIError.unimplemented("Method not implemented.");
     },
 
     delete: async (id: string): Promise<UserIdentityResponseDto | null> => {

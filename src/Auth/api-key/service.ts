@@ -114,7 +114,9 @@ export const apiKeyService: ApiKeyService<ApiKeyResponseDto> = {
   },
 
   update: async (): Promise<ApiKeyResponseDto | null> => {
-    throw new Error("Update operation is not supported for API keys");
+    throw APIError.unimplemented(
+      "Update operation is not supported for API keys",
+    );
   },
 
   delete: async (tenantId, id): Promise<ApiKeyResponseDto> => {
