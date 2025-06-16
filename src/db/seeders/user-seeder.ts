@@ -1,10 +1,10 @@
 import { faker } from "@faker-js/faker";
-import { User, UserIdentity, IdentityProvider } from "../client";
+import { UserModel, IdentityProviderModel } from "../client/models";
 import { BaseSeeder } from "./base-seeder";
 
 export class UserSeeder extends BaseSeeder {
-  private identityProviders: IdentityProvider[] = [];
-  private users: User[] = [];
+  private identityProviders: IdentityProviderModel[] = [];
+  private users: UserModel[] = [];
 
   get name(): string {
     return "User";
@@ -13,18 +13,18 @@ export class UserSeeder extends BaseSeeder {
   /**
    * Set identity providers for user creation
    */
-  setIdentityProviders(providers: IdentityProvider[]): void {
+  setIdentityProviders(providers: IdentityProviderModel[]): void {
     this.identityProviders = providers;
   }
 
   /**
    * Get created users (for use by other seeders)
    */
-  getUsers(): User[] {
+  getUsers(): UserModel[] {
     return this.users;
   }
 
-  async seedBaseData(): Promise<User[]> {
+  async seedBaseData(): Promise<UserModel[]> {
     // Default system user
     const defaultUser = {
       id: this.config.defaults.defaultUserId,
@@ -41,7 +41,7 @@ export class UserSeeder extends BaseSeeder {
       deletedBy: null,
     };
 
-    const user = await this.upsertBaseData<User>(
+    const user = await this.upsertBaseData<UserModel>(
       this.prisma.user,
       defaultUser,
       { id: this.config.defaults.defaultUserId },
@@ -51,11 +51,11 @@ export class UserSeeder extends BaseSeeder {
     return [user];
   }
 
-  async seedTestData(): Promise<User[]> {
+  async seedTestData(): Promise<UserModel[]> {
     const { users: count } = this.config.dataAmounts;
     if (count === 0) return [];
 
-    const testUsers: User[] = [];
+    const testUsers: UserModel[] = [];
 
     for (let i = 0; i < count; i++) {
       const firstName = faker.person.firstName();
@@ -108,7 +108,7 @@ export class UserSeeder extends BaseSeeder {
     return faker.helpers.arrayElement(this.users).id;
   }
 
-  private async createUserIdentity(user: User): Promise<void> {
+  private async createUserIdentity(user: UserModel): Promise<void> {
     if (this.identityProviders.length === 0) return;
 
     const identityProvider = faker.helpers.arrayElement(this.identityProviders);

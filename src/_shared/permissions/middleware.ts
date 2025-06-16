@@ -1,5 +1,5 @@
 import { APICallMeta } from "encore.dev";
-import { APIError, middleware } from "encore.dev/api";
+import { middleware } from "encore.dev/api";
 import log from "encore.dev/log";
 import { hasPermissionTo } from "@/_shared/permissions/has-permission-to";
 import { getAuthDataOrThrow } from "@/_shared/utils";

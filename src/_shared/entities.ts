@@ -1,4 +1,4 @@
-import { Action, Entity } from "@/_shared/base-models";
+import { Entity } from "@/_shared/base-models";
 
 export const apiKeyEntity: Entity = {
   scope: "apikey",

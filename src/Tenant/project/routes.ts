@@ -8,40 +8,42 @@ import type {
 import type { ListProjectsDto } from "@/Tenant/project/dto/list-projects.dto";
 import type { CreateProjectDto } from "@/Tenant/project/dto/create-project.dto";
 import type { ProjectByIdDto } from "@/Tenant/project/dto/project-by-id.dto";
-import type { MutateProjectDto } from "@/Tenant/project/dto/mutate-project.dto";
+import type { UpdateProjectDto } from "@/Tenant/project/dto/update-project.dto";
 import type { ProjectResponseDto } from "@/Tenant/project/dto/project-response.dto";
 
 export const listProjects = api<
   ListProjectsDto,
   PaginatedListResponse<ProjectResponseDto>
->({ expose: true, method: "GET", path: "/projects" }, async (params) => {
-  return ProjectController.listProjects(params);
-});
+>(
+  { auth: true, expose: true, method: "GET", path: "/projects" },
+  ProjectController.listProjects,
+);
 
 export const createProject = api<
   CreateProjectDto,
   SingleResponse<ProjectResponseDto>
->({ expose: true, method: "POST", path: "/projects" }, async (params) => {
-  return ProjectController.createProject(params);
-});
+>(
+  { auth: true, expose: true, method: "POST", path: "/projects" },
+  ProjectController.createProject,
+);
 
 export const getProjectById = api<
   ProjectByIdDto,
   SingleResponse<ProjectResponseDto>
->({ expose: true, method: "GET", path: "/projects/:id" }, async (params) => {
-  return ProjectController.getProjectById(params);
-});
+>(
+  { auth: true, expose: true, method: "GET", path: "/projects/:id" },
+  ProjectController.getProjectById,
+);
 
 export const updateProject = api<
-  MutateProjectDto,
+  UpdateProjectDto,
   SingleResponse<ProjectResponseDto>
->({ expose: true, method: "PUT", path: "/projects/:id" }, async (params) => {
-  return ProjectController.updateProject(params);
-});
+>(
+  { auth: true, expose: true, method: "PATCH", path: "/projects/:id" },
+  ProjectController.updateProject,
+);
 
 export const deleteProject = api<ProjectByIdDto, NoContentResponse>(
-  { expose: true, method: "DELETE", path: "/projects/:id" },
-  async (params) => {
-    return ProjectController.deleteProject(params);
-  },
+  { auth: true, expose: true, method: "DELETE", path: "/projects/:id" },
+  ProjectController.deleteProject,
 );

@@ -1,7 +1,7 @@
 import { Query } from "encore.dev/api";
 import { Max, Min } from "encore.dev/validate";
 import { IsUUID } from "@/_shared/validations";
-import { tenantId } from "./base-models";
+import { tenantId } from "@/_shared/base-models";
 
 export interface ListDto {
   page?: Query<number & (Min<1> & Max<100>)>;

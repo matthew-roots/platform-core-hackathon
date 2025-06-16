@@ -1,5 +1,5 @@
 import { faker } from "@faker-js/faker";
-import { Permission } from "../client";
+import { PermissionModel } from "../client/models";
 import { BaseSeeder } from "./base-seeder";
 import * as entities from "../../_shared/entities";
 
@@ -8,14 +8,12 @@ export class PermissionSeeder extends BaseSeeder {
     return "Permission";
   }
 
-  async seedBaseData(): Promise<Permission[]> {
-    const permissions: Permission[] = [];
+  async seedBaseData(): Promise<PermissionModel[]> {
+    const permissions: PermissionModel[] = [];
 
     // Generate permissions from all entities
     for (const entity of Object.values(entities)) {
       for (const action of entity.actions) {
-        const permissionId = `${entity.scope}:${action}`;
-
         // Check if permission already exists
         const exists = await this.recordExists(this.prisma.permission, {
           scope: entity.scope,
@@ -51,7 +49,7 @@ export class PermissionSeeder extends BaseSeeder {
   }
 
   // No test data for permissions - they are purely base data
-  async seedTestData(): Promise<Permission[]> {
+  async seedTestData(): Promise<PermissionModel[]> {
     return [];
   }
 }

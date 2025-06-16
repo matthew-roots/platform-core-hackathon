@@ -1,13 +1,19 @@
 import { faker } from "@faker-js/faker";
-import { ApiKey, Tenant, Project, Permission, Role } from "../client";
+import {
+  ApiKeyModel,
+  TenantModel,
+  ProjectModel,
+  PermissionModel,
+  RoleModel,
+} from "../client/models";
 import { BaseSeeder } from "./base-seeder";
-import { generateApiKeyData } from "../../Auth/api-key/service";
+import { generateApiKeyData } from "../../Identity/api-key/service";
 
 export class ApiKeySeeder extends BaseSeeder {
-  private tenants: Tenant[] = [];
-  private projects: Project[] = [];
-  private permissions: Permission[] = [];
-  private roles: Role[] = [];
+  private tenants: TenantModel[] = [];
+  private projects: ProjectModel[] = [];
+  private permissions: PermissionModel[] = [];
+  private roles: RoleModel[] = [];
 
   get name(): string {
     return "ApiKey";
@@ -16,41 +22,41 @@ export class ApiKeySeeder extends BaseSeeder {
   /**
    * Set tenants for API key creation
    */
-  setTenants(tenants: Tenant[]): void {
+  setTenants(tenants: TenantModel[]): void {
     this.tenants = tenants;
   }
 
   /**
    * Set projects for API key project assignment
    */
-  setProjects(projects: Project[]): void {
+  setProjects(projects: ProjectModel[]): void {
     this.projects = projects;
   }
 
   /**
    * Set permissions for API key permission assignment
    */
-  setPermissions(permissions: Permission[]): void {
+  setPermissions(permissions: PermissionModel[]): void {
     this.permissions = permissions;
   }
 
   /**
    * Set roles for API key role assignment
    */
-  setRoles(roles: Role[]): void {
+  setRoles(roles: RoleModel[]): void {
     this.roles = roles;
   }
 
-  async seedBaseData(): Promise<ApiKey[]> {
+  async seedBaseData(): Promise<ApiKeyModel[]> {
     // No base API keys required - all are tenant-specific
     return [];
   }
 
-  async seedTestData(): Promise<ApiKey[]> {
+  async seedTestData(): Promise<ApiKeyModel[]> {
     const { apiKeys: count } = this.config.dataAmounts;
     if (count === 0 || this.tenants.length === 0) return [];
 
-    const apiKeys: ApiKey[] = [];
+    const apiKeys: ApiKeyModel[] = [];
 
     for (let i = 0; i < count; i++) {
       try {

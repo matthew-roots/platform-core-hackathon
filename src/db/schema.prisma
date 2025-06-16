@@ -1,7 +1,7 @@
 datasource db {
   provider = "postgresql"
   url      = env("CORE_DB_URL")
-  schemas  = ["auth", "tenant"]
+  schemas  = ["identity", "permissions", "tenant"]
 }
 
 generator client {
@@ -41,7 +41,7 @@ model ApiKey {
   @@index([deletedAt, apiKeyPrefix, apiKeyHash], name: "IX_api_key_Lookup")
   @@index([tenantId], name: "IX_api_keys_tenant")
   @@map("api_keys")
-  @@schema("auth")
+  @@schema("identity")
 }
 
 model ApiKeyPermission {
@@ -57,7 +57,7 @@ model ApiKeyPermission {
 
   @@id([apiKeyId, tenantId, permissionId])
   @@map("api_key_permissions")
-  @@schema("auth")
+  @@schema("permissions")
 }
 
 model ApiKeyRole {
@@ -73,7 +73,7 @@ model ApiKeyRole {
 
   @@id([apiKeyId, tenantId, roleId])
   @@map("api_key_roles")
-  @@schema("auth")
+  @@schema("permissions")
 }
 
 model IdentityProvider {
@@ -92,7 +92,7 @@ model IdentityProvider {
   userIdentities UserIdentity[]
 
   @@map("identity_providers")
-  @@schema("auth")
+  @@schema("identity")
 }
 
 model Permission {
@@ -109,7 +109,7 @@ model Permission {
 
   @@unique([scope, action])
   @@map("permissions")
-  @@schema("auth")
+  @@schema("permissions")
 }
 
 model Role {
@@ -130,7 +130,7 @@ model Role {
 
   @@unique(name: "roleId", [tenantId, id])
   @@map("roles")
-  @@schema("auth")
+  @@schema("permissions")
 }
 
 model RolePermissions {
@@ -147,7 +147,7 @@ model RolePermissions {
   @@id([roleId, permissionId])
   @@unique([tenantId, roleId, permissionId])
   @@map("role_permissions")
-  @@schema("auth")
+  @@schema("permissions")
 }
 
 model User {
@@ -171,7 +171,7 @@ model User {
 
   @@unique([email, status], name: "userEmailUnique")
   @@map("users")
-  @@schema("auth")
+  @@schema("identity")
 }
 
 enum UserStatus {
@@ -179,7 +179,7 @@ enum UserStatus {
   ACTIVE
   DEACTIVATED
 
-  @@schema("auth")
+  @@schema("identity")
 }
 
 model UserIdentity {
@@ -198,7 +198,7 @@ model UserIdentity {
 
   @@unique([identityProviderId, identityProviderUserId])
   @@map("user_identities")
-  @@schema("auth")
+  @@schema("identity")
 }
 
 model UserTenantPermission {
@@ -215,7 +215,7 @@ model UserTenantPermission {
 
   @@id([userId, tenantId, permissionId])
   @@map("user_tenant_permissions")
-  @@schema("auth")
+  @@schema("permissions")
 }
 
 model UserTenantRole {
@@ -232,7 +232,7 @@ model UserTenantRole {
 
   @@id([userId, tenantId, roleId])
   @@map("user_tenant_roles")
-  @@schema("auth")
+  @@schema("permissions")
 }
 
 model Tenant {

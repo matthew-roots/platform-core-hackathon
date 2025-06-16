@@ -1,10 +1,10 @@
 import { faker } from "@faker-js/faker";
-import { Project, ProjectUser, Tenant, User } from "../client";
+import { ProjectModel, TenantModel, UserModel } from "../client/models";
 import { BaseSeeder } from "./base-seeder";
 
 export class ProjectSeeder extends BaseSeeder {
-  private tenants: Tenant[] = [];
-  private users: User[] = [];
+  private tenants: TenantModel[] = [];
+  private users: UserModel[] = [];
 
   get name(): string {
     return "Project";
@@ -13,26 +13,26 @@ export class ProjectSeeder extends BaseSeeder {
   /**
    * Set tenants for project creation
    */
-  setTenants(tenants: Tenant[]): void {
+  setTenants(tenants: TenantModel[]): void {
     this.tenants = tenants;
   }
 
   /**
    * Set users for project user assignment
    */
-  setUsers(users: User[]): void {
+  setUsers(users: UserModel[]): void {
     this.users = users;
   }
 
-  async seedBaseData(): Promise<Project[]> {
+  async seedBaseData(): Promise<ProjectModel[]> {
     // No base projects required - all projects are tenant-specific
     return [];
   }
 
-  async seedTestData(): Promise<Project[]> {
+  async seedTestData(): Promise<ProjectModel[]> {
     if (this.tenants.length === 0) return [];
 
-    const projects: Project[] = [];
+    const projects: ProjectModel[] = [];
     const { projects: projectConfig } = this.config.dataAmounts;
 
     for (const tenant of this.tenants) {
@@ -72,8 +72,8 @@ export class ProjectSeeder extends BaseSeeder {
   }
 
   private async createProjectUsers(
-    project: Project,
-    tenant: Tenant,
+    project: ProjectModel,
+    tenant: TenantModel,
   ): Promise<void> {
     if (this.users.length === 0) return;
 

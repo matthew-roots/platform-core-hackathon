@@ -1,5 +1,5 @@
 import { faker } from "@faker-js/faker";
-import { Tenant } from "../client";
+import { TenantModel } from "../client/models";
 import { BaseSeeder } from "./base-seeder";
 
 export class TenantSeeder extends BaseSeeder {
@@ -7,16 +7,16 @@ export class TenantSeeder extends BaseSeeder {
     return "Tenant";
   }
 
-  async seedBaseData(): Promise<Tenant[]> {
+  async seedBaseData(): Promise<TenantModel[]> {
     // No base tenants required - all tenants are considered test/business data
     return [];
   }
 
-  async seedTestData(): Promise<Tenant[]> {
+  async seedTestData(): Promise<TenantModel[]> {
     const { tenants: count } = this.config.dataAmounts;
     if (count === 0) return [];
 
-    const tenants: Tenant[] = [];
+    const tenants: TenantModel[] = [];
 
     for (let i = 0; i < count; i++) {
       const tenantData = {

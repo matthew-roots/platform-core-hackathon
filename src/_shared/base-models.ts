@@ -1,7 +1,4 @@
-import { MatchesRegexp } from "encore.dev/validate";
-import { IsUUID } from "./validations";
-
-export type Action = string; // & MatchesRegexp<"^[a-z-]+$">;
+export type Action = string;
 
 export interface BaseModel {
   readonly id: string;
@@ -16,12 +13,8 @@ export interface Entity {
   readonly scope: Scope;
   readonly actions: Action[];
 }
-// export interface Entity<A extends string> {
-//   scope: string;
-//   actions: readonly A[]; // Use 'readonly' for immutability
-// }
 
-export type Scope = string; // & MatchesRegexp<"^[a-z-]+$">;
+export type Scope = string;
 
 export interface TenantBaseModel extends BaseModel {
   tenantId: tenantId;
