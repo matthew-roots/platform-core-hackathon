@@ -4,18 +4,12 @@ import {
   noContentResponse,
   getAuthDataOrThrow,
 } from "@/_shared/utils";
-import {
-  getAuthDataFromAccessToken,
-  getAuthDataFromToken,
-  getAccessTokenFromAuthData,
-} from "@/Identity/token/service";
+import { tokenService } from "@/Identity/token/service";
 import { getAuthDataFromApiKey } from "@/Identity/api-key/service";
-import { SubjectType, type AuthData } from "@/Identity/models";
+import { type AuthData } from "@/Identity/models";
 import type { RefreshTokenDto } from "@/Identity/token/dto/refresh-token.dto";
 import type { AuthenticateRequestDto } from "@/Identity/token/dto/authenticate-request.dto";
 import { IntrospectRequestDto } from "@/Identity/token/dto/introspect-request.dto";
-import type { IntrospectResponseDto } from "@/Identity/token/dto/introspect-response.dto";
-import { extractTokenFromHeader } from "@/Identity/token/utils";
 
 export class TokenController {
   static async authenticate({
@@ -31,7 +25,7 @@ export class TokenController {
         throw APIError.failedPrecondition("Missing tenantId");
       }
 
-      authData = await getAuthDataFromToken(token, tenantId);
+      authData = await tokenService.getAuthDataFromToken(token, tenantId);
     }
     // Authenticate with API key
     else if (apiKey) {
@@ -42,7 +36,7 @@ export class TokenController {
       throw APIError.unauthenticated("Authentication failed");
     }
 
-    const accessToken = getAccessTokenFromAuthData(authData);
+    const accessToken = tokenService.getAccessTokenFromAuthData(authData);
 
     return singleResponse({
       data: {
@@ -82,7 +76,7 @@ export class TokenController {
 
   static async introspect({ authorization }: IntrospectRequestDto) {
     const token = authorization.replace(/^Bearer\s/, "");
-    const tokenAuthData = await getAuthDataFromAccessToken(token);
+    const tokenAuthData = await tokenService.getAuthDataFromAccessToken(token);
 
     const data = {
       subjectType: tokenAuthData.userType,

@@ -3,7 +3,7 @@ import { APIError, Gateway } from "encore.dev/api";
 import { authHandler } from "encore.dev/auth";
 import { AuthData, AuthParams } from "@/Identity/models";
 import { getAuthDataFromApiKey } from "@/Identity/api-key/service";
-import { getAuthDataFromAccessToken } from "@/Identity/token/service";
+import { tokenService } from "@/Identity/token/service";
 import { extractTokenFromHeader } from "@/Identity/token/utils";
 
 export const validateAuth = authHandler<AuthParams, AuthData>(
@@ -16,7 +16,7 @@ export const validateAuth = authHandler<AuthParams, AuthData>(
     if (authorization) {
       const token = extractTokenFromHeader(authorization);
 
-      return await getAuthDataFromAccessToken(token);
+      return await tokenService.getAuthDataFromAccessToken(token);
     }
 
     if (apiKey) {

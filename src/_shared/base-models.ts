@@ -1,5 +1,5 @@
 import { MatchesRegexp } from "encore.dev/validate";
-import { IsUUID } from "./validations";
+import { IsUUID } from "@/_shared/validations";
 
 export type Action = string; // & MatchesRegexp<"^[a-z-]+$">;
 

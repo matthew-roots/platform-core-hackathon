@@ -15,7 +15,7 @@ import { ListProjectsDto } from "@/Tenant/project/dto/list-projects.dto";
 import { UpdateProjectDto } from "@/Tenant/project/dto/update-project.dto";
 import { ProjectByIdDto } from "@/Tenant/project/dto/project-by-id.dto";
 import { UserProjectDto } from "@/Tenant/project/dto/user-project.dto";
-import { ProjectResponseDto } from "./dto/project-response.dto";
+import { ProjectResponseDto } from "@/Tenant/project/dto/project-response.dto";
 
 export class ProjectController {
   @ApiPermission(projectEntity, "list")

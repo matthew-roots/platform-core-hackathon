@@ -1,12 +1,6 @@
-import { secret } from "encore.dev/config";
-import { gql, request, GraphQLClient } from "graphql-request";
-import { tenantId } from "@/_shared/base-models";
-import {
-  DEFAULT_JSON_HEADER,
-  SUBSCRIPTION_KEY_HEADER_NAME,
-} from "@/_shared/constants";
 import { getAuthDataOrThrow, getOffset } from "@/_shared/utils";
 import { prisma } from "@/db/connection";
+import { createDecisionTreeCustomer } from "@/Tenant/tenant/utils";
 import type { TenantService } from "@/Tenant/tenant/interfaces";
 import { ListTenantsDto } from "@/Tenant/tenant/dto/list-tenants.dto";
 import { CreateTenantDto } from "@/Tenant/tenant/dto/create-tenant.dto";
@@ -23,29 +17,6 @@ import {
 const notDeleted = {
   deletedAt: null,
 };
-
-export const DECISION_TREE_GQL_URL = secret("DECISION_TREE_GQL_URL");
-export const DECISION_TREE_SUBSCRIPTION_KEY = secret(
-  "DECISION_TREE_SUBSCRIPTION_KEY",
-);
-
-type Customer = {
-  id: string;
-  name: string;
-};
-
-type CreateCustomerResponse = {
-  createCustomer: Customer;
-};
-
-const createDecisionTreeCustomerMutation = gql`
-  mutation createCustomer($input: CustomerCreateInput!) {
-    createCustomer(input: $input) {
-      id
-      name
-    }
-  }
-`;
 
 export const tenantService: TenantService<TenantResponseDto> = {
   findMany: async ({ page = 1 }: ListTenantsDto) => {
@@ -73,24 +44,12 @@ export const tenantService: TenantService<TenantResponseDto> = {
   create: async (data: CreateTenantDto): Promise<TenantResponseDto> => {
     const authData = getAuthDataOrThrow();
 
-    const customer = await request<CreateCustomerResponse>(
-      DECISION_TREE_GQL_URL(),
-      createDecisionTreeCustomerMutation,
-      {
-        input: {
-          name: data.name,
-        },
-      },
-      {
-        ...DEFAULT_JSON_HEADER,
-        [SUBSCRIPTION_KEY_HEADER_NAME]: DECISION_TREE_SUBSCRIPTION_KEY(),
-      },
-    );
+    const decisionTreeCustomer = await createDecisionTreeCustomer(data);
 
     return prisma.tenant.create({
       data: {
         ...data,
-        decisionTreeCustomerId: customer.createCustomer.id,
+        decisionTreeCustomerId: decisionTreeCustomer.id,
         createdBy: authData.userID,
       } satisfies TenantCreateInput,
     });

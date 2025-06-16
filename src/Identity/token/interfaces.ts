@@ -1,4 +1,5 @@
 import { Algorithm } from "@node-rs/jsonwebtoken";
+import type { AuthData, TokenAuthData } from "@/Identity/models";
 
 export interface AcceptedIssuer {
   issuer: string;
@@ -18,6 +19,16 @@ export interface JwtPayload {
   nbf?: number | undefined;
   iat?: number | undefined;
   jti?: string | undefined;
+}
+
+export interface TokenService {
+  getAccessTokenFromAuthData: (authData: AuthData) => string;
+  getAuthDataFromToken: (token: string, tenantId: string) => Promise<AuthData>;
+  getAuthDataFromAccessToken: (token: JwtPayload | string) => TokenAuthData;
+  getAuthDataFromUserToken: (
+    payload: JwtPayload,
+    tenantId: string,
+  ) => Promise<AuthData>;
 }
 
 export type TokenType = "access" | "user" | "app";
