@@ -40,12 +40,23 @@ export class CosmosTagRepository implements TagRepository {
 
     // Update the item with new tags
     const now = new Date();
+    
+    // Use different operations based on whether tags field exists
+    const patchOperations: Array<{ op: 'replace' | 'add'; path: string; value: any }> = [
+      { op: 'replace', path: '/updatedAt', value: now }
+    ];
+
+    if (item.tags) {
+      // Tags field exists, replace it
+      patchOperations.unshift({ op: 'replace', path: '/tags', value: updatedTags });
+    } else {
+      // Tags field doesn't exist, add it
+      patchOperations.unshift({ op: 'add', path: '/tags', value: updatedTags });
+    }
+
     await this.itemsContainer
       .item(itemId, tenantId)
-      .patch([
-        { op: 'replace', path: '/tags', value: updatedTags },
-        { op: 'replace', path: '/updatedAt', value: now }
-      ]);
+      .patch(patchOperations);
 
     return updatedTags;
   }
@@ -69,8 +80,8 @@ export class CosmosTagRepository implements TagRepository {
     await this.itemsContainer
       .item(itemId, tenantId)
       .patch([
-        { op: 'replace', path: '/tags', value: updatedTags },
-        { op: 'replace', path: '/updatedAt', value: now }
+        { op: 'replace' as const, path: '/tags', value: updatedTags },
+        { op: 'replace' as const, path: '/updatedAt', value: now }
       ]);
 
     return updatedTags;

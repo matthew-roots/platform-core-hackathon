@@ -23,8 +23,8 @@ export class GetItemUseCase {
   /**
    * Get item by project ID and display ID
    */
-  async executeByDisplayId(projectId: string, displayId: number): Promise<Item> {
-    const item = await this.itemService.findItemByDisplayId(projectId, displayId);
+  async executeByDisplayId(projectId: string, displayId: number, tenantId: string): Promise<Item> {
+    const item = await this.itemService.findItemByDisplayId(projectId, displayId, tenantId);
     if (!item) {
       throw new APIError(ErrCode.NotFound, `Item with display ID ${displayId} not found in project ${projectId}`);
     }

@@ -4,6 +4,7 @@ import { Item, CreateItemInput, UpdateItemInput } from "../../../domain/entities
 import { ItemRepository, ItemFilters, ItemPaginated, NextItemFilters } from "../../../domain/ports/repositories/item.repository";
 import { IsUUID } from "../../../../_shared/validations";
 import { getWorkItemStatusName } from "../../../../_shared/constants";
+import log from "encore.dev/log";
 /**
  * Cosmos DB document structure for items
  * Based on the NoSQL design from initCosmos.ts with embedded project info
@@ -31,6 +32,20 @@ interface CosmosItemDocument {
   createdAt: Date;
   updatedAt: Date;
   deletedAt?: Date | null;
+  tags: Array<{
+    id: string;
+    value: string;
+    createdAt: string;
+    updatedAt: string;
+  }>;
+  documents: Array<{
+    id: string;
+    name: string;
+    url: string;
+    mimeType: string;
+    size: number;
+    createdAt: string;
+  }>;
   _ts?: number; // Cosmos DB timestamp
 }
 
@@ -87,6 +102,8 @@ export class CosmosItemRepository implements ItemRepository {
       deletedAt: data.deletedAt,
       createdAt: now,
       updatedAt: now,
+      tags: [], // Initialize empty tags array
+      documents: [], // Initialize empty documents array for consistency
     };
 
     const { resource: createdDoc } = await this.itemsContainer.items.create(cosmosDoc);
@@ -122,14 +139,15 @@ export class CosmosItemRepository implements ItemRepository {
   }
 
   /**
-   * Find item by project ID and display ID
+   * Find item by project ID and display ID with tenant filtering
    */
-  async findByDisplayId(projectId: string, displayId: number): Promise<Item | null> {
+  async findByDisplayId(projectId: string, displayId: number, tenantId: string): Promise<Item | null> {
     const querySpec = {
-      query: 'SELECT * FROM c WHERE c.projectId = @projectId AND c.displayId = @displayId AND NOT IS_DEFINED(c.deletedAt)',
+      query: 'SELECT * FROM c WHERE c.projectId = @projectId AND c.displayId = @displayId AND c.tenantId = @tenantId AND NOT IS_DEFINED(c.deletedAt)',
       parameters: [
         { name: '@projectId', value: projectId },
-        { name: '@displayId', value: displayId }
+        { name: '@displayId', value: displayId },
+        { name: '@tenantId', value: tenantId }
       ]
     };
 
@@ -138,12 +156,12 @@ export class CosmosItemRepository implements ItemRepository {
   }
 
 
-  async findByAutomationId(projectId: string, automationId: string): Promise<Item | null> {
+  async findByAutomationId(automationId: string, tenantId: string): Promise<Item | null> {
     const querySpec = {
-      query: 'SELECT * FROM c WHERE c.projectId = @projectId AND c.automationId = @automationId AND NOT IS_DEFINED(c.deletedAt)',
+      query: 'SELECT * FROM c WHERE c.automationId = @automationId AND c.tenantId = @tenantId AND NOT IS_DEFINED(c.deletedAt)',
       parameters: [
-        { name: '@projectId', value: projectId },
-        { name: '@automationId', value: automationId }
+        { name: '@automationId', value: automationId },
+        { name: '@tenantId', value: tenantId }
       ]
     };
 
@@ -228,82 +246,148 @@ export class CosmosItemRepository implements ItemRepository {
   }
 
   /**
-   * Update an existing item
+   * Update an existing item with optimistic concurrency control
    */
   async update(id: string, data: UpdateItemInput, tenantId: string): Promise<Item> {
-    const existingItem = await this.findById(id, tenantId);
-    if (!existingItem) {
-      throw new Error(`Item with ID ${id} not found`);
-    }
+    try {
+      // Read current item with etag for optimistic concurrency
+      const { resource: existingDoc, etag } = await this.itemsContainer
+        .item(id, tenantId)
+        .read();
 
-    const now = new Date();
-    const updateData = {
-      ...data,
-      updatedAt: now
-    };
+      if (!existingDoc || existingDoc.deletedAt) {
+        throw new Error(`Item with ID ${id} not found`);
+      }
 
-    // Remove undefined fields
-    Object.keys(updateData).forEach(key => {
-      if (updateData[key as keyof UpdateItemInput] === undefined) {
-        delete updateData[key as keyof UpdateItemInput];
-      }
-    });
-
-    // Build patch operations with proper path handling
-    const patchOperations = Object.entries(updateData).map(([key, value]) => {
-      // Handle statusId specially since it's nested under status.statusId
-      if (key === 'statusId') {
-        return {
-          op: 'replace' as const,
-          path: '/status/statusId',
-          value
-        };
-      }
-      
-      // Handle statusName specially since it's nested under status.statusName
-      if (key === 'statusName') {
-        return {
-          op: 'replace' as const,
-          path: '/status/statusName',
-          value
-        };
-      }
-      
-      // Handle other fields normally
-      return {
-        op: 'replace' as const,
-        path: `/${key}`,
-        value
+      const now = new Date();
+      const updateData = {
+        ...data,
+        updatedAt: now
       };
-    });
 
-    const { resource: updatedDoc } = await this.itemsContainer
-      .item(id, existingItem.tenantId)
-      .patch(patchOperations);
+      // Remove undefined fields
+      Object.keys(updateData).forEach(key => {
+        if (updateData[key as keyof UpdateItemInput] === undefined) {
+          delete updateData[key as keyof UpdateItemInput];
+        }
+      });
 
-    return this.mapToItemEntity(updatedDoc!);
+      // Build patch operations with proper path handling
+      const patchOperations = Object.entries(updateData).map(([key, value]) => {
+        // Handle statusId specially since it's nested under status.statusId
+        if (key === 'statusId') {
+          return {
+            op: 'replace' as const,
+            path: '/status/statusId',
+            value
+          };
+        }
+        
+        // Handle statusName specially since it's nested under status.statusName
+        if (key === 'statusName') {
+          return {
+            op: 'replace' as const,
+            path: '/status/statusName',
+            value
+          };
+        }
+        
+        // Handle other fields normally
+        return {
+          op: 'replace' as const,
+          path: `/${key}`,
+          value
+        };
+      });
+
+      // Perform atomic update with etag check
+      const { resource: updatedDoc } = await this.itemsContainer
+        .item(id, tenantId)
+        .patch(patchOperations, {
+          accessCondition: {
+            type: 'IfMatch',
+            condition: etag
+          }
+        });
+
+      return this.mapToItemEntity(updatedDoc!);
+
+    } catch (error: any) {
+      if (error.code === 412) {
+        // Precondition failed - item was modified by another process
+        throw new Error(`Item with ID ${id} was modified by another user. Please refresh and try again.`);
+      }
+      if (error.code === 404) {
+        throw new Error(`Item with ID ${id} not found`);
+      }
+      throw error;
+    }
   }
 
   /**
-   * Delete an item (soft delete)
+   * Delete an item (soft delete) with optimistic concurrency control
    */
   async delete(id: string, tenantId: string): Promise<void> {
+    log.info("REPOSITORY DELETE CALLED", { id, tenantId });
+    
+    // First check if item exists using our own findById method
     const existingItem = await this.findById(id, tenantId);
     if (!existingItem) {
+      log.error("REPOSITORY ITEM NOT FOUND", { id });
       throw new Error(`Item with ID ${id} not found`);
     }
+    
+    log.info("REPOSITORY ITEM FOUND, PROCEEDING WITH SOFT DELETE");
+    
+    try {
+      // Read current item with etag for optimistic concurrency
+      const { resource: existingDoc, etag } = await this.itemsContainer
+        .item(id, tenantId)
+        .read();
 
-    const now = new Date();
+      if (!existingDoc || existingDoc.deletedAt) {
+        throw new Error(`Item with ID ${id} not found`);
+      }
 
-    await this.itemsContainer
-      .item(id, existingItem.tenantId)
-      .patch([
-        {
-          op: 'replace',
-          path: '/deletedAt',
-          value: now
-        }
-      ]);
+      const now = new Date();
+      console.log(`Attempting to patch item with soft delete`);
+
+      // Perform atomic soft delete with etag check
+      await this.itemsContainer
+        .item(id, tenantId)
+        .patch([
+          {
+            op: 'add',
+            path: '/deletedAt',
+            value: now
+          },
+          {
+            op: 'replace',
+            path: '/updatedAt',
+            value: now
+          }
+        ], {
+          accessCondition: {
+            type: 'IfMatch',
+            condition: etag
+          }
+        });
+        
+      console.log(`Successfully soft deleted item ${id}`);
+
+    } catch (error: any) {
+      console.error(`CosmosItemRepository.delete error:`, error);
+      console.error(`Error code: ${error.code}, Error message: ${error.message}`);
+      
+      if (error.code === 412) {
+        // Precondition failed - item was modified by another process
+        throw new Error(`Item with ID ${id} was modified by another user. Please refresh and try again.`);
+      }
+      if (error.code === 404) {
+        throw new Error(`Item with ID ${id} not found`);
+      }
+      throw error;
+    }
   }
 
   /**
@@ -373,85 +457,166 @@ export class CosmosItemRepository implements ItemRepository {
   }
 
   /**
-   * Find the next available item based on queue criteria
-   * This implements the logic from the Django version for finding queued items
+   * Find the next available item based on queue criteria with atomic locking
+   * This implements atomic find-and-lock to prevent race conditions
    */
   async findNextItem(filters: NextItemFilters): Promise<Item | null> {
     try {
       const now = new Date();
+      const maxRetries = 3;
+      let retryCount = 0;
       
-      // If a specific item ID is provided, return that item if it matches criteria
-      if (filters.itemId) {
-        const item = await this.findById(filters.itemId, filters.tenantId);
-        if (item && this.isItemAvailableForNext(item, filters, now)) {
-          return item;
+      while (retryCount < maxRetries) {
+        // If a specific item ID is provided, return that item if it matches criteria
+        if (filters.itemId) {
+          const item = await this.findById(filters.itemId, filters.tenantId);
+          if (item && this.isItemAvailableForNext(item, filters, now)) {
+            // Try to atomically lock this specific item
+            const lockedItem = await this.atomicLockItem(item.id, filters.tenantId, filters.lastUpdatedBy);
+            return lockedItem;
+          }
+          return null;
         }
-        return null;
-      }
 
-      // Build the base query for available items
-      // Simplified query to work with existing indexes
-      let query = `
-        SELECT * FROM c 
-        WHERE c.tenantId = @tenantId 
-        AND c.projectId = @projectId
-        AND c.locked = false
-        AND ARRAY_CONTAINS(@statusIds, c.status.statusId)
-        AND (NOT IS_DEFINED(c.deletedAt))
-        AND (NOT IS_DEFINED(c.nextReviewDate) OR c.nextReviewDate <= @now)
-      `;
+        // Build the base query for available items
+        let query = `
+          SELECT * FROM c 
+          WHERE c.tenantId = @tenantId 
+          AND c.projectId = @projectId
+          AND c.locked = false
+          AND ARRAY_CONTAINS(@statusIds, c.status.statusId)
+          AND (NOT IS_DEFINED(c.deletedAt))
+          AND (NOT IS_DEFINED(c.nextReviewDate) OR c.nextReviewDate <= @now)
+        `;
 
-      const parameters = [
-        { name: '@tenantId', value: filters.tenantId },
-        { name: '@projectId', value: filters.projectId },
-        { name: '@statusIds', value: filters.statusIds },
-        { name: '@now', value: now.toISOString() }
-      ];
+        const parameters = [
+          { name: '@tenantId', value: filters.tenantId },
+          { name: '@projectId', value: filters.projectId },
+          { name: '@statusIds', value: filters.statusIds },
+          { name: '@now', value: now.toISOString() }
+        ];
 
-      // Add clientId filter if provided
-      if (filters.clientId) {
-        query += ` AND c.clientId = @clientId`;
-        parameters.push({ name: '@clientId', value: filters.clientId });
-      }
-
-      // Add tag filters using the embedded tags array
-      const tagFilters = this.buildTagFilters(filters);
-      if (tagFilters.query) {
-        query += tagFilters.query;
-        parameters.push(...tagFilters.parameters);
-      }
-
-      // Remove ORDER BY clause to avoid index issues - we'll sort in memory
-      console.log('Next item query:', query);
-      console.log('Query parameters:', parameters);
-
-      // Execute the query to get matching items
-      const { resources: docs } = await this.itemsContainer.items
-        .query({ query, parameters })
-        .fetchAll();
-
-      if (!docs || docs.length === 0) {
-        console.log('No items found matching criteria');
-        return null;
-      }
-
-      console.log(`Found ${docs.length} items matching criteria, sorting by priority and creation date`);
-      
-      // Sort in memory: priority ASC (lower number = higher priority), then by createdAt ASC
-      const sortedDocs = docs.sort((a, b) => {
-        // Primary sort by priority (ascending - lower numbers first)
-        if (a.priority !== b.priority) {
-          return a.priority - b.priority;
+        // Add clientId filter if provided
+        if (filters.clientId) {
+          query += ` AND c.clientId = @clientId`;
+          parameters.push({ name: '@clientId', value: filters.clientId });
         }
-        // Secondary sort by createdAt (ascending - older items first)
-        return new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime();
-      });
 
-      // Return the first item (highest priority, oldest)
-      return this.mapToItemEntity(sortedDocs[0]);
+        // Add tag filters
+        const tagFilters = this.buildTagFilters(filters);
+        if (tagFilters.query) {
+          query += tagFilters.query;
+          parameters.push(...tagFilters.parameters);
+        }
+
+        console.log('Next item query:', query);
+        console.log('Query parameters:', parameters);
+
+        // Execute the query to get matching items
+        const { resources: docs } = await this.itemsContainer.items
+          .query({ query, parameters })
+          .fetchAll();
+
+        if (!docs || docs.length === 0) {
+          console.log('No items found matching criteria');
+          return null;
+        }
+
+        console.log(`Found ${docs.length} items matching criteria, sorting by priority and creation date`);
+        
+        // Sort in memory: priority ASC (lower number = higher priority), then by createdAt ASC
+        const sortedDocs = docs.sort((a, b) => {
+          if (a.priority !== b.priority) {
+            return a.priority - b.priority;
+          }
+          return new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime();
+        });
+
+        // Try to atomically lock the highest priority item
+        for (const doc of sortedDocs) {
+          try {
+            const lockedItem = await this.atomicLockItem(doc.id, filters.tenantId, filters.lastUpdatedBy);
+            if (lockedItem) {
+              console.log(`Successfully locked item ${doc.id}`);
+              return lockedItem;
+            }
+          } catch (error: any) {
+            // Item was already locked by another process, try the next one
+            console.log(`Failed to lock item ${doc.id}: ${error.message}`);
+            continue;
+          }
+        }
+
+        // All items were locked by other processes, retry with a small delay
+        retryCount++;
+        if (retryCount < maxRetries) {
+          console.log(`All items locked, retrying (${retryCount}/${maxRetries})`);
+          await new Promise(resolve => setTimeout(resolve, 100 * retryCount)); // Exponential backoff
+        }
+      }
+
+      console.log('No items available after retries');
+      return null;
 
     } catch (error) {
       console.error('Error finding next item:', error);
+      throw error;
+    }
+  }
+
+  /**
+   * Atomically lock an item and update it to IN_PROGRESS status
+   * Returns the locked item or null if it couldn't be locked
+   */
+  private async atomicLockItem(itemId: string, tenantId: string, lockedBy?: string): Promise<Item | null> {
+    try {
+      // Read the current item with etag for optimistic concurrency
+      const { resource: currentDoc, etag } = await this.itemsContainer
+        .item(itemId, tenantId)
+        .read();
+
+      if (!currentDoc || currentDoc.deletedAt) {
+        return null;
+      }
+
+      // Check if item is still available for locking
+      if (currentDoc.locked) {
+        throw new Error('Item is already locked');
+      }
+
+      const now = new Date();
+
+      // Attempt atomic update with etag check - lock AND update status to IN_PROGRESS
+      const { resource: updatedDoc } = await this.itemsContainer
+        .item(itemId, tenantId)
+        .replace(
+          {
+            ...currentDoc,
+            locked: true,
+            lockedBy: lockedBy || 'system',
+            statusId: 2, // IN_PROGRESS
+            status: {
+              statusId: 2,
+              statusName: 'IN_PROGRESS'
+            },
+            lastUpdatedBy: lockedBy || 'system',
+            updatedAt: now
+          },
+          {
+            accessCondition: {
+              type: 'IfMatch',
+              condition: etag
+            }
+          }
+        );
+
+      return this.mapToItemEntity(updatedDoc!);
+
+    } catch (error: any) {
+      if (error.code === 412) {
+        // Precondition failed - item was modified by another process
+        throw new Error('Item was modified by another process');
+      }
       throw error;
     }
   }

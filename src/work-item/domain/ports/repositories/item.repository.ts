@@ -8,7 +8,7 @@ export interface ItemRepository {
   // CRUD operations
   create(data: CreateItemInput): Promise<Item>;
   findById(id: string, tenantId: string): Promise<Item | null>;
-  findByDisplayId(projectId: string, displayId: number): Promise<Item | null>;
+  findByDisplayId(projectId: string, displayId: number, tenantId: string): Promise<Item | null>;
   findAll(filters?: ItemFilters): Promise<ItemPaginated>;
   update(id: string, data: UpdateItemInput, tenantId: string): Promise<Item>;
   delete(id: string, tenantId: string): Promise<void>;
@@ -49,4 +49,5 @@ export interface NextItemFilters {
   tagsInclude?: string[];
   tagsExclude?: string[];
   statusIds: number[]; // Array of allowed status IDs (queued, deferred, retrying)
+  lastUpdatedBy?: string; // User ID for locking the item
 }

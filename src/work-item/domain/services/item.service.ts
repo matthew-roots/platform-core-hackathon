@@ -1,6 +1,7 @@
 import { Item, CreateItemInput, UpdateItemInput } from "../entities/item.entity";
 import { ItemRepository, ItemFilters, ItemPaginated, NextItemFilters } from "../ports/repositories/item.repository";
 import { WorkItemStatus, getWorkItemStatusName } from "../../../_shared/constants";
+import log from "encore.dev/log";
 
 /**
  * Item service contains core business logic for working with items
@@ -37,12 +38,12 @@ export class ItemService {
   /**
    * Find item by project ID and display ID
    */
-  async findItemByDisplayId(projectId: string, displayId: number): Promise<Item | null> {
-    return this.itemRepository.findByDisplayId(projectId, displayId);
+  async findItemByDisplayId(projectId: string, displayId: number, tenantId: string): Promise<Item | null> {
+    return this.itemRepository.findByDisplayId(projectId, displayId, tenantId);
   }
 
-  async findItemByAutomationId(projectId: string, automationId: string): Promise<Item | null> {
-    return this.itemRepository.findByAutomationId(projectId, automationId);
+  async findItemByAutomationId(automationId: string, tenantId: string): Promise<Item | null> {
+    return this.itemRepository.findByAutomationId(automationId, tenantId);
   }
   
   /**
@@ -82,13 +83,22 @@ export class ItemService {
    * Delete an item
    */
   async deleteItem(id: string, tenantId: string): Promise<void> {
+    log.info("ITEM SERVICE DELETE CALLED", { id, tenantId });
+    
     // Ensure the item exists
+    log.info("ITEM SERVICE LOOKING FOR ITEM");
     const existingItem = await this.itemRepository.findById(id, tenantId);
+    log.info("ITEM SERVICE FIND RESULT", { found: existingItem ? 'found' : 'not found' });
+    
     if (!existingItem) {
+      log.error("ITEM SERVICE ITEM NOT FOUND");
       throw new Error(`Item with ID ${id} not found`);
     }
     
-    await this.itemRepository.delete(id, existingItem.tenantId);
+    log.info("ITEM SERVICE CALLING REPOSITORY DELETE");
+    // Use the authenticated user's tenantId consistently
+    await this.itemRepository.delete(id, tenantId);
+    log.info("ITEM SERVICE DELETE SUCCESS");
   }
   
   /**
@@ -142,8 +152,14 @@ export class ItemService {
   /**
    * Lock an item and update its status to IN_PROGRESS
    * This is typically called when getting the next item from a queue
+   * Now handles pre-locked items from atomic find-and-lock
    */
   async lockAndProgressItem(id: string, lastUpdatedBy: string, tenantId: string): Promise<Item> {
+    const existingItem = await this.findItemById(id, tenantId);
+    if (!existingItem) {
+      throw new Error(`Item with ID ${id} not found`);
+    }
+
     const updateData: UpdateItemInput = {
       locked: true,
       lockedBy: lastUpdatedBy,

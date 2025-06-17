@@ -21,7 +21,11 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:work-item": "vitest run src/work-item",
-    "test:work-item:watch": "vitest src/work-item"
+    "test:work-item:watch": "vitest src/work-item",
+    "test:e2e": "npx tsx scripts/e2e-test-work-items.ts",
+    "test:stress": "npx tsx scripts/stress-test-work-items.ts",
+    "test:all": "npx tsx scripts/run-all-tests.ts",
+    "test:cosmos": "npm run cosmos:init && npm run test:e2e && npm run test:stress"
   },
   "devDependencies": {
     "@faker-js/faker": "^9.8.0",

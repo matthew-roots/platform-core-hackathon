@@ -44,7 +44,6 @@ const projectData = Array.from({ length: 3 }, () => ({
   description: faker.lorem.paragraph()
 }));
 const userIds = Array.from({ length: 4 }, () => faker.string.uuid());
-const automationIds = Array.from({ length: 2 }, () => faker.string.uuid());
 const ITEMS_PER_PROJECT = 5;
 
 // Document type for work items with embedded data (NoSQL optimized)
@@ -182,7 +181,7 @@ async function createWorkItem(project: typeof projectData[0]): Promise<WorkItemD
     documentType: "Item",
     displayId,
     projectId:  project.projectId,
-    automationId: faker.helpers.arrayElement(automationIds),
+    automationId: faker.string.uuid(),
     clientId: faker.string.uuid(),
     data: {
       formData: {

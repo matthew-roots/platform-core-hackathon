@@ -14,18 +14,20 @@ export class GetNextItemUseCase {
    * This will also lock the item and update its status to IN_PROGRESS
    */
   async execute(filters: NextItemFilters, lastUpdatedBy: string): Promise<{ item: Item; previousStatus: number }> {
-    // Find the next available item
-    const item = await this.itemService.findNextItem(filters);
+    // Set the lastUpdatedBy in filters so the repository can use it for atomic locking
+    const filtersWithUser = { ...filters, lastUpdatedBy };
+    
+    // Find and atomically lock the next available item
+    const item = await this.itemService.findNextItem(filtersWithUser);
     
     if (!item) {
       throw new APIError(ErrCode.NotFound, "No available items found matching the criteria");
     }
     
-    const previousStatus = item.statusId;
+    // The item is already locked and moved to IN_PROGRESS by findNextItem
+    // Return the status it had before locking (should be QUEUED = 1)
+    const previousStatus = 1; // QUEUED status
     
-    // Lock the item and update status to IN_PROGRESS
-    const updatedItem = await this.itemService.lockAndProgressItem(item.id, lastUpdatedBy, filters.tenantId);
-    
-    return { item: updatedItem, previousStatus };
+    return { item, previousStatus };
   }
 }
