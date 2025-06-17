@@ -1,35 +1,39 @@
-import { SingleResponse, PaginatedListResponse } from "@/_shared/responses";
+import { APIError } from "encore.dev/api";
+import { getAuthData } from "~encore/auth";
+import { OmitMetadata, tenantId } from "@/_shared/base-models";
+import {
+  SingleResponse,
+  PaginatedListResponse,
+  NoContentResponse,
+} from "@/_shared/responses";
 import { PER_PAGE } from "@/_shared/constants";
 
-/**
- * Structured logging utility for consistent logging across the application
- */
-export const logger = {
-  info: (message: string, context?: Record<string, any>) => {
-    console.log(JSON.stringify({
-      level: 'info',
-      message,
-      timestamp: new Date().toISOString(),
-      ...context
-    }));
-  },
-  error: (message: string, error?: any, context?: Record<string, any>) => {
-    console.error(JSON.stringify({
-      level: 'error',
-      message,
-      error: error instanceof Error ? error.message : String(error),
-      timestamp: new Date().toISOString(),
-      ...context
-    }));
-  },
-  debug: (message: string, context?: Record<string, any>) => {
-    console.log(JSON.stringify({
-      level: 'debug',
-      message,
-      timestamp: new Date().toISOString(),
-      ...context
-    }));
+export function checkTenantAccess(tenantId: tenantId) {
+  const authData = getAuthDataOrThrow();
+
+  if (tenantId !== authData.tenantId) {
+    throw APIError.permissionDenied(
+      "You are not allowed to access this tenant",
+    );
   }
+}
+
+export function checkProjectAccess(projectId: string) {
+  const authData = getAuthDataOrThrow();
+
+  if (!authData.projectIds.includes(projectId)) {
+    throw APIError.permissionDenied(
+      "You are not allowed to access this project",
+    );
+  }
+}
+
+export const getAuthDataOrThrow = () => {
+  const authData = getAuthData();
+  if (!authData) {
+    throw APIError.unauthenticated("Authentication required");
+  }
+  return authData;
 };
 
 export const getOffset = (pageNumber: number, perPage: number = PER_PAGE) => {
@@ -38,6 +42,21 @@ export const getOffset = (pageNumber: number, perPage: number = PER_PAGE) => {
     skip: perPage * (pageNumber - 1),
   };
 };
+
+export function omitMetadata<T extends Record<string, any>>(
+  obj: T,
+): OmitMetadata<T> {
+  const {
+    createdAt,
+    createdBy,
+    updatedAt,
+    updatedBy,
+    deletedAt,
+    deletedBy,
+    ...clean
+  } = obj;
+  return clean as OmitMetadata<T>;
+}
 
 export function singleResponse<T>({ data }: { data: T }): SingleResponse<T> {
   return {
@@ -66,4 +85,8 @@ export function paginatedResponse<T>({
       // prev: null,
     },
   };
+}
+
+export function noContentResponse(): NoContentResponse {
+  return {};
 }

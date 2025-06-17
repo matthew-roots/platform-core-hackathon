@@ -148,3 +148,6 @@ encore.gen.cue
 **/prisma/kysely
 
 openapi.yaml
+**/db/client
+**/db/kysely
+**/*.dbml

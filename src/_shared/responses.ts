@@ -91,3 +91,6 @@ export function formatListResponse<T>(
     links,
   };
 }
+export interface NoContentResponse {
+  /** No content response for successful delete operations */
+}
