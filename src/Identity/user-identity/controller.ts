@@ -44,8 +44,8 @@ export class UserIdentityController {
   }
 
   @ApiPermission(userIdentityEntity, "delete")
-  static async deleteUserIdentity({ id }: UserIdentityByUserIdDto) {
-    const data = await userIdentityService.delete(id);
+  static async deleteUserIdentity({ userId }: UserIdentityByUserIdDto) {
+    const data = await userIdentityService.delete(userId);
     if (!data) {
       throw APIError.notFound("User identity not found");
     }
