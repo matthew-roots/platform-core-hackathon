@@ -19,10 +19,15 @@ const notDeleted = {
 };
 
 export const tenantService: TenantService<TenantResponseDto> = {
-  findMany: async ({ page = 1 }: ListTenantsDto) => {
+  findMany: async ({ userId, page = 1 }: ListTenantsDto) => {
+    const where: TenantWhereInput = {
+      ...notDeleted,
+      ...(userId ? { users: { some: { userId } } } : {}),
+    };
+
     const [data, total] = await prisma.$transaction([
       prisma.tenant.findMany({
-        where: { ...notDeleted } satisfies TenantWhereInput,
+        where,
         orderBy: { name: "asc" } satisfies TenantOrderByWithRelationInput,
         ...getOffset(page),
       }),
