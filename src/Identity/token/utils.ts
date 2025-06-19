@@ -5,16 +5,16 @@ import {
   verifySync,
 } from "@node-rs/jsonwebtoken";
 import jwksClient from "jwks-rsa";
+import log from "encore.dev/log";
 import { APIError } from "encore.dev/api";
 import { secret } from "encore.dev/config";
+import { AuthData, Token } from "@/Identity/models";
 import {
   JwtPayload,
   TokenType,
   TokenClaims,
   AcceptedIssuer,
 } from "@/Identity/token/interfaces";
-import log from "encore.dev/log";
-import { AuthData, Token } from "../models";
 
 // Cache for JWKS clients to avoid recreation
 const jwksClients = new Map<AcceptedIssuer, jwksClient.JwksClient>();

@@ -1,6 +1,6 @@
-// import log from "encore.dev/log";
+import log from "encore.dev/log";
 import { SQLDatabase } from "encore.dev/storage/sqldb";
-import { PrismaClient } from "@/db/client/client";
+import { Prisma, PrismaClient } from "@/db/client/client";
 import { PrismaPg } from "@prisma/adapter-pg";
 
 const CoreDB = new SQLDatabase("core", {
@@ -34,20 +34,14 @@ const prisma = new PrismaClient({
     },
   ],
 });
-// prisma.$on("error" as never, (event: Prisma.LogEvent) => {
-//   log.error(`Prisma error: ${event.message}`);
-// });
-// prisma.$on("info" as never, (event: Prisma.LogEvent) => {
-//   log.info(`Prisma info: ${event.message}`);
-// });
-// prisma.$on("query" as never, (event: Prisma.QueryEvent) => {
-//   log.debug(`Prisma query: ${event.query}`, {
-//     params: event.params,
-//     duration: event.duration + "ms",
-//   });
-// });
-// prisma.$on("warn" as never, (event: Prisma.LogEvent) => {
-//   log.warn(`Prisma warning: ${event.message}`);
-// });
+
+prisma.$on("query" as never, (event: Prisma.QueryEvent) => {
+  log.trace(`Prisma query`, {
+    query: event.query.replace(/\"/g, ""), // Replace double quotes with single quotes for better readability
+    // Need to update logging of params to avoid leaking sensitive data
+    params: JSON.parse(event.params),
+    duration: event.duration,
+  });
+});
 
 export { prisma };
