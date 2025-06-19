@@ -61,7 +61,7 @@ export const permissionService: PermissionService<PermissionResponseDto> = {
       };
     }
 
-    const [data, total] = await prisma.$transaction([
+    const [data, total] = await Promise.all([
       prisma.permission.findMany({
         select: permissionSelect,
         where,
