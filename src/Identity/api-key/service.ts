@@ -52,7 +52,7 @@ export const apiKeyService: ApiKeyService<ApiKeyResponseDto> = {
       ...notDeleted,
     };
 
-    const [data, total] = await prisma.$transaction([
+    const [data, total] = await Promise.all([
       prisma.apiKey.findMany({
         select: apiKeySelect,
         where,

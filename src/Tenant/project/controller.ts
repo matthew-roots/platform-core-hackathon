@@ -1,6 +1,7 @@
 import { APIError } from "encore.dev/api";
-import { projectEntity } from "@/_shared/entities";
+import { platformEntity, projectEntity } from "@/_shared/entities";
 import { ApiPermission } from "@/_shared/permissions/decorator";
+import { hasPermissionTo } from "@/_shared/permissions/has-permission-to";
 import {
   getAuthDataOrThrow,
   singleResponse,
@@ -21,6 +22,10 @@ export class ProjectController {
   @ApiPermission(projectEntity, "list")
   static async listProjects({ page = 1, userId }: ListProjectsDto) {
     const authData = getAuthDataOrThrow();
+
+    if (!userId || authData.userID !== userId) {
+      hasPermissionTo(authData, "admin", platformEntity);
+    }
 
     const { data, total } = await projectService.findMany(authData.tenantId, {
       page,

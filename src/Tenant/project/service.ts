@@ -38,7 +38,7 @@ export const projectService: ProjectService<ProjectResponseDto> = {
       };
     }
 
-    const [data, total] = await prisma.$transaction([
+    const [data, total] = await Promise.all([
       prisma.project.findMany({
         where,
         orderBy: { name: "asc" } satisfies ProjectOrderByWithRelationInput,

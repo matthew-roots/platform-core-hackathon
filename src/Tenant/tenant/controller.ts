@@ -1,11 +1,13 @@
 import { APIError } from "encore.dev/api";
 import { ApiPermission } from "@/_shared/permissions/decorator";
-import { tenantEntity } from "@/_shared/entities";
+import { platformEntity, tenantEntity } from "@/_shared/entities";
+import { hasPermissionTo } from "@/_shared/permissions/has-permission-to";
 import {
   singleResponse,
   paginatedResponse,
   checkTenantAccess,
   noContentResponse,
+  getAuthDataOrThrow,
 } from "@/_shared/utils";
 import { tenantService } from "@/Tenant/tenant/service";
 import { ListTenantsDto } from "@/Tenant/tenant/dto/list-tenants.dto";
@@ -16,8 +18,15 @@ import { TenantResponseDto } from "@/Tenant/tenant/dto/tenant-response.dto";
 
 export class TenantController {
   @ApiPermission(tenantEntity, "list")
-  static async listTenants({ page = 1 }: ListTenantsDto) {
+  static async listTenants({ userId, page = 1 }: ListTenantsDto) {
+    const authData = getAuthDataOrThrow();
+
+    if (!userId || authData.userID !== userId) {
+      hasPermissionTo(authData, "admin", platformEntity);
+    }
+
     const { data, total } = await tenantService.findMany({
+      userId,
       page,
     });
     const response = { data, total, page };

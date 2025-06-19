@@ -23,7 +23,7 @@ export const identityProviderService: IdentityProviderService<IdentityProviderRe
         ...notDeleted,
       };
 
-      const [data, total] = await prisma.$transaction([
+      const [data, total] = await Promise.all([
         prisma.identityProvider.findMany({
           where,
           orderBy: {
