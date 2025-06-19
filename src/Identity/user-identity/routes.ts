@@ -33,7 +33,7 @@ export const getUserIdentityByProviderUserId = api<
     auth: false,
     expose: false,
     method: "GET",
-    path: "/user-identity/:id",
+    path: "/user-identity/:userId",
   },
   UserIdentityController.getUserIdentityByProviderUserId,
 );
@@ -59,7 +59,7 @@ export const deleteUserIdentity = api<
     auth: true,
     expose: true,
     method: "DELETE",
-    path: "/user-identity/:id",
+    path: "/user-identity/:userId",
   },
   UserIdentityController.deleteUserIdentity,
 );
