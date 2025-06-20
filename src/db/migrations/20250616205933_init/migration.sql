@@ -92,13 +92,14 @@ CREATE TABLE "permissions"."roles" (
 
 -- CreateTable
 CREATE TABLE "permissions"."role_permissions" (
+    "id" UUID NOT NULL,
     "role_id" UUID NOT NULL,
     "tenant_id" UUID,
     "permission_id" UUID NOT NULL,
     "created_at" TIMESTAMPTZ(6) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "created_by" UUID NOT NULL,
 
-    CONSTRAINT "role_permissions_pkey" PRIMARY KEY ("role_id","permission_id")
+    CONSTRAINT "role_permissions_pkey" PRIMARY KEY ("id","role_id","permission_id")
 );
 
 -- CreateTable
@@ -159,7 +160,6 @@ CREATE TABLE "permissions"."user_tenant_roles" (
 CREATE TABLE "tenant"."tenants" (
     "id" UUID NOT NULL,
     "name" TEXT NOT NULL,
-    "decision_tree_customer_id" UUID NOT NULL,
     "created_at" TIMESTAMPTZ(6) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "created_by" UUID NOT NULL,
     "updated_at" TIMESTAMPTZ(6),

@@ -56,7 +56,7 @@ export function createSeedConfig(environment?: Environment): SeedConfig {
       maxRolesPerTenant: 0,
     },
     defaults: {
-      defaultUserId: "00000000-0000-0000-0000-000000000000",
+      defaultUserId: "00000000-0000-4000-8000-000000000000",
       fakerSeed: 88,
     },
   };

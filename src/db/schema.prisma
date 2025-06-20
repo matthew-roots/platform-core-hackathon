@@ -1,6 +1,6 @@
 datasource db {
   provider = "postgresql"
-  url      = env("CORE_DB_URL")
+  url      = env("CORE_DB_URL_SHADOW")
   schemas  = ["identity", "permissions", "tenant"]
 }
 
@@ -17,7 +17,7 @@ generator kysely {
 
 generator dbml {
   provider   = "prisma-dbml-generator"
-  output     = "../../"
+  output     = "./dbml"
   outputName = "core.dbml"
 }
 
@@ -134,6 +134,7 @@ model Role {
 }
 
 model RolePermissions {
+  id           String  @default(uuid(7)) @db.Uuid
   roleId       String  @map("role_id") @db.Uuid
   tenantId     String? @map("tenant_id") @db.Uuid
   permissionId String  @map("permission_id") @db.Uuid
@@ -144,7 +145,7 @@ model RolePermissions {
   role       Role       @relation(fields: [roleId], references: [id], onDelete: Cascade)
   permission Permission @relation(fields: [permissionId], references: [id], onDelete: Cascade)
 
-  @@id([roleId, permissionId])
+  @@id([id, roleId, permissionId])
   @@unique([tenantId, roleId, permissionId])
   @@map("role_permissions")
   @@schema("permissions")
@@ -236,21 +237,18 @@ model UserTenantRole {
 }
 
 model Tenant {
-  id                     String    @default(uuid(7)) @db.Uuid
-  name                   String
-  decisionTreeCustomerId String    @map("decision_tree_customer_id") @db.Uuid
-  // decisionTreeId Int?      @map("decision_tree_id")
-  createdAt              DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
-  createdBy              String    @map("created_by") @db.Uuid
-  updatedAt              DateTime? @updatedAt @map("updated_at") @db.Timestamptz(6)
-  updatedBy              String?   @map("updated_by") @db.Uuid
-  deletedAt              DateTime? @map("deleted_at") @db.Timestamptz(6)
-  deletedBy              String?   @map("deleted_by") @db.Uuid
+  id        String    @id @default(uuid(7)) @db.Uuid
+  name      String
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy String    @map("created_by") @db.Uuid
+  updatedAt DateTime? @updatedAt @map("updated_at") @db.Timestamptz(6)
+  updatedBy String?   @map("updated_by") @db.Uuid
+  deletedAt DateTime? @map("deleted_at") @db.Timestamptz(6)
+  deletedBy String?   @map("deleted_by") @db.Uuid
 
   projects Project[]
   users    ProjectUser[]
 
-  @@id(name: "tenantId", [id])
   @@map("tenants")
   @@schema("tenant")
 }

@@ -38,7 +38,7 @@ export class RoleSeeder extends BaseSeeder {
       if (!exists) {
         const role = await this.prisma.role.create({
           data: {
-            id: faker.string.uuid(),
+            id: this.generateUUID(),
             tenantId: null, // Global roles
             name,
             ...this.created(true),
@@ -81,18 +81,22 @@ export class RoleSeeder extends BaseSeeder {
           .noun({ length: { min: 3, max: 5 } })
           .toUpperCase();
 
+        const role = {
+          id: this.generateUUID(),
+          tenantId: tenant.id,
+          name: roleName,
+          ...this.created(),
+          ...this.updated(),
+          ...this.deleted(0.1), // Lower deletion probability for roles
+        };
+        roles.push(role);
+
         try {
-          const role = await this.prisma.role.create({
-            data: {
-              id: faker.string.uuid(),
-              tenantId: tenant.id,
-              name: roleName,
-              ...this.created(),
-              ...this.updated(),
-              ...this.deleted(0.1), // Lower deletion probability for roles
-            },
+          await this.prisma.role.upsert({
+            where: { id: role.id },
+            update: role,
+            create: role,
           });
-          roles.push(role);
 
           // Create some permissions for this role
           await this.createRolePermissions(role);

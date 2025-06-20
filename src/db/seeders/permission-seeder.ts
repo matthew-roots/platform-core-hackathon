@@ -23,7 +23,7 @@ export class PermissionSeeder extends BaseSeeder {
         if (!exists) {
           const permission = await this.prisma.permission.create({
             data: {
-              id: faker.string.uuid(),
+              id: this.generateUUID(),
               scope: entity.scope,
               action: action,
               ...this.created(true),
