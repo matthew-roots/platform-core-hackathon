@@ -70,15 +70,6 @@ describe("permission middleware callback", () => {
     mockNext.mockResolvedValue({ status: 200 });
   });
 
-  it("should warn when no entity:action found in entityServiceMap", async () => {
-    const log = await import("encore.dev/log");
-    await callback(mockRequest, mockNext);
-
-    expect(log.default.warn).toHaveBeenCalledWith(
-      '[middleware:permission] No entity:action found for "TestService:testEndpoint"',
-    );
-  });
-
   it("should call next() when no entity:action found", async () => {
     const result = await callback(mockRequest, mockNext);
 

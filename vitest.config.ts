@@ -8,18 +8,20 @@ export default defineConfig({
     include: ["src/**/*.{test,spec}.{js,mjs,cjs,ts,mts,cts,jsx,tsx}"],
     exclude: ["node_modules", "dist", "tests/e2e/**"],
     coverage: {
+      enabled: true,
       provider: "v8",
-      reporter: ["text", "json", "html"],
+      reporter: ["text", "lcov"],
       exclude: [
-        "node_modules/",
-        "src/db/migrations/",
         "encore.gen/",
+        "tests/",
         "**/*.d.ts",
         "**/*.test.ts",
         "**/*.spec.ts",
-        "src/db/seeders/",
+        "src/db/seed*",
+        "src/db/clients/",
+        "src/db/kysely/",
+        "prisma.config.ts",
         "vitest.config.ts",
-        "vitest.e2e.config.ts",
       ],
       thresholds: {
         global: {
@@ -31,8 +33,6 @@ export default defineConfig({
       },
     },
     setupFiles: ["./tests/setup/vitest.setup.ts"],
-    testTimeout: 30000,
-    hookTimeout: 30000,
   },
   resolve: {
     alias: {

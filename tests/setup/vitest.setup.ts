@@ -1,10 +1,20 @@
 // Global test setup for unit tests
 import { vi, beforeAll, afterAll } from "vitest";
-import { config } from "dotenv";
+// import { config } from "dotenv";
+// import { mockServer } from "!tests/utils/mock-server";
 import { authData } from "!tests/mocks/authData";
 
 // Load test environment variables
-config({ path: ".env.test" });
+// config({ path: ".env.test" });
+
+// Setup mock server
+// beforeAll(async () => {
+//   // mockServer.listen({ onUnhandledRequest: "warn" });
+// });
+
+// afterAll(async () => {
+//   // mockServer.close();
+// });
 
 // Mock Encore.dev modules
 vi.mock("encore.dev/log", () => ({

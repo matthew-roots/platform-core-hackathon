@@ -1,6 +1,13 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { omitMetadata, getOffset } from "@/_shared/utils";
+import {
+  omitMetadata,
+  getOffset,
+  singleResponse,
+  paginatedResponse,
+  noContentResponse,
+} from "@/_shared/utils";
 import { authData } from "!tests/mocks/authData";
+import { APIError } from "encore.dev/api";
 
 describe("_shared/utils", () => {
   describe("omitMetadata", () => {
@@ -97,6 +104,122 @@ describe("_shared/utils", () => {
       const { getAuthDataOrThrow } = await import("@/_shared/utils");
 
       expect(() => getAuthDataOrThrow()).toThrow("Authentication required");
+    });
+  });
+
+  describe("checkTenantAccess", () => {
+    beforeEach(() => {
+      vi.clearAllMocks();
+    });
+
+    it("should pass when tenantId matches auth data", async () => {
+      const mockAuthData = { ...authData, tenantId: "tenant-123" };
+
+      const { getAuthData } = await import("~encore/auth");
+      vi.mocked(getAuthData).mockReturnValue(mockAuthData);
+
+      const { checkTenantAccess } = await import("@/_shared/utils");
+
+      expect(() => checkTenantAccess("tenant-123")).not.toThrow();
+    });
+
+    it("should throw permission denied when tenantId does not match", async () => {
+      const mockAuthData = { ...authData, tenantId: "tenant-123" };
+
+      const { getAuthData } = await import("~encore/auth");
+      vi.mocked(getAuthData).mockReturnValue(mockAuthData);
+
+      const { checkTenantAccess } = await import("@/_shared/utils");
+
+      expect(() => checkTenantAccess("different-tenant")).toThrow(
+        APIError.permissionDenied("You are not allowed to access this tenant"),
+      );
+    });
+  });
+
+  describe("checkProjectAccess", () => {
+    beforeEach(() => {
+      vi.clearAllMocks();
+    });
+
+    it("should pass when projectId is in auth data projectIds", async () => {
+      const mockAuthData = {
+        ...authData,
+        projectIds: ["project-1", "project-2"],
+      };
+
+      const { getAuthData } = await import("~encore/auth");
+      vi.mocked(getAuthData).mockReturnValue(mockAuthData);
+
+      const { checkProjectAccess } = await import("@/_shared/utils");
+
+      expect(() => checkProjectAccess("project-1")).not.toThrow();
+    });
+
+    it("should throw permission denied when projectId is not in auth data", async () => {
+      const mockAuthData = {
+        ...authData,
+        projectIds: ["project-1", "project-2"],
+      };
+
+      const { getAuthData } = await import("~encore/auth");
+      vi.mocked(getAuthData).mockReturnValue(mockAuthData);
+
+      const { checkProjectAccess } = await import("@/_shared/utils");
+
+      expect(() => checkProjectAccess("project-3")).toThrow(
+        APIError.permissionDenied("You are not allowed to access this project"),
+      );
+    });
+  });
+
+  describe("singleResponse", () => {
+    it("should return data wrapped in SingleResponse format", () => {
+      const data = { id: "123", name: "Test" };
+
+      const result = singleResponse({ data });
+
+      expect(result).toEqual({ data });
+    });
+  });
+
+  describe("paginatedResponse", () => {
+    it("should return data with pagination metadata", () => {
+      const data = [{ id: "1" }, { id: "2" }];
+      const total = 25;
+      const page = 2;
+
+      const result = paginatedResponse({ data, total, page });
+
+      expect(result).toEqual({
+        data,
+        meta: {
+          total: 25,
+          perPage: 10, // PER_PAGE constant
+          page: 2,
+        },
+        links: {},
+      });
+    });
+
+    it("should handle first page correctly", () => {
+      const data = [{ id: "1" }];
+      const total = 1;
+      const page = 1;
+
+      const result = paginatedResponse({ data, total, page });
+
+      expect(result.meta.page).toBe(1);
+      expect(result.meta.total).toBe(1);
+      expect(result.data).toEqual(data);
+    });
+  });
+
+  describe("noContentResponse", () => {
+    it("should return empty object", () => {
+      const result = noContentResponse();
+
+      expect(result).toEqual({});
     });
   });
 });
