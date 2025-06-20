@@ -2,6 +2,10 @@ import { faker } from "@faker-js/faker";
 import { PrismaClient } from "../client/client";
 import { SeedConfig } from "./config";
 import log from "encore.dev/log";
+import {
+  generateTestUUID,
+  getTestSystemUserId,
+} from "!tests/utils/uuid-helpers";
 
 // Global flag to ensure faker seed is only set once
 let fakerInitialized = false;
@@ -26,6 +30,25 @@ export abstract class BaseSeeder {
    * Get seeder name for logging
    */
   abstract get name(): string;
+
+  /**
+   * Generate UUID appropriate for the environment
+   * Uses test UUID for test data, regular UUID for production data
+   */
+  protected generateUUID(): string {
+    return this.config.generateTestData
+      ? generateTestUUID()
+      : faker.string.uuid();
+  }
+
+  /**
+   * Get system user ID appropriate for the environment
+   */
+  protected getSystemUserId(): string {
+    return this.config.generateTestData
+      ? getTestSystemUserId()
+      : this.config.defaults.defaultUserId;
+  }
 
   /**
    * Seed base/required data (should be idempotent)
@@ -122,7 +145,7 @@ export abstract class BaseSeeder {
    * Get a random user ID (to be overridden by subclasses if needed)
    */
   protected getRandomUserId(): string {
-    return this.config.defaults.defaultUserId;
+    return generateTestUUID();
   }
 
   /**

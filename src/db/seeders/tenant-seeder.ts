@@ -20,17 +20,18 @@ export class TenantSeeder extends BaseSeeder {
 
     for (let i = 0; i < count; i++) {
       const tenantData = {
-        id: faker.string.uuid(),
+        id: this.generateUUID(),
         name: faker.company.name(),
-        decisionTreeCustomerId: faker.string.uuid(),
         ...this.created(),
         ...this.updated(),
         ...this.deleted(),
       };
 
       try {
-        const tenant = await this.prisma.tenant.create({
-          data: tenantData,
+        const tenant = await this.prisma.tenant.upsert({
+          where: { id: tenantData.id },
+          update: tenantData,
+          create: tenantData,
         });
         tenants.push(tenant);
       } catch (error) {

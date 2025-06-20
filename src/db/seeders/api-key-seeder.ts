@@ -86,7 +86,7 @@ export class ApiKeySeeder extends BaseSeeder {
         const selectedRoles = annotatorRole ? [annotatorRole] : [];
 
         const apiKeyData = {
-          id: faker.string.uuid(),
+          id: this.generateUUID(),
           tenantId: tenant.id,
           apiKeyPrefix,
           apiKeyHash,
