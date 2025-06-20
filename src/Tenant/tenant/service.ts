@@ -49,15 +49,19 @@ export const tenantService: TenantService<TenantResponseDto> = {
   create: async (data: CreateTenantDto): Promise<TenantResponseDto> => {
     const authData = getAuthDataOrThrow();
 
-    const decisionTreeCustomer = await createDecisionTreeCustomer(data);
-
-    return prisma.tenant.create({
+    const tenant = await prisma.tenant.create({
       data: {
         ...data,
-        decisionTreeCustomerId: decisionTreeCustomer.id,
         createdBy: authData.userID,
       } satisfies TenantCreateInput,
     });
+
+    await createDecisionTreeCustomer({
+      id: tenant.id,
+      name: tenant.name,
+    });
+
+    return tenant;
   },
 
   update: async (id, data: UpdateTenantDto) => {

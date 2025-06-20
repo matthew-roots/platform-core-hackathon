@@ -13,6 +13,7 @@ const DECISION_TREE_GQL_URL = secret("DECISION_TREE_GQL_URL");
 const DECISION_TREE_SUBSCRIPTION_KEY = secret("DECISION_TREE_SUBSCRIPTION_KEY");
 
 export async function createDecisionTreeCustomer(data: {
+  id: string;
   name: string;
 }): Promise<DecisionTreeCustomer> {
   const createDecisionTreeCustomerMutation = gql`
