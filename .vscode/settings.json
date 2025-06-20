@@ -15,5 +15,11 @@
   },
   "[markdown]": {
     "editor.rulers": [{ "column": 120, "color": "#ff0000c0" }]
-  }
+  },
+  "coverage-gutters.showGutterCoverage": true,
+  "coverage-gutters.showLineCoverage": false,
+  "coverage-gutters.coverageBaseDir": "coverage/**",
+  "coverage-gutters.coverageFileNames": [
+    "lcov.info",
+  ]  
 }

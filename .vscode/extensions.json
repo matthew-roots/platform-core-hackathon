@@ -1,0 +1,17 @@
+{
+  "recommendations": [
+    "bierner.markdown-mermaid",
+    "davidanson.vscode-markdownlint",
+    "dbaeumer.vscode-eslint",
+    "esbenp.prettier-vscode",
+    "mikestead.dotenv",
+    "ms-azuretools.vscode-azurepipelines",
+    "ms-vscode.vscode-typescript-next",
+    "prisma.prisma",
+    "redocly.openapi-vs-code",
+    "ryanluker.vscode-coverage-gutters",
+    "typespec.typespec-vscode",
+    "vitest.vitest",
+    "yzhang.markdown-all-in-one",
+  ]
+}
