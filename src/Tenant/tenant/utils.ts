@@ -32,6 +32,7 @@ export async function createDecisionTreeCustomer(data: {
     createDecisionTreeCustomerMutation,
     {
       input: {
+        id: data.id,
         name: data.name,
       },
     },

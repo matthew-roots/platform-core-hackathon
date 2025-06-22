@@ -7,5 +7,5 @@ export const authData: AuthData = {
   userType: SubjectType.User,
   tenantId: TEST_UUIDS.TENANT_1,
   projectIds: [TEST_UUIDS.PROJECT_1, TEST_UUIDS.PROJECT_2],
-  permissions: ["tenant:read", "project:create"],
+  permissions: ["tenant:read", "project:create", "platform:admin"],
 };

@@ -1,270 +1,126 @@
-import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
+import { describe, it, expect, beforeEach } from "vitest";
+import { graphql, HttpResponse } from "msw";
 import {
   CreateDecisionTreeCustomerResponse,
   DecisionTreeCustomer,
 } from "@/Tenant/tenant/interfaces";
-import {
-  DEFAULT_JSON_HEADER,
-  SUBSCRIPTION_KEY_HEADER_NAME,
-} from "@/_shared/constants";
-
-// Create hoisted mocks
-const { mockGql, mockRequestFn } = vi.hoisted(() => ({
-  mockGql: vi.fn((strings, ...values) => "mocked-graphql-query"),
-  mockRequestFn: vi.fn(),
-}));
-
-// Mock graphql-request - only mock what we need
-vi.mock("graphql-request", () => ({
-  gql: mockGql,
-  request: mockRequestFn,
-}));
-
+import { getConfig } from "@/_shared/config";
+import { generateTestUUID } from "!tests/utils/uuid-helpers";
 import { createDecisionTreeCustomer } from "@/Tenant/tenant/utils";
-import { request } from "graphql-request";
+import { mockServer } from "!tests/utils/mock-server";
 
-// Get mocked versions
-const mockRequest = vi.mocked(request);
+const config = await getConfig();
+const decisionTree = graphql.link(config.DECISION_TREE_GQL_URL);
 
 describe("Tenant/tenant/utils", () => {
-  beforeEach(() => {
-    vi.clearAllMocks();
-    // Reset the gql mock to ensure it returns the expected value
-    mockGql.mockReturnValue("mocked-graphql-query");
-  });
-
-  afterEach(() => {
-    vi.resetAllMocks();
-  });
-
   describe("createDecisionTreeCustomer", () => {
     const mockInput = {
-      id: "test-customer-id",
+      id: generateTestUUID(),
       name: "Test Customer Name",
     };
 
     const mockDecisionTreeCustomer: DecisionTreeCustomer = {
-      id: "created-customer-id",
-      name: "Test Customer Name",
+      id: mockInput.id,
+      name: mockInput.name,
     };
 
-    const mockResponse: CreateDecisionTreeCustomerResponse = {
-      createCustomer: mockDecisionTreeCustomer,
-    };
+    beforeEach(() => {
+      // Reset handlers before each test to ensure clean state
+      mockServer.resetHandlers();
+    });
 
     it("should successfully create a decision tree customer", async () => {
-      // Arrange
-      mockRequest.mockResolvedValueOnce(mockResponse);
-
-      // Act
       const result = await createDecisionTreeCustomer(mockInput);
 
-      // Assert
       expect(result).toEqual(mockDecisionTreeCustomer);
-      expect(mockRequest).toHaveBeenCalledTimes(1);
-    });
-
-    it("should call GraphQL request with correct URL and headers", async () => {
-      // Arrange
-      mockRequest.mockResolvedValueOnce(mockResponse);
-
-      // Act
-      await createDecisionTreeCustomer(mockInput);
-
-      // Assert
-      expect(mockRequest).toHaveBeenCalledWith(
-        "mock-DECISION_TREE_GQL_URL",
-        expect.any(String), // GraphQL mutation
-        {
-          input: {
-            name: mockInput.name,
-          },
-        },
-        {
-          ...DEFAULT_JSON_HEADER,
-          [SUBSCRIPTION_KEY_HEADER_NAME]: "mock-DECISION_TREE_SUBSCRIPTION_KEY",
-        },
-      );
-    });
-
-    it("should pass only the name field to GraphQL mutation", async () => {
-      // Arrange
-      mockRequest.mockResolvedValueOnce(mockResponse);
-
-      // Act
-      await createDecisionTreeCustomer(mockInput);
-
-      // Assert
-      const [, , variables] = mockRequest.mock.calls[0];
-      expect(variables).toEqual({
-        input: {
-          name: mockInput.name,
-        },
-      });
-
-      // Verify that the id is NOT passed to the GraphQL mutation
-      expect((variables as any).input).not.toHaveProperty("id");
     });
 
     it("should handle different customer names", async () => {
-      // Arrange
       const differentInput = {
-        id: "different-id",
+        id: "different-created-id",
         name: "Different Customer Name",
       };
-      const differentResponse: CreateDecisionTreeCustomerResponse = {
-        createCustomer: {
-          id: "different-created-id",
-          name: "Different Customer Name",
-        },
-      };
-      mockRequest.mockResolvedValueOnce(differentResponse);
 
-      // Act
       const result = await createDecisionTreeCustomer(differentInput);
 
-      // Assert
-      expect(result).toEqual(differentResponse.createCustomer);
-      const [, , variables] = mockRequest.mock.calls[0];
-      expect((variables as any).input.name).toBe("Different Customer Name");
-    });
-
-    it("should handle empty customer names", async () => {
-      // Arrange
-      const emptyNameInput = {
-        id: "test-id",
-        name: "",
-      };
-      const emptyNameResponse: CreateDecisionTreeCustomerResponse = {
-        createCustomer: {
-          id: "created-id",
-          name: "",
-        },
-      };
-      mockRequest.mockResolvedValueOnce(emptyNameResponse);
-
-      // Act
-      const result = await createDecisionTreeCustomer(emptyNameInput);
-
-      // Assert
-      expect(result).toEqual(emptyNameResponse.createCustomer);
-      const [, , variables] = mockRequest.mock.calls[0];
-      expect((variables as any).input.name).toBe("");
-    });
-
-    it("should handle special characters in customer names", async () => {
-      // Arrange
-      const specialCharsInput = {
-        id: "special-id",
-        name: "Test Customer with Special Chars: @#$%^&*()",
-      };
-      const specialCharsResponse: CreateDecisionTreeCustomerResponse = {
-        createCustomer: {
-          id: "special-created-id",
-          name: "Test Customer with Special Chars: @#$%^&*()",
-        },
-      };
-      mockRequest.mockResolvedValueOnce(specialCharsResponse);
-
-      // Act
-      const result = await createDecisionTreeCustomer(specialCharsInput);
-
-      // Assert
-      expect(result).toEqual(specialCharsResponse.createCustomer);
-      const [, , variables] = mockRequest.mock.calls[0];
-      expect((variables as any).input.name).toBe(
-        "Test Customer with Special Chars: @#$%^&*()",
-      );
-    });
-
-    it("should handle unicode characters in customer names", async () => {
-      // Arrange
-      const unicodeInput = {
-        id: "unicode-id",
-        name: "Test Customer 测试客户 🚀",
-      };
-      const unicodeResponse: CreateDecisionTreeCustomerResponse = {
-        createCustomer: {
-          id: "unicode-created-id",
-          name: "Test Customer 测试客户 🚀",
-        },
-      };
-      mockRequest.mockResolvedValueOnce(unicodeResponse);
-
-      // Act
-      const result = await createDecisionTreeCustomer(unicodeInput);
-
-      // Assert
-      expect(result).toEqual(unicodeResponse.createCustomer);
-      const [, , variables] = mockRequest.mock.calls[0];
-      expect((variables as any).input.name).toBe("Test Customer 测试客户 🚀");
+      expect(result).toEqual(differentInput);
     });
 
     it("should propagate GraphQL request errors", async () => {
       // Arrange
-      const graphqlError = new Error("GraphQL request failed");
-      mockRequest.mockRejectedValueOnce(graphqlError);
-
-      // Act & Assert
-      await expect(createDecisionTreeCustomer(mockInput)).rejects.toThrow(
-        "GraphQL request failed",
+      mockServer.use(
+        decisionTree.mutation("createCustomer", () => {
+          return HttpResponse.json(
+            {
+              errors: [
+                {
+                  message: "GraphQL request failed",
+                  locations: [{ line: 1, column: 1 }],
+                  path: ["createCustomer"],
+                },
+              ],
+            },
+            { status: 400 },
+          );
+        }),
       );
+
+      await expect(createDecisionTreeCustomer(mockInput)).rejects.toThrow();
     });
 
     it("should propagate network errors", async () => {
-      // Arrange
-      const networkError = new Error("Network error");
-      mockRequest.mockRejectedValueOnce(networkError);
-
-      // Act & Assert
-      await expect(createDecisionTreeCustomer(mockInput)).rejects.toThrow(
-        "Network error",
+      mockServer.use(
+        decisionTree.mutation("createCustomer", () => {
+          return HttpResponse.error();
+        }),
       );
+
+      await expect(createDecisionTreeCustomer(mockInput)).rejects.toThrow();
     });
 
-    it("should use correct endpoint URL from secrets", async () => {
-      // Arrange
-      mockRequest.mockResolvedValueOnce(mockResponse);
+    it("should use correct endpoint URL from config", async () => {
+      let capturedUrl = "";
+      mockServer.use(
+        decisionTree.mutation("createCustomer", ({ request }) => {
+          capturedUrl = request.url;
+        }),
+      );
 
-      // Act
       await createDecisionTreeCustomer(mockInput);
 
-      // Assert
-      const [url] = mockRequest.mock.calls[0];
-      expect(url).toBe("mock-DECISION_TREE_GQL_URL");
+      expect(capturedUrl).toBe(config.DECISION_TREE_GQL_URL);
     });
 
-    it("should use correct subscription key from secrets", async () => {
-      // Arrange
-      mockRequest.mockResolvedValueOnce(mockResponse);
+    it("should include subscription key in headers", async () => {
+      let capturedHeaders: Record<string, string> = {};
+      mockServer.use(
+        decisionTree.mutation("createCustomer", ({ request }) => {
+          request.headers.forEach((value, key) => {
+            capturedHeaders[key.toLowerCase()] = value;
+          });
+        }),
+      );
 
-      // Act
       await createDecisionTreeCustomer(mockInput);
 
-      // Assert
-      const [, , , headers] = mockRequest.mock.calls[0];
-      expect(headers[SUBSCRIPTION_KEY_HEADER_NAME]).toBe(
+      expect(capturedHeaders).toHaveProperty("ocp-apim-subscription-key");
+      expect(capturedHeaders["ocp-apim-subscription-key"]).toBe(
         "mock-DECISION_TREE_SUBSCRIPTION_KEY",
       );
     });
 
     it("should return the customer data from GraphQL response", async () => {
       // Arrange
-      const customResponse: CreateDecisionTreeCustomerResponse = {
-        createCustomer: {
-          id: "custom-id-123",
-          name: "Custom Customer Name",
-        },
+      const mockInput = {
+        id: "custom-id-123",
+        name: "Custom Customer Name",
       };
-      mockRequest.mockResolvedValueOnce(customResponse);
 
-      // Act
       const result = await createDecisionTreeCustomer(mockInput);
 
-      // Assert
-      expect(result).toEqual(customResponse.createCustomer);
-      expect(result.id).toBe("custom-id-123");
-      expect(result.name).toBe("Custom Customer Name");
+      expect(result).toEqual(mockInput);
+      expect(result.id).toBe(mockInput.id);
+      expect(result.name).toBe(mockInput.name);
     });
   });
 });

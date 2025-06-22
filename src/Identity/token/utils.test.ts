@@ -85,7 +85,7 @@ describe("Identity/token/utils", () => {
         sub: `${SubjectType.User}:${TEST_UUIDS.USER_1}`,
         tid: TEST_UUIDS.TENANT_1,
         pids: [TEST_UUIDS.PROJECT_1, TEST_UUIDS.PROJECT_2],
-        scp: ["tenant:read", "project:create"],
+        scp: ["tenant:read", "project:create", "platform:admin"],
         iat: expect.any(Number),
         exp: expect.any(Number),
       });

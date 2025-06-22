@@ -1,20 +1,11 @@
 // Global test setup for unit tests
-import { vi, beforeAll, afterAll } from "vitest";
-// import { config } from "dotenv";
-// import { mockServer } from "!tests/utils/mock-server";
+import { vi, beforeAll, afterEach, afterAll } from "vitest";
+import { mockServer } from "!tests/utils/mock-server";
 import { authData } from "!tests/mocks/authData";
 
-// Load test environment variables
-// config({ path: ".env.test" });
-
-// Setup mock server
-// beforeAll(async () => {
-//   // mockServer.listen({ onUnhandledRequest: "warn" });
-// });
-
-// afterAll(async () => {
-//   // mockServer.close();
-// });
+beforeAll(() => mockServer.listen({ onUnhandledRequest: "error" }));
+afterEach(() => mockServer.resetHandlers());
+afterAll(() => mockServer.close());
 
 // Mock Encore.dev modules
 vi.mock("encore.dev/log", () => ({
@@ -31,20 +22,6 @@ vi.mock("encore.dev/log", () => ({
       debug: vi.fn(),
     })),
   },
-}));
-
-vi.mock("encore.dev/api", () => ({
-  api: vi.fn(),
-  APIError: {
-    notFound: vi.fn((msg) => new Error(msg)),
-    unauthenticated: vi.fn((msg) => new Error(msg)),
-    invalidArgument: vi.fn((msg) => new Error(msg)),
-    internal: vi.fn((msg) => new Error(msg)),
-    permissionDenied: vi.fn((msg) => new Error(msg)),
-  },
-  middleware: vi.fn(),
-  Gateway: vi.fn(),
-  authHandler: vi.fn(),
 }));
 
 vi.mock("encore.dev/config", () => ({
