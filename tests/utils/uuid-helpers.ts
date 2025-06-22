@@ -69,12 +69,15 @@ export function generateTestUUIDForIdentifier(identifier: string): string {
 
   // Convert hash to hex and pad/truncate to fit UUID format
   const hashHex = Math.abs(hash).toString(16).padStart(8, "0").substring(0, 8);
-  const remainingUuid = faker.string.uuid().substring(17); // Take the last part of a random UUID
+  const baseUuid = faker.string.uuid();
+  // Extract the last two segments (4th and 5th) from faker UUID
+  const fourthSegment = baseUuid.substring(19, 23); // 4 characters
+  const fifthSegment = baseUuid.substring(24); // 12 characters
 
   return `${TEST_UUID_PREFIX}-${hashHex.substring(0, 4)}-4${hashHex.substring(
     4,
     7,
-  )}-8${remainingUuid.substring(2)}`;
+  )}-8${fourthSegment.substring(1)}-${fifthSegment}`;
 }
 
 /**
