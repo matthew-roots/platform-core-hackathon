@@ -288,8 +288,7 @@ async function seed() {
     console.log(`📋 Tenant ID: ${tenantId}`);
     console.log(`📁 Projects: ${projectData.length} projects with embedded metadata`);
     console.log(`👥 User IDs: ${userIds.length} users`);
-    console.log(`🤖 Automation IDs: ${automationIds.length} automations`);
-    console.log(`📊 Status: ${statusMap.size} status types (embedded, no lookups!)`);
+    // console.log(`📊 Status: ${statusMap.size} status types (embedded, no lookups!)`);
     console.log(`🔧 Display ID allocation: Atomic stored procedure per project`);
     console.log(`💡 Design: Project info embedded directly in work items\n`);
     

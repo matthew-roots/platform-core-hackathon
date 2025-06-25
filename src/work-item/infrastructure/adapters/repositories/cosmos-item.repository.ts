@@ -1,7 +1,16 @@
-import { CosmosClient, Container } from '@azure/cosmos';
-import { v4 as uuidv4 } from 'uuid';
-import { Item, CreateItemInput, UpdateItemInput } from "../../../domain/entities/item.entity";
-import { ItemRepository, ItemFilters, ItemPaginated, NextItemFilters } from "../../../domain/ports/repositories/item.repository";
+import { CosmosClient, Container } from "@azure/cosmos";
+import { v4 as uuidv4 } from "uuid";
+import {
+  Item,
+  CreateItemInput,
+  UpdateItemInput,
+} from "../../../domain/entities/item.entity";
+import {
+  ItemRepository,
+  ItemFilters,
+  ItemPaginated,
+  NextItemFilters,
+} from "../../../domain/ports/repositories/item.repository";
 import { IsUUID } from "../../../../_shared/validations";
 import { getWorkItemStatusName } from "../../../../_shared/constants";
 import log from "encore.dev/log";
@@ -10,10 +19,10 @@ import log from "encore.dev/log";
  * Based on the NoSQL design from initCosmos.ts with embedded project info
  */
 interface CosmosItemDocument {
-  id: string & IsUUID
+  id: string & IsUUID;
   tenantId: string & IsUUID;
   displayId?: number;
-  projectId: string & IsUUID
+  projectId: string & IsUUID;
   automationId?: string & IsUUID;
   clientId?: string;
   data: Record<string, any>;
@@ -58,11 +67,11 @@ export class CosmosItemRepository implements ItemRepository {
 
   constructor(
     cosmosClient: CosmosClient,
-    databaseId: string = 'WorkItemManager'
+    databaseId: string = "WorkItemManager",
   ) {
     const database = cosmosClient.database(databaseId);
-    this.itemsContainer = database.container('Items');
-    this.countersContainer = database.container('ProjectCounter');
+    this.itemsContainer = database.container("Items");
+    this.countersContainer = database.container("ProjectCounter");
   }
 
   /**
@@ -74,7 +83,7 @@ export class CosmosItemRepository implements ItemRepository {
 
     // Allocate display ID using stored procedure
     const { resource: displayIdResult } = await this.countersContainer.scripts
-      .storedProcedure('allocateDisplayId')
+      .storedProcedure("allocateDisplayId")
       .execute(data.projectId, [data.projectId]);
 
     const displayId = displayIdResult?.displayId;
@@ -106,8 +115,10 @@ export class CosmosItemRepository implements ItemRepository {
       documents: [], // Initialize empty documents array for consistency
     };
 
-    const { resource: createdDoc } = await this.itemsContainer.items.create(cosmosDoc);
-    
+    const { resource: createdDoc } = await this.itemsContainer.items.create(
+      cosmosDoc,
+    );
+
     return this.mapToItemEntity(createdDoc!);
   }
 
@@ -118,16 +129,21 @@ export class CosmosItemRepository implements ItemRepository {
     try {
       if (tenantId) {
         // Direct lookup with partition key for optimal performance
-        const { resource: doc } = await this.itemsContainer.item(id, tenantId).read();
+        const { resource: doc } = await this.itemsContainer
+          .item(id, tenantId)
+          .read();
         return doc && !doc.deletedAt ? this.mapToItemEntity(doc) : null;
       } else {
         // Cross-partition query when tenantId is not provided
         const querySpec = {
-          query: 'SELECT * FROM c WHERE c.id = @id AND NOT IS_DEFINED(c.deletedAt)',
-          parameters: [{ name: '@id', value: id }]
+          query:
+            "SELECT * FROM c WHERE c.id = @id AND NOT IS_DEFINED(c.deletedAt)",
+          parameters: [{ name: "@id", value: id }],
         };
 
-        const { resources: docs } = await this.itemsContainer.items.query(querySpec).fetchAll();
+        const { resources: docs } = await this.itemsContainer.items
+          .query(querySpec)
+          .fetchAll();
         return docs.length > 0 ? this.mapToItemEntity(docs[0]) : null;
       }
     } catch (error: any) {
@@ -141,31 +157,43 @@ export class CosmosItemRepository implements ItemRepository {
   /**
    * Find item by project ID and display ID with tenant filtering
    */
-  async findByDisplayId(projectId: string, displayId: number, tenantId: string): Promise<Item | null> {
+  async findByDisplayId(
+    projectId: string,
+    displayId: number,
+    tenantId: string,
+  ): Promise<Item | null> {
     const querySpec = {
-      query: 'SELECT * FROM c WHERE c.projectId = @projectId AND c.displayId = @displayId AND c.tenantId = @tenantId AND NOT IS_DEFINED(c.deletedAt)',
+      query:
+        "SELECT * FROM c WHERE c.projectId = @projectId AND c.displayId = @displayId AND c.tenantId = @tenantId AND NOT IS_DEFINED(c.deletedAt)",
       parameters: [
-        { name: '@projectId', value: projectId },
-        { name: '@displayId', value: displayId },
-        { name: '@tenantId', value: tenantId }
-      ]
+        { name: "@projectId", value: projectId },
+        { name: "@displayId", value: displayId },
+        { name: "@tenantId", value: tenantId },
+      ],
     };
 
-    const { resources: docs } = await this.itemsContainer.items.query(querySpec).fetchAll();
+    const { resources: docs } = await this.itemsContainer.items
+      .query(querySpec)
+      .fetchAll();
     return docs.length > 0 ? this.mapToItemEntity(docs[0]) : null;
   }
 
-
-  async findByAutomationId(automationId: string, tenantId: string): Promise<Item | null> {
+  async findByAutomationId(
+    automationId: string,
+    tenantId: string,
+  ): Promise<Item | null> {
     const querySpec = {
-      query: 'SELECT * FROM c WHERE c.automationId = @automationId AND c.tenantId = @tenantId AND NOT IS_DEFINED(c.deletedAt)',
+      query:
+        "SELECT * FROM c WHERE c.automationId = @automationId AND c.tenantId = @tenantId AND NOT IS_DEFINED(c.deletedAt)",
       parameters: [
-        { name: '@automationId', value: automationId },
-        { name: '@tenantId', value: tenantId }
-      ]
+        { name: "@automationId", value: automationId },
+        { name: "@tenantId", value: tenantId },
+      ],
     };
 
-    const { resources: docs } = await this.itemsContainer.items.query(querySpec).fetchAll();
+    const { resources: docs } = await this.itemsContainer.items
+      .query(querySpec)
+      .fetchAll();
     return docs.length > 0 ? this.mapToItemEntity(docs[0]) : null;
   }
 
@@ -177,41 +205,43 @@ export class CosmosItemRepository implements ItemRepository {
     const limit = filters?.limit || 20;
     const offset = (page - 1) * limit;
 
-    let whereClause = 'WHERE NOT IS_DEFINED(c.deletedAt)';
+    let whereClause = "WHERE NOT IS_DEFINED(c.deletedAt)";
     const parameters: Array<{ name: string; value: any }> = [];
 
     if (filters?.tenantId) {
-      whereClause += ' AND c.tenantId = @tenantId';
-      parameters.push({ name: '@tenantId', value: filters.tenantId });
+      whereClause += " AND c.tenantId = @tenantId";
+      parameters.push({ name: "@tenantId", value: filters.tenantId });
     }
 
     if (filters?.projectId) {
-      whereClause += ' AND c.projectId = @projectId';
-      parameters.push({ name: '@projectId', value: filters.projectId });
+      whereClause += " AND c.projectId = @projectId";
+      parameters.push({ name: "@projectId", value: filters.projectId });
     }
 
     if (filters?.statusId) {
-      whereClause += ' AND c.status.statusId = @statusId';
-      parameters.push({ name: '@statusId', value: filters.statusId });
+      whereClause += " AND c.status.statusId = @statusId";
+      parameters.push({ name: "@statusId", value: filters.statusId });
     }
 
     if (filters?.assignedTo) {
-      whereClause += ' AND c.assignedTo = @assignedTo';
-      parameters.push({ name: '@assignedTo', value: filters.assignedTo });
+      whereClause += " AND c.assignedTo = @assignedTo";
+      parameters.push({ name: "@assignedTo", value: filters.assignedTo });
     }
 
     if (filters?.locked !== undefined) {
-      whereClause += ' AND c.locked = @locked';
-      parameters.push({ name: '@locked', value: filters.locked });
+      whereClause += " AND c.locked = @locked";
+      parameters.push({ name: "@locked", value: filters.locked });
     }
 
     // Count query
     const countQuerySpec = {
       query: `SELECT VALUE COUNT(1) FROM c ${whereClause}`,
-      parameters
+      parameters,
     };
 
-    const { resources: countResult } = await this.itemsContainer.items.query(countQuerySpec).fetchAll();
+    const { resources: countResult } = await this.itemsContainer.items
+      .query(countQuerySpec)
+      .fetchAll();
     const total = countResult[0] || 0;
 
     // Data query with pagination
@@ -219,36 +249,45 @@ export class CosmosItemRepository implements ItemRepository {
       query: `SELECT * FROM c ${whereClause} ORDER BY c.updatedAt DESC OFFSET @offset LIMIT @limit`,
       parameters: [
         ...parameters,
-        { name: '@offset', value: offset },
-        { name: '@limit', value: limit }
-      ]
+        { name: "@offset", value: offset },
+        { name: "@limit", value: limit },
+      ],
     };
 
-    const { resources: docs } = await this.itemsContainer.items.query(dataQuerySpec).fetchAll();
+    const { resources: docs } = await this.itemsContainer.items
+      .query(dataQuerySpec)
+      .fetchAll();
 
     return {
-      items: docs.map(doc => this.mapToItemEntity(doc)),
+      items: docs.map((doc) => this.mapToItemEntity(doc)),
       total,
       page,
       limit,
-      hasMore: offset + docs.length < total
+      hasMore: offset + docs.length < total,
     };
   }
 
   /**
    * Find items by project ID
    */
-  async findByProjectId(projectId: string, filters?: ItemFilters): Promise<ItemPaginated> {
+  async findByProjectId(
+    projectId: string,
+    filters?: ItemFilters,
+  ): Promise<ItemPaginated> {
     return this.findAll({
       ...filters,
-      projectId
+      projectId,
     });
   }
 
   /**
    * Update an existing item with optimistic concurrency control
    */
-  async update(id: string, data: UpdateItemInput, tenantId: string): Promise<Item> {
+  async update(
+    id: string,
+    data: UpdateItemInput,
+    tenantId: string,
+  ): Promise<Item> {
     try {
       // Read current item with etag for optimistic concurrency
       const { resource: existingDoc, etag } = await this.itemsContainer
@@ -262,11 +301,11 @@ export class CosmosItemRepository implements ItemRepository {
       const now = new Date();
       const updateData = {
         ...data,
-        updatedAt: now
+        updatedAt: now,
       };
 
       // Remove undefined fields
-      Object.keys(updateData).forEach(key => {
+      Object.keys(updateData).forEach((key) => {
         if (updateData[key as keyof UpdateItemInput] === undefined) {
           delete updateData[key as keyof UpdateItemInput];
         }
@@ -275,28 +314,28 @@ export class CosmosItemRepository implements ItemRepository {
       // Build patch operations with proper path handling
       const patchOperations = Object.entries(updateData).map(([key, value]) => {
         // Handle statusId specially since it's nested under status.statusId
-        if (key === 'statusId') {
+        if (key === "statusId") {
           return {
-            op: 'replace' as const,
-            path: '/status/statusId',
-            value
+            op: "replace" as const,
+            path: "/status/statusId",
+            value,
           };
         }
-        
+
         // Handle statusName specially since it's nested under status.statusName
-        if (key === 'statusName') {
+        if (key === "statusName") {
           return {
-            op: 'replace' as const,
-            path: '/status/statusName',
-            value
+            op: "replace" as const,
+            path: "/status/statusName",
+            value,
           };
         }
-        
+
         // Handle other fields normally
         return {
-          op: 'replace' as const,
+          op: "replace" as const,
           path: `/${key}`,
-          value
+          value,
         };
       });
 
@@ -305,17 +344,18 @@ export class CosmosItemRepository implements ItemRepository {
         .item(id, tenantId)
         .patch(patchOperations, {
           accessCondition: {
-            type: 'IfMatch',
-            condition: etag
-          }
+            type: "IfMatch",
+            condition: etag,
+          },
         });
 
       return this.mapToItemEntity(updatedDoc!);
-
     } catch (error: any) {
       if (error.code === 412) {
         // Precondition failed - item was modified by another process
-        throw new Error(`Item with ID ${id} was modified by another user. Please refresh and try again.`);
+        throw new Error(
+          `Item with ID ${id} was modified by another user. Please refresh and try again.`,
+        );
       }
       if (error.code === 404) {
         throw new Error(`Item with ID ${id} not found`);
@@ -329,16 +369,16 @@ export class CosmosItemRepository implements ItemRepository {
    */
   async delete(id: string, tenantId: string): Promise<void> {
     log.info("REPOSITORY DELETE CALLED", { id, tenantId });
-    
+
     // First check if item exists using our own findById method
     const existingItem = await this.findById(id, tenantId);
     if (!existingItem) {
       log.error("REPOSITORY ITEM NOT FOUND", { id });
       throw new Error(`Item with ID ${id} not found`);
     }
-    
+
     log.info("REPOSITORY ITEM FOUND, PROCEEDING WITH SOFT DELETE");
-    
+
     try {
       // Read current item with etag for optimistic concurrency
       const { resource: existingDoc, etag } = await this.itemsContainer
@@ -350,38 +390,40 @@ export class CosmosItemRepository implements ItemRepository {
       }
 
       const now = new Date();
-      console.log(`Attempting to patch item with soft delete`);
+      log.info(`Attempting to patch item with soft delete`);
 
       // Perform atomic soft delete with etag check
-      await this.itemsContainer
-        .item(id, tenantId)
-        .patch([
+      await this.itemsContainer.item(id, tenantId).patch(
+        [
           {
-            op: 'add',
-            path: '/deletedAt',
-            value: now
+            op: "add",
+            path: "/deletedAt",
+            value: now,
           },
           {
-            op: 'replace',
-            path: '/updatedAt',
-            value: now
-          }
-        ], {
+            op: "replace",
+            path: "/updatedAt",
+            value: now,
+          },
+        ],
+        {
           accessCondition: {
-            type: 'IfMatch',
-            condition: etag
-          }
-        });
-        
-      console.log(`Successfully soft deleted item ${id}`);
+            type: "IfMatch",
+            condition: etag,
+          },
+        },
+      );
 
+      log.info(`Successfully soft deleted item ${id}`);
     } catch (error: any) {
-      console.error(`CosmosItemRepository.delete error:`, error);
-      console.error(`Error code: ${error.code}, Error message: ${error.message}`);
-      
+      log.error(`CosmosItemRepository.delete error:`, { error });
+      log.error(`Error code: ${error.code}, Error message: ${error.message}`);
+
       if (error.code === 412) {
         // Precondition failed - item was modified by another process
-        throw new Error(`Item with ID ${id} was modified by another user. Please refresh and try again.`);
+        throw new Error(
+          `Item with ID ${id} was modified by another user. Please refresh and try again.`,
+        );
       }
       if (error.code === 404) {
         throw new Error(`Item with ID ${id} not found`);
@@ -393,7 +435,12 @@ export class CosmosItemRepository implements ItemRepository {
   /**
    * Assign an item to a user
    */
-  async assignItem(id: string, assignedTo: string, assignedBy: string, tenantId: string): Promise<Item> {
+  async assignItem(
+    id: string,
+    assignedTo: string,
+    assignedBy: string,
+    tenantId: string,
+  ): Promise<Item> {
     const existingItem = await this.findById(id, tenantId);
     if (!existingItem) {
       throw new Error(`Item with ID ${id} not found`);
@@ -404,9 +451,9 @@ export class CosmosItemRepository implements ItemRepository {
     const { resource: updatedDoc } = await this.itemsContainer
       .item(id, existingItem.tenantId)
       .patch([
-        { op: 'replace', path: '/assignedTo', value: assignedTo },
-        { op: 'replace', path: '/assignedBy', value: assignedBy },
-        { op: 'replace', path: '/updatedAt', value: now }
+        { op: "replace", path: "/assignedTo", value: assignedTo },
+        { op: "replace", path: "/assignedBy", value: assignedBy },
+        { op: "replace", path: "/updatedAt", value: now },
       ]);
 
     return this.mapToItemEntity(updatedDoc!);
@@ -415,7 +462,11 @@ export class CosmosItemRepository implements ItemRepository {
   /**
    * Lock an item
    */
-  async lockItem(id: string, lockedBy: string, tenantId: string): Promise<Item> {
+  async lockItem(
+    id: string,
+    lockedBy: string,
+    tenantId: string,
+  ): Promise<Item> {
     const existingItem = await this.findById(id, tenantId);
     if (!existingItem) {
       throw new Error(`Item with ID ${id} not found`);
@@ -426,9 +477,9 @@ export class CosmosItemRepository implements ItemRepository {
     const { resource: updatedDoc } = await this.itemsContainer
       .item(id, existingItem.tenantId)
       .patch([
-        { op: 'replace', path: '/locked', value: true },
-        { op: 'replace', path: '/lockedBy', value: lockedBy },
-        { op: 'replace', path: '/updatedAt', value: now }
+        { op: "replace", path: "/locked", value: true },
+        { op: "replace", path: "/lockedBy", value: lockedBy },
+        { op: "replace", path: "/updatedAt", value: now },
       ]);
 
     return this.mapToItemEntity(updatedDoc!);
@@ -448,9 +499,9 @@ export class CosmosItemRepository implements ItemRepository {
     const { resource: updatedDoc } = await this.itemsContainer
       .item(id, existingItem.tenantId)
       .patch([
-        { op: 'replace', path: '/locked', value: false },
-        { op: 'replace', path: '/lockedBy', value: '' },
-        { op: 'replace', path: '/updatedAt', value: now }
+        { op: "replace", path: "/locked", value: false },
+        { op: "replace", path: "/lockedBy", value: "" },
+        { op: "replace", path: "/updatedAt", value: now },
       ]);
 
     return this.mapToItemEntity(updatedDoc!);
@@ -465,14 +516,18 @@ export class CosmosItemRepository implements ItemRepository {
       const now = new Date();
       const maxRetries = 3;
       let retryCount = 0;
-      
+
       while (retryCount < maxRetries) {
         // If a specific item ID is provided, return that item if it matches criteria
         if (filters.itemId) {
           const item = await this.findById(filters.itemId, filters.tenantId);
           if (item && this.isItemAvailableForNext(item, filters, now)) {
             // Try to atomically lock this specific item
-            const lockedItem = await this.atomicLockItem(item.id, filters.tenantId, filters.lastUpdatedBy);
+            const lockedItem = await this.atomicLockItem(
+              item.id,
+              filters.tenantId,
+              filters.lastUpdatedBy,
+            );
             return lockedItem;
           }
           return null;
@@ -490,16 +545,16 @@ export class CosmosItemRepository implements ItemRepository {
         `;
 
         const parameters = [
-          { name: '@tenantId', value: filters.tenantId },
-          { name: '@projectId', value: filters.projectId },
-          { name: '@statusIds', value: filters.statusIds },
-          { name: '@now', value: now.toISOString() }
+          { name: "@tenantId", value: filters.tenantId },
+          { name: "@projectId", value: filters.projectId },
+          { name: "@statusIds", value: filters.statusIds },
+          { name: "@now", value: now.toISOString() },
         ];
 
         // Add clientId filter if provided
         if (filters.clientId) {
           query += ` AND c.clientId = @clientId`;
-          parameters.push({ name: '@clientId', value: filters.clientId });
+          parameters.push({ name: "@clientId", value: filters.clientId });
         }
 
         // Add tag filters
@@ -509,8 +564,7 @@ export class CosmosItemRepository implements ItemRepository {
           parameters.push(...tagFilters.parameters);
         }
 
-        console.log('Next item query:', query);
-        console.log('Query parameters:', parameters);
+        log.debug("Next item query:", { query, parameters });
 
         // Execute the query to get matching items
         const { resources: docs } = await this.itemsContainer.items
@@ -518,31 +572,39 @@ export class CosmosItemRepository implements ItemRepository {
           .fetchAll();
 
         if (!docs || docs.length === 0) {
-          console.log('No items found matching criteria');
+          log.debug("No items found matching criteria");
           return null;
         }
 
-        console.log(`Found ${docs.length} items matching criteria, sorting by priority and creation date`);
-        
+        log.debug(
+          `Found ${docs.length} items matching criteria, sorting by priority and creation date`,
+        );
+
         // Sort in memory: priority ASC (lower number = higher priority), then by createdAt ASC
         const sortedDocs = docs.sort((a, b) => {
           if (a.priority !== b.priority) {
             return a.priority - b.priority;
           }
-          return new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime();
+          return (
+            new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime()
+          );
         });
 
         // Try to atomically lock the highest priority item
         for (const doc of sortedDocs) {
           try {
-            const lockedItem = await this.atomicLockItem(doc.id, filters.tenantId, filters.lastUpdatedBy);
+            const lockedItem = await this.atomicLockItem(
+              doc.id,
+              filters.tenantId,
+              filters.lastUpdatedBy,
+            );
             if (lockedItem) {
-              console.log(`Successfully locked item ${doc.id}`);
+              log.debug(`Successfully locked item ${doc.id}`);
               return lockedItem;
             }
           } catch (error: any) {
             // Item was already locked by another process, try the next one
-            console.log(`Failed to lock item ${doc.id}: ${error.message}`);
+            log.debug(`Failed to lock item ${doc.id}: ${error.message}`);
             continue;
           }
         }
@@ -550,16 +612,15 @@ export class CosmosItemRepository implements ItemRepository {
         // All items were locked by other processes, retry with a small delay
         retryCount++;
         if (retryCount < maxRetries) {
-          console.log(`All items locked, retrying (${retryCount}/${maxRetries})`);
-          await new Promise(resolve => setTimeout(resolve, 100 * retryCount)); // Exponential backoff
+          log.debug(`All items locked, retrying (${retryCount}/${maxRetries})`);
+          await new Promise((resolve) => setTimeout(resolve, 100 * retryCount)); // Exponential backoff
         }
       }
 
-      console.log('No items available after retries');
+      log.debug("No items available after retries");
       return null;
-
     } catch (error) {
-      console.error('Error finding next item:', error);
+      log.error("Error finding next item:", { error });
       throw error;
     }
   }
@@ -568,7 +629,11 @@ export class CosmosItemRepository implements ItemRepository {
    * Atomically lock an item and update it to IN_PROGRESS status
    * Returns the locked item or null if it couldn't be locked
    */
-  private async atomicLockItem(itemId: string, tenantId: string, lockedBy?: string): Promise<Item | null> {
+  private async atomicLockItem(
+    itemId: string,
+    tenantId: string,
+    lockedBy?: string,
+  ): Promise<Item | null> {
     try {
       // Read the current item with etag for optimistic concurrency
       const { resource: currentDoc, etag } = await this.itemsContainer
@@ -581,7 +646,7 @@ export class CosmosItemRepository implements ItemRepository {
 
       // Check if item is still available for locking
       if (currentDoc.locked) {
-        throw new Error('Item is already locked');
+        throw new Error("Item is already locked");
       }
 
       const now = new Date();
@@ -593,29 +658,28 @@ export class CosmosItemRepository implements ItemRepository {
           {
             ...currentDoc,
             locked: true,
-            lockedBy: lockedBy || 'system',
+            lockedBy: lockedBy || "system",
             statusId: 2, // IN_PROGRESS
             status: {
               statusId: 2,
-              statusName: 'IN_PROGRESS'
+              statusName: "IN_PROGRESS",
             },
-            lastUpdatedBy: lockedBy || 'system',
-            updatedAt: now
+            lastUpdatedBy: lockedBy || "system",
+            updatedAt: now,
           },
           {
             accessCondition: {
-              type: 'IfMatch',
-              condition: etag
-            }
-          }
+              type: "IfMatch",
+              condition: etag,
+            },
+          },
         );
 
       return this.mapToItemEntity(updatedDoc!);
-
     } catch (error: any) {
       if (error.code === 412) {
         // Precondition failed - item was modified by another process
-        throw new Error('Item was modified by another process');
+        throw new Error("Item was modified by another process");
       }
       throw error;
     }
@@ -624,7 +688,11 @@ export class CosmosItemRepository implements ItemRepository {
   /**
    * Check if an item is available for "next item" processing
    */
-  private isItemAvailableForNext(item: Item, filters: NextItemFilters, now: Date): boolean {
+  private isItemAvailableForNext(
+    item: Item,
+    filters: NextItemFilters,
+    now: Date,
+  ): boolean {
     // Check basic criteria
     if (item.locked || !filters.statusIds.includes(item.statusId)) {
       return false;
@@ -660,10 +728,13 @@ export class CosmosItemRepository implements ItemRepository {
    * Check if an item has the required tags and doesn't have excluded tags
    * This is used at the Cosmos query level with the embedded tags
    */
-  private buildTagFilters(filters: NextItemFilters): { query: string; parameters: any[] } {
-    let tagQuery = '';
+  private buildTagFilters(filters: NextItemFilters): {
+    query: string;
+    parameters: any[];
+  } {
+    let tagQuery = "";
     const tagParameters: any[] = [];
-    
+
     // If no tag filters, return empty
     if (!filters.tagsInclude?.length && !filters.tagsExclude?.length) {
       return { query: tagQuery, parameters: tagParameters };
@@ -673,22 +744,31 @@ export class CosmosItemRepository implements ItemRepository {
     if (filters.tagsInclude && filters.tagsInclude.length > 0) {
       const includeConditions = filters.tagsInclude.map((tag, index) => {
         const paramName = `@includeTag${index}`;
-        
+
         // Check for wildcard patterns and extract the actual value
-        if (tag.startsWith('*') && tag.endsWith('*')) {
+        if (tag.startsWith("*") && tag.endsWith("*")) {
           // Contains pattern: *automation* -> automation
           const containsValue = tag.slice(1, -1);
-          tagParameters.push({ name: paramName, value: containsValue.toLowerCase() });
+          tagParameters.push({
+            name: paramName,
+            value: containsValue.toLowerCase(),
+          });
           return `EXISTS(SELECT VALUE t FROM t IN c.tags WHERE CONTAINS(LOWER(t["value"]), @includeTag${index}))`;
-        } else if (tag.startsWith('*')) {
+        } else if (tag.startsWith("*")) {
           // Ends with pattern: *ready -> ready
           const endsWithValue = tag.slice(1);
-          tagParameters.push({ name: paramName, value: endsWithValue.toLowerCase() });
+          tagParameters.push({
+            name: paramName,
+            value: endsWithValue.toLowerCase(),
+          });
           return `EXISTS(SELECT VALUE t FROM t IN c.tags WHERE ENDSWITH(LOWER(t["value"]), @includeTag${index}))`;
-        } else if (tag.endsWith('*')) {
+        } else if (tag.endsWith("*")) {
           // Starts with pattern: client* -> client
           const startsWithValue = tag.slice(0, -1);
-          tagParameters.push({ name: paramName, value: startsWithValue.toLowerCase() });
+          tagParameters.push({
+            name: paramName,
+            value: startsWithValue.toLowerCase(),
+          });
           return `EXISTS(SELECT VALUE t FROM t IN c.tags WHERE STARTSWITH(LOWER(t["value"]), @includeTag${index}))`;
         } else {
           // Exact match
@@ -696,30 +776,39 @@ export class CosmosItemRepository implements ItemRepository {
           return `EXISTS(SELECT VALUE t FROM t IN c.tags WHERE LOWER(t["value"]) = @includeTag${index})`;
         }
       });
-      
-      tagQuery += ` AND (${includeConditions.join(' AND ')})`;
+
+      tagQuery += ` AND (${includeConditions.join(" AND ")})`;
     }
 
     // Build exclude filters - item must NOT have ANY specified tags
     if (filters.tagsExclude && filters.tagsExclude.length > 0) {
       const excludeConditions = filters.tagsExclude.map((tag, index) => {
         const paramName = `@excludeTag${index}`;
-        
+
         // Check for wildcard patterns and extract the actual value
-        if (tag.startsWith('*') && tag.endsWith('*')) {
+        if (tag.startsWith("*") && tag.endsWith("*")) {
           // Contains pattern: *automation* -> automation
           const containsValue = tag.slice(1, -1);
-          tagParameters.push({ name: paramName, value: containsValue.toLowerCase() });
+          tagParameters.push({
+            name: paramName,
+            value: containsValue.toLowerCase(),
+          });
           return `NOT EXISTS(SELECT VALUE t FROM t IN c.tags WHERE CONTAINS(LOWER(t["value"]), @excludeTag${index}))`;
-        } else if (tag.startsWith('*')) {
+        } else if (tag.startsWith("*")) {
           // Ends with pattern: *ready -> ready
           const endsWithValue = tag.slice(1);
-          tagParameters.push({ name: paramName, value: endsWithValue.toLowerCase() });
+          tagParameters.push({
+            name: paramName,
+            value: endsWithValue.toLowerCase(),
+          });
           return `NOT EXISTS(SELECT VALUE t FROM t IN c.tags WHERE ENDSWITH(LOWER(t["value"]), @excludeTag${index}))`;
-        } else if (tag.endsWith('*')) {
+        } else if (tag.endsWith("*")) {
           // Starts with pattern: client* -> client
           const startsWithValue = tag.slice(0, -1);
-          tagParameters.push({ name: paramName, value: startsWithValue.toLowerCase() });
+          tagParameters.push({
+            name: paramName,
+            value: startsWithValue.toLowerCase(),
+          });
           return `NOT EXISTS(SELECT VALUE t FROM t IN c.tags WHERE STARTSWITH(LOWER(t["value"]), @excludeTag${index}))`;
         } else {
           // Exact match
@@ -727,8 +816,8 @@ export class CosmosItemRepository implements ItemRepository {
           return `NOT EXISTS(SELECT VALUE t FROM t IN c.tags WHERE LOWER(t["value"]) = @excludeTag${index})`;
         }
       });
-      
-      tagQuery += ` AND (${excludeConditions.join(' AND ')})`;
+
+      tagQuery += ` AND (${excludeConditions.join(" AND ")})`;
     }
 
     return { query: tagQuery, parameters: tagParameters };
@@ -743,17 +832,19 @@ export class CosmosItemRepository implements ItemRepository {
       tenantId: cosmosDoc.tenantId,
       displayId: cosmosDoc.displayId,
       projectId: cosmosDoc.projectId,
-      automationId: cosmosDoc.automationId || '',
-      clientId: cosmosDoc.clientId || '',
+      automationId: cosmosDoc.automationId || "",
+      clientId: cosmosDoc.clientId || "",
       data: cosmosDoc.data,
-      assignedTo: cosmosDoc.assignedTo || '',
-      assignedBy: cosmosDoc.assignedBy || '',
+      assignedTo: cosmosDoc.assignedTo || "",
+      assignedBy: cosmosDoc.assignedBy || "",
       locked: cosmosDoc.locked,
-      lockedBy: cosmosDoc.lockedBy || '',
+      lockedBy: cosmosDoc.lockedBy || "",
       priority: cosmosDoc.priority,
-      lastUpdatedBy: cosmosDoc.lastUpdatedBy || '',
+      lastUpdatedBy: cosmosDoc.lastUpdatedBy || "",
       statusId: cosmosDoc.status.statusId,
-      statusName: cosmosDoc.status.statusName || getWorkItemStatusName(cosmosDoc.status.statusId),
+      statusName:
+        cosmosDoc.status.statusName ||
+        getWorkItemStatusName(cosmosDoc.status.statusId),
       attempts: cosmosDoc.attempts,
       nextReviewDate: cosmosDoc.nextReviewDate,
       createdAt: cosmosDoc.createdAt,
