@@ -7,7 +7,6 @@ import * as tagController from "./infrastructure/controllers/tag.controller";
 // Export API endpoints - Item Management
 export const createItem = itemController.createItem;
 export const getItemById = itemController.getItemById;
-export const getItemByDisplayId = itemController.getItemByDisplayId;
 export const getItemByAutomationId = itemController.getItemByAutomationId;
 export const getItemsByProjectId = itemController.getItemsByProjectId;
 export const updateItem = itemController.updateItem;
@@ -23,15 +22,13 @@ export const removeTagFromItem = tagController.removeTagFromItem;
 export const getTagsForItem = tagController.getTagsForItem;
 export const getItemsByTag = tagController.getItemsByTag;
 
-
-
 // Service health check
 export const healthCheck = api(
   { expose: true, method: "GET", path: "/" },
-  async (): Promise<{ status: string, version: string }> => {
-    return { 
-      status: "healthy", 
-      version: "1.0.0"
+  async (): Promise<{ status: string; version: string }> => {
+    return {
+      status: "healthy",
+      version: "1.0.0",
     };
-  }
+  },
 );

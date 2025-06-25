@@ -4,6 +4,7 @@ import {
   Item,
   CreateItemInput,
   UpdateItemInput,
+  EmbeddedTag,
 } from "../../../domain/entities/item.entity";
 import {
   ItemRepository,
@@ -625,10 +626,6 @@ export class CosmosItemRepository implements ItemRepository {
     }
   }
 
-  /**
-   * Atomically lock an item and update it to IN_PROGRESS status
-   * Returns the locked item or null if it couldn't be locked
-   */
   private async atomicLockItem(
     itemId: string,
     tenantId: string,
@@ -685,9 +682,6 @@ export class CosmosItemRepository implements ItemRepository {
     }
   }
 
-  /**
-   * Check if an item is available for "next item" processing
-   */
   private isItemAvailableForNext(
     item: Item,
     filters: NextItemFilters,
@@ -714,13 +708,79 @@ export class CosmosItemRepository implements ItemRepository {
 
   /**
    * Check if an item matches the tag include/exclude filters
-   * This works with the embedded tags array in the item document
+   * This works with the tags array in the Item entity
    */
   private matchesTagFilters(item: Item, filters: NextItemFilters): boolean {
-    // For this implementation, we would need to query the actual tags from the item
-    // Since tags are embedded in the Cosmos document but not included in the Item entity,
-    // we need to implement this check at the query level in findNextItem
-    // This is a fallback implementation
+    const itemTagValues = item.tags.map((tag) => tag.value.toLowerCase());
+
+    // Check include filters - item must have ALL specified tags
+    if (filters.tagsInclude && filters.tagsInclude.length > 0) {
+      const hasAllIncludeTags = filters.tagsInclude.every((filterTag) => {
+        const normalizedFilterTag = filterTag.toLowerCase();
+
+        if (filterTag.startsWith("*") && filterTag.endsWith("*")) {
+          // Contains pattern: *automation* -> automation
+          const containsValue = normalizedFilterTag.slice(1, -1);
+          return itemTagValues.some((tagValue) =>
+            tagValue.includes(containsValue),
+          );
+        } else if (filterTag.startsWith("*")) {
+          // Ends with pattern: *ready -> ready
+          const endsWithValue = normalizedFilterTag.slice(1);
+          return itemTagValues.some((tagValue) =>
+            tagValue.endsWith(endsWithValue),
+          );
+        } else if (filterTag.endsWith("*")) {
+          // Starts with pattern: client* -> client
+          const startsWithValue = normalizedFilterTag.slice(0, -1);
+          return itemTagValues.some((tagValue) =>
+            tagValue.startsWith(startsWithValue),
+          );
+        } else {
+          // Exact match
+          return itemTagValues.includes(normalizedFilterTag);
+        }
+      });
+
+      if (!hasAllIncludeTags) {
+        return false;
+      }
+    }
+
+    // Check exclude filters - item must NOT have ANY specified tags
+    if (filters.tagsExclude && filters.tagsExclude.length > 0) {
+      const hasAnyExcludeTag = filters.tagsExclude.some((filterTag) => {
+        const normalizedFilterTag = filterTag.toLowerCase();
+
+        if (filterTag.startsWith("*") && filterTag.endsWith("*")) {
+          // Contains pattern: *automation* -> automation
+          const containsValue = normalizedFilterTag.slice(1, -1);
+          return itemTagValues.some((tagValue) =>
+            tagValue.includes(containsValue),
+          );
+        } else if (filterTag.startsWith("*")) {
+          // Ends with pattern: *ready -> ready
+          const endsWithValue = normalizedFilterTag.slice(1);
+          return itemTagValues.some((tagValue) =>
+            tagValue.endsWith(endsWithValue),
+          );
+        } else if (filterTag.endsWith("*")) {
+          // Starts with pattern: client* -> client
+          const startsWithValue = normalizedFilterTag.slice(0, -1);
+          return itemTagValues.some((tagValue) =>
+            tagValue.startsWith(startsWithValue),
+          );
+        } else {
+          // Exact match
+          return itemTagValues.includes(normalizedFilterTag);
+        }
+      });
+
+      if (hasAnyExcludeTag) {
+        return false;
+      }
+    }
+
     return true;
   }
 
@@ -850,6 +910,12 @@ export class CosmosItemRepository implements ItemRepository {
       createdAt: cosmosDoc.createdAt,
       updatedAt: cosmosDoc.updatedAt,
       deletedAt: cosmosDoc.deletedAt,
+      tags: (cosmosDoc.tags || []).map((tag) => ({
+        id: tag.id,
+        value: tag.value,
+        createdAt: new Date(tag.createdAt),
+        updatedAt: new Date(tag.updatedAt),
+      })),
     };
   }
 }

@@ -1,6 +1,6 @@
 // scripts/initCosmos.ts
 import { TriggerOperation, TriggerType } from "@azure/cosmos";
-import { getCosmosConfig } from "./src/work-item/infrastructure/config/cosmos.config";
+import { getCosmosConfig } from "../src/work-item/infrastructure/config/cosmos.config";
 
 async function main() {
   const { client, databaseId } = getCosmosConfig();
@@ -178,24 +178,6 @@ async function main() {
     });
     console.log("✅ Created allocateDisplayId stored procedure");
   }
-
-  console.log(
-    `Cosmos database '${databaseId}' initialised with streamlined NoSQL containers ✨`,
-  );
-  console.log("📦 Containers created:");
-  console.log(
-    "  - items: Main container with embedded project info, status, tags, and documents",
-  );
-  console.log(
-    "  - projectCounters: Dedicated container for display ID allocation only",
-  );
-  console.log("🔧 Stored procedures:");
-  console.log(
-    "  - allocateDisplayId: Atomic display ID allocation per project",
-  );
-  console.log(
-    "💡 Design: Project metadata embedded in work items for optimal NoSQL performance",
-  );
 }
 
 main().catch((err) => {

@@ -66,7 +66,7 @@ export const createTag = api<
   CreateTagRequestDto,
   SingleResponse<TagResponseDto>
 >(
-  { method: "POST", path: "/tags" },
+  { method: "POST", path: "/tags", expose: true },
   async (
     params: CreateTagRequestDto,
   ): Promise<SingleResponse<TagResponseDto>> => {
@@ -114,7 +114,7 @@ export const listTags = api<
   ListProjectTagsRequestDto,
   PaginatedListResponse<ProjectTagSummary>
 >(
-  { method: "GET", path: "/projects/:projectId/tags" },
+  { method: "GET", path: "/projects/:projectId/tags", expose: true },
   async (
     params: ListProjectTagsRequestDto,
   ): Promise<PaginatedListResponse<ProjectTagSummary>> => {
@@ -170,7 +170,7 @@ export const addTagToItem = api<
   { itemId: string & IsUUID; tagName: string },
   SingleResponse<TagResponseDto[]>
 >(
-  { method: "POST", path: "/items/:itemId/tags" },
+  { method: "POST", path: "/items/:itemId/tags", expose: true },
   async ({ itemId, tagName }): Promise<SingleResponse<TagResponseDto[]>> => {
     try {
       const auth = getValidatedAuthData();
@@ -206,7 +206,7 @@ export const removeTagFromItem = api<
   { itemId: string & IsUUID; tagIds: string[] },
   SingleResponse<TagResponseDto[]>
 >(
-  { method: "DELETE", path: "/items/:itemId/tags" },
+  { method: "DELETE", path: "/items/:itemId/tags", expose: true },
   async ({ itemId, tagIds }): Promise<SingleResponse<TagResponseDto[]>> => {
     try {
       const auth = getValidatedAuthData();
@@ -242,7 +242,7 @@ export const getTagsForItem = api<
   { itemId: string & IsUUID },
   SingleResponse<TagResponseDto[]>
 >(
-  { method: "GET", path: "/items/:itemId/tags" },
+  { method: "GET", path: "/items/:itemId/tags", expose: true },
   async ({ itemId }): Promise<SingleResponse<TagResponseDto[]>> => {
     try {
       const auth = getValidatedAuthData();
@@ -274,7 +274,11 @@ export const getItemsByTag = api<
   { projectId: string & IsUUID; tagValue: string },
   SingleResponse<string[]>
 >(
-  { method: "GET", path: "/projects/:projectId/tags/:tagValue/items" },
+  {
+    method: "GET",
+    path: "/projects/:projectId/tags/:tagValue/items",
+    expose: true,
+  },
   async ({ projectId, tagValue }): Promise<SingleResponse<string[]>> => {
     try {
       const auth = getValidatedAuthData();

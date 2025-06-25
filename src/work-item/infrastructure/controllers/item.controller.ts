@@ -86,7 +86,7 @@ export const createItem = api<
   CreateItemRequestDto,
   SingleResponse<ItemResponseDto>
 >(
-  { method: "POST", path: "/items" },
+  { method: "POST", path: "/items", expose: true },
   async (
     params: CreateItemRequestDto,
   ): Promise<SingleResponse<ItemResponseDto>> => {
@@ -118,7 +118,7 @@ export const getItemById = api<
   { id: string & IsUUID },
   SingleResponse<ItemResponseDto>
 >(
-  { method: "GET", path: "/items/:id" },
+  { method: "GET", path: "/items/:id", expose: true },
   async ({
     id,
   }: {
@@ -153,7 +153,7 @@ export const getItemByAutomationId = api<
   { automationId: string & IsUUID },
   SingleResponse<ItemResponseDto>
 >(
-  { method: "GET", path: "/items/automation/:automationId" },
+  { method: "GET", path: "/items/automation/:automationId", expose: true },
   async ({
     automationId,
   }: {
@@ -187,7 +187,7 @@ export const requeueItem = api<
   { automationId: string & IsUUID },
   SingleResponse<ItemResponseDto>
 >(
-  { method: "POST", path: "/items/requeue" },
+  { method: "POST", path: "/items/requeue", expose: true },
   async ({
     automationId,
   }: {
@@ -221,7 +221,7 @@ export const getNextItem = api<
   GetNextItemRequestDto,
   SingleResponse<NextItemResponseDto>
 >(
-  { method: "POST", path: "/items/next" },
+  { method: "POST", path: "/items/next", expose: true },
   async (
     params: GetNextItemRequestDto,
   ): Promise<SingleResponse<NextItemResponseDto>> => {
@@ -261,7 +261,7 @@ export const getItemsByProjectId = api<
   { projectId: string & IsUUID },
   PaginatedListResponse<ItemResponseDto>
 >(
-  { method: "GET", path: "/projects/:projectId/items" },
+  { method: "GET", path: "/projects/:projectId/items", expose: true },
   async ({
     projectId,
   }: {
@@ -305,7 +305,7 @@ export const updateItem = api<
   { id: string & IsUUID } & UpdateItemRequestDto,
   SingleResponse<ItemResponseDto>
 >(
-  { method: "PATCH", path: "/items/:id" },
+  { method: "PATCH", path: "/items/:id", expose: true },
   async (
     params: { id: string & IsUUID } & UpdateItemRequestDto,
   ): Promise<SingleResponse<ItemResponseDto>> => {
@@ -337,7 +337,7 @@ export const updateItem = api<
  * Delete item
  */
 export const deleteItem = api<{ id: string & IsUUID }, void>(
-  { method: "DELETE", path: "/items/:id" },
+  { method: "DELETE", path: "/items/:id", expose: true },
   async ({ id }: { id: string & IsUUID }): Promise<void> => {
     // Use log.info for immediate console output
     log.info("DELETE CONTROLLER CALLED", { itemId: id });

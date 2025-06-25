@@ -2,7 +2,18 @@
  * Item entity representing core domain object
  */
 
-import { IsUUID } from "../../../_shared/validations"
+import { IsUUID } from "../../../_shared/validations";
+
+/**
+ * Embedded tag structure
+ */
+export interface EmbeddedTag {
+  id: string;
+  value: string;
+  createdAt: Date;
+  updatedAt: Date;
+}
+
 export interface Item {
   id: string & IsUUID;
   tenantId: string & IsUUID;
@@ -24,6 +35,7 @@ export interface Item {
   createdAt: Date;
   updatedAt: Date;
   deletedAt?: Date | null;
+  tags: EmbeddedTag[];
 }
 
 /**
