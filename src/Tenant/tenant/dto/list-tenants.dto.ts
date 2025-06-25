@@ -1,6 +1,8 @@
+import { IsUUID } from "@/_shared/validations";
 import { Query } from "encore.dev/api";
 import { Max, Min } from "encore.dev/validate";
 
 export interface ListTenantsDto {
+  userId?: Query<string & IsUUID>;
   page?: Query<number & (Min<1> & Max<100>)>;
 }

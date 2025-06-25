@@ -67,7 +67,7 @@ export class UserSeeder extends BaseSeeder {
       ]);
 
       const userData = {
-        id: faker.string.uuid(),
+        id: this.generateUUID(),
         firstName,
         lastName,
         email: faker.internet.email({ firstName, lastName }),
@@ -80,8 +80,10 @@ export class UserSeeder extends BaseSeeder {
       };
 
       try {
-        const user = await this.prisma.user.create({
-          data: userData,
+        const user = await this.prisma.user.upsert({
+          where: { id: userData.id },
+          update: userData,
+          create: userData,
         });
         testUsers.push(user);
 
@@ -113,18 +115,22 @@ export class UserSeeder extends BaseSeeder {
 
     const identityProvider = faker.helpers.arrayElement(this.identityProviders);
 
+    const userIdentity = {
+      id: this.generateUUID(),
+      userId: user.id,
+      identityProviderId: identityProvider.id,
+      identityProviderUserId: this.generateUUID(),
+      createdAt: faker.date.past(),
+      createdBy: user.id,
+      deletedAt: null,
+      deletedBy: null,
+    };
+
     try {
-      await this.prisma.userIdentity.create({
-        data: {
-          id: faker.string.uuid(),
-          userId: user.id,
-          identityProviderId: identityProvider.id,
-          identityProviderUserId: faker.string.uuid(),
-          createdAt: faker.date.past(),
-          createdBy: user.id,
-          deletedAt: null,
-          deletedBy: null,
-        },
+      await this.prisma.userIdentity.upsert({
+        where: { id: userIdentity.id },
+        update: userIdentity,
+        create: userIdentity,
       });
     } catch (error) {
       this.logger.error("Failed to create user identity", {

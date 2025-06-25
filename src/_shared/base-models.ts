@@ -12,6 +12,7 @@ export interface BaseModel {
 export interface Entity {
   readonly scope: Scope;
   readonly actions: Action[];
+  readonly public: boolean;
 }
 
 export type Scope = string;

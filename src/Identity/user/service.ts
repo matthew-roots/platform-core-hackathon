@@ -31,7 +31,7 @@ export const userService: UserService<UserResponseDto> = {
       ...notDeleted,
     };
 
-    const [data, total] = await prisma.$transaction([
+    const [data, total] = await Promise.all([
       prisma.user.findMany({
         where,
         orderBy: [

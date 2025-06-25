@@ -67,7 +67,7 @@ export const roleService: RoleService<RoleResponseDto> = {
       };
     }
 
-    const [data, total] = await prisma.$transaction([
+    const [data, total] = await Promise.all([
       prisma.role.findMany({
         select: roleSelect,
         where,

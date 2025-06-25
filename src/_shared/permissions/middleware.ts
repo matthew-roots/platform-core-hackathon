@@ -19,7 +19,9 @@ export const permissionMiddleware = middleware(
 
     const key = `${endpoint}`;
     if (!entityServiceMap[key]) {
-      log.warn(`No entity:action found for "${service}:${endpoint}"`);
+      log.warn(
+        `[middleware:permission] No entity:action found for "${service}:${endpoint}"`,
+      );
     } else {
       const [entity, action] = entityServiceMap[key];
 

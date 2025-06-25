@@ -19,10 +19,15 @@ const notDeleted = {
 };
 
 export const tenantService: TenantService<TenantResponseDto> = {
-  findMany: async ({ page = 1 }: ListTenantsDto) => {
-    const [data, total] = await prisma.$transaction([
+  findMany: async ({ userId, page = 1 }: ListTenantsDto) => {
+    const where: TenantWhereInput = {
+      ...notDeleted,
+      ...(userId ? { users: { some: { userId } } } : {}),
+    };
+
+    const [data, total] = await Promise.all([
       prisma.tenant.findMany({
-        where: { ...notDeleted } satisfies TenantWhereInput,
+        where,
         orderBy: { name: "asc" } satisfies TenantOrderByWithRelationInput,
         ...getOffset(page),
       }),
@@ -44,15 +49,19 @@ export const tenantService: TenantService<TenantResponseDto> = {
   create: async (data: CreateTenantDto): Promise<TenantResponseDto> => {
     const authData = getAuthDataOrThrow();
 
-    const decisionTreeCustomer = await createDecisionTreeCustomer(data);
-
-    return prisma.tenant.create({
+    const tenant = await prisma.tenant.create({
       data: {
         ...data,
-        decisionTreeCustomerId: decisionTreeCustomer.id,
         createdBy: authData.userID,
       } satisfies TenantCreateInput,
     });
+
+    await createDecisionTreeCustomer({
+      id: tenant.id,
+      name: tenant.name,
+    });
+
+    return tenant;
   },
 
   update: async (id, data: UpdateTenantDto) => {

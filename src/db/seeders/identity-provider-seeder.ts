@@ -36,7 +36,7 @@ export class IdentityProviderSeeder extends BaseSeeder {
 
     for (let i = 0; i < count; i++) {
       const providerData = {
-        id: faker.string.uuid(),
+        id: this.generateUUID(),
         name: faker.company.name(),
         domainHint: faker.internet.domainName(),
         hostnames: faker.helpers.multiple(() => faker.internet.domainName(), {
@@ -48,8 +48,10 @@ export class IdentityProviderSeeder extends BaseSeeder {
       };
 
       try {
-        const provider = await this.prisma.identityProvider.create({
-          data: providerData,
+        const provider = await this.prisma.identityProvider.upsert({
+          where: { id: providerData.id },
+          update: providerData,
+          create: providerData,
         });
         providers.push(provider);
       } catch (error) {

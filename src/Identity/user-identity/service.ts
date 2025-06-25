@@ -38,7 +38,7 @@ export const userIdentityService: UserIdentityService<UserIdentityResponseDto> =
 
       const pagination = getOffset(page);
 
-      const [data, total] = await prisma.$transaction([
+      const [data, total] = await Promise.all([
         prisma.userIdentity.findMany({
           where,
           orderBy,

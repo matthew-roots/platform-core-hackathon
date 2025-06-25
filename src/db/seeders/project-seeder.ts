@@ -43,7 +43,7 @@ export class ProjectSeeder extends BaseSeeder {
 
       for (let i = 0; i < projectCount; i++) {
         const projectData = {
-          id: faker.string.uuid(),
+          id: this.generateUUID(),
           name: `${faker.company.name()} Project`,
           tenantId: tenant.id,
           ...this.created(),

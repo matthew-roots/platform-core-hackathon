@@ -34,20 +34,14 @@ const prisma = new PrismaClient({
     },
   ],
 });
-// prisma.$on("error" as never, (event: Prisma.LogEvent) => {
-//   log.error(`Prisma error: ${event.message}`);
-// });
-// prisma.$on("info" as never, (event: Prisma.LogEvent) => {
-//   log.info(`Prisma info: ${event.message}`);
-// });
+
 prisma.$on("query" as never, (event: Prisma.QueryEvent) => {
-  log.debug(`Prisma query: ${event.query}`, {
-    params: event.params,
-    duration: event.duration + "ms",
+  log.trace(`Prisma query`, {
+    query: event.query.replace(/\"/g, ""), // Replace double quotes with single quotes for better readability
+    // Need to update logging of params to avoid leaking sensitive data
+    params: JSON.parse(event.params),
+    duration: event.duration,
   });
 });
-// prisma.$on("warn" as never, (event: Prisma.LogEvent) => {
-//   log.warn(`Prisma warning: ${event.message}`);
-// });
 
 export { prisma };

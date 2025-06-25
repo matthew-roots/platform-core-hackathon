@@ -23,7 +23,7 @@ import {
   flattenPermissions,
 } from "@/Permissions/permission/utils";
 import { rolesSelect } from "@/Permissions/role/constants";
-import { flattenRoles } from "@/Permissions/role/utils";
+import { flattenRolePermissions } from "@/Permissions/role/utils";
 import type { ApiKeyService } from "@/Identity/api-key/interfaces";
 import { ApiKeyDto } from "@/Identity/api-key/dto/api-key.dto";
 import { CreateApiKeyDto } from "@/Identity/api-key/dto/create-api-key.dto";
@@ -52,7 +52,7 @@ export const apiKeyService: ApiKeyService<ApiKeyResponseDto> = {
       ...notDeleted,
     };
 
-    const [data, total] = await prisma.$transaction([
+    const [data, total] = await Promise.all([
       prisma.apiKey.findMany({
         select: apiKeySelect,
         where,
@@ -182,7 +182,7 @@ async function _getApiKey(
       ? {
           apiKeyHash: data.apiKeyHash,
           permissions: flattenPermissions(data.permissions),
-          roles: flattenRoles(data.roles),
+          roles: flattenRolePermissions(data.roles),
         }
       : {}),
   };

@@ -1,5 +1,7 @@
+import { IsUUID } from "@/_shared/validations";
+
 export interface UserRolesDto {
-  userId: string;
-  tenantId: string;
-  roleIds: string[];
+  userId: string & IsUUID;
+  tenantId: string & IsUUID;
+  roleIds: (string & IsUUID)[];
 }
