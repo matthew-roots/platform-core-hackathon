@@ -25,7 +25,6 @@ import { IsUUID } from "../../../_shared/validations";
 import { getCosmosConfig } from "../config/cosmos.config";
 import log from "encore.dev/log";
 import { paginatedResponse, singleResponse } from "@/_shared/utils";
-import { SubjectType } from "../../../Identity/models";
 import { faker } from "@faker-js/faker";
 
 // Set up dependencies using the hexagonal architecture pattern
@@ -59,7 +58,7 @@ function getValidatedAuthData() {
 
   return {
     userID: "12345678-1234-5678-9012-123456789012", // Mock user ID
-    userType: SubjectType.User,
+    userType: "user" as any, // Mock user type - avoiding SubjectType import
     tenantId: firstTenantId, // Uses same pattern as TenantSeeder
     projectIds: projectIds, // Uses same pattern as ProjectSeeder
     permissions: [

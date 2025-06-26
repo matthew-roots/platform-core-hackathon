@@ -7,7 +7,7 @@ import {
   PaginatedListResponse,
 } from "../../../_shared/responses";
 import { IsUUID } from "../../../_shared/validations";
-import { AuthData, SubjectType } from "../../../Identity/models";
+import { AuthData } from "../../../Identity/models";
 import { CosmosTagRepository } from "../adapters/repositories/cosmos-tag.repository";
 import { getCosmosConfig } from "../config/cosmos.config";
 import {
@@ -41,7 +41,7 @@ function getValidatedAuthData(): AuthData {
   const mockAuth: AuthData = {
     tenantId: faker.string.uuid(),
     userID: faker.string.uuid(),
-    userType: SubjectType.User,
+    userType: "user" as any, // Mock user type - avoiding SubjectType import
     projectIds: [faker.string.uuid()],
     permissions: [
       "work-item:read",
