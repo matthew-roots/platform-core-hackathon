@@ -7,13 +7,11 @@ import {
   PaginatedListResponse,
 } from "../../../_shared/responses";
 import { IsUUID } from "../../../_shared/validations";
-import { AuthData } from "../../../Identity/models";
 import { CosmosTagRepository } from "../adapters/repositories/cosmos-tag.repository";
 import { getCosmosConfig } from "../config/cosmos.config";
 import {
   CreateTagRequestDto,
   TagResponseDto,
-  TagsListResponseDto,
   ListProjectTagsRequestDto,
 } from "../../application/dtos/tag.dto";
 import { ProjectTagSummary } from "../../domain/services/tag.service";
@@ -25,7 +23,7 @@ const tagRepository = new CosmosTagRepository(client, databaseId);
 /**
  * Get validated auth data, falling back to mock data until auth services are operational
  */
-function getValidatedAuthData(): AuthData {
+function getValidatedAuthData() {
   try {
     const auth = getAuthData();
     if (auth && auth.tenantId) {
@@ -38,7 +36,7 @@ function getValidatedAuthData(): AuthData {
   // Generate consistent mock data using the same seed as seeders
   faker.seed(88);
 
-  const mockAuth: AuthData = {
+  const mockAuth = {
     tenantId: faker.string.uuid(),
     userID: faker.string.uuid(),
     userType: "user" as any, // Mock user type - avoiding SubjectType import
