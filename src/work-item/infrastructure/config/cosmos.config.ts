@@ -11,6 +11,9 @@ import "dotenv/config";
 
 // Environment configuration
 const useLocalCosmos = process.env.ENVIRONMENT === "local";
+const endpoint =
+  process.env.COSMOS_ENDPOINT ||
+  "https://localhost:8081/;AccountKey=C2y6yDjf5/R+ob0N8A7Cgv30VRDJIWEHLM+4QDU5DE2nQ9nDuVTqobD4b8mGGyPMbIZnqyMsEcaGQy67XIw/Jw==";
 log.info(
   `Using Cosmos DB configuration: ${
     useLocalCosmos ? "Local Emulator" : "Azure Cosmos DB"
@@ -32,8 +35,7 @@ export function createCosmosConfig(): CosmosConfig {
 
     // Local emulator configuration
     const client = new CosmosClient({
-      connectionString:
-        "AccountEndpoint=https://localhost:8081/;AccountKey=C2y6yDjf5/R+ob0N8A7Cgv30VRDJIWEHLM+4QDU5DE2nQ9nDuVTqobD4b8mGGyPMbIZnqyMsEcaGQy67XIw/Jw==",
+      connectionString: endpoint,
       // Dev-only — bypass the self-signed cert the emulator issues
       agent: new https.Agent({ rejectUnauthorized: false }),
     });
@@ -46,7 +48,6 @@ export function createCosmosConfig(): CosmosConfig {
     log.info("☁️ Using Azure Cosmos DB with managed identity");
 
     // Azure Cosmos DB with managed identity
-    const endpoint = "https://e2dplfrmcosmosdb.documents.azure.com:443/";
     const databaseId = "WorkItemManager";
 
     if (!endpoint) {
@@ -57,25 +58,15 @@ export function createCosmosConfig(): CosmosConfig {
       throw new Error("COSMOS_DATABASE secret is required for Azure Cosmos DB");
     }
 
-    // Try connection string first (for cases where managed identity isn't available)
-    const connectionString = false;
-
     let client: CosmosClient;
 
-    if (connectionString) {
-      log.info("🔑 Using connection string authentication");
-      client = new CosmosClient({
-        connectionString,
-      });
-    } else {
-      log.info("🆔 Using managed identity authentication");
-      // Use managed identity for authentication
-      const credential: TokenCredential = new DefaultAzureCredential();
-      client = new CosmosClient({
-        endpoint,
-        aadCredentials: credential,
-      });
-    }
+    log.info("🆔 Using managed identity authentication");
+    // Use managed identity for authentication
+    const credential: TokenCredential = new DefaultAzureCredential();
+    client = new CosmosClient({
+      endpoint,
+      aadCredentials: credential,
+    });
 
     return {
       client,
