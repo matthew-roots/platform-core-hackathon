@@ -1,6 +1,5 @@
 import { CosmosClient, CosmosDbDiagnosticLevel } from "@azure/cosmos";
 import { DefaultAzureCredential, TokenCredential } from "@azure/identity";
-import { secret } from "encore.dev/config";
 import log from "encore.dev/log";
 import https from "node:https";
 import "dotenv/config";
@@ -13,7 +12,7 @@ import "dotenv/config";
 const useLocalCosmos = process.env.ENVIRONMENT === "local";
 const endpoint =
   process.env.COSMOS_ENDPOINT ||
-  "https://localhost:8081/;AccountKey=C2y6yDjf5/R+ob0N8A7Cgv30VRDJIWEHLM+4QDU5DE2nQ9nDuVTqobD4b8mGGyPMbIZnqyMsEcaGQy67XIw/Jw==";
+  "AccountEndpoint=https://localhost:8081/;AccountKey=C2y6yDjf5/R+ob0N8A7Cgv30VRDJIWEHLM+4QDU5DE2nQ9nDuVTqobD4b8mGGyPMbIZnqyMsEcaGQy67XIw/Jw==";
 log.info(
   `Using Cosmos DB configuration: ${
     useLocalCosmos ? "Local Emulator" : "Azure Cosmos DB"
