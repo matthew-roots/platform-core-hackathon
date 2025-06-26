@@ -1,5 +1,4 @@
 import { api, APIError, ErrCode } from "encore.dev/api";
-import { getAuthData } from "~encore/auth";
 import log from "encore.dev/log";
 import { faker } from "@faker-js/faker";
 import {
@@ -24,15 +23,6 @@ const tagRepository = new CosmosTagRepository(client, databaseId);
  * Get validated auth data, falling back to mock data until auth services are operational
  */
 function getValidatedAuthData() {
-  try {
-    const auth = getAuthData();
-    if (auth && auth.tenantId) {
-      return auth;
-    }
-  } catch (error) {
-    // Auth data not available, fall back to mock
-  }
-
   // Generate consistent mock data using the same seed as seeders
   faker.seed(88);
 

@@ -1,5 +1,4 @@
 import { api, APIError, ErrCode } from "encore.dev/api";
-import { getAuthData } from "~encore/auth";
 import { ItemService } from "../../domain/services/item.service";
 import { CosmosItemRepository } from "../adapters/repositories/cosmos-item.repository";
 import { CreateItemUseCase } from "../../application/use-cases/items/create-item.usecase";
@@ -37,11 +36,6 @@ const itemService = new ItemService(itemRepository);
  * Currently mocked until auth services are fully up and running
  */
 function getValidatedAuthData() {
-  const auth = getAuthData();
-  if (auth && auth.tenantId) {
-    return auth;
-  }
-
   // Return mock auth data for development/testing
   // TODO: Remove this mock when auth services are ready
   // Use the same faker seed (88) as the seeders for consistent data
@@ -103,7 +97,7 @@ export const createItem = api<
       }
       log.error("Failed to create item", {
         error: err,
-        tenantId: getAuthData()?.tenantId,
+        tenantId: getValidatedAuthData()?.tenantId,
       });
       throw new APIError(ErrCode.Internal, "Failed to create item");
     }
@@ -138,7 +132,7 @@ export const getItemById = api<
       log.error("Failed to get item by ID", {
         error: err,
         itemId: id,
-        tenantId: getAuthData()?.tenantId,
+        tenantId: getValidatedAuthData()?.tenantId,
       });
       throw new APIError(ErrCode.Internal, "Failed to get item");
     }
@@ -172,7 +166,7 @@ export const getItemByAutomationId = api<
       log.error("Failed to get item by automation ID", {
         error: err,
         automationId,
-        tenantId: getAuthData()?.tenantId,
+        tenantId: getValidatedAuthData()?.tenantId,
       });
       throw new APIError(ErrCode.Internal, "Failed to get item");
     }
@@ -206,7 +200,7 @@ export const requeueItem = api<
       log.error("Failed to requeue item", {
         error: err,
         automationId,
-        tenantId: getAuthData()?.tenantId,
+        tenantId: getValidatedAuthData()?.tenantId,
       });
       throw new APIError(ErrCode.Internal, "Failed to requeue item");
     }
@@ -246,7 +240,7 @@ export const getNextItem = api<
       log.error("Failed to get next item", {
         error: err,
         projectId: params.projectId,
-        tenantId: getAuthData()?.tenantId,
+        tenantId: getValidatedAuthData()?.tenantId,
       });
       throw new APIError(ErrCode.Internal, "Failed to get next item");
     }
@@ -290,7 +284,7 @@ export const getItemsByProjectId = api<
       log.error("Failed to get items by project ID", {
         error: err,
         projectId,
-        tenantId: getAuthData()?.tenantId,
+        tenantId: getValidatedAuthData()?.tenantId,
       });
       throw new APIError(ErrCode.Internal, "Failed to get items");
     }
@@ -325,7 +319,7 @@ export const updateItem = api<
       log.error("Failed to update item", {
         error: err,
         itemId: params.id,
-        tenantId: getAuthData()?.tenantId,
+        tenantId: getValidatedAuthData()?.tenantId,
       });
       throw new APIError(ErrCode.Internal, "Failed to update item");
     }
@@ -357,7 +351,7 @@ export const deleteItem = api<{ id: string & IsUUID }, void>(
       log.error("Failed to delete item", {
         error: err,
         itemId: id,
-        tenantId: getAuthData()?.tenantId,
+        tenantId: getValidatedAuthData()?.tenantId,
       });
       throw new APIError(ErrCode.Internal, "Failed to delete item");
     }
