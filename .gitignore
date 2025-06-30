@@ -144,6 +144,10 @@ encore.gen.cue
 
 # ignore all folders named prisma/client, 
 # no matter how deep they are
+**/prisma/client
+**/prisma/kysely
+
+openapi.yaml
 **/db/client
 **/db/kysely
 **/*.dbml

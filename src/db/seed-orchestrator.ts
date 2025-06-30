@@ -11,6 +11,7 @@ import {
   ProjectSeeder,
   ApiKeySeeder,
   UserTenantSeeder,
+  CosmosSeeder,
 } from "./seeders";
 
 export class SeedOrchestrator {
@@ -87,6 +88,21 @@ export class SeedOrchestrator {
       userTenantSeeder.setRoles(allRoles);
       const { test: userTenantRelations } = await userTenantSeeder.run();
 
+      // 9. Cosmos DB work items (needs all PostgreSQL data to be seeded first)
+      let cosmosWorkItems: any[] = [];
+      try {
+        const cosmosSeeder = new CosmosSeeder(this.prisma, config);
+        const { test: workItems } = await cosmosSeeder.run();
+        cosmosWorkItems = workItems || [];
+      } catch (error) {
+        this.logger.warn(
+          "Cosmos DB seeding failed, continuing with PostgreSQL only",
+          {
+            error: error instanceof Error ? error.message : error,
+          },
+        );
+      }
+
       // Summary
       this.logger.info("Database seeding completed successfully", {
         environment: config.environment,
@@ -99,6 +115,7 @@ export class SeedOrchestrator {
           projects: projects.length,
           apiKeys: apiKeys.length,
           userTenantRelations: userTenantRelations.length,
+          cosmosWorkItems: cosmosWorkItems.length,
         },
       });
     } catch (error) {
