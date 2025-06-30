@@ -1,3 +1,5 @@
+import log from "encore.dev/log";
+import { APIError } from "encore.dev/api";
 import { getAuthDataOrThrow, getOffset } from "@/_shared/utils";
 import { prisma } from "@/db/connection";
 import { createDecisionTreeCustomer } from "@/Tenant/tenant/utils";
@@ -49,19 +51,32 @@ export const tenantService: TenantService<TenantResponseDto> = {
   create: async (data: CreateTenantDto): Promise<TenantResponseDto> => {
     const authData = getAuthDataOrThrow();
 
-    const tenant = await prisma.tenant.create({
-      data: {
-        ...data,
-        createdBy: authData.userID,
-      } satisfies TenantCreateInput,
-    });
+    try {
+      const tenant = await prisma.$transaction(async (tx) => {
+        const tenant = await tx.tenant.create({
+          data: {
+            ...data,
+            createdBy: authData.userID,
+          } satisfies TenantCreateInput,
+        });
 
-    await createDecisionTreeCustomer({
-      id: tenant.id,
-      name: tenant.name,
-    });
+        await createDecisionTreeCustomer({
+          tenantId: tenant.id,
+          name: tenant.name,
+        });
 
-    return tenant;
+        return tenant;
+      });
+
+      return tenant;
+    } catch (error) {
+      const e = error as Error;
+      log.error("Error creating tenant", {
+        cause: e.cause,
+        message: e.message,
+      });
+      throw APIError.internal("Error creating tenant", e);
+    }
   },
 
   update: async (id, data: UpdateTenantDto) => {
