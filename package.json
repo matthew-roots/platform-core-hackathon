@@ -41,7 +41,7 @@
     "@prisma/client": "^6.10.0-dev.20",
     "bcrypt": "^6.0.0",
     "db": "link:src/db/client",
-    "encore.dev": "^1.48.4",
+    "encore.dev": "^1.48.7",
     "graphql": "^16.11.0",
     "graphql-request": "^7.2.0",
     "jsonwebtoken": "^9.0.2",
