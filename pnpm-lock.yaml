@@ -36,8 +36,8 @@ importers:
         specifier: ^16.5.0
         version: 16.5.0
       encore.dev:
-        specifier: ^1.47.2
-        version: 1.47.2
+        specifier: ^1.48.7
+        version: 1.48.7
       graphql:
         specifier: ^16.11.0
         version: 16.11.0
@@ -1247,8 +1247,8 @@ packages:
   emoji-regex@8.0.0:
     resolution: {integrity: sha512-MSjYzcWNOA0ewAHpz0MxpYFvwg6yjy1NG3xteoqz644VCo/RPgnr1/GGt+ic3iJTzQ8Eu3TdM14SawnVUmGE6A==}
 
-  encore.dev@1.47.2:
-    resolution: {integrity: sha512-7IOe3/IMhdSoMZFHo6jSTCvaSJGqp7Ky7JwxI2GqJBwu8NZMUuHrZBp8ao3clgSya6HSKHfCDCK5u5nKktt+Dg==}
+  encore.dev@1.48.7:
+    resolution: {integrity: sha512-il+Zi/KyJxDai1YzSVZ/qh1GXyA2298Qn7feqT/XNicBisQHKcapsmWchwBWCGPeuwxtIDHLVWI5q/H8ynNhPg==}
     engines: {node: '>=18.0.0'}
 
   end-of-stream@1.4.4:
@@ -3642,7 +3642,7 @@ snapshots:
 
   emoji-regex@8.0.0: {}
 
-  encore.dev@1.47.2: {}
+  encore.dev@1.48.7: {}
 
   end-of-stream@1.4.4:
     dependencies:

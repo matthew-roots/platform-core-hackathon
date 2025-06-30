@@ -49,7 +49,7 @@
     "@node-rs/jsonwebtoken": "^0.5.9",
     "@prisma/adapter-pg": "^6.10.0",
     "dotenv": "^16.5.0",
-    "encore.dev": "^1.47.2",
+    "encore.dev": "^1.48.7",
     "graphql": "^16.11.0",
     "bcrypt": "^6.0.0",
     "db": "link:src/db/client",
