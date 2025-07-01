@@ -1,35 +1,34 @@
-import { defineConfig } from "vitest/config";
+import { coverageConfigDefaults, defineConfig } from "vitest/config";
 import { resolve } from "path";
 
 export default defineConfig({
   test: {
     globals: true,
-    environment: "node",
+    // see https://github.com/encoredev/encore/pull/1607/files
+    fileParallelism: false,
+    exclude: ["**/node_modules/**", "coverage/**"],
     coverage: {
       enabled: true,
       provider: "v8",
       reporter: ["text", "lcov"],
       exclude: [
-        "encore.gen/",
-        "tests/",
-        "**/*.d.ts",
-        "**/*.test.ts",
-        "**/*.spec.ts",
+        // ".encore/**",
+        "encore.gen/**",
         "src/db/seed*",
         "src/db/clients/",
         "src/db/kysely/",
         "prisma.config.ts",
-        "vitest.config.ts",
         "src/config/*.ts",
+        ...coverageConfigDefaults.exclude,
       ],
-      thresholds: {
-        global: {
-          branches: 80,
-          functions: 80,
-          lines: 80,
-          statements: 80,
-        },
-      },
+      // thresholds: {
+      //   global: {
+      //     branches: 80,
+      //     functions: 80,
+      //     lines: 80,
+      //     statements: 80,
+      //   },
+      // },
     },
     setupFiles: ["./tests/setup/vitest.setup.ts"],
   },

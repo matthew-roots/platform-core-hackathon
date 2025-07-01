@@ -10,8 +10,9 @@ dev:
 build:
 	encore build
 
-test: 
-	encore test
+# See https://github.com/encoredev/encore/pull/1607/files for details on fileParallelism
+test:
+	encore test --fileParallelism=true
 
 db-deploy:
 	npx prisma migrate deploy
