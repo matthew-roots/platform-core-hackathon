@@ -68,6 +68,16 @@ export const tokenEntity: Entity = {
 
 export const workItemsEntity: Entity = {
   scope: "workitems",
-  actions: ["view", "assign", "update", "reprocess", "close", "save"],
+  actions: [
+    "view",
+    "assign",
+    "update",
+    "requeue",
+    "close",
+    "save",
+    "create",
+    "delete",
+    "list",
+  ],
   public: true,
 } as const;
