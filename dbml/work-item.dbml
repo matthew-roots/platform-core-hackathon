@@ -1,0 +1,72 @@
+//// ------------------------------------------------------
+//// THIS FILE WAS AUTOMATICALLY GENERATED (DO NOT MODIFY)
+//// ------------------------------------------------------
+
+Table item {
+  id String [not null]
+  createdAt DateTime [default: `now()`, not null]
+  updatedAt DateTime [not null]
+  deletedAt DateTime
+  tenantId String [not null]
+  displayId BigInt
+  projectId String [not null]
+  automationId String [not null]
+  clientId String
+  data Json
+  assignedTo String
+  assignedBy String
+  locked Boolean [not null, default: false]
+  lockedBy String
+  priority Int [not null]
+  lastUpdatedBy String
+  status Status [not null]
+  statusId Int [not null]
+  attempts Int [not null, default: 1]
+  Tags tags [not null]
+  Documents documents [not null]
+
+  indexes {
+    (tenantId, id) [pk]
+  }
+}
+
+Table Status {
+  id Int [pk, increment]
+  statusName String [not null]
+  Item item [not null]
+}
+
+Table tags {
+  id String [pk]
+  createdAt DateTime [default: `now()`, not null]
+  updatedAt DateTime [not null]
+  deletedAt DateTime
+  tenantId String [not null]
+  value String [not null]
+  itemId String [not null]
+  item item [not null]
+
+  indexes {
+    (id) [pk]
+  }
+}
+
+Table documents {
+  id String [not null]
+  documentId String [not null]
+  createdAt DateTime [default: `now()`, not null]
+  updatedAt DateTime [not null]
+  tenantId String [not null]
+  itemId String [not null]
+  item item [not null]
+
+  indexes {
+    (tenantId, id) [pk]
+  }
+}
+
+Ref: item.statusId > Status.id
+
+Ref: tags.(tenantId, itemId) > item.(tenantId, id)
+
+Ref: documents.(tenantId, itemId) > item.(tenantId, id)
