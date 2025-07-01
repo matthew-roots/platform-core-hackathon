@@ -15,12 +15,12 @@ const decisionTree = graphql.link(config.DECISION_TREE_GQL_URL);
 describe("Tenant/tenant/utils", () => {
   describe("createDecisionTreeCustomer", () => {
     const mockInput = {
-      id: generateTestUUID(),
+      tenantId: generateTestUUID(),
       name: "Test Customer Name",
     };
 
     const mockDecisionTreeCustomer: DecisionTreeCustomer = {
-      id: mockInput.id,
+      id: mockInput.tenantId,
       name: mockInput.name,
     };
 
@@ -37,13 +37,17 @@ describe("Tenant/tenant/utils", () => {
 
     it("should handle different customer names", async () => {
       const differentInput = {
-        id: "different-created-id",
+        tenantId: "different-created-id",
         name: "Different Customer Name",
+      };
+      const differentCustomer: DecisionTreeCustomer = {
+        id: differentInput.tenantId,
+        name: differentInput.name,
       };
 
       const result = await createDecisionTreeCustomer(differentInput);
 
-      expect(result).toEqual(differentInput);
+      expect(result).toEqual(differentCustomer);
     });
 
     it("should propagate GraphQL request errors", async () => {
@@ -112,15 +116,17 @@ describe("Tenant/tenant/utils", () => {
     it("should return the customer data from GraphQL response", async () => {
       // Arrange
       const mockInput = {
-        id: "custom-id-123",
+        tenantId: "custom-id-123",
         name: "Custom Customer Name",
+      };
+      const mockCustomer = {
+        id: mockInput.tenantId,
+        name: mockInput.name,
       };
 
       const result = await createDecisionTreeCustomer(mockInput);
 
-      expect(result).toEqual(mockInput);
-      expect(result.id).toBe(mockInput.id);
-      expect(result.name).toBe(mockInput.name);
+      expect(result).toEqual(mockCustomer);
     });
   });
 });

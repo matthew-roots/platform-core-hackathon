@@ -44,4 +44,4 @@ prisma.$on("query" as never, (event: Prisma.QueryEvent) => {
   });
 });
 
-export { prisma };
+export { prisma, Prisma };

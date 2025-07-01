@@ -68,7 +68,7 @@ export const tokenService: TokenService = {
     const {
       data: { userId },
     } = await Identity.getUserIdentityByProviderUserId({
-      id: subject,
+      userId: subject,
     });
 
     const authData: AuthData = {

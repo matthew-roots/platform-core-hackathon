@@ -10,7 +10,7 @@ export const decisionTreeHandlers = [
     return HttpResponse.json({
       data: {
         createCustomer: {
-          id: variables.input.id,
+          id: variables.input.tenantId,
           name: variables.input.name,
         },
       },

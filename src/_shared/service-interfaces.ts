@@ -31,8 +31,8 @@ export interface StandardService<T> {
   findMany(options: ListDto): Promise<List<T>>;
   findById(id: string): Promise<T | null>;
   create(data: Record<string, any>): Promise<T>;
-  update(id: string, data: Record<string, any>): Promise<T | null>;
-  delete(id: string): Promise<T | null>;
+  update(id: string, data: Record<string, any>): Promise<T>;
+  delete(id: string): Promise<T>;
 }
 
 export interface StandardServiceWithTenantId<T> {

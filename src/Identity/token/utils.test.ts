@@ -82,10 +82,10 @@ describe("Identity/token/utils", () => {
       expect(result).toEqual({
         iss: "https://platform.rootsautomation.com",
         aud: "https://platform.rootsautomation.com",
-        sub: `${SubjectType.User}:${TEST_UUIDS.USER_1}`,
-        tid: TEST_UUIDS.TENANT_1,
-        pids: [TEST_UUIDS.PROJECT_1, TEST_UUIDS.PROJECT_2],
-        scp: ["tenant:read", "project:create", "platform:admin"],
+        sub: `${SubjectType.User}:${mockAuthData.userID}`,
+        tid: mockAuthData.tenantId,
+        pids: [...mockAuthData.projectIds],
+        scp: [...mockAuthData.permissions],
         iat: expect.any(Number),
         exp: expect.any(Number),
       });

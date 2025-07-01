@@ -10,7 +10,10 @@ describe("hasPermissionTo", () => {
   beforeEach(() => {
     vi.clearAllMocks();
 
-    mockAuthData = authData;
+    mockAuthData = {
+      ...authData,
+      permissions: ["tenant:read"],
+    };
   });
 
   it("should throw error when action is invalid", async () => {
