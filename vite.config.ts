@@ -3,6 +3,17 @@ import { resolve } from "path";
 
 export default defineConfig({
   test: {
+    // testTimeout: 30000,
+    // hookTimeout: 10000,
+    // teardownTimeout: 5000,
+    // isolate: true,
+    // pool: "threads",
+    // poolOptions: {
+    //   threads: {
+    //     singleThread: true,
+    //   },
+    // },
+
     globals: true,
     // see https://github.com/encoredev/encore/pull/1607/files
     fileParallelism: false,
@@ -30,7 +41,10 @@ export default defineConfig({
       //   },
       // },
     },
-    setupFiles: ["./tests/setup/vitest.setup.ts"],
+    setupFiles: [
+      "./tests/setup/vitest.setup.ts",
+      "./src/work-item/__tests__/setup.ts",
+    ],
   },
   resolve: {
     alias: {
