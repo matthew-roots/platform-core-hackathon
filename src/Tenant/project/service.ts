@@ -161,17 +161,17 @@ export const projectService: ProjectService<ProjectResponseDto> = {
   delete: async (tenantId, id) => {
     const authData = getAuthDataOrThrow();
 
-    // // Check if project exists before deleting
-    // const existingProject = await prisma.project.findUnique({
-    //   where: {
-    //     projectId: { tenantId, id },
-    //     ...notDeleted,
-    //   },
-    // });
+    // Check if project exists before deleting
+    const existingProject = await prisma.project.findUnique({
+      where: {
+        projectId: { tenantId, id },
+        ...notDeleted,
+      },
+    });
 
-    // if (!existingProject) {
-    //   throw APIError.notFound("Project not found");
-    // }
+    if (!existingProject) {
+      throw APIError.notFound("Project not found");
+    }
 
     return await prisma.project.update({
       where: {
