@@ -22,7 +22,6 @@
     "cosmos:init:only": "npx tsx scripts/initCosmos.ts",
     "cosmos:seed:postgres": "encore exec -- npx tsx ./scripts/seedCosmosWithPostgresData.ts",
     "cosmos:seed:standalone": "encore exec -- npx tsx ./src/db/seeders/cosmos-seeder.ts",
-    "test:watch": "vitest",
     "test:work-item": "vitest run src/work-item",
     "test:work-item:watch": "vitest src/work-item",
     "verify:work-item": "encore exec -- npx tsx ./scripts/verifyWorkItemEndpoints.ts"
