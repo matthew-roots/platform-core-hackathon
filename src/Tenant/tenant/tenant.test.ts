@@ -6,9 +6,9 @@ import {
   updateTenant,
   deleteTenant,
 } from "@/Tenant/tenant/routes";
-import { getAuthDataOrThrow } from "@/_shared/utils";
-import { authData } from "!tests/mocks/authData";
-import { AuthData } from "@/Identity/models";
+import { tenantService } from "@/Tenant/tenant/service";
+
+import { mockAuthDataWithOverrides } from "!tests/utils/mock-auth-data-with-overrides";
 
 // Mock the createDecisionTreeCustomer function
 vi.mock("@/Tenant/tenant/utils", async () => {
@@ -24,18 +24,22 @@ vi.mock("@/Tenant/tenant/utils", async () => {
 
 describe("Tenant", () => {
   const differentTenantId = "11111111-1111-1111-1111-111111111111";
+  const differentUserId = "22222222-2222-2222-2222-222222222222";
   const tenantForTestingName = "Test Tenant";
   let tenantCount = 0;
   // Helper to store created tenant ID for cleanup and testing
   let createdTenantForTesting: string = "";
 
   beforeAll(async () => {
-    const response = await listTenants({});
+    const response = await tenantService.findMany({});
     tenantCount = response.data.length;
-    console.log("Initial tenant count:", tenantCount);
   });
 
   test("createTenant should create a new tenant", async () => {
+    await mockAuthDataWithOverrides({
+      permissions: ["platform.admin"],
+    });
+
     const tenantData = {
       name: tenantForTestingName,
     };
@@ -82,10 +86,11 @@ describe("Tenant", () => {
   });
 
   test("listTenants should return a list of tenants", async () => {
-    const authData = getAuthDataOrThrow();
-    console.log("Auth Data:", authData);
+    await mockAuthDataWithOverrides({
+      permissions: ["platform:admin"],
+    });
 
-    const response = await listTenants({}); //userId: authData.userID
+    const response = await listTenants({});
 
     expect(response).toHaveProperty("data");
     expect(Array.isArray(response.data)).toBe(true);
@@ -97,14 +102,28 @@ describe("Tenant", () => {
     expect(firstTenant).toHaveProperty("name");
   });
 
-  test("getTenantById should return tenant", async () => {
-    const mockAuthData = {
-      ...authData,
-      tenantId: createdTenantForTesting,
-    } as AuthData;
+  test("listTenants should check for admin permissions", async () => {
+    const mockAuthData = await mockAuthDataWithOverrides();
 
-    const { getAuthData } = await import("~encore/auth");
-    vi.mocked(getAuthData).mockReturnValue(mockAuthData);
+    await expect(listTenants({ userId: differentUserId })).rejects.toThrow(
+      `Permission denied: user:${mockAuthData.userID} does not have permission for platform:admin`,
+    );
+
+    // Mock auth data to simulate admin permissions
+    await mockAuthDataWithOverrides({
+      userID: differentUserId,
+      tenantId: createdTenantForTesting,
+    });
+
+    const response = await listTenants({ userId: differentUserId });
+    expect(response).toHaveProperty("data");
+    expect(Array.isArray(response.data)).toBe(true);
+  });
+
+  test("getTenantById should return tenant", async () => {
+    await mockAuthDataWithOverrides({
+      tenantId: createdTenantForTesting,
+    });
 
     const response = await getTenantById({ id: createdTenantForTesting });
     expect(response).toHaveProperty("data");
@@ -157,12 +176,19 @@ describe("Tenant", () => {
   });
 
   test("tenant count should be decremented after deletion", async () => {
+    await mockAuthDataWithOverrides({
+      permissions: ["platform:admin"],
+    });
+
     const response = await listTenants({});
-    console.log("Tenants after deletion:", response.data);
     expect(response.data.length).toEqual(tenantCount);
   });
 
   test("getTenantById should throw when tenant does not exist", async () => {
+    await mockAuthDataWithOverrides({
+      tenantId: createdTenantForTesting,
+    });
+
     await expect(
       getTenantById({ id: createdTenantForTesting }),
     ).rejects.toThrow("Tenant not found");

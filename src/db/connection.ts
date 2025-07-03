@@ -1,7 +1,10 @@
 import log from "encore.dev/log";
+import { appMeta } from "encore.dev";
 import { SQLDatabase } from "encore.dev/storage/sqldb";
 import { Prisma, PrismaClient } from "@/db/client/client";
 import { PrismaPg } from "@prisma/adapter-pg";
+
+const environment = appMeta().environment;
 
 const CoreDB = new SQLDatabase("core", {
   migrations: {
@@ -21,7 +24,7 @@ const prisma = new PrismaClient({
       level: "query",
     },
     {
-      emit: "stdout",
+      emit: "event",
       level: "error",
     },
     {
@@ -35,8 +38,17 @@ const prisma = new PrismaClient({
   ],
 });
 
+if (environment.type !== "test") {
+  prisma.$on("error" as never, (event: Prisma.LogEvent) => {
+    log.error(`prisma:error`, {
+      message: event.message,
+      target: event.target,
+    });
+  });
+}
+
 prisma.$on("query" as never, (event: Prisma.QueryEvent) => {
-  log.trace(`Prisma query`, {
+  log.trace(`prisma:query`, {
     query: event.query.replace(/\"/g, ""), // Replace double quotes with single quotes for better readability
     // Need to update logging of params to avoid leaking sensitive data
     params: JSON.parse(event.params),

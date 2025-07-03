@@ -13,6 +13,5 @@ export const authData: AuthData = {
     "tenant:list",
     "tenant:delete",
     "project:create",
-    "platform:admin",
   ],
 };

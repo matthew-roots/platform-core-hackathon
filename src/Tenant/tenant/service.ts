@@ -53,6 +53,14 @@ export const tenantService: TenantService<TenantResponseDto> = {
 
     try {
       const tenant = await prisma.$transaction(async (tx) => {
+        const existing = await tx.tenant.findFirst({
+          where: { name: data.name, ...notDeleted } satisfies TenantWhereInput,
+        });
+
+        if (existing) {
+          throw APIError.alreadyExists("Tenant with this name already exists");
+        }
+
         const tenant = await tx.tenant.create({
           data: {
             ...data,
@@ -70,6 +78,10 @@ export const tenantService: TenantService<TenantResponseDto> = {
 
       return tenant;
     } catch (error) {
+      if (error instanceof APIError) {
+        throw error;
+      }
+
       if (error instanceof Prisma.PrismaClientKnownRequestError) {
         if (error.code === "P2002") {
           // Handle unique constraint violation

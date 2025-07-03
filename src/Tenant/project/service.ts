@@ -1,6 +1,7 @@
-// import log from "encore.dev/log";
+import log from "encore.dev/log";
+import { APIError } from "encore.dev/api";
 import { getAuthDataOrThrow, getOffset } from "@/_shared/utils";
-import { prisma } from "@/db/connection";
+import { prisma, Prisma } from "@/db/connection";
 import type { ProjectService } from "@/Tenant/project/interfaces";
 import { CreateProjectDto } from "@/Tenant/project/dto/create-project.dto";
 import { ListProjectsDto } from "@/Tenant/project/dto/list-projects.dto";
@@ -67,17 +68,81 @@ export const projectService: ProjectService<ProjectResponseDto> = {
   create: async (tenantId, data: CreateProjectDto) => {
     const authData = getAuthDataOrThrow();
 
-    return await prisma.project.create({
-      data: {
-        ...data,
-        tenantId,
-        createdBy: authData.userID,
-      } satisfies ProjectCreateManyInput,
-    });
+    try {
+      const project = await prisma.$transaction(async (tx) => {
+        const existingProject = await tx.project.findFirst({
+          where: {
+            tenantId,
+            name: data.name,
+            ...notDeleted,
+          },
+        });
+
+        if (existingProject) {
+          throw APIError.alreadyExists("Project with this name already exists");
+        }
+
+        return await tx.project.create({
+          data: {
+            ...data,
+            tenantId,
+            createdBy: authData.userID,
+          } satisfies ProjectCreateManyInput,
+        });
+      });
+
+      return project;
+    } catch (error) {
+      if (error instanceof APIError) {
+        throw error;
+      }
+
+      if (error instanceof Prisma.PrismaClientKnownRequestError) {
+        if (error.code === "P2002") {
+          // Handle unique constraint violation
+          throw APIError.alreadyExists("Project with this name already exists");
+        }
+      }
+
+      const e = error as Error;
+      log.error("Error creating project", {
+        cause: e.cause,
+        message: e.message,
+      });
+      throw APIError.internal("Error creating project", e);
+    }
   },
 
   update: async (tenantId, id, data: UpdateProjectDto) => {
     const authData = getAuthDataOrThrow();
+
+    // Check for duplicate project name within the same tenant (excluding current project)
+    if (data.name) {
+      const existingProject = await prisma.project.findFirst({
+        where: {
+          tenantId,
+          name: data.name,
+          id: { not: id }, // Exclude the current project
+          ...notDeleted,
+        },
+      });
+
+      if (existingProject) {
+        throw APIError.alreadyExists("Project with this name already exists");
+      }
+    }
+
+    // Check if project exists before updating
+    const existingProject = await prisma.project.findUnique({
+      where: {
+        projectId: { tenantId, id },
+        ...notDeleted,
+      },
+    });
+
+    if (!existingProject) {
+      throw APIError.notFound("Project not found");
+    }
 
     return await prisma.project.update({
       where: {
@@ -95,6 +160,18 @@ export const projectService: ProjectService<ProjectResponseDto> = {
 
   delete: async (tenantId, id) => {
     const authData = getAuthDataOrThrow();
+
+    // // Check if project exists before deleting
+    // const existingProject = await prisma.project.findUnique({
+    //   where: {
+    //     projectId: { tenantId, id },
+    //     ...notDeleted,
+    //   },
+    // });
+
+    // if (!existingProject) {
+    //   throw APIError.notFound("Project not found");
+    // }
 
     return await prisma.project.update({
       where: {
