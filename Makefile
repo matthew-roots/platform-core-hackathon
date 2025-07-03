@@ -1,55 +1,88 @@
 export CORE_DB_URL := $(shell encore db conn-uri core)
 export CORE_DB_URL_SHADOW := $(shell encore db conn-uri core --shadow)
 
-.PHONY: dev run build test db-deploy db-generate db-migrate db-reset db-seed db-status db-studio db-url db-url-shadow openapi-identity openapi-permissions openapi-tenant
+.PHONY: db-generate db-migrate db-reset db-seed db-status db-studio db-url db-url-shadow openapi-identity openapi-permissions openapi-tenant
 
+.PHONY: setup
+setup: db-generate db-migrate cosmos-run cosmos-init
 
+.PHONY: dev
 dev:
 	encore run
 
+.PHONY: build
 build:
 	encore build
 
 # See https://github.com/encoredev/encore/pull/1607/files for details on fileParallelism
+.PHONY: test
 test:
 	encore test --fileParallelism=true
 
+.PHONY: cosmos-init
+cosmos-init: docker-compose
+	encore exec -- npx tsx scripts/initCosmos.ts
+
+.PHONY: docker-compose
+docker-compose:
+	docker compose up --detach
+
+.PHONY: db-deploy
 db-deploy:
 	npx prisma migrate deploy
 
+.PHONY: db-generate
 db-generate:
 	npx prisma generate
 
-db-migrate: 
+.PHONY: db-env
+db-env:
+	export CORE_DB_URL="$$(encore db conn-uri core)"; \
+	export CORE_DB_URL_SHADOW="$$(encore db conn-uri core --shadow)";
+	echo $$CORE_DB_URL && \
+	echo $$CORE_DB_URL_SHADOW
+
+.PHONY: db-migrate
+db-migrate:
 	@echo $(CORE_DB_URL)
 	@echo $(CORE_DB_URL_SHADOW)
-	npx prisma migrate dev --schema=./src/db/schema.prisma
+	encore exec -- npx prisma migrate dev --schema=./src/db/schema.prisma
 
-db-reset: 
+.PHONY: db-reset
+db-reset:
 	@echo $(CORE_DB_URL)
 	@echo $(CORE_DB_URL_SHADOW)
-	npx prisma migrate reset --schema=./src/db/schema.prisma && encore db reset core
+	encore exec -- npx prisma migrate reset --schema=./src/db/schema.prisma --force
+	encore db reset core
 
+.PHONY: db-seed
 db-seed:
 	encore exec -- npx tsx ./src/db/seed.ts
 
+.PHONY: db-seed-dev
 db-seed-dev:
 	encore exec -- npx tsx ./src/db/seed.ts development
 
-db-seed-test:
-	encore exec -- npx tsx ./src/db/seed.ts test
-
+.PHONY: db-seed-prod
 db-seed-prod:
 	encore exec -- npx tsx ./src/db/seed.ts production
 
+.PHONY: db-studio
 db-studio:
 	npx prisma studio
 
+.PHONY: openapi-identity
 openapi-identity:
 	encore gen client --lang=openapi --services=Identity -o ./openapi/identity.json && npx json2yaml ./openapi/identity.json > ./openapi/identity.yaml
 
+.PHONY: openapi-permissions
 openapi-permissions:
 	encore gen client --lang=openapi --services=Permissions -o ./openapi/permissions.json && npx json2yaml ./openapi/permissions.json > ./openapi/permissions.yaml
 
+.PHONY: openapi-tenant
 openapi-tenant:
 	encore gen client --lang=openapi --services=Tenant -o ./openapi/tenant.json && npx json2yaml ./openapi/tenant.json > ./openapi/tenant.yaml
+
+.PHONY: openapi-work-item
+openapi-work-item:
+	encore gen client --lang=openapi --services=work-item -o ./openapi/work-item.json && npx json2yaml ./openapi/work-item.json > ./openapi/work-item.yaml
