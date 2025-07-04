@@ -29,6 +29,7 @@ export default defineConfig({
       exclude: [
         // ".encore/**",
         "encore.gen/**",
+        "src/db/client/**",
         "src/db/seed*",
         "src/db/clients/",
         "src/db/kysely/",
