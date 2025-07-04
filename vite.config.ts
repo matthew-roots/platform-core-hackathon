@@ -18,6 +18,10 @@ export default defineConfig({
     // see https://github.com/encoredev/encore/pull/1607/files
     fileParallelism: false,
     exclude: ["**/node_modules/**", "coverage/**"],
+    reporters: ["default", ["junit"]],
+    outputFile: {
+      junit: "./coverage/test-report.xml",
+    },
     coverage: {
       enabled: true,
       provider: "v8",
