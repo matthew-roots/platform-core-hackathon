@@ -19,6 +19,14 @@ build:
 test:
 	encore test --fileParallelism=true
 
+.PHONY: lint
+lint: type-check
+	npx biome check --fix
+
+.PHONY: type-check
+type-check:
+	npx tsc --noEmit
+
 .PHONY: cosmos-init
 cosmos-init: docker-compose
 	encore exec -- npx tsx scripts/initCosmos.ts

@@ -1,9 +1,9 @@
 {
   "recommendations": [
     "bierner.markdown-mermaid",
+    "biomejs.biome",
     "davidanson.vscode-markdownlint",
     "dbaeumer.vscode-eslint",
-    "esbenp.prettier-vscode",
     "mikestead.dotenv",
     "ms-azuretools.vscode-azurepipelines",
     "ms-vscode.vscode-typescript-next",
@@ -12,6 +12,6 @@
     "ryanluker.vscode-coverage-gutters",
     "typespec.typespec-vscode",
     "vitest.vitest",
-    "yzhang.markdown-all-in-one",
+    "yzhang.markdown-all-in-one"
   ]
 }

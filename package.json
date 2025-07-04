@@ -27,6 +27,7 @@
     "verify:work-item": "encore exec -- npx tsx ./scripts/verifyWorkItemEndpoints.ts"
   },
   "devDependencies": {
+    "@biomejs/biome": "2.0.6",
     "@faker-js/faker": "^9.9.0",
     "@types/bcrypt": "^5.0.2",
     "@types/jsonwebtoken": "^9.0.10",
