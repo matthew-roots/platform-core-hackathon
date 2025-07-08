@@ -1,8 +1,6 @@
-version: '3.8'
-
 services:
   cosmos:
-    image: mcr.microsoft.com/cosmosdb/linux/azure-cosmos-emulator:latest
+    image: mcr.microsoft.com/cosmosdb/linux/azure-cosmos-emulator:vnext-preview
     container_name: cosmos-emulator
     environment:
       - AZURE_COSMOS_EMULATOR_PARTITION_COUNT=10
