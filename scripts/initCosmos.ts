@@ -1,5 +1,5 @@
 // scripts/initCosmos.ts
-import { TriggerOperation, TriggerType } from "@azure/cosmos";
+import { PartitionKeyKind, TriggerOperation, TriggerType } from "@azure/cosmos";
 import { getCosmosConfig } from "../src/work-item/infrastructure/config/cosmos.config";
 
 async function main() {
@@ -13,8 +13,13 @@ async function main() {
   // Contains work items with embedded project info, status, tags, and documents
   await database.containers.createIfNotExists({
     id: "Items",
-    partitionKey: { paths: ["/tenantId"], version: 2 },
+    partitionKey: {
+      kind: PartitionKeyKind.MultiHash,
+      paths: ["/tenantId"],
+      version: 2,
+    },
     indexingPolicy: {
+      automatic: true,
       indexingMode: "consistent",
       includedPaths: [{ path: "/*" }],
       excludedPaths: [
@@ -95,8 +100,13 @@ async function main() {
   // Partitioned by projectId for optimal performance and isolation
   await database.containers.createIfNotExists({
     id: "ProjectCounter",
-    partitionKey: { paths: ["/projectId"], version: 2 },
+    partitionKey: {
+      kind: PartitionKeyKind.MultiHash,
+      paths: ["/projectId"],
+      version: 2,
+    },
     indexingPolicy: {
+      automatic: true,
       indexingMode: "consistent",
       includedPaths: [{ path: "/*" }],
     },
