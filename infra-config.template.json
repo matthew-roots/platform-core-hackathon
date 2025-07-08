@@ -1,0 +1,76 @@
+{
+  "$schema": "https://encore.dev/schemas/infra.schema.json",
+  "metadata": {
+    "env_name": "--ENVNAME--",
+    "env_type": "--ENVTYPE--",
+    "cloud": "azure",
+    "base_url": "http://localhost:4000"
+  },
+  "auth": [
+    {
+      "type": "key",
+      "id": 1,
+      "key": {
+        "$env": "SERVICE_API_KEY"
+      }
+    }
+  ],
+  "secrets": {
+    "JWT_PRIVATE_KEY": {
+      "$env": "JWT_PRIVATE_KEY"
+    },
+    "COSMOS_ENDPOINT": {
+      "$env": "COSMOS_ENDPOINT"
+    },
+    "COSMOS_KEY": {
+      "$env": "COSMOS_KEY"
+    },
+    "COSMOS_WORK_ITEM_DATABASE_ID": {
+      "$env": "COSMOS_WORK_ITEM_DATABASE_ID"
+    },
+    "DECISION_TREE_SUBSCRIPTION_KEY": {
+      "$env": "DECISION_TREE_SUBSCRIPTION_KEY"
+    },
+    "PGHOST": {
+      "$env": "PGHOST"
+    },
+    "PGPORT": {
+      "$env": "PGPORT"
+    },
+    "PGUSER": {
+      "$env": "PGUSER"
+    },
+    "PGDATABASE": {
+      "$env": "PGDATABASE"
+    }
+  },
+  "sql_servers": [
+    {
+      "host": "--PGHOST--",
+      "databases": {
+        "core": {
+          "name": "--PGDATABASE--",
+          "username": "--PGUSER--",
+          "password": {
+            "$env": "PGPASSWORD"
+          },
+          "min_connections": 10,
+          "max_connections": 100
+        }
+      }
+    }
+  ],
+  "graceful_shutdown": {
+    "total": 30,
+    "shutdown_hooks": 10,
+    "handlers": 20
+  },
+  "metrics": {
+    "type": "datadog",
+    "collection_interval": 30,
+    "site": "us3.datadoghq.com",
+    "api_key": {
+      "$env": "DD_API_KEY"
+    }
+  }
+}
