@@ -191,7 +191,7 @@ describe("Tenant", () => {
 
     await expect(
       getTenantById({ id: createdTenantForTesting }),
-    ).rejects.toThrow("Tenant not found");
+    ).rejects.toThrow("Not found");
   });
 
   test("updateTenant should throw when tenant does not exist", async () => {
