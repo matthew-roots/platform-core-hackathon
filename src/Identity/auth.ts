@@ -1,5 +1,5 @@
 import log from "encore.dev/log";
-import { APIError, Gateway } from "encore.dev/api";
+import { APIError, ErrCode, Gateway } from "encore.dev/api";
 import { authHandler } from "encore.dev/auth";
 import { AuthData, AuthParams } from "@/Identity/models";
 import { getAuthDataFromApiKey } from "@/Identity/api-key/service";
@@ -13,18 +13,32 @@ export const validateAuth = authHandler<AuthParams, AuthData>(
       apiKey: !!apiKey,
     });
 
-    if (authorization) {
-      const token = extractTokenFromHeader(authorization);
+    try {
+      if (authorization) {
+        const token = extractTokenFromHeader(authorization);
 
-      return await tokenService.getAuthDataFromAccessToken(token);
+        return await tokenService.getAuthDataFromAccessToken(token);
+      }
+
+      if (apiKey) {
+        return await getAuthDataFromApiKey({ apiKey });
+      }
+
+      log.warn("No authentication method provided");
+      throw APIError.unauthenticated("No authentication method provided");
+    } catch (error) {
+      if (error instanceof APIError && error.code === ErrCode.Unauthenticated) {
+        throw error;
+      }
+
+      const e = error as Error;
+      log.error("Authentication failed", {
+        message: e.message,
+        name: e.name,
+        cause: e.cause,
+      });
+      throw APIError.internal("Authentication failed", e);
     }
-
-    if (apiKey) {
-      return await getAuthDataFromApiKey({ apiKey });
-    }
-
-    log.warn("No authentication method provided");
-    throw APIError.unauthenticated("No authentication method provided");
   },
 );
 

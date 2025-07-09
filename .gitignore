@@ -151,3 +151,5 @@ openapi.yaml
 **/db/client
 **/db/kysely
 **/*.dbml
+.secrets*
+coverage/

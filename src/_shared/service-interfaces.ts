@@ -31,18 +31,14 @@ export interface StandardService<T> {
   findMany(options: ListDto): Promise<List<T>>;
   findById(id: string): Promise<T | null>;
   create(data: Record<string, any>): Promise<T>;
-  update(id: string, data: Record<string, any>): Promise<T | null>;
-  delete(id: string): Promise<T | null>;
+  update(id: string, data: Record<string, any>): Promise<T>;
+  delete(id: string): Promise<T>;
 }
 
 export interface StandardServiceWithTenantId<T> {
   findMany(tenantId: tenantId, options: ListDto): Promise<List<T>>;
   findById(tenantId: tenantId, id: string): Promise<T | null>;
   create(tenantId: tenantId, data: Record<string, any>): Promise<T>;
-  update(
-    tenantId: tenantId,
-    id: string,
-    data: Record<string, any>,
-  ): Promise<T | null>;
-  delete(tenantId: tenantId, id: string): Promise<T | null>;
+  update(tenantId: tenantId, id: string, data: Record<string, any>): Promise<T>;
+  delete(tenantId: tenantId, id: string): Promise<T>;
 }

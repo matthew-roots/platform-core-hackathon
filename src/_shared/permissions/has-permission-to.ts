@@ -8,8 +8,6 @@ export function hasPermissionTo(
   entity: Entity,
   throwError: boolean = true,
 ): boolean {
-  // return true;
-
   // Fail fast
   if (!entity.actions.includes(action)) {
     throw new Error(`Invalid action: ${action} for entity: ${entity.scope}`);

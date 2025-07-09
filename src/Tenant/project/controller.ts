@@ -70,10 +70,6 @@ export class ProjectController {
       project.id,
       project,
     );
-    if (!data) {
-      throw APIError.notFound("Project not found");
-    }
-
     return singleResponse<ProjectResponseDto>({ data });
   }
 
@@ -83,16 +79,13 @@ export class ProjectController {
 
     checkProjectAccess(id);
 
-    const data = await projectService.delete(authData.tenantId, id);
-    if (!data) {
-      throw APIError.notFound("Project not found");
-    }
+    await projectService.delete(authData.tenantId, id);
 
     return noContentResponse();
   }
 
   @ApiPermission(projectEntity, "add")
-  static async addUserToTenant(data: UserProjectDto) {
+  static async addUserToProject(data: UserProjectDto) {
     checkTenantAccess(data.tenantId);
 
     const membership = await projectService.addUser(data.tenantId, data);
@@ -101,7 +94,7 @@ export class ProjectController {
   }
 
   @ApiPermission(projectEntity, "remove")
-  static async removeUserFromTenant(data: UserProjectDto) {
+  static async removeUserFromProject(data: UserProjectDto) {
     checkTenantAccess(data.tenantId);
 
     await projectService.removeUser(data.tenantId, data);

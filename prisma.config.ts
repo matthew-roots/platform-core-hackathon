@@ -3,7 +3,6 @@ import { PrismaPg } from "@prisma/adapter-pg";
 
 type Env = {
   CORE_DB_URL: string;
-  CORE_DB_URL_SHADOW: string;
 };
 
 export default {

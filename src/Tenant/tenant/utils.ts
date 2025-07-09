@@ -1,5 +1,6 @@
 import { secret } from "encore.dev/config";
 import { gql, request } from "graphql-request";
+import { getConfig } from "@/_shared/config";
 import {
   DEFAULT_JSON_HEADER,
   SUBSCRIPTION_KEY_HEADER_NAME,
@@ -9,7 +10,8 @@ import {
   DecisionTreeCustomer,
 } from "@/Tenant/tenant/interfaces";
 
-const DECISION_TREE_GQL_URL = secret("DECISION_TREE_GQL_URL");
+const config = await getConfig();
+const DECISION_TREE_GQL_URL = config.DECISION_TREE_GQL_URL;
 const DECISION_TREE_SUBSCRIPTION_KEY = secret("DECISION_TREE_SUBSCRIPTION_KEY");
 
 export async function createDecisionTreeCustomer(data: {
@@ -26,7 +28,7 @@ export async function createDecisionTreeCustomer(data: {
   `;
 
   const customer = await request<CreateDecisionTreeCustomerResponse>(
-    DECISION_TREE_GQL_URL(),
+    DECISION_TREE_GQL_URL,
     createDecisionTreeCustomerMutation,
     {
       input: {

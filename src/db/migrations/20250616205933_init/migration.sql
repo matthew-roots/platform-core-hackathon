@@ -107,7 +107,7 @@ CREATE TABLE "identity"."users" (
     "id" UUID NOT NULL,
     "first_name" VARCHAR(255),
     "last_name" VARCHAR(255),
-    "email" TEXT NOT NULL,
+    "email" VARCHAR(255) NOT NULL,
     "status" "identity"."UserStatus" NOT NULL DEFAULT 'INVITED',
     "activated_at" TIMESTAMPTZ(6),
     "created_at" TIMESTAMPTZ(6) NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -159,7 +159,7 @@ CREATE TABLE "permissions"."user_tenant_roles" (
 -- CreateTable
 CREATE TABLE "tenant"."tenants" (
     "id" UUID NOT NULL,
-    "name" TEXT NOT NULL,
+    "name" VARCHAR(255) NOT NULL,
     "created_at" TIMESTAMPTZ(6) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "created_by" UUID NOT NULL,
     "updated_at" TIMESTAMPTZ(6),
@@ -174,7 +174,7 @@ CREATE TABLE "tenant"."tenants" (
 CREATE TABLE "tenant"."projects" (
     "id" UUID NOT NULL,
     "tenant_id" UUID NOT NULL,
-    "name" TEXT NOT NULL,
+    "name" VARCHAR(255) NOT NULL,
     "created_at" TIMESTAMPTZ(6) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "created_by" UUID NOT NULL,
     "updated_at" TIMESTAMPTZ(6),
