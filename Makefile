@@ -37,7 +37,7 @@ docker-compose:
 
 .PHONY: db-deploy
 db-deploy:
-	npx prisma migrate deploy --schema=./src/db/schema.prisma
+	npx prisma migrate deploy
 
 .PHONY: db-generate
 db-generate:
@@ -54,13 +54,13 @@ db-env:
 db-migrate:
 	@echo $(CORE_DB_URL)
 	@echo $(CORE_DB_URL_SHADOW)
-	encore exec -- npx prisma migrate dev --schema=./src/db/schema.prisma
+	encore exec -- npx prisma migrate dev
 
 .PHONY: db-reset
 db-reset:
 	@echo $(CORE_DB_URL)
 	@echo $(CORE_DB_URL_SHADOW)
-	encore exec -- npx prisma migrate reset --schema=./src/db/schema.prisma --force
+	encore exec -- npx prisma migrate reset --force
 	encore db reset core
 
 .PHONY: db-seed
@@ -77,7 +77,7 @@ db-seed-prod:
 
 .PHONY: db-status
 db-status:
-	npx prisma migrate status --schema=./src/db/schema.prisma
+	npx prisma migrate status
 
 .PHONY: db-studio
 db-studio:
