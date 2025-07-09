@@ -15,6 +15,8 @@ import {
 import { IsUUID } from "../../../../_shared/validations";
 import { getWorkItemStatusName } from "../../../../_shared/constants";
 import log from "encore.dev/log";
+import { CosmosCounterService } from "../../../domain/services/counter.service";
+
 /**
  * Cosmos DB document structure for items
  * Based on the NoSQL design from initCosmos.ts with embedded project info
@@ -64,7 +66,7 @@ interface CosmosItemDocument {
  */
 export class CosmosItemRepository implements ItemRepository {
   private itemsContainer: Container;
-  private countersContainer: Container;
+  private counterService: CosmosCounterService;
 
   constructor(
     cosmosClient: CosmosClient,
@@ -72,7 +74,9 @@ export class CosmosItemRepository implements ItemRepository {
   ) {
     const database = cosmosClient.database(databaseId);
     this.itemsContainer = database.container("Items");
-    this.countersContainer = database.container("ProjectCounter");
+    const countersContainer = database.container("ProjectCounter");
+
+    this.counterService = new CosmosCounterService(countersContainer);
   }
 
   /**
@@ -82,12 +86,9 @@ export class CosmosItemRepository implements ItemRepository {
     const now = new Date();
     const itemId = uuidv4();
 
-    // Allocate display ID using stored procedure
-    const { resource: displayIdResult } = await this.countersContainer.scripts
-      .storedProcedure("allocateDisplayId")
-      .execute(data.projectId, [data.projectId]);
-
-    const displayId = displayIdResult?.displayId;
+    const displayId = await this.counterService.allocateDisplayId(
+      data.projectId,
+    );
 
     const cosmosDoc: CosmosItemDocument = {
       id: itemId,

@@ -112,82 +112,82 @@ async function main() {
     },
   });
 
-  // Upload stored procedure to projectCounters container for atomic ID allocation
-  const projectCounters = database.container("ProjectCounter");
+  // // Upload stored procedure to projectCounters container for atomic ID allocation
+  // const projectCounters = database.container("ProjectCounter");
 
-  // Check if stored procedure already exists
-  const sprocId = "allocateDisplayId";
-  try {
-    await projectCounters.scripts.storedProcedure(sprocId).read();
-    console.log("✅ allocateDisplayId stored procedure already exists");
-  } catch (error) {
-    // Stored procedure doesn't exist, create it
-    await projectCounters.scripts.storedProcedures.create({
-      id: sprocId,
-      body: `function allocateDisplayId(projectId) {
-        const context = getContext();
-        const collection = context.getCollection();
-        const response = context.getResponse();
-        
-        if (!projectId) {
-          throw new Error('projectId parameter is required');
-        }
-        
-        // Query for the counter document for this project
-        const query = {
-          query: 'SELECT * FROM c WHERE c.projectId = @projectId',
-          parameters: [{ name: '@projectId', value: projectId }]
-        };
-        
-        const isAccepted = collection.queryDocuments(
-          collection.getSelfLink(),
-          query,
-          function(err, documents) {
-            if (err) throw err;
-            
-            if (documents.length === 0) {
-              // First item for this project - create counter
-              const counterDoc = {
-                projectId: projectId,
-                nextDisplayId: 2  // Next ID will be 2
-              };
-              
-              const isAccepted = collection.createDocument(
-                collection.getSelfLink(),
-                counterDoc,
-                function(err, doc) {
-                  if (err) throw err;
-                  response.setBody({ displayId: 1 });  // Return 1 for first item
-                }
-              );
-              
-              if (!isAccepted) throw new Error('Request timeout creating counter');
-              
-            } else {
-              // Counter exists - increment and update
-              const counter = documents[0];
-              const currentDisplayId = counter.nextDisplayId;
-              counter.nextDisplayId = currentDisplayId + 1;
-              
-              const isAccepted = collection.replaceDocument(
-                counter._self,
-                counter,
-                function(err, doc) {
-                  if (err) throw err;
-                  response.setBody({ displayId: currentDisplayId });
-                }
-              );
-              
-              if (!isAccepted) throw new Error('Request timeout updating counter');
-            }
-          }
-        );
-        
-        if (!isAccepted) throw new Error('Request timeout querying counter');
-      }`,
-    });
-    console.log("✅ Created allocateDisplayId stored procedure");
-  }
+  // // Check if stored procedure already exists
+  // const sprocId = "allocateDisplayId";
+  // try {
+  //   await projectCounters.scripts.storedProcedure(sprocId).read();
+  //   console.log("✅ allocateDisplayId stored procedure already exists");
+  // } catch (error) {
+  //   // Stored procedure doesn't exist, create it
+  //   await projectCounters.scripts.storedProcedures.create({
+  //     id: sprocId,
+  //     body: `function allocateDisplayId(projectId) {
+  //       const context = getContext();
+  //       const collection = context.getCollection();
+  //       const response = context.getResponse();
+
+  //       if (!projectId) {
+  //         throw new Error('projectId parameter is required');
+  //       }
+
+  //       // Query for the counter document for this project
+  //       const query = {
+  //         query: 'SELECT * FROM c WHERE c.projectId = @projectId',
+  //         parameters: [{ name: '@projectId', value: projectId }]
+  //       };
+
+  //       const isAccepted = collection.queryDocuments(
+  //         collection.getSelfLink(),
+  //         query,
+  //         function(err, documents) {
+  //           if (err) throw err;
+
+  //           if (documents.length === 0) {
+  //             // First item for this project - create counter
+  //             const counterDoc = {
+  //               projectId: projectId,
+  //               nextDisplayId: 2  // Next ID will be 2
+  //             };
+
+  //             const isAccepted = collection.createDocument(
+  //               collection.getSelfLink(),
+  //               counterDoc,
+  //               function(err, doc) {
+  //                 if (err) throw err;
+  //                 response.setBody({ displayId: 1 });  // Return 1 for first item
+  //               }
+  //             );
+
+  //             if (!isAccepted) throw new Error('Request timeout creating counter');
+
+  //           } else {
+  //             // Counter exists - increment and update
+  //             const counter = documents[0];
+  //             const currentDisplayId = counter.nextDisplayId;
+  //             counter.nextDisplayId = currentDisplayId + 1;
+
+  //             const isAccepted = collection.replaceDocument(
+  //               counter._self,
+  //               counter,
+  //               function(err, doc) {
+  //                 if (err) throw err;
+  //                 response.setBody({ displayId: currentDisplayId });
+  //               }
+  //             );
+
+  //             if (!isAccepted) throw new Error('Request timeout updating counter');
+  //           }
+  //         }
+  //       );
+
+  //       if (!isAccepted) throw new Error('Request timeout querying counter');
+  //     }`,
+  //   });
+  //   console.log("✅ Created allocateDisplayId stored procedure");
+  // }
 }
 
 main().catch((err) => {
