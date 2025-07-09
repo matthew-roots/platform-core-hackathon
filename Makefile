@@ -37,7 +37,7 @@ docker-compose:
 
 .PHONY: db-deploy
 db-deploy:
-	npx prisma migrate deploy
+	npx prisma migrate deploy --schema=./src/db/schema.prisma
 
 .PHONY: db-generate
 db-generate:
@@ -74,6 +74,10 @@ db-seed-dev:
 .PHONY: db-seed-prod
 db-seed-prod:
 	encore exec -- npx tsx ./src/db/seed.ts production
+
+.PHONY: db-status
+db-status:
+	npx prisma migrate status --schema=./src/db/schema.prisma
 
 .PHONY: db-studio
 db-studio:
