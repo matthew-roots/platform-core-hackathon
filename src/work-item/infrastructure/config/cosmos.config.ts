@@ -29,6 +29,9 @@ export function createCosmosClient() {
     return new CosmosClient({
       endpoint: cosmosEndpoint(),
       key: cosmosKey(),
+      connectionPolicy: {
+        enableEndpointDiscovery: false,
+      },
     });
   }
   // Azure Cosmos DB with managed identity
