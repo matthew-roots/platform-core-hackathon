@@ -13,9 +13,9 @@ async function adapter(env: Env) {
 export default {
   earlyAccess: true,
   schema: "./src/db/schema.prisma",
-  migrate: {
-    adapter,
-  },
+  // migrate: {
+  //   adapter,
+  // },
   studio: {
     adapter,
   },
