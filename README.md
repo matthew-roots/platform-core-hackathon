@@ -1,1 +1,339 @@
-# platform-core
+# Platform Core
+
+This repository contains the core backend services for the platform.
+
+## Table of Contents
+
+- [Platform Core](#platform-core)
+  - [Table of Contents](#table-of-contents)
+  - [Introduction](#introduction)
+    - [Domains](#domains)
+    - [API Principles](#api-principles)
+  - [Technology Stack](#technology-stack)
+  - [Local Development](#local-development)
+  - [Authentication](#authentication)
+    - [API Key](#api-key)
+    - [Access Token](#access-token)
+  - [Common Workflows](#common-workflows)
+    - [User Sign-in](#user-sign-in)
+    - [Tenant Selection and Token Exchange](#tenant-selection-and-token-exchange)
+  - [Client SDK](#client-sdk)
+
+## Introduction
+
+This service provides the core backend APIs for the platform, built with Encore.ts and Prisma. It exposes a TypeScript client SDK and an OpenAPI specs that could be used to generate clients in other languages.
+
+### Domains
+
+The application is divided into the following domains:
+
+- **Identity**: Manages user authentication and authorization.
+  - **API Keys**: For programmatic access.
+  - **Users**: For user accounts.
+- **Roles and Permissions**: Manages user roles and their associated permissions.
+- **Tenant and Project management**: Manages tenants and their projects.
+
+### API Principles
+
+The API is designed with the following principles in mind:
+
+- **JSON API-compliant**: The API follows many of the principles of the [JSON API specification](https://jsonapi.org/), including standardized response structures for resources, relationships, and errors.
+- **Tenant-aware**: API endpoints are tenant-aware, meaning that they operate within the context of a specific tenant.
+- **Single Tenant Access**: Each request is scoped to a single tenant.
+- **Authenticated**: All operations require proper authentication. Other services can implement authentication via token provided by Identity service.
+- **Authorization:** All requests must be authorized to operate on a given resource.
+
+## Technology Stack
+
+- **Language**: Typescript
+- **Framework**: [Encore.ts](https://encore.dev/docs/ts)
+- **ORM**: [Prisma](https://www.prisma.io/)
+- **Databases**:
+  - **PostgreSQL**: For all data except for work items.
+  - **Cosmos DB**: For work items.
+- **Testing**:
+  - **[Encore](https://encore.dev/docs/ts/develop/testing)**: Test environment orchestration.
+  - **[Vitest](https://vitest.dev/)**: Run tests.
+  - **[MSW](https://mswjs.io/)**: For mocking API requests.
+  - **[Pactum](https://pactumjs.github.io/)**: For e2e, integration, and contract testing.
+- **Code Quality**:
+  - **[`tsc`](https://www.typescriptlang.org/docs/handbook/compiler-options.html)**: Lint typescript code
+  - **[Biome](https://biomejs.dev/)**: Lint and format code
+
+## Local Development
+
+To get started with local development, follow these steps:
+
+1. **Clone the repository:**
+
+   ```bash
+   git clone <repository-url>
+   cd platform-core
+   ```
+
+2. **Install Encore:**
+
+   Follow the instructions on the [Encore website](https://encore.dev/docs/install) to install the Encore CLI.
+
+3. **Install Node dependencies:**
+
+   ```bash
+   pnpm install
+   ```
+
+4. **Set up the database:**
+
+   ```bash
+   make setup
+   ```
+
+5. **Seed the database with base and dev data:**
+
+   ```bash
+   make db-seed
+   ```
+
+6. **Start the Cosmos DB emulator:**
+
+   ```bash
+   make cosmos-init
+   ```
+
+7. **Start the Encore development server and Prisma Studio:**
+
+   ```bash
+   make dev
+   ```
+
+8. **Lint code:**
+
+   ```bash
+   make lint
+   ```
+
+9. **Run tests:**
+
+   ```bash
+   make test
+   ```
+
+10. **Open the Encore dashboard, Prisma Studio, and Cosmos Explorer in your browser:**
+
+- **Encore Dashboard**: [http://localhost:9400](http://localhost:9400)
+- **Prisma Studio**: [http://localhost:5555](http://localhost:5555)
+- **Cosmos Explorer**: [http://localhost:8081/_explorer/index.html](http://localhost:8081/_explorer/index.html)
+
+## Authentication
+
+Most API requests require authentication. You'll need to include either an API Key or an Access Token in the headers of each request. Here are examples in curl for brevity:
+
+### API Key
+
+```curl
+-H "X-API-Key=..."
+```
+
+### Access Token
+
+```curl
+-H "Authorization: Bearer ..."
+```
+
+## Common Workflows
+
+This section outlines some of the key workflows in the system.
+
+### User Sign-in
+
+```mermaid
+sequenceDiagram
+    participant User
+    participant PlatformCore as Platform Core
+    participant IdentityProvider as Identity Provider (Azure B2C)
+
+    User->>PlatformCore: Wants to sign in
+    PlatformCore->>PlatformCore: Look up domain hint for user's identity provider
+    PlatformCore->>User: Redirect to Identity Provider
+    User->>IdentityProvider: Authenticates with SSO
+    IdentityProvider->>User: Returns token
+    User->>PlatformCore: Presents token
+    PlatformCore->>PlatformCore: Validate token
+    PlatformCore->>PlatformCore: Lookup user by immutable ID (or email for new users)
+    PlatformCore-->>User: Signed in
+```
+
+```yaml
+arazzo: '1.0.0'
+info:
+  title: User Sign-in
+  version: '1.0.0'
+  description: A workflow for a user to sign in.
+sourceDescriptions:
+  - name: Identity
+    url: ./openapi/identity.yaml
+workflows:
+  - workflowId: user-sign-in
+    summary: User Sign-in
+    steps:
+      - stepId: lookup-identity-provider
+        description: Look up the identity provider for the user's email domain.
+        operationId: Identity_GetIdentityProviderByDomain
+        parameters:
+          - name: domain
+            in: query
+            value: $inputs.emailDomain
+      - stepId: authenticate-user
+        description: Authenticate the user with the identity provider.
+        type: event
+      - stepId: validate-token
+        description: Validate the token returned by the identity provider.
+        operationId: Identity_ValidateToken
+        parameters:
+          - name: token
+            in: body
+            value: $steps.authenticate-user.outputs.token
+      - stepId: get-user
+        description: Get the user from the database.
+        operationId: Identity_GetUserByImmutableId
+        parameters:
+          - name: immutableId
+            in: path
+            value: $steps.validate-token.outputs.claims.sub
+```
+
+### Tenant Selection and Token Exchange
+
+```mermaid
+sequenceDiagram
+    participant User
+    participant PlatformCore as Platform Core
+
+    User->>PlatformCore: Selects tenant and requests token exchange
+    PlatformCore->>PlatformCore: Validate SSO access token
+    PlatformCore->>PlatformCore: Lookup user by immutable ID
+    PlatformCore->>PlatformCore: Check if user belongs to tenant
+    PlatformCore->>PlatformCore: Fetch projects and permissions for user in tenant
+    PlatformCore->>User: Return auth access token
+```
+
+```yaml
+arazzo: '1.0.0'
+info:
+  title: Tenant Selection and Token Exchange
+  version: '1.0.0'
+  description: A workflow for a user to select a tenant and exchange their SSO access token for an auth access token.
+sourceDescriptions:
+  - name: Identity
+    url: ./openapi/identity.yaml
+  - name: Tenant
+    url: ./openapi/tenant.yaml
+workflows:
+  - workflowId: tenant-selection-and-token-exchange
+    summary: Tenant Selection and Token Exchange
+    steps:
+      - stepId: validate-sso-token
+        description: Validate the user's SSO access token.
+        operationId: Identity_ValidateToken
+        parameters:
+          - name: token
+            in: body
+            value: $inputs.ssoAccessToken
+      - stepId: get-user
+        description: Get the user from the database.
+        operationId: Identity_GetUserByImmutableId
+        parameters:
+          - name: immutableId
+            in: path
+            value: $steps.validate-sso-token.outputs.claims.sub
+      - stepId: get-user-tenant
+        description: Get the user's tenant.
+        operationId: Tenant_GetUserTenant
+        parameters:
+          - name: userId
+            in: path
+            value: $steps.get-user.outputs.id
+          - name: tenantId
+            in: path
+            value: $inputs.tenantId
+      - stepId: get-tenant-projects
+        description: Get the projects for the tenant.
+        operationId: Tenant_GetTenantProjects
+        parameters:
+          - name: tenantId
+            in: path
+            value: $inputs.tenantId
+      - stepId: get-user-permissions
+        description: Get the user's permissions for the tenant.
+        operationId: Permissions_GetUserPermissions
+        parameters:
+          - name: userId
+            in: path
+            value: $steps.get-user.outputs.id
+          - name: tenantId
+            in: path
+            value: $inputs.tenantId
+      - stepId: generate-auth-token
+        description: Generate an auth access token for the user.
+        operationId: Identity_GenerateAuthToken
+        parameters:
+          - name: userId
+            in: body
+            value: $steps.get-user.outputs.id
+          - name: tenantId
+            in: body
+            value: $inputs.tenantId
+          - name: projects
+            in: body
+            value: $steps.get-tenant-projects.outputs
+          - name: permissions
+            in: body
+            value: $steps.get-user-permissions.outputs
+```
+
+## Client SDK
+
+The best way to explore the client SDK is to use the Encore dashboard. However, here is a brief example of how to use the generated TypeScript client SDK to interact with the services:
+
+```typescript
+import { Client } from '@encore.dev/client';
+
+const client = new Client();
+
+async function main() {
+  // Create a tenant
+  const tenant = await client.Tenant.CreateTenant({
+    name: 'My Tenant',
+  });
+
+  // Create a project
+  const project = await client.Tenant.CreateProject({
+    name: 'My Project',
+    tenantId: tenant.id,
+  });
+
+  // Create a user
+  const user = await client.Identity.CreateUser({
+    email: 'test@example.com',
+  });
+
+  // Associate the user with the project
+  await client.Tenant.AddUserToProject({
+    userId: user.id,
+    projectId: project.id,
+    role: 'annotator',
+  });
+
+  // Look up the user's identity provider
+  const identityProvider = await client.Identity.GetIdentityProviderByDomain({
+    domain: 'example.com',
+  });
+
+  // Exchange the user's SSO access token for an auth access token
+  const authToken = await client.Identity.ExchangeSsoToken({
+    ssoToken: '...',
+    tenantId: tenant.id,
+  });
+}
+
+main();
+```
