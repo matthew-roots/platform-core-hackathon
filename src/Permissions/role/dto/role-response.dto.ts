@@ -5,8 +5,8 @@ import { OmitMetadata, tenantId } from "@/_shared/base-models";
 export interface RoleResponseDto {
   id: Role["id"];
   name: Role["name"];
-  tenantId?: tenantId | null;
+  tenantId?: string | undefined | null;
   permissions?: OmitMetadata<PermissionResponseDto>[];
   createdAt: Date;
-  updatedAt?: Date | null;
+  updatedAt?: Date | undefined | null;
 }
