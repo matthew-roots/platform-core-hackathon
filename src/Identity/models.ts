@@ -2,7 +2,7 @@ import { Header } from "encore.dev/api";
 import { MatchesRegexp } from "encore.dev/validate";
 import { BaseModel, Entity, Scope, tenantId } from "@/_shared/base-models";
 import { IsUUID } from "@/_shared/validations";
-import { Permission, Role } from "@/Permissions/models";
+import type { Permission, Role } from "@/Permissions/models";
 import { Project } from "@/Tenant/models";
 
 export interface ApiKey extends BaseModel {
