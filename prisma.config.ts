@@ -9,7 +9,7 @@ export default {
   earlyAccess: true,
   schema: "./src/db/schema.prisma",
   studio: {
-    async adapter(env: Env) {
+    adapter: async (env: Env) => {
       console.log("Using DB URL", env.CORE_DB_URL);
       return new PrismaPg({ connectionString: env.CORE_DB_URL });
     },

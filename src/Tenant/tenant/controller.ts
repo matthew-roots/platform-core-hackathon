@@ -44,9 +44,6 @@ export class TenantController {
     checkTenantAccess(id);
 
     const data = await tenantService.findById(id);
-    if (!data) {
-      throw APIError.notFound("Tenant not found");
-    }
 
     return singleResponse<TenantResponseDto>({ data });
   }

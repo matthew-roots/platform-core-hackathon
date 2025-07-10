@@ -19,6 +19,14 @@ build:
 test:
 	encore test --fileParallelism=true
 
+.PHONY: lint
+lint: type-check
+	npx biome check --fix
+
+.PHONY: type-check
+type-check:
+	npx tsc --noEmit
+
 .PHONY: cosmos-init
 cosmos-init: docker-compose
 	encore exec -- npx tsx scripts/initCosmos.ts
@@ -46,13 +54,13 @@ db-env:
 db-migrate:
 	@echo $(CORE_DB_URL)
 	@echo $(CORE_DB_URL_SHADOW)
-	encore exec -- npx prisma migrate dev --schema=./src/db/schema.prisma
+	encore exec -- npx prisma migrate dev
 
 .PHONY: db-reset
 db-reset:
 	@echo $(CORE_DB_URL)
 	@echo $(CORE_DB_URL_SHADOW)
-	encore exec -- npx prisma migrate reset --schema=./src/db/schema.prisma --force
+	encore exec -- npx prisma migrate reset --force
 	encore db reset core
 
 .PHONY: db-seed
@@ -66,6 +74,10 @@ db-seed-dev:
 .PHONY: db-seed-prod
 db-seed-prod:
 	encore exec -- npx tsx ./src/db/seed.ts production
+
+.PHONY: db-status
+db-status:
+	npx prisma migrate status
 
 .PHONY: db-studio
 db-studio:

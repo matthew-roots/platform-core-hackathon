@@ -37,9 +37,6 @@ export class UserController {
     }
 
     const data = await userService.findById(id);
-    if (!data) {
-      throw APIError.notFound("User not found");
-    }
 
     return singleResponse<UserResponseDto>({ data });
   }
@@ -54,9 +51,6 @@ export class UserController {
   @ApiPermission(userEntity, "update")
   static async updateUser(user: UpdateUserDto) {
     const data = await userService.update(user.id, user);
-    if (!data) {
-      throw APIError.notFound("User not found");
-    }
 
     return singleResponse<UserResponseDto>({ data });
   }

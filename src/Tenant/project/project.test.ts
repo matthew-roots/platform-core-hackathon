@@ -204,7 +204,7 @@ describe("Project", () => {
     });
 
     await expect(getProjectById({ id: nonExistentProjectId })).rejects.toThrow(
-      "Project not found",
+      "Not found",
     );
   });
 
@@ -384,7 +384,7 @@ describe("Project", () => {
     });
 
     await expect(getProjectById({ id: testProjectId })).rejects.toThrow(
-      "Project not found",
+      "Not found",
     );
   });
 
