@@ -1,4 +1,4 @@
-import type { Role } from "@/Identity/models";
+import type { Role } from "@/Permissions/models";
 import { flattenPermissions } from "@/Permissions/permission/utils";
 
 export function flattenRolePermissions(

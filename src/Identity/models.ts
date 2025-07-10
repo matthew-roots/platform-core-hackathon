@@ -2,6 +2,7 @@ import { Header } from "encore.dev/api";
 import { MatchesRegexp } from "encore.dev/validate";
 import { BaseModel, Entity, Scope, tenantId } from "@/_shared/base-models";
 import { IsUUID } from "@/_shared/validations";
+import { Permission, Role } from "@/Permissions/models";
 import { Project } from "@/Tenant/models";
 
 export interface ApiKey extends BaseModel {
@@ -37,22 +38,6 @@ export interface IdentityProvider extends BaseModel {
   name: string;
   domainHint: string;
   hostnames: string[];
-}
-
-/**
- * Permission is a union of Entity (represented as scope) and one of its Action
- */
-export interface Permission extends BaseModel {
-  scope: Scope;
-  action: string;
-  key: string; //`${Permission["scope"]}:${Permission["action"]}`;
-  tenantId?: tenantId;
-}
-
-export interface Role extends BaseModel {
-  tenantId?: tenantId | null;
-  name: string;
-  permissions: Permission[];
 }
 
 export const UserStatuses = {

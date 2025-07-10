@@ -1,4 +1,4 @@
-import type { Role } from "@/Identity/models";
+import { Role } from "@/Permissions/models";
 import { PermissionResponseDto } from "@/Permissions/permission/dto/permission-response.dto";
 import { OmitMetadata, tenantId } from "@/_shared/base-models";
 
