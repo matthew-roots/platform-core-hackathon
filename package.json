@@ -21,6 +21,7 @@
     "cosmos:init:only": "encore exec -- npx tsx scripts/initCosmos.ts",
     "cosmos:seed:postgres": "encore exec -- npx tsx ./scripts/seedCosmosWithPostgresData.ts",
     "cosmos:seed:standalone": "encore exec -- npx tsx ./src/db/seeders/cosmos-seeder.ts",
+    "test-tag": "encore exec -- npx tsx ./scripts/test-tag-http.ts",
     "test": "vitest run",
     "test:watch": "vitest",
     "test:work-item": "vitest run src/work-item",

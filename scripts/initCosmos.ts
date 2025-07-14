@@ -15,7 +15,7 @@ async function main() {
     id: "Items",
     partitionKey: {
       kind: PartitionKeyKind.MultiHash,
-      paths: ["/tenantId"],
+      paths: ["/tenantId", "/projectId", "/id"],
       version: 2,
     },
     indexingPolicy: {

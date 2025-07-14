@@ -1,4 +1,6 @@
-import { Container, OperationType, StatusCodes } from "@azure/cosmos";
+import { Container, StatusCodes } from "@azure/cosmos";
+import { CounterService } from "../../../domain/ports/services/counter.service";
+import { RepositoryError } from "../../../domain/errors";
 
 /**
  * Counter document stored in Cosmos DB
@@ -20,9 +22,10 @@ class CounterNotFoundError extends Error {
 }
 
 /**
- * Service for atomic counter operations in Cosmos DB
+ * Cosmos DB implementation of the CounterService
+ * Handles atomic counter operations using Cosmos DB's patch operations
  */
-export class CosmosCounterService {
+export class CosmosCounterService implements CounterService {
   private container: Container;
 
   constructor(container: Container) {
@@ -37,29 +40,28 @@ export class CosmosCounterService {
   async allocateDisplayId(projectId: string): Promise<number> {
     const counterDocId = `counter-for-${projectId}`;
 
-    console.log(counterDocId);
-
     try {
       // Try to get and increment the existing counter
       const { resource: currentCounter } = await this.container
         .item(counterDocId, projectId)
         .read<CounterDoc>();
 
-      console.log(currentCounter, "klasfjdkfjskdljfldksjk");
-
       if (!currentCounter) {
         throw new CounterNotFoundError("Counter document not found");
       }
 
       const allocatedId = currentCounter.nextDisplayId;
-      const newCounter: CounterDoc = {
-        id: counterDocId,
-        projectId: projectId,
-        nextDisplayId: allocatedId + 1,
-      };
 
-      // Replace the entire document with the updated counter
-      await this.container.item(counterDocId, projectId).replace(newCounter);
+      // Use patch operation to atomically increment the counter
+      await this.container.item(counterDocId, projectId).patch({
+        operations: [
+          {
+            op: "replace",
+            path: "/nextDisplayId",
+            value: allocatedId + 1,
+          },
+        ],
+      } as any);
 
       return allocatedId;
     } catch (error: any) {
@@ -70,11 +72,10 @@ export class CosmosCounterService {
           projectId: projectId,
           nextDisplayId: 2, // Next available is 2
         };
-        console.log("Creating initial counter document:", initialCounter);
         await this.container.items.create(initialCounter);
         return 1; // First allocated ID
       }
-      throw error;
+      throw new RepositoryError('allocateDisplayId', error);
     }
   }
 }

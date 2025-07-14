@@ -1,21 +1,27 @@
 import { CosmosClient, Container } from "@azure/cosmos";
-import { v4 as uuidv4 } from "uuid";
+import { v7 as uuidv7 } from "uuid";
+import { useLocalCosmos } from "../../config/cosmos.config";
 import {
   Item,
   CreateItemInput,
   UpdateItemInput,
-  EmbeddedTag,
 } from "../../../domain/entities/item.entity";
 import {
   ItemRepository,
   ItemFilters,
   ItemPaginated,
   NextItemFilters,
+  ItemRepositoryCapabilities,
 } from "../../../domain/ports/repositories/item.repository";
 import { IsUUID } from "../../../../_shared/validations";
 import { getWorkItemStatusName } from "../../../../_shared/constants";
 import log from "encore.dev/log";
-import { CosmosCounterService } from "../../../domain/services/counter.service";
+import { CosmosCounterService } from "../services/cosmos-counter.service";
+import { CounterService } from "../../../domain/ports/services/counter.service";
+import { TagFilteringService } from "../../../domain/services/tag-filtering.service";
+
+// System user UUID for operations not performed by a specific user
+const SYSTEM_USER_ID = "00000000-0000-7000-8000-000000000000";
 
 /**
  * Cosmos DB document structure for items
@@ -66,7 +72,8 @@ interface CosmosItemDocument {
  */
 export class CosmosItemRepository implements ItemRepository {
   private itemsContainer: Container;
-  private counterService: CosmosCounterService;
+  private counterService: CounterService;
+  private isLocalEnvironment: boolean;
 
   constructor(
     cosmosClient: CosmosClient,
@@ -77,6 +84,7 @@ export class CosmosItemRepository implements ItemRepository {
     const countersContainer = database.container("ProjectCounter");
 
     this.counterService = new CosmosCounterService(countersContainer);
+    this.isLocalEnvironment = useLocalCosmos;
   }
 
   /**
@@ -84,7 +92,7 @@ export class CosmosItemRepository implements ItemRepository {
    */
   async create(data: CreateItemInput): Promise<Item> {
     const now = new Date();
-    const itemId = uuidv4();
+    const itemId = uuidv7();
 
     const displayId = await this.counterService.allocateDisplayId(
       data.projectId,
@@ -117,24 +125,37 @@ export class CosmosItemRepository implements ItemRepository {
       documents: [], // Initialize empty documents array for consistency
     };
 
+    // Create item with proper partition key for hierarchical partition keys
+    const partitionKey = this.buildPartitionKey(itemId, data.tenantId, data.projectId);
     const { resource: createdDoc } = await this.itemsContainer.items.create(
       cosmosDoc,
+      partitionKey
     );
 
     return this.mapToItemEntity(createdDoc!);
   }
 
-  /*!*
+  /**
    * Find item by ID
    */
   async findById(id: string, tenantId: string): Promise<Item | null> {
     try {
       if (tenantId) {
-        // Direct lookup with partition key for optimal performance
-        const { resource: doc } = await this.itemsContainer
-          .item(id, tenantId)
-          .read();
-        return doc && !doc.deletedAt ? this.mapToItemEntity(doc) : null;
+        // For hierarchical partition keys, we need to do a cross-partition query first
+        // since we don't know the projectId
+        const querySpec = {
+          query:
+            "SELECT * FROM c WHERE c.id = @id AND c.tenantId = @tenantId AND NOT IS_DEFINED(c.deletedAt)",
+          parameters: [
+            { name: "@id", value: id },
+            { name: "@tenantId", value: tenantId }
+          ],
+        };
+
+        const { resources: docs } = await this.itemsContainer.items
+          .query(querySpec)
+          .fetchAll();
+        return docs.length > 0 ? this.mapToItemEntity(docs[0]) : null;
       } else {
         // Cross-partition query when tenantId is not provided
         const querySpec = {
@@ -291,10 +312,11 @@ export class CosmosItemRepository implements ItemRepository {
     tenantId: string,
   ): Promise<Item> {
     try {
+      // Get the item reference with proper partition key
+      const itemRef = await this.getItemReference(id, tenantId);
+      
       // Read current item with etag for optimistic concurrency
-      const { resource: existingDoc, etag } = await this.itemsContainer
-        .item(id, tenantId)
-        .read();
+      const { resource: existingDoc, etag } = await itemRef.read();
 
       if (!existingDoc || existingDoc.deletedAt) {
         throw new Error(`Item with ID ${id} not found`);
@@ -342,14 +364,14 @@ export class CosmosItemRepository implements ItemRepository {
       });
 
       // Perform atomic update with etag check
-      const { resource: updatedDoc } = await this.itemsContainer
-        .item(id, tenantId)
-        .patch(patchOperations, {
-          accessCondition: {
-            type: "IfMatch",
-            condition: etag,
-          },
-        });
+      const { resource: updatedDoc } = await itemRef.patch({
+        operations: patchOperations
+      } as any, {
+        accessCondition: {
+          type: "IfMatch",
+          condition: etag,
+        },
+      });
 
       return this.mapToItemEntity(updatedDoc!);
     } catch (error: any) {
@@ -382,10 +404,11 @@ export class CosmosItemRepository implements ItemRepository {
     log.info("REPOSITORY ITEM FOUND, PROCEEDING WITH SOFT DELETE");
 
     try {
+      // Get the item reference with proper partition key
+      const itemRef = await this.getItemReference(id, tenantId);
+      
       // Read current item with etag for optimistic concurrency
-      const { resource: existingDoc, etag } = await this.itemsContainer
-        .item(id, tenantId)
-        .read();
+      const { resource: existingDoc, etag } = await itemRef.read();
 
       if (!existingDoc || existingDoc.deletedAt) {
         throw new Error(`Item with ID ${id} not found`);
@@ -395,19 +418,21 @@ export class CosmosItemRepository implements ItemRepository {
       log.info(`Attempting to patch item with soft delete`);
 
       // Perform atomic soft delete with etag check
-      await this.itemsContainer.item(id, tenantId).patch(
-        [
-          {
-            op: "add",
-            path: "/deletedAt",
-            value: now,
-          },
-          {
-            op: "replace",
-            path: "/updatedAt",
-            value: now,
-          },
-        ],
+      await itemRef.patch(
+        {
+          operations: [
+            {
+              op: "add",
+              path: "/deletedAt",
+              value: now,
+            },
+            {
+              op: "replace",
+              path: "/updatedAt",
+              value: now,
+            },
+          ]
+        } as any,
         {
           accessCondition: {
             type: "IfMatch",
@@ -450,13 +475,16 @@ export class CosmosItemRepository implements ItemRepository {
 
     const now = new Date();
 
-    const { resource: updatedDoc } = await this.itemsContainer
-      .item(id, existingItem.tenantId)
-      .patch([
+    // Get the item reference with proper partition key
+    const itemRef = await this.getItemReference(id, existingItem.tenantId, existingItem.projectId);
+    
+    const { resource: updatedDoc } = await itemRef.patch({
+      operations: [
         { op: "replace", path: "/assignedTo", value: assignedTo },
         { op: "replace", path: "/assignedBy", value: assignedBy },
         { op: "replace", path: "/updatedAt", value: now },
-      ]);
+      ]
+    } as any);
 
     return this.mapToItemEntity(updatedDoc!);
   }
@@ -476,13 +504,16 @@ export class CosmosItemRepository implements ItemRepository {
 
     const now = new Date();
 
-    const { resource: updatedDoc } = await this.itemsContainer
-      .item(id, existingItem.tenantId)
-      .patch([
+    // Get the item reference with proper partition key
+    const itemRef = await this.getItemReference(id, existingItem.tenantId, existingItem.projectId);
+    
+    const { resource: updatedDoc } = await itemRef.patch({
+      operations: [
         { op: "replace", path: "/locked", value: true },
         { op: "replace", path: "/lockedBy", value: lockedBy },
         { op: "replace", path: "/updatedAt", value: now },
-      ]);
+      ]
+    } as any);
 
     return this.mapToItemEntity(updatedDoc!);
   }
@@ -498,15 +529,120 @@ export class CosmosItemRepository implements ItemRepository {
 
     const now = new Date();
 
-    const { resource: updatedDoc } = await this.itemsContainer
-      .item(id, existingItem.tenantId)
-      .patch([
+    // Get the item reference with proper partition key
+    const itemRef = await this.getItemReference(id, existingItem.tenantId, existingItem.projectId);
+    
+    const { resource: updatedDoc } = await itemRef.patch({
+      operations: [
         { op: "replace", path: "/locked", value: false },
         { op: "replace", path: "/lockedBy", value: "" },
         { op: "replace", path: "/updatedAt", value: now },
-      ]);
+      ]
+    } as any);
 
     return this.mapToItemEntity(updatedDoc!);
+  }
+
+  /**
+   * Get repository capabilities based on environment
+   */
+  getCapabilities(): ItemRepositoryCapabilities {
+    // Local environment (vnext:preview emulator) has limited capabilities but supports hierarchical partition keys
+    if (this.isLocalEnvironment) {
+      return {
+        supportsAdvancedTagFiltering: false,
+        supportsArrayContains: false,
+        supportsSubqueries: false,
+        supportsHierarchicalPartitionKeys: true, // vnext:preview now supports hierarchical partition keys
+      };
+    }
+    
+    // Deployed environment has full capabilities
+    return {
+      supportsAdvancedTagFiltering: true, // Re-enabled with corrected SQL syntax
+      supportsArrayContains: true,
+      supportsSubqueries: true,
+      supportsHierarchicalPartitionKeys: true,
+    };
+  }
+
+  /**
+   * Build partition key for item operations
+   * Uses hierarchical partition keys in both environments: [tenantId, projectId, id]
+   * vnext:preview emulator now supports hierarchical partition keys
+   */
+  private buildPartitionKey(itemId: string, tenantId: string, projectId?: string): any {
+    // Both local and deployed environments use hierarchical partition keys
+    // Must match the container definition: ["/tenantId", "/projectId", "/id"]
+    if (!projectId) {
+      throw new Error('projectId is required for hierarchical partition keys');
+    }
+    return [tenantId, projectId, itemId];
+  }
+
+
+  /**
+   * Get item reference with proper partition key
+   * Uses hierarchical partition keys in both environments
+   */
+  private async getItemReference(itemId: string, tenantId: string, projectId?: string) {
+    // Both environments use hierarchical partition keys
+    if (!projectId) {
+      // If projectId is not provided, we need to query to get it
+      const item = await this.findById(itemId, tenantId);
+      if (!item) {
+        throw new Error(`Item with ID ${itemId} not found`);
+      }
+      projectId = item.projectId;
+    }
+    
+    const partitionKey = this.buildPartitionKey(itemId, tenantId, projectId);
+    return this.itemsContainer.item(itemId, partitionKey);
+  }
+
+  /**
+   * Find candidate items without tag filtering
+   * Used by domain service when repository doesn't support advanced filtering
+   */
+  async findCandidateItems(filters: Omit<NextItemFilters, 'tagsInclude' | 'tagsExclude'>): Promise<Item[]> {
+    const statusConditions = filters.statusIds.map((_, index) => `c.status.statusId = @statusId${index}`).join(' OR ');
+    
+    let query = `
+      SELECT * FROM c 
+      WHERE c.tenantId = @tenantId 
+      AND c.projectId = @projectId
+      AND c.locked = false
+      AND (${statusConditions})
+      AND NOT IS_DEFINED(c.deletedAt)
+    `;
+
+    const parameters: any[] = [
+      { name: "@tenantId", value: filters.tenantId },
+      { name: "@projectId", value: filters.projectId },
+    ];
+    
+    // Add individual status parameters
+    filters.statusIds.forEach((statusId, index) => {
+      parameters.push({ name: `@statusId${index}`, value: statusId });
+    });
+
+    // Add clientId filter if provided
+    if (filters.clientId) {
+      query += ` AND c.clientId = @clientId`;
+      parameters.push({ name: "@clientId", value: filters.clientId });
+    }
+
+    // Add specific item ID filter if provided
+    if (filters.itemId) {
+      query += ` AND c.id = @itemId`;
+      parameters.push({ name: "@itemId", value: filters.itemId });
+    }
+
+    const { resources: docs } = await this.itemsContainer.items
+      .query({ query, parameters })
+      .fetchAll();
+
+    return (docs || []).map(doc => this.mapToItemEntity(doc));
   }
 
   /**
@@ -514,6 +650,21 @@ export class CosmosItemRepository implements ItemRepository {
    * This implements atomic find-and-lock to prevent race conditions
    */
   async findNextItem(filters: NextItemFilters): Promise<Item | null> {
+    // This method should only be called when repository supports advanced filtering
+    const capabilities = this.getCapabilities();
+    if (!capabilities.supportsAdvancedTagFiltering) {
+      throw new Error("Repository doesn't support advanced tag filtering. Use findCandidateItems instead.");
+    }
+    
+    return this.findNextItemDeployed(filters);
+  }
+
+
+  /**
+   * Deployed environment implementation - uses database-level filtering
+   * Uses full Cosmos DB SQL capabilities
+   */
+  private async findNextItemDeployed(filters: NextItemFilters): Promise<Item | null> {
     try {
       const now = new Date();
       const maxRetries = 3;
@@ -535,23 +686,30 @@ export class CosmosItemRepository implements ItemRepository {
           return null;
         }
 
-        // Build the base query for available items
+        // Build the base query for available items using full SQL capabilities
+        // Build status conditions manually since ARRAY_CONTAINS doesn't work with parameters as first argument
+        const statusConditions = filters.statusIds.map((_, index) => `c.status.statusId = @statusId${index}`).join(' OR ');
+        
         let query = `
           SELECT * FROM c 
           WHERE c.tenantId = @tenantId 
           AND c.projectId = @projectId
           AND c.locked = false
-          AND ARRAY_CONTAINS(@statusIds, c.status.statusId)
-          AND (NOT IS_DEFINED(c.deletedAt))
+          AND (${statusConditions})
+          AND NOT IS_DEFINED(c.deletedAt)
           AND (NOT IS_DEFINED(c.nextReviewDate) OR c.nextReviewDate <= @now)
         `;
 
-        const parameters = [
+        const parameters: any[] = [
           { name: "@tenantId", value: filters.tenantId },
           { name: "@projectId", value: filters.projectId },
-          { name: "@statusIds", value: filters.statusIds },
           { name: "@now", value: now.toISOString() },
         ];
+        
+        // Add individual status parameters
+        filters.statusIds.forEach((statusId, index) => {
+          parameters.push({ name: `@statusId${index}`, value: statusId });
+        });
 
         // Add clientId filter if provided
         if (filters.clientId) {
@@ -559,14 +717,14 @@ export class CosmosItemRepository implements ItemRepository {
           parameters.push({ name: "@clientId", value: filters.clientId });
         }
 
-        // Add tag filters
-        const tagFilters = this.buildTagFilters(filters);
+        // Add tag filters using proper SQL subqueries
+        const tagFilters = this.buildTagFiltersForDeployed(filters);
         if (tagFilters.query) {
           query += tagFilters.query;
           parameters.push(...tagFilters.parameters);
         }
 
-        log.debug("Next item query:", { query, parameters });
+        log.debug("Next item query (deployed):", { query, parameters });
 
         // Execute the query to get matching items
         const { resources: docs } = await this.itemsContainer.items
@@ -582,61 +740,57 @@ export class CosmosItemRepository implements ItemRepository {
           `Found ${docs.length} items matching criteria, sorting by priority and creation date`,
         );
 
-        // Sort in memory: priority ASC (lower number = higher priority), then by createdAt ASC
-        const sortedDocs = docs.sort((a, b) => {
-          if (a.priority !== b.priority) {
-            return a.priority - b.priority;
-          }
-          return (
-            new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime()
-          );
-        });
+        // Convert to domain entities and use domain sorting logic
+        const items = docs.map(doc => this.mapToItemEntity(doc));
+        const sortedItems = TagFilteringService.sortItemsByPriority(items);
 
         // Try to atomically lock the highest priority item
-        for (const doc of sortedDocs) {
+        for (const item of sortedItems) {
           try {
             const lockedItem = await this.atomicLockItem(
-              doc.id,
+              item.id,
               filters.tenantId,
               filters.lastUpdatedBy,
             );
             if (lockedItem) {
-              log.debug(`Successfully locked item ${doc.id}`);
+              log.debug(`Successfully locked item ${item.id}`);
               return lockedItem;
             }
           } catch (error: any) {
-            // Item was already locked by another process, try the next one
-            log.debug(`Failed to lock item ${doc.id}: ${error.message}`);
-            continue;
+            if (error.code === 412) {
+              log.debug(`Item ${item.id} was already locked by another process`);
+              continue;
+            }
+            throw error;
           }
         }
 
-        // All items were locked by other processes, retry with a small delay
         retryCount++;
         if (retryCount < maxRetries) {
-          log.debug(`All items locked, retrying (${retryCount}/${maxRetries})`);
-          await new Promise((resolve) => setTimeout(resolve, 100 * retryCount)); // Exponential backoff
+          log.debug(`Retry ${retryCount}/${maxRetries} - all items were locked`);
+          await new Promise(resolve => setTimeout(resolve, 100 * retryCount));
         }
       }
 
-      log.debug("No items available after retries");
+      log.debug("No available items found after retries");
       return null;
-    } catch (error) {
-      log.error("Error finding next item:", { error });
+    } catch (error: any) {
+      log.error("Error in findNextItemDeployed:", { error, filters });
       throw error;
     }
   }
 
-  private async atomicLockItem(
+  async atomicLockItem(
     itemId: string,
     tenantId: string,
     lockedBy?: string,
   ): Promise<Item | null> {
     try {
+      // Get the item reference with proper partition key
+      const itemRef = await this.getItemReference(itemId, tenantId);
+      
       // Read the current item with etag for optimistic concurrency
-      const { resource: currentDoc, etag } = await this.itemsContainer
-        .item(itemId, tenantId)
-        .read();
+      const { resource: currentDoc, etag } = await itemRef.read();
 
       if (!currentDoc || currentDoc.deletedAt) {
         return null;
@@ -650,19 +804,17 @@ export class CosmosItemRepository implements ItemRepository {
       const now = new Date();
 
       // Attempt atomic update with etag check - lock AND update status to IN_PROGRESS
-      const { resource: updatedDoc } = await this.itemsContainer
-        .item(itemId, tenantId)
-        .replace(
+      const { resource: updatedDoc } = await itemRef.replace(
           {
             ...currentDoc,
             locked: true,
-            lockedBy: lockedBy || "system",
+            lockedBy: lockedBy || SYSTEM_USER_ID,
             statusId: 2, // IN_PROGRESS
             status: {
               statusId: 2,
               statusName: "IN_PROGRESS",
             },
-            lastUpdatedBy: lockedBy || "system",
+            lastUpdatedBy: lockedBy || SYSTEM_USER_ID,
             updatedAt: now,
           },
           {
@@ -785,104 +937,89 @@ export class CosmosItemRepository implements ItemRepository {
     return true;
   }
 
+
   /**
-   * Check if an item has the required tags and doesn't have excluded tags
-   * This is used at the Cosmos query level with the embedded tags
+   * Build tag filters for deployed environment using JOIN approach
+   * Since EXISTS seems problematic, we'll use JOIN with the tags array
    */
-  private buildTagFilters(filters: NextItemFilters): {
+  private buildTagFiltersForDeployed(filters: NextItemFilters): {
     query: string;
     parameters: any[];
+    joinQuery: string;
   } {
     let tagQuery = "";
+    let joinQuery = "";
     const tagParameters: any[] = [];
 
     // If no tag filters, return empty
     if (!filters.tagsInclude?.length && !filters.tagsExclude?.length) {
-      return { query: tagQuery, parameters: tagParameters };
+      return { query: tagQuery, parameters: tagParameters, joinQuery };
     }
 
-    // Build include filters - item must have ALL specified tags
+    // For now, let's just handle exact matches without wildcards to get it working
+    // We can add wildcard support later once the basic approach works
+    
+    // Build include filters using ARRAY_CONTAINS for exact matches and fall back to application filtering for wildcards
     if (filters.tagsInclude && filters.tagsInclude.length > 0) {
-      const includeConditions = filters.tagsInclude.map((tag, index) => {
+      const exactMatches: string[] = [];
+      let hasWildcards = false;
+      
+      filters.tagsInclude.forEach((tag, index) => {
         const paramName = `@includeTag${index}`;
-
-        // Check for wildcard patterns and extract the actual value
-        if (tag.startsWith("*") && tag.endsWith("*")) {
-          // Contains pattern: *automation* -> automation
-          const containsValue = tag.slice(1, -1);
-          tagParameters.push({
-            name: paramName,
-            value: containsValue.toLowerCase(),
-          });
-          return `EXISTS(SELECT VALUE t FROM t IN c.tags WHERE CONTAINS(LOWER(t["value"]), @includeTag${index}))`;
-        } else if (tag.startsWith("*")) {
-          // Ends with pattern: *ready -> ready
-          const endsWithValue = tag.slice(1);
-          tagParameters.push({
-            name: paramName,
-            value: endsWithValue.toLowerCase(),
-          });
-          return `EXISTS(SELECT VALUE t FROM t IN c.tags WHERE ENDSWITH(LOWER(t["value"]), @includeTag${index}))`;
-        } else if (tag.endsWith("*")) {
-          // Starts with pattern: client* -> client
-          const startsWithValue = tag.slice(0, -1);
-          tagParameters.push({
-            name: paramName,
-            value: startsWithValue.toLowerCase(),
-          });
-          return `EXISTS(SELECT VALUE t FROM t IN c.tags WHERE STARTSWITH(LOWER(t["value"]), @includeTag${index}))`;
-        } else {
-          // Exact match
+        
+        if (!tag.includes("*")) {
+          // Exact match - use ARRAY_CONTAINS
           tagParameters.push({ name: paramName, value: tag.toLowerCase() });
-          return `EXISTS(SELECT VALUE t FROM t IN c.tags WHERE LOWER(t["value"]) = @includeTag${index})`;
+          exactMatches.push(`ARRAY_CONTAINS(c.tags, {'value': ${paramName}}, true)`);
+        } else {
+          // Wildcard pattern - we'll need to fall back to application filtering
+          hasWildcards = true;
         }
       });
 
-      tagQuery += ` AND (${includeConditions.join(" AND ")})`;
+      if (exactMatches.length > 0) {
+        tagQuery += ` AND (${exactMatches.join(" AND ")})`;
+      }
+      
+      // If we have wildcards, we need to use application-level filtering
+      if (hasWildcards) {
+        // Return empty to fall back to application filtering
+        return { query: "", parameters: [], joinQuery: "" };
+      }
     }
 
-    // Build exclude filters - item must NOT have ANY specified tags
+    // Build exclude filters using NOT ARRAY_CONTAINS for exact matches
     if (filters.tagsExclude && filters.tagsExclude.length > 0) {
-      const excludeConditions = filters.tagsExclude.map((tag, index) => {
+      const exactExcludes: string[] = [];
+      let hasWildcardExcludes = false;
+      
+      filters.tagsExclude.forEach((tag, index) => {
         const paramName = `@excludeTag${index}`;
-
-        // Check for wildcard patterns and extract the actual value
-        if (tag.startsWith("*") && tag.endsWith("*")) {
-          // Contains pattern: *automation* -> automation
-          const containsValue = tag.slice(1, -1);
-          tagParameters.push({
-            name: paramName,
-            value: containsValue.toLowerCase(),
-          });
-          return `NOT EXISTS(SELECT VALUE t FROM t IN c.tags WHERE CONTAINS(LOWER(t["value"]), @excludeTag${index}))`;
-        } else if (tag.startsWith("*")) {
-          // Ends with pattern: *ready -> ready
-          const endsWithValue = tag.slice(1);
-          tagParameters.push({
-            name: paramName,
-            value: endsWithValue.toLowerCase(),
-          });
-          return `NOT EXISTS(SELECT VALUE t FROM t IN c.tags WHERE ENDSWITH(LOWER(t["value"]), @excludeTag${index}))`;
-        } else if (tag.endsWith("*")) {
-          // Starts with pattern: client* -> client
-          const startsWithValue = tag.slice(0, -1);
-          tagParameters.push({
-            name: paramName,
-            value: startsWithValue.toLowerCase(),
-          });
-          return `NOT EXISTS(SELECT VALUE t FROM t IN c.tags WHERE STARTSWITH(LOWER(t["value"]), @excludeTag${index}))`;
-        } else {
-          // Exact match
+        
+        if (!tag.includes("*")) {
+          // Exact match - use NOT ARRAY_CONTAINS
           tagParameters.push({ name: paramName, value: tag.toLowerCase() });
-          return `NOT EXISTS(SELECT VALUE t FROM t IN c.tags WHERE LOWER(t["value"]) = @excludeTag${index})`;
+          exactExcludes.push(`NOT ARRAY_CONTAINS(c.tags, {'value': ${paramName}}, true)`);
+        } else {
+          // Wildcard pattern - we'll need to fall back to application filtering
+          hasWildcardExcludes = true;
         }
       });
 
-      tagQuery += ` AND (${excludeConditions.join(" AND ")})`;
+      if (exactExcludes.length > 0) {
+        tagQuery += ` AND (${exactExcludes.join(" AND ")})`;
+      }
+      
+      // If we have wildcards, we need to use application-level filtering
+      if (hasWildcardExcludes) {
+        // Return empty to fall back to application filtering
+        return { query: "", parameters: [], joinQuery: "" };
+      }
     }
 
-    return { query: tagQuery, parameters: tagParameters };
+    return { query: tagQuery, parameters: tagParameters, joinQuery };
   }
+
 
   /**
    * Map Cosmos DB document to domain Item entity

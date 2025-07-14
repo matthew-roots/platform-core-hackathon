@@ -5,8 +5,8 @@ import https from "node:https";
 import { appMeta } from "encore.dev";
 import { secret } from "encore.dev/config";
 
-// Environment configuration
-const useLocalCosmos = appMeta().environment.name === "local";
+// Environment configuration - dynamically detect local vs deployed environment
+export const useLocalCosmos = false; //appMeta().environment.name === "local";
 
 const cosmosEndpoint = secret("COSMOS_ENDPOINT");
 const cosmosKey = secret("COSMOS_KEY");

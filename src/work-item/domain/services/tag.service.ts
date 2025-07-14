@@ -2,7 +2,7 @@
  * Tag service for managing tags on work items
  */
 
-import { v4 as uuidv4 } from "uuid";
+import { v7 as uuidv7 } from "uuid";
 import { EmbeddedTag } from "../entities/item.entity";
 
 export interface TagOperationResult {
@@ -24,7 +24,7 @@ export class TagService {
   static createTag(name: string): EmbeddedTag {
     const now = new Date();
     return {
-      id: uuidv4(),
+      id: uuidv7(),
       value: name.trim().toLowerCase(),
       createdAt: now,
       updatedAt: now,
