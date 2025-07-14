@@ -1,5 +1,6 @@
 import { Entity, tenantId } from "@/_shared/base-models";
-import { Permission, Subject } from "@/Identity/models";
+import { Subject } from "@/Identity/models";
+import { Permission } from "@/Permissions/models";
 import { Project } from "@/Tenant/models";
 
 export interface IntrospectResponseDto {
