@@ -1,7 +1,8 @@
 datasource db {
-  provider = "postgresql"
-  url      = env("CORE_DB_URL_SHADOW")
-  schemas  = ["identity", "permissions", "tenant"]
+  provider          = "postgresql"
+  shadowDatabaseUrl = env("CORE_DB_URL_SHADOW")
+  url               = env("CORE_DB_URL")
+  schemas           = ["identity", "permissions", "tenant"]
 }
 
 generator client {
@@ -155,7 +156,7 @@ model User {
   id          String     @id @default(uuid(7)) @db.Uuid
   firstName   String?    @map("first_name") @db.VarChar(255)
   lastName    String?    @map("last_name") @db.VarChar(255)
-  email       String     @db.Text
+  email       String     @db.VarChar(255)
   status      UserStatus @default(INVITED)
   activatedAt DateTime?  @map("activated_at") @db.Timestamptz(6)
 
@@ -238,7 +239,7 @@ model UserTenantRole {
 
 model Tenant {
   id        String    @id @default(uuid(7)) @db.Uuid
-  name      String
+  name      String    @db.VarChar(255)
   createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
   createdBy String    @map("created_by") @db.Uuid
   updatedAt DateTime? @updatedAt @map("updated_at") @db.Timestamptz(6)
@@ -249,6 +250,7 @@ model Tenant {
   projects Project[]
   users    ProjectUser[]
 
+  @@unique(name: "tenantNameUnique", [name, deletedAt], map: "tenants_name_unique")
   @@map("tenants")
   @@schema("tenant")
 }
@@ -256,7 +258,7 @@ model Tenant {
 model Project {
   id        String    @default(uuid(7)) @db.Uuid
   tenantId  String    @map("tenant_id") @db.Uuid
-  name      String
+  name      String    @db.VarChar(255)
   createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
   createdBy String    @map("created_by") @db.Uuid
   updatedAt DateTime? @updatedAt @map("updated_at") @db.Timestamptz(6)
@@ -268,6 +270,7 @@ model Project {
   users  ProjectUser[]
 
   @@id(name: "projectId", [tenantId, id])
+  @@unique([tenantId, name, deletedAt], name: "projectNameUnique", map: "projects_name_unique")
   @@map("projects")
   @@schema("tenant")
 }

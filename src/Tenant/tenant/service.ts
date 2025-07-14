@@ -1,7 +1,7 @@
 import log from "encore.dev/log";
 import { APIError } from "encore.dev/api";
 import { getAuthDataOrThrow, getOffset } from "@/_shared/utils";
-import { prisma } from "@/db/connection";
+import { prisma, Prisma } from "@/db/connection";
 import { createDecisionTreeCustomer } from "@/Tenant/tenant/utils";
 import type { TenantService } from "@/Tenant/tenant/interfaces";
 import { ListTenantsDto } from "@/Tenant/tenant/dto/list-tenants.dto";
@@ -53,6 +53,14 @@ export const tenantService: TenantService<TenantResponseDto> = {
 
     try {
       const tenant = await prisma.$transaction(async (tx) => {
+        const existing = await tx.tenant.findFirst({
+          where: { name: data.name, ...notDeleted } satisfies TenantWhereInput,
+        });
+
+        if (existing) {
+          throw APIError.alreadyExists("Tenant with this name already exists");
+        }
+
         const tenant = await tx.tenant.create({
           data: {
             ...data,
@@ -70,6 +78,17 @@ export const tenantService: TenantService<TenantResponseDto> = {
 
       return tenant;
     } catch (error) {
+      if (error instanceof APIError) {
+        throw error;
+      }
+
+      if (error instanceof Prisma.PrismaClientKnownRequestError) {
+        if (error.code === "P2002") {
+          // Handle unique constraint violation
+          throw APIError.alreadyExists("Tenant with this name already exists");
+        }
+      }
+
       const e = error as Error;
       log.error("Error creating tenant", {
         cause: e.cause,
@@ -82,25 +101,36 @@ export const tenantService: TenantService<TenantResponseDto> = {
   update: async (id, data: UpdateTenantDto) => {
     const authData = getAuthDataOrThrow();
 
-    return await prisma.tenant.update({
-      where: { id, ...notDeleted } satisfies TenantWhereUniqueInput,
-      data: {
-        ...data,
-        id,
-        updatedBy: authData.userID,
-      } satisfies TenantUpdateInput,
-    });
+    return _updateIfExists(id, {
+      ...data,
+      updatedBy: authData.userID,
+    } satisfies TenantUpdateInput);
   },
 
-  delete: async (id): Promise<TenantResponseDto> => {
+  delete: async (id) => {
     const authData = getAuthDataOrThrow();
 
-    return await prisma.tenant.update({
-      data: {
-        deletedAt: new Date(),
-        deletedBy: authData.userID,
-      } satisfies TenantUpdateInput,
-      where: { id, ...notDeleted } satisfies TenantWhereUniqueInput,
-    });
+    return _updateIfExists(id, {
+      deletedAt: new Date(),
+      deletedBy: authData.userID,
+    } satisfies TenantUpdateInput);
   },
 };
+
+async function _updateIfExists(
+  id: string,
+  data: TenantUpdateInput,
+): Promise<TenantResponseDto> {
+  try {
+    return await prisma.tenant.update({
+      data,
+      where: { id, ...notDeleted } satisfies TenantWhereUniqueInput,
+    });
+  } catch (error: any) {
+    if (error.code === "P2025") {
+      throw APIError.notFound("Tenant not found");
+    }
+
+    throw APIError.internal("Error updating tenant", error);
+  }
+}

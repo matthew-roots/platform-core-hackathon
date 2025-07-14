@@ -25,14 +25,11 @@ export class UserIdentityController {
   }
 
   static async getUserIdentityByProviderUserId({
-    id: identityProviderUserId,
+    userId: identityProviderUserId,
   }: UserIdentityByProviderUserIdDto) {
     const data = await userIdentityService.findByIdentityProviderUserId(
       identityProviderUserId,
     );
-    if (!data) {
-      throw APIError.notFound("User identity not found");
-    }
 
     return singleResponse<UserIdentityResponseDto>({ data });
   }

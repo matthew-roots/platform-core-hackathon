@@ -10,6 +10,7 @@ import type { CreateProjectDto } from "@/Tenant/project/dto/create-project.dto";
 import type { ProjectByIdDto } from "@/Tenant/project/dto/project-by-id.dto";
 import type { UpdateProjectDto } from "@/Tenant/project/dto/update-project.dto";
 import type { ProjectResponseDto } from "@/Tenant/project/dto/project-response.dto";
+import type { UserProjectDto } from "@/Tenant/project/dto/user-project.dto";
 
 export const listProjects = api<
   ListProjectsDto,
@@ -46,4 +47,17 @@ export const updateProject = api<
 export const deleteProject = api<ProjectByIdDto, NoContentResponse>(
   { auth: true, expose: true, method: "DELETE", path: "/projects/:id" },
   ProjectController.deleteProject,
+);
+
+export const addUserToProject = api<UserProjectDto, SingleResponse<boolean>>(
+  { auth: true, expose: true, method: "POST", path: "/projects/users" },
+  ProjectController.addUserToProject,
+);
+
+export const removeUserFromProject = api<
+  UserProjectDto,
+  SingleResponse<{ success: boolean }>
+>(
+  { auth: true, expose: true, method: "DELETE", path: "/projects/users" },
+  ProjectController.removeUserFromProject,
 );

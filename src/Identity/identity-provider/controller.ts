@@ -42,10 +42,6 @@ export class IdentityProviderController {
       identityProvider,
     );
 
-    if (!data) {
-      throw APIError.notFound("Identity provider not found");
-    }
-
     return singleResponse<IdentityProviderResponseDto>({ data });
   }
 

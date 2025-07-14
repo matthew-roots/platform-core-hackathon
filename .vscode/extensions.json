@@ -1,0 +1,17 @@
+{
+  "recommendations": [
+    "bierner.markdown-mermaid",
+    "biomejs.biome",
+    "davidanson.vscode-markdownlint",
+    "dbaeumer.vscode-eslint",
+    "mikestead.dotenv",
+    "ms-azuretools.vscode-azurepipelines",
+    "ms-vscode.vscode-typescript-next",
+    "prisma.prisma",
+    "redocly.openapi-vs-code",
+    "ryanluker.vscode-coverage-gutters",
+    "typespec.typespec-vscode",
+    "vitest.vitest",
+    "yzhang.markdown-all-in-one"
+  ]
+}

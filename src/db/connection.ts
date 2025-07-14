@@ -1,7 +1,10 @@
+import { DefaultAzureCredential } from "@azure/identity";
 import log from "encore.dev/log";
+import { appMeta } from "encore.dev";
 import { SQLDatabase } from "encore.dev/storage/sqldb";
 import { Prisma, PrismaClient } from "@/db/client/client";
 import { PrismaPg } from "@prisma/adapter-pg";
+import { secret } from "encore.dev/config";
 
 const CoreDB = new SQLDatabase("core", {
   migrations: {
@@ -10,7 +13,56 @@ const CoreDB = new SQLDatabase("core", {
   },
 });
 
-const adapter = new PrismaPg({ connectionString: CoreDB.connectionString });
+const connectionString = CoreDB.connectionString;
+const environment = appMeta().environment;
+
+const host = secret("PGHOST");
+const port = secret("PGPORT");
+const database = secret("PGDATABASE");
+const user = secret("PGUSER");
+
+let adapter: PrismaPg;
+
+log.info("Connection string", {
+  connectionString,
+  host: host(),
+  port: port(),
+  environment: environment.name,
+  type: environment.type,
+});
+
+if (environment.type !== "test" && environment.name !== "local") {
+  // For production-like environments, use Azure AD token for authentication.
+  // This approach uses a password function with pg.Pool to automatically
+  // refresh the short-lived access token whenever a new connection is needed.
+  const credential = new DefaultAzureCredential();
+
+  adapter = new PrismaPg({
+    host: host(),
+    port: port(),
+    user: user(),
+    database: database(),
+    ssl: true,
+    password: async () => {
+      log.info("Using Azure AD token for database connection");
+      const databaseScope =
+        "https://ossrdbms-aad.database.windows.net/.default";
+      const { token } = await credential.getToken(databaseScope);
+      return token;
+    },
+  });
+} else {
+  // For local and test environments, use the direct connection string from Encore
+  adapter = new PrismaPg({ connectionString });
+}
+
+// What wouldn't you do to get 100% coverage with conditional logic that you can't test?
+const errorTarget: Record<string, "stdout" | "event"> = {
+  ephemeral: "stdout",
+  development: "stdout",
+  production: "stdout",
+  test: "event",
+};
 
 const prisma = new PrismaClient({
   adapter,
@@ -21,7 +73,7 @@ const prisma = new PrismaClient({
       level: "query",
     },
     {
-      emit: "stdout",
+      emit: errorTarget[environment.type],
       level: "error",
     },
     {
@@ -36,7 +88,7 @@ const prisma = new PrismaClient({
 });
 
 prisma.$on("query" as never, (event: Prisma.QueryEvent) => {
-  log.trace(`Prisma query`, {
+  log.trace(`prisma:query`, {
     query: event.query.replace(/\"/g, ""), // Replace double quotes with single quotes for better readability
     // Need to update logging of params to avoid leaking sensitive data
     params: JSON.parse(event.params),
@@ -44,4 +96,4 @@ prisma.$on("query" as never, (event: Prisma.QueryEvent) => {
   });
 });
 
-export { prisma };
+export { prisma, Prisma };

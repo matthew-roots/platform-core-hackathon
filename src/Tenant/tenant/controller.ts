@@ -44,9 +44,6 @@ export class TenantController {
     checkTenantAccess(id);
 
     const data = await tenantService.findById(id);
-    if (!data) {
-      throw APIError.notFound("Tenant not found");
-    }
 
     return singleResponse<TenantResponseDto>({ data });
   }
@@ -56,9 +53,6 @@ export class TenantController {
     checkTenantAccess(data.id);
 
     const tenant = await tenantService.update(data.id, data);
-    if (!tenant) {
-      throw APIError.notFound("Tenant not found");
-    }
 
     return singleResponse<TenantResponseDto>({ data: tenant });
   }
@@ -67,10 +61,7 @@ export class TenantController {
   static async deleteTenant({ id }: TenantByIdDto) {
     checkTenantAccess(id);
 
-    const data = await tenantService.delete(id);
-    if (!data) {
-      throw APIError.notFound("Tenant not found");
-    }
+    await tenantService.delete(id);
 
     return noContentResponse();
   }

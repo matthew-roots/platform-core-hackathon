@@ -73,9 +73,6 @@ export class RoleController {
     }
 
     const role = await roleService.update(data.tenantId, data.id, data);
-    if (!role) {
-      throw APIError.notFound("Role not found");
-    }
 
     return singleResponse<RoleResponseDto>({ data: role });
   }

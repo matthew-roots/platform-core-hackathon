@@ -141,6 +141,7 @@ encore.gen.cue
 /.encore
 /encore.gen
 .secrets.local.cue
+infra-config.json
 
 # ignore all folders named prisma/client, 
 # no matter how deep they are
@@ -154,3 +155,5 @@ openapi.yaml
 
 test_scripts/
 test_scripts/**
+.secrets*
+coverage/

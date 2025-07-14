@@ -48,9 +48,6 @@ export class ApiKeyController {
     }
 
     const data = await apiKeyService.findById(authData.tenantId, id);
-    if (!data) {
-      throw APIError.notFound("API key not found");
-    }
 
     return singleResponse<ApiKeyResponseDto>({ data });
   }

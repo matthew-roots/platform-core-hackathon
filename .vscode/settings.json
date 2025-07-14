@@ -1,19 +1,21 @@
 {
   "chat.mcp.enabled": true,
+  "editor.defaultFormatter": "biomejs.biome",
   "editor.formatOnSave": true,
-  "editor.defaultFormatter": "typespec.typespec-vscode",
   "typescript.tsdk": "node_modules\\typescript\\lib",
-  "[json]": {
-    "editor.defaultFormatter": "vscode.json-language-features"
-  },
   "[prisma]": {
     "editor.defaultFormatter": "Prisma.prisma"
   },
-  "[typescript]": {
-    "editor.defaultFormatter": "esbenp.prettier-vscode",
-    "editor.formatOnSave": true
-  },
   "[markdown]": {
     "editor.rulers": [{ "column": 120, "color": "#ff0000c0" }]
-  }
+  },
+  "coverage-gutters.showGutterCoverage": false,
+  "coverage-gutters.showLineCoverage": true,
+  "coverage-gutters.coverageBaseDir": "coverage/**",
+  "coverage-gutters.coverageFileNames": ["cobertura-coverage.xml"],
+  "vitest.nodeEnv": {
+    "ENCORE_RUNTIME_LIB": "/opt/homebrew/Cellar/encore/1.48.8/libexec/runtimes/js/encore-runtime.node"
+  },
+  "vitest.filesWatcherInclude": "**/*.{ts,tsx,js,jsx,json,vue}",
+  "makefile.configureOnOpen": false
 }
