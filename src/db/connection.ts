@@ -1,4 +1,5 @@
 import { DefaultAzureCredential } from "@azure/identity";
+import "@/_shared/azure-logger";
 import log from "encore.dev/log";
 import { appMeta } from "encore.dev";
 import { SQLDatabase } from "encore.dev/storage/sqldb";
@@ -22,14 +23,6 @@ const database = secret("PGDATABASE");
 const user = secret("PGUSER");
 
 let adapter: PrismaPg;
-
-log.info("Connection string", {
-  connectionString,
-  host: host(),
-  port: port(),
-  environment: environment.name,
-  type: environment.type,
-});
 
 if (environment.type !== "test" && environment.name !== "local") {
   // For production-like environments, use Azure AD token for authentication.
