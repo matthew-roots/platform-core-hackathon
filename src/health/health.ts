@@ -71,3 +71,13 @@ export const check = api.raw(
     resp.end(JSON.stringify(response));
   },
 );
+
+export const healthCheck = api(
+  { expose: true, method: "GET", path: "/health" },
+  async (): Promise<HealthCheckResponse> => {
+    return {
+      status: HealthCheckStatus.healthy,
+      info: {},
+    };
+  },
+);
