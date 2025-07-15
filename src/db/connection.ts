@@ -81,7 +81,7 @@ const prisma = new PrismaClient({
 });
 
 prisma.$on("query" as never, (event: Prisma.QueryEvent) => {
-  log.trace(`prisma:query`, {
+  log.info(`prisma:query`, {
     query: event.query.replace(/\"/g, ""), // Replace double quotes with single quotes for better readability
     // Need to update logging of params to avoid leaking sensitive data
     params: JSON.parse(event.params),
