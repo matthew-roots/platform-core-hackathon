@@ -1,12 +1,11 @@
 import { CosmosClient } from "@azure/cosmos";
 import { DefaultAzureCredential } from "@azure/identity";
 import log from "encore.dev/log";
-import https from "node:https";
 import { appMeta } from "encore.dev";
 import { secret } from "encore.dev/config";
 
 // Environment configuration - dynamically detect local vs deployed environment
-export const useLocalCosmos = false; //appMeta().environment.name === "local";
+export const useLocalCosmos = appMeta().environment.name === "local";
 
 const cosmosEndpoint = secret("COSMOS_ENDPOINT");
 const cosmosKey = secret("COSMOS_KEY");
@@ -33,10 +32,6 @@ export function createCosmosClient() {
       connectionPolicy: {
         enableEndpointDiscovery: false,
       },
-      // Allow insecure connections when using local emulator
-      agent: new https.Agent({
-        rejectUnauthorized: false,
-      }),
     });
   }
   // Azure Cosmos DB with managed identity

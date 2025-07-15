@@ -21,16 +21,9 @@
     "start:work-item": "docker compose up -d && encore run",
     "cosmos:init:only": "encore exec -- npx tsx scripts/initCosmos.ts",
     "cosmos:seed:postgres": "encore exec -- npx tsx ./scripts/seedCosmosWithPostgresData.ts",
-    "cosmos:seed:standalone": "encore exec -- npx tsx ./src/db/seeders/cosmos-seeder.ts",
-    "test-tag": "encore exec -- npx tsx ./scripts/test-tag-http.ts",
-    "test:watch": "vitest",
-    "test:work-item": "vitest run src/work-item",
-    "test:work-item:watch": "vitest src/work-item",
-    "verify:work-item": "encore exec -- npx tsx ./scripts/verifyWorkItemEndpoints.ts"
+    "cosmos:seed:standalone": "encore exec -- npx tsx ./src/db/seeders/cosmos-seeder.ts"
   },
   "devDependencies": {
-    "@types/bcrypt": "^5.0.2",
-    "@types/uuid": "^10.0.0",
     "@biomejs/biome": "2.0.6",
     "@faker-js/faker": "^9.9.0",
     "@types/jsonwebtoken": "^9.0.10",
