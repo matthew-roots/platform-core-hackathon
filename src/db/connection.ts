@@ -1,4 +1,4 @@
-import { DefaultAzureCredential } from "@azure/identity";
+import { ManagedIdentityCredential } from "@azure/identity";
 import "@/_shared/azure-logger";
 import log from "encore.dev/log";
 import { appMeta } from "encore.dev";
@@ -28,7 +28,7 @@ if (environment.type !== "test" && environment.name !== "local") {
   // For production-like environments, use Azure AD token for authentication.
   // This approach uses a password function with pg.Pool to automatically
   // refresh the short-lived access token whenever a new connection is needed.
-  const credential = new DefaultAzureCredential();
+  const credential = new ManagedIdentityCredential();
 
   adapter = new PrismaPg({
     host: host(),
