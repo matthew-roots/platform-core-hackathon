@@ -45,11 +45,10 @@ export const check = api.raw(
     const workItemStatus = handlePromiseResult("workItem", workItemPromise);
 
     let status: HealthCheckStatus = HealthCheckStatus.healthy;
-    for (const s of Object.values(statuses)) {
-      log.debug(`Service status: ${s}`);
-      if (s !== HealthCheckStatus.healthy) {
+    for (const service in statuses) {
+      log.debug(`Service ${service} status: ${statuses[service]}`);
+      if (statuses[service] !== HealthCheckStatus.healthy) {
         status = HealthCheckStatus.unhealthy;
-        break;
       }
     }
 
