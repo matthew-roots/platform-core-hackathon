@@ -4,7 +4,7 @@ export CORE_DB_URL_SHADOW := $(shell encore db conn-uri core --shadow)
 .PHONY: db-generate db-migrate db-reset db-seed db-status db-studio db-url db-url-shadow openapi-identity openapi-permissions openapi-tenant
 
 .PHONY: setup
-setup: db-generate db-migrate cosmos-run cosmos-init
+setup: pnpm-install local-secrets db-generate db-migrate cosmos-run cosmos-init
 
 .PHONY: dev
 dev:
@@ -83,6 +83,10 @@ db-status:
 db-studio:
 	npx prisma studio
 
+.PHONY: local-secrets
+local-secrets:
+	cp -n .secrets.local.cue.sample .secrets.local.cue
+
 .PHONY: openapi-identity
 openapi-identity:
 	encore gen client --lang=openapi --services=Identity -o ./openapi/identity.json && npx json2yaml ./openapi/identity.json > ./openapi/identity.yaml
@@ -98,3 +102,7 @@ openapi-tenant:
 .PHONY: openapi-work-item
 openapi-work-item:
 	encore gen client --lang=openapi --services=work-item -o ./openapi/work-item.json && npx json2yaml ./openapi/work-item.json > ./openapi/work-item.yaml
+
+.PHONY: pnpm-install
+pnpm-install:
+	pnpm install
