@@ -23,7 +23,7 @@ const issuer = "https://platform.rootsautomation.com";
 const audience = "https://platform.rootsautomation.com";
 const expiresIn = 3600; // 1 hour
 const jwksCacheMaxAge = 600000; // 10 minutes
-const privateKey = secret("JWT_PRIVATE_KEY");
+const privateKey = secret("IDENTITY_JWT_SIGNING_KEY");
 
 export const acceptedIssuers: AcceptedIssuer[] = [
   {

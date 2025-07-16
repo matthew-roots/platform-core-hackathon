@@ -11,48 +11,48 @@
       "type": "key",
       "id": 1,
       "key": {
-        "$env": "SERVICE_API_KEY"
+        "$env": "CORE_SERVICE_AUTH_KEY"
       }
     }
   ],
   "secrets": {
-    "JWT_PRIVATE_KEY": {
-      "$env": "JWT_PRIVATE_KEY"
+    "IDENTITY_JWT_SIGNING_KEY": {
+      "$env": "IDENTITY_JWT_SIGNING_KEY"
     },
-    "COSMOS_ENDPOINT": {
-      "$env": "COSMOS_ENDPOINT"
+    "WORKITEM_DB_HOST": {
+      "$env": "WORKITEM_DB_HOST"
     },
-    "COSMOS_KEY": {
-      "$env": "COSMOS_KEY"
+    "WORKITEM_DB_KEY": {
+      "$env": "WORKITEM_DB_KEY"
     },
-    "COSMOS_WORK_ITEM_DATABASE_ID": {
-      "$env": "COSMOS_WORK_ITEM_DATABASE_ID"
+    "WORKITEM_DB_NAME": {
+      "$env": "WORKITEM_DB_NAME"
     },
     "DECISION_TREE_SUBSCRIPTION_KEY": {
       "$env": "DECISION_TREE_SUBSCRIPTION_KEY"
     },
-    "PGHOST": {
-      "$env": "PGHOST"
+    "CORE_DB_HOST": {
+      "$env": "CORE_DB_HOST"
     },
-    "PGPORT": {
-      "$env": "PGPORT"
+    "CORE_DB_PORT": {
+      "$env": "CORE_DB_PORT"
     },
-    "PGUSER": {
-      "$env": "PGUSER"
+    "CORE_DB_USER": {
+      "$env": "CORE_DB_USER"
     },
-    "PGDATABASE": {
-      "$env": "PGDATABASE"
+    "CORE_DB_NAME": {
+      "$env": "CORE_DB_NAME"
     }
   },
   "sql_servers": [
     {
-      "host": "--PGHOST--",
+      "host": "--CORE_DB_HOST--",
       "databases": {
         "core": {
-          "name": "--PGDATABASE--",
-          "username": "--PGUSER--",
+          "name": "--CORE_DB_NAME--",
+          "username": "--CORE_DB_USER--",
           "password": {
-            "$env": "PGPASSWORD"
+            "$env": "CORE_DB_PASSWORD"
           },
           "min_connections": 10,
           "max_connections": 100

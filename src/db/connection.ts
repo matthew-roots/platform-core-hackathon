@@ -17,11 +17,11 @@ const CoreDB = new SQLDatabase("core", {
 const connectionString = CoreDB.connectionString;
 const environment = appMeta().environment;
 
-const host = secret("PGHOST");
-const port = secret("PGPORT");
-const database = secret("PGDATABASE");
+const host = secret("CORE_DB_HOST");
+const port = secret("CORE_DB_PORT");
+const database = secret("CORE_DB_NAME");
 
-const user = secret("PGUSER");
+const user = secret("CORE_DB_USER");
 
 let adapter: PrismaPg;
 
