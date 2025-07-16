@@ -1,6 +1,6 @@
 import log from "encore.dev/log";
 import { randomBytes } from "crypto";
-import { compare, hash } from "bcrypt";
+import { compare, hash } from "@node-rs/bcrypt";
 import { APIError } from "encore.dev/api";
 import { Permissions } from "~encore/clients";
 import { getAuthDataOrThrow, getOffset, omitMetadata } from "@/_shared/utils";
@@ -112,7 +112,7 @@ export const apiKeyService: ApiKeyService<ApiKeyResponseDto> = {
     };
   },
 
-  update: async (): Promise<ApiKeyResponseDto | null> => {
+  update: async (): Promise<ApiKeyResponseDto> => {
     throw APIError.unimplemented(
       "Update operation is not supported for API keys",
     );

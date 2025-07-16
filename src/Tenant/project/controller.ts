@@ -52,9 +52,6 @@ export class ProjectController {
     checkProjectAccess(id);
 
     const data = await projectService.findById(authData.tenantId, id);
-    if (!data) {
-      throw APIError.notFound("Project not found");
-    }
 
     return singleResponse<ProjectResponseDto>({ data });
   }
@@ -70,6 +67,7 @@ export class ProjectController {
       project.id,
       project,
     );
+
     return singleResponse<ProjectResponseDto>({ data });
   }
 

@@ -58,7 +58,15 @@ export function omitMetadata<T extends Record<string, any>>(
   return clean as OmitMetadata<T>;
 }
 
-export function singleResponse<T>({ data }: { data: T }): SingleResponse<T> {
+export function singleResponse<T>({
+  data,
+}: {
+  data: T | null;
+}): SingleResponse<T> {
+  if (!data) {
+    throw APIError.notFound("Not found");
+  }
+
   return {
     data,
   };

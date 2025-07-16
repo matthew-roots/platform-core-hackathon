@@ -1,5 +1,5 @@
 import { tenantId } from "@/_shared/base-models";
-import type { Permission } from "@/Identity/models";
+import type { Permission } from "@/Permissions/models";
 
 export interface PermissionResponseDto {
   id: Permission["id"];

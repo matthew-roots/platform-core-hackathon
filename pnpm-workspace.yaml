@@ -2,3 +2,12 @@ onlyBuiltDependencies:
   - '@prisma/client'
   - '@prisma/engines'
   - prisma
+  - '@node-rs/bcrypt'
+  - '@node-rs/jsonwebtoken'
+supportedArchitectures:
+  os:
+  - darwin
+  - linux
+  cpu:
+  - x64
+  - arm64

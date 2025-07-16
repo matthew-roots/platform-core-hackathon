@@ -27,8 +27,8 @@
     "verify:work-item": "encore exec -- npx tsx ./scripts/verifyWorkItemEndpoints.ts"
   },
   "devDependencies": {
+    "@biomejs/biome": "2.0.6",
     "@faker-js/faker": "^9.9.0",
-    "@types/bcrypt": "^5.0.2",
     "@types/jsonwebtoken": "^9.0.10",
     "@types/node": "^22.16.0",
     "@vitest/coverage-v8": "^3.2.4",
@@ -48,12 +48,10 @@
     "@node-rs/jsonwebtoken": "^0.5.9",
     "@prisma/adapter-pg": "^6.11.1",
     "@prisma/client": "^6.11.1",
-    "bcrypt": "^6.0.0",
     "db": "link:src/db/client",
-    "encore.dev": "^1.48.8",
+    "encore.dev": "^1.48.9",
     "graphql": "^16.11.0",
     "graphql-request": "^7.2.0",
-    "jsonwebtoken": "^9.0.2",
     "jwks-rsa": "^3.2.0",
     "kysely": "^0.28.2",
     "prisma-extension-soft-delete": "^2.0.1",
