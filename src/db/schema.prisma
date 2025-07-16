@@ -1,8 +1,7 @@
 datasource db {
-  provider          = "postgresql"
-  shadowDatabaseUrl = env("CORE_DB_URL_SHADOW")
-  url               = env("CORE_DB_URL")
-  schemas           = ["identity", "permissions", "tenant"]
+  provider = "postgresql"
+  url      = env("CORE_DB_URL_SHADOW")
+  schemas  = ["identity", "permissions", "tenant"]
 }
 
 generator client {
