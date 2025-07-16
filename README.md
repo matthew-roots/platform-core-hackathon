@@ -75,49 +75,49 @@ To get started with local development, follow these steps:
 
    Follow the instructions on the [Encore website](https://encore.dev/docs/install) to install the Encore CLI.
 
-3. **Install Node dependencies:**
+3. **Set up the environment:**
 
-   ```bash
-   pnpm install
-   ```
-
-4. **Set up the database:**
+   This command handles the initial one-time setup. It will:
+   - Install Node modules
+   - Create a local secrets file (`.secrets.local.cue`) from the sample if it doesn't exist.
+   - Start the Cosmos DB emulator using Docker.
+   - Initialize the Cosmos DB containers.
+   - Generate the Prisma client.
+   - Run database migrations for PostgreSQL.
 
    ```bash
    make setup
    ```
 
-5. **Seed the database with base and dev data:**
+4. **Seed the databases:**
+
+   Populate the PostgreSQL and Cosmos DB databases with test data.
 
    ```bash
    make db-seed
    ```
 
-6. **Start the Cosmos DB emulator:**
+5. **Start the development server:**
 
-   ```bash
-   make cosmos-init
-   ```
-
-7. **Start the Encore development server and Prisma Studio:**
+   This starts the Encore development server, which also makes Prisma Studio available.
 
    ```bash
    make dev
    ```
 
-8. **Lint code:**
+6. **Lint code:**
 
    ```bash
    make lint
    ```
 
-9. **Run tests:**
+7. **Run tests:**
 
    ```bash
    make test
    ```
 
-10. **Open the Encore dashboard, Prisma Studio, and Cosmos Explorer in your browser:**
+8. **Explore the services:**
 
 - **Encore Dashboard**: [http://localhost:9400](http://localhost:9400)
 - **Prisma Studio**: [http://localhost:5555](http://localhost:5555)
