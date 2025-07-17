@@ -1,17 +1,13 @@
-import type { PrismaConfig } from "prisma";
+import { defineConfig } from "prisma/config";
 import { PrismaPg } from "@prisma/adapter-pg";
 
-type Env = {
-  CORE_DB_URL: string;
-};
-
-export default {
+export default defineConfig({
   earlyAccess: true,
   schema: "./src/db/schema.prisma",
   studio: {
-    adapter: async (env: Env) => {
-      console.log("Using DB URL", env.CORE_DB_URL);
-      return new PrismaPg({ connectionString: env.CORE_DB_URL });
+    adapter: async () => {
+      console.log("Using DB URL", process.env.CORE_DB_URL);
+      return new PrismaPg({ connectionString: process.env.CORE_DB_URL! });
     },
   },
-} satisfies PrismaConfig<Env>;
+});
