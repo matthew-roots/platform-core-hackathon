@@ -1,13 +1,4 @@
 import { api, APIError, ErrCode } from "encore.dev/api";
-import { ItemService } from "../../domain/services/item.service";
-import { CosmosItemRepository } from "../adapters/repositories/cosmos-item.repository";
-import { CreateItemUseCase } from "../../application/use-cases/items/create-item.usecase";
-import { GetItemUseCase } from "../../application/use-cases/items/get-item.usecase";
-import { UpdateItemUseCase } from "../../application/use-cases/items/update-item.usecase";
-import { DeleteItemUseCase } from "../../application/use-cases/items/delete-item.usecase";
-import { ListItemsUseCase } from "../../application/use-cases/items/list-items.usecase";
-import { GetNextItemUseCase } from "../../application/use-cases/items/get-next-item.usecase";
-import { RequeueItemUseCase } from "../../application/use-cases/items/requeue-item.usecase";
 import {
   CreateItemRequestDto,
   UpdateItemRequestDto,
@@ -21,15 +12,12 @@ import {
   PaginatedListResponse,
 } from "../../../_shared/responses";
 import { IsUUID } from "../../../_shared/validations";
-import { getCosmosConfig } from "../config/cosmos.config";
+import { getDependencyContainer } from "../config/dependencies";
 import log from "encore.dev/log";
 import { paginatedResponse, singleResponse } from "@/_shared/utils";
-import { faker } from "@faker-js/faker";
 
-// Set up dependencies using the hexagonal architecture pattern
-const { client, databaseId } = getCosmosConfig();
-const itemRepository = new CosmosItemRepository(client, databaseId); // Use CosmosDB repository with configuration
-const itemService = new ItemService(itemRepository);
+// Get dependencies from the container
+const container = getDependencyContainer();
 
 /**
  * Get authenticated user data with validation
@@ -38,23 +26,15 @@ const itemService = new ItemService(itemRepository);
 function getValidatedAuthData() {
   // Return mock auth data for development/testing
   // TODO: Remove this mock when auth services are ready
-  // Use the same faker seed (88) as the seeders for consistent data
-  faker.seed(88); // Same seed as seeder config
-
-  // Generate the first tenant ID (matches TenantSeeder pattern)
-  const firstTenantId = faker.string.uuid();
-
-  // Generate project IDs for that tenant (matches ProjectSeeder pattern)
-  const projectIds = [faker.string.uuid(), faker.string.uuid()];
-
-  // Reset faker state to avoid affecting other parts of the application
-  faker.seed();
-
+  // Using consistent IDs for testing purposes
   return {
     userID: "12345678-1234-5678-9012-123456789012", // Mock user ID
     userType: "user" as any, // Mock user type - avoiding SubjectType import
-    tenantId: firstTenantId, // Uses same pattern as TenantSeeder
-    projectIds: projectIds, // Uses same pattern as ProjectSeeder
+    tenantId: "01234567-89ab-7def-8123-456789abcdef", // Fixed tenant ID for testing
+    projectIds: [
+      "01234567-89ab-7def-8123-456789abcde0", // Fixed project ID 1
+      "01234567-89ab-7def-8123-456789abcde1", // Fixed project ID 2
+    ],
     permissions: [
       "workItems:create",
       "workItems:read",
@@ -64,13 +44,16 @@ function getValidatedAuthData() {
     ], // Mock permissions
   };
 }
-const createItemUseCase = new CreateItemUseCase(itemService);
-const getItemUseCase = new GetItemUseCase(itemService);
-const updateItemUseCase = new UpdateItemUseCase(itemService);
-const deleteItemUseCase = new DeleteItemUseCase(itemService);
-const listItemsUseCase = new ListItemsUseCase(itemService);
-const getNextItemUseCase = new GetNextItemUseCase(itemService);
-const requeueItemUseCase = new RequeueItemUseCase(itemService);
+// Extract use cases from container
+const {
+  createItemUseCase,
+  getItemUseCase,
+  updateItemUseCase,
+  deleteItemUseCase,
+  listItemsUseCase,
+  getNextItemUseCase,
+  requeueItemUseCase,
+} = container;
 
 /**
  * Create a new item

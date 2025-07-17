@@ -20,6 +20,15 @@ export interface ItemRepository {
   assignItem(id: string, assignedTo: string, assignedBy: string, tenantId?: string): Promise<Item>;
   lockItem(id: string, lockedBy: string, tenantId: string): Promise<Item>;
   unlockItem(id: string, tenantId?: string): Promise<Item>;
+  
+  // Repository capabilities
+  getCapabilities(): ItemRepositoryCapabilities;
+  
+  // Alternative method for when repository doesn't support advanced filtering
+  findCandidateItems(filters: Omit<NextItemFilters, 'tagsInclude' | 'tagsExclude'>): Promise<Item[]>;
+  
+  // Atomic locking method for use by domain service
+  atomicLockItem(itemId: string, tenantId: string, lockedBy: string): Promise<Item | null>;
 }
 
 // Pagination and filtering interfaces
@@ -50,4 +59,11 @@ export interface NextItemFilters {
   tagsExclude?: string[];
   statusIds: number[]; // Array of allowed status IDs (queued, deferred, retrying)
   lastUpdatedBy?: string; // User ID for locking the item
+}
+
+export interface ItemRepositoryCapabilities {
+  supportsAdvancedTagFiltering: boolean;
+  supportsArrayContains: boolean;
+  supportsSubqueries: boolean;
+  supportsHierarchicalPartitionKeys: boolean;
 }

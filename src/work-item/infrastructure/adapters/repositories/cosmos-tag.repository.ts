@@ -6,6 +6,8 @@ import {
   TagService,
 } from "../../../domain/services/tag.service";
 import { IsUUID } from "../../../../_shared/validations";
+import { ItemRepositoryCapabilities } from "../../../domain/ports/repositories/item.repository";
+import { useLocalCosmos } from "../../config/cosmos.config";
 
 /**
  * Cosmos DB implementation of the TagRepository
@@ -13,6 +15,7 @@ import { IsUUID } from "../../../../_shared/validations";
  */
 export class CosmosTagRepository implements TagRepository {
   private itemsContainer: Container;
+  private isLocalEnvironment: boolean;
 
   constructor(
     cosmosClient: CosmosClient,
@@ -20,6 +23,80 @@ export class CosmosTagRepository implements TagRepository {
   ) {
     const database = cosmosClient.database(databaseId);
     this.itemsContainer = database.container("Items");
+    this.isLocalEnvironment = useLocalCosmos;
+  }
+
+  /**
+   * Get repository capabilities based on environment
+   *
+   */
+  getCapabilities(): ItemRepositoryCapabilities {
+    // Local environment (vnext:preview emulator) has limited capabilities but supports hierarchical partition keys
+    if (this.isLocalEnvironment) {
+      return {
+        supportsAdvancedTagFiltering: false,
+        supportsArrayContains: false,
+        supportsSubqueries: false,
+        supportsHierarchicalPartitionKeys: true, // vnext:preview now supports hierarchical partition keys
+      };
+    }
+    return {
+      supportsAdvancedTagFiltering: true,
+      supportsArrayContains: true,
+      supportsSubqueries: true,
+      supportsHierarchicalPartitionKeys: true,
+    };
+  }
+
+  /**
+   * Build partition key for item operations
+   * Uses hierarchical partition keys in both environments: [tenantId, projectId, id]
+   * vnext:preview emulator now supports hierarchical partition keys
+   */
+  private buildPartitionKey(
+    itemId: string,
+    tenantId: string,
+    projectId?: string,
+  ): any {
+    // Both local and deployed environments use hierarchical partition keys  
+    // Must match the container definition: ["/tenantId", "/projectId", "/id"]
+    if (!projectId) {
+      throw new Error("projectId is required for hierarchical partition keys");
+    }
+    return [tenantId, projectId, itemId];
+  }
+
+  /**
+   * Get item reference with proper partition key
+   * Uses hierarchical partition keys in both environments
+   */
+  private async getItemReference(
+    itemId: string,
+    tenantId: string,
+    projectId?: string,
+  ) {
+    // Both environments use hierarchical partition keys
+    if (!projectId) {
+      // Query to get the projectId if not provided
+      const querySpec = {
+        query:
+          "SELECT * FROM c WHERE c.id = @id AND c.tenantId = @tenantId AND NOT IS_DEFINED(c.deletedAt)",
+        parameters: [
+          { name: "@id", value: itemId },
+          { name: "@tenantId", value: tenantId },
+        ],
+      };
+      const { resources: docs } = await this.itemsContainer.items
+        .query(querySpec)
+        .fetchAll();
+      if (docs.length === 0) {
+        throw new Error(`Item with ID ${itemId} not found`);
+      }
+      projectId = docs[0].projectId;
+    }
+
+    const partitionKey = this.buildPartitionKey(itemId, tenantId, projectId);
+    return this.itemsContainer.item(itemId, partitionKey);
   }
 
   /**
@@ -60,10 +137,9 @@ export class CosmosTagRepository implements TagRepository {
       throw new Error(validation.error);
     }
 
-    // Get the current item
-    const { resource: item } = await this.itemsContainer
-      .item(itemId, tenantId)
-      .read();
+    // Get the current item using proper partition key
+    const itemRef = await this.getItemReference(itemId, tenantId);
+    const { resource: item } = await itemRef.read();
     if (!item || item.deletedAt) {
       throw new Error(`Item with ID ${itemId} not found`);
     }
@@ -87,7 +163,7 @@ export class CosmosTagRepository implements TagRepository {
       op: "replace" | "add";
       path: string;
       value: any;
-    }> = [{ op: "replace", path: "/updatedAt", value: now }];
+    }> = [{ op: "replace", path: "/updatedAt", value: now.toISOString() }];
 
     if (item.tags) {
       // Tags field exists, replace it
@@ -105,7 +181,21 @@ export class CosmosTagRepository implements TagRepository {
       });
     }
 
-    await this.itemsContainer.item(itemId, tenantId).patch(patchOperations);
+    // Try replace operation instead of patch for vnext:preview compatibility
+    if (this.isLocalEnvironment) {
+      // For local environment, use replace to avoid vnext:preview patch issues
+      const updatedItem = {
+        ...item,
+        tags: cosmosTagsFormat,
+        updatedAt: now.toISOString()
+      };
+      await itemRef.replace(updatedItem);
+    } else {
+      // For deployed environment, use patch operations
+      await itemRef.patch({
+        operations: patchOperations,
+      } as any);
+    }
 
     return updatedTags;
   }
@@ -118,10 +208,9 @@ export class CosmosTagRepository implements TagRepository {
     tenantId: string & IsUUID,
     tagIds: string[],
   ): Promise<EmbeddedTag[]> {
-    // Get the current item
-    const { resource: item } = await this.itemsContainer
-      .item(itemId, tenantId)
-      .read();
+    // Get the current item using proper partition key
+    const itemRef = await this.getItemReference(itemId, tenantId);
+    const { resource: item } = await itemRef.read();
     if (!item || item.deletedAt) {
       throw new Error(`Item with ID ${itemId} not found`);
     }
@@ -137,10 +226,24 @@ export class CosmosTagRepository implements TagRepository {
 
     // Update the item with modified tags
     const now = new Date();
-    await this.itemsContainer.item(itemId, tenantId).patch([
-      { op: "replace" as const, path: "/tags", value: cosmosTagsFormat },
-      { op: "replace" as const, path: "/updatedAt", value: now },
-    ]);
+    
+    if (this.isLocalEnvironment) {
+      // For local environment, use replace to avoid vnext:preview patch issues
+      const updatedItem = {
+        ...item,
+        tags: cosmosTagsFormat,
+        updatedAt: now.toISOString()
+      };
+      await itemRef.replace(updatedItem);
+    } else {
+      // For deployed environment, use patch operations
+      await itemRef.patch({
+        operations: [
+          { op: "replace" as const, path: "/tags", value: cosmosTagsFormat },
+          { op: "replace" as const, path: "/updatedAt", value: now.toISOString() },
+        ],
+      } as any);
+    }
 
     return updatedTags;
   }
@@ -152,9 +255,8 @@ export class CosmosTagRepository implements TagRepository {
     itemId: string & IsUUID,
     tenantId: string & IsUUID,
   ): Promise<EmbeddedTag[]> {
-    const { resource: item } = await this.itemsContainer
-      .item(itemId, tenantId)
-      .read();
+    const itemRef = await this.getItemReference(itemId, tenantId);
+    const { resource: item } = await itemRef.read();
     if (!item || item.deletedAt) {
       throw new Error(`Item with ID ${itemId} not found`);
     }
@@ -204,22 +306,21 @@ export class CosmosTagRepository implements TagRepository {
     projectId: string & IsUUID,
     tenantId: string & IsUUID,
   ): Promise<string[]> {
-    const normalizedTagValue = tagValue.toLowerCase();
-
+    // Try with bracket notation for property access
     const querySpec = {
       query: `
-        SELECT c.id 
-        FROM c 
-        JOIN tag IN c.tags
-        WHERE c.tenantId = @tenantId 
-        AND c.projectId = @projectId 
-        AND NOT IS_DEFINED(c.deletedAt)
-        AND LOWER(tag.value) = @tagValue
+        SELECT DISTINCT c["id"]
+        FROM c
+        JOIN tag IN c["tags"]
+        WHERE c["tenantId"] = @tenantId 
+        AND c["projectId"] = @projectId 
+        AND NOT IS_DEFINED(c["deletedAt"])
+        AND tag["value"] = @tagValue
       `,
       parameters: [
         { name: "@tenantId", value: tenantId },
         { name: "@projectId", value: projectId },
-        { name: "@tagValue", value: normalizedTagValue },
+        { name: "@tagValue", value: tagValue },
       ],
     };
 

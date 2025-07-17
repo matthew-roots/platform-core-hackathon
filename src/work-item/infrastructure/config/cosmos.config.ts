@@ -4,8 +4,8 @@ import log from "encore.dev/log";
 import { appMeta } from "encore.dev";
 import { secret } from "encore.dev/config";
 
-// Environment configuration
-const useLocalCosmos = appMeta().environment.name === "local";
+// Environment configuration - dynamically detect local vs deployed environment
+export const useLocalCosmos = appMeta().environment.name === "local";
 
 const cosmosEndpoint = secret("WORKITEM_DB_HOST");
 const cosmosKey = secret("WORKITEM_DB_KEY");
@@ -25,7 +25,7 @@ export function createCosmosClient() {
   if (useLocalCosmos) {
     log.info("🔧 Using local Cosmos DB emulator");
 
-    // Local emulator configuration
+    // Local emulator configuration with self-signed cert handling
     return new CosmosClient({
       endpoint: cosmosEndpoint(),
       key: cosmosKey(),

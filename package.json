@@ -19,12 +19,9 @@
     "db:studio": "export CORE_DB_URL=$(encore db conn-uri core) && echo $CORE_DB_URL && prisma studio --schema=./src/db/schema.prisma",
     "openapi:tenant": "encore gen client --lang=openapi --services=Tenant -o ./openapi/tenant.json && npx json2yaml ./openapi/tenant.json > ./openapi/tenant.yaml",
     "start:work-item": "docker compose up -d && encore run",
-    "cosmos:init:only": "npx tsx scripts/initCosmos.ts",
+    "cosmos:init:only": "encore exec -- npx tsx scripts/initCosmos.ts",
     "cosmos:seed:postgres": "encore exec -- npx tsx ./scripts/seedCosmosWithPostgresData.ts",
-    "cosmos:seed:standalone": "encore exec -- npx tsx ./src/db/seeders/cosmos-seeder.ts",
-    "test:work-item": "vitest run src/work-item",
-    "test:work-item:watch": "vitest src/work-item",
-    "verify:work-item": "encore exec -- npx tsx ./scripts/verifyWorkItemEndpoints.ts"
+    "cosmos:seed:standalone": "encore exec -- npx tsx ./src/db/seeders/cosmos-seeder.ts"
   },
   "devDependencies": {
     "@biomejs/biome": "2.0.6",

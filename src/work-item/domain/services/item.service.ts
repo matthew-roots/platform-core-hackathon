@@ -1,7 +1,13 @@
 import { Item, CreateItemInput, UpdateItemInput } from "../entities/item.entity";
 import { ItemRepository, ItemFilters, ItemPaginated, NextItemFilters } from "../ports/repositories/item.repository";
 import { WorkItemStatus, getWorkItemStatusName } from "../../../_shared/constants";
+import { TagFilteringService } from "./tag-filtering.service";
+import { v7 as uuidv7 } from "uuid";
 import log from "encore.dev/log";
+import { ItemNotFoundError, ConcurrencyError, RepositoryError } from "../errors";
+
+// System user UUID for operations not performed by a specific user
+const SYSTEM_USER_ID = "00000000-0000-7000-8000-000000000000";
 
 /**
  * Item service contains core business logic for working with items
@@ -67,7 +73,7 @@ export class ItemService {
     // Ensure the item exists
     const existingItem = await this.itemRepository.findById(id, tenantId);
     if (!existingItem) {
-      throw new Error(`Item with ID ${id} not found`);
+      throw new ItemNotFoundError(id, tenantId);
     }
     
     // Update the item
@@ -92,7 +98,7 @@ export class ItemService {
     
     if (!existingItem) {
       log.error("ITEM SERVICE ITEM NOT FOUND");
-      throw new Error(`Item with ID ${id} not found`);
+      throw new ItemNotFoundError(id, tenantId);
     }
     
     log.info("ITEM SERVICE CALLING REPOSITORY DELETE");
@@ -108,7 +114,7 @@ export class ItemService {
     // Get the item first to ensure it exists and to get tenant ID if not provided
     const existingItem = await this.itemRepository.findById(id, tenantId);
     if (!existingItem) {
-      throw new Error(`Item with ID ${id} not found`);
+      throw new ItemNotFoundError(id, tenantId);
     }
     
     const item = await this.itemRepository.assignItem(id, assignedTo, assignedBy, existingItem.tenantId);
@@ -123,7 +129,7 @@ export class ItemService {
     // Get the item first to ensure it exists and to get tenant ID if not provided
     const existingItem = await this.itemRepository.findById(id, tenantId);
     if (!existingItem) {
-      throw new Error(`Item with ID ${id} not found`);
+      throw new ItemNotFoundError(id, tenantId);
     }
     
     return this.itemRepository.lockItem(id, lockedBy, existingItem.tenantId);
@@ -136,7 +142,7 @@ export class ItemService {
     // Get the item first to ensure it exists and to get tenant ID if not provided
     const existingItem = await this.itemRepository.findById(id, tenantId);
     if (!existingItem) {
-      throw new Error(`Item with ID ${id} not found`);
+      throw new ItemNotFoundError(id, tenantId);
     }
 
     return this.itemRepository.unlockItem(id, existingItem.tenantId);
@@ -144,9 +150,103 @@ export class ItemService {
 
   /**
    * Find the next available item based on queue criteria
+   * Uses repository capabilities to determine the best approach
    */
   async findNextItem(filters: NextItemFilters): Promise<Item | null> {
-    return this.itemRepository.findNextItem(filters);
+    const capabilities = this.itemRepository.getCapabilities();
+    
+    // If repository supports advanced tag filtering, use it directly
+    if (capabilities.supportsAdvancedTagFiltering) {
+      return this.itemRepository.findNextItem(filters);
+    }
+    
+    // Otherwise, use application-level filtering
+    return this.findNextItemWithApplicationFiltering(filters);
+  }
+
+  /**
+   * Find next item using application-level filtering
+   * Used when repository doesn't support advanced tag filtering
+   */
+  private async findNextItemWithApplicationFiltering(filters: NextItemFilters): Promise<Item | null> {
+    const maxRetries = 3;
+    
+    for (let retryCount = 0; retryCount < maxRetries; retryCount++) {
+      try {
+        // Get candidate items without tag filtering
+        const candidateItems = await this.itemRepository.findCandidateItems({
+          tenantId: filters.tenantId,
+          projectId: filters.projectId,
+          itemId: filters.itemId,
+          clientId: filters.clientId,
+          statusIds: filters.statusIds,
+          lastUpdatedBy: filters.lastUpdatedBy,
+        });
+
+        if (candidateItems.length === 0) {
+          log.debug("No candidate items found");
+          return null;
+        }
+
+        // Apply tag filtering in domain layer
+        const filteredItems = TagFilteringService.filterItemsByTags(candidateItems, filters);
+        
+        if (filteredItems.length === 0) {
+          log.debug("No items found after tag filtering");
+          return null;
+        }
+
+        // Sort by business rules
+        const sortedItems = TagFilteringService.sortItemsByPriority(filteredItems);
+
+        // Try to atomically lock the highest priority item
+        // We need to use the atomic locking mechanism from the repository
+        for (const item of sortedItems) {
+          try {
+            // Check if item is still available and try to lock it atomically
+            const currentItem = await this.itemRepository.findById(item.id, item.tenantId);
+            if (!currentItem || currentItem.locked) {
+              log.debug(`Item ${item.id} is no longer available or already locked`);
+              continue;
+            }
+            
+            // Use the atomic locking mechanism
+            const lockedItem = await this.itemRepository.atomicLockItem(
+              item.id,
+              filters.tenantId,
+              filters.lastUpdatedBy || SYSTEM_USER_ID
+            );
+            
+            if (lockedItem) {
+              log.debug(`Successfully locked item ${item.id}`);
+              return lockedItem;
+            }
+          } catch (error: any) {
+            if (error.message.includes("already locked") || error.message.includes("modified") || error.message.includes("412")) {
+              log.debug(`Item ${item.id} was already locked by another process`);
+              continue;
+            }
+            // Re-throw as domain error
+            if (error instanceof ConcurrencyError) {
+              throw error;
+            }
+            throw new RepositoryError('atomicLockItem', error);
+          }
+        }
+
+        // All items were locked, retry with delay
+        if (retryCount < maxRetries - 1) {
+          log.debug(`Retry ${retryCount + 1}/${maxRetries} - all items were locked`);
+          await new Promise(resolve => setTimeout(resolve, 100 * (retryCount + 1)));
+        }
+      } catch (error) {
+        log.error("Error in findNextItemWithApplicationFiltering:", { error, filters });
+        throw error;
+      }
+    }
+
+    log.debug("No available items found after retries");
+    return null;
   }
 
   /**
@@ -157,7 +257,7 @@ export class ItemService {
   async lockAndProgressItem(id: string, lastUpdatedBy: string, tenantId: string): Promise<Item> {
     const existingItem = await this.findItemById(id, tenantId);
     if (!existingItem) {
-      throw new Error(`Item with ID ${id} not found`);
+      throw new ItemNotFoundError(id, tenantId);
     }
 
     const updateData: UpdateItemInput = {

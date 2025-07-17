@@ -1,36 +1,45 @@
 import { api, APIError, ErrCode } from "encore.dev/api";
 import log from "encore.dev/log";
-import { faker } from "@faker-js/faker";
 import {
   SingleResponse,
   PaginatedListResponse,
 } from "../../../_shared/responses";
 import { IsUUID } from "../../../_shared/validations";
-import { CosmosTagRepository } from "../adapters/repositories/cosmos-tag.repository";
-import { getCosmosConfig } from "../config/cosmos.config";
 import {
   CreateTagRequestDto,
   TagResponseDto,
   ListProjectTagsRequestDto,
 } from "../../application/dtos/tag.dto";
 import { ProjectTagSummary } from "../../domain/services/tag.service";
+import { getDependencyContainer } from "../config/dependencies";
 
-// Set up dependencies
-const { client, databaseId } = getCosmosConfig();
-const tagRepository = new CosmosTagRepository(client, databaseId);
+// Get dependencies from the container
+const container = getDependencyContainer();
+
+// Extract use cases from container
+const {
+  addTagToItemUseCase,
+  removeTagsFromItemUseCase,
+  getTagsForItemUseCase,
+  listProjectTagsUseCase,
+  findItemsByTagUseCase,
+} = container;
 
 /**
  * Get validated auth data, falling back to mock data until auth services are operational
  */
 function getValidatedAuthData() {
-  // Generate consistent mock data using the same seed as seeders
-  faker.seed(88);
-
-  const mockAuth = {
-    tenantId: faker.string.uuid(),
-    userID: faker.string.uuid(),
+  // Return mock auth data for development/testing
+  // TODO: Remove this mock when auth services are ready
+  // Using consistent IDs for testing purposes
+  return {
+    userID: "12345678-1234-5678-9012-123456789012", // Mock user ID
     userType: "user" as any, // Mock user type - avoiding SubjectType import
-    projectIds: [faker.string.uuid()],
+    tenantId: "01234567-89ab-7def-8123-456789abcdef", // Fixed tenant ID for testing
+    projectIds: [
+      "01234567-89ab-7def-8123-456789abcde0", // Fixed project ID 1
+      "01234567-89ab-7def-8123-456789abcde1"  // Fixed project ID 2
+    ],
     permissions: [
       "work-item:read",
       "work-item:write",
@@ -40,11 +49,6 @@ function getValidatedAuthData() {
       "tag:delete",
     ],
   };
-
-  // Reset faker seed to avoid affecting other parts of the application
-  faker.seed();
-
-  return mockAuth;
 }
 
 /**
@@ -62,7 +66,7 @@ export const createTag = api<
       const auth = getValidatedAuthData();
 
       // Add tag to the specified item
-      const updatedTags = await tagRepository.addTagToItem(
+      const updatedTags = await addTagToItemUseCase.execute(
         params.itemId,
         auth.tenantId,
         params.name,
@@ -112,7 +116,7 @@ export const listTags = api<
       const limit = params.limit || 20;
 
       // Get all project tags
-      const allTags = await tagRepository.getProjectTags(
+      const allTags = await listProjectTagsUseCase.execute(
         params.projectId,
         auth.tenantId,
       );
@@ -163,7 +167,7 @@ export const addTagToItem = api<
     try {
       const auth = getValidatedAuthData();
 
-      const updatedTags = await tagRepository.addTagToItem(
+      const updatedTags = await addTagToItemUseCase.execute(
         itemId,
         auth.tenantId,
         tagName,
@@ -199,7 +203,7 @@ export const removeTagFromItem = api<
     try {
       const auth = getValidatedAuthData();
 
-      const updatedTags = await tagRepository.removeTagsFromItem(
+      const updatedTags = await removeTagsFromItemUseCase.execute(
         itemId,
         auth.tenantId,
         tagIds,
@@ -235,7 +239,7 @@ export const getTagsForItem = api<
     try {
       const auth = getValidatedAuthData();
 
-      const tags = await tagRepository.getTagsForItem(itemId, auth.tenantId);
+      const tags = await getTagsForItemUseCase.execute(itemId, auth.tenantId);
 
       return {
         data: tags.map((tag) => ({
@@ -271,7 +275,7 @@ export const getItemsByTag = api<
     try {
       const auth = getValidatedAuthData();
 
-      const itemIds = await tagRepository.findItemsByTag(
+      const itemIds = await findItemsByTagUseCase.execute(
         tagValue,
         projectId,
         auth.tenantId,
