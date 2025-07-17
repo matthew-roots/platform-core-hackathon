@@ -1,4 +1,5 @@
 import { api } from "encore.dev/api";
+import { HealthCheckStatus, HealthCheckResponse } from "@/_shared/health-check";
 
 // Import controllers
 import * as itemController from "./infrastructure/controllers/item.controller";
@@ -24,11 +25,10 @@ export const getItemsByTag = tagController.getItemsByTag;
 
 // Service health check
 export const healthCheck = api(
-  { expose: true, method: "GET", path: "/" },
-  async (): Promise<{ status: string; version: string }> => {
+  { expose: true, method: "GET", path: "/work-item/health-check" },
+  async (): Promise<HealthCheckResponse> => {
     return {
-      status: "healthy",
-      version: "1.0.0",
+      status: HealthCheckStatus.healthy,
     };
   },
 );

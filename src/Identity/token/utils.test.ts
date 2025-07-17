@@ -134,7 +134,7 @@ describe("Identity/token/utils", () => {
       expect(result).toEqual(mockToken);
       expect(verifySync).toHaveBeenCalledWith(
         token,
-        "mock-JWT_PRIVATE_KEY",
+        "mock-IDENTITY_JWT_SIGNING_KEY",
         expect.objectContaining({
           algorithms: ["HS256"],
           iss: ["https://platform.rootsautomation.com"],
@@ -175,7 +175,7 @@ describe("Identity/token/utils", () => {
       expect(accessIssuer).toBeDefined();
       expect(verifySync).toHaveBeenCalledWith(
         token,
-        "mock-JWT_PRIVATE_KEY",
+        "mock-IDENTITY_JWT_SIGNING_KEY",
         expect.objectContaining({
           algorithms: accessIssuer!.algorithms,
           iss: [accessIssuer!.issuer],
@@ -486,7 +486,10 @@ describe("Identity/token/utils", () => {
       const result = signToken(mockToken);
 
       expect(result).toBe("signed-jwt-token");
-      expect(signSync).toHaveBeenCalledWith(mockToken, "mock-JWT_PRIVATE_KEY");
+      expect(signSync).toHaveBeenCalledWith(
+        mockToken,
+        "mock-IDENTITY_JWT_SIGNING_KEY",
+      );
     });
 
     it("should work with different token payloads", () => {
@@ -500,7 +503,7 @@ describe("Identity/token/utils", () => {
 
       expect(signSync).toHaveBeenCalledWith(
         differentToken,
-        "mock-JWT_PRIVATE_KEY",
+        "mock-IDENTITY_JWT_SIGNING_KEY",
       );
     });
   });
@@ -618,11 +621,15 @@ describe("Identity/token/utils", () => {
       const accessIssuer = acceptedIssuers.find(
         (i) => i.tokenType === "access",
       );
-      expect(verifySync).toHaveBeenCalledWith(token, "mock-JWT_PRIVATE_KEY", {
-        algorithms: accessIssuer!.algorithms,
-        iss: [accessIssuer!.issuer],
-        aud: [accessIssuer!.audience],
-      });
+      expect(verifySync).toHaveBeenCalledWith(
+        token,
+        "mock-IDENTITY_JWT_SIGNING_KEY",
+        {
+          algorithms: accessIssuer!.algorithms,
+          iss: [accessIssuer!.issuer],
+          aud: [accessIssuer!.audience],
+        },
+      );
     });
 
     it("should handle different algorithm types", () => {

@@ -7,9 +7,9 @@ import { secret } from "encore.dev/config";
 // Environment configuration
 const useLocalCosmos = appMeta().environment.name === "local";
 
-const cosmosEndpoint = secret("COSMOS_ENDPOINT");
-const cosmosKey = secret("COSMOS_KEY");
-const cosmosWorkItemDatabaseId = secret("COSMOS_WORK_ITEM_DATABASE_ID");
+const cosmosEndpoint = secret("WORKITEM_DB_HOST");
+const cosmosKey = secret("WORKITEM_DB_KEY");
+const cosmosWorkItemDatabaseId = secret("WORKITEM_DB_NAME");
 
 export interface CosmosConfig {
   client: CosmosClient;

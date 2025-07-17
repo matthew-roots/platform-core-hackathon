@@ -1,4 +1,5 @@
-import { DefaultAzureCredential } from "@azure/identity";
+import { ManagedIdentityCredential } from "@azure/identity";
+import "@/_shared/azure-logger";
 import log from "encore.dev/log";
 import { appMeta } from "encore.dev";
 import { SQLDatabase } from "encore.dev/storage/sqldb";
@@ -16,26 +17,21 @@ const CoreDB = new SQLDatabase("core", {
 const connectionString = CoreDB.connectionString;
 const environment = appMeta().environment;
 
-const host = secret("PGHOST");
-const port = secret("PGPORT");
-const database = secret("PGDATABASE");
-const user = secret("PGUSER");
+const host = secret("CORE_DB_HOST");
+const port = secret("CORE_DB_PORT");
+const database = secret("CORE_DB_NAME");
+
+const user = secret("CORE_DB_USER");
 
 let adapter: PrismaPg;
-
-log.info("Connection string", {
-  connectionString,
-  host: host(),
-  port: port(),
-  environment: environment.name,
-  type: environment.type,
-});
 
 if (environment.type !== "test" && environment.name !== "local") {
   // For production-like environments, use Azure AD token for authentication.
   // This approach uses a password function with pg.Pool to automatically
   // refresh the short-lived access token whenever a new connection is needed.
-  const credential = new DefaultAzureCredential();
+  const credential = new ManagedIdentityCredential();
+
+  log.info("Using Azure AD token for database connection");
 
   adapter = new PrismaPg({
     host: host(),
@@ -44,15 +40,28 @@ if (environment.type !== "test" && environment.name !== "local") {
     database: database(),
     ssl: true,
     password: async () => {
-      log.info("Using Azure AD token for database connection");
-      const databaseScope =
-        "https://ossrdbms-aad.database.windows.net/.default";
-      const { token } = await credential.getToken(databaseScope);
-      return token;
+      try {
+        log.info("Using Azure AD token for database connection");
+        const databaseScope =
+          "https://ossrdbms-aad.database.windows.net/.default";
+        const { token } = await credential.getToken(databaseScope);
+        log.info("Successfully obtained Azure AD token");
+        return token;
+      } catch (error) {
+        const errorMessage =
+          error instanceof Error ? error.message : String(error);
+        log.error("Failed to obtain Azure AD token", { error: errorMessage });
+        throw error;
+      }
     },
   });
 } else {
-  // For local and test environments, use the direct connection string from Encore
+  // For local, test, and Docker environments, use the direct connection string from Encore
+  log.info("Using direct connection string for database connection", {
+    environment: environment.type,
+    name: environment.name,
+    cloud: environment.cloud,
+  });
   adapter = new PrismaPg({ connectionString });
 }
 
@@ -73,7 +82,7 @@ const prisma = new PrismaClient({
       level: "query",
     },
     {
-      emit: errorTarget[environment.type],
+      emit: errorTarget[environment.type] || "stdout",
       level: "error",
     },
     {
