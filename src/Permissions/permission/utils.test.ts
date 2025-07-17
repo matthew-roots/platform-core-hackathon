@@ -4,7 +4,6 @@ import {
   flattenPermissions,
   toPermissionKey,
 } from "./utils";
-import { Permission } from "@/Identity/models";
 
 describe("Permissions/permission/utils", () => {
   describe("toPermissionKey", () => {

@@ -1,5 +1,5 @@
 import { tenantId } from "@/_shared/base-models";
-import { Permission } from "@/Identity/models";
+import { Permission } from "@/Permissions/models";
 
 export function combinePermissions(
   permissions: Pick<Permission, "scope" | "action">[],
