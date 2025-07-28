@@ -10,11 +10,6 @@ generator client {
   previewFeatures = ["relationJoins", "queryCompiler", "driverAdapters", "multiSchema"]
 }
 
-generator kysely {
-  provider = "prisma-kysely"
-  output   = "./kysely"
-}
-
 generator dbml {
   provider   = "prisma-dbml-generator"
   output     = "./dbml"
