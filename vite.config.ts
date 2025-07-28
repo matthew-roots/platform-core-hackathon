@@ -32,7 +32,6 @@ export default defineConfig({
         "src/db/client/**",
         "src/db/seed*",
         "src/db/clients/",
-        "src/db/kysely/",
         "prisma.config.ts",
         "src/config/*.ts",
         ...coverageConfigDefaults.exclude,
