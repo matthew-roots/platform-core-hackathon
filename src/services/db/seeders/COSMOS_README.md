@@ -54,7 +54,7 @@ The Cosmos seeder is automatically included in the main seed orchestrator:
 
 ```bash
 # Seeds both PostgreSQL and Cosmos DB
-encore exec -- npx tsx ./src/db/seed.ts
+encore exec -- npx tsx ./src/services/db/seed.ts
 ```
 
 ### 2. Standalone Cosmos Seeding
@@ -70,8 +70,8 @@ encore exec -- npx tsx ./src/db/seeders/cosmos-seeder.ts
 
 ### 3. Programmatic Usage
 ```typescript
-import { CosmosSeeder, createSeedConfig } from './src/db/seeders';
-import { PrismaClient } from './src/db/client/client';
+import { CosmosSeeder, createSeedConfig } from './src/services/db/seeders';
+import { PrismaClient } from './src/services/db/client/client';
 
 const config = createSeedConfig();
 const prisma = new PrismaClient();
@@ -104,7 +104,7 @@ The seeder ensures consistency by:
 ### 1. PostgreSQL Data
 Ensure PostgreSQL has been seeded first:
 ```bash
-encore exec -- npx tsx ./src/db/seed.ts
+encore exec -- npx tsx ./src/services/db/seed.ts
 ```
 
 ### 2. Cosmos DB Setup
@@ -124,7 +124,7 @@ encore exec -- npx tsx ./initCosmos.ts
 #### 1. "No tenants found in PostgreSQL"
 **Solution**: Run the PostgreSQL seeder first:
 ```bash
-encore exec -- npx tsx ./src/db/seed.ts
+encore exec -- npx tsx ./src/services/db/seed.ts
 ```
 
 #### 2. "ECONNREFUSED" - Cosmos DB Connection Failed
