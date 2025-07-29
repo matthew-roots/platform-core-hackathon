@@ -45,15 +45,12 @@ export default defineConfig({
       //   },
       // },
     },
-    setupFiles: [
-      "./tests/setup/vitest.setup.ts",
-      "./src/work-item/__tests__/setup.ts",
-    ],
+    setupFiles: ["./src/tests/setup/vitest.setup.ts"],
   },
   resolve: {
     alias: {
       "@": resolve(__dirname, "./src"),
-      "!tests": resolve(__dirname, "./tests"),
+      "!tests": resolve(__dirname, "./src/tests"),
       "~encore": resolve(__dirname, "./encore.gen"),
     },
   },

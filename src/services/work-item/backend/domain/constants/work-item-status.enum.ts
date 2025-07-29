@@ -1,0 +1,10 @@
+export enum WorkItemStatus {
+  QUEUED = 1,
+  IN_PROGRESS = 2,
+  AUTOMATED = 3,
+  REQUIRES_REVIEW = 4,
+  SYSTEM_EXCEPTION = 5,
+  RETRYING = 6,
+  MANUALLY_CLOSED = 7,
+  DEFERRED = 8,
+}

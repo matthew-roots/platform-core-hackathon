@@ -1,0 +1,32 @@
+import { ItemService } from "@/services/work-item/backend/domain/services/item.service";
+import { APIError, ErrCode } from "encore.dev/api";
+import log from "encore.dev/log";
+
+/**
+ * Use case for deleting an item
+ */
+export class DeleteItemUseCase {
+  constructor(private itemService: ItemService) {}
+
+  /**
+   * Execute the use case
+   */
+  async execute(id: string, tenantId: string): Promise<void> {
+    log.info("DELETE USE CASE CALLED", { id, tenantId });
+    try {
+      await this.itemService.deleteItem(id, tenantId);
+      log.info("DELETE USE CASE SUCCESS", { id });
+    } catch (error) {
+      // Log the original error for debugging
+      log.error("DELETE USE CASE ERROR", error);
+
+      // Check if it's already an APIError, if so preserve it
+      if (error instanceof APIError) {
+        throw error;
+      }
+
+      // Convert generic errors to not found
+      throw new APIError(ErrCode.NotFound, `Item with ID ${id} not found`);
+    }
+  }
+}

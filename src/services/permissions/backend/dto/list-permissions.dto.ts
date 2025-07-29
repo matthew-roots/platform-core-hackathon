@@ -1,0 +1,9 @@
+import { Query } from "encore.dev/api";
+import { IsUUID } from "@/types/validations";
+import { ListDto } from "@/types/service-interfaces";
+
+export interface ListPermissionsDto extends ListDto {
+  scope?: Query<string>;
+  apiKeyId?: Query<string & IsUUID>;
+  userId?: Query<string & IsUUID>;
+}

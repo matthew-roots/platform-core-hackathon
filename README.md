@@ -56,9 +56,12 @@ The API is designed with the following principles in mind:
   - **[Vitest](https://vitest.dev/)**: Run tests.
   - **[MSW](https://mswjs.io/)**: For mocking API requests.
   - **[Pactum](https://pactumjs.github.io/)**: For e2e, integration, and contract testing.
+  - **[Prism](https://stoplight.io/open-source/prism)**: An open-source HTTP mock and proxy server.
+  - **[Respect](https://redocly.com/respect-cli)**: To identify gaps in schemas, status codes, and content types, and evaluate success criteria
 - **Code Quality**:
   - **[`tsc`](https://www.typescriptlang.org/docs/handbook/compiler-options.html)**: Lint typescript code
   - **[Biome](https://biomejs.dev/)**: Lint and format code
+  - **[Spectral](https://stoplight.io/open-source/spectral)**: API style guide enforcer and linter
 
 ## Local Development
 
