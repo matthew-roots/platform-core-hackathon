@@ -29,11 +29,11 @@ export default defineConfig({
       exclude: [
         // ".encore/**",
         "encore.gen/**",
-        "src/db/client/**",
-        "src/db/seed*",
-        "src/db/clients/",
+        "db/client/**",
+        "db/seed*",
+        "db/clients/",
         "prisma.config.ts",
-        "src/config/*.ts",
+        "config/*.ts",
         ...coverageConfigDefaults.exclude,
       ],
       // thresholds: {
@@ -45,12 +45,12 @@ export default defineConfig({
       //   },
       // },
     },
-    setupFiles: ["./src/tests/setup/vitest.setup.ts"],
+    setupFiles: ["./tests/setup/vitest.setup.ts"],
   },
   resolve: {
     alias: {
-      "@": resolve(__dirname, "./src"),
-      "!tests": resolve(__dirname, "./src/tests"),
+      "@": resolve(__dirname, "./"),
+      "!tests": resolve(__dirname, "./tests"),
       "~encore": resolve(__dirname, "./encore.gen"),
     },
   },

@@ -38,7 +38,7 @@ async function main() {
       );
 
       logger.info("To seed PostgreSQL data first, run:");
-      logger.info("encore exec -- npx tsx ./src/db/seed.ts");
+      logger.info("encore exec -- npx tsx ./db/seed.ts");
 
       process.exit(1);
     }

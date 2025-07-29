@@ -30,8 +30,8 @@ importers:
         specifier: ^6.12.0
         version: 6.12.0(prisma@6.12.0(typescript@5.8.3))(typescript@5.8.3)
       db:
-        specifier: link:src/db/client
-        version: link:src/db/client
+        specifier: link:db/client
+        version: link:db/client
       encore.dev:
         specifier: ^1.48.11
         version: 1.48.11

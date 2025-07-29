@@ -1,4 +1,4 @@
-// src/db/seeders/cosmos-seeder.ts
+// db/seeders/cosmos-seeder.ts
 // Cosmos DB seeder that leverages existing tenant, project, and user data from PostgreSQL seeders
 
 import log from "encore.dev/log";

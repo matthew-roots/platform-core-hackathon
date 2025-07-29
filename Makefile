@@ -29,7 +29,7 @@ type-check:
 
 .PHONY: cosmos-init
 cosmos-init: docker-compose
-	encore exec -- npx tsx src/tools/scripts/initCosmos.ts
+	encore exec -- npx tsx tools/scripts/initCosmos.ts
 
 .PHONY: docker-compose
 docker-compose:
@@ -65,15 +65,15 @@ db-reset:
 
 .PHONY: db-seed
 db-seed:
-	encore exec -- npx tsx ./src/services/db/seed.ts
+	encore exec -- npx tsx ./services/db/seed.ts
 
 .PHONY: db-seed-dev
 db-seed-dev:
-	encore exec -- npx tsx ./src/services/db/seed.ts development
+	encore exec -- npx tsx ./services/db/seed.ts development
 
 .PHONY: db-seed-prod
 db-seed-prod:
-	encore exec -- npx tsx ./src/services/db/seed.ts production
+	encore exec -- npx tsx ./services/db/seed.ts production
 
 .PHONY: db-status
 db-status:
@@ -89,19 +89,19 @@ local-secrets:
 
 .PHONY: openapi-identity
 openapi-identity:
-	encore gen client --lang=openapi --services=Identity -o ./src/services/docs/generated/api-catalog/identity.json && npx json2yaml ./src/services/docs/generated/api-catalog/identity.json > ./src/services/docs/generated/api-catalog/identity.yaml
+	encore gen client --lang=openapi --services=Identity -o ./services/docs/generated/api-catalog/identity.json && npx json2yaml ./services/docs/generated/api-catalog/identity.json > ./services/docs/generated/api-catalog/identity.yaml
 
 .PHONY: openapi-permissions
 openapi-permissions:
-	encore gen client --lang=openapi --services=Permissions -o ./src/services/docs/generated/api-catalog/permissions.json && npx json2yaml ./src/services/docs/generated/api-catalog/permissions.json > ./src/services/docs/generated/api-catalog/permissions.yaml
+	encore gen client --lang=openapi --services=Permissions -o ./services/docs/generated/api-catalog/permissions.json && npx json2yaml ./services/docs/generated/api-catalog/permissions.json > ./services/docs/generated/api-catalog/permissions.yaml
 
 .PHONY: openapi-tenant
 openapi-tenant:
-	encore gen client --lang=openapi --services=Tenant -o ./src/services/docs/generated/api-catalog/tenant.json && npx json2yaml ./src/services/docs/generated/api-catalog/tenant.json > ./src/services/docs/generated/api-catalog/tenant.yaml
+	encore gen client --lang=openapi --services=Tenant -o ./services/docs/generated/api-catalog/tenant.json && npx json2yaml ./services/docs/generated/api-catalog/tenant.json > ./services/docs/generated/api-catalog/tenant.yaml
 
 .PHONY: openapi-work-item
 openapi-work-item:
-	encore gen client --lang=openapi --services=work-item -o ./src/services/docs/generated/api-catalog/work-item.json && npx json2yaml ./src/services/docs/generated/api-catalog/work-item.json > ./src/services/docs/generated/api-catalog/work-item.yaml
+	encore gen client --lang=openapi --services=work-item -o ./services/docs/generated/api-catalog/work-item.json && npx json2yaml ./services/docs/generated/api-catalog/work-item.json > ./services/docs/generated/api-catalog/work-item.yaml
 
 .PHONY: pnpm-install
 pnpm-install:

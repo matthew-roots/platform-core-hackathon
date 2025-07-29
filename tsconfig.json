@@ -9,8 +9,8 @@
     "types": ["node"],
     "paths": {
       "~encore/*": ["./encore.gen/*"],
-      "!tests/*": ["./src/tests/*"],
-      "@/*": ["./src/*"]
+      "!tests/*": ["./tests/*"],
+      "@/*": ["./*"]
     },
 
     /* Workspace Settings */
