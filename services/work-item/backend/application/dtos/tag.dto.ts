@@ -2,7 +2,7 @@
  * DTOs for Tag operations
  */
 
-import { IsUUID } from "@/types/validations";
+import { IsUUID } from "@roots-ai/platform-types/validations";
 
 // Request DTOs
 export interface CreateTagRequestDto {

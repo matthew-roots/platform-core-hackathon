@@ -3,13 +3,13 @@ import type {
   SingleResponse,
   PaginatedListResponse,
   NoContentResponse,
-} from "@/types/responses";
-import { IdentityProviderController } from "@/services/identity/backend/controllers/identity-provider.controller";
-import type { IdentityProviderResponseDto } from "@/services/identity/backend/dto/identity-provider-response.dto";
-import type { ListIdentityProvidersDto } from "@/services/identity/backend/dto/list-identity-providers.dto";
-import type { CreateIdentityProviderDto } from "@/services/identity/backend/dto/create-identity-provider.dto";
-import type { UpdateIdentityProviderDto } from "@/services/identity/backend/dto/update-identity-provider.dto";
-import type { IdentityProviderByIdDto } from "@/services/identity/backend/dto/identity-provider-by-id.dto";
+} from "@roots-ai/platform-types/responses";
+import { IdentityProviderController } from "@/identity/backend/controllers/identity-provider.controller";
+import type { IdentityProviderResponseDto } from "@/identity/backend/dto/identity-provider-response.dto";
+import type { ListIdentityProvidersDto } from "@/identity/backend/dto/list-identity-providers.dto";
+import type { CreateIdentityProviderDto } from "@/identity/backend/dto/create-identity-provider.dto";
+import type { UpdateIdentityProviderDto } from "@/identity/backend/dto/update-identity-provider.dto";
+import type { IdentityProviderByIdDto } from "@/identity/backend/dto/identity-provider-by-id.dto";
 
 export const listIdentityProviders = api<
   ListIdentityProvidersDto,

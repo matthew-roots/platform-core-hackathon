@@ -1,17 +1,17 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { APIError, ErrCode } from "encore.dev/api";
-import { gateway, validateAuth } from "./auth";
-import { getAuthDataFromApiKey } from "@/services/identity/backend/services/api-key.service";
-import { tokenService } from "@/services/identity/backend/services/token.service";
-import { extractTokenFromHeader } from "@/services/identity/backend/utils/token.utils";
+import { SubjectType } from "@roots-ai/platform-types/subject";
+import { getAuthDataFromApiKey } from "@/identity/backend/services/api-key.service";
+import { tokenService } from "@/identity/backend/services/token.service";
+import { extractTokenFromHeader } from "@/identity/backend/utils/token.utils";
 import { authData } from "!tests/mocks/authData";
-import { SubjectType } from "@/services/identity/backend/models/models";
 import { TEST_UUIDS } from "!tests/utils/uuid-helpers";
+import { gateway, validateAuth } from "./auth";
 
 // Mock dependencies
-vi.mock("@/services/identity/backend/services/api-key.service");
-vi.mock("@/services/identity/backend/services/token.service");
-vi.mock("@/services/identity/backend/utils/token.utils");
+vi.mock("@/identity/backend/services/api-key.service");
+vi.mock("@/identity/backend/services/token.service");
+vi.mock("@/identity/backend/utils/token.utils");
 
 // Get mocked versions
 const mockGetAuthDataFromApiKey = vi.mocked(getAuthDataFromApiKey);

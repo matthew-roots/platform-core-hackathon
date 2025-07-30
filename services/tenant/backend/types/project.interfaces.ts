@@ -1,12 +1,12 @@
 import { Query } from "encore.dev/api";
-import { tenantId } from "@/types/base-models";
+import { tenantId } from "@roots-ai/platform-types/base-models";
 import {
   List,
   ListDto,
   StandardServiceWithTenantId,
-} from "@/types/service-interfaces";
-import { IsUUID } from "@/types/validations";
-import { UserProjectDto } from "@/services/tenant/backend/dto/user-project.dto";
+} from "@roots-ai/platform-types/service-interfaces";
+import { IsUUID } from "@roots-ai/platform-types/validations";
+import { UserProjectDto } from "@/tenant/backend/dto/user-project.dto";
 
 export interface ListProjectsDto extends ListDto {
   userId?: Query<string & IsUUID>;

@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { db, work_item } from "~encore/clients";
-import { HealthCheckStatus } from "@/types/health-check";
+import { HealthCheckStatus } from "@roots-ai/platform-types/health-check";
 import { check } from "./health";
 
 // Mock the clients

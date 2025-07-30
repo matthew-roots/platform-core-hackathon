@@ -1,6 +1,6 @@
-import { ItemService } from "@/services/work-item/backend/domain/services/item.service";
-import { Item } from "@/services/work-item/backend/domain/entities/item.entity";
-import { NextItemFilters } from "@/services/work-item/backend/domain/ports/repositories/item.repository";
+import { ItemService } from "@/work-item/backend/domain/services/item.service";
+import { Item } from "@/work-item/backend/domain/entities/item.entity";
+import { NextItemFilters } from "@/work-item/backend/domain/ports/repositories/item.repository";
 import { APIError, ErrCode } from "encore.dev/api";
 
 /**

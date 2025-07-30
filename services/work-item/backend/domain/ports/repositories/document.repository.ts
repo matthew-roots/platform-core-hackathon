@@ -1,7 +1,7 @@
 import {
   Document,
   CreateDocumentInput,
-} from "@/services/work-item/backend/domain/entities/document.entity";
+} from "@/work-item/backend/domain/entities/document.entity";
 
 /**
  * Document repository interface - placeholder for future implementation

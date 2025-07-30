@@ -6,12 +6,18 @@ import {
   GetNextItemRequestDto,
   ItemResponseDto,
   NextItemResponseDto,
-} from "@/services/work-item/backend/application/dtos/item.dto";
-import { ItemRequestMapper } from "@/services/work-item/backend/infrastructure/mappers/item-request.mapper";
-import { SingleResponse, PaginatedListResponse } from "@/types/responses";
-import { IsUUID } from "@/types/validations";
-import { getDependencyContainer } from "@/services/work-item/backend/infrastructure/config/dependencies";
-import { paginatedResponse, singleResponse } from "@/libraries/utils/utils";
+} from "@/work-item/backend/application/dtos/item.dto";
+import { ItemRequestMapper } from "@/work-item/backend/infrastructure/mappers/item-request.mapper";
+import {
+  SingleResponse,
+  PaginatedListResponse,
+} from "@roots-ai/platform-types/responses";
+import { IsUUID } from "@roots-ai/platform-types/validations";
+import { getDependencyContainer } from "@/work-item/backend/infrastructure/config/dependencies";
+import {
+  paginatedResponse,
+  singleResponse,
+} from "@roots-ai/platform-libraries/utils/utils";
 
 // Get dependencies from the container
 const container = getDependencyContainer();

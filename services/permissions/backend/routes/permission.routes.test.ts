@@ -1,18 +1,15 @@
 import { describe, it, expect, beforeEach, vi, afterEach } from "vitest";
-import { PermissionController } from "@/services/permissions/backend/controllers/permission.controller";
-import type { ListPermissionsDto } from "@/services/permissions/backend/dto/list-permissions.dto";
-import type { PermissionResponseDto } from "@/services/permissions/backend/dto/permission-response.dto";
-import type { PaginatedListResponse } from "@/types/responses";
+import { PermissionController } from "@/permissions/backend/controllers/permission.controller";
+import type { ListPermissionsDto } from "@/permissions/backend/dto/list-permissions.dto";
+import type { PermissionResponseDto } from "@/permissions/backend/dto/permission-response.dto";
+import type { PaginatedListResponse } from "@roots-ai/platform-types/responses";
 
 // Mock the controller
-vi.mock(
-  "@/services/permissions/backend/controllers/permission.controller",
-  () => ({
-    PermissionController: {
-      listPermissions: vi.fn(),
-    },
-  }),
-);
+vi.mock("@/permissions/backend/controllers/permission.controller", () => ({
+  PermissionController: {
+    listPermissions: vi.fn(),
+  },
+}));
 
 // Mock APIError with all needed methods
 const mockAPIError = {
@@ -150,14 +147,14 @@ describe("Permission Routes Controller Integration", () => {
       // This test verifies that the routes file can be imported without errors
       // The actual route definitions are handled by Encore.ts runtime
       const routesModule = await import(
-        "@/services/permissions/backend/routes/permission.routes"
+        "@/permissions/backend/routes/permission.routes"
       );
       expect(routesModule).toBeDefined();
     });
 
     it("should verify that routes export the expected functions", async () => {
       const routesModule = await import(
-        "@/services/permissions/backend/routes/permission.routes"
+        "@/permissions/backend/routes/permission.routes"
       );
 
       // These might be undefined in test environment due to Encore.ts mocking

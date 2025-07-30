@@ -1,17 +1,17 @@
 import { APIError } from "encore.dev/api";
-import { identityProviderEntity } from "@/libraries/permissions/entities";
-import { ApiPermission } from "@/libraries/permissions/decorator";
+import { identityProviderEntity } from "@roots-ai/platform-libraries/permissions/entities";
+import { ApiPermission } from "@roots-ai/platform-libraries/permissions/decorator";
 import {
   singleResponse,
   paginatedResponse,
   noContentResponse,
-} from "@/libraries/utils/utils";
-import { identityProviderService } from "@/services/identity/backend/services/identity-provider.service";
-import type { IdentityProviderResponseDto } from "@/services/identity/backend/dto/identity-provider-response.dto";
-import type { ListIdentityProvidersDto } from "@/services/identity/backend/dto/list-identity-providers.dto";
-import type { CreateIdentityProviderDto } from "@/services/identity/backend/dto/create-identity-provider.dto";
-import type { UpdateIdentityProviderDto } from "@/services/identity/backend/dto/update-identity-provider.dto";
-import type { IdentityProviderByIdDto } from "@/services/identity/backend/dto/identity-provider-by-id.dto";
+} from "@roots-ai/platform-libraries/utils/utils";
+import { identityProviderService } from "@/identity/backend/services/identity-provider.service";
+import type { IdentityProviderResponseDto } from "@/identity/backend/dto/identity-provider-response.dto";
+import type { ListIdentityProvidersDto } from "@/identity/backend/dto/list-identity-providers.dto";
+import type { CreateIdentityProviderDto } from "@/identity/backend/dto/create-identity-provider.dto";
+import type { UpdateIdentityProviderDto } from "@/identity/backend/dto/update-identity-provider.dto";
+import type { IdentityProviderByIdDto } from "@/identity/backend/dto/identity-provider-by-id.dto";
 
 export class IdentityProviderController {
   @ApiPermission(identityProviderEntity, "list")

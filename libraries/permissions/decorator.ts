@@ -1,6 +1,6 @@
 import log from "encore.dev/log";
-import { Entity } from "@/types/base-models";
-import { entityServiceMap } from "@/libraries/permissions/entity-service-map";
+import { Entity } from "@roots-ai/platform-types/base-models";
+import { entityServiceMap } from "./entity-service-map";
 
 export function ApiPermission<T extends Entity>(
   entity: T,

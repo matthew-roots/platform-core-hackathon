@@ -3,8 +3,8 @@
 // To open UI in powershell run ```powershell.exe start https://localhost:8081/_explorer/index.html```
 
 import { faker } from "@faker-js/faker";
-import { getCosmosConfig } from "@/services/work-item/backend/infrastructure/config/cosmos.config";
-import { WorkItemStatus } from "@/services/work-item/backend/domain/constants/work-item-status.enum";
+import { getCosmosConfig } from "@roots-ai/platform-services/work-item/backend/infrastructure/config/cosmos.config";
+import { WorkItemStatus } from "@roots-ai/platform-services/work-item/backend/domain/constants/work-item-status.enum";
 
 // Initialize Cosmos client using the configuration system
 const { client, databaseId } = getCosmosConfig();

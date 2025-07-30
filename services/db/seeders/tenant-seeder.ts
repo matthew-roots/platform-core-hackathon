@@ -1,5 +1,5 @@
 import { faker } from "@faker-js/faker";
-import { TenantModel } from "@/services/db/client/models";
+import { TenantModel } from "@/db/client/models";
 import { BaseSeeder } from "./base-seeder";
 
 export class TenantSeeder extends BaseSeeder {

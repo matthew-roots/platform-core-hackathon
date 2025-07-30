@@ -1,5 +1,5 @@
-import type { Role } from "@/services/permissions/backend/models/role.models";
-import { flattenPermissions } from "@/services/permissions/backend/utils/permission.utils";
+import type { Role } from "@roots-ai/platform-types/role";
+import { flattenPermissions } from "@/permissions/backend/utils/permission.utils";
 
 export function flattenRolePermissions(
   roles: Record<string, any>[],

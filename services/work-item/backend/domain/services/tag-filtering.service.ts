@@ -1,5 +1,5 @@
-import { Item } from "@/services/work-item/backend/domain/entities/item.entity";
-import { NextItemFilters } from "@/services/work-item/backend/domain/ports/repositories/item.repository";
+import { Item } from "@/work-item/backend/domain/entities/item.entity";
+import { NextItemFilters } from "@/work-item/backend/domain/ports/repositories/item.repository";
 
 /**
  * Domain service for tag filtering logic

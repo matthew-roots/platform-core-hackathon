@@ -1,6 +1,7 @@
 // import log from "encore.dev/log";
-import { getAuthDataOrThrow, getOffset } from "@/libraries/utils/utils";
-import { prisma } from "@/services/db/connection";
+import { getOffset } from "@roots-ai/platform-libraries/utils/utils";
+import { getAuthDataOrThrow } from "@/auth/backend/utils/check-access";
+import { prisma } from "@/db/connection";
 import {
   RoleCreateManyInput,
   RoleOrderByWithRelationInput,
@@ -12,14 +13,14 @@ import {
   RoleWhereUniqueInput,
   UserTenantRoleCreateManyInput,
   UserTenantRoleWhereInput,
-} from "@/services/db/client/models";
-import { permissionsSelect } from "@/services/permissions/backend/constants/permission.constants";
-import { flattenPermissions } from "@/services/permissions/backend/utils/permission.utils";
-import { CreateRoleDto } from "@/services/permissions/backend/dto/create-role.dto";
-import { UpdateRoleDto } from "@/services/permissions/backend/dto/update-role.dto";
-import { ListRolesDto } from "@/services/permissions/backend/dto/list-roles.dto";
-import { RoleResponseDto } from "@/services/permissions/backend/dto/role-response.dto";
-import type { RoleService } from "@/services/permissions/backend/types/role.interfaces";
+} from "@/db/client/models";
+import { permissionsSelect } from "@/permissions/backend/constants/permission.constants";
+import { flattenPermissions } from "@/permissions/backend/utils/permission.utils";
+import { CreateRoleDto } from "@/permissions/backend/dto/create-role.dto";
+import { UpdateRoleDto } from "@/permissions/backend/dto/update-role.dto";
+import { ListRolesDto } from "@/permissions/backend/dto/list-roles.dto";
+import { RoleResponseDto } from "@/permissions/backend/dto/role-response.dto";
+import type { RoleService } from "@/permissions/backend/types/role.interfaces";
 import { APIError } from "encore.dev/api";
 
 const notDeleted = {

@@ -1,11 +1,11 @@
-import { TagRepository } from "@/services/work-item/backend/domain/ports/repositories/tag.repository";
-import { ItemRepository } from "@/services/work-item/backend/domain/ports/repositories/item.repository";
-import { EmbeddedTag } from "@/services/work-item/backend/domain/entities/item.entity";
-import { TagService } from "@/services/work-item/backend/domain/services/tag.service";
+import { TagRepository } from "@/work-item/backend/domain/ports/repositories/tag.repository";
+import { ItemRepository } from "@/work-item/backend/domain/ports/repositories/item.repository";
+import { EmbeddedTag } from "@/work-item/backend/domain/entities/item.entity";
+import { TagService } from "@/work-item/backend/domain/services/tag.service";
 import {
   ItemNotFoundError,
   ValidationError,
-} from "@/services/work-item/backend/domain/errors";
+} from "@/work-item/backend/domain/errors";
 
 /**
  * Use case for adding a tag to an item

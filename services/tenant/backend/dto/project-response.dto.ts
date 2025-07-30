@@ -1,5 +1,5 @@
-import { tenantId } from "@/types/base-models";
-import type { Project } from "@/services/tenant/backend/models/models";
+import type { tenantId } from "@roots-ai/platform-types/base-models";
+import type { Project } from "@roots-ai/platform-types/project";
 
 export interface ProjectResponseDto {
   id: Project["id"];

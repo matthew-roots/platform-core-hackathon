@@ -151,5 +151,5 @@ infra-config.json
 
 test_scripts/
 test_scripts/**
-.secrets*
+.secrets*.cue
 coverage/

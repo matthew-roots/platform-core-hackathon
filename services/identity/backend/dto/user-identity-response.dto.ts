@@ -1,4 +1,4 @@
-import type { UserIdentity } from "@/services/identity/backend/models/models";
+import type { UserIdentity } from "@/identity/backend/models/models";
 
 export interface UserIdentityResponseDto {
   id: UserIdentity["id"];

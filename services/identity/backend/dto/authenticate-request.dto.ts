@@ -1,5 +1,5 @@
-import { tenantId } from "@/types/base-models";
-import { IsUUID } from "@/types/validations";
+import { tenantId } from "@roots-ai/platform-types/base-models";
+import { IsUUID } from "@roots-ai/platform-types/validations";
 
 export interface AuthenticateRequestDto {
   apiKey?: string;

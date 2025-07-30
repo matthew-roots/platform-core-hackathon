@@ -1,14 +1,17 @@
 import { api, APIError, ErrCode } from "encore.dev/api";
 import log from "encore.dev/log";
-import { SingleResponse, PaginatedListResponse } from "@/types/responses";
-import { IsUUID } from "@/types/validations";
+import {
+  SingleResponse,
+  PaginatedListResponse,
+} from "@roots-ai/platform-types/responses";
+import { IsUUID } from "@roots-ai/platform-types/validations";
 import {
   CreateTagRequestDto,
   TagResponseDto,
   ListProjectTagsRequestDto,
-} from "@/services/work-item/backend/application/dtos/tag.dto";
-import { ProjectTagSummary } from "@/services/work-item/backend/domain/services/tag.service";
-import { getDependencyContainer } from "@/services/work-item/backend/infrastructure/config/dependencies";
+} from "@/work-item/backend/application/dtos/tag.dto";
+import { ProjectTagSummary } from "@/work-item/backend/domain/services/tag.service";
+import { getDependencyContainer } from "@/work-item/backend/infrastructure/config/dependencies";
 
 // Get dependencies from the container
 const container = getDependencyContainer();

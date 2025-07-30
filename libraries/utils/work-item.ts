@@ -1,4 +1,4 @@
-import { WorkItemStatus } from "@/services/work-item/backend/domain/constants/work-item-status.enum";
+import { WorkItemStatus } from "@roots-ai/platform-types/work-item-status";
 
 /**
  * Get the status name from status ID

@@ -1,13 +1,13 @@
 import { CosmosClient, Container } from "@azure/cosmos";
-import { TagRepository } from "@/services/work-item/backend/domain/ports/repositories/tag.repository";
-import { EmbeddedTag } from "@/services/work-item/backend/domain/entities/item.entity";
+import { TagRepository } from "@/work-item/backend/domain/ports/repositories/tag.repository";
+import { EmbeddedTag } from "@/work-item/backend/domain/entities/item.entity";
 import {
   ProjectTagSummary,
   TagService,
-} from "@/services/work-item/backend/domain/services/tag.service";
-import { IsUUID } from "@/types/validations";
-import { ItemRepositoryCapabilities } from "@/services/work-item/backend/domain/ports/repositories/item.repository";
-import { useLocalCosmos } from "@/services/work-item/backend/infrastructure/config/cosmos.config";
+} from "@/work-item/backend/domain/services/tag.service";
+import { IsUUID } from "@roots-ai/platform-types/validations";
+import { ItemRepositoryCapabilities } from "@/work-item/backend/domain/ports/repositories/item.repository";
+import { useLocalCosmos } from "@/work-item/backend/infrastructure/config/cosmos.config";
 
 /**
  * Cosmos DB implementation of the TagRepository

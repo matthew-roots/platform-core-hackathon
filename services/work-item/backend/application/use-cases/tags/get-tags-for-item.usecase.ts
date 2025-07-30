@@ -1,7 +1,7 @@
-import { TagRepository } from "@/services/work-item/backend/domain/ports/repositories/tag.repository";
-import { ItemRepository } from "@/services/work-item/backend/domain/ports/repositories/item.repository";
-import { EmbeddedTag } from "@/services/work-item/backend/domain/entities/item.entity";
-import { ItemNotFoundError } from "@/services/work-item/backend/domain/errors";
+import { TagRepository } from "@/work-item/backend/domain/ports/repositories/tag.repository";
+import { ItemRepository } from "@/work-item/backend/domain/ports/repositories/item.repository";
+import { EmbeddedTag } from "@/work-item/backend/domain/entities/item.entity";
+import { ItemNotFoundError } from "@/work-item/backend/domain/errors";
 
 /**
  * Use case for retrieving all tags for a specific item

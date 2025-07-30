@@ -3,12 +3,12 @@ import type {
   SingleResponse,
   PaginatedListResponse,
   NoContentResponse,
-} from "@/types/responses";
-import { ApiKeyController } from "@/services/identity/backend/controllers/api-key.controller";
-import type { ListApiKeysDto } from "@/services/identity/backend/dto/list-api-keys.dto";
-import type { CreateApiKeyDto } from "@/services/identity/backend/dto/create-api-key.dto";
-import type { ApiKeyByIdDto } from "@/services/identity/backend/dto/api-key-by-id.dto";
-import { ApiKeyResponseDto } from "@/services/identity/backend/dto/api-key-response.dto";
+} from "@roots-ai/platform-types/responses";
+import { ApiKeyController } from "@/identity/backend/controllers/api-key.controller";
+import type { ListApiKeysDto } from "@/identity/backend/dto/list-api-keys.dto";
+import type { CreateApiKeyDto } from "@/identity/backend/dto/create-api-key.dto";
+import type { ApiKeyByIdDto } from "@/identity/backend/dto/api-key-by-id.dto";
+import { ApiKeyResponseDto } from "@/identity/backend/dto/api-key-response.dto";
 
 export const listApiKeys = api<
   ListApiKeysDto,

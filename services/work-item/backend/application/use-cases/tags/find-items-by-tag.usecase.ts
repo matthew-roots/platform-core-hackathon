@@ -1,4 +1,4 @@
-import { TagRepository } from "@/services/work-item/backend/domain/ports/repositories/tag.repository";
+import { TagRepository } from "@/work-item/backend/domain/ports/repositories/tag.repository";
 
 /**
  * Use case for finding items that have a specific tag

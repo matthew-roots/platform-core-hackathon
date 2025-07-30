@@ -1,6 +1,9 @@
-import { StandardService, List } from "@/types/service-interfaces";
-import { CreateUserIdentityDto } from "@/services/identity/backend/dto/create-user-identity.dto";
-import { ListUserIdentitiesDto } from "@/services/identity/backend/dto/list-user-identities.dto";
+import {
+  StandardService,
+  List,
+} from "@roots-ai/platform-types/service-interfaces";
+import { CreateUserIdentityDto } from "@/identity/backend/dto/create-user-identity.dto";
+import { ListUserIdentitiesDto } from "@/identity/backend/dto/list-user-identities.dto";
 
 type id = string;
 

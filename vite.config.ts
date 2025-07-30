@@ -1,5 +1,7 @@
-import { coverageConfigDefaults, defineConfig } from "vitest/config";
-import { resolve } from "path";
+/// <reference types="vitest/config" />
+
+import { defineConfig } from "vite";
+import tsconfigPaths from "vite-tsconfig-paths";
 
 export default defineConfig({
   test: {
@@ -18,40 +20,6 @@ export default defineConfig({
     // see https://github.com/encoredev/encore/pull/1607/files
     fileParallelism: false,
     exclude: ["**/node_modules/**", "coverage/**"],
-    reporters: ["default", ["junit"]],
-    outputFile: {
-      junit: "./coverage/test-report.xml",
-    },
-    coverage: {
-      enabled: true,
-      provider: "v8",
-      reporter: ["cobertura", "text"],
-      exclude: [
-        // ".encore/**",
-        "encore.gen/**",
-        "db/client/**",
-        "db/seed*",
-        "db/clients/",
-        "prisma.config.ts",
-        "config/*.ts",
-        ...coverageConfigDefaults.exclude,
-      ],
-      // thresholds: {
-      //   global: {
-      //     branches: 80,
-      //     functions: 80,
-      //     lines: 80,
-      //     statements: 80,
-      //   },
-      // },
-    },
-    setupFiles: ["./tests/setup/vitest.setup.ts"],
   },
-  resolve: {
-    alias: {
-      "@": resolve(__dirname, "./"),
-      "!tests": resolve(__dirname, "./tests"),
-      "~encore": resolve(__dirname, "./encore.gen"),
-    },
-  },
+  plugins: [tsconfigPaths()],
 });

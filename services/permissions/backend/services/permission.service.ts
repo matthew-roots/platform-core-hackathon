@@ -1,6 +1,7 @@
 // import log from "encore.dev/log";
-import { getAuthDataOrThrow, getOffset } from "@/libraries/utils/utils";
-import { prisma } from "@/services/db/connection";
+import { getOffset } from "@roots-ai/platform-libraries/utils/utils";
+import { getAuthDataOrThrow } from "@/auth/backend/utils/check-access";
+import { prisma } from "@/db/connection";
 import {
   PermissionSelect,
   PermissionWhereInput,
@@ -8,12 +9,12 @@ import {
   PermissionWhereUniqueInput,
   UserTenantPermissionCreateManyInput,
   UserTenantPermissionWhereInput,
-} from "@/services/db/client/models";
-import { PermissionService } from "@/services/permissions/backend/types/permission.interfaces";
-import type { ListPermissionsDto } from "@/services/permissions/backend/dto/list-permissions.dto";
-import type { CreatePermissionDto } from "@/services/permissions/backend/dto/create-permission.dto";
-import { PermissionResponseDto } from "@/services/permissions/backend/dto/permission-response.dto";
-import { flattenPermissions } from "@/services/permissions/backend/utils/permission.utils";
+} from "@/db/client/models";
+import { PermissionService } from "@/permissions/backend/types/permission.interfaces";
+import type { ListPermissionsDto } from "@/permissions/backend/dto/list-permissions.dto";
+import type { CreatePermissionDto } from "@/permissions/backend/dto/create-permission.dto";
+import { PermissionResponseDto } from "@/permissions/backend/dto/permission-response.dto";
+import { flattenPermissions } from "@/permissions/backend/utils/permission.utils";
 import { APIError } from "encore.dev/api";
 
 const permissionSelect: PermissionSelect = {

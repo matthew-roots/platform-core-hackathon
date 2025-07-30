@@ -1,20 +1,24 @@
-import { APIError } from "encore.dev/api";
-import { ApiPermission } from "@/libraries/permissions/decorator";
-import { platformEntity, tenantEntity } from "@/libraries/permissions/entities";
-import { hasPermissionTo } from "@/libraries/permissions/has-permission-to";
+import { ApiPermission } from "@roots-ai/platform-libraries/permissions/decorator";
+import {
+  platformEntity,
+  tenantEntity,
+} from "@roots-ai/platform-libraries/permissions/entities";
+import { hasPermissionTo } from "@roots-ai/platform-libraries/permissions/has-permission-to";
 import {
   singleResponse,
   paginatedResponse,
-  checkTenantAccess,
   noContentResponse,
+} from "@roots-ai/platform-libraries/utils/utils";
+import {
   getAuthDataOrThrow,
-} from "@/libraries/utils/utils";
-import { tenantService } from "@/services/tenant/backend/services/tenant.service";
-import { ListTenantsDto } from "@/services/tenant/backend/dto/list-tenants.dto";
-import { CreateTenantDto } from "@/services/tenant/backend/dto/create-tenant.dto";
-import { TenantByIdDto } from "@/services/tenant/backend/dto/tenant-by-id.dto";
-import { UpdateTenantDto } from "@/services/tenant/backend/dto/update-tenant.dto";
-import { TenantResponseDto } from "@/services/tenant/backend/dto/tenant-response.dto";
+  checkTenantAccess,
+} from "@/auth/backend/utils/check-access";
+import { tenantService } from "@/tenant/backend/services/tenant.service";
+import { ListTenantsDto } from "@/tenant/backend/dto/list-tenants.dto";
+import { CreateTenantDto } from "@/tenant/backend/dto/create-tenant.dto";
+import { TenantByIdDto } from "@/tenant/backend/dto/tenant-by-id.dto";
+import { UpdateTenantDto } from "@/tenant/backend/dto/update-tenant.dto";
+import { TenantResponseDto } from "@/tenant/backend/dto/tenant-response.dto";
 
 export class TenantController {
   @ApiPermission(tenantEntity, "list")

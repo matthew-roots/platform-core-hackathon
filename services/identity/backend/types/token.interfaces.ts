@@ -1,8 +1,5 @@
 import { Algorithm } from "@node-rs/jsonwebtoken";
-import type {
-  AuthData,
-  TokenAuthData,
-} from "@/services/identity/backend/models/models";
+import type { AuthData, TokenAuthData } from "@roots-ai/platform-types/auth";
 
 export interface AcceptedIssuer {
   issuer: string;

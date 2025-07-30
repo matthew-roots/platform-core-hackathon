@@ -1,19 +1,21 @@
 import { APIError } from "encore.dev/api";
-import { apiKeyEntity } from "@/libraries/permissions/entities";
-import { hasPermissionTo } from "@/libraries/permissions/has-permission-to";
-import { ApiPermission } from "@/libraries/permissions/decorator";
+import { apiKeyEntity } from "@roots-ai/platform-libraries/permissions/entities";
+import { hasPermissionTo } from "@roots-ai/platform-libraries/permissions/has-permission-to";
+import { ApiPermission } from "@roots-ai/platform-libraries/permissions/decorator";
 import {
-  getAuthDataOrThrow,
   singleResponse,
   paginatedResponse,
-  checkTenantAccess,
   noContentResponse,
-} from "@/libraries/utils/utils";
-import { apiKeyService } from "@/services/identity/backend/services/api-key.service";
-import type { ListApiKeysDto } from "@/services/identity/backend/dto/list-api-keys.dto";
-import type { CreateApiKeyDto } from "@/services/identity/backend/dto/create-api-key.dto";
-import type { ApiKeyByIdDto } from "@/services/identity/backend/dto/api-key-by-id.dto";
-import { ApiKeyResponseDto } from "@/services/identity/backend/dto/api-key-response.dto";
+} from "@roots-ai/platform-libraries/utils/utils";
+import {
+  getAuthDataOrThrow,
+  checkTenantAccess,
+} from "@/auth/backend/utils/check-access";
+import { apiKeyService } from "@/identity/backend/services/api-key.service";
+import type { ListApiKeysDto } from "@/identity/backend/dto/list-api-keys.dto";
+import type { CreateApiKeyDto } from "@/identity/backend/dto/create-api-key.dto";
+import type { ApiKeyByIdDto } from "@/identity/backend/dto/api-key-by-id.dto";
+import { ApiKeyResponseDto } from "@/identity/backend/dto/api-key-response.dto";
 
 export class ApiKeyController {
   @ApiPermission(apiKeyEntity, "list")

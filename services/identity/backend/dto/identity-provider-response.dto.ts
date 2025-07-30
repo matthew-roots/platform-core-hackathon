@@ -1,4 +1,4 @@
-import type { IdentityProvider } from "@/services/identity/backend/models/models";
+import type { IdentityProvider } from "@/identity/backend/models/models";
 
 export interface IdentityProviderResponseDto {
   id: IdentityProvider["id"];

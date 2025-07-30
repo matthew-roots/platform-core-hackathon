@@ -1,0 +1,11 @@
+{
+  "name": "@roots-ai/platform-tests",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "devDependencies": {
+    "@roots-ai/platform-services": "workspace:*",
+    "@roots-ai/platform-types": "workspace:*",
+    "msw": "catalog:"
+  }
+}

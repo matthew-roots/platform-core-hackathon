@@ -1,8 +1,8 @@
-import { ItemService } from "@/services/work-item/backend/domain/services/item.service";
+import { ItemService } from "@/work-item/backend/domain/services/item.service";
 import {
   ItemFilters,
   ItemPaginated,
-} from "@/services/work-item/backend/domain/ports/repositories/item.repository";
+} from "@/work-item/backend/domain/ports/repositories/item.repository";
 
 /**
  * Use case for listing items with optional filtering

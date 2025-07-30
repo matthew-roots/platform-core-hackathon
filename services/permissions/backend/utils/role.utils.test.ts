@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { flattenRolePermissions } from "@/services/permissions/backend/utils/role.utils";
+import { flattenRolePermissions } from "@/permissions/backend/utils/role.utils";
 
 describe("Permissions/role/utils", () => {
   describe("flattenRolePermissions", () => {

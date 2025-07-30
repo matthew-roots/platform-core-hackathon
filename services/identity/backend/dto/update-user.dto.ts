@@ -1,6 +1,6 @@
 import { MinLen, MaxLen, IsEmail } from "encore.dev/validate";
-import { IsUUID } from "@/types/validations";
-import { UserStatus } from "@/services/identity/backend/models/models";
+import { IsUUID } from "@roots-ai/platform-types/validations";
+import { UserStatus } from "@/identity/backend/models/models";
 
 export interface UpdateUserDto {
   id: string & IsUUID;

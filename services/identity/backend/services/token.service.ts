@@ -5,14 +5,10 @@ import {
   permissions as Permissions,
   tenant as Tenant,
 } from "~encore/clients";
-
-import { SubjectType } from "@/services/identity/backend/models/models";
-import type {
-  AuthData,
-  Token,
-  TokenAuthData,
-} from "@/services/identity/backend/models/models";
-import type { TokenService } from "@/services/identity/backend/types/token.interfaces";
+import type { AuthData, TokenAuthData } from "@roots-ai/platform-types/auth";
+import { SubjectType } from "@roots-ai/platform-types/subject";
+import type { Token } from "@roots-ai/platform-types/token";
+import type { TokenService } from "@/identity/backend/types/token.interfaces";
 import {
   authDataToAccessToken,
   decodeAccessToken,
@@ -20,8 +16,8 @@ import {
   getClaimsFromTokenPayload,
   getTokenType,
   verifyAndDecodeToken,
-} from "@/services/identity/backend/utils/token.utils";
-import { combinePermissions } from "@/services/permissions/backend/utils/permission.utils";
+} from "@/identity/backend/utils/token.utils";
+import { combinePermissions } from "@/permissions/backend/utils/permission.utils";
 
 export const tokenService: TokenService = {
   getAccessTokenFromAuthData: (authData) => {

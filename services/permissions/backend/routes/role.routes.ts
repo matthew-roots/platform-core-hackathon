@@ -3,13 +3,13 @@ import type {
   SingleResponse,
   PaginatedListResponse,
   NoContentResponse,
-} from "@/types/responses";
-import { RoleController } from "@/services/permissions/backend/controllers/role.controller";
-import type { RoleResponseDto } from "@/services/permissions/backend/dto/role-response.dto";
-import type { ListRolesDto } from "@/services/permissions/backend/dto/list-roles.dto";
-import type { CreateRoleDto } from "@/services/permissions/backend/dto/create-role.dto";
-import type { UpdateRoleDto } from "@/services/permissions/backend/dto/update-role.dto";
-import type { RoleByIdDto } from "@/services/permissions/backend/dto/role-by-id.dto";
+} from "@roots-ai/platform-types/responses";
+import { RoleController } from "@/permissions/backend/controllers/role.controller";
+import type { RoleResponseDto } from "@/permissions/backend/dto/role-response.dto";
+import type { ListRolesDto } from "@/permissions/backend/dto/list-roles.dto";
+import type { CreateRoleDto } from "@/permissions/backend/dto/create-role.dto";
+import type { UpdateRoleDto } from "@/permissions/backend/dto/update-role.dto";
+import type { RoleByIdDto } from "@/permissions/backend/dto/role-by-id.dto";
 
 export const listRoles = api<
   ListRolesDto,

@@ -1,9 +1,12 @@
 // Global test setup for unit tests
 import { vi, beforeAll, afterEach, afterAll } from "vitest";
-import { mockServer } from "!tests/utils/mock-server";
+import { startMockServer } from "!tests/utils/mock-server";
 import { authData } from "!tests/mocks/authData";
+import { getConfig } from "@/config";
 
-beforeAll(() => mockServer.listen({ onUnhandledRequest: "error" }));
+const config = await getConfig();
+const mockServer = startMockServer(config);
+
 afterEach(() => mockServer.resetHandlers());
 afterAll(() => mockServer.close());
 

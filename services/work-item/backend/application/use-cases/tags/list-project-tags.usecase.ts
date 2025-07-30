@@ -1,5 +1,5 @@
-import { TagRepository } from "@/services/work-item/backend/domain/ports/repositories/tag.repository";
-import { ProjectTagSummary } from "@/services/work-item/backend/domain/services/tag.service";
+import { TagRepository } from "@/work-item/backend/domain/ports/repositories/tag.repository";
+import { ProjectTagSummary } from "@/work-item/backend/domain/services/tag.service";
 
 /**
  * Use case for listing all tags used in a project with usage statistics

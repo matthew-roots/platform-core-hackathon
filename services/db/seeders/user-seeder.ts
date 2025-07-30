@@ -1,5 +1,5 @@
 import { faker } from "@faker-js/faker";
-import { UserModel, IdentityProviderModel } from "@/services/db/client/models";
+import { UserModel, IdentityProviderModel } from "@/db/client/models";
 import { BaseSeeder } from "./base-seeder";
 
 export class UserSeeder extends BaseSeeder {

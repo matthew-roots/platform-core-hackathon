@@ -1,10 +1,7 @@
-import { OmitMetadata } from "@/types/base-models";
-import { PermissionResponseDto } from "@/services/permissions/backend/dto/permission-response.dto";
-import { RoleResponseDto } from "@/services/permissions/backend/dto/role-response.dto";
-import type {
-  User,
-  UserStatus,
-} from "@/services/identity/backend/models/models";
+import { OmitMetadata } from "@roots-ai/platform-types/base-models";
+import { PermissionResponseDto } from "@/permissions/backend/dto/permission-response.dto";
+import { RoleResponseDto } from "@/permissions/backend/dto/role-response.dto";
+import type { User, UserStatus } from "@/identity/backend/models/models";
 
 export interface UserResponseDto {
   id: User["id"];

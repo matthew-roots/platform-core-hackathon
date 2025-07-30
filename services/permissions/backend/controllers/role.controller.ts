@@ -1,22 +1,24 @@
 import { APIError } from "encore.dev/api";
-import { roleEntity } from "@/libraries/permissions/entities";
-import { ApiPermission } from "@/libraries/permissions/decorator";
+import { roleEntity } from "@roots-ai/platform-libraries/permissions/entities";
+import { ApiPermission } from "@roots-ai/platform-libraries/permissions/decorator";
 import {
-  getAuthDataOrThrow,
   singleResponse,
   paginatedResponse,
-  checkTenantAccess,
   noContentResponse,
-} from "@/libraries/utils/utils";
-import { SubjectType } from "@/services/identity/backend/models/models";
-import { roleService } from "@/services/permissions/backend/services/role.service";
-import type { RoleResponseDto } from "@/services/permissions/backend/dto/role-response.dto";
-import type { ListRolesDto } from "@/services/permissions/backend/dto/list-roles.dto";
-import type { CreateRoleDto } from "@/services/permissions/backend/dto/create-role.dto";
-import type { UpdateRoleDto } from "@/services/permissions/backend/dto/update-role.dto";
-import type { RoleByIdDto } from "@/services/permissions/backend/dto/role-by-id.dto";
-import type { UserRolesDto } from "@/services/permissions/backend/dto/user-roles.dto";
-import { hasPermissionTo } from "@/libraries/permissions/has-permission-to";
+} from "@roots-ai/platform-libraries/utils/utils";
+import { SubjectType } from "@roots-ai/platform-types/subject";
+import {
+  getAuthDataOrThrow,
+  checkTenantAccess,
+} from "@/auth/backend/utils/check-access";
+import { roleService } from "@/permissions/backend/services/role.service";
+import type { RoleResponseDto } from "@/permissions/backend/dto/role-response.dto";
+import type { ListRolesDto } from "@/permissions/backend/dto/list-roles.dto";
+import type { CreateRoleDto } from "@/permissions/backend/dto/create-role.dto";
+import type { UpdateRoleDto } from "@/permissions/backend/dto/update-role.dto";
+import type { RoleByIdDto } from "@/permissions/backend/dto/role-by-id.dto";
+import type { UserRolesDto } from "@/permissions/backend/dto/user-roles.dto";
+import { hasPermissionTo } from "@roots-ai/platform-libraries/permissions/has-permission-to";
 
 export class RoleController {
   static async listRoles({

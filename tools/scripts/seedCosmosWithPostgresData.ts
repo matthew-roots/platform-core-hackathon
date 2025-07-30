@@ -3,8 +3,8 @@
 // Run with: encore exec -- npx tsx ./scripts/seedCosmosWithPostgresData.ts
 // This script seeds Cosmos DB using existing PostgreSQL data for consistency
 
-import { PrismaClient } from "@/services/db/client/client";
-import { CosmosSeeder, createSeedConfig } from "@/services/db/seeders";
+import { PrismaClient } from "@/db/client/client";
+import { CosmosSeeder, createSeedConfig } from "@/db/seeders";
 import log from "encore.dev/log";
 
 async function main() {

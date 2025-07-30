@@ -1,5 +1,5 @@
 import { faker } from "@faker-js/faker";
-import { PrismaClient } from "@/services/db/client/client";
+import { PrismaClient } from "@/db/client/client";
 import { SeedConfig } from "./config";
 import log from "encore.dev/log";
 import {

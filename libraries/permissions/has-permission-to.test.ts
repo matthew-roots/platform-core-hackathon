@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { AuthData } from "@/services/identity/backend/models/models";
-import { tenantEntity } from "@/libraries/permissions/entities";
-import { hasPermissionTo } from "@/libraries/permissions/has-permission-to";
+import type { AuthData } from "@roots-ai/platform-types/auth";
+import { tenantEntity } from "./entities";
+import { hasPermissionTo } from "./has-permission-to";
 import { authData } from "!tests/mocks/authData";
 
 describe("hasPermissionTo", () => {

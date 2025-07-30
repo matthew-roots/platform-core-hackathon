@@ -3,7 +3,7 @@
  */
 
 import { v7 as uuidv7 } from "uuid";
-import { EmbeddedTag } from "@/services/work-item/backend/domain/entities/item.entity";
+import { EmbeddedTag } from "@/work-item/backend/domain/entities/item.entity";
 
 export interface TagOperationResult {
   success: boolean;

@@ -1,24 +1,24 @@
 import log from "encore.dev/log";
 import { CosmosClient, Container } from "@azure/cosmos";
 import { v7 as uuidv7 } from "uuid";
-import { useLocalCosmos } from "@/services/work-item/backend/infrastructure/config/cosmos.config";
+import { useLocalCosmos } from "@/work-item/backend/infrastructure/config/cosmos.config";
 import {
   Item,
   CreateItemInput,
   UpdateItemInput,
-} from "@/services/work-item/backend/domain/entities/item.entity";
+} from "@/work-item/backend/domain/entities/item.entity";
 import {
   ItemRepository,
   ItemFilters,
   ItemPaginated,
   NextItemFilters,
   ItemRepositoryCapabilities,
-} from "@/services/work-item/backend/domain/ports/repositories/item.repository";
-import { IsUUID } from "@/types/validations";
-import { getWorkItemStatusName } from "@/libraries/utils/work-item";
-import { CosmosCounterService } from "@/services/work-item/backend/infrastructure/adapters/services/cosmos-counter.service";
-import { CounterService } from "@/services/work-item/backend/domain/ports/services/counter.service";
-import { TagFilteringService } from "@/services/work-item/backend/domain/services/tag-filtering.service";
+} from "@/work-item/backend/domain/ports/repositories/item.repository";
+import { IsUUID } from "@roots-ai/platform-types/validations";
+import { getWorkItemStatusName } from "@roots-ai/platform-libraries/utils/work-item";
+import { CosmosCounterService } from "@/work-item/backend/infrastructure/adapters/services/cosmos-counter.service";
+import { CounterService } from "@/work-item/backend/domain/ports/services/counter.service";
+import { TagFilteringService } from "@/work-item/backend/domain/services/tag-filtering.service";
 
 // System user UUID for operations not performed by a specific user
 const SYSTEM_USER_ID = "00000000-0000-7000-8000-000000000000";

@@ -1,18 +1,18 @@
+import { WorkItemStatus } from "@roots-ai/platform-types/work-item-status";
 import {
   CreateItemRequestDto,
   UpdateItemRequestDto,
   GetItemsRequestDto,
   GetNextItemRequestDto,
-} from "@/services/work-item/backend/application/dtos/item.dto";
+} from "@/work-item/backend/application/dtos/item.dto";
 import {
   CreateItemInput,
   UpdateItemInput,
-} from "@/services/work-item/backend/domain/entities/item.entity";
+} from "@/work-item/backend/domain/entities/item.entity";
 import {
   ItemFilters,
   NextItemFilters,
-} from "@/services/work-item/backend/domain/ports/repositories/item.repository";
-import { WorkItemStatus } from "@/services/work-item/backend/domain/constants/work-item-status.enum";
+} from "@/work-item/backend/domain/ports/repositories/item.repository";
 /**
  * Request mappers for converting DTOs to domain input objects
  */

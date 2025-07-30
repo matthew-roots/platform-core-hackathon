@@ -1,12 +1,15 @@
 import { api } from "encore.dev/api";
-import type { SingleResponse, NoContentResponse } from "@/types/responses";
-import { TokenController } from "@/services/identity/backend/controllers/token.controller";
+import type {
+  SingleResponse,
+  NoContentResponse,
+} from "@roots-ai/platform-types/responses";
+import { TokenController } from "@/identity/backend/controllers/token.controller";
 // import type { RefreshTokenDto } from "@/Identity/token/dto/refresh-token.dto";
-import type { AuthenticateRequestDto } from "@/services/identity/backend/dto/authenticate-request.dto";
-import type { AuthenticateResponseDto } from "@/services/identity/backend/dto/authenticate-response.dto";
+import type { AuthenticateRequestDto } from "@/identity/backend/dto/authenticate-request.dto";
+import type { AuthenticateResponseDto } from "@/identity/backend/dto/authenticate-response.dto";
 // import type { RefreshResponseDto } from "@/Identity/token/dto/refresh-response.dto";
-import type { IntrospectRequestDto } from "@/services/identity/backend/dto/introspect-request.dto";
-import type { IntrospectResponseDto } from "@/services/identity/backend/dto/introspect-response.dto";
+import type { IntrospectRequestDto } from "@/identity/backend/dto/introspect-request.dto";
+import type { IntrospectResponseDto } from "@/identity/backend/dto/introspect-response.dto";
 
 export const authenticate = api<
   AuthenticateRequestDto,

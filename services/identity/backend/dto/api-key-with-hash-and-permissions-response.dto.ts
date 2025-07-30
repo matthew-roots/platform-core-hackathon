@@ -1,5 +1,5 @@
-import { ApiKey } from "@/services/identity/backend/models/models";
-import { ApiKeyWithPermissionsResponseDto } from "@/services/identity/backend/dto/api-key-with-permissions-response.dto";
+import type { ApiKey } from "@roots-ai/platform-types/api-key";
+import type { ApiKeyWithPermissionsResponseDto } from "@/identity/backend/dto/api-key-with-permissions-response.dto";
 
 export interface ApiKeyWithHashAndPermissionsResponseDto
   extends ApiKeyWithPermissionsResponseDto {

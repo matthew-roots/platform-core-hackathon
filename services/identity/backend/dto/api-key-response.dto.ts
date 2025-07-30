@@ -1,4 +1,4 @@
-import { ApiKey } from "@/services/identity/backend/models/models";
+import type { ApiKey } from "@roots-ai/platform-types/api-key";
 
 export interface ApiKeyResponseDto {
   id: ApiKey["id"];

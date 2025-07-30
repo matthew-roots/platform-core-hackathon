@@ -8,13 +8,14 @@ import jwksClient from "jwks-rsa";
 import log from "encore.dev/log";
 import { APIError } from "encore.dev/api";
 import { secret } from "encore.dev/config";
-import { AuthData, Token } from "@/services/identity/backend/models/models";
+import type { AuthData } from "@roots-ai/platform-types/auth";
+import type { Token } from "@roots-ai/platform-types/token";
 import {
   JwtPayload,
   TokenType,
   TokenClaims,
   AcceptedIssuer,
-} from "@/services/identity/backend/types/token.interfaces";
+} from "@/identity/backend/types/token.interfaces";
 
 // Cache for JWKS clients to avoid recreation
 const jwksClients = new Map<AcceptedIssuer, jwksClient.JwksClient>();

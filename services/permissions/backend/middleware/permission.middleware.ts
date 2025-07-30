@@ -1,9 +1,9 @@
 import { APICallMeta } from "encore.dev";
 import { middleware } from "encore.dev/api";
 import log from "encore.dev/log";
-import { hasPermissionTo } from "@/libraries/permissions/has-permission-to";
-import { getAuthDataOrThrow } from "@/libraries/utils/utils";
-import { entityServiceMap } from "@/libraries/permissions/entity-service-map";
+import { hasPermissionTo } from "@roots-ai/platform-libraries/permissions/has-permission-to";
+import { entityServiceMap } from "@roots-ai/platform-libraries/permissions/entity-service-map";
+import { getAuthDataOrThrow } from "@/auth/backend/utils/check-access";
 
 export const permissionMiddleware = middleware(
   { target: { auth: true } },

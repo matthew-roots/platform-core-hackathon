@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, vi, afterEach } from "vitest";
-import { Entity } from "@/types/base-models";
+import { Entity } from "@roots-ai/platform-types/base-models";
 
 // Test entities for testing
 const testEntity: Entity = {
@@ -23,9 +23,11 @@ describe("@ApiPermission decorator", () => {
 
     vi.resetModules();
 
-    const decoratorModule = await import("@/libraries/permissions/decorator");
+    const decoratorModule = await import(
+      "@roots-ai/platform-libraries/permissions/decorator"
+    );
     const mapModule = await import(
-      "@/libraries/permissions/entity-service-map"
+      "@roots-ai/platform-libraries/permissions/entity-service-map"
     );
 
     ApiPermission = decoratorModule.ApiPermission;

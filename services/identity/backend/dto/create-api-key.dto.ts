@@ -1,5 +1,5 @@
-import { IsUUID } from "@/types/validations";
-import { CreateDtoWithTenantId } from "@/types/service-interfaces";
+import { IsUUID } from "@roots-ai/platform-types/validations";
+import { CreateDtoWithTenantId } from "@roots-ai/platform-types/service-interfaces";
 
 export interface CreateApiKeyDto extends CreateDtoWithTenantId {
   // tenantId is already defined in CreateDtoWithTenantId

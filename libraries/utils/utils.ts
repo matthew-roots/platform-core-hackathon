@@ -1,40 +1,11 @@
 import { APIError } from "encore.dev/api";
-import { getAuthData } from "~encore/auth";
-import { OmitMetadata, tenantId } from "@/types/base-models";
+import { OmitMetadata } from "@roots-ai/platform-types/base-models";
 import {
   SingleResponse,
   PaginatedListResponse,
   NoContentResponse,
-} from "@/types/responses";
-import { PER_PAGE } from "@/libraries/constants/constants";
-
-export function checkTenantAccess(tenantId: tenantId) {
-  const authData = getAuthDataOrThrow();
-
-  if (tenantId !== authData.tenantId) {
-    throw APIError.permissionDenied(
-      "You are not allowed to access this tenant",
-    );
-  }
-}
-
-export function checkProjectAccess(projectId: string) {
-  const authData = getAuthDataOrThrow();
-
-  if (!authData.projectIds.includes(projectId)) {
-    throw APIError.permissionDenied(
-      "You are not allowed to access this project",
-    );
-  }
-}
-
-export const getAuthDataOrThrow = () => {
-  const authData = getAuthData();
-  if (!authData) {
-    throw APIError.unauthenticated("Authentication required");
-  }
-  return authData;
-};
+} from "@roots-ai/platform-types/responses";
+import { PER_PAGE } from "../constants/constants";
 
 export const getOffset = (pageNumber: number, perPage: number = PER_PAGE) => {
   return {

@@ -5,9 +5,9 @@ import {
   ProjectModel,
   PermissionModel,
   RoleModel,
-} from "@/services/db/client/models";
+} from "@/db/client/models";
 import { BaseSeeder } from "./base-seeder";
-import { generateApiKeyData } from "@/services/identity/backend/services/api-key.service";
+import { generateApiKeyData } from "@/identity/backend/services/api-key.service";
 
 export class ApiKeySeeder extends BaseSeeder {
   private tenants: TenantModel[] = [];

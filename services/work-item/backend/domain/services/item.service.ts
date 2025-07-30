@@ -1,23 +1,23 @@
 import log from "encore.dev/log";
+import { WorkItemStatus } from "@roots-ai/platform-types/work-item-status";
 import {
   Item,
   CreateItemInput,
   UpdateItemInput,
-} from "@/services/work-item/backend/domain/entities/item.entity";
+} from "@/work-item/backend/domain/entities/item.entity";
 import {
   ItemRepository,
   ItemFilters,
   ItemPaginated,
   NextItemFilters,
-} from "@/services/work-item/backend/domain/ports/repositories/item.repository";
-import { WorkItemStatus } from "@/services/work-item/backend/domain/constants/work-item-status.enum";
-import { getWorkItemStatusName } from "@/libraries/utils/work-item";
+} from "@/work-item/backend/domain/ports/repositories/item.repository";
+import { getWorkItemStatusName } from "@roots-ai/platform-libraries/utils/work-item";
 import { TagFilteringService } from "./tag-filtering.service";
 import {
   ItemNotFoundError,
   ConcurrencyError,
   RepositoryError,
-} from "@/services/work-item/backend/domain/errors";
+} from "@/work-item/backend/domain/errors";
 
 // System user UUID for operations not performed by a specific user
 const SYSTEM_USER_ID = "00000000-0000-7000-8000-000000000000";

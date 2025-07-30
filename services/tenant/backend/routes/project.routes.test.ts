@@ -12,7 +12,7 @@ import {
   deleteProject,
   addUserToProject,
   removeUserFromProject,
-} from "@/services/tenant/backend/routes/project.routes";
+} from "@/tenant/backend/routes/project.routes";
 
 describe("Project", () => {
   const differentTenantId = "11111111-1111-1111-1111-111111111111";

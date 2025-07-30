@@ -1,4 +1,4 @@
-import { ItemService } from "@/services/work-item/backend/domain/services/item.service";
+import { ItemService } from "@/work-item/backend/domain/services/item.service";
 import { APIError, ErrCode } from "encore.dev/api";
 import log from "encore.dev/log";
 

@@ -1,15 +1,15 @@
 import { api } from "encore.dev/api";
-import { TenantController } from "@/services/tenant/backend/controllers/tenant.controller";
+import { TenantController } from "@/tenant/backend/controllers/tenant.controller";
 import type {
   SingleResponse,
   PaginatedListResponse,
   NoContentResponse,
-} from "@/types/responses";
-import { ListTenantsDto } from "@/services/tenant/backend/dto/list-tenants.dto";
-import { CreateTenantDto } from "@/services/tenant/backend/dto/create-tenant.dto";
-import { TenantByIdDto } from "@/services/tenant/backend/dto/tenant-by-id.dto";
-import { UpdateTenantDto } from "@/services/tenant/backend/dto/update-tenant.dto";
-import { TenantResponseDto } from "@/services/tenant/backend/dto/tenant-response.dto";
+} from "@roots-ai/platform-types/responses";
+import { ListTenantsDto } from "@/tenant/backend/dto/list-tenants.dto";
+import { CreateTenantDto } from "@/tenant/backend/dto/create-tenant.dto";
+import { TenantByIdDto } from "@/tenant/backend/dto/tenant-by-id.dto";
+import { UpdateTenantDto } from "@/tenant/backend/dto/update-tenant.dto";
+import { TenantResponseDto } from "@/tenant/backend/dto/tenant-response.dto";
 
 export const listTenants = api<
   ListTenantsDto,

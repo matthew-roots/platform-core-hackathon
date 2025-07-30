@@ -1,13 +1,11 @@
 import log from "encore.dev/log";
 import { APIError, ErrCode, Gateway } from "encore.dev/api";
 import { authHandler } from "encore.dev/auth";
-import {
-  AuthData,
-  AuthParams,
-} from "@/services/identity/backend/models/models";
-import { getAuthDataFromApiKey } from "@/services/identity/backend/services/api-key.service";
-import { tokenService } from "@/services/identity/backend/services/token.service";
-import { extractTokenFromHeader } from "@/services/identity/backend/utils/token.utils";
+import type { AuthData } from "@roots-ai/platform-types/auth";
+import { AuthParams } from "@/identity/backend/models/models";
+import { getAuthDataFromApiKey } from "@/identity/backend/services/api-key.service";
+import { tokenService } from "@/identity/backend/services/token.service";
+import { extractTokenFromHeader } from "@/identity/backend/utils/token.utils";
 
 export const validateAuth = authHandler<AuthParams, AuthData>(
   async ({ authorization, apiKey }) => {

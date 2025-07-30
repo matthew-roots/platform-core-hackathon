@@ -3,7 +3,7 @@
  */
 
 // Request DTOs
-import { IsUUID } from "@/types/validations";
+import { IsUUID } from "@roots-ai/platform-types/validations";
 
 export interface CreateItemRequestDto {
   projectId: string & IsUUID;

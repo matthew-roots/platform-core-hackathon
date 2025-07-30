@@ -1,15 +1,16 @@
 // import log from "encore.dev/log";
-import { getAuthDataOrThrow, getOffset } from "@/libraries/utils/utils";
-import { prisma } from "@/services/db/connection";
+import { getOffset } from "@roots-ai/platform-libraries/utils/utils";
+import { getAuthDataOrThrow } from "@/auth/backend/utils/check-access";
+import { prisma } from "@/db/connection";
 import type {
   UserIdentityCreateInput,
   UserIdentityOrderByWithRelationInput,
   UserIdentityUpdateInput,
   UserIdentityWhereInput,
   UserIdentityWhereUniqueInput,
-} from "@/services/db/client/models";
-import type { UserIdentityService } from "@/services/identity/backend/types/user-identity.interfaces";
-import type { UserIdentityResponseDto } from "@/services/identity/backend/dto/user-identity-response.dto";
+} from "@/db/client/models";
+import type { UserIdentityService } from "@/identity/backend/types/user-identity.interfaces";
+import type { UserIdentityResponseDto } from "@/identity/backend/dto/user-identity-response.dto";
 import { APIError } from "encore.dev/api";
 
 // to be replaced with prisma-extension-soft-delete

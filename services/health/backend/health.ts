@@ -1,7 +1,10 @@
 import log from "encore.dev/log";
 import { api } from "encore.dev/api";
 import { db, work_item } from "~encore/clients";
-import { HealthCheckResponse, HealthCheckStatus } from "@/types/health-check";
+import {
+  HealthCheckResponse,
+  HealthCheckStatus,
+} from "@roots-ai/platform-types/health-check";
 
 export const check = api.raw(
   { expose: true, method: "GET", path: "/health-check" },

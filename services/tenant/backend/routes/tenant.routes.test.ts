@@ -5,16 +5,14 @@ import {
   getTenantById,
   updateTenant,
   deleteTenant,
-} from "@/services/tenant/backend/routes/tenant.routes";
-import { tenantService } from "@/services/tenant/backend/services/tenant.service";
+} from "@/tenant/backend/routes/tenant.routes";
+import { tenantService } from "@/tenant/backend/services/tenant.service";
 
 import { mockAuthDataWithOverrides } from "!tests/utils/mock-auth-data-with-overrides";
 
 // Mock the createDecisionTreeCustomer function
-vi.mock("@/services/tenant/backend/utils/tenant.utils", async () => {
-  const actual = await vi.importActual(
-    "@/services/tenant/backend/utils/tenant.utils",
-  );
+vi.mock("@/tenant/backend/utils/tenant.utils", async () => {
+  const actual = await vi.importActual("@/tenant/backend/utils/tenant.utils");
   return {
     ...actual,
     createDecisionTreeCustomer: vi.fn().mockResolvedValue({
@@ -69,7 +67,7 @@ describe("Tenant", () => {
   test("createTenant should handle decision tree creation failure", async () => {
     // Mock the createDecisionTreeCustomer function to throw an error
     const { createDecisionTreeCustomer } = await import(
-      "@/services/tenant/backend/utils/tenant.utils"
+      "@/tenant/backend/utils/tenant.utils"
     );
     vi.mocked(createDecisionTreeCustomer).mockRejectedValueOnce(
       new Error("Decision tree service unavailable"),

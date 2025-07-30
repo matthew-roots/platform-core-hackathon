@@ -1,9 +1,9 @@
 import log from "encore.dev/log";
 import { ManagedIdentityCredential } from "@azure/identity";
-import "@/libraries/utils/azure-logger";
+import "@roots-ai/platform-libraries/utils/azure-logger";
 import { appMeta } from "encore.dev";
 import { SQLDatabase } from "encore.dev/storage/sqldb";
-import { Prisma, PrismaClient } from "@/services/db/client/client";
+import { Prisma, PrismaClient } from "@/db/client/client";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { secret } from "encore.dev/config";
 

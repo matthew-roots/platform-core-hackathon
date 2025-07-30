@@ -1,5 +1,8 @@
 import { api } from "encore.dev/api";
-import { HealthCheckStatus, HealthCheckResponse } from "@/types/health-check";
+import {
+  HealthCheckStatus,
+  HealthCheckResponse,
+} from "@roots-ai/platform-types/health-check";
 
 // Import controllers
 import * as itemController from "./infrastructure/controllers/item.controller";

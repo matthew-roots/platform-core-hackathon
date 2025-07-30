@@ -1,5 +1,5 @@
 import { Service } from "encore.dev/service";
-import { permissionMiddleware } from "@/services/permissions/backend/middleware/permission.middleware";
+import { permissionMiddleware } from "@/permissions/backend/middleware/permission.middleware";
 
 export default new Service("permissions", {
   middlewares: [permissionMiddleware],

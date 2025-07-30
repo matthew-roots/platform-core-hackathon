@@ -6,7 +6,7 @@ import {
   TenantModel,
   PermissionModel,
   RoleModel,
-} from "@/services/db/client/models";
+} from "@/db/client/models";
 import { BaseSeeder } from "./base-seeder";
 
 export class UserTenantSeeder extends BaseSeeder {

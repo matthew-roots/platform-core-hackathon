@@ -1,11 +1,14 @@
 import { APIError } from "encore.dev/api";
-import { singleResponse, noContentResponse } from "@/libraries/utils/utils";
-import { tokenService } from "@/services/identity/backend/services/token.service";
-import { getAuthDataFromApiKey } from "@/services/identity/backend/services/api-key.service";
-import { type AuthData } from "@/services/identity/backend/models/models";
+import {
+  singleResponse,
+  noContentResponse,
+} from "@roots-ai/platform-libraries/utils/utils";
+import type { AuthData } from "@roots-ai/platform-types/auth";
+import { tokenService } from "@/identity/backend/services/token.service";
+import { getAuthDataFromApiKey } from "@/identity/backend/services/api-key.service";
 // import type { RefreshTokenDto } from "@/Identity/token/dto/refresh-token.dto";
-import type { AuthenticateRequestDto } from "@/services/identity/backend/dto/authenticate-request.dto";
-import { IntrospectRequestDto } from "@/services/identity/backend/dto/introspect-request.dto";
+import type { AuthenticateRequestDto } from "@/identity/backend/dto/authenticate-request.dto";
+import { IntrospectRequestDto } from "@/identity/backend/dto/introspect-request.dto";
 
 export class TokenController {
   static async authenticate({

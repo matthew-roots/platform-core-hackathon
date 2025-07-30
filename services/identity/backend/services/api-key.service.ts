@@ -4,40 +4,38 @@ import { compare, hash } from "@node-rs/bcrypt";
 import { APIError } from "encore.dev/api";
 import { permissions as Permissions } from "~encore/clients";
 import {
-  getAuthDataOrThrow,
   getOffset,
   omitMetadata,
-} from "@/libraries/utils/utils";
-import { prisma } from "@/services/db/connection";
+} from "@roots-ai/platform-libraries/utils/utils";
+import type { ApiKey } from "@roots-ai/platform-types/api-key";
+import type { AuthData } from "@roots-ai/platform-types/auth";
+import { SubjectType } from "@roots-ai/platform-types/subject";
+import { getAuthDataOrThrow } from "@/auth/backend/utils/check-access";
+import { prisma } from "@/db/connection";
 import {
   ApiKeySelect,
   ApiKeyWhereInput,
   ApiKeyOrderByWithRelationInput,
   ApiKeyWhereUniqueInput,
   ApiKeyCreateInput,
-} from "@/services/db/client/models";
-import {
-  ApiKey,
-  AuthData,
-  SubjectType,
-} from "@/services/identity/backend/models/models";
+} from "@/db/client/models";
 import {
   API_KEY_LENGTH_BYTES,
   API_KEY_PREFIX_LENGTH,
-} from "@/services/identity/backend/constants/api-key.constants";
-import { permissionsSelect } from "@/services/permissions/backend/constants/permission.constants";
+} from "@/identity/backend/constants/api-key.constants";
+import { permissionsSelect } from "@/permissions/backend/constants/permission.constants";
 import {
   combinePermissions,
   flattenPermissions,
-} from "@/services/permissions/backend/utils/permission.utils";
-import { rolesSelect } from "@/services/permissions/backend/constants/role.constants";
-import { flattenRolePermissions } from "@/services/permissions/backend/utils/role.utils";
-import type { ApiKeyService } from "@/services/identity/backend/types/api-key.interfaces";
-import { ApiKeyDto } from "@/services/identity/backend/dto/api-key.dto";
-import { CreateApiKeyDto } from "@/services/identity/backend/dto/create-api-key.dto";
-import { ListApiKeysDto } from "@/services/identity/backend/dto/list-api-keys.dto";
-import { ApiKeyResponseDto } from "@/services/identity/backend/dto/api-key-response.dto";
-import { ApiKeyWithHashAndPermissionsResponseDto } from "@/services/identity/backend/dto/api-key-with-hash-and-permissions-response.dto";
+} from "@/permissions/backend/utils/permission.utils";
+import { rolesSelect } from "@/permissions/backend/constants/role.constants";
+import { flattenRolePermissions } from "@/permissions/backend/utils/role.utils";
+import type { ApiKeyService } from "@/identity/backend/types/api-key.interfaces";
+import { ApiKeyDto } from "@/identity/backend/dto/api-key.dto";
+import { CreateApiKeyDto } from "@/identity/backend/dto/create-api-key.dto";
+import { ListApiKeysDto } from "@/identity/backend/dto/list-api-keys.dto";
+import { ApiKeyResponseDto } from "@/identity/backend/dto/api-key-response.dto";
+import { ApiKeyWithHashAndPermissionsResponseDto } from "@/identity/backend/dto/api-key-with-hash-and-permissions-response.dto";
 
 const apiKeySelect: ApiKeySelect = {
   id: true,

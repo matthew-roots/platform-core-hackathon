@@ -1,5 +1,5 @@
-import { EmbeddedTag } from "@/services/work-item/backend/domain/entities/item.entity";
-import { ProjectTagSummary } from "@/services/work-item/backend/domain/services/tag.service";
+import { EmbeddedTag } from "@/work-item/backend/domain/entities/item.entity";
+import { ProjectTagSummary } from "@/work-item/backend/domain/services/tag.service";
 
 /**
  * Tag repository interface for operations on embedded tags within items

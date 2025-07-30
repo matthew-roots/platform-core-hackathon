@@ -1,4 +1,4 @@
-import { permissionsSelect } from "@/services/permissions/backend/constants/permission.constants";
+import { permissionsSelect } from "@/permissions/backend/constants/permission.constants";
 
 // 🙉 See no evil
 export const rolesSelect = {

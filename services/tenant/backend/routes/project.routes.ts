@@ -1,16 +1,16 @@
 import { api } from "encore.dev/api";
-import { ProjectController } from "@/services/tenant/backend/controllers/project.controller";
+import { ProjectController } from "@/tenant/backend/controllers/project.controller";
 import type {
   SingleResponse,
   PaginatedListResponse,
   NoContentResponse,
-} from "@/types/responses";
-import type { ListProjectsDto } from "@/services/tenant/backend/dto/list-projects.dto";
-import type { CreateProjectDto } from "@/services/tenant/backend/dto/create-project.dto";
-import type { ProjectByIdDto } from "@/services/tenant/backend/dto/project-by-id.dto";
-import type { UpdateProjectDto } from "@/services/tenant/backend/dto/update-project.dto";
-import type { ProjectResponseDto } from "@/services/tenant/backend/dto/project-response.dto";
-import type { UserProjectDto } from "@/services/tenant/backend/dto/user-project.dto";
+} from "@roots-ai/platform-types/responses";
+import type { ListProjectsDto } from "@/tenant/backend/dto/list-projects.dto";
+import type { CreateProjectDto } from "@/tenant/backend/dto/create-project.dto";
+import type { ProjectByIdDto } from "@/tenant/backend/dto/project-by-id.dto";
+import type { UpdateProjectDto } from "@/tenant/backend/dto/update-project.dto";
+import type { ProjectResponseDto } from "@/tenant/backend/dto/project-response.dto";
+import type { UserProjectDto } from "@/tenant/backend/dto/user-project.dto";
 
 export const listProjects = api<
   ListProjectsDto,

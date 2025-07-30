@@ -1,6 +1,6 @@
 import { APIError } from "encore.dev/api";
-import { AuthData } from "@/services/identity/backend/models/models";
-import { Action, Entity } from "@/types/base-models";
+import type { AuthData } from "@roots-ai/platform-types/auth";
+import type { Action, Entity } from "@roots-ai/platform-types/base-models";
 
 export function hasPermissionTo(
   subject: AuthData,

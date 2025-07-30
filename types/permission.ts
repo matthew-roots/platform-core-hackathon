@@ -1,4 +1,4 @@
-import { BaseModel, Scope, tenantId } from "@/types/base-models";
+import { BaseModel, Scope, tenantId } from "./base-models";
 
 /**
  * Permission is a union of Entity (represented as scope) and one of its Action
@@ -8,10 +8,4 @@ export interface Permission extends BaseModel {
   action: string;
   key: string; //`${Permission["scope"]}:${Permission["action"]}`;
   tenantId?: tenantId;
-}
-
-export interface Role extends BaseModel {
-  tenantId?: tenantId | null;
-  name: string;
-  permissions: Permission[];
 }

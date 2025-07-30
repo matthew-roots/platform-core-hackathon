@@ -1,6 +1,6 @@
 import { Container, StatusCodes } from "@azure/cosmos";
-import { CounterService } from "@/services/work-item/backend/domain/ports/services/counter.service";
-import { RepositoryError } from "@/services/work-item/backend/domain/errors";
+import { CounterService } from "@/work-item/backend/domain/ports/services/counter.service";
+import { RepositoryError } from "@/work-item/backend/domain/errors";
 
 /**
  * Counter document stored in Cosmos DB

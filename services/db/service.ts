@@ -1,6 +1,9 @@
 import { api } from "encore.dev/api";
-import { prisma } from "@/services/db/connection";
-import { HealthCheckResponse, HealthCheckStatus } from "@/types/health-check";
+import { prisma } from "@/db/connection";
+import {
+  HealthCheckResponse,
+  HealthCheckStatus,
+} from "@roots-ai/platform-types/health-check";
 import log from "encore.dev/log";
 
 export const healthCheck = api(

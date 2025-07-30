@@ -3,12 +3,12 @@ import type {
   SingleResponse,
   PaginatedListResponse,
   NoContentResponse,
-} from "@/types/responses";
-import { PermissionController } from "@/services/permissions/backend/controllers/permission.controller";
-import type { PermissionResponseDto } from "@/services/permissions/backend/dto/permission-response.dto";
-import type { ListPermissionsDto } from "@/services/permissions/backend/dto/list-permissions.dto";
-import type { CreatePermissionDto } from "@/services/permissions/backend/dto/create-permission.dto";
-import type { PermissionByIdDto } from "@/services/permissions/backend/dto/permission-by-id.dto";
+} from "@roots-ai/platform-types/responses";
+import { PermissionController } from "@/permissions/backend/controllers/permission.controller";
+import type { PermissionResponseDto } from "@/permissions/backend/dto/permission-response.dto";
+import type { ListPermissionsDto } from "@/permissions/backend/dto/list-permissions.dto";
+import type { CreatePermissionDto } from "@/permissions/backend/dto/create-permission.dto";
+import type { PermissionByIdDto } from "@/permissions/backend/dto/permission-by-id.dto";
 
 export const listPermissions = api<
   ListPermissionsDto,

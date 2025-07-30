@@ -1,5 +1,5 @@
-import { tenantId } from "@/types/base-models";
-import type { Permission } from "@/services/permissions/backend/models/role.models";
+import type { tenantId } from "@roots-ai/platform-types/base-models";
+import type { Permission } from "@roots-ai/platform-types/permission";
 
 export interface PermissionResponseDto {
   id: Permission["id"];

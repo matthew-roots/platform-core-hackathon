@@ -2,7 +2,7 @@ import {
   Item,
   CreateItemInput,
   UpdateItemInput,
-} from "@/services/work-item/backend/domain/entities/item.entity";
+} from "@/work-item/backend/domain/entities/item.entity";
 
 /**
  * Repository interface for Item entity

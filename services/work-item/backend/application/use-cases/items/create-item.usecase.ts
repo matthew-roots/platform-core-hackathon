@@ -1,8 +1,8 @@
-import { ItemService } from "@/services/work-item/backend/domain/services/item.service";
+import { ItemService } from "@/work-item/backend/domain/services/item.service";
 import {
   CreateItemInput,
   Item,
-} from "@/services/work-item/backend/domain/entities/item.entity";
+} from "@/work-item/backend/domain/entities/item.entity";
 
 /**
  * Use case for creating a new item

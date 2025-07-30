@@ -1,4 +1,4 @@
-import type { Config } from "@/config/interfaces";
+import type { Config } from "@roots-ai/platform-types/config";
 
 export const config: Config = {
   DECISION_TREE_GQL_URL:

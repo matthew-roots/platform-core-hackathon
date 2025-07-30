@@ -1,20 +1,21 @@
 import log from "encore.dev/log";
 import { APIError } from "encore.dev/api";
-import { getAuthDataOrThrow, getOffset } from "@/libraries/utils/utils";
-import { prisma, Prisma } from "@/services/db/connection";
-import { createDecisionTreeCustomer } from "@/services/tenant/backend/utils/tenant.utils";
-import type { TenantService } from "@/services/tenant/backend/types/tenant.interfaces";
-import { ListTenantsDto } from "@/services/tenant/backend/dto/list-tenants.dto";
-import { CreateTenantDto } from "@/services/tenant/backend/dto/create-tenant.dto";
-import { UpdateTenantDto } from "@/services/tenant/backend/dto/update-tenant.dto";
-import { TenantResponseDto } from "@/services/tenant/backend/dto/tenant-response.dto";
+import { getOffset } from "@roots-ai/platform-libraries/utils/utils";
+import { getAuthDataOrThrow } from "@/auth/backend/utils/check-access";
+import { prisma, Prisma } from "@/db/connection";
+import { createDecisionTreeCustomer } from "@/tenant/backend/utils/tenant.utils";
+import type { TenantService } from "@/tenant/backend/types/tenant.interfaces";
+import { ListTenantsDto } from "@/tenant/backend/dto/list-tenants.dto";
+import { CreateTenantDto } from "@/tenant/backend/dto/create-tenant.dto";
+import { UpdateTenantDto } from "@/tenant/backend/dto/update-tenant.dto";
+import { TenantResponseDto } from "@/tenant/backend/dto/tenant-response.dto";
 import {
   TenantCreateInput,
   TenantOrderByWithRelationInput,
   TenantUpdateInput,
   TenantWhereInput,
   TenantWhereUniqueInput,
-} from "@/services/db/client/models";
+} from "@/db/client/models";
 
 const notDeleted = {
   deletedAt: null,

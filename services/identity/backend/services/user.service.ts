@@ -1,19 +1,20 @@
 // import log from "encore.dev/log";
-import { getAuthDataOrThrow, getOffset } from "@/libraries/utils/utils";
-import { prisma } from "@/services/db/connection";
+import { getOffset } from "@roots-ai/platform-libraries/utils/utils";
+import { getAuthDataOrThrow } from "@/auth/backend/utils/check-access";
+import { prisma } from "@/db/connection";
 import type {
   UserWhereInput,
   UserWhereUniqueInput,
   UserUpdateInput,
   UserOrderByWithRelationInput,
   UserCreateInput,
-} from "@/services/db/client/models";
-import { UserStatus } from "@/services/db/client/enums";
-import type { UserService } from "@/services/identity/backend/types/user.interfaces";
-import type { CreateUserDto } from "@/services/identity/backend/dto/create-user.dto";
-import type { UpdateUserDto } from "@/services/identity/backend/dto/update-user.dto";
-import type { ListUsersDto } from "@/services/identity/backend/dto/list-users.dto";
-import type { UserResponseDto } from "@/services/identity/backend/dto/user-response.dto";
+} from "@/db/client/models";
+import { UserStatus } from "@/db/client/enums";
+import type { UserService } from "@/identity/backend/types/user.interfaces";
+import type { CreateUserDto } from "@/identity/backend/dto/create-user.dto";
+import type { UpdateUserDto } from "@/identity/backend/dto/update-user.dto";
+import type { ListUsersDto } from "@/identity/backend/dto/list-users.dto";
+import type { UserResponseDto } from "@/identity/backend/dto/user-response.dto";
 
 // to be replaced with prisma-extension-soft-delete
 const notDeleted = {

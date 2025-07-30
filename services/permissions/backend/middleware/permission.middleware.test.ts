@@ -1,15 +1,16 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { MiddlewareRequest, Next } from "encore.dev/api";
-import { hasPermissionTo } from "@/libraries/permissions/has-permission-to";
-import { getAuthDataOrThrow } from "@/libraries/utils/utils";
-import { entityServiceMap } from "@/libraries/permissions/entity-service-map";
-import { tenantEntity } from "@/libraries/permissions/entities";
+import { hasPermissionTo } from "@roots-ai/platform-libraries/permissions/has-permission-to";
+import { entityServiceMap } from "@roots-ai/platform-libraries/permissions/entity-service-map";
+import { tenantEntity } from "@roots-ai/platform-libraries/permissions/entities";
+import { getAuthDataOrThrow } from "@/auth/backend/utils/check-access";
 import { authData } from "!tests/mocks/authData";
 
 // Mock the dependencies before importing the middleware
 // vi.mock("@/_shared/permissions/has-permission-to");
-vi.mock("@/libraries/permissions/has-permission-to");
-vi.mock("@/libraries/utils/utils");
+vi.mock("@roots-ai/platform-libraries/permissions/has-permission-to");
+vi.mock("@roots-ai/platform-libraries/utils/utils");
+vi.mock("@/auth/backend/utils/check-access");
 
 describe("permission middleware callback", () => {
   let callback: (req: MiddlewareRequest, next: Next) => Promise<any>;
@@ -49,9 +50,7 @@ describe("permission middleware callback", () => {
     }));
 
     // Import the middleware module to trigger the middleware() call
-    await import(
-      "@/services/permissions/backend/middleware/permission.middleware"
-    );
+    await import("@/permissions/backend/middleware/permission.middleware");
   });
 
   const mockNext = vi.fn();

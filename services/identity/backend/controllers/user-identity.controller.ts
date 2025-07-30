@@ -1,17 +1,17 @@
 import { APIError } from "encore.dev/api";
-import { userIdentityEntity } from "@/libraries/permissions/entities";
-import { ApiPermission } from "@/libraries/permissions/decorator";
+import { userIdentityEntity } from "@roots-ai/platform-libraries/permissions/entities";
+import { ApiPermission } from "@roots-ai/platform-libraries/permissions/decorator";
 import {
   singleResponse,
   paginatedResponse,
   noContentResponse,
-} from "@/libraries/utils/utils";
-import { userIdentityService } from "@/services/identity/backend/services/user-identity.service";
-import type { UserIdentityResponseDto } from "@/services/identity/backend/dto/user-identity-response.dto";
-import type { ListUserIdentitiesDto } from "@/services/identity/backend/dto/list-user-identities.dto";
-import type { CreateUserIdentityDto } from "@/services/identity/backend/dto/create-user-identity.dto";
-import type { UserIdentityByUserIdDto } from "@/services/identity/backend/dto/user-identity-by-user-id.dto";
-import type { UserIdentityByProviderUserIdDto } from "@/services/identity/backend/dto/user-identity-by-provider-user-id.dto";
+} from "@roots-ai/platform-libraries/utils/utils";
+import { userIdentityService } from "@/identity/backend/services/user-identity.service";
+import type { UserIdentityResponseDto } from "@/identity/backend/dto/user-identity-response.dto";
+import type { ListUserIdentitiesDto } from "@/identity/backend/dto/list-user-identities.dto";
+import type { CreateUserIdentityDto } from "@/identity/backend/dto/create-user-identity.dto";
+import type { UserIdentityByUserIdDto } from "@/identity/backend/dto/user-identity-by-user-id.dto";
+import type { UserIdentityByProviderUserIdDto } from "@/identity/backend/dto/user-identity-by-provider-user-id.dto";
 
 export class UserIdentityController {
   @ApiPermission(userIdentityEntity, "list")

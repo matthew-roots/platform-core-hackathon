@@ -3,13 +3,13 @@ import type {
   SingleResponse,
   PaginatedListResponse,
   NoContentResponse,
-} from "@/types/responses";
-import { UserController } from "@/services/identity/backend/controllers/user.controller";
-import type { UserResponseDto } from "@/services/identity/backend/dto/user-response.dto";
-import type { ListUsersDto } from "@/services/identity/backend/dto/list-users.dto";
-import type { CreateUserDto } from "@/services/identity/backend/dto/create-user.dto";
-import type { UpdateUserDto } from "@/services/identity/backend/dto/update-user.dto";
-import type { UserByIdDto } from "@/services/identity/backend/dto/user-by-id.dto";
+} from "@roots-ai/platform-types/responses";
+import { UserController } from "@/identity/backend/controllers/user.controller";
+import type { UserResponseDto } from "@/identity/backend/dto/user-response.dto";
+import type { ListUsersDto } from "@/identity/backend/dto/list-users.dto";
+import type { CreateUserDto } from "@/identity/backend/dto/create-user.dto";
+import type { UpdateUserDto } from "@/identity/backend/dto/update-user.dto";
+import type { UserByIdDto } from "@/identity/backend/dto/user-by-id.dto";
 
 export const listUsers = api<
   ListUsersDto,

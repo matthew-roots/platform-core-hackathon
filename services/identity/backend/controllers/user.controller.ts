@@ -1,19 +1,19 @@
 import { APIError } from "encore.dev/api";
-import { userEntity } from "@/libraries/permissions/entities";
-import { ApiPermission } from "@/libraries/permissions/decorator";
+import { userEntity } from "@roots-ai/platform-libraries/permissions/entities";
+import { ApiPermission } from "@roots-ai/platform-libraries/permissions/decorator";
 import {
   singleResponse,
   paginatedResponse,
-  getAuthDataOrThrow,
   noContentResponse,
-} from "@/libraries/utils/utils";
-import { userService } from "@/services/identity/backend/services/user.service";
-import type { UserResponseDto } from "@/services/identity/backend/dto/user-response.dto";
-import type { ListUsersDto } from "@/services/identity/backend/dto/list-users.dto";
-import type { CreateUserDto } from "@/services/identity/backend/dto/create-user.dto";
-import type { UpdateUserDto } from "@/services/identity/backend/dto/update-user.dto";
-import type { UserByIdDto } from "@/services/identity/backend/dto/user-by-id.dto";
-import { hasPermissionTo } from "@/libraries/permissions/has-permission-to";
+} from "@roots-ai/platform-libraries/utils/utils";
+import { getAuthDataOrThrow } from "@/auth/backend/utils/check-access";
+import { userService } from "@/identity/backend/services/user.service";
+import type { UserResponseDto } from "@/identity/backend/dto/user-response.dto";
+import type { ListUsersDto } from "@/identity/backend/dto/list-users.dto";
+import type { CreateUserDto } from "@/identity/backend/dto/create-user.dto";
+import type { UpdateUserDto } from "@/identity/backend/dto/update-user.dto";
+import type { UserByIdDto } from "@/identity/backend/dto/user-by-id.dto";
+import { hasPermissionTo } from "@roots-ai/platform-libraries/permissions/has-permission-to";
 
 export class UserController {
   @ApiPermission(userEntity, "list")

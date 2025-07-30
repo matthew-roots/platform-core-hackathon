@@ -1,7 +1,7 @@
 import { faker } from "@faker-js/faker";
-import { PermissionModel } from "@/services/db/client/models";
+import { PermissionModel } from "@/db/client/models";
 import { BaseSeeder } from "./base-seeder";
-import * as entities from "@/libraries/permissions/entities";
+import * as entities from "@roots-ai/platform-libraries/permissions/entities";
 
 export class PermissionSeeder extends BaseSeeder {
   get name(): string {

@@ -1,16 +1,13 @@
 import { describe, it, expect, beforeEach } from "vitest";
 import { graphql, HttpResponse } from "msw";
-import {
-  CreateDecisionTreeCustomerResponse,
-  DecisionTreeCustomer,
-} from "@/services/tenant/backend/types/tenant.interfaces";
+import { DecisionTreeCustomer } from "@/tenant/backend/types/tenant.interfaces";
 import { getConfig } from "@/config";
 import { generateTestUUID } from "!tests/utils/uuid-helpers";
-import { createDecisionTreeCustomer } from "@/services/tenant/backend/utils/tenant.utils";
-import { mockServer } from "!tests/utils/mock-server";
+import { createDecisionTreeCustomer } from "@/tenant/backend/utils/tenant.utils";
+import { startMockServer } from "!tests/utils/mock-server";
 
 const config = await getConfig();
-const decisionTree = graphql.link(config.DECISION_TREE_GQL_URL);
+const mockServer = startMockServer(config);
 
 describe("Tenant/tenant/utils", () => {
   describe("createDecisionTreeCustomer", () => {
@@ -23,11 +20,6 @@ describe("Tenant/tenant/utils", () => {
       id: mockInput.tenantId,
       name: mockInput.name,
     };
-
-    beforeEach(() => {
-      // Reset handlers before each test to ensure clean state
-      mockServer.resetHandlers();
-    });
 
     it("should successfully create a decision tree customer", async () => {
       const result = await createDecisionTreeCustomer(mockInput);
@@ -51,9 +43,8 @@ describe("Tenant/tenant/utils", () => {
     });
 
     it("should propagate GraphQL request errors", async () => {
-      // Arrange
       mockServer.use(
-        decisionTree.mutation("createCustomer", () => {
+        graphql.mutation("createCustomer", () => {
           return HttpResponse.json(
             {
               errors: [
@@ -74,7 +65,7 @@ describe("Tenant/tenant/utils", () => {
 
     it("should propagate network errors", async () => {
       mockServer.use(
-        decisionTree.mutation("createCustomer", () => {
+        graphql.mutation("createCustomer", () => {
           return HttpResponse.error();
         }),
       );
@@ -85,7 +76,7 @@ describe("Tenant/tenant/utils", () => {
     it("should use correct endpoint URL from config", async () => {
       let capturedUrl = "";
       mockServer.use(
-        decisionTree.mutation("createCustomer", ({ request }) => {
+        graphql.mutation("createCustomer", ({ request }) => {
           capturedUrl = request.url;
         }),
       );
@@ -98,7 +89,7 @@ describe("Tenant/tenant/utils", () => {
     it("should include subscription key in headers", async () => {
       let capturedHeaders: Record<string, string> = {};
       mockServer.use(
-        decisionTree.mutation("createCustomer", ({ request }) => {
+        graphql.mutation("createCustomer", ({ request }) => {
           request.headers.forEach((value, key) => {
             capturedHeaders[key.toLowerCase()] = value;
           });

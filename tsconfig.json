@@ -8,9 +8,7 @@
     "module": "ES2022",
     "types": ["node"],
     "paths": {
-      "~encore/*": ["./encore.gen/*"],
-      "!tests/*": ["./tests/*"],
-      "@/*": ["./*"]
+      "!tests/*": ["./tests/*"]
     },
 
     /* Workspace Settings */

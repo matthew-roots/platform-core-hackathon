@@ -1,6 +1,6 @@
 import log from "encore.dev/log";
 import { appMeta } from "encore.dev";
-import type { Config } from "@/config/interfaces";
+import type { Config } from "@roots-ai/platform-types/config";
 
 const environment = appMeta().environment;
 const environmentName = environment.name;

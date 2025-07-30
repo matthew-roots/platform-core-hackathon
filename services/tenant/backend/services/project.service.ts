@@ -1,12 +1,13 @@
 import log from "encore.dev/log";
 import { APIError } from "encore.dev/api";
-import { getAuthDataOrThrow, getOffset } from "@/libraries/utils/utils";
-import { prisma, Prisma } from "@/services/db/connection";
-import type { ProjectService } from "@/services/tenant/backend/types/project.interfaces";
-import { CreateProjectDto } from "@/services/tenant/backend/dto/create-project.dto";
-import { ListProjectsDto } from "@/services/tenant/backend/dto/list-projects.dto";
-import { UpdateProjectDto } from "@/services/tenant/backend/dto/update-project.dto";
-import { ProjectResponseDto } from "@/services/tenant/backend/dto/project-response.dto";
+import { getOffset } from "@roots-ai/platform-libraries/utils/utils";
+import { getAuthDataOrThrow } from "@/auth/backend/utils/check-access";
+import { prisma, Prisma } from "@/db/connection";
+import type { ProjectService } from "@/tenant/backend/types/project.interfaces";
+import { CreateProjectDto } from "@/tenant/backend/dto/create-project.dto";
+import { ListProjectsDto } from "@/tenant/backend/dto/list-projects.dto";
+import { UpdateProjectDto } from "@/tenant/backend/dto/update-project.dto";
+import { ProjectResponseDto } from "@/tenant/backend/dto/project-response.dto";
 import {
   ProjectCreateManyInput,
   ProjectOrderByWithRelationInput,
@@ -17,7 +18,7 @@ import {
   ProjectUserWhereUniqueInput,
   ProjectWhereInput,
   ProjectWhereUniqueInput,
-} from "@/services/db/client/models";
+} from "@/db/client/models";
 
 const notDeleted = {
   deletedAt: null,

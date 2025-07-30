@@ -1,25 +1,26 @@
-import { APIError } from "encore.dev/api";
 import {
   platformEntity,
   projectEntity,
-} from "@/libraries/permissions/entities";
-import { ApiPermission } from "@/libraries/permissions/decorator";
-import { hasPermissionTo } from "@/libraries/permissions/has-permission-to";
+} from "@roots-ai/platform-libraries/permissions/entities";
+import { ApiPermission } from "@roots-ai/platform-libraries/permissions/decorator";
+import { hasPermissionTo } from "@roots-ai/platform-libraries/permissions/has-permission-to";
 import {
-  getAuthDataOrThrow,
   singleResponse,
   paginatedResponse,
-  checkTenantAccess,
-  checkProjectAccess,
   noContentResponse,
-} from "@/libraries/utils/utils";
-import { projectService } from "@/services/tenant/backend/services/project.service";
-import { CreateProjectDto } from "@/services/tenant/backend/dto/create-project.dto";
-import { ListProjectsDto } from "@/services/tenant/backend/dto/list-projects.dto";
-import { UpdateProjectDto } from "@/services/tenant/backend/dto/update-project.dto";
-import { ProjectByIdDto } from "@/services/tenant/backend/dto/project-by-id.dto";
-import { UserProjectDto } from "@/services/tenant/backend/dto/user-project.dto";
-import { ProjectResponseDto } from "@/services/tenant/backend/dto/project-response.dto";
+} from "@roots-ai/platform-libraries/utils/utils";
+import {
+  getAuthDataOrThrow,
+  checkProjectAccess,
+  checkTenantAccess,
+} from "@/auth/backend/utils/check-access";
+import { projectService } from "@/tenant/backend/services/project.service";
+import { CreateProjectDto } from "@/tenant/backend/dto/create-project.dto";
+import { ListProjectsDto } from "@/tenant/backend/dto/list-projects.dto";
+import { UpdateProjectDto } from "@/tenant/backend/dto/update-project.dto";
+import { ProjectByIdDto } from "@/tenant/backend/dto/project-by-id.dto";
+import { UserProjectDto } from "@/tenant/backend/dto/user-project.dto";
+import { ProjectResponseDto } from "@/tenant/backend/dto/project-response.dto";
 
 export class ProjectController {
   @ApiPermission(projectEntity, "list")

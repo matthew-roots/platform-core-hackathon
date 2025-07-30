@@ -1,8 +1,8 @@
-import { ItemService } from "@/services/work-item/backend/domain/services/item.service";
+import { ItemService } from "@/work-item/backend/domain/services/item.service";
 import {
   UpdateItemInput,
   Item,
-} from "@/services/work-item/backend/domain/entities/item.entity";
+} from "@/work-item/backend/domain/entities/item.entity";
 import { APIError, ErrCode } from "encore.dev/api";
 
 /**

@@ -1,6 +1,6 @@
-import { ItemService } from "@/services/work-item/backend/domain/services/item.service";
-import { Item } from "@/services/work-item/backend/domain/entities/item.entity";
-import { WorkItemStatus } from "@/services/work-item/backend/domain/constants/work-item-status.enum";
+import { WorkItemStatus } from "@roots-ai/platform-types/work-item-status";
+import { ItemService } from "@/work-item/backend/domain/services/item.service";
+import { Item } from "@/work-item/backend/domain/entities/item.entity";
 import { APIError, ErrCode } from "encore.dev/api";
 
 /**

@@ -1,4 +1,4 @@
-import { tenantId } from "@/types/base-models";
+import { tenantId } from "@roots-ai/platform-types/base-models";
 
 export interface AuthenticateResponseDto {
   accessToken: string; // JWT format

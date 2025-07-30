@@ -1,9 +1,5 @@
 import { faker } from "@faker-js/faker";
-import {
-  RoleModel,
-  PermissionModel,
-  TenantModel,
-} from "@/services/db/client/models";
+import { RoleModel, PermissionModel, TenantModel } from "@/db/client/models";
 import { BaseSeeder } from "./base-seeder";
 
 export class RoleSeeder extends BaseSeeder {

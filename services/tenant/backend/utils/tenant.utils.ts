@@ -4,11 +4,11 @@ import { getConfig } from "@/config";
 import {
   DEFAULT_JSON_HEADER,
   SUBSCRIPTION_KEY_HEADER_NAME,
-} from "@/libraries/constants/constants";
+} from "@roots-ai/platform-libraries/constants/constants";
 import {
   CreateDecisionTreeCustomerResponse,
   DecisionTreeCustomer,
-} from "@/services/tenant/backend/types/tenant.interfaces";
+} from "@/tenant/backend/types/tenant.interfaces";
 
 const config = await getConfig();
 const DECISION_TREE_GQL_URL = config.DECISION_TREE_GQL_URL;

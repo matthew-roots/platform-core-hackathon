@@ -3,17 +3,13 @@
 
 import log from "encore.dev/log";
 import { faker } from "@faker-js/faker";
-import { getCosmosConfig } from "@/services/work-item/backend/infrastructure/config/cosmos.config";
-import { PrismaClient } from "@/services/db/client/client";
-import {
-  TenantModel,
-  ProjectModel,
-  UserModel,
-} from "@/services/db/client/models";
+import { WorkItemStatus } from "@roots-ai/platform-types/work-item-status";
+import { getCosmosConfig } from "@/work-item/backend/infrastructure/config/cosmos.config";
+import { PrismaClient } from "@/db/client/client";
+import { TenantModel, ProjectModel, UserModel } from "@/db/client/models";
 import { BaseSeeder } from "./base-seeder";
 import { createSeedConfig } from "./config";
 import type { SeedConfig } from "./config";
-import { WorkItemStatus } from "@/services/work-item/backend/domain/constants/work-item-status.enum";
 
 // Status mapping for embedded status objects
 const statusMap = new Map([

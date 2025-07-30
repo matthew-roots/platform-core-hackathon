@@ -1,16 +1,17 @@
 import log from "encore.dev/log";
-import { getOffset, getAuthDataOrThrow } from "@/libraries/utils/utils";
-import { prisma } from "@/services/db/connection";
+import { getOffset } from "@roots-ai/platform-libraries/utils/utils";
+import { getAuthDataOrThrow } from "@/auth/backend/utils/check-access";
+import { prisma } from "@/db/connection";
 import {
   IdentityProviderWhereInput,
   IdentityProviderWhereUniqueInput,
   IdentityProviderOrderByWithRelationInput,
   IdentityProviderUpdateInput,
-} from "@/services/db/client/models";
-import type { IdentityProviderService } from "@/services/identity/backend/types/identity-provider.interfaces";
-import { CreateIdentityProviderDto } from "@/services/identity/backend/dto/create-identity-provider.dto";
-import { UpdateIdentityProviderDto } from "@/services/identity/backend/dto/update-identity-provider.dto";
-import { IdentityProviderResponseDto } from "@/services/identity/backend/dto/identity-provider-response.dto";
+} from "@/db/client/models";
+import type { IdentityProviderService } from "@/identity/backend/types/identity-provider.interfaces";
+import { CreateIdentityProviderDto } from "@/identity/backend/dto/create-identity-provider.dto";
+import { UpdateIdentityProviderDto } from "@/identity/backend/dto/update-identity-provider.dto";
+import { IdentityProviderResponseDto } from "@/identity/backend/dto/identity-provider-response.dto";
 
 const notDeleted = {
   deletedAt: null,

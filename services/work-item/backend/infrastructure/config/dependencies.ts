@@ -6,29 +6,29 @@
 import { getCosmosConfig } from "./cosmos.config";
 
 // Repositories
-import { ItemRepository } from "@/services/work-item/backend/domain/ports/repositories/item.repository";
-import { TagRepository } from "@/services/work-item/backend/domain/ports/repositories/tag.repository";
-import { CosmosItemRepository } from "@/services/work-item/backend/infrastructure/adapters/repositories/cosmos-item.repository";
-import { CosmosTagRepository } from "@/services/work-item/backend/infrastructure/adapters/repositories/cosmos-tag.repository";
+import { ItemRepository } from "@/work-item/backend/domain/ports/repositories/item.repository";
+import { TagRepository } from "@/work-item/backend/domain/ports/repositories/tag.repository";
+import { CosmosItemRepository } from "@/work-item/backend/infrastructure/adapters/repositories/cosmos-item.repository";
+import { CosmosTagRepository } from "@/work-item/backend/infrastructure/adapters/repositories/cosmos-tag.repository";
 
 // Services
-import { ItemService } from "@/services/work-item/backend/domain/services/item.service";
+import { ItemService } from "@/work-item/backend/domain/services/item.service";
 
 // Use Cases - Items
-import { CreateItemUseCase } from "@/services/work-item/backend/application/use-cases/items/create-item.usecase";
-import { GetItemUseCase } from "@/services/work-item/backend/application/use-cases/items/get-item.usecase";
-import { UpdateItemUseCase } from "@/services/work-item/backend/application/use-cases/items/update-item.usecase";
-import { DeleteItemUseCase } from "@/services/work-item/backend/application/use-cases/items/delete-item.usecase";
-import { ListItemsUseCase } from "@/services/work-item/backend/application/use-cases/items/list-items.usecase";
-import { GetNextItemUseCase } from "@/services/work-item/backend/application/use-cases/items/get-next-item.usecase";
-import { RequeueItemUseCase } from "@/services/work-item/backend/application/use-cases/items/requeue-item.usecase";
+import { CreateItemUseCase } from "@/work-item/backend/application/use-cases/items/create-item.usecase";
+import { GetItemUseCase } from "@/work-item/backend/application/use-cases/items/get-item.usecase";
+import { UpdateItemUseCase } from "@/work-item/backend/application/use-cases/items/update-item.usecase";
+import { DeleteItemUseCase } from "@/work-item/backend/application/use-cases/items/delete-item.usecase";
+import { ListItemsUseCase } from "@/work-item/backend/application/use-cases/items/list-items.usecase";
+import { GetNextItemUseCase } from "@/work-item/backend/application/use-cases/items/get-next-item.usecase";
+import { RequeueItemUseCase } from "@/work-item/backend/application/use-cases/items/requeue-item.usecase";
 
 // Use Cases - Tags
-import { AddTagToItemUseCase } from "@/services/work-item/backend/application/use-cases/tags/add-tag-to-item.usecase";
-import { RemoveTagsFromItemUseCase } from "@/services/work-item/backend/application/use-cases/tags/remove-tags-from-item.usecase";
-import { GetTagsForItemUseCase } from "@/services/work-item/backend/application/use-cases/tags/get-tags-for-item.usecase";
-import { ListProjectTagsUseCase } from "@/services/work-item/backend/application/use-cases/tags/list-project-tags.usecase";
-import { FindItemsByTagUseCase } from "@/services/work-item/backend/application/use-cases/tags/find-items-by-tag.usecase";
+import { AddTagToItemUseCase } from "@/work-item/backend/application/use-cases/tags/add-tag-to-item.usecase";
+import { RemoveTagsFromItemUseCase } from "@/work-item/backend/application/use-cases/tags/remove-tags-from-item.usecase";
+import { GetTagsForItemUseCase } from "@/work-item/backend/application/use-cases/tags/get-tags-for-item.usecase";
+import { ListProjectTagsUseCase } from "@/work-item/backend/application/use-cases/tags/list-project-tags.usecase";
+import { FindItemsByTagUseCase } from "@/work-item/backend/application/use-cases/tags/find-items-by-tag.usecase";
 
 /**
  * Dependency container interface

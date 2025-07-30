@@ -1,21 +1,23 @@
 import { APIError } from "encore.dev/api";
-import { permissionEntity } from "@/libraries/permissions/entities";
-import { ApiPermission } from "@/libraries/permissions/decorator";
-import { hasPermissionTo } from "@/libraries/permissions/has-permission-to";
+import { permissionEntity } from "@roots-ai/platform-libraries/permissions/entities";
+import { ApiPermission } from "@roots-ai/platform-libraries/permissions/decorator";
+import { hasPermissionTo } from "@roots-ai/platform-libraries/permissions/has-permission-to";
 import {
   singleResponse,
   paginatedResponse,
+  noContentResponse,
+} from "@roots-ai/platform-libraries/utils/utils";
+import { SubjectType } from "@roots-ai/platform-types/subject";
+import {
   getAuthDataOrThrow,
   checkTenantAccess,
-  noContentResponse,
-} from "@/libraries/utils/utils";
-import { SubjectType } from "@/services/identity/backend/models/models";
-import { permissionService } from "@/services/permissions/backend/services/permission.service";
-import type { PermissionResponseDto } from "@/services/permissions/backend/dto/permission-response.dto";
-import type { ListPermissionsDto } from "@/services/permissions/backend/dto/list-permissions.dto";
-import type { CreatePermissionDto } from "@/services/permissions/backend/dto/create-permission.dto";
-import type { PermissionByIdDto } from "@/services/permissions/backend/dto/permission-by-id.dto";
-import type { UserPermissionsDto } from "@/services/permissions/backend/dto/user-permissions.dto";
+} from "@/auth/backend/utils/check-access";
+import { permissionService } from "@/permissions/backend/services/permission.service";
+import type { PermissionResponseDto } from "@/permissions/backend/dto/permission-response.dto";
+import type { ListPermissionsDto } from "@/permissions/backend/dto/list-permissions.dto";
+import type { CreatePermissionDto } from "@/permissions/backend/dto/create-permission.dto";
+import type { PermissionByIdDto } from "@/permissions/backend/dto/permission-by-id.dto";
+import type { UserPermissionsDto } from "@/permissions/backend/dto/user-permissions.dto";
 
 export class PermissionController {
   static async listPermissions({

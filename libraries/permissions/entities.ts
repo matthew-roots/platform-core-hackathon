@@ -1,4 +1,4 @@
-import { Entity } from "@/types/base-models";
+import { Entity } from "@roots-ai/platform-types/base-models";
 
 export const apiKeyEntity: Entity = {
   scope: "apikey",
