@@ -1,8 +1,13 @@
+import path from "node:path";
 import { defineConfig } from "prisma/config";
 import { PrismaPg } from "@prisma/adapter-pg";
 
 export default defineConfig({
-  schema: "./db/schema.prisma",
+  experimental: {
+    adapter: true,
+    studio: true,
+  },
+  schema: path.join("db", "schema.prisma"),
   studio: {
     adapter: async () => {
       console.log("Using DB URL", process.env.CORE_DB_URL);
