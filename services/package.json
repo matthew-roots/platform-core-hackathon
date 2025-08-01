@@ -46,7 +46,7 @@
     "@roots-ai/platform-libraries": "workspace:*",
     "@roots-ai/platform-types": "workspace:*",
     "db": "link:db/client",
-    "encore.dev": "^1.48.11",
+    "encore.dev": "catalog:",
     "graphql": "^16.11.0",
     "graphql-request": "^7.2.0",
     "jwks-rsa": "^3.2.0",
