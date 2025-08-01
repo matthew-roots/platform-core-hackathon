@@ -1,0 +1,11 @@
+{
+  "name": "@roots-ai/platform-libraries",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@azure/logger": "catalog:",
+    "@roots-ai/platform-types": "workspace:*",
+    "encore.dev": "catalog:"
+  }
+}

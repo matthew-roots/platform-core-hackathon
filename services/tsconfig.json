@@ -1,0 +1,19 @@
+{
+  "extends": "../tsconfig.json",
+  "compilerOptions": {
+    "baseUrl": ".",
+    "paths": {
+      "~encore/*": ["./encore.gen/*"],
+      "!tests/*": ["../tests/*"],
+      "@/*": ["./*"]
+    }
+  },
+  "include": [
+    "./**/*.ts",
+    "./**/*.json",
+    "../vite.config.ts",
+    "../tests/**/*.ts",
+    "../tests/**/*.json",
+    "../types/config.ts"
+  ]
+}

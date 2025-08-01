@@ -1,9 +1,7 @@
 import { faker } from "@faker-js/faker";
-import { createSeedConfig } from "@/db/seeders/config";
 
 // Set a seed for reproducibility
-const config = createSeedConfig("test");
-faker.seed(config.defaults.fakerSeed);
+faker.seed(88);
 
 /**
  * Common prefix for all test UUIDs to enable easy cleanup

@@ -1,6 +1,6 @@
-import type { AuthData } from "@/Identity/models";
-import { SubjectType } from "@/Identity/models";
-import { TEST_UUIDS } from "!tests/utils/uuid-helpers";
+import type { AuthData } from "@roots-ai/platform-types/auth";
+import { SubjectType } from "@roots-ai/platform-types/subject";
+import { TEST_UUIDS } from "../utils/uuid-helpers";
 
 export const authData: AuthData = {
   userID: TEST_UUIDS.USER_1,

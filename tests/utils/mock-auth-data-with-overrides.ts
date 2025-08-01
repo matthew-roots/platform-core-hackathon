@@ -1,6 +1,6 @@
 import { vi } from "vitest";
-import { authData } from "!tests/mocks/authData";
-import { AuthData } from "@/Identity/models";
+import type { AuthData } from "@roots-ai/platform-types/auth";
+import { authData } from "../mocks/authData";
 
 export async function mockAuthDataWithOverrides(
   overrides: Partial<AuthData> = {},
@@ -10,7 +10,9 @@ export async function mockAuthDataWithOverrides(
     ...overrides,
   } as AuthData;
 
-  const { getAuthData } = await import("~encore/auth");
+  const { getAuthData } = await import(
+    "@roots-ai/platform-services/encore.gen/auth"
+  );
   vi.mocked(getAuthData).mockReturnValue(mockAuthData);
   return mockAuthData;
 }

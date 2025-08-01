@@ -1,0 +1,974 @@
+---
+  components: 
+    responses: 
+      APIError: 
+        content: 
+          application/json: 
+            schema: 
+              externalDocs: 
+                url: "https://pkg.go.dev/encore.dev/beta/errs#Error"
+              properties: 
+                code: 
+                  description: "Error code"
+                  example: "not_found"
+                  externalDocs: 
+                    url: "https://pkg.go.dev/encore.dev/beta/errs#ErrCode"
+                  type: "string"
+                details: 
+                  description: "Error details"
+                  type: "object"
+                message: 
+                  description: "Error message"
+                  type: "string"
+              title: "APIError"
+              type: "object"
+        description: "Error response"
+    schemas: 
+      Identity.SubjectType: 
+        enum: 
+          - "user"
+          - "apikey"
+        type: "string"
+      Identity.UserStatus: 
+        enum: 
+          - "INVITED"
+          - "ACTIVE"
+          - "DEACTIVATED"
+        type: "string"
+      _shared.Scope: 
+        type: "string"
+      _shared.tenantId: 
+        type: "string"
+      dto.ApiKeyResponseDto: 
+        properties: 
+          apiKeyPrefix: 
+            type: "string"
+          expiresAt: 
+            anyOf: 
+              - 
+                format: "date-time"
+                type: "string"
+              - 
+                nullable: true
+                type: "boolean"
+            nullable: true
+          id: 
+            type: "string"
+          isExpired: 
+            type: "boolean"
+          projectIds: 
+            items: 
+              type: "string"
+            type: "array"
+          tenantId: 
+            $ref: "#/components/schemas/_shared.tenantId"
+        required: 
+          - "id"
+          - "tenantId"
+          - "projectIds"
+          - "apiKeyPrefix"
+          - "expiresAt"
+        type: "object"
+      dto.AuthenticateResponseDto: 
+        properties: 
+          accessToken: 
+            type: "string"
+          expiresIn: 
+            type: "number"
+          tenantId: 
+            $ref: "#/components/schemas/_shared.tenantId"
+        required: 
+          - "accessToken"
+          - "expiresIn"
+          - "tenantId"
+        type: "object"
+      dto.IdentityProviderResponseDto: 
+        properties: 
+          createdAt: 
+            format: "date-time"
+            type: "string"
+          domainHint: 
+            type: "string"
+          hostnames: 
+            items: 
+              type: "string"
+            type: "array"
+          id: 
+            type: "string"
+          name: 
+            type: "string"
+          updatedAt: 
+            anyOf: 
+              - 
+                format: "date-time"
+                type: "string"
+              - 
+                nullable: true
+                type: "boolean"
+            nullable: true
+        required: 
+          - "id"
+          - "name"
+          - "domainHint"
+          - "hostnames"
+          - "createdAt"
+        type: "object"
+      dto.IntrospectResponseDto: 
+        properties: 
+          audience: 
+            $ref: "#/components/schemas/_shared.Scope"
+          expires: 
+            format: "date-time"
+            type: "string"
+          permissions: 
+            items: 
+              type: "string"
+            type: "array"
+          projectIds: 
+            items: 
+              type: "string"
+            type: "array"
+          subjectId: 
+            type: "string"
+          subjectType: 
+            $ref: "#/components/schemas/Identity.SubjectType"
+          tenantId: 
+            $ref: "#/components/schemas/_shared.tenantId"
+        required: 
+          - "subjectType"
+          - "subjectId"
+          - "tenantId"
+          - "projectIds"
+          - "permissions"
+          - "expires"
+          - "audience"
+        type: "object"
+      dto.UserIdentityResponseDto: 
+        properties: 
+          createdAt: 
+            format: "date-time"
+            type: "string"
+          createdBy: 
+            type: "string"
+          id: 
+            type: "string"
+          identityProviderId: 
+            type: "string"
+          identityProviderUserId: 
+            type: "string"
+          userId: 
+            type: "string"
+        required: 
+          - "id"
+          - "userId"
+          - "identityProviderId"
+          - "identityProviderUserId"
+          - "createdAt"
+          - "createdBy"
+        type: "object"
+      dto.UserResponseDto: 
+        properties: 
+          activatedAt: 
+            anyOf: 
+              - 
+                format: "date-time"
+                type: "string"
+              - 
+                nullable: true
+                type: "boolean"
+            nullable: true
+          createdAt: 
+            format: "date-time"
+            type: "string"
+          email: 
+            type: "string"
+          firstName: 
+            anyOf: 
+              - 
+                anyOf: 
+                  - 
+                    type: "string"
+                  - 
+                    nullable: true
+                    type: "boolean"
+                nullable: true
+              - 
+                nullable: true
+                type: "boolean"
+            nullable: true
+          id: 
+            type: "string"
+          lastName: 
+            anyOf: 
+              - 
+                anyOf: 
+                  - 
+                    type: "string"
+                  - 
+                    nullable: true
+                    type: "boolean"
+                nullable: true
+              - 
+                nullable: true
+                type: "boolean"
+            nullable: true
+          permissions: 
+            items: 
+              properties: 
+                action: 
+                  type: "string"
+                id: 
+                  type: "string"
+                key: 
+                  type: "string"
+                scope: 
+                  $ref: "#/components/schemas/_shared.Scope"
+                tenantId: 
+                  $ref: "#/components/schemas/_shared.tenantId"
+              required: 
+                - "id"
+                - "scope"
+                - "action"
+                - "key"
+              type: "object"
+            type: "array"
+          roles: 
+            items: 
+              properties: 
+                id: 
+                  type: "string"
+                name: 
+                  type: "string"
+                permissions: 
+                  items: 
+                    properties: 
+                      action: 
+                        type: "string"
+                      id: 
+                        type: "string"
+                      key: 
+                        type: "string"
+                      scope: 
+                        $ref: "#/components/schemas/_shared.Scope"
+                      tenantId: 
+                        $ref: "#/components/schemas/_shared.tenantId"
+                    required: 
+                      - "id"
+                      - "scope"
+                      - "action"
+                      - "key"
+                    type: "object"
+                  type: "array"
+                tenantId: 
+                  anyOf: 
+                    - 
+                      type: "string"
+                    - 
+                      nullable: true
+                      type: "boolean"
+                  nullable: true
+              required: 
+                - "id"
+                - "name"
+              type: "object"
+            type: "array"
+          status: 
+            $ref: "#/components/schemas/Identity.UserStatus"
+          updatedAt: 
+            anyOf: 
+              - 
+                format: "date-time"
+                type: "string"
+              - 
+                nullable: true
+                type: "boolean"
+            nullable: true
+        required: 
+          - "id"
+          - "firstName"
+          - "lastName"
+          - "email"
+          - "status"
+          - "createdAt"
+        type: "object"
+  info: 
+    description: "Generated by encore"
+    title: "API for 34ave"
+    version: "1"
+    x-logo: 
+      altText: "Encore logo"
+      backgroundColor: "#EEEEE1"
+      url: "https://encore.dev/assets/branding/logo/logo-black.png"
+  openapi: "3.0.0"
+  paths: 
+    /api-key: 
+      get: 
+        operationId: "GET:Identity.listApiKeys"
+        parameters: 
+          - 
+            allowEmptyValue: true
+            explode: true
+            in: "query"
+            name: "page"
+            schema: 
+              type: "number"
+            style: "form"
+        responses: 
+          200: 
+            content: 
+              application/json: 
+                schema: 
+                  properties: 
+                    data: 
+                      items: 
+                        $ref: "#/components/schemas/dto.ApiKeyResponseDto"
+                      title: "The list of items\n"
+                      type: "array"
+                    links: 
+                      properties: 
+                        next: 
+                          title: "The URL of the next page\n"
+                          type: "string"
+                        prev: 
+                          title: "The URL of the previous page\n"
+                          type: "string"
+                      type: "object"
+                    meta: 
+                      properties: 
+                        page: 
+                          title: "The current page number\n"
+                          type: "number"
+                        perPage: 
+                          title: "The number of items per page\n"
+                          type: "number"
+                        total: 
+                          title: "The total number of items\n"
+                          type: "number"
+                      required: 
+                        - "total"
+                        - "perPage"
+                        - "page"
+                      type: "object"
+                  required: 
+                    - "data"
+                    - "meta"
+                    - "links"
+                  type: "object"
+            description: "Success response"
+          default: 
+            $ref: "#/components/responses/APIError"
+      post: 
+        operationId: "POST:Identity.createApiKey"
+        requestBody: 
+          content: 
+            application/json: 
+              schema: 
+                properties: 
+                  expiresAt: 
+                    format: "date-time"
+                    type: "string"
+                  permissions: 
+                    items: 
+                      type: "string"
+                    type: "array"
+                  projectIds: 
+                    items: 
+                      type: "string"
+                    title: "tenantId is already defined in CreateDtoWithTenantId\n"
+                    type: "array"
+                  tenantId: 
+                    type: "string"
+                required: 
+                  - "tenantId"
+                type: "object"
+        responses: 
+          200: 
+            content: 
+              application/json: 
+                schema: 
+                  properties: 
+                    data: 
+                      $ref: "#/components/schemas/dto.ApiKeyResponseDto"
+                  required: 
+                    - "data"
+                  type: "object"
+            description: "Success response"
+          default: 
+            $ref: "#/components/responses/APIError"
+    /api-key/{id}: 
+      delete: 
+        operationId: "DELETE:Identity.deactivateApiKey"
+        parameters: 
+          - 
+            allowEmptyValue: true
+            explode: false
+            in: "path"
+            name: "id"
+            required: true
+            schema: 
+              type: "string"
+            style: "simple"
+        responses: 
+          200: 
+            description: "Success response"
+          default: 
+            $ref: "#/components/responses/APIError"
+      get: 
+        operationId: "GET:Identity.getApiKeyById"
+        parameters: 
+          - 
+            allowEmptyValue: true
+            explode: false
+            in: "path"
+            name: "id"
+            required: true
+            schema: 
+              type: "string"
+            style: "simple"
+        responses: 
+          200: 
+            content: 
+              application/json: 
+                schema: 
+                  properties: 
+                    data: 
+                      $ref: "#/components/schemas/dto.ApiKeyResponseDto"
+                  required: 
+                    - "data"
+                  type: "object"
+            description: "Success response"
+          default: 
+            $ref: "#/components/responses/APIError"
+    /identity-provider: 
+      get: 
+        operationId: "GET:Identity.listIdentityProviders"
+        parameters: 
+          - 
+            allowEmptyValue: true
+            explode: true
+            in: "query"
+            name: "page"
+            schema: 
+              type: "number"
+            style: "form"
+        responses: 
+          200: 
+            content: 
+              application/json: 
+                schema: 
+                  properties: 
+                    data: 
+                      items: 
+                        $ref: "#/components/schemas/dto.IdentityProviderResponseDto"
+                      title: "The list of items\n"
+                      type: "array"
+                    links: 
+                      properties: 
+                        next: 
+                          title: "The URL of the next page\n"
+                          type: "string"
+                        prev: 
+                          title: "The URL of the previous page\n"
+                          type: "string"
+                      type: "object"
+                    meta: 
+                      properties: 
+                        page: 
+                          title: "The current page number\n"
+                          type: "number"
+                        perPage: 
+                          title: "The number of items per page\n"
+                          type: "number"
+                        total: 
+                          title: "The total number of items\n"
+                          type: "number"
+                      required: 
+                        - "total"
+                        - "perPage"
+                        - "page"
+                      type: "object"
+                  required: 
+                    - "data"
+                    - "meta"
+                    - "links"
+                  type: "object"
+            description: "Success response"
+          default: 
+            $ref: "#/components/responses/APIError"
+      post: 
+        operationId: "POST:Identity.createIdentityProvider"
+        requestBody: 
+          content: 
+            application/json: 
+              schema: 
+                properties: 
+                  domainHint: 
+                    type: "string"
+                  hostnames: 
+                    items: 
+                      type: "string"
+                    type: "array"
+                  name: 
+                    title: "tenantId is already defined in CreateDtoWithTenantId\n"
+                    type: "string"
+                  tenantId: 
+                    type: "string"
+                required: 
+                  - "name"
+                  - "domainHint"
+                  - "hostnames"
+                  - "tenantId"
+                type: "object"
+        responses: 
+          200: 
+            content: 
+              application/json: 
+                schema: 
+                  properties: 
+                    data: 
+                      $ref: "#/components/schemas/dto.IdentityProviderResponseDto"
+                  required: 
+                    - "data"
+                  type: "object"
+            description: "Success response"
+          default: 
+            $ref: "#/components/responses/APIError"
+    /identity-provider/{id}: 
+      delete: 
+        operationId: "DELETE:Identity.deleteIdentityProvider"
+        parameters: 
+          - 
+            allowEmptyValue: true
+            explode: false
+            in: "path"
+            name: "id"
+            required: true
+            schema: 
+              type: "string"
+            style: "simple"
+        responses: 
+          200: 
+            description: "Success response"
+          default: 
+            $ref: "#/components/responses/APIError"
+      patch: 
+        operationId: "PATCH:Identity.updateIdentityProvider"
+        parameters: 
+          - 
+            allowEmptyValue: true
+            explode: false
+            in: "path"
+            name: "id"
+            required: true
+            schema: 
+              type: "string"
+            style: "simple"
+        requestBody: 
+          content: 
+            application/json: 
+              schema: 
+                properties: 
+                  domainHint: 
+                    type: "string"
+                  hostnames: 
+                    items: 
+                      type: "string"
+                    type: "array"
+                  name: 
+                    title: "id is already defined in UpdateDto\n"
+                    type: "string"
+                type: "object"
+        responses: 
+          200: 
+            content: 
+              application/json: 
+                schema: 
+                  properties: 
+                    data: 
+                      $ref: "#/components/schemas/dto.IdentityProviderResponseDto"
+                  required: 
+                    - "data"
+                  type: "object"
+            description: "Success response"
+          default: 
+            $ref: "#/components/responses/APIError"
+    /token/authenticate: 
+      post: 
+        operationId: "POST:Identity.authenticate"
+        requestBody: 
+          content: 
+            application/json: 
+              schema: 
+                properties: 
+                  apiKey: 
+                    type: "string"
+                  tenantId: 
+                    type: "string"
+                  token: 
+                    type: "string"
+                type: "object"
+        responses: 
+          200: 
+            content: 
+              application/json: 
+                schema: 
+                  properties: 
+                    data: 
+                      $ref: "#/components/schemas/dto.AuthenticateResponseDto"
+                  required: 
+                    - "data"
+                  type: "object"
+            description: "Success response"
+          default: 
+            $ref: "#/components/responses/APIError"
+    /token/introspect: 
+      post: 
+        operationId: "POST:Identity.introspect"
+        parameters: 
+          - 
+            allowEmptyValue: true
+            explode: true
+            in: "header"
+            name: "authorization"
+            required: true
+            schema: 
+              type: "string"
+            style: "simple"
+        responses: 
+          200: 
+            content: 
+              application/json: 
+                schema: 
+                  properties: 
+                    data: 
+                      $ref: "#/components/schemas/dto.IntrospectResponseDto"
+                  required: 
+                    - "data"
+                  type: "object"
+            description: "Success response"
+          default: 
+            $ref: "#/components/responses/APIError"
+    /token/validate: 
+      head: 
+        operationId: "HEAD:Identity.validate"
+        responses: 
+          200: 
+            description: "Success response"
+          default: 
+            $ref: "#/components/responses/APIError"
+    /user: 
+      get: 
+        operationId: "GET:Identity.listUsers"
+        parameters: 
+          - 
+            allowEmptyValue: true
+            explode: true
+            in: "query"
+            name: "page"
+            schema: 
+              type: "number"
+            style: "form"
+        responses: 
+          200: 
+            content: 
+              application/json: 
+                schema: 
+                  properties: 
+                    data: 
+                      items: 
+                        $ref: "#/components/schemas/dto.UserResponseDto"
+                      title: "The list of items\n"
+                      type: "array"
+                    links: 
+                      properties: 
+                        next: 
+                          title: "The URL of the next page\n"
+                          type: "string"
+                        prev: 
+                          title: "The URL of the previous page\n"
+                          type: "string"
+                      type: "object"
+                    meta: 
+                      properties: 
+                        page: 
+                          title: "The current page number\n"
+                          type: "number"
+                        perPage: 
+                          title: "The number of items per page\n"
+                          type: "number"
+                        total: 
+                          title: "The total number of items\n"
+                          type: "number"
+                      required: 
+                        - "total"
+                        - "perPage"
+                        - "page"
+                      type: "object"
+                  required: 
+                    - "data"
+                    - "meta"
+                    - "links"
+                  type: "object"
+            description: "Success response"
+          default: 
+            $ref: "#/components/responses/APIError"
+      post: 
+        operationId: "POST:Identity.createUser"
+        requestBody: 
+          content: 
+            application/json: 
+              schema: 
+                properties: 
+                  email: 
+                    type: "string"
+                  firstName: 
+                    type: "string"
+                  lastName: 
+                    type: "string"
+                required: 
+                  - "email"
+                type: "object"
+        responses: 
+          200: 
+            content: 
+              application/json: 
+                schema: 
+                  properties: 
+                    data: 
+                      $ref: "#/components/schemas/dto.UserResponseDto"
+                  required: 
+                    - "data"
+                  type: "object"
+            description: "Success response"
+          default: 
+            $ref: "#/components/responses/APIError"
+    /user-identity: 
+      get: 
+        operationId: "GET:Identity.listUserIdentities"
+        parameters: 
+          - 
+            allowEmptyValue: true
+            explode: true
+            in: "query"
+            name: "userId"
+            required: true
+            schema: 
+              type: "string"
+            style: "form"
+          - 
+            allowEmptyValue: true
+            explode: true
+            in: "query"
+            name: "page"
+            schema: 
+              type: "number"
+            style: "form"
+        responses: 
+          200: 
+            content: 
+              application/json: 
+                schema: 
+                  properties: 
+                    data: 
+                      items: 
+                        $ref: "#/components/schemas/dto.UserIdentityResponseDto"
+                      title: "The list of items\n"
+                      type: "array"
+                    links: 
+                      properties: 
+                        next: 
+                          title: "The URL of the next page\n"
+                          type: "string"
+                        prev: 
+                          title: "The URL of the previous page\n"
+                          type: "string"
+                      type: "object"
+                    meta: 
+                      properties: 
+                        page: 
+                          title: "The current page number\n"
+                          type: "number"
+                        perPage: 
+                          title: "The number of items per page\n"
+                          type: "number"
+                        total: 
+                          title: "The total number of items\n"
+                          type: "number"
+                      required: 
+                        - "total"
+                        - "perPage"
+                        - "page"
+                      type: "object"
+                  required: 
+                    - "data"
+                    - "meta"
+                    - "links"
+                  type: "object"
+            description: "Success response"
+          default: 
+            $ref: "#/components/responses/APIError"
+      post: 
+        operationId: "POST:Identity.createUserIdentity"
+        requestBody: 
+          content: 
+            application/json: 
+              schema: 
+                properties: 
+                  identityProviderId: 
+                    type: "string"
+                  identityProviderUserId: 
+                    type: "string"
+                  userId: 
+                    type: "string"
+                required: 
+                  - "userId"
+                  - "identityProviderId"
+                  - "identityProviderUserId"
+                type: "object"
+        responses: 
+          200: 
+            content: 
+              application/json: 
+                schema: 
+                  properties: 
+                    data: 
+                      $ref: "#/components/schemas/dto.UserIdentityResponseDto"
+                  required: 
+                    - "data"
+                  type: "object"
+            description: "Success response"
+          default: 
+            $ref: "#/components/responses/APIError"
+    /user-identity/{userId}: 
+      delete: 
+        operationId: "DELETE:Identity.deleteUserIdentity"
+        parameters: 
+          - 
+            allowEmptyValue: true
+            explode: false
+            in: "path"
+            name: "userId"
+            required: true
+            schema: 
+              type: "string"
+            style: "simple"
+        responses: 
+          200: 
+            description: "Success response"
+          default: 
+            $ref: "#/components/responses/APIError"
+      get: 
+        operationId: "GET:Identity.getUserIdentityByProviderUserId"
+        parameters: 
+          - 
+            allowEmptyValue: true
+            explode: false
+            in: "path"
+            name: "userId"
+            required: true
+            schema: 
+              type: "string"
+            style: "simple"
+        responses: 
+          200: 
+            content: 
+              application/json: 
+                schema: 
+                  properties: 
+                    data: 
+                      $ref: "#/components/schemas/dto.UserIdentityResponseDto"
+                  required: 
+                    - "data"
+                  type: "object"
+            description: "Success response"
+          default: 
+            $ref: "#/components/responses/APIError"
+    /user/{id}: 
+      delete: 
+        operationId: "DELETE:Identity.deleteUser"
+        parameters: 
+          - 
+            allowEmptyValue: true
+            explode: false
+            in: "path"
+            name: "id"
+            required: true
+            schema: 
+              type: "string"
+            style: "simple"
+        responses: 
+          200: 
+            description: "Success response"
+          default: 
+            $ref: "#/components/responses/APIError"
+      get: 
+        operationId: "GET:Identity.getUserById"
+        parameters: 
+          - 
+            allowEmptyValue: true
+            explode: false
+            in: "path"
+            name: "id"
+            required: true
+            schema: 
+              type: "string"
+            style: "simple"
+        responses: 
+          200: 
+            content: 
+              application/json: 
+                schema: 
+                  properties: 
+                    data: 
+                      $ref: "#/components/schemas/dto.UserResponseDto"
+                  required: 
+                    - "data"
+                  type: "object"
+            description: "Success response"
+          default: 
+            $ref: "#/components/responses/APIError"
+      patch: 
+        operationId: "PATCH:Identity.updateUser"
+        parameters: 
+          - 
+            allowEmptyValue: true
+            explode: false
+            in: "path"
+            name: "id"
+            required: true
+            schema: 
+              type: "string"
+            style: "simple"
+        requestBody: 
+          content: 
+            application/json: 
+              schema: 
+                properties: 
+                  email: 
+                    type: "string"
+                  firstName: 
+                    type: "string"
+                  lastName: 
+                    type: "string"
+                  status: 
+                    $ref: "#/components/schemas/Identity.UserStatus"
+                type: "object"
+        responses: 
+          200: 
+            content: 
+              application/json: 
+                schema: 
+                  properties: 
+                    data: 
+                      $ref: "#/components/schemas/dto.UserResponseDto"
+                  required: 
+                    - "data"
+                  type: "object"
+            description: "Success response"
+          default: 
+            $ref: "#/components/responses/APIError"
+  servers: 
+    - 
+      description: "Encore local dev environment"
+      url: "http://localhost:4000"
+
