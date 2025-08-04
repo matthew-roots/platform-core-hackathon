@@ -19,13 +19,13 @@
     "paths": {
       "@/*": ["./src/*"],
       "@/components/*": ["./components/*"],
-      "@/hooks/*": ["./hooks/*"]
+      "@/hooks/*": ["src/hooks/*"]
     }
   },
   "include": [
     "src/**/*",
     "components/**/*",
-    "hooks/**/*",
+    "src/hooks/**/*",
     "**/*.ts",
     "**/*.tsx"
   ],

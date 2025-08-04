@@ -8,19 +8,11 @@ export interface GlobalState {
     tenantId: string | null;
     permissions: string[];
   };
-  ui: {
-    sidebarCollapsed: boolean;
-    theme: "light" | "dark";
-    loading: boolean;
-  };
-  featureFlags: Record<string, boolean>;
 }
 
 // Define action types
 export type GlobalAction =
   | { type: "SET_USER"; payload: Partial<GlobalState["user"]> }
-  | { type: "SET_UI"; payload: Partial<GlobalState["ui"]> }
-  | { type: "SET_FEATURE_FLAGS"; payload: Record<string, boolean> }
   | { type: "TOGGLE_SIDEBAR" }
   | { type: "SET_LOADING"; payload: boolean }
   | { type: "RESET" };
@@ -33,12 +25,6 @@ const initialState: GlobalState = {
     tenantId: null,
     permissions: [],
   },
-  ui: {
-    sidebarCollapsed: false,
-    theme: "light",
-    loading: false,
-  },
-  featureFlags: {},
 };
 
 // Global reducer
@@ -52,26 +38,7 @@ const globalReducer = (
         ...state,
         user: { ...state.user, ...action.payload },
       };
-    case "SET_UI":
-      return {
-        ...state,
-        ui: { ...state.ui, ...action.payload },
-      };
-    case "SET_FEATURE_FLAGS":
-      return {
-        ...state,
-        featureFlags: action.payload,
-      };
-    case "TOGGLE_SIDEBAR":
-      return {
-        ...state,
-        ui: { ...state.ui, sidebarCollapsed: !state.ui.sidebarCollapsed },
-      };
-    case "SET_LOADING":
-      return {
-        ...state,
-        ui: { ...state.ui, loading: action.payload },
-      };
+
     case "RESET":
       return initialState;
     default:

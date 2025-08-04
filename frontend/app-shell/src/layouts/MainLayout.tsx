@@ -13,19 +13,9 @@ import { Footer } from "../components/Footer";
  */
 export const MainLayout: React.FC = () => {
   return (
-    <div className="min-h-screen flex flex-col">
-      {/* Global Header */}
+    <div>
       <Header />
-
-      {/* Main Content Area */}
-      <main className="flex-1 p-6 bg-white">
-        <div className="max-w-7xl mx-auto">
-          {/* This is where individual pages will render */}
-          <Outlet />
-        </div>
-      </main>
-
-      {/* Global Footer */}
+      <Outlet />
       <Footer />
     </div>
   );

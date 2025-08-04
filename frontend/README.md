@@ -9,13 +9,13 @@ This directory contains the frontend scaffolding for the platform-core monorepo,
 ```
 frontend/
 ├── app-shell/                    # Core frontend infrastructure
-│   ├── components/              # Shared UI components (Header, Sidebar, Footer)
+│   ├── components/              # Shared UI components (Header, Footer)
 │   ├── hooks/                   # App-shell specific hooks
 │   ├── src/                     # Core app shell source code
 │   │   ├── AppShell.tsx        # Main app wrapper with providers
-│   │   ├── context/            # Global context management
-│   │   ├── layouts/            # Page layouts (MainLayout)
-│   │   ├── providers/          # Feature flag and other providers
+│   │   ├── context/            # Any global context needed
+│   │   ├── layouts/            # Page layouts (MainLayout for example now)
+│   │   ├── providers/          # Feature flag, auth (eventually)
 │   │   ├── router/             # Centralized routing configuration
 │   │   └── styles/             # Global CSS and theming
 │   ├── package.json            # App-shell dependencies
@@ -26,11 +26,6 @@ frontend/
 ├── routes/                     # Application pages and routes
 │   └── hello-world/           # Example: Hello World demonstration page
 ├── styles/                     # Global styles and themes
-├── src/                       # Main application entry point
-├── package.json               # Frontend application dependencies
-├── tsconfig.json              # TypeScript configuration
-├── vite.config.ts             # Vite build configuration
-└── index.html                 # HTML template
 ```
 
 ### Micro-Frontend Approach
@@ -61,7 +56,7 @@ The architecture is designed with a **micro-frontend mindset**:
 - **API State**: Tanstack Query (React Query)
 - **State Management**: xState (state machines with visual editor support)
 - **Feature Flags**: LaunchDarkly
-- **Styling**: CSS + Tailwind-style utility classes
+- **Styling**: CSS modules
 - **Build Tool**: Vite
 - **Testing**: Vitest
 - **Type Safety**: TypeScript
@@ -110,16 +105,16 @@ The architecture is designed with a **micro-frontend mindset**:
 pnpm install
 
 # Start the frontend development server
-cd frontend
+cd frontend/app-shell
 pnpm dev
 ```
 
-The development server will start on `http://localhost:3000` and automatically open in your browser.
+The development server will start on `http://localhost:5173` and automatically open in your browser.
 
 ### Building for Production
 
 ```bash
-cd frontend
+cd frontend/app-shell
 pnpm build
 ```
 
@@ -174,35 +169,11 @@ const MyComponent = () => {
 };
 ```
 
-### Managing Global State
-
-```tsx
-import { useGlobalContext } from '../app-shell/src/context/GlobalContext';
-
-const MyComponent = () => {
-  const { state, dispatch } = useGlobalContext();
-  
-  const handleToggleTheme = () => {
-    dispatch({
-      type: 'SET_UI',
-      payload: { theme: state.ui.theme === 'light' ? 'dark' : 'light' }
-    });
-  };
-  
-  return (
-    <button onClick={handleToggleTheme}>
-      Current theme: {state.ui.theme}
-    </button>
-  );
-};
-```
 
 ## 🧪 Demo
 
 Visit the **Hello World** page at `/hello` to see:
-- Global state management in action
 - Feature flag integration
-- Local state examples
 - Architecture overview
 - Quick navigation links
 
@@ -210,10 +181,8 @@ Visit the **Hello World** page at `/hello` to see:
 
 1. **Service Integration**: Connect service-specific frontend code
 2. **Advanced Routing**: Nested routes with service boundaries
-3. **Theme System**: Complete dark/light mode implementation
-4. **Testing Setup**: Component and integration test suites
-5. **Storybook**: Component documentation and testing
-6. **PWA Features**: Offline support and caching strategies
+3. **Testing Setup**: Component and integration test suites
+4. **Storybook**: Component documentation and testing
 
 ## 📚 Related Documentation
 
@@ -224,4 +193,4 @@ Visit the **Hello World** page at `/hello` to see:
 
 ---
 
-This scaffolding provides a solid foundation for building a scalable, maintainable frontend application that can grow with your platform's needs while maintaining consistency and performance.
+This scaffolding provides a solid foundation for building a scalable, maintainable frontend application that can grow with the platform's needs while maintaining consistency and performance.

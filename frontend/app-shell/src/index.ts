@@ -6,7 +6,6 @@ export { MainLayout } from "./layouts/MainLayout";
 
 // Components
 export { Header } from "./components/Header";
-export { Sidebar } from "./components/Sidebar";
 export { Footer } from "./components/Footer";
 
 // Context and Providers
@@ -18,6 +17,12 @@ export { FeatureFlagProvider } from "./providers/FeatureFlagProvider";
 
 // Pages
 export { NotFoundPage } from "./pages/NotFoundPage";
+
+// Hooks
+export {
+  useFeatureFlags,
+  useFeatureFlag,
+} from "./hooks/useFeatureFlags";
 
 // Router
 export { AppRouter } from "./router/AppRouter";

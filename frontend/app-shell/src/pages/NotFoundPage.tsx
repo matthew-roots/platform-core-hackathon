@@ -1,15 +1,6 @@
 import React from "react";
 import { Link } from "react-router-dom";
 
-/**
- * NotFoundPage - 404 error page
- *
- * Features:
- * - Clear error messaging
- * - Navigation options
- * - Search functionality
- * - Recent pages suggestion
- */
 export const NotFoundPage: React.FC = () => {
   return (
     <div className="min-h-screen bg-gray-50 flex flex-col justify-center py-12 sm:px-6 lg:px-8">
@@ -32,26 +23,6 @@ export const NotFoundPage: React.FC = () => {
             >
               Go back home
             </Link>
-          </div>
-
-          <div className="text-center">
-            <p className="text-sm text-gray-500">
-              Or try one of these popular pages:
-            </p>
-            <div className="mt-2 space-x-4">
-              <Link to="/hello" className="text-blue-600 hover:text-blue-500">
-                Hello World
-              </Link>
-              <Link to="/tenants" className="text-blue-600 hover:text-blue-500">
-                Tenants
-              </Link>
-              <Link
-                to="/work-items"
-                className="text-blue-600 hover:text-blue-500"
-              >
-                Work Items
-              </Link>
-            </div>
           </div>
         </div>
       </div>

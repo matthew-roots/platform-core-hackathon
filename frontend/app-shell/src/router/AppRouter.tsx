@@ -17,7 +17,6 @@ export const AppRouter: React.FC = () => {
     <Routes>
       {/* Main application routes with layout */}
       <Route path="/" element={<MainLayout />}>
-        <Route index element={<HelloWorldPage />} />
         <Route path="hello" element={<HelloWorldPage />} />
 
         {/* Future routes will be added here */}

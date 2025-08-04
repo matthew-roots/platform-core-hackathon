@@ -3,9 +3,10 @@
   "exclude": ["coverage/**"],
   "compilerOptions": {
     /* Basic Options */
-    "lib": ["esnext"],
+    "lib": ["esnext", "dom", "dom.iterable"],
     "target": "ES2022",
     "module": "ES2022",
+    "jsx": "react-jsx",
     "types": ["node"],
     "paths": {
       "!tests/*": ["./tests/*"]
