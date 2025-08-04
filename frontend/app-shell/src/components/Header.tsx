@@ -19,7 +19,7 @@ export const Header: React.FC = () => {
 
           {/* Navigation */}
           <nav>
-            <Link to="/">Dashboard</Link>
+            <Link to="/hello">Example</Link>
             {" | "}
             <Link to="/projects">Projects</Link>
             {" | "}
