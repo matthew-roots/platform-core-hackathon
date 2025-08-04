@@ -27,6 +27,10 @@ lint: type-check
 type-check:
 	npx tsc --noEmit
 
+.PHONY: temporal
+temporal:
+	temporal --version && temporal server start-dev
+
 .PHONY: cosmos-init
 cosmos-init: docker-compose
 	encore exec -- npx tsx tools/scripts/initCosmos.ts

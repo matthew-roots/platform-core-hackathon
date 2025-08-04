@@ -143,7 +143,11 @@ To get started with local development, follow these steps:
 
    Once you've installed Temporal CLI and added it to your `PATH`, open a new Terminal window and run the following command
    ```bash
+   # run directly
    temporal server start-dev
+   
+   # use makefile
+   make temporal
    ```
 
    This command starts a local Temporal Service. It starts the Web UI, creates the default Namespace, and uses an in-memory database.
