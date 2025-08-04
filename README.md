@@ -62,6 +62,8 @@ The API is designed with the following principles in mind:
   - **[`tsc`](https://www.typescriptlang.org/docs/handbook/compiler-options.html)**: Lint typescript code
   - **[Biome](https://biomejs.dev/)**: Lint and format code
   - **[Spectral](https://stoplight.io/open-source/spectral)**: API style guide enforcer and linter
+- **Durable Execution Platform**:
+  - **[Temporal](https://temporal.io/)**: Code execution durability, resiliency, and observability.
 
 ## Local Development
 
@@ -126,6 +128,20 @@ To get started with local development, follow these steps:
 - **Prisma Studio**: [http://localhost:5555](http://localhost:5555)
 - **Cosmos Explorer**: [http://localhost:8081/_explorer/index.html](http://localhost:8081/_explorer/index.html)
 
+9. **[Optional] Run Temporal in memory**
+
+   Download the Temporal CLI, follow the instructions for your respective OS [Setup Temporal CLI](https://learn.temporal.io/getting_started/python/dev_environment/?os=linux#set-up-a-local-temporal-service-for-development-with-temporal-cli)
+
+   Once you've installed Temporal CLI and added it to your `PATH`, open a new Terminal window and run the following command
+   ```bash
+   temporal server start-dev
+   ```
+
+   This command starts a local Temporal Service. It starts the Web UI, creates the default Namespace, and uses an in-memory database.
+   - The Temporal Service will be available on `localhost:7233`.
+   - The Temporal Web UI will be available at [`http://localhost:8233`](http://localhost:8233).
+   
+   Leave the local Temporal Service running as you work (as data won't be persisted). You can stop the Temporal Service at any time by pressing `CTRL+C`.
 ## Authentication
 
 Most API requests require authentication. You'll need to include either an API Key or an Access Token in the headers of each request. Here are examples in curl for brevity:
