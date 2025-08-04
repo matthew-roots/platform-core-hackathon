@@ -12,7 +12,7 @@ generator client {
 
 generator dbml {
   provider   = "prisma-dbml-generator"
-  output     = "../services/docs/db-schemas"
+  output     = "../docs/generated/db-schemas"
   outputName = "core.dbml"
 }
 
