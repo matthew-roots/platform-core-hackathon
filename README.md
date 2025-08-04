@@ -132,6 +132,15 @@ To get started with local development, follow these steps:
 
    Download the Temporal CLI, follow the instructions for your respective OS [Setup Temporal CLI](https://learn.temporal.io/getting_started/python/dev_environment/?os=linux#set-up-a-local-temporal-service-for-development-with-temporal-cli)
 
+   If running on Linux/WSL, you could also run any of the following commands
+   ```bash
+   # using install script
+   curl -sSf https://temporal.download/cli.sh | sh
+
+   # using snap
+   sudo snap install temporal
+   ```
+
    Once you've installed Temporal CLI and added it to your `PATH`, open a new Terminal window and run the following command
    ```bash
    temporal server start-dev
