@@ -22,6 +22,7 @@ from agent.dsl.models import (
     TryTask,
     WaitTask,
     ProcessReturnType,
+    ProcessResult,
 )
 from agent.dsl.classes import DSLInput
 from agent.dsl.exceptions import (
@@ -170,9 +171,8 @@ class DSLWorkflow:
                     args=[task.run.script],
                     start_to_close_timeout=timedelta(minutes=1),
                 )
-                # result = ProcessResult(**result)
-                print(type(result), result)
-                # result = await run_script(task.run.script)
+                result = ProcessResult(**result)
+
                 result_map = {
                     ProcessReturnType.CODE: result.code,
                     ProcessReturnType.STDOUT: result.stdout,
