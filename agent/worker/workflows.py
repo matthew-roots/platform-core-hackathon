@@ -1,0 +1,248 @@
+import asyncio
+from datetime import timedelta
+from typing import Dict, Any
+
+import jq
+from temporalio import workflow
+
+from agent.dsl.models import (
+    Workflow,
+    TaskList,
+    Task,
+    CallTask,
+    ForkTask,
+    DoTask,
+    EmitTask,
+    ForTask,
+    ListenTask,
+    RaiseTask,
+    RunTask,
+    SetTask,
+    SwitchTask,
+    TryTask,
+    WaitTask,
+    ProcessReturnType,
+)
+from agent.dsl.classes import DSLInput
+from agent.dsl.exceptions import (
+    FlowDirectiveContinue,
+    FlowDirectiveExit,
+    FlowDirectiveEnd,
+    FlowDirectiveGoto,
+)
+
+from .actions import raise_directive
+
+
+@workflow.defn
+class DSLWorkflow:
+    @workflow.run
+    async def run(self, input: DSLInput) -> Dict[str, Any]:
+        self.variables = dict(input.variables)
+        workflow.logger.info("Running DSL workflow")
+        await self.execute_workflow(workflow=input.workflow, payload=self.variables)
+        workflow.logger.info("DSL workflow completed")
+        return self.variables
+
+    async def execute_workflow(self, workflow: Workflow, payload: Dict = None):
+        print(f"! Executing workflow: {workflow.document.name}")
+        root_tasks: TaskList = workflow.do
+        try:
+            await self.execute_task_list(root_tasks, payload)
+        except (
+            FlowDirectiveEnd,
+            FlowDirectiveExit,
+            FlowDirectiveContinue,
+            FlowDirectiveGoto,
+        ):
+            print("Flow directive received from parent task, exiting workflow")
+            return
+
+    async def execute_task_list(self, task_list: TaskList, payload: Dict = None):
+        goto_task = None
+        completed_tasks = set()
+
+        for task in task_list:
+            task_name, task_obj = next(iter(task.items()))
+
+            if goto_task and task_name != goto_task:
+                print(f"Skipping task {task_name} due to Goto directive.")
+                continue
+
+            try:
+                if goto_task:
+                    print(f"Resuming at task {task_name} after Goto directive.")
+                await self.execute_task(task_obj, payload)
+                goto_task = None
+                completed_tasks.add(task_name)
+
+            except FlowDirectiveContinue:
+                print(f"Continuing to next task after {task_name}")
+                goto_task = None
+                continue
+
+            except FlowDirectiveExit:
+                print(f"Exiting task list after {task_name}")
+                goto_task = None
+                break
+
+            except FlowDirectiveEnd:
+                print("Shutdown flow signal received")
+                goto_task = None
+                raise
+
+            except FlowDirectiveGoto as e:
+                print(f"Goto directive encountered: {e.directive}")
+                goto_task = e.directive
+
+        if goto_task and goto_task not in completed_tasks:
+            print(f"Could not find {goto_task}, raising to parent")
+            raise FlowDirectiveGoto(goto_task)
+
+        if goto_task and goto_task in completed_tasks:
+            print(
+                f"Task {goto_task} already completed, could not go back, ending current scope."
+            )
+            raise FlowDirectiveEnd
+
+    async def execute_task(self, task: Task, payload: Dict = None):
+        if isinstance(task, CallTask):
+            # used to call services and/or functions.
+            print("Executing CallTask")
+            if task.call == "http":
+                result = await workflow.execute_activity(
+                    "http_call",
+                    args=[task, payload],
+                    start_to_close_timeout=timedelta(minutes=1),
+                )
+            else:
+                raise NotImplementedError(
+                    f"CallTask for {task.call} is not implemented yet."
+                )
+
+        elif isinstance(task, ForkTask):
+            # used to define one or more subtasks to perform concurrently.
+            raise NotImplementedError("ForkTask is not implemented yet.")
+
+        elif isinstance(task, DoTask):
+            # used to define one or more subtasks to perform in sequence.
+            # raise NotImplementedError("DoTask is not implemented yet.")
+            print("Executing DoTask")
+            await self.execute_task_list(task_list=task.do, payload=payload)
+
+        elif isinstance(task, EmitTask):
+            # used to emit events.
+            raise NotImplementedError("EmitTask is not implemented yet.")
+
+        elif isinstance(task, ForTask):
+            # used to iterate over a collection of items, and conditionally perform a task for each of them.
+            print("Executing ForTask")
+            # iterrable = task.for_.in_
+            iterrable = jq.first(task.for_.in_, payload) or []
+            for idx, value in enumerate(iterrable):
+                print(
+                    f"-----> value {task.for_.each} {value} at index {task.for_.at} {idx}"
+                )
+                # Simulate processing each item in the iterable
+                await self.execute_task_list(task.do)
+
+        elif isinstance(task, ListenTask):
+            # used to listen for an event or more.
+            # raise NotImplementedError("ListenTask is not implemented yet.")
+            print("Executing ListenTask")
+
+        elif isinstance(task, RaiseTask):
+            # used to raise an error and potentially fault the workflow.
+            raise NotImplementedError("RaiseTask is not implemented yet.")
+
+        elif isinstance(task, RunTask):
+            # used to run a container, a script , a shell command or even another workflow
+            print("Executing RunTask")
+            if task.run.container:
+                raise NotImplementedError(
+                    "RunTask with container is not implemented yet."
+                )
+            elif task.run.shell:
+                raise NotImplementedError("RunTask with shell is not implemented yet.")
+            elif task.run.script:
+                result = await workflow.execute_activity(
+                    "run_script",
+                    args=[task.run.script],
+                    start_to_close_timeout=timedelta(minutes=1),
+                )
+                # result = ProcessResult(**result)
+                print(type(result), result)
+                # result = await run_script(task.run.script)
+                result_map = {
+                    ProcessReturnType.CODE: result.code,
+                    ProcessReturnType.STDOUT: result.stdout,
+                    ProcessReturnType.STDERR: result.stderr,
+                    ProcessReturnType.ALL: result,
+                    ProcessReturnType.NONE: None,
+                }
+                output = result_map.get(task.run.return_)
+                print(f"Script executed with {output}")
+            elif task.run.workflow:
+                print(
+                    f"Running workflow: {task.run.workflow.namespace}.{task.run.workflow.name} v{task.run.workflow.version}"
+                )
+
+        elif isinstance(task, SetTask):
+            # used to dynamically set the workflow's data during the its execution
+            raise NotImplementedError("SetTask is not implemented yet.")
+
+        elif isinstance(task, SwitchTask):
+            # used to dynamically select and execute one of multiple alternative paths based on specified conditions
+            for case in task.switch:
+                # evaluate the condition for each case
+                case_key, case_obj = next(iter(case.items()))
+
+                if case_key == "default":
+                    continue
+
+                # use temporal to evaluate jq expression
+                jq_result = jq.first(case_obj.when, payload)
+                if jq_result is True:
+                    print(f"Executing SwitchCase: {case_key}")
+                    raise_directive(case_obj.then)
+
+            # do default case if no other case matched
+            else:
+                print("No matching case found, executing default case.")
+                raise_directive(case_obj.then)
+
+        elif isinstance(task, TryTask):
+            # used to attempt executing a specified task, and to handle any resulting errors gracefully, allowing the workflow to continue without interruption.
+            print("Executing TryTask")
+            try:
+                await self.execute_task_list(task.try_)
+                raise Exception("Simulated exception in TryTask")
+            except Exception as e:
+                print(f"Exception in TryTask: {e}")
+                exception_tasks: TaskList = task.catch.do
+                if exception_tasks:
+                    await self.execute_task_list(exception_tasks)
+
+        elif isinstance(task, WaitTask):
+            # used to pause or wait for a specified duration before proceeding to the next task.
+            duration = task.wait
+            if isinstance(duration, str):
+                raise NotImplementedError(
+                    "WaitTask with ISO 8601 string duration is not implemented yet."
+                )
+            delay = (
+                (duration.milliseconds if duration.milliseconds else 0) / 1000
+                + (duration.seconds if duration.seconds else 0)
+                + (duration.minutes if duration.minutes else 0) * 60
+                + (duration.hours if duration.hours else 0) * 3600
+                + (duration.days if duration.days else 0) * 86400
+            )
+            # change with temporal wait action
+            await asyncio.sleep(delay)
+
+        else:
+            raise ValueError(f"Unknown task type: {type(task)}")
+
+        if task.then:
+            print(f"Executing `then` directive -> {task.then}")
+            raise_directive(task.then)

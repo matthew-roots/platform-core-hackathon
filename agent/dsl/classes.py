@@ -1,0 +1,10 @@
+from dataclasses import dataclass, field
+from typing import Dict, Any
+
+from .models import Workflow
+
+
+@dataclass
+class DSLInput:
+    workflow: Workflow
+    variables: Dict[str, Any] = field(default_factory=dict)

@@ -22,7 +22,11 @@ from .container import Container
 from .document import Document
 from .duration import Duration
 from .error import Error, ErrorFilter
-from .event import EventProperties, EventConsumptionStrategy
+from .event import (
+    AnyEventConsumptionStrategy,  # noqa
+    EventProperties,
+    EventConsumptionStrategy,
+)
 from .retry import RetryPolicy
 from .subflow import SubflowConfiguration
 from .timeout import Timeout
