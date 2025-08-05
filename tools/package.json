@@ -4,6 +4,7 @@
   "private": true,
   "type": "module",
   "dependencies": {
+    "@azure/cosmos": "^4.5.0",
     "@roots-ai/platform-services": "workspace:*"
   }
 }

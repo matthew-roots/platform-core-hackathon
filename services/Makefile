@@ -1,7 +1,7 @@
 export CORE_DB_URL := $(shell encore db conn-uri core)
 export CORE_DB_URL_SHADOW := $(shell encore db conn-uri core --shadow)
 
-.PHONY: db-generate db-migrate db-reset db-seed db-status db-studio db-url db-url-shadow openapi-identity openapi-permissions openapi-tenant
+.PHONY: db-generate db-env db-migrate db-reset db-seed db-status db-studio db-url db-url-shadow openapi-identity openapi-permissions openapi-tenant
 
 .PHONY: setup
 setup: pnpm-install local-secrets db-generate db-migrate docker-compose cosmos-init
@@ -29,7 +29,7 @@ type-check:
 
 .PHONY: cosmos-init
 cosmos-init: docker-compose
-	encore exec -- npx tsx tools/scripts/initCosmos.ts
+	encore exec -- npx tsx ../tools/scripts/initCosmos.ts
 
 .PHONY: docker-compose
 docker-compose:
