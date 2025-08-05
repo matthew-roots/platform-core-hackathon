@@ -1,23 +1,11 @@
 import React from "react";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { QueryClientProvider } from "@tanstack/react-query";
 import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
 import { BrowserRouter } from "react-router-dom";
 import { AppRouter } from "./router/AppRouter";
-import { GlobalContextProvider } from "./context/GlobalContext";
 import { FeatureFlagProvider } from "./providers/FeatureFlagProvider";
+import { queryClient } from "./providers/QueryClient";
 import "./styles/global.css";
-
-// Create a client
-const queryClient = new QueryClient({
-  defaultOptions: {
-    queries: {
-      staleTime: 1000 * 60 * 5, // 5 minutes
-      gcTime: 1000 * 60 * 10, // 10 minutes
-      retry: 2,
-      refetchOnWindowFocus: false,
-    },
-  },
-});
 
 export interface AppShellProps {
   children?: React.ReactNode;
@@ -33,19 +21,17 @@ export interface AppShellProps {
  */
 export const AppShell: React.FC<AppShellProps> = ({ children }) => {
   return (
-    <QueryClientProvider client={queryClient}>
-      <BrowserRouter>
-        <GlobalContextProvider>
-          <FeatureFlagProvider>
-            <div id="app-shell">
-              <AppRouter />
-              {children}
-            </div>
-            <ReactQueryDevtools initialIsOpen={false} />
-          </FeatureFlagProvider>
-        </GlobalContextProvider>
-      </BrowserRouter>
-    </QueryClientProvider>
+    <BrowserRouter>
+      <QueryClientProvider client={queryClient}>
+        <FeatureFlagProvider>
+          <div id="app-shell">
+            <AppRouter />
+            {children}
+          </div>
+          <ReactQueryDevtools initialIsOpen={false} />
+        </FeatureFlagProvider>
+      </QueryClientProvider>
+    </BrowserRouter>
   );
 };
 

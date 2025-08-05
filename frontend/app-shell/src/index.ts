@@ -8,12 +8,9 @@ export { MainLayout } from "./layouts/MainLayout";
 export { Header } from "./components/Header";
 export { Footer } from "./components/Footer";
 
-// Context and Providers
-export {
-  GlobalContextProvider,
-  useGlobalContext,
-} from "./context/GlobalContext";
 export { FeatureFlagProvider } from "./providers/FeatureFlagProvider";
+
+export { authStore } from "./stores/AuthStore";
 
 // Pages
 export { NotFoundPage } from "./pages/NotFoundPage";
@@ -26,6 +23,3 @@ export {
 
 // Router
 export { AppRouter } from "./router/AppRouter";
-
-// Types
-export type { GlobalState, GlobalAction } from "./context/GlobalContext";
