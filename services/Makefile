@@ -4,7 +4,7 @@ export CORE_DB_URL_SHADOW := $(shell encore db conn-uri core --shadow)
 .PHONY: db-generate db-env db-migrate db-reset db-seed db-status db-studio db-url db-url-shadow openapi-identity openapi-permissions openapi-tenant
 
 .PHONY: setup
-setup: pnpm-install local-secrets db-generate db-migrate docker-compose cosmos-init
+setup: pnpm-install local-secrets db-generate db-env db-migrate docker-compose cosmos-init
 
 .PHONY: dev
 dev:

@@ -17,10 +17,7 @@
     "db:seed:prod": "encore exec -- npx tsx ./db/seed.ts production",
     "db:status": "npx prisma db status --schema=./db/schema.prisma",
     "db:studio": "export CORE_DB_URL=$(encore db conn-uri core) && echo $CORE_DB_URL && prisma studio --schema=./db/schema.prisma",
-    "start:work-item": "docker compose up -d && encore run",
-    "cosmos:init:only": "encore exec -- npx tsx scripts/initCosmos.ts",
-    "cosmos:seed": "encore exec -- npx tsx ./db/seed.ts",
-    "cosmos:seed:standalone": "encore exec -- npx tsx ./db/seeders/cosmos-seeder.ts"
+    "start:work-item": "docker compose up -d && encore run"
   },
   "devDependencies": {
     "@biomejs/biome": "2.0.6",
