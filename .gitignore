@@ -143,7 +143,7 @@ encore.gen.cue
 .secrets.local.cue
 infra-config.json
 
-# ignore all folders named prisma/client, 
+# ignore all folders named prisma/client,
 # no matter how deep they are
 **/prisma/client
 
@@ -153,3 +153,8 @@ test_scripts/
 test_scripts/**
 .secrets*.cue
 coverage/
+
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[codz]
+*$py.class
