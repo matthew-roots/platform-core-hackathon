@@ -46,7 +46,6 @@ class DSLWorkflow:
         return self.variables
 
     async def execute_workflow(self, workflow: Workflow, payload: Dict = None):
-        print(f"! Executing workflow: {workflow.document.name}")
         root_tasks: TaskList = workflow.do
         try:
             await self.execute_task_list(root_tasks, payload)
@@ -56,7 +55,9 @@ class DSLWorkflow:
             FlowDirectiveContinue,
             FlowDirectiveGoto,
         ):
-            print("Flow directive received from parent task, exiting workflow")
+            workflow.logger.warning(
+                "Flow directive received from parent task, exiting workflow"
+            )
             return
 
     async def execute_task_list(self, task_list: TaskList, payload: Dict = None):
@@ -67,41 +68,45 @@ class DSLWorkflow:
             task_name, task_obj = next(iter(task.items()))
 
             if goto_task and task_name != goto_task:
-                print(f"Skipping task {task_name} due to Goto directive.")
+                workflow.logger.info(
+                    f"Skipping task {task_name} due to Goto directive."
+                )
                 continue
 
             try:
                 if goto_task:
-                    print(f"Resuming at task {task_name} after Goto directive.")
+                    workflow.logger.info(
+                        f"Resuming at task {task_name} after Goto directive."
+                    )
                 await self.execute_task(task_obj, payload)
                 goto_task = None
                 completed_tasks.add(task_name)
 
             except FlowDirectiveContinue:
-                print(f"Continuing to next task after {task_name}")
+                workflow.logger.info(f"Continuing to next task after {task_name}")
                 goto_task = None
                 continue
 
             except FlowDirectiveExit:
-                print(f"Exiting task list after {task_name}")
+                workflow.logger.info(f"Exiting task list after {task_name}")
                 goto_task = None
                 break
 
             except FlowDirectiveEnd:
-                print("Shutdown flow signal received")
+                workflow.logger.info("Shutdown flow signal received")
                 goto_task = None
                 raise
 
             except FlowDirectiveGoto as e:
-                print(f"Goto directive encountered: {e.directive}")
+                workflow.logger.info(f"Goto directive encountered: {e.directive}")
                 goto_task = e.directive
 
         if goto_task and goto_task not in completed_tasks:
-            print(f"Could not find {goto_task}, raising to parent")
+            workflow.logger.warning(f"Could not find {goto_task}, raising to parent")
             raise FlowDirectiveGoto(goto_task)
 
         if goto_task and goto_task in completed_tasks:
-            print(
+            workflow.logger.warning(
                 f"Task {goto_task} already completed, could not go back, ending current scope."
             )
             raise FlowDirectiveEnd
@@ -109,7 +114,7 @@ class DSLWorkflow:
     async def execute_task(self, task: Task, payload: Dict = None):
         if isinstance(task, CallTask):
             # used to call services and/or functions.
-            print("Executing CallTask")
+            workflow.logger.info("Executing CallTask")
             if task.call == "http":
                 result = await workflow.execute_activity(
                     "http_call",
@@ -128,7 +133,7 @@ class DSLWorkflow:
         elif isinstance(task, DoTask):
             # used to define one or more subtasks to perform in sequence.
             # raise NotImplementedError("DoTask is not implemented yet.")
-            print("Executing DoTask")
+            workflow.logger.info("Executing DoTask")
             await self.execute_task_list(task_list=task.do, payload=payload)
 
         elif isinstance(task, EmitTask):
@@ -137,12 +142,12 @@ class DSLWorkflow:
 
         elif isinstance(task, ForTask):
             # used to iterate over a collection of items, and conditionally perform a task for each of them.
-            print("Executing ForTask")
+            workflow.logger.info("Executing ForTask")
             # iterrable = task.for_.in_
             iterrable = jq.first(task.for_.in_, payload) or []
             for idx, value in enumerate(iterrable):
-                print(
-                    f"-----> value {task.for_.each} {value} at index {task.for_.at} {idx}"
+                workflow.logger.info(
+                    f"> ForTask {task.for_.each}={value} at index {task.for_.at}={idx}"
                 )
                 # Simulate processing each item in the iterable
                 await self.execute_task_list(task.do)
@@ -150,7 +155,7 @@ class DSLWorkflow:
         elif isinstance(task, ListenTask):
             # used to listen for an event or more.
             # raise NotImplementedError("ListenTask is not implemented yet.")
-            print("Executing ListenTask")
+            workflow.logger.info("Executing ListenTask")
 
         elif isinstance(task, RaiseTask):
             # used to raise an error and potentially fault the workflow.
@@ -158,7 +163,7 @@ class DSLWorkflow:
 
         elif isinstance(task, RunTask):
             # used to run a container, a script , a shell command or even another workflow
-            print("Executing RunTask")
+            workflow.logger.info("Executing RunTask")
             if task.run.container:
                 raise NotImplementedError(
                     "RunTask with container is not implemented yet."
@@ -181,9 +186,9 @@ class DSLWorkflow:
                     ProcessReturnType.NONE: None,
                 }
                 output = result_map.get(task.run.return_)
-                print(f"Script executed with {output}")
+                workflow.logger.info(f"Script executed with {output}")
             elif task.run.workflow:
-                print(
+                workflow.logger.info(
                     f"Running workflow: {task.run.workflow.namespace}.{task.run.workflow.name} v{task.run.workflow.version}"
                 )
 
@@ -203,22 +208,24 @@ class DSLWorkflow:
                 # use temporal to evaluate jq expression
                 jq_result = jq.first(case_obj.when, payload)
                 if jq_result is True:
-                    print(f"Executing SwitchCase: {case_key}")
+                    workflow.logger.info(f"Executing SwitchCase: {case_key}")
                     raise_directive(case_obj.then)
 
             # do default case if no other case matched
             else:
-                print("No matching case found, executing default case.")
+                workflow.logger.warning(
+                    "No matching case found, executing default case."
+                )
                 raise_directive(case_obj.then)
 
         elif isinstance(task, TryTask):
             # used to attempt executing a specified task, and to handle any resulting errors gracefully, allowing the workflow to continue without interruption.
-            print("Executing TryTask")
+            workflow.logger.info("Executing TryTask")
             try:
                 await self.execute_task_list(task.try_)
                 raise Exception("Simulated exception in TryTask")
             except Exception as e:
-                print(f"Exception in TryTask: {e}")
+                workflow.logger.error(f"Exception in TryTask: {e}")
                 exception_tasks: TaskList = task.catch.do
                 if exception_tasks:
                     await self.execute_task_list(exception_tasks)
@@ -244,5 +251,5 @@ class DSLWorkflow:
             raise ValueError(f"Unknown task type: {type(task)}")
 
         if task.then:
-            print(f"Executing `then` directive -> {task.then}")
+            workflow.logger.info(f"Executing `then` directive -> {task.then}")
             raise_directive(task.then)

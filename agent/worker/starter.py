@@ -35,6 +35,7 @@ async def main() -> None:
             "example_variable": "value",
             "another_variable": 42,
             "pets": ["dog", "cat", "fish"],
+            "orderType": "physical",
         },
     )
 
