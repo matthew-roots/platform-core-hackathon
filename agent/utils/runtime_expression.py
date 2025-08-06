@@ -1,3 +1,4 @@
+import json
 import re
 from functools import partial
 from typing import Any, Optional, Union
@@ -12,12 +13,18 @@ def jqreplacer(expression: Union[re.Match, str], context: dict = None) -> Option
     if context is None:
         context = {}
     if isinstance(expression, str):
-        expression = re.match(JQ_REGEX_PATTERN, expression)
-    expr = expression.group(1).lstrip(".")  # remove leading dot
+        temp = re.match(JQ_REGEX_PATTERN, expression)
+        expression = temp if temp is not None else expression
+    expr = expression.group(1) if isinstance(expression, re.Match) else expression
+    expr = expr.lstrip(".")  # remove leading dot
     try:
-        return str(jq.first(f".{expr}", context))  # use jq to evaluate the expression
+        return json.dumps(
+            jq.first(f".{expr}", context)
+        )  # use jq to evaluate the expression
     except Exception:
-        return expression.group(0)  # fallback: return original if path fails
+        return (
+            expression.group(0) if isinstance(expression, re.Match) else expression
+        )  # fallback: return original if path fails
 
 
 def evaluate_runtime_expression(text: str, context: dict = None) -> Optional[Any]:
@@ -25,4 +32,7 @@ def evaluate_runtime_expression(text: str, context: dict = None) -> Optional[Any
         context = {}
     fn = partial(jqreplacer, context=context)
     result = JQ_REGEX_PATTERN.sub(fn, text)
-    return result
+    try:
+        return json.loads(result)
+    except json.JSONDecodeError:
+        return result
