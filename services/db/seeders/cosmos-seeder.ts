@@ -80,6 +80,7 @@ export class CosmosSeeder extends BaseSeeder {
   private projects: ProjectModel[] = [];
   private users: UserModel[] = [];
   private projectUserMap: Map<string, UserModel[]> = new Map();
+  private projectDisplayIdCounters: Map<string, number> = new Map();
   private seedLogger = log.with({ component: "cosmos-seeder" });
 
   constructor(prisma: PrismaClient, config: SeedConfig) {
@@ -201,29 +202,15 @@ export class CosmosSeeder extends BaseSeeder {
     }
   }
 
-  private async allocateDisplayId(
-    projectId: string,
-    tenantId: string,
-  ): Promise<number> {
-    const projectCounters = this.cosmosDatabase.container("ProjectCounter");
+  private async allocateDisplayId(projectId: string): Promise<number> {
+    // Get current counter for this project, starting at 1 for the first item
+    const currentCounter = this.projectDisplayIdCounters.get(projectId) || 0;
+    const displayId = currentCounter + 1;
 
-    try {
-      const { resource } = await projectCounters.scripts
-        .storedProcedure("allocateDisplayId")
-        .execute(projectId, [projectId, tenantId]);
+    // Update the counter for next allocation
+    this.projectDisplayIdCounters.set(projectId, displayId);
 
-      return resource.displayId;
-    } catch (error: any) {
-      this.seedLogger.error(
-        `Failed to allocate display ID for project ${projectId}`,
-        {
-          error: error.message,
-          projectId,
-          tenantId,
-        },
-      );
-      throw error;
-    }
+    return displayId;
   }
 
   private async createWorkItem(
@@ -257,10 +244,7 @@ export class CosmosSeeder extends BaseSeeder {
       : faker.helpers.arrayElement(otherStatuses);
 
     const status = statusMap.get(statusId)!;
-    const displayId = await this.allocateDisplayId(
-      project.id,
-      project.tenantId,
-    );
+    const displayId = await this.allocateDisplayId(project.id);
 
     const tagCount = faker.number.int({ min: 0, max: 3 });
     const tags = Array.from({ length: tagCount }, () => ({
@@ -343,12 +327,17 @@ export class CosmosSeeder extends BaseSeeder {
 
   private async seedWorkItems(): Promise<WorkItemDocument[]> {
     this.seedLogger.info(
-      "Seeding work items with embedded project info and stored procedure display ID allocation...",
+      "Seeding work items with embedded project info and local display ID allocation...",
     );
     const workItemsContainer = this.cosmosDatabase.container("Items");
 
     const workItems: WorkItemDocument[] = [];
     const itemsPerProject = this.getItemsPerProject();
+
+    // Initialize display ID counters for all projects
+    for (const project of this.projects) {
+      this.projectDisplayIdCounters.set(project.id, 0);
+    }
 
     for (let index = 0; index < this.projects.length; index++) {
       const project = this.projects[index];
@@ -390,12 +379,52 @@ export class CosmosSeeder extends BaseSeeder {
       }
     }
 
+    // After all work items are created, seed the ProjectCounter container
+    await this.seedProjectCounters();
+
     this.seedLogger.info("Work items creation completed", {
       totalItems: workItems.length,
       projects: this.projects.length,
     });
 
     return workItems;
+  }
+
+  private async seedProjectCounters(): Promise<void> {
+    this.seedLogger.info("Seeding ProjectCounter container...");
+    const projectCounters = this.cosmosDatabase.container("ProjectCounter");
+
+    for (const [projectId, currentDisplayId] of this.projectDisplayIdCounters) {
+      try {
+        const counterDoc = {
+          projectId: projectId,
+          nextDisplayId: currentDisplayId + 1, // Next available ID
+        };
+
+        await projectCounters.items.create(counterDoc);
+        this.seedLogger.info(`Created counter for project ${projectId}`, {
+          projectId,
+          nextDisplayId: counterDoc.nextDisplayId,
+          itemsCreated: currentDisplayId,
+        });
+      } catch (error: any) {
+        if (error.code === 409) {
+          this.seedLogger.warn("Project counter already exists", {
+            projectId,
+          });
+        } else {
+          this.seedLogger.error("Error creating project counter", {
+            error: error.message,
+            projectId,
+          });
+          throw error;
+        }
+      }
+    }
+
+    this.seedLogger.info("ProjectCounter seeding completed", {
+      projectsProcessed: this.projectDisplayIdCounters.size,
+    });
   }
 
   private getItemsPerProject(): number {
@@ -415,24 +444,34 @@ export class CosmosSeeder extends BaseSeeder {
     const workItemsContainer = this.cosmosDatabase.container("Items");
 
     // Query without ORDER BY to avoid composite index issues
-    // If ordering is needed, consider adding a specific composite index
+    // Note: ARRAY_LENGTH is not supported in Cosmos DB SQL, so we'll get the full objects
     const { resources: items } = await workItemsContainer.items
       .query({
         query: `
           SELECT c.displayId, c.projectName, c.status.statusName, c.priority, 
-                 ARRAY_LENGTH(c.tags) as tagCount, ARRAY_LENGTH(c.documents) as docCount,
-                 c.assignedTo
+                 c.tags, c.documents, c.assignedTo
           FROM c 
           WHERE c.documentType = 'Item'
         `,
       })
       .fetchAll();
 
+    // Process the items to add tag and document counts
+    const processedItems = items.map((item: any) => ({
+      displayId: item.displayId,
+      projectName: item.projectName,
+      statusName: item.status?.statusName,
+      priority: item.priority,
+      tagCount: item.tags?.length || 0,
+      docCount: item.documents?.length || 0,
+      assignedTo: item.assignedTo,
+    }));
+
     this.seedLogger.info(
       "Sample work items created with PostgreSQL consistency",
       {
         totalItems: items.length,
-        sampleItems: items.slice(0, 10),
+        sampleItems: processedItems.slice(0, 10),
       },
     );
 
@@ -458,7 +497,11 @@ export class CosmosSeeder extends BaseSeeder {
       .query({ query: "SELECT c.projectId, c.nextDisplayId FROM c" })
       .fetchAll();
 
-    this.seedLogger.info("Project counter status", { counters });
+    this.seedLogger.info("Project counter status", {
+      counters,
+      totalCounters: counters.length,
+      expectedCounters: this.projects.length,
+    });
   }
 }
 
