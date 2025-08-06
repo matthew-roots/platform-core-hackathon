@@ -3,7 +3,7 @@ from datetime import timedelta
 from typing import Dict, Any
 
 import jq
-from temporalio import workflow
+from temporalio import workflow as temporal_workflow
 
 from agent.dsl.models import (
     Workflow,
@@ -35,14 +35,14 @@ from agent.dsl.exceptions import (
 from .actions import raise_directive
 
 
-@workflow.defn
+@temporal_workflow.defn
 class DSLWorkflow:
-    @workflow.run
+    @temporal_workflow.run
     async def run(self, input: DSLInput) -> Dict[str, Any]:
         self.variables = dict(input.variables)
-        workflow.logger.info("Running DSL workflow")
+        temporal_workflow.logger.info("Running DSL workflow")
         await self.execute_workflow(workflow=input.workflow, payload=self.variables)
-        workflow.logger.info("DSL workflow completed")
+        temporal_workflow.logger.info("DSL workflow completed")
         return self.variables
 
     async def execute_workflow(self, workflow: Workflow, payload: Dict = None):
@@ -55,7 +55,7 @@ class DSLWorkflow:
             FlowDirectiveContinue,
             FlowDirectiveGoto,
         ):
-            workflow.logger.warning(
+            temporal_workflow.logger.warning(
                 "Flow directive received from parent task, exiting workflow"
             )
             return
@@ -68,14 +68,14 @@ class DSLWorkflow:
             task_name, task_obj = next(iter(task.items()))
 
             if goto_task and task_name != goto_task:
-                workflow.logger.info(
+                temporal_workflow.logger.info(
                     f"Skipping task {task_name} due to Goto directive."
                 )
                 continue
 
             try:
                 if goto_task:
-                    workflow.logger.info(
+                    temporal_workflow.logger.info(
                         f"Resuming at task {task_name} after Goto directive."
                     )
                 await self.execute_task(task_obj, payload)
@@ -83,30 +83,36 @@ class DSLWorkflow:
                 completed_tasks.add(task_name)
 
             except FlowDirectiveContinue:
-                workflow.logger.info(f"Continuing to next task after {task_name}")
+                temporal_workflow.logger.info(
+                    f"Continuing to next task after {task_name}"
+                )
                 goto_task = None
                 continue
 
             except FlowDirectiveExit:
-                workflow.logger.info(f"Exiting task list after {task_name}")
+                temporal_workflow.logger.info(f"Exiting task list after {task_name}")
                 goto_task = None
                 break
 
             except FlowDirectiveEnd:
-                workflow.logger.info("Shutdown flow signal received")
+                temporal_workflow.logger.info("Shutdown flow signal received")
                 goto_task = None
                 raise
 
             except FlowDirectiveGoto as e:
-                workflow.logger.info(f"Goto directive encountered: {e.directive}")
+                temporal_workflow.logger.info(
+                    f"Goto directive encountered: {e.directive}"
+                )
                 goto_task = e.directive
 
         if goto_task and goto_task not in completed_tasks:
-            workflow.logger.warning(f"Could not find {goto_task}, raising to parent")
+            temporal_workflow.logger.warning(
+                f"Could not find {goto_task}, raising to parent"
+            )
             raise FlowDirectiveGoto(goto_task)
 
         if goto_task and goto_task in completed_tasks:
-            workflow.logger.warning(
+            temporal_workflow.logger.warning(
                 f"Task {goto_task} already completed, could not go back, ending current scope."
             )
             raise FlowDirectiveEnd
@@ -114,9 +120,9 @@ class DSLWorkflow:
     async def execute_task(self, task: Task, payload: Dict = None):
         if isinstance(task, CallTask):
             # used to call services and/or functions.
-            workflow.logger.info("Executing CallTask")
+            temporal_workflow.logger.info("Executing CallTask")
             if task.call == "http":
-                result = await workflow.execute_activity(
+                result = await temporal_workflow.execute_activity(
                     "http_call",
                     args=[task, payload],
                     start_to_close_timeout=timedelta(minutes=1),
@@ -133,7 +139,7 @@ class DSLWorkflow:
         elif isinstance(task, DoTask):
             # used to define one or more subtasks to perform in sequence.
             # raise NotImplementedError("DoTask is not implemented yet.")
-            workflow.logger.info("Executing DoTask")
+            temporal_workflow.logger.info("Executing DoTask")
             await self.execute_task_list(task_list=task.do, payload=payload)
 
         elif isinstance(task, EmitTask):
@@ -142,11 +148,11 @@ class DSLWorkflow:
 
         elif isinstance(task, ForTask):
             # used to iterate over a collection of items, and conditionally perform a task for each of them.
-            workflow.logger.info("Executing ForTask")
+            temporal_workflow.logger.info("Executing ForTask")
             # iterrable = task.for_.in_
             iterrable = jq.first(task.for_.in_, payload) or []
             for idx, value in enumerate(iterrable):
-                workflow.logger.info(
+                temporal_workflow.logger.info(
                     f"> ForTask {task.for_.each}={value} at index {task.for_.at}={idx}"
                 )
                 # Simulate processing each item in the iterable
@@ -155,7 +161,7 @@ class DSLWorkflow:
         elif isinstance(task, ListenTask):
             # used to listen for an event or more.
             # raise NotImplementedError("ListenTask is not implemented yet.")
-            workflow.logger.info("Executing ListenTask")
+            temporal_workflow.logger.info("Executing ListenTask")
 
         elif isinstance(task, RaiseTask):
             # used to raise an error and potentially fault the workflow.
@@ -163,7 +169,7 @@ class DSLWorkflow:
 
         elif isinstance(task, RunTask):
             # used to run a container, a script , a shell command or even another workflow
-            workflow.logger.info("Executing RunTask")
+            temporal_workflow.logger.info("Executing RunTask")
             if task.run.container:
                 raise NotImplementedError(
                     "RunTask with container is not implemented yet."
@@ -171,7 +177,7 @@ class DSLWorkflow:
             elif task.run.shell:
                 raise NotImplementedError("RunTask with shell is not implemented yet.")
             elif task.run.script:
-                result = await workflow.execute_activity(
+                result = await temporal_workflow.execute_activity(
                     "run_script",
                     args=[task.run.script],
                     start_to_close_timeout=timedelta(minutes=1),
@@ -186,9 +192,9 @@ class DSLWorkflow:
                     ProcessReturnType.NONE: None,
                 }
                 output = result_map.get(task.run.return_)
-                workflow.logger.info(f"Script executed with {output}")
+                temporal_workflow.logger.info(f"Script executed with {output}")
             elif task.run.workflow:
-                workflow.logger.info(
+                temporal_workflow.logger.info(
                     f"Running workflow: {task.run.workflow.namespace}.{task.run.workflow.name} v{task.run.workflow.version}"
                 )
 
@@ -208,24 +214,24 @@ class DSLWorkflow:
                 # use temporal to evaluate jq expression
                 jq_result = jq.first(case_obj.when, payload)
                 if jq_result is True:
-                    workflow.logger.info(f"Executing SwitchCase: {case_key}")
+                    temporal_workflow.logger.info(f"Executing SwitchCase: {case_key}")
                     raise_directive(case_obj.then)
 
             # do default case if no other case matched
             else:
-                workflow.logger.warning(
+                temporal_workflow.logger.warning(
                     "No matching case found, executing default case."
                 )
                 raise_directive(case_obj.then)
 
         elif isinstance(task, TryTask):
             # used to attempt executing a specified task, and to handle any resulting errors gracefully, allowing the workflow to continue without interruption.
-            workflow.logger.info("Executing TryTask")
+            temporal_workflow.logger.info("Executing TryTask")
             try:
                 await self.execute_task_list(task.try_)
                 raise Exception("Simulated exception in TryTask")
             except Exception as e:
-                workflow.logger.error(f"Exception in TryTask: {e}")
+                temporal_workflow.logger.error(f"Exception in TryTask: {e}")
                 exception_tasks: TaskList = task.catch.do
                 if exception_tasks:
                     await self.execute_task_list(exception_tasks)
@@ -251,5 +257,5 @@ class DSLWorkflow:
             raise ValueError(f"Unknown task type: {type(task)}")
 
         if task.then:
-            workflow.logger.info(f"Executing `then` directive -> {task.then}")
+            temporal_workflow.logger.info(f"Executing `then` directive -> {task.then}")
             raise_directive(task.then)
