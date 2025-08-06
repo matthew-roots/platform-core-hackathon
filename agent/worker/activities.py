@@ -1,28 +1,28 @@
 import asyncio
 import base64
 import copy
-from multiprocessing import Process, Pipe
-
 from typing import Any
 
-import httpx
-from temporalio import activity
+from temporalio import activity, workflow
 
-from agent.dsl.models import (
-    CallHttp,
-    HttpOutput,
-    HttpRequest,
-    HttpResponse,
-    Script,
-    ProcessResult,
-    Duration,
-)
-from agent.utils.subprocess_execution import process_wrapper
-from agent.utils.runtime_expression import evaluate_runtime_expression
+with workflow.unsafe.imports_passed_through():
+    import aiohttp
+    from agent.dsl.classes import State
+    from agent.dsl.models import (
+        CallHttp,
+        HttpOutput,
+        HttpRequest,
+        HttpResponse,
+        Script,
+        ProcessResult,
+        Duration,
+    )
+    from agent.utils.runtime_expression import evaluate_runtime_expression
+    from agent.utils.subprocess_execution import process_wrapper, Pipe, Process
 
 
 @activity.defn
-async def http_call_activity(task: CallHttp, payload: dict):
+async def http_call_activity(task: CallHttp, state: State):
     """Performs an HTTP call based on the provided task."""
     method = task.with_.method
     url = task.with_.endpoint
@@ -30,17 +30,18 @@ async def http_call_activity(task: CallHttp, payload: dict):
     payload = task.with_.body
     params = task.with_.query
     output = task.with_.output or HttpOutput.CONTENT
-    async with httpx.AsyncClient() as client:
-        response = await client.request(
+    async with aiohttp.ClientSession() as session:
+        async with session.request(
             method=method,
             url=url,
             headers=headers,
             json=payload,
             params=params,
-        )
-        response.raise_for_status()
+        ) as response:
+            response.raise_for_status()  # Raise an error for bad response
+            content = await response.read()
 
-    b64content = base64.b64encode(response.content).decode("utf-8")
+    b64content = base64.b64encode(content).decode("utf-8")
     http_request = HttpRequest(
         method=method,
         uri=url,
@@ -48,7 +49,7 @@ async def http_call_activity(task: CallHttp, payload: dict):
     )
     http_response = HttpResponse(
         request=http_request,
-        status_code=response.status_code,
+        status_code=response.status,
         headers=response.headers,
         content=b64content,
     )
@@ -57,7 +58,7 @@ async def http_call_activity(task: CallHttp, payload: dict):
     elif output == HttpOutput.RESPONSE:
         output_response = http_response.model_dump(by_alias=True)
     elif output == HttpOutput.CONTENT:
-        output_response = response.content
+        output_response = content
     return output_response
 
 
@@ -99,12 +100,11 @@ async def run_script_activity(script: Script) -> ProcessResult:
 
 
 @activity.defn
-async def evaluate_runtime_expression_activity(
-    expression: str, context: dict = None, default: Any = None
-) -> Any:
+async def evaluate_runtime_expression_activity(expression: str, state: State) -> Any:
     """Evaluates a runtime expression using jq."""
+    context = state.variables
     result = evaluate_runtime_expression(expression, context)
-    return result if result is not None else default
+    return result
 
 
 @activity.defn

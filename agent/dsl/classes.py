@@ -8,3 +8,8 @@ from .models import Workflow
 class DSLInput:
     workflow: Workflow
     variables: Dict[str, Any] = field(default_factory=dict)
+
+
+@dataclass
+class State:
+    variables: Dict[str, Any] = field(default_factory=dict)

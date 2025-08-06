@@ -1,6 +1,7 @@
 import io
 import os
 from contextlib import redirect_stdout, redirect_stderr
+from multiprocessing import Process, Pipe
 from multiprocessing.connection import Connection
 
 
@@ -32,3 +33,6 @@ def process_wrapper(conn: Connection, code: str, state: dict, environment: dict)
 
     # Send the response back through the connection pipe
     conn.send(response)
+
+
+__all__ = ["Process", "Pipe", "process_wrapper"]

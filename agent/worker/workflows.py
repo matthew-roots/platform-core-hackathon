@@ -3,50 +3,57 @@ from typing import Dict, Any
 
 from temporalio import workflow as temporal_workflow
 
-from agent.dsl.models import (
-    Workflow,
-    TaskList,
-    Task,
-    CallTask,
-    ForkTask,
-    DoTask,
-    EmitTask,
-    ForTask,
-    ListenTask,
-    RaiseTask,
-    RunTask,
-    SetTask,
-    SwitchTask,
-    TryTask,
-    WaitTask,
-    ProcessReturnType,
-    ProcessResult,
+with temporal_workflow.unsafe.sandbox_unrestricted():
+    from agent.dsl.models import (
+        Workflow,
+        TaskList,
+        Task,
+        CallTask,
+        ForkTask,
+        DoTask,
+        EmitTask,
+        ForTask,
+        ListenTask,
+        RaiseTask,
+        RunTask,
+        SetTask,
+        SwitchTask,
+        TryTask,
+        WaitTask,
+        ProcessReturnType,
+    )
+    from agent.dsl.classes import DSLInput, State
+    from agent.dsl.exceptions import (
+        FlowDirectiveContinue,
+        FlowDirectiveExit,
+        FlowDirectiveEnd,
+        FlowDirectiveGoto,
+    )
+    from .actions import raise_directive
+from .activities import (
+    run_script_activity,
+    wait_activity,
+    evaluate_runtime_expression_activity,
+    http_call_activity,
 )
-from agent.dsl.classes import DSLInput
-from agent.dsl.exceptions import (
-    FlowDirectiveContinue,
-    FlowDirectiveExit,
-    FlowDirectiveEnd,
-    FlowDirectiveGoto,
-)
-
-from .actions import raise_directive
 
 
 @temporal_workflow.defn
 class DSLWorkflow:
     @temporal_workflow.run
     async def run(self, input: DSLInput) -> Dict[str, Any]:
-        self.variables = dict(input.variables)
         temporal_workflow.logger.info("Running DSL workflow")
-        await self.execute_workflow(workflow=input.workflow, payload=self.variables)
+        state = State(
+            variables=input.variables,
+        )
+        await self.execute_workflow(workflow=input.workflow, state=state)
         temporal_workflow.logger.info("DSL workflow completed")
-        return self.variables
+        return state.variables
 
-    async def execute_workflow(self, workflow: Workflow, payload: Dict = None):
+    async def execute_workflow(self, workflow: Workflow, state: State):
         root_tasks: TaskList = workflow.do
         try:
-            await self.execute_task_list(root_tasks, payload)
+            await self.execute_task_list(root_tasks, state)
         except (
             FlowDirectiveEnd,
             FlowDirectiveExit,
@@ -58,7 +65,7 @@ class DSLWorkflow:
             )
             return
 
-    async def execute_task_list(self, task_list: TaskList, payload: Dict = None):
+    async def execute_task_list(self, task_list: TaskList, state: State):
         goto_task = None
         completed_tasks = set()
 
@@ -76,7 +83,7 @@ class DSLWorkflow:
                     temporal_workflow.logger.info(
                         f"Resuming at task {task_name} after Goto directive."
                     )
-                await self.execute_task(task_obj, payload)
+                await self.execute_task(task_obj, state)
                 goto_task = None
                 completed_tasks.add(task_name)
 
@@ -115,14 +122,14 @@ class DSLWorkflow:
             )
             raise FlowDirectiveEnd
 
-    async def execute_task(self, task: Task, payload: Dict = None):
+    async def execute_task(self, task: Task, state: State):
         if isinstance(task, CallTask):
             # used to call services and/or functions.
             temporal_workflow.logger.info("Executing CallTask")
             if task.call == "http":
                 result = await temporal_workflow.execute_activity(
-                    "http_call_activity",
-                    args=[task, payload],
+                    http_call_activity,
+                    args=[task, state],
                     start_to_close_timeout=timedelta(minutes=1),
                 )
             else:
@@ -138,7 +145,7 @@ class DSLWorkflow:
             # used to define one or more subtasks to perform in sequence.
             # raise NotImplementedError("DoTask is not implemented yet.")
             temporal_workflow.logger.info("Executing DoTask")
-            await self.execute_task_list(task_list=task.do, payload=payload)
+            await self.execute_task_list(task.do, state)
 
         elif isinstance(task, EmitTask):
             # used to emit events.
@@ -148,8 +155,8 @@ class DSLWorkflow:
             # used to iterate over a collection of items, and conditionally perform a task for each of them.
             temporal_workflow.logger.info("Executing ForTask")
             iterrable = await temporal_workflow.execute_activity(
-                "evaluate_runtime_expression_activity",
-                args=[task.for_.in_, payload, list()],
+                evaluate_runtime_expression_activity,
+                args=[task.for_.in_, state],
                 start_to_close_timeout=timedelta(minutes=1),
             )
 
@@ -158,7 +165,7 @@ class DSLWorkflow:
                     f"> ForTask {task.for_.each}={value} at index {task.for_.at}={idx}"
                 )
                 # Simulate processing each item in the iterable
-                await self.execute_task_list(task.do)
+                await self.execute_task_list(task.do, state)
 
         elif isinstance(task, ListenTask):
             # used to listen for an event or more.
@@ -180,11 +187,10 @@ class DSLWorkflow:
                 raise NotImplementedError("RunTask with shell is not implemented yet.")
             elif task.run.script:
                 result = await temporal_workflow.execute_activity(
-                    "run_script_activity",
-                    args=[task.run.script],
+                    run_script_activity,
+                    arg=task.run.script,
                     start_to_close_timeout=timedelta(minutes=1),
                 )
-                result = ProcessResult(**result)
 
                 result_map = {
                     ProcessReturnType.CODE: result.code,
@@ -213,10 +219,9 @@ class DSLWorkflow:
                 if case_key == "default":
                     continue
 
-                # use temporal to evaluate jq expression
                 jq_result = await temporal_workflow.execute_activity(
-                    "evaluate_runtime_expression_activity",
-                    args=[case_obj.when, payload],
+                    evaluate_runtime_expression_activity,
+                    args=[case_obj.when, state],
                     start_to_close_timeout=timedelta(minutes=1),
                 )
                 if jq_result is True:
@@ -234,20 +239,20 @@ class DSLWorkflow:
             # used to attempt executing a specified task, and to handle any resulting errors gracefully, allowing the workflow to continue without interruption.
             temporal_workflow.logger.info("Executing TryTask")
             try:
-                await self.execute_task_list(task.try_)
+                await self.execute_task_list(task.try_, state)
                 raise Exception("Simulated exception in TryTask")
             except Exception as e:
                 temporal_workflow.logger.error(f"Exception in TryTask: {e}")
                 exception_tasks: TaskList = task.catch.do
                 if exception_tasks:
-                    await self.execute_task_list(exception_tasks)
+                    await self.execute_task_list(exception_tasks, state)
 
         elif isinstance(task, WaitTask):
             # used to pause or wait for a specified duration before proceeding to the next task.
             duration = task.wait
 
             await temporal_workflow.execute_activity(
-                "wait_activity",
+                wait_activity,
                 arg=duration,
                 start_to_close_timeout=timedelta(minutes=1),
             )

@@ -6,6 +6,7 @@ from pathlib import Path
 from uuid import uuid4
 
 from temporalio.client import Client
+from temporalio.contrib.pydantic import pydantic_data_converter
 
 from agent.dsl.models import Workflow
 from agent.dsl.classes import DSLInput
@@ -43,6 +44,7 @@ async def main() -> None:
         target_host=TEMPORAL_CLUSTER_URL,
         namespace=TEMPORAL_CLUSTER_NAMESPACE,
         api_key=TEMPORAL_CLUSTER_API_KEY,
+        data_converter=pydantic_data_converter,
     )
 
     # Execute a workflow
