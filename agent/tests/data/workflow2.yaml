@@ -11,7 +11,7 @@ do:
   - greet:
       for:
         each: pet
-        in: .pets
+        in: ${ .pets }
         at: index
       do:
       - runScript:
@@ -34,10 +34,10 @@ do:
   - processOrder:
       switch:
         - case1:
-            when: .orderType == "electronic"
+            when: ${ .orderType == "electronic" }
             then: processElectronicOrder
         - case2:
-            when: .orderType == "physical"
+            when: ${ .orderType == "physical" }
             then: processPhysicalOrder
         - default:
             then: handleUnknownOrderType
