@@ -21,7 +21,7 @@ from agent.utils.subprocess_execution import process_wrapper
 
 
 @activity.defn
-async def http_call(task: CallHttp, payload: dict):
+async def http_call_activity(task: CallHttp, payload: dict):
     """Performs an HTTP call based on the provided task."""
     method = task.with_.method
     url = task.with_.endpoint
@@ -61,7 +61,7 @@ async def http_call(task: CallHttp, payload: dict):
 
 
 @activity.defn
-async def run_script(script: Script) -> ProcessResult:
+async def run_script_activity(script: Script) -> ProcessResult:
     if script.language != "python":
         raise NotImplementedError(
             f"RunTask with script language {script.language} is not implemented yet."
@@ -98,7 +98,7 @@ async def run_script(script: Script) -> ProcessResult:
 
 
 @activity.defn
-async def evaluate_runtime_expression(
+async def evaluate_runtime_expression_activity(
     expression: str, variables: dict = None, secrets: dict = None
 ) -> Any:
     """Evaluates a runtime expression using jq."""
@@ -130,8 +130,8 @@ async def wait_activity(duration: Duration) -> None:
 
 
 dsl_activities = [
-    http_call,
-    run_script,
-    evaluate_runtime_expression,
+    http_call_activity,
+    run_script_activity,
+    evaluate_runtime_expression_activity,
     wait_activity,
 ]

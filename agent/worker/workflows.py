@@ -122,7 +122,7 @@ class DSLWorkflow:
             temporal_workflow.logger.info("Executing CallTask")
             if task.call == "http":
                 result = await temporal_workflow.execute_activity(
-                    "http_call",
+                    "http_call_activity",
                     args=[task, payload],
                     start_to_close_timeout=timedelta(minutes=1),
                 )
@@ -177,7 +177,7 @@ class DSLWorkflow:
                 raise NotImplementedError("RunTask with shell is not implemented yet.")
             elif task.run.script:
                 result = await temporal_workflow.execute_activity(
-                    "run_script",
+                    "run_script_activity",
                     args=[task.run.script],
                     start_to_close_timeout=timedelta(minutes=1),
                 )
