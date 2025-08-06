@@ -85,7 +85,7 @@ db-studio:
 
 .PHONY: local-secrets
 local-secrets:
-	cp -n .secrets.local.cue.sample .secrets.local.cue
+	cp -n .secrets.local.cue.sample .secrets.local.cue 2>/dev/null || echo ".secrets.local.cue already exists, skipping copy"
 
 .PHONY: openapi-identity
 openapi-identity:
