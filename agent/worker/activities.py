@@ -15,6 +15,7 @@ from agent.dsl.models import (
     HttpResponse,
     Script,
     ProcessResult,
+    Duration,
 )
 from agent.utils.subprocess_execution import process_wrapper
 
@@ -111,8 +112,26 @@ async def evaluate_runtime_expression(
     raise NotImplementedError("Runtime expression evaluation is not implemented yet.")
 
 
+@activity.defn
+async def wait_activity(duration: Duration) -> None:
+    if isinstance(duration, str):
+        raise NotImplementedError(
+            "Duration with ISO 8601 format is not implemented yet."
+        )
+    # compute the total delay in seconds
+    delay = (
+        (duration.milliseconds if duration.milliseconds else 0) / 1000  # ms
+        + (duration.seconds if duration.seconds else 0)  # seconds
+        + (duration.minutes if duration.minutes else 0) * 60  # minutes
+        + (duration.hours if duration.hours else 0) * 3600  # hours
+        + (duration.days if duration.days else 0) * 86400  # days
+    )
+    await asyncio.sleep(delay)
+
+
 dsl_activities = [
     http_call,
     run_script,
     evaluate_runtime_expression,
+    wait_activity,
 ]

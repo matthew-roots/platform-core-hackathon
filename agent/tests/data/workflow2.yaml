@@ -5,6 +5,9 @@ document:
   version: '1.0.0-8'
 
 do:
+  - simpleWait:
+      wait:
+        seconds: 5
   - greet:
       for:
         each: pet

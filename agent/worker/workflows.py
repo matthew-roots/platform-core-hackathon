@@ -1,4 +1,3 @@
-import asyncio
 from datetime import timedelta
 from typing import Dict, Any
 
@@ -239,19 +238,12 @@ class DSLWorkflow:
         elif isinstance(task, WaitTask):
             # used to pause or wait for a specified duration before proceeding to the next task.
             duration = task.wait
-            if isinstance(duration, str):
-                raise NotImplementedError(
-                    "WaitTask with ISO 8601 string duration is not implemented yet."
-                )
-            delay = (
-                (duration.milliseconds if duration.milliseconds else 0) / 1000
-                + (duration.seconds if duration.seconds else 0)
-                + (duration.minutes if duration.minutes else 0) * 60
-                + (duration.hours if duration.hours else 0) * 3600
-                + (duration.days if duration.days else 0) * 86400
+
+            await temporal_workflow.execute_activity(
+                "wait_activity",
+                arg=duration,
+                start_to_close_timeout=timedelta(minutes=1),
             )
-            # change with temporal wait action
-            await asyncio.sleep(delay)
 
         else:
             raise ValueError(f"Unknown task type: {type(task)}")
