@@ -6,6 +6,7 @@ from multiprocessing import Process, Pipe
 from typing import Any
 
 import httpx
+import jq
 from temporalio import activity
 
 from agent.dsl.models import (
@@ -99,17 +100,13 @@ async def run_script_activity(script: Script) -> ProcessResult:
 
 @activity.defn
 async def evaluate_runtime_expression_activity(
-    expression: str, variables: dict = None, secrets: dict = None
+    expression: str, context: dict = None, default: Any = None
 ) -> Any:
     """Evaluates a runtime expression using jq."""
-    # This is a placeholder for the actual implementation
-    # In a real scenario, you would use jq to evaluate the expression
-    # against some context or payload.
-    if variables is None:
-        variables = {}
-    if secrets is None:
-        secrets = {}
-    raise NotImplementedError("Runtime expression evaluation is not implemented yet.")
+    if context is None:
+        context = {}
+    result = jq.first(expression, context)
+    return result if result is not None else default
 
 
 @activity.defn

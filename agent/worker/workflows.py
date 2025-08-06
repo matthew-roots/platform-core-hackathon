@@ -1,7 +1,6 @@
 from datetime import timedelta
 from typing import Dict, Any
 
-import jq
 from temporalio import workflow as temporal_workflow
 
 from agent.dsl.models import (
@@ -148,8 +147,12 @@ class DSLWorkflow:
         elif isinstance(task, ForTask):
             # used to iterate over a collection of items, and conditionally perform a task for each of them.
             temporal_workflow.logger.info("Executing ForTask")
-            # iterrable = task.for_.in_
-            iterrable = jq.first(task.for_.in_, payload) or []
+            iterrable = await temporal_workflow.execute_activity(
+                "evaluate_runtime_expression_activity",
+                args=[task.for_.in_, payload, list()],
+                start_to_close_timeout=timedelta(minutes=1),
+            )
+
             for idx, value in enumerate(iterrable):
                 temporal_workflow.logger.info(
                     f"> ForTask {task.for_.each}={value} at index {task.for_.at}={idx}"
@@ -211,7 +214,11 @@ class DSLWorkflow:
                     continue
 
                 # use temporal to evaluate jq expression
-                jq_result = jq.first(case_obj.when, payload)
+                jq_result = await temporal_workflow.execute_activity(
+                    "evaluate_runtime_expression_activity",
+                    args=[case_obj.when, payload],
+                    start_to_close_timeout=timedelta(minutes=1),
+                )
                 if jq_result is True:
                     temporal_workflow.logger.info(f"Executing SwitchCase: {case_key}")
                     raise_directive(case_obj.then)
