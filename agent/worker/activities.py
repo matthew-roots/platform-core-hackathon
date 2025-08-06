@@ -6,7 +6,6 @@ from multiprocessing import Process, Pipe
 from typing import Any
 
 import httpx
-import jq
 from temporalio import activity
 
 from agent.dsl.models import (
@@ -19,6 +18,7 @@ from agent.dsl.models import (
     Duration,
 )
 from agent.utils.subprocess_execution import process_wrapper
+from agent.utils.runtime_expression import evaluate_runtime_expression
 
 
 @activity.defn
@@ -103,9 +103,7 @@ async def evaluate_runtime_expression_activity(
     expression: str, context: dict = None, default: Any = None
 ) -> Any:
     """Evaluates a runtime expression using jq."""
-    if context is None:
-        context = {}
-    result = jq.first(expression, context)
+    result = evaluate_runtime_expression(expression, context)
     return result if result is not None else default
 
 
