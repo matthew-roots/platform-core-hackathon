@@ -19,39 +19,39 @@
     "build-storybook": "storybook build"
   },
   "dependencies": {
-    "react": "^19.1.1",
-    "react-dom": "^19.1.1",
-    "react-router-dom": "^7.7.1",
-    "@tanstack/react-query": "^5.84.1",
-    "@tanstack/react-query-devtools": "^5.84.1",
-    "xstate": "^5.18.1",
-    "@xstate/react": "^6.0.0",
-    "@xstate/store": "^3.8.4",
-    "launchdarkly-react-client-sdk": "^3.8.1",
-    "reactflow": "^11.11.4",
-    "idb": "^8.0.0",
-    "@azure/keyvault-secrets": "^4.8.0",
-    "@azure/identity": "^4.4.1"
+    "react": "catalog:",
+    "react-dom": "catalog:",
+    "react-router-dom": "catalog:",
+    "@tanstack/react-query": "catalog:",
+    "@tanstack/react-query-devtools": "catalog:",
+    "xstate": "catalog:",
+    "@xstate/react": "catalog:",
+    "@xstate/store": "catalog:",
+    "launchdarkly-react-client-sdk": "catalog:",
+    "reactflow": "catalog:",
+    "idb": "catalog:",
+    "@azure/keyvault-secrets": "catalog:",
+    "@azure/identity": "catalog:"
   },
   "devDependencies": {
-    "@types/react": "^19.1.9",
-    "@types/react-dom": "^19.1.7",
-    "@vitejs/plugin-react": "^4.3.1",
+    "@types/react": "catalog:",
+    "@types/react-dom": "catalog:",
+    "@vitejs/plugin-react": "catalog:",
     "vite": "catalog:",
     "vite-tsconfig-paths": "catalog:",
     "typescript": "catalog:",
     "vitest": "catalog:",
     "@vitest/coverage-v8": "catalog:",
-    "@biomejs/biome": "^1.9.0",
-    "@storybook/react": "^8.6.14",
-    "@storybook/react-vite": "^8.6.14",
-    "@storybook/addon-essentials": "^8.6.14",
-    "@storybook/addon-interactions": "^8.6.14",
-    "@storybook/testing-library": "^0.2.2",
-    "@chromatic-com/storybook": "^4.1.0"
+    "@biomejs/biome": "catalog:",
+    "@storybook/react": "catalog:",
+    "@storybook/react-vite": "catalog:",
+    "@storybook/addon-essentials": "catalog:",
+    "@storybook/addon-interactions": "catalog:",
+    "@storybook/testing-library": "catalog:",
+    "@chromatic-com/storybook": "catalog:"
   },
   "peerDependencies": {
-    "react": "^19.1.1",
-    "react-dom": "^19.1.1"
+    "react": "catalog:",
+    "react-dom": "catalog:"
   }
 }
