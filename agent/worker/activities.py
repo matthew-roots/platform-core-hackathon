@@ -1,6 +1,7 @@
 import asyncio
 import base64
 import copy
+import json
 from typing import Any
 
 from temporalio import activity, workflow
@@ -47,11 +48,17 @@ async def http_call_activity(task: CallHttp, state: State):
         uri=url,
         headers=headers,
     )
+    if response.headers.get("Content-Type", "").lower() == "application/json":
+        try:
+            decoded_content = content.decode("utf-8")
+            content = json.loads(decoded_content)  # Parse JSON content
+        except json.JSONDecodeError:
+            pass
     http_response = HttpResponse(
         request=http_request,
         status_code=response.status,
         headers=response.headers,
-        content=b64content,
+        content=content,
     )
     if output == HttpOutput.RAW:
         output_response = b64content
