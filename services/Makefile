@@ -31,6 +31,10 @@ type-check:
 temporal:
 	temporal --version && temporal server start-dev
 
+.PHONY: client
+client:
+	encore gen client --lang=typescript --ts:shared-types --excluded-services=db,docs,health -o ../frontend/service-client/index.ts
+
 .PHONY: cosmos-init
 cosmos-init: docker-compose
 	encore exec -- npx tsx ../tools/scripts/initCosmos.ts

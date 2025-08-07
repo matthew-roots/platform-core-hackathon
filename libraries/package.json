@@ -5,6 +5,7 @@
   "type": "module",
   "dependencies": {
     "@azure/logger": "catalog:",
+    "@roots-ai/platform-services": "workspace:*",
     "@roots-ai/platform-types": "workspace:*",
     "encore.dev": "catalog:"
   }
