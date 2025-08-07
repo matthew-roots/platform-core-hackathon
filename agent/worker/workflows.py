@@ -1,5 +1,5 @@
 from datetime import timedelta
-from typing import Dict, Any
+from typing import Dict, Any, Optional
 
 from temporalio import workflow as temporal_workflow
 
@@ -21,6 +21,7 @@ with temporal_workflow.unsafe.sandbox_unrestricted():
         TryTask,
         WaitTask,
         ProcessReturnType,
+        RuntimeExpression,
     )
     from agent.dsl.classes import DSLInput, State
     from agent.dsl.exceptions import (
@@ -123,6 +124,7 @@ class DSLWorkflow:
             raise FlowDirectiveEnd
 
     async def execute_task(self, task: Task, state: State):
+        result = None
         if isinstance(task, CallTask):
             # used to call services and/or functions.
             temporal_workflow.logger.info("Executing CallTask")
@@ -260,6 +262,44 @@ class DSLWorkflow:
         else:
             raise ValueError(f"Unknown task type: {type(task)}")
 
+        await self.handle_task_output(task, state, result)
+
         if task.then:
             temporal_workflow.logger.info(f"Executing `then` directive -> {task.then}")
             raise_directive(task.then)
+
+    async def handle_task_output(
+        self, task: Task, state: State, result: Optional[Any] = None
+    ) -> None:
+        """Handles the output of a task.
+        [raw output] -> [output.as] -> [$output] -> [output.schema] -> [export.as] -> [$context] -> [export.schema]
+        """
+        if result is None or task.output is None:
+            temporal_workflow.logger.warning(
+                "No result or output defined to handle for task, skipping output handling."
+            )
+            return
+
+        output_as = task.output.as_
+        if output_as is None:
+            temporal_workflow.logger.warning(
+                "No output definition provided, skipping output handling."
+            )
+            return
+
+        if isinstance(output_as, dict):
+            this_state = State(variables=result)
+            output = {}
+            for output_key, output_value in output_as.items():
+                jq_result = await temporal_workflow.execute_activity(
+                    evaluate_runtime_expression_activity,
+                    args=[output_value, this_state],
+                    start_to_close_timeout=timedelta(minutes=1),
+                )
+                output[output_key] = jq_result
+            state.variables["output"] = output
+
+        elif isinstance(output_as, RuntimeExpression):
+            raise NotImplementedError(
+                "Handling RuntimeExpression output is not implemented yet."
+            )
