@@ -17,7 +17,7 @@ export const Local: BaseURL = "http://localhost:4000"
  * Environment returns a BaseURL for calling the cloud environment with the given name.
  */
 export function Environment(name: string): BaseURL {
-    return `https://${name}-tdani.encr.app`
+    return `https://${name}-kddfw.encr.app`
 }
 
 /**
@@ -30,7 +30,7 @@ export function PreviewEnv(pr: number | string): BaseURL {
 const BROWSER = typeof globalThis === "object" && ("window" in globalThis);
 
 /**
- * Client is an API client for the tdani Encore application.
+ * Client is an API client for the kddfw Encore application.
  */
 export default class Client {
     public readonly identity: identity.ServiceClient
@@ -560,7 +560,6 @@ export namespace tenant {
 /**
  * Import the endpoint handlers to derive the types for the client.
  */
-import { healthCheck as api_work_item_app_healthCheck } from "~backend/backend/app";
 import {
     createItem as api_work_item_item_controller_createItem,
     deleteItem as api_work_item_item_controller_deleteItem,
@@ -579,6 +578,7 @@ import {
     listTags as api_work_item_tag_controller_listTags,
     removeTagFromItem as api_work_item_tag_controller_removeTagFromItem
 } from "~backend/controllers/tag.controller";
+import { healthCheck as api_work_item_app_healthCheck } from "~backend/work-item/app";
 
 export namespace work_item {
 
@@ -1049,7 +1049,7 @@ class BaseClient {
         // Add User-Agent header if the script is running in the server
         // because browsers do not allow setting User-Agent headers to requests
         if (!BROWSER) {
-            this.headers["User-Agent"] = "tdani-Generated-TS-Client (Encore/v1.48.12)";
+            this.headers["User-Agent"] = "kddfw-Generated-TS-Client (Encore/v1.48.12)";
         }
 
         this.requestInit = options.requestInit ?? {};
