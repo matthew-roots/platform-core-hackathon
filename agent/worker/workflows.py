@@ -124,6 +124,13 @@ class DSLWorkflow:
             raise FlowDirectiveEnd
 
     async def execute_task(self, task: Task, state: State):
+        """Executes a single task based on its type."""
+        # Pre-task actions
+        await self.handle_task_condition(task, state)
+        await self.handle_task_import(task, state)
+        await self.handle_task_input(task, state)
+
+        # Task action
         result = None
         if isinstance(task, CallTask):
             # used to call services and/or functions.
@@ -262,17 +269,37 @@ class DSLWorkflow:
         else:
             raise ValueError(f"Unknown task type: {type(task)}")
 
+        # Post-task actions
         await self.handle_task_output(task, state, result)
+        await self.handle_task_export(task, state, result)
+        self.handle_task_directive(task)
 
-        if task.then:
-            temporal_workflow.logger.info(f"Executing `then` directive -> {task.then}")
-            raise_directive(task.then)
+    async def handle_task_condition(self, task: Task, state: State) -> None:
+        """Handles the condition of a task.
+        [raw input] -> [task.if]
+        """
+        pass
+
+    async def handle_task_import(self, task: Task, state: State) -> None:
+        """Handles the import of a task.
+        [raw input] -> [input.schema] -> [validated input]
+        """
+        pass
+
+    async def handle_task_input(self, task: Task, state: State) -> None:
+        """Handles the input of a task.
+        [validated input] -> [input.from] -> [$input]
+                                          -> [task def]
+        """
+        pass
 
     async def handle_task_output(
         self, task: Task, state: State, result: Optional[Any] = None
     ) -> None:
         """Handles the output of a task.
-        [raw output] -> [output.as] -> [$output] -> [output.schema] -> [export.as] -> [$context] -> [export.schema]
+        [raw output] -> [output.as] -> [$output]
+                                    -> [output.schema]
+                                    -> [next task: raw input]
         """
         if result is None or task.output is None:
             temporal_workflow.logger.warning(
@@ -303,3 +330,18 @@ class DSLWorkflow:
             raise NotImplementedError(
                 "Handling RuntimeExpression output is not implemented yet."
             )
+
+    async def handle_task_export(
+        self, task: Task, state: State, result: Optional[Any] = None
+    ) -> None:
+        """Handles the export of a task's output to the workflow context.
+        [output.schema] -> [export.as] -> [$context]
+                                       -> [export.schema]
+        """
+        pass
+
+    def handle_task_directive(self, task: Task) -> None:
+        """Handles the directive of a task."""
+        if task.then:
+            temporal_workflow.logger.info(f"Executing `then` directive -> {task.then}")
+            raise_directive(task.then)
