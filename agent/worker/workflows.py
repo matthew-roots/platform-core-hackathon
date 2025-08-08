@@ -32,7 +32,6 @@ class DSLWorkflow:
         self.state: State = State(
             variables=input.variables,
         )
-        print(self.dsl)
 
     @workflow.run
     async def run(self, input: DSLInput) -> Dict[str, Any]:
@@ -62,7 +61,6 @@ class DSLWorkflow:
 
         for task in task_list:
             task_name, task_obj = next(iter(task.items()))
-            print(f"############# {task_name} {task_obj}")
             if goto_task and task_name != goto_task:
                 workflow.logger.info(
                     f"Skipping task {task_name} due to Goto directive."

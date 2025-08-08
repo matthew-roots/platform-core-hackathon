@@ -148,7 +148,6 @@ class DSLActivities:
                 f"Running workflow: {task.run.workflow.namespace}.{task.run.workflow.name} v{task.run.workflow.version}"
             )
 
-    @activity.defn
     async def _task_wait(self, ref: str, task: WaitTask, state: State) -> None:
         duration = task.wait
         if isinstance(duration, str):
@@ -169,6 +168,7 @@ class DSLActivities:
     async def task(self, ref: str, task: Task, state: State):
         function_map = {
             CallTask: self._task_call,
+            CallHttp: self.__task_call_http,
             DoTask: self._task_do,
             RunTask: self._task_run,
             WaitTask: self._task_wait,
