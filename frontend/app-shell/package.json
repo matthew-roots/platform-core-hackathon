@@ -1,0 +1,57 @@
+{
+  "name": "@roots-ai/platform-app-shell",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Core frontend app shell providing shared infrastructure for the platform",
+  "main": "./src/index.ts",
+  "scripts": {
+    "build": "vite build",
+    "dev": "vite",
+    "preview": "vite preview",
+    "type-check": "tsc --noEmit",
+    "lint": "biome check .",
+    "lint:fix": "biome check --fix .",
+    "test": "vitest",
+    "test:ui": "vitest --ui",
+    "test:coverage": "vitest --coverage",
+    "storybook": "storybook dev -p 6006",
+    "build-storybook": "storybook build"
+  },
+  "dependencies": {
+    "react": "catalog:",
+    "react-dom": "catalog:",
+    "react-router-dom": "catalog:",
+    "@tanstack/react-query": "catalog:",
+    "@tanstack/react-query-devtools": "catalog:",
+    "xstate": "catalog:",
+    "@xstate/react": "catalog:",
+    "@xstate/store": "catalog:",
+    "launchdarkly-react-client-sdk": "catalog:",
+    "reactflow": "catalog:",
+    "idb": "catalog:",
+    "@azure/keyvault-secrets": "catalog:",
+    "@azure/identity": "catalog:"
+  },
+  "devDependencies": {
+    "@types/react": "catalog:",
+    "@types/react-dom": "catalog:",
+    "@vitejs/plugin-react": "catalog:",
+    "vite": "catalog:",
+    "vite-tsconfig-paths": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:",
+    "@vitest/coverage-v8": "catalog:",
+    "@biomejs/biome": "catalog:",
+    "@storybook/react": "catalog:",
+    "@storybook/react-vite": "catalog:",
+    "@storybook/addon-essentials": "catalog:",
+    "@storybook/addon-interactions": "catalog:",
+    "@storybook/testing-library": "catalog:",
+    "@chromatic-com/storybook": "catalog:"
+  },
+  "peerDependencies": {
+    "react": "catalog:",
+    "react-dom": "catalog:"
+  }
+}
