@@ -1,4 +1,4 @@
-import { tenantService } from "@roots-ai/platform-services/tenant/backend/services/tenant.service";
+import { tenantService } from "@roots-ai/platform-services/tenant/tenant.service";
 import { faker } from "@faker-js/faker";
 
 export async function createTestTenant(overrides?: { name?: string }) {

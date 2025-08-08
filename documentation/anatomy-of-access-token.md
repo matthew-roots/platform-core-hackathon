@@ -20,7 +20,7 @@ The access token is a crucial part of the authentication and authorization syste
 
 ## Access Token Overview
 
-The basic structure of the token is defined in the [`Token` interface](types/token.ts:6) and implemented in the [`authDataToAccessToken()` method](services/identity/backend/utils/token.utils.ts:60).
+The basic structure of the token is defined in the [`Token` interface](types/token.ts:6) and implemented in the [`authDataToAccessToken()` method](services/token/token.utils.ts:60).
 
 This token is produced by the Identity service and can be received in exchange for either an identity provider access token or an API key.
 
@@ -48,7 +48,7 @@ All API requests require an access token to be passed in the `Authorization` hea
 
 ## Validation
 
-Token validation is handled by the [`Auth` middleware](services/auth/backend/middleware/auth.ts:10). The middleware performs the following steps:
+Token validation is handled by the [`Auth` middleware](services/auth/auth.ts:10). The middleware performs the following steps:
 
 1. Extracts the token from the `Authorization` header.
 2. Verifies the token's signature and expiration.
