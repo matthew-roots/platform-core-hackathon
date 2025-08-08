@@ -33,8 +33,6 @@ export function createCosmosClient() {
       connectionPolicy: {
         enableEndpointDiscovery: false,
       },
-      // Additional options for emulator compatibility
-      agent: new Agent({ rejectUnauthorized: false }),
     });
   }
   // Azure Cosmos DB with managed identity
