@@ -11,28 +11,77 @@ with workflow.unsafe.imports_passed_through():
     from agent.dsl.classes import State
     from agent.dsl.models import (
         CallHttp,
+        CallTask,
         HttpOutput,
         HttpRequest,
         HttpResponse,
-        Script,
         ProcessResult,
-        Duration,
+        DoTask,
+        RunTask,
+        ProcessReturnType,
+        Task,
+        WaitTask,
     )
-    from agent.utils.runtime_expression import evaluate_runtime_expression
     from agent.utils.subprocess_execution import process_wrapper, Pipe, Process
+    from agent.utils.runtime_expression import evaluate_runtime_expression
 
 
-@activity.defn
-async def http_call_activity(task: CallHttp, state: State):
-    """Performs an HTTP call based on the provided task."""
-    method = task.with_.method
-    url = task.with_.endpoint
-    headers = task.with_.headers
-    payload = task.with_.body
-    params = task.with_.query
-    output = task.with_.output or HttpOutput.CONTENT
-    async with aiohttp.ClientSession() as session:
-        async with session.request(
+class DSLActivities:
+    """
+    Activities for the Serverless Workflow v1.0.0 DSL.
+    These activities are used to execute tasks defined in the workflow.
+    """
+
+    def __init__(self, session: aiohttp.ClientSession):
+        self.session = session
+
+    async def __task_run_script(
+        self, ref: str, task: RunTask, state: State
+    ) -> ProcessResult:
+        script = task.run.script
+        if script.language != "python":
+            raise NotImplementedError(
+                f"RunTask with script language {script.language} is not implemented yet."
+            )
+
+        # Prepare the working state and environment for the script execution
+        working_state = copy.deepcopy(script.arguments) if script.arguments else {}
+        working_environment = (
+            copy.deepcopy(script.environment) if script.environment else {}
+        )
+
+        # Create a pipe for communication between processes
+        rx, tx = Pipe()
+
+        # Create and start the subprocess
+        process = Process(
+            target=process_wrapper,
+            args=(tx, script.code, working_state, working_environment),
+        )
+        process.start()
+
+        # Wait for the subprocess to finish and receive the result
+        try:
+            pipe_data = await asyncio.to_thread(rx.recv)
+            code, stdout, stderr = pipe_data
+            return ProcessResult(code=code, stdout=stdout, stderr=stderr)
+
+        finally:
+            rx.close()
+            tx.close()
+            if process.is_alive():
+                process.kill()
+                process.join()
+
+    async def __task_call_http(self, ref: str, task: CallHttp, state: State):
+        """Performs an HTTP call based on the provided task."""
+        method = task.with_.method
+        url = task.with_.endpoint
+        headers = task.with_.headers
+        payload = task.with_.body
+        params = task.with_.query
+        output = task.with_.output or HttpOutput.CONTENT
+        async with self.session.request(
             method=method,
             url=url,
             headers=headers,
@@ -42,98 +91,100 @@ async def http_call_activity(task: CallHttp, state: State):
             response.raise_for_status()  # Raise an error for bad response
             content = await response.read()
 
-    b64content = base64.b64encode(content).decode("utf-8")
-    http_request = HttpRequest(
-        method=method,
-        uri=url,
-        headers=headers,
-    )
-    if response.headers.get("Content-Type", "").lower() == "application/json":
-        try:
-            decoded_content = content.decode("utf-8")
-            content = json.loads(decoded_content)  # Parse JSON content
-        except json.JSONDecodeError:
-            pass
-    http_response = HttpResponse(
-        request=http_request,
-        status_code=response.status,
-        headers=response.headers,
-        content=content,
-    )
-    if output == HttpOutput.RAW:
-        output_response = b64content
-    elif output == HttpOutput.RESPONSE:
-        output_response = http_response.model_dump(by_alias=True)
-    elif output == HttpOutput.CONTENT:
-        output_response = content
-    return output_response
-
-
-@activity.defn
-async def run_script_activity(script: Script) -> ProcessResult:
-    if script.language != "python":
-        raise NotImplementedError(
-            f"RunTask with script language {script.language} is not implemented yet."
+        b64content = base64.b64encode(content).decode("utf-8")
+        http_request = HttpRequest(
+            method=method,
+            uri=url,
+            headers=headers,
         )
-
-    # Prepare the working state and environment for the script execution
-    working_state = copy.deepcopy(script.arguments) if script.arguments else {}
-    working_environment = (
-        copy.deepcopy(script.environment) if script.environment else {}
-    )
-
-    # Create a pipe for communication between processes
-    rx, tx = Pipe()
-
-    # Create and start the subprocess
-    process = Process(
-        target=process_wrapper,
-        args=(tx, script.code, working_state, working_environment),
-    )
-    process.start()
-
-    # Wait for the subprocess to finish and receive the result
-    try:
-        pipe_data = await asyncio.to_thread(rx.recv)
-        code, stdout, stderr = pipe_data
-        return ProcessResult(code=code, stdout=stdout, stderr=stderr)
-
-    finally:
-        rx.close()
-        tx.close()
-        if process.is_alive():
-            process.kill()
-            process.join()
-
-
-@activity.defn
-async def evaluate_runtime_expression_activity(expression: str, state: State) -> Any:
-    """Evaluates a runtime expression using jq."""
-    context = state.variables
-    result = evaluate_runtime_expression(expression, context)
-    return result
-
-
-@activity.defn
-async def wait_activity(duration: Duration) -> None:
-    if isinstance(duration, str):
-        raise NotImplementedError(
-            "Duration with ISO 8601 format is not implemented yet."
+        if response.headers.get("Content-Type", "").lower() == "application/json":
+            try:
+                decoded_content = content.decode("utf-8")
+                content = json.loads(decoded_content)  # Parse JSON content
+            except json.JSONDecodeError:
+                pass
+        http_response = HttpResponse(
+            request=http_request,
+            status_code=response.status,
+            headers=response.headers,
+            content=content,
         )
-    # compute the total delay in seconds
-    delay = (
-        (duration.milliseconds if duration.milliseconds else 0) / 1000  # ms
-        + (duration.seconds if duration.seconds else 0)  # seconds
-        + (duration.minutes if duration.minutes else 0) * 60  # minutes
-        + (duration.hours if duration.hours else 0) * 3600  # hours
-        + (duration.days if duration.days else 0) * 86400  # days
-    )
-    await asyncio.sleep(delay)
+        if output == HttpOutput.RAW:
+            output_response = b64content
+        elif output == HttpOutput.RESPONSE:
+            output_response = http_response.model_dump(by_alias=True)
+        elif output == HttpOutput.CONTENT:
+            output_response = content
+        return output_response
 
+    async def _task_call(self, ref: str, task: CallTask, state: State):
+        if isinstance(task, CallHttp):
+            return await self.__task_call_http(ref, task, state)
 
-dsl_activities = [
-    http_call_activity,
-    run_script_activity,
-    evaluate_runtime_expression_activity,
-    wait_activity,
-]
+        raise NotImplementedError(f"CallTask for {task.call} is not implemented yet.")
+
+    async def _task_do(self, ref: str, task: DoTask, state: State):
+        raise NotImplementedError("Could not execute DoTask from within activity")
+
+    async def _task_run(self, ref: str, task: RunTask, state: State):
+        if task.run.container:
+            raise NotImplementedError("RunTask with container is not implemented yet.")
+        elif task.run.shell:
+            raise NotImplementedError("RunTask with shell is not implemented yet.")
+        elif task.run.script:
+            result = await self.__task_run_script(ref, task, state)
+
+            result_map = {
+                ProcessReturnType.CODE: result.code,
+                ProcessReturnType.STDOUT: result.stdout,
+                ProcessReturnType.STDERR: result.stderr,
+                ProcessReturnType.ALL: result,
+                ProcessReturnType.NONE: None,
+            }
+            output = result_map.get(task.run.return_)
+            activity.logger.logger.info(f"Script executed with {output}")
+        elif task.run.workflow:
+            raise activity.logger(
+                f"Running workflow: {task.run.workflow.namespace}.{task.run.workflow.name} v{task.run.workflow.version}"
+            )
+
+    @activity.defn
+    async def _task_wait(self, ref: str, task: WaitTask, state: State) -> None:
+        duration = task.wait
+        if isinstance(duration, str):
+            raise NotImplementedError(
+                "Duration with ISO 8601 format is not implemented yet."
+            )
+        # compute the total delay in seconds
+        delay = (
+            (duration.milliseconds if duration.milliseconds else 0) / 1000  # ms
+            + (duration.seconds if duration.seconds else 0)  # seconds
+            + (duration.minutes if duration.minutes else 0) * 60  # minutes
+            + (duration.hours if duration.hours else 0) * 3600  # hours
+            + (duration.days if duration.days else 0) * 86400  # days
+        )
+        await asyncio.sleep(delay)
+
+    @activity.defn
+    async def task(self, ref: str, task: Task, state: State):
+        function_map = {
+            CallTask: self._task_call,
+            DoTask: self._task_do,
+            RunTask: self._task_run,
+            WaitTask: self._task_wait,
+        }
+        function = function_map.get(type(task))
+        if function is None:
+            raise NotImplementedError(
+                f"Task of type {type(task)} is not implemented yet."
+            )
+        return await function(ref, task, state)
+
+    # @activity.defn
+
+    @activity.defn
+    async def runtime_expression(self, ref: str, expression: str, state: State) -> Any:
+        """Evaluates a runtime expression using jq."""
+        context = state.variables
+        result = evaluate_runtime_expression(expression, context)
+        return result

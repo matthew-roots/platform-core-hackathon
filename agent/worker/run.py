@@ -2,11 +2,12 @@ import asyncio
 import logging
 from concurrent.futures import ThreadPoolExecutor
 
+import aiohttp
 from temporalio.client import Client
 from temporalio.worker import Worker
 from temporalio.contrib.pydantic import pydantic_data_converter
 
-from agent.worker.activities import dsl_activities
+from agent.worker.activities import DSLActivities
 from agent.worker.workflows import DSLWorkflow
 from agent.config import (
     TEMPORAL_CLUSTER_URL,
@@ -30,18 +31,24 @@ async def main() -> None:
     )
     max_concurrent_activities = TEMPORAL_MAX_CONCURRENT_WORKER_ACTIVITIES
     with ThreadPoolExecutor(max_workers=max_concurrent_activities) as executor:
-        async with Worker(
-            client,
-            task_queue=TEMPORAL_CLUSTER_TASK_QUEUE,
-            workflows=[DSLWorkflow],
-            activities=dsl_activities,
-            activity_executor=executor,
-            max_concurrent_activities=max_concurrent_activities,
-        ):
-            # Wait until interrupted
-            logger.warning("Worker started, ctrl+c to exit")
-            await interrupt_event.wait()
-            logger.warning("Shutting down")
+        async with aiohttp.ClientSession() as session:
+            dsl_activities = DSLActivities(session=session)
+            activities = [
+                dsl_activities.task,
+                dsl_activities.runtime_expression,
+            ]
+            async with Worker(
+                client,
+                task_queue=TEMPORAL_CLUSTER_TASK_QUEUE,
+                workflows=[DSLWorkflow],
+                activities=activities,
+                activity_executor=executor,
+                max_concurrent_activities=max_concurrent_activities,
+            ):
+                # Wait until interrupted
+                logger.warning("Worker started, ctrl+c to exit")
+                await interrupt_event.wait()
+                logger.warning("Shutting down")
 
 
 if __name__ == "__main__":
