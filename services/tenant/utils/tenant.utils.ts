@@ -8,7 +8,7 @@ import {
 import {
   CreateDecisionTreeCustomerResponse,
   DecisionTreeCustomer,
-} from "@/tenant/types/tenant.interfaces";
+} from "@/tenant/tenant.interfaces";
 
 const config = await getConfig();
 const DECISION_TREE_GQL_URL = config.DECISION_TREE_GQL_URL;

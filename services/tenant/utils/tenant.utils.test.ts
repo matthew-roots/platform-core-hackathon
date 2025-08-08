@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach } from "vitest";
 import { graphql, HttpResponse } from "msw";
-import { DecisionTreeCustomer } from "@/tenant/types/tenant.interfaces";
+import { DecisionTreeCustomer } from "@/tenant/tenant.interfaces";
 import { getConfig } from "@/config";
 import { generateTestUUID } from "!tests/utils/uuid-helpers";
 import { createDecisionTreeCustomer } from "@/tenant/utils/tenant.utils";
