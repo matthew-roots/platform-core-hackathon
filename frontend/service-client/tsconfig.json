@@ -11,37 +11,6 @@
     "types": ["node"],
     "paths": {
       "~backend/*": ["../../services/*"],
-      "~backend/health": ["../../services/health/health.ts"],
-      "~backend/app": ["../../services/work-item/app.ts"],
-      "~backend/docs/docs": ["../../services/docs/docs.ts"],
-      "~backend/middleware/auth": ["../../services/auth/middleware/auth.ts"],
-      "~backend/routes/api-key.routes": [
-        "../../services/identity/routes/api-key.routes.ts"
-      ],
-      "~backend/routes/identity-provider.routes": [
-        "../../services/identity/routes/identity-provider.routes.ts"
-      ],
-      "~backend/routes/token.routes": [
-        "../../services/identity/routes/token.routes.ts"
-      ],
-      "~backend/routes/user-identity.routes": [
-        "../../services/identity/routes/user-identity.routes.ts"
-      ],
-      "~backend/routes/user.routes": [
-        "../../services/identity/routes/user.routes.ts"
-      ],
-      "~backend/routes/permission.routes": [
-        "../../services/permissions/routes/permission.routes.ts"
-      ],
-      "~backend/routes/role.routes": [
-        "../../services/permissions/routes/role.routes.ts"
-      ],
-      "~backend/routes/project.routes": [
-        "../../services/tenant/routes/project.routes.ts"
-      ],
-      "~backend/routes/tenant.routes": [
-        "../../services/tenant/routes/tenant.routes.ts"
-      ],
       "~backend/controllers/item.controller": [
         "../../services/work-item/infrastructure/controllers/item.controller.ts"
       ],
@@ -49,7 +18,6 @@
         "../../services/work-item/infrastructure/controllers/tag.controller.ts"
       ],
       "~encore/*": ["../../services/encore.gen/*"],
-      "!tests/*": ["../tests/*"],
       "@/*": ["../../services/*"]
     }
   },
