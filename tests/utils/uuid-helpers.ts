@@ -106,6 +106,7 @@ export const TEST_UUIDS = {
   USER_1: generateTestUUIDForIdentifier("user-1"),
   USER_2: generateTestUUIDForIdentifier("user-2"),
   TENANT_1: generateTestUUIDForIdentifier("tenant-1"),
+  TENANT_2: generateTestUUIDForIdentifier("tenant-2"),
   PROJECT_1: generateTestUUIDForIdentifier("project-1"),
   PROJECT_2: generateTestUUIDForIdentifier("project-2"),
   generateTestId,
