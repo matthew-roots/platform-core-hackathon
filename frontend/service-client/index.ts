@@ -17,7 +17,7 @@ export const Local: BaseURL = "http://localhost:4000"
  * Environment returns a BaseURL for calling the cloud environment with the given name.
  */
 export function Environment(name: string): BaseURL {
-    return `https://${name}-kddfw.encr.app`
+    return `https://${name}-7v8xq.encr.app`
 }
 
 /**
@@ -30,12 +30,18 @@ export function PreviewEnv(pr: number | string): BaseURL {
 const BROWSER = typeof globalThis === "object" && ("window" in globalThis);
 
 /**
- * Client is an API client for the kddfw Encore application.
+ * Client is an API client for the 7v8xq Encore application.
  */
 export default class Client {
-    public readonly identity: identity.ServiceClient
-    public readonly permissions: permissions.ServiceClient
+    public readonly api_key: api_key.ServiceClient
+    public readonly identity_provider: identity_provider.ServiceClient
+    public readonly permission: permission.ServiceClient
+    public readonly project: project.ServiceClient
+    public readonly role: role.ServiceClient
     public readonly tenant: tenant.ServiceClient
+    public readonly token: token.ServiceClient
+    public readonly user: user.ServiceClient
+    public readonly user_identity: user_identity.ServiceClient
     public readonly work_item: work_item.ServiceClient
     private readonly options: ClientOptions
     private readonly target: string
@@ -51,9 +57,15 @@ export default class Client {
         this.target = target
         this.options = options ?? {}
         const base = new BaseClient(this.target, this.options)
-        this.identity = new identity.ServiceClient(base)
-        this.permissions = new permissions.ServiceClient(base)
+        this.api_key = new api_key.ServiceClient(base)
+        this.identity_provider = new identity_provider.ServiceClient(base)
+        this.permission = new permission.ServiceClient(base)
+        this.project = new project.ServiceClient(base)
+        this.role = new role.ServiceClient(base)
         this.tenant = new tenant.ServiceClient(base)
+        this.token = new token.ServiceClient(base)
+        this.user = new user.ServiceClient(base)
+        this.user_identity = new user_identity.ServiceClient(base)
         this.work_item = new work_item.ServiceClient(base)
     }
 
@@ -73,7 +85,7 @@ export default class Client {
 /**
  * Import the auth handler to be able to derive the auth type
  */
-import type { validateAuth as auth_validateAuth } from "~backend/middleware/auth";
+import type { validateAuth as auth_validateAuth } from "~backend/auth/auth";
 
 /**
  * ClientOptions allows you to override any default behaviour within the generated Encore client.
@@ -101,141 +113,44 @@ export interface ClientOptions {
  * Import the endpoint handlers to derive the types for the client.
  */
 import {
-    createApiKey as api_identity_api_key_routes_createApiKey,
-    deactivateApiKey as api_identity_api_key_routes_deactivateApiKey,
-    getApiKeyById as api_identity_api_key_routes_getApiKeyById,
-    listApiKeys as api_identity_api_key_routes_listApiKeys
-} from "~backend/routes/api-key.routes";
-import {
-    createIdentityProvider as api_identity_identity_provider_routes_createIdentityProvider,
-    deleteIdentityProvider as api_identity_identity_provider_routes_deleteIdentityProvider,
-    listIdentityProviders as api_identity_identity_provider_routes_listIdentityProviders,
-    updateIdentityProvider as api_identity_identity_provider_routes_updateIdentityProvider
-} from "~backend/routes/identity-provider.routes";
-import {
-    authenticate as api_identity_token_routes_authenticate,
-    introspect as api_identity_token_routes_introspect,
-    validate as api_identity_token_routes_validate
-} from "~backend/routes/token.routes";
-import {
-    createUserIdentity as api_identity_user_identity_routes_createUserIdentity,
-    deleteUserIdentity as api_identity_user_identity_routes_deleteUserIdentity,
-    listUserIdentities as api_identity_user_identity_routes_listUserIdentities
-} from "~backend/routes/user-identity.routes";
-import {
-    createUser as api_identity_user_routes_createUser,
-    deleteUser as api_identity_user_routes_deleteUser,
-    getUserById as api_identity_user_routes_getUserById,
-    listUsers as api_identity_user_routes_listUsers,
-    updateUser as api_identity_user_routes_updateUser
-} from "~backend/routes/user.routes";
+    createApiKey as api_api_key_api_key_routes_createApiKey,
+    deactivateApiKey as api_api_key_api_key_routes_deactivateApiKey,
+    getApiKeyById as api_api_key_api_key_routes_getApiKeyById,
+    listApiKeys as api_api_key_api_key_routes_listApiKeys
+} from "~backend/api-key/api-key.routes";
 
-export namespace identity {
+export namespace api_key {
 
     export class ServiceClient {
         private baseClient: BaseClient
 
         constructor(baseClient: BaseClient) {
             this.baseClient = baseClient
-            this.authenticate = this.authenticate.bind(this)
             this.createApiKey = this.createApiKey.bind(this)
-            this.createIdentityProvider = this.createIdentityProvider.bind(this)
-            this.createUser = this.createUser.bind(this)
-            this.createUserIdentity = this.createUserIdentity.bind(this)
             this.deactivateApiKey = this.deactivateApiKey.bind(this)
-            this.deleteIdentityProvider = this.deleteIdentityProvider.bind(this)
-            this.deleteUser = this.deleteUser.bind(this)
-            this.deleteUserIdentity = this.deleteUserIdentity.bind(this)
             this.getApiKeyById = this.getApiKeyById.bind(this)
-            this.getUserById = this.getUserById.bind(this)
-            this.introspect = this.introspect.bind(this)
             this.listApiKeys = this.listApiKeys.bind(this)
-            this.listIdentityProviders = this.listIdentityProviders.bind(this)
-            this.listUserIdentities = this.listUserIdentities.bind(this)
-            this.listUsers = this.listUsers.bind(this)
-            this.updateIdentityProvider = this.updateIdentityProvider.bind(this)
-            this.updateUser = this.updateUser.bind(this)
-            this.validate = this.validate.bind(this)
         }
 
-        public async authenticate(params: RequestType<typeof api_identity_token_routes_authenticate>): Promise<ResponseType<typeof api_identity_token_routes_authenticate>> {
-            // Now make the actual call to the API
-            const resp = await this.baseClient.callTypedAPI(`/token/authenticate`, {method: "POST", body: JSON.stringify(params)})
-            return JSON.parse(await resp.text(), dateReviver) as ResponseType<typeof api_identity_token_routes_authenticate>
-        }
-
-        public async createApiKey(params: RequestType<typeof api_identity_api_key_routes_createApiKey>): Promise<ResponseType<typeof api_identity_api_key_routes_createApiKey>> {
+        public async createApiKey(params: RequestType<typeof api_api_key_api_key_routes_createApiKey>): Promise<ResponseType<typeof api_api_key_api_key_routes_createApiKey>> {
             // Now make the actual call to the API
             const resp = await this.baseClient.callTypedAPI(`/api-key`, {method: "POST", body: JSON.stringify(params)})
-            return JSON.parse(await resp.text(), dateReviver) as ResponseType<typeof api_identity_api_key_routes_createApiKey>
+            return JSON.parse(await resp.text(), dateReviver) as ResponseType<typeof api_api_key_api_key_routes_createApiKey>
         }
 
-        public async createIdentityProvider(params: RequestType<typeof api_identity_identity_provider_routes_createIdentityProvider>): Promise<ResponseType<typeof api_identity_identity_provider_routes_createIdentityProvider>> {
-            // Now make the actual call to the API
-            const resp = await this.baseClient.callTypedAPI(`/identity-provider`, {method: "POST", body: JSON.stringify(params)})
-            return JSON.parse(await resp.text(), dateReviver) as ResponseType<typeof api_identity_identity_provider_routes_createIdentityProvider>
-        }
-
-        public async createUser(params: RequestType<typeof api_identity_user_routes_createUser>): Promise<ResponseType<typeof api_identity_user_routes_createUser>> {
-            // Now make the actual call to the API
-            const resp = await this.baseClient.callTypedAPI(`/user`, {method: "POST", body: JSON.stringify(params)})
-            return JSON.parse(await resp.text(), dateReviver) as ResponseType<typeof api_identity_user_routes_createUser>
-        }
-
-        public async createUserIdentity(params: RequestType<typeof api_identity_user_identity_routes_createUserIdentity>): Promise<ResponseType<typeof api_identity_user_identity_routes_createUserIdentity>> {
-            // Now make the actual call to the API
-            const resp = await this.baseClient.callTypedAPI(`/user-identity`, {method: "POST", body: JSON.stringify(params)})
-            return JSON.parse(await resp.text(), dateReviver) as ResponseType<typeof api_identity_user_identity_routes_createUserIdentity>
-        }
-
-        public async deactivateApiKey(params: { id: string }): Promise<ResponseType<typeof api_identity_api_key_routes_deactivateApiKey>> {
+        public async deactivateApiKey(params: { id: string }): Promise<ResponseType<typeof api_api_key_api_key_routes_deactivateApiKey>> {
             // Now make the actual call to the API
             const resp = await this.baseClient.callTypedAPI(`/api-key/${encodeURIComponent(params.id)}`, {method: "DELETE", body: undefined})
-            return JSON.parse(await resp.text(), dateReviver) as ResponseType<typeof api_identity_api_key_routes_deactivateApiKey>
+            return JSON.parse(await resp.text(), dateReviver) as ResponseType<typeof api_api_key_api_key_routes_deactivateApiKey>
         }
 
-        public async deleteIdentityProvider(params: { id: string }): Promise<ResponseType<typeof api_identity_identity_provider_routes_deleteIdentityProvider>> {
-            // Now make the actual call to the API
-            const resp = await this.baseClient.callTypedAPI(`/identity-provider/${encodeURIComponent(params.id)}`, {method: "DELETE", body: undefined})
-            return JSON.parse(await resp.text(), dateReviver) as ResponseType<typeof api_identity_identity_provider_routes_deleteIdentityProvider>
-        }
-
-        public async deleteUser(params: { id: string }): Promise<ResponseType<typeof api_identity_user_routes_deleteUser>> {
-            // Now make the actual call to the API
-            const resp = await this.baseClient.callTypedAPI(`/user/${encodeURIComponent(params.id)}`, {method: "DELETE", body: undefined})
-            return JSON.parse(await resp.text(), dateReviver) as ResponseType<typeof api_identity_user_routes_deleteUser>
-        }
-
-        public async deleteUserIdentity(params: { userId: string }): Promise<ResponseType<typeof api_identity_user_identity_routes_deleteUserIdentity>> {
-            // Now make the actual call to the API
-            const resp = await this.baseClient.callTypedAPI(`/user-identity/${encodeURIComponent(params.userId)}`, {method: "DELETE", body: undefined})
-            return JSON.parse(await resp.text(), dateReviver) as ResponseType<typeof api_identity_user_identity_routes_deleteUserIdentity>
-        }
-
-        public async getApiKeyById(params: { id: string }): Promise<ResponseType<typeof api_identity_api_key_routes_getApiKeyById>> {
+        public async getApiKeyById(params: { id: string }): Promise<ResponseType<typeof api_api_key_api_key_routes_getApiKeyById>> {
             // Now make the actual call to the API
             const resp = await this.baseClient.callTypedAPI(`/api-key/${encodeURIComponent(params.id)}`, {method: "GET", body: undefined})
-            return JSON.parse(await resp.text(), dateReviver) as ResponseType<typeof api_identity_api_key_routes_getApiKeyById>
+            return JSON.parse(await resp.text(), dateReviver) as ResponseType<typeof api_api_key_api_key_routes_getApiKeyById>
         }
 
-        public async getUserById(params: { id: string }): Promise<ResponseType<typeof api_identity_user_routes_getUserById>> {
-            // Now make the actual call to the API
-            const resp = await this.baseClient.callTypedAPI(`/user/${encodeURIComponent(params.id)}`, {method: "GET", body: undefined})
-            return JSON.parse(await resp.text(), dateReviver) as ResponseType<typeof api_identity_user_routes_getUserById>
-        }
-
-        public async introspect(params: RequestType<typeof api_identity_token_routes_introspect>): Promise<ResponseType<typeof api_identity_token_routes_introspect>> {
-            // Convert our params into the objects we need for the request
-            const headers = makeRecord<string, string>({
-                authorization: params.authorization,
-            })
-
-            // Now make the actual call to the API
-            const resp = await this.baseClient.callTypedAPI(`/token/introspect`, {headers, method: "POST", body: undefined})
-            return JSON.parse(await resp.text(), dateReviver) as ResponseType<typeof api_identity_token_routes_introspect>
-        }
-
-        public async listApiKeys(params: RequestType<typeof api_identity_api_key_routes_listApiKeys>): Promise<ResponseType<typeof api_identity_api_key_routes_listApiKeys>> {
+        public async listApiKeys(params: RequestType<typeof api_api_key_api_key_routes_listApiKeys>): Promise<ResponseType<typeof api_api_key_api_key_routes_listApiKeys>> {
             // Convert our params into the objects we need for the request
             const query = makeRecord<string, string | string[]>({
                 page: params.page === undefined ? undefined : String(params.page),
@@ -243,10 +158,47 @@ export namespace identity {
 
             // Now make the actual call to the API
             const resp = await this.baseClient.callTypedAPI(`/api-key`, {query, method: "GET", body: undefined})
-            return JSON.parse(await resp.text(), dateReviver) as ResponseType<typeof api_identity_api_key_routes_listApiKeys>
+            return JSON.parse(await resp.text(), dateReviver) as ResponseType<typeof api_api_key_api_key_routes_listApiKeys>
+        }
+    }
+}
+
+/**
+ * Import the endpoint handlers to derive the types for the client.
+ */
+import {
+    createIdentityProvider as api_identity_provider_identity_provider_routes_createIdentityProvider,
+    deleteIdentityProvider as api_identity_provider_identity_provider_routes_deleteIdentityProvider,
+    listIdentityProviders as api_identity_provider_identity_provider_routes_listIdentityProviders,
+    updateIdentityProvider as api_identity_provider_identity_provider_routes_updateIdentityProvider
+} from "~backend/identity-provider/identity-provider.routes";
+
+export namespace identity_provider {
+
+    export class ServiceClient {
+        private baseClient: BaseClient
+
+        constructor(baseClient: BaseClient) {
+            this.baseClient = baseClient
+            this.createIdentityProvider = this.createIdentityProvider.bind(this)
+            this.deleteIdentityProvider = this.deleteIdentityProvider.bind(this)
+            this.listIdentityProviders = this.listIdentityProviders.bind(this)
+            this.updateIdentityProvider = this.updateIdentityProvider.bind(this)
         }
 
-        public async listIdentityProviders(params: RequestType<typeof api_identity_identity_provider_routes_listIdentityProviders>): Promise<ResponseType<typeof api_identity_identity_provider_routes_listIdentityProviders>> {
+        public async createIdentityProvider(params: RequestType<typeof api_identity_provider_identity_provider_routes_createIdentityProvider>): Promise<ResponseType<typeof api_identity_provider_identity_provider_routes_createIdentityProvider>> {
+            // Now make the actual call to the API
+            const resp = await this.baseClient.callTypedAPI(`/identity-provider`, {method: "POST", body: JSON.stringify(params)})
+            return JSON.parse(await resp.text(), dateReviver) as ResponseType<typeof api_identity_provider_identity_provider_routes_createIdentityProvider>
+        }
+
+        public async deleteIdentityProvider(params: { id: string }): Promise<ResponseType<typeof api_identity_provider_identity_provider_routes_deleteIdentityProvider>> {
+            // Now make the actual call to the API
+            const resp = await this.baseClient.callTypedAPI(`/identity-provider/${encodeURIComponent(params.id)}`, {method: "DELETE", body: undefined})
+            return JSON.parse(await resp.text(), dateReviver) as ResponseType<typeof api_identity_provider_identity_provider_routes_deleteIdentityProvider>
+        }
+
+        public async listIdentityProviders(params: RequestType<typeof api_identity_provider_identity_provider_routes_listIdentityProviders>): Promise<ResponseType<typeof api_identity_provider_identity_provider_routes_listIdentityProviders>> {
             // Convert our params into the objects we need for the request
             const query = makeRecord<string, string | string[]>({
                 page: params.page === undefined ? undefined : String(params.page),
@@ -254,33 +206,10 @@ export namespace identity {
 
             // Now make the actual call to the API
             const resp = await this.baseClient.callTypedAPI(`/identity-provider`, {query, method: "GET", body: undefined})
-            return JSON.parse(await resp.text(), dateReviver) as ResponseType<typeof api_identity_identity_provider_routes_listIdentityProviders>
+            return JSON.parse(await resp.text(), dateReviver) as ResponseType<typeof api_identity_provider_identity_provider_routes_listIdentityProviders>
         }
 
-        public async listUserIdentities(params: RequestType<typeof api_identity_user_identity_routes_listUserIdentities>): Promise<ResponseType<typeof api_identity_user_identity_routes_listUserIdentities>> {
-            // Convert our params into the objects we need for the request
-            const query = makeRecord<string, string | string[]>({
-                page:   params.page === undefined ? undefined : String(params.page),
-                userId: params.userId,
-            })
-
-            // Now make the actual call to the API
-            const resp = await this.baseClient.callTypedAPI(`/user-identity`, {query, method: "GET", body: undefined})
-            return JSON.parse(await resp.text(), dateReviver) as ResponseType<typeof api_identity_user_identity_routes_listUserIdentities>
-        }
-
-        public async listUsers(params: RequestType<typeof api_identity_user_routes_listUsers>): Promise<ResponseType<typeof api_identity_user_routes_listUsers>> {
-            // Convert our params into the objects we need for the request
-            const query = makeRecord<string, string | string[]>({
-                page: params.page === undefined ? undefined : String(params.page),
-            })
-
-            // Now make the actual call to the API
-            const resp = await this.baseClient.callTypedAPI(`/user`, {query, method: "GET", body: undefined})
-            return JSON.parse(await resp.text(), dateReviver) as ResponseType<typeof api_identity_user_routes_listUsers>
-        }
-
-        public async updateIdentityProvider(params: RequestType<typeof api_identity_identity_provider_routes_updateIdentityProvider>): Promise<ResponseType<typeof api_identity_identity_provider_routes_updateIdentityProvider>> {
+        public async updateIdentityProvider(params: RequestType<typeof api_identity_provider_identity_provider_routes_updateIdentityProvider>): Promise<ResponseType<typeof api_identity_provider_identity_provider_routes_updateIdentityProvider>> {
             // Construct the body with only the fields which we want encoded within the body (excluding query string or header fields)
             const body: Record<string, any> = {
                 domainHint: params.domainHint,
@@ -290,27 +219,7 @@ export namespace identity {
 
             // Now make the actual call to the API
             const resp = await this.baseClient.callTypedAPI(`/identity-provider/${encodeURIComponent(params.id)}`, {method: "PATCH", body: JSON.stringify(body)})
-            return JSON.parse(await resp.text(), dateReviver) as ResponseType<typeof api_identity_identity_provider_routes_updateIdentityProvider>
-        }
-
-        public async updateUser(params: RequestType<typeof api_identity_user_routes_updateUser>): Promise<ResponseType<typeof api_identity_user_routes_updateUser>> {
-            // Construct the body with only the fields which we want encoded within the body (excluding query string or header fields)
-            const body: Record<string, any> = {
-                email:     params.email,
-                firstName: params.firstName,
-                lastName:  params.lastName,
-                status:    params.status,
-            }
-
-            // Now make the actual call to the API
-            const resp = await this.baseClient.callTypedAPI(`/user/${encodeURIComponent(params.id)}`, {method: "PATCH", body: JSON.stringify(body)})
-            return JSON.parse(await resp.text(), dateReviver) as ResponseType<typeof api_identity_user_routes_updateUser>
-        }
-
-        public async validate(): Promise<ResponseType<typeof api_identity_token_routes_validate>> {
-            // Now make the actual call to the API
-            const resp = await this.baseClient.callTypedAPI(`/token/validate`, {method: "HEAD", body: undefined})
-            return JSON.parse(await resp.text(), dateReviver) as ResponseType<typeof api_identity_token_routes_validate>
+            return JSON.parse(await resp.text(), dateReviver) as ResponseType<typeof api_identity_provider_identity_provider_routes_updateIdentityProvider>
         }
     }
 }
@@ -319,18 +228,12 @@ export namespace identity {
  * Import the endpoint handlers to derive the types for the client.
  */
 import {
-    createPermission as api_permissions_permission_routes_createPermission,
-    deletePermission as api_permissions_permission_routes_deletePermission,
-    listPermissions as api_permissions_permission_routes_listPermissions
-} from "~backend/routes/permission.routes";
-import {
-    createRole as api_permissions_role_routes_createRole,
-    deleteRole as api_permissions_role_routes_deleteRole,
-    listRoles as api_permissions_role_routes_listRoles,
-    updateRole as api_permissions_role_routes_updateRole
-} from "~backend/routes/role.routes";
+    createPermission as api_permission_permission_routes_createPermission,
+    deletePermission as api_permission_permission_routes_deletePermission,
+    listPermissions as api_permission_permission_routes_listPermissions
+} from "~backend/permission/permission.routes";
 
-export namespace permissions {
+export namespace permission {
 
     export class ServiceClient {
         private baseClient: BaseClient
@@ -338,39 +241,23 @@ export namespace permissions {
         constructor(baseClient: BaseClient) {
             this.baseClient = baseClient
             this.createPermission = this.createPermission.bind(this)
-            this.createRole = this.createRole.bind(this)
             this.deletePermission = this.deletePermission.bind(this)
-            this.deleteRole = this.deleteRole.bind(this)
             this.listPermissions = this.listPermissions.bind(this)
-            this.listRoles = this.listRoles.bind(this)
-            this.updateRole = this.updateRole.bind(this)
         }
 
-        public async createPermission(params: RequestType<typeof api_permissions_permission_routes_createPermission>): Promise<ResponseType<typeof api_permissions_permission_routes_createPermission>> {
+        public async createPermission(params: RequestType<typeof api_permission_permission_routes_createPermission>): Promise<ResponseType<typeof api_permission_permission_routes_createPermission>> {
             // Now make the actual call to the API
             const resp = await this.baseClient.callTypedAPI(`/permission`, {method: "POST", body: JSON.stringify(params)})
-            return JSON.parse(await resp.text(), dateReviver) as ResponseType<typeof api_permissions_permission_routes_createPermission>
+            return JSON.parse(await resp.text(), dateReviver) as ResponseType<typeof api_permission_permission_routes_createPermission>
         }
 
-        public async createRole(params: RequestType<typeof api_permissions_role_routes_createRole>): Promise<ResponseType<typeof api_permissions_role_routes_createRole>> {
-            // Now make the actual call to the API
-            const resp = await this.baseClient.callTypedAPI(`/role`, {method: "POST", body: JSON.stringify(params)})
-            return JSON.parse(await resp.text(), dateReviver) as ResponseType<typeof api_permissions_role_routes_createRole>
-        }
-
-        public async deletePermission(params: { id: string }): Promise<ResponseType<typeof api_permissions_permission_routes_deletePermission>> {
+        public async deletePermission(params: { id: string }): Promise<ResponseType<typeof api_permission_permission_routes_deletePermission>> {
             // Now make the actual call to the API
             const resp = await this.baseClient.callTypedAPI(`/permission/${encodeURIComponent(params.id)}`, {method: "DELETE", body: undefined})
-            return JSON.parse(await resp.text(), dateReviver) as ResponseType<typeof api_permissions_permission_routes_deletePermission>
+            return JSON.parse(await resp.text(), dateReviver) as ResponseType<typeof api_permission_permission_routes_deletePermission>
         }
 
-        public async deleteRole(params: { id: string }): Promise<ResponseType<typeof api_permissions_role_routes_deleteRole>> {
-            // Now make the actual call to the API
-            const resp = await this.baseClient.callTypedAPI(`/role/${encodeURIComponent(params.id)}`, {method: "DELETE", body: undefined})
-            return JSON.parse(await resp.text(), dateReviver) as ResponseType<typeof api_permissions_role_routes_deleteRole>
-        }
-
-        public async listPermissions(params: RequestType<typeof api_permissions_permission_routes_listPermissions>): Promise<ResponseType<typeof api_permissions_permission_routes_listPermissions>> {
+        public async listPermissions(params: RequestType<typeof api_permission_permission_routes_listPermissions>): Promise<ResponseType<typeof api_permission_permission_routes_listPermissions>> {
             // Convert our params into the objects we need for the request
             const query = makeRecord<string, string | string[]>({
                 apiKeyId: params.apiKeyId,
@@ -381,10 +268,138 @@ export namespace permissions {
 
             // Now make the actual call to the API
             const resp = await this.baseClient.callTypedAPI(`/permission`, {query, method: "GET", body: undefined})
-            return JSON.parse(await resp.text(), dateReviver) as ResponseType<typeof api_permissions_permission_routes_listPermissions>
+            return JSON.parse(await resp.text(), dateReviver) as ResponseType<typeof api_permission_permission_routes_listPermissions>
+        }
+    }
+}
+
+/**
+ * Import the endpoint handlers to derive the types for the client.
+ */
+import {
+    addUserToProject as api_project_project_routes_addUserToProject,
+    createProject as api_project_project_routes_createProject,
+    deleteProject as api_project_project_routes_deleteProject,
+    getProjectById as api_project_project_routes_getProjectById,
+    listProjects as api_project_project_routes_listProjects,
+    removeUserFromProject as api_project_project_routes_removeUserFromProject,
+    updateProject as api_project_project_routes_updateProject
+} from "~backend/project/project.routes";
+
+export namespace project {
+
+    export class ServiceClient {
+        private baseClient: BaseClient
+
+        constructor(baseClient: BaseClient) {
+            this.baseClient = baseClient
+            this.addUserToProject = this.addUserToProject.bind(this)
+            this.createProject = this.createProject.bind(this)
+            this.deleteProject = this.deleteProject.bind(this)
+            this.getProjectById = this.getProjectById.bind(this)
+            this.listProjects = this.listProjects.bind(this)
+            this.removeUserFromProject = this.removeUserFromProject.bind(this)
+            this.updateProject = this.updateProject.bind(this)
         }
 
-        public async listRoles(params: RequestType<typeof api_permissions_role_routes_listRoles>): Promise<ResponseType<typeof api_permissions_role_routes_listRoles>> {
+        public async addUserToProject(params: RequestType<typeof api_project_project_routes_addUserToProject>): Promise<ResponseType<typeof api_project_project_routes_addUserToProject>> {
+            // Now make the actual call to the API
+            const resp = await this.baseClient.callTypedAPI(`/projects/users`, {method: "POST", body: JSON.stringify(params)})
+            return JSON.parse(await resp.text(), dateReviver) as ResponseType<typeof api_project_project_routes_addUserToProject>
+        }
+
+        public async createProject(params: RequestType<typeof api_project_project_routes_createProject>): Promise<ResponseType<typeof api_project_project_routes_createProject>> {
+            // Now make the actual call to the API
+            const resp = await this.baseClient.callTypedAPI(`/projects`, {method: "POST", body: JSON.stringify(params)})
+            return JSON.parse(await resp.text(), dateReviver) as ResponseType<typeof api_project_project_routes_createProject>
+        }
+
+        public async deleteProject(params: { id: string }): Promise<ResponseType<typeof api_project_project_routes_deleteProject>> {
+            // Now make the actual call to the API
+            const resp = await this.baseClient.callTypedAPI(`/projects/${encodeURIComponent(params.id)}`, {method: "DELETE", body: undefined})
+            return JSON.parse(await resp.text(), dateReviver) as ResponseType<typeof api_project_project_routes_deleteProject>
+        }
+
+        public async getProjectById(params: { id: string }): Promise<ResponseType<typeof api_project_project_routes_getProjectById>> {
+            // Now make the actual call to the API
+            const resp = await this.baseClient.callTypedAPI(`/projects/${encodeURIComponent(params.id)}`, {method: "GET", body: undefined})
+            return JSON.parse(await resp.text(), dateReviver) as ResponseType<typeof api_project_project_routes_getProjectById>
+        }
+
+        public async listProjects(params: RequestType<typeof api_project_project_routes_listProjects>): Promise<ResponseType<typeof api_project_project_routes_listProjects>> {
+            // Convert our params into the objects we need for the request
+            const query = makeRecord<string, string | string[]>({
+                page:   params.page === undefined ? undefined : String(params.page),
+                userId: params.userId,
+            })
+
+            // Now make the actual call to the API
+            const resp = await this.baseClient.callTypedAPI(`/projects`, {query, method: "GET", body: undefined})
+            return JSON.parse(await resp.text(), dateReviver) as ResponseType<typeof api_project_project_routes_listProjects>
+        }
+
+        public async removeUserFromProject(params: RequestType<typeof api_project_project_routes_removeUserFromProject>): Promise<ResponseType<typeof api_project_project_routes_removeUserFromProject>> {
+            // Convert our params into the objects we need for the request
+            const query = makeRecord<string, string | string[]>({
+                projectId: params.projectId,
+                tenantId:  params.tenantId,
+                userId:    params.userId,
+            })
+
+            // Now make the actual call to the API
+            const resp = await this.baseClient.callTypedAPI(`/projects/users`, {query, method: "DELETE", body: undefined})
+            return JSON.parse(await resp.text(), dateReviver) as ResponseType<typeof api_project_project_routes_removeUserFromProject>
+        }
+
+        public async updateProject(params: RequestType<typeof api_project_project_routes_updateProject>): Promise<ResponseType<typeof api_project_project_routes_updateProject>> {
+            // Construct the body with only the fields which we want encoded within the body (excluding query string or header fields)
+            const body: Record<string, any> = {
+                name: params.name,
+            }
+
+            // Now make the actual call to the API
+            const resp = await this.baseClient.callTypedAPI(`/projects/${encodeURIComponent(params.id)}`, {method: "PATCH", body: JSON.stringify(body)})
+            return JSON.parse(await resp.text(), dateReviver) as ResponseType<typeof api_project_project_routes_updateProject>
+        }
+    }
+}
+
+/**
+ * Import the endpoint handlers to derive the types for the client.
+ */
+import {
+    createRole as api_role_role_routes_createRole,
+    deleteRole as api_role_role_routes_deleteRole,
+    listRoles as api_role_role_routes_listRoles,
+    updateRole as api_role_role_routes_updateRole
+} from "~backend/role/role.routes";
+
+export namespace role {
+
+    export class ServiceClient {
+        private baseClient: BaseClient
+
+        constructor(baseClient: BaseClient) {
+            this.baseClient = baseClient
+            this.createRole = this.createRole.bind(this)
+            this.deleteRole = this.deleteRole.bind(this)
+            this.listRoles = this.listRoles.bind(this)
+            this.updateRole = this.updateRole.bind(this)
+        }
+
+        public async createRole(params: RequestType<typeof api_role_role_routes_createRole>): Promise<ResponseType<typeof api_role_role_routes_createRole>> {
+            // Now make the actual call to the API
+            const resp = await this.baseClient.callTypedAPI(`/role`, {method: "POST", body: JSON.stringify(params)})
+            return JSON.parse(await resp.text(), dateReviver) as ResponseType<typeof api_role_role_routes_createRole>
+        }
+
+        public async deleteRole(params: { id: string }): Promise<ResponseType<typeof api_role_role_routes_deleteRole>> {
+            // Now make the actual call to the API
+            const resp = await this.baseClient.callTypedAPI(`/role/${encodeURIComponent(params.id)}`, {method: "DELETE", body: undefined})
+            return JSON.parse(await resp.text(), dateReviver) as ResponseType<typeof api_role_role_routes_deleteRole>
+        }
+
+        public async listRoles(params: RequestType<typeof api_role_role_routes_listRoles>): Promise<ResponseType<typeof api_role_role_routes_listRoles>> {
             // Convert our params into the objects we need for the request
             const query = makeRecord<string, string | string[]>({
                 apiKeyId: params.apiKeyId,
@@ -395,10 +410,10 @@ export namespace permissions {
 
             // Now make the actual call to the API
             const resp = await this.baseClient.callTypedAPI(`/role`, {query, method: "GET", body: undefined})
-            return JSON.parse(await resp.text(), dateReviver) as ResponseType<typeof api_permissions_role_routes_listRoles>
+            return JSON.parse(await resp.text(), dateReviver) as ResponseType<typeof api_role_role_routes_listRoles>
         }
 
-        public async updateRole(params: RequestType<typeof api_permissions_role_routes_updateRole>): Promise<ResponseType<typeof api_permissions_role_routes_updateRole>> {
+        public async updateRole(params: RequestType<typeof api_role_role_routes_updateRole>): Promise<ResponseType<typeof api_role_role_routes_updateRole>> {
             // Construct the body with only the fields which we want encoded within the body (excluding query string or header fields)
             const body: Record<string, any> = {
                 name:          params.name,
@@ -408,7 +423,7 @@ export namespace permissions {
 
             // Now make the actual call to the API
             const resp = await this.baseClient.callTypedAPI(`/role/${encodeURIComponent(params.id)}`, {method: "PATCH", body: JSON.stringify(body)})
-            return JSON.parse(await resp.text(), dateReviver) as ResponseType<typeof api_permissions_role_routes_updateRole>
+            return JSON.parse(await resp.text(), dateReviver) as ResponseType<typeof api_role_role_routes_updateRole>
         }
     }
 }
@@ -417,21 +432,12 @@ export namespace permissions {
  * Import the endpoint handlers to derive the types for the client.
  */
 import {
-    addUserToProject as api_tenant_project_routes_addUserToProject,
-    createProject as api_tenant_project_routes_createProject,
-    deleteProject as api_tenant_project_routes_deleteProject,
-    getProjectById as api_tenant_project_routes_getProjectById,
-    listProjects as api_tenant_project_routes_listProjects,
-    removeUserFromProject as api_tenant_project_routes_removeUserFromProject,
-    updateProject as api_tenant_project_routes_updateProject
-} from "~backend/routes/project.routes";
-import {
     createTenant as api_tenant_tenant_routes_createTenant,
     deleteTenant as api_tenant_tenant_routes_deleteTenant,
     getTenantById as api_tenant_tenant_routes_getTenantById,
     listTenants as api_tenant_tenant_routes_listTenants,
     updateTenant as api_tenant_tenant_routes_updateTenant
-} from "~backend/routes/tenant.routes";
+} from "~backend/tenant/tenant.routes";
 
 export namespace tenant {
 
@@ -440,30 +446,11 @@ export namespace tenant {
 
         constructor(baseClient: BaseClient) {
             this.baseClient = baseClient
-            this.addUserToProject = this.addUserToProject.bind(this)
-            this.createProject = this.createProject.bind(this)
             this.createTenant = this.createTenant.bind(this)
-            this.deleteProject = this.deleteProject.bind(this)
             this.deleteTenant = this.deleteTenant.bind(this)
-            this.getProjectById = this.getProjectById.bind(this)
             this.getTenantById = this.getTenantById.bind(this)
-            this.listProjects = this.listProjects.bind(this)
             this.listTenants = this.listTenants.bind(this)
-            this.removeUserFromProject = this.removeUserFromProject.bind(this)
-            this.updateProject = this.updateProject.bind(this)
             this.updateTenant = this.updateTenant.bind(this)
-        }
-
-        public async addUserToProject(params: RequestType<typeof api_tenant_project_routes_addUserToProject>): Promise<ResponseType<typeof api_tenant_project_routes_addUserToProject>> {
-            // Now make the actual call to the API
-            const resp = await this.baseClient.callTypedAPI(`/projects/users`, {method: "POST", body: JSON.stringify(params)})
-            return JSON.parse(await resp.text(), dateReviver) as ResponseType<typeof api_tenant_project_routes_addUserToProject>
-        }
-
-        public async createProject(params: RequestType<typeof api_tenant_project_routes_createProject>): Promise<ResponseType<typeof api_tenant_project_routes_createProject>> {
-            // Now make the actual call to the API
-            const resp = await this.baseClient.callTypedAPI(`/projects`, {method: "POST", body: JSON.stringify(params)})
-            return JSON.parse(await resp.text(), dateReviver) as ResponseType<typeof api_tenant_project_routes_createProject>
         }
 
         public async createTenant(params: RequestType<typeof api_tenant_tenant_routes_createTenant>): Promise<ResponseType<typeof api_tenant_tenant_routes_createTenant>> {
@@ -472,40 +459,16 @@ export namespace tenant {
             return JSON.parse(await resp.text(), dateReviver) as ResponseType<typeof api_tenant_tenant_routes_createTenant>
         }
 
-        public async deleteProject(params: { id: string }): Promise<ResponseType<typeof api_tenant_project_routes_deleteProject>> {
-            // Now make the actual call to the API
-            const resp = await this.baseClient.callTypedAPI(`/projects/${encodeURIComponent(params.id)}`, {method: "DELETE", body: undefined})
-            return JSON.parse(await resp.text(), dateReviver) as ResponseType<typeof api_tenant_project_routes_deleteProject>
-        }
-
         public async deleteTenant(params: { id: string }): Promise<ResponseType<typeof api_tenant_tenant_routes_deleteTenant>> {
             // Now make the actual call to the API
             const resp = await this.baseClient.callTypedAPI(`/tenant/${encodeURIComponent(params.id)}`, {method: "DELETE", body: undefined})
             return JSON.parse(await resp.text(), dateReviver) as ResponseType<typeof api_tenant_tenant_routes_deleteTenant>
         }
 
-        public async getProjectById(params: { id: string }): Promise<ResponseType<typeof api_tenant_project_routes_getProjectById>> {
-            // Now make the actual call to the API
-            const resp = await this.baseClient.callTypedAPI(`/projects/${encodeURIComponent(params.id)}`, {method: "GET", body: undefined})
-            return JSON.parse(await resp.text(), dateReviver) as ResponseType<typeof api_tenant_project_routes_getProjectById>
-        }
-
         public async getTenantById(params: { id: string }): Promise<ResponseType<typeof api_tenant_tenant_routes_getTenantById>> {
             // Now make the actual call to the API
             const resp = await this.baseClient.callTypedAPI(`/tenant/${encodeURIComponent(params.id)}`, {method: "GET", body: undefined})
             return JSON.parse(await resp.text(), dateReviver) as ResponseType<typeof api_tenant_tenant_routes_getTenantById>
-        }
-
-        public async listProjects(params: RequestType<typeof api_tenant_project_routes_listProjects>): Promise<ResponseType<typeof api_tenant_project_routes_listProjects>> {
-            // Convert our params into the objects we need for the request
-            const query = makeRecord<string, string | string[]>({
-                page:   params.page === undefined ? undefined : String(params.page),
-                userId: params.userId,
-            })
-
-            // Now make the actual call to the API
-            const resp = await this.baseClient.callTypedAPI(`/projects`, {query, method: "GET", body: undefined})
-            return JSON.parse(await resp.text(), dateReviver) as ResponseType<typeof api_tenant_project_routes_listProjects>
         }
 
         public async listTenants(params: RequestType<typeof api_tenant_tenant_routes_listTenants>): Promise<ResponseType<typeof api_tenant_tenant_routes_listTenants>> {
@@ -520,30 +483,6 @@ export namespace tenant {
             return JSON.parse(await resp.text(), dateReviver) as ResponseType<typeof api_tenant_tenant_routes_listTenants>
         }
 
-        public async removeUserFromProject(params: RequestType<typeof api_tenant_project_routes_removeUserFromProject>): Promise<ResponseType<typeof api_tenant_project_routes_removeUserFromProject>> {
-            // Convert our params into the objects we need for the request
-            const query = makeRecord<string, string | string[]>({
-                projectId: params.projectId,
-                tenantId:  params.tenantId,
-                userId:    params.userId,
-            })
-
-            // Now make the actual call to the API
-            const resp = await this.baseClient.callTypedAPI(`/projects/users`, {query, method: "DELETE", body: undefined})
-            return JSON.parse(await resp.text(), dateReviver) as ResponseType<typeof api_tenant_project_routes_removeUserFromProject>
-        }
-
-        public async updateProject(params: RequestType<typeof api_tenant_project_routes_updateProject>): Promise<ResponseType<typeof api_tenant_project_routes_updateProject>> {
-            // Construct the body with only the fields which we want encoded within the body (excluding query string or header fields)
-            const body: Record<string, any> = {
-                name: params.name,
-            }
-
-            // Now make the actual call to the API
-            const resp = await this.baseClient.callTypedAPI(`/projects/${encodeURIComponent(params.id)}`, {method: "PATCH", body: JSON.stringify(body)})
-            return JSON.parse(await resp.text(), dateReviver) as ResponseType<typeof api_tenant_project_routes_updateProject>
-        }
-
         public async updateTenant(params: RequestType<typeof api_tenant_tenant_routes_updateTenant>): Promise<ResponseType<typeof api_tenant_tenant_routes_updateTenant>> {
             // Construct the body with only the fields which we want encoded within the body (excluding query string or header fields)
             const body: Record<string, any> = {
@@ -553,6 +492,169 @@ export namespace tenant {
             // Now make the actual call to the API
             const resp = await this.baseClient.callTypedAPI(`/tenant/${encodeURIComponent(params.id)}`, {method: "PATCH", body: JSON.stringify(body)})
             return JSON.parse(await resp.text(), dateReviver) as ResponseType<typeof api_tenant_tenant_routes_updateTenant>
+        }
+    }
+}
+
+/**
+ * Import the endpoint handlers to derive the types for the client.
+ */
+import {
+    authenticate as api_token_token_routes_authenticate,
+    introspect as api_token_token_routes_introspect,
+    validate as api_token_token_routes_validate
+} from "~backend/token/token.routes";
+
+export namespace token {
+
+    export class ServiceClient {
+        private baseClient: BaseClient
+
+        constructor(baseClient: BaseClient) {
+            this.baseClient = baseClient
+            this.authenticate = this.authenticate.bind(this)
+            this.introspect = this.introspect.bind(this)
+            this.validate = this.validate.bind(this)
+        }
+
+        public async authenticate(params: RequestType<typeof api_token_token_routes_authenticate>): Promise<ResponseType<typeof api_token_token_routes_authenticate>> {
+            // Now make the actual call to the API
+            const resp = await this.baseClient.callTypedAPI(`/token/authenticate`, {method: "POST", body: JSON.stringify(params)})
+            return JSON.parse(await resp.text(), dateReviver) as ResponseType<typeof api_token_token_routes_authenticate>
+        }
+
+        public async introspect(params: RequestType<typeof api_token_token_routes_introspect>): Promise<ResponseType<typeof api_token_token_routes_introspect>> {
+            // Convert our params into the objects we need for the request
+            const headers = makeRecord<string, string>({
+                authorization: params.authorization,
+            })
+
+            // Now make the actual call to the API
+            const resp = await this.baseClient.callTypedAPI(`/token/introspect`, {headers, method: "POST", body: undefined})
+            return JSON.parse(await resp.text(), dateReviver) as ResponseType<typeof api_token_token_routes_introspect>
+        }
+
+        public async validate(): Promise<ResponseType<typeof api_token_token_routes_validate>> {
+            // Now make the actual call to the API
+            const resp = await this.baseClient.callTypedAPI(`/token/validate`, {method: "HEAD", body: undefined})
+            return JSON.parse(await resp.text(), dateReviver) as ResponseType<typeof api_token_token_routes_validate>
+        }
+    }
+}
+
+/**
+ * Import the endpoint handlers to derive the types for the client.
+ */
+import {
+    createUser as api_user_user_routes_createUser,
+    deleteUser as api_user_user_routes_deleteUser,
+    getUserById as api_user_user_routes_getUserById,
+    listUsers as api_user_user_routes_listUsers,
+    updateUser as api_user_user_routes_updateUser
+} from "~backend/user/user.routes";
+
+export namespace user {
+
+    export class ServiceClient {
+        private baseClient: BaseClient
+
+        constructor(baseClient: BaseClient) {
+            this.baseClient = baseClient
+            this.createUser = this.createUser.bind(this)
+            this.deleteUser = this.deleteUser.bind(this)
+            this.getUserById = this.getUserById.bind(this)
+            this.listUsers = this.listUsers.bind(this)
+            this.updateUser = this.updateUser.bind(this)
+        }
+
+        public async createUser(params: RequestType<typeof api_user_user_routes_createUser>): Promise<ResponseType<typeof api_user_user_routes_createUser>> {
+            // Now make the actual call to the API
+            const resp = await this.baseClient.callTypedAPI(`/user`, {method: "POST", body: JSON.stringify(params)})
+            return JSON.parse(await resp.text(), dateReviver) as ResponseType<typeof api_user_user_routes_createUser>
+        }
+
+        public async deleteUser(params: { id: string }): Promise<ResponseType<typeof api_user_user_routes_deleteUser>> {
+            // Now make the actual call to the API
+            const resp = await this.baseClient.callTypedAPI(`/user/${encodeURIComponent(params.id)}`, {method: "DELETE", body: undefined})
+            return JSON.parse(await resp.text(), dateReviver) as ResponseType<typeof api_user_user_routes_deleteUser>
+        }
+
+        public async getUserById(params: { id: string }): Promise<ResponseType<typeof api_user_user_routes_getUserById>> {
+            // Now make the actual call to the API
+            const resp = await this.baseClient.callTypedAPI(`/user/${encodeURIComponent(params.id)}`, {method: "GET", body: undefined})
+            return JSON.parse(await resp.text(), dateReviver) as ResponseType<typeof api_user_user_routes_getUserById>
+        }
+
+        public async listUsers(params: RequestType<typeof api_user_user_routes_listUsers>): Promise<ResponseType<typeof api_user_user_routes_listUsers>> {
+            // Convert our params into the objects we need for the request
+            const query = makeRecord<string, string | string[]>({
+                page: params.page === undefined ? undefined : String(params.page),
+            })
+
+            // Now make the actual call to the API
+            const resp = await this.baseClient.callTypedAPI(`/user`, {query, method: "GET", body: undefined})
+            return JSON.parse(await resp.text(), dateReviver) as ResponseType<typeof api_user_user_routes_listUsers>
+        }
+
+        public async updateUser(params: RequestType<typeof api_user_user_routes_updateUser>): Promise<ResponseType<typeof api_user_user_routes_updateUser>> {
+            // Construct the body with only the fields which we want encoded within the body (excluding query string or header fields)
+            const body: Record<string, any> = {
+                email:     params.email,
+                firstName: params.firstName,
+                lastName:  params.lastName,
+                status:    params.status,
+            }
+
+            // Now make the actual call to the API
+            const resp = await this.baseClient.callTypedAPI(`/user/${encodeURIComponent(params.id)}`, {method: "PATCH", body: JSON.stringify(body)})
+            return JSON.parse(await resp.text(), dateReviver) as ResponseType<typeof api_user_user_routes_updateUser>
+        }
+    }
+}
+
+/**
+ * Import the endpoint handlers to derive the types for the client.
+ */
+import {
+    createUserIdentity as api_user_identity_user_identity_routes_createUserIdentity,
+    deleteUserIdentity as api_user_identity_user_identity_routes_deleteUserIdentity,
+    listUserIdentities as api_user_identity_user_identity_routes_listUserIdentities
+} from "~backend/user-identity/user-identity.routes";
+
+export namespace user_identity {
+
+    export class ServiceClient {
+        private baseClient: BaseClient
+
+        constructor(baseClient: BaseClient) {
+            this.baseClient = baseClient
+            this.createUserIdentity = this.createUserIdentity.bind(this)
+            this.deleteUserIdentity = this.deleteUserIdentity.bind(this)
+            this.listUserIdentities = this.listUserIdentities.bind(this)
+        }
+
+        public async createUserIdentity(params: RequestType<typeof api_user_identity_user_identity_routes_createUserIdentity>): Promise<ResponseType<typeof api_user_identity_user_identity_routes_createUserIdentity>> {
+            // Now make the actual call to the API
+            const resp = await this.baseClient.callTypedAPI(`/user-identity`, {method: "POST", body: JSON.stringify(params)})
+            return JSON.parse(await resp.text(), dateReviver) as ResponseType<typeof api_user_identity_user_identity_routes_createUserIdentity>
+        }
+
+        public async deleteUserIdentity(params: { userId: string }): Promise<ResponseType<typeof api_user_identity_user_identity_routes_deleteUserIdentity>> {
+            // Now make the actual call to the API
+            const resp = await this.baseClient.callTypedAPI(`/user-identity/${encodeURIComponent(params.userId)}`, {method: "DELETE", body: undefined})
+            return JSON.parse(await resp.text(), dateReviver) as ResponseType<typeof api_user_identity_user_identity_routes_deleteUserIdentity>
+        }
+
+        public async listUserIdentities(params: RequestType<typeof api_user_identity_user_identity_routes_listUserIdentities>): Promise<ResponseType<typeof api_user_identity_user_identity_routes_listUserIdentities>> {
+            // Convert our params into the objects we need for the request
+            const query = makeRecord<string, string | string[]>({
+                page:   params.page === undefined ? undefined : String(params.page),
+                userId: params.userId,
+            })
+
+            // Now make the actual call to the API
+            const resp = await this.baseClient.callTypedAPI(`/user-identity`, {query, method: "GET", body: undefined})
+            return JSON.parse(await resp.text(), dateReviver) as ResponseType<typeof api_user_identity_user_identity_routes_listUserIdentities>
         }
     }
 }
@@ -1049,7 +1151,7 @@ class BaseClient {
         // Add User-Agent header if the script is running in the server
         // because browsers do not allow setting User-Agent headers to requests
         if (!BROWSER) {
-            this.headers["User-Agent"] = "kddfw-Generated-TS-Client (Encore/v1.48.12)";
+            this.headers["User-Agent"] = "7v8xq-Generated-TS-Client (Encore/v1.48.12)";
         }
 
         this.requestInit = options.requestInit ?? {};
