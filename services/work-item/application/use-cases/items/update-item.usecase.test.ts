@@ -1,8 +1,8 @@
 import { describe, it, expect, vi, beforeEach, Mock } from "vitest";
 import { UpdateItemUseCase } from "./update-item.usecase";
-import { ItemService } from "../../../domain/services/item.service";
-import { createTestItem, createUpdateItemInput, TEST_ITEM_IDS } from "../../../tests/fixtures/item.fixtures";
-import { TEST_UUIDS } from "../../../../../../tests/utils/uuid-helpers";
+import { ItemService } from "@/work-item/domain/services/item.service";
+import { createTestItem, createUpdateItemInput, TEST_ITEM_IDS } from "@/work-item/tests/fixtures/item.fixtures";
+import { TEST_UUIDS } from "!tests/utils/uuid-helpers";
 import { APIError } from "encore.dev/api";
 
 describe("UpdateItemUseCase", () => {

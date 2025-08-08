@@ -1,6 +1,6 @@
 import { vi } from "vitest";
-import { TEST_UUIDS } from "../../../../../tests/utils/uuid-helpers";
-import { SubjectType } from "../../../../../types/subject";
+import { TEST_UUIDS } from "!tests/utils/uuid-helpers";
+import { SubjectType } from "@roots-ai/platform-types/subject";
 // AuthData type definition
 interface AuthData {
   userID: string;
@@ -35,7 +35,7 @@ export async function mockAuthDataWithOverrides(overrides: Partial<AuthData> = {
   vi.mocked(getAuthData).mockReturnValue(mockAuthData);
   
   // Also mock the getAuthDataOrThrow function
-  const authUtils = await import("@/auth/backend/utils/check-access");
+  const authUtils = await import("@/auth/utils/check-access");
   vi.mocked(authUtils.getAuthDataOrThrow).mockReturnValue(mockAuthData);
   
   return mockAuthData;
@@ -82,7 +82,7 @@ export function mockReadOnlyAuth() {
 export function mockSystemUserAuth() {
   return mockAuthDataWithOverrides({
     userID: TEST_UUIDS.SYSTEM_USER,
-    userType: SubjectType.System,
+    userType: SubjectType.ApiKey,
     permissions: [
       "workItems:create",
       "workItems:read",

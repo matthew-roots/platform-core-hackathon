@@ -1,9 +1,9 @@
-import { TEST_UUIDS } from "../../../../../tests/utils/uuid-helpers";
-import { Item, EmbeddedTag, CreateItemInput, UpdateItemInput } from "@/work-item/backend/domain/entities/item.entity";
-import { Status } from "@/work-item/backend/domain/entities/status.entity";
-import { Tag } from "@/work-item/backend/domain/entities/tag.entity";
-import { Document } from "@/work-item/backend/domain/entities/document.entity";
-import { IsUUID } from "../../../../../types/validations";
+import { TEST_UUIDS } from "!tests/utils/uuid-helpers";
+import { Item, EmbeddedTag, CreateItemInput, UpdateItemInput } from "@/work-item/domain/entities/item.entity";
+import { Status } from "@/work-item/domain/entities/status.entity";
+import { Tag } from "@/work-item/domain/entities/tag.entity";
+import { Document } from "@/work-item/domain/entities/document.entity";
+import { IsUUID } from "@roots-ai/platform-types/validations";
 
 export const TEST_ITEM_IDS = {
   ITEM_1: TEST_UUIDS.generateTestId("item", 1) as string & IsUUID,

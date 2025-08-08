@@ -1,8 +1,8 @@
 import { describe, it, expect, vi, beforeEach, Mock } from "vitest";
 import { CreateItemUseCase } from "./create-item.usecase";
-import { ItemService } from "../../../domain/services/item.service";
-import { createTestItem, createTestItemInput } from "../../../tests/fixtures/item.fixtures";
-import { TEST_UUIDS } from "../../../../../../tests/utils/uuid-helpers";
+import { ItemService } from "@/work-item/domain/services/item.service";
+import { createTestItem, createTestItemInput } from "@/work-item/tests/fixtures/item.fixtures";
+import { TEST_UUIDS } from "!tests/utils/uuid-helpers";
 
 describe("CreateItemUseCase", () => {
   let useCase: CreateItemUseCase;

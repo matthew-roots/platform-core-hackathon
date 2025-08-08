@@ -133,7 +133,7 @@ export class TagService {
    * Validate tag name
    */
   static validateTagName(name: string): { isValid: boolean; error?: string } {
-    if (!name || typeof name !== "string") {
+    if (name === null || name === undefined || typeof name !== "string") {
       return { isValid: false, error: "Tag name is required" };
     }
 

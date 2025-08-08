@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach, Mock } from "vitest";
 import { ItemService } from "./item.service";
-import { ItemRepository } from "@/work-item/backend/domain/ports/repositories/item.repository";
+import { ItemRepository } from "@/work-item/domain/ports/repositories/item.repository";
 import {
   createTestItem,
   createTestItemInput,
@@ -9,13 +9,13 @@ import {
   createHighPriorityItem,
   createGetNextItemTestData,
   TEST_ITEM_IDS,
-} from "@/work-item/backend/tests/fixtures/item.fixtures";
-import { TEST_UUIDS } from "../../../../../tests/utils/uuid-helpers";
-import { IsUUID } from "../../../../../types/validations";
+} from "@/work-item/tests/fixtures/item.fixtures";
+import { TEST_UUIDS } from "!tests/utils/uuid-helpers";
+import { IsUUID } from "@roots-ai/platform-types/validations";
 import {
   ItemNotFoundError,
   ConcurrencyError,
-} from "@/work-item/backend/domain/errors";
+} from "@/work-item/domain/errors";
 
 describe("ItemService", () => {
   let itemService: ItemService;
@@ -426,6 +426,7 @@ describe("ItemService", () => {
         const filters = {
           tenantId: TEST_UUIDS.TENANT_1,
           projectId: TEST_UUIDS.PROJECT_1,
+          statusIds: [1, 2, 3],
         };
         
         // Only unlocked items should be considered
@@ -459,6 +460,7 @@ describe("ItemService", () => {
         const filters = {
           tenantId: TEST_UUIDS.TENANT_1,
           projectId: TEST_UUIDS.PROJECT_1,
+          statusIds: [1, 2, 3],
         };
         
         // Should return highest priority item

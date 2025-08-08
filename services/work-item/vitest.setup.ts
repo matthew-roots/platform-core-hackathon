@@ -1,6 +1,6 @@
 import { vi, afterEach } from "vitest";
-import { TEST_UUIDS } from "../../../tests/utils/uuid-helpers";
-import { SubjectType } from "../../../types/subject";
+import { TEST_UUIDS } from "!tests/utils/uuid-helpers";
+import { SubjectType } from "@roots-ai/platform-types/subject";
 
 // Mock Encore.dev modules
 vi.mock("encore.dev/log", () => ({
@@ -41,9 +41,18 @@ vi.mock("~encore/auth", () => ({
 }));
 
 // Setup Cosmos DB emulator connection for tests
-process.env.COSMOS_ENDPOINT = "https://localhost:8081";
-process.env.COSMOS_KEY = "C2y6yDjf5/R+ob0N8A7Cgv30VRDJIWEHLM+4QDU5DE2nQ9nDuVTqobD4b8mGGyPMbIZnqyMsEcaGQy67XIw/Jw==";
-process.env.COSMOS_DATABASE = "test-work-items";
+// These match the secret names in cosmos.config.ts
+process.env.WORKITEM_DB_HOST = "http://localhost:8081";
+process.env.WORKITEM_DB_KEY = "C2y6yDjf5/R+ob0N8A7Cgv30VRDJIWEHLM+4QDU5DE2nQ9nDuVTqobD4b8mGGyPMbIZnqyMsEcaGQy67XIw/Jw==";
+process.env.WORKITEM_DB_NAME = "test-work-items";
+
+// Disable SSL certificate validation for Cosmos DB emulator
+// This is safe for local testing but should never be used in production
+process.env.NODE_TLS_REJECT_UNAUTHORIZED = '0';
+
+// Flag to indicate we're running with the local emulator which has known limitations
+// Integration tests can use this to skip tests that fail due to emulator bugs
+process.env.COSMOS_EMULATOR_MODE = 'true';
 
 // Clean up test data after each test run
 afterEach(async () => {

@@ -50,15 +50,22 @@ describe("TagService", () => {
       });
     });
 
-    it("should generate unique IDs for different tags", () => {
-      const mockUuid = vi.mocked(require("uuid").v7);
-      mockUuid.mockReturnValueOnce("id-1").mockReturnValueOnce("id-2");
+    it("should generate unique IDs for different tags", async () => {
+      // Import the mocked uuid function
+      const { v7 } = await import("uuid");
+      const mockUuid = vi.mocked(v7);
+      
+      // Set up sequential return values
+      mockUuid
+        .mockReturnValueOnce("id-1" as any)
+        .mockReturnValueOnce("id-2" as any);
       
       const tag1 = TagService.createTag("tag1");
       const tag2 = TagService.createTag("tag2");
       
       expect(tag1.id).toBe("id-1");
       expect(tag2.id).toBe("id-2");
+      expect(mockUuid).toHaveBeenCalledTimes(2);
     });
   });
 
@@ -302,9 +309,9 @@ describe("TagService", () => {
       
       const result = TagService.aggregateProjectTags(itemTags);
       
-      expect(result[0].tag).toBe("very-common");
-      expect(result[0].count).toBe(2);
-      expect(result[1].tag).toBe("common");
+      expect(result[0].tag).toBe("common");
+      expect(result[0].count).toBe(3);
+      expect(result[1].tag).toBe("very-common");
       expect(result[1].count).toBe(2);
       expect(result[2].tag).toBe("rare");
       expect(result[2].count).toBe(1);

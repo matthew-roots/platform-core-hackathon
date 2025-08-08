@@ -1,10 +1,10 @@
 import { describe, it, expect, vi, beforeEach, Mock } from "vitest";
 import { RequeueItemUseCase } from "./requeue-item.usecase";
-import { ItemService } from "../../../domain/services/item.service";
-import { createTestItem, TEST_AUTOMATION_IDS } from "../../../tests/fixtures/item.fixtures";
-import { TEST_UUIDS } from "../../../../../../tests/utils/uuid-helpers";
+import { ItemService } from "@/work-item/domain/services/item.service";
+import { createTestItem, TEST_AUTOMATION_IDS } from "@/work-item/tests/fixtures/item.fixtures";
+import { TEST_UUIDS } from "!tests/utils/uuid-helpers";
 import { APIError } from "encore.dev/api";
-import { WorkItemStatus } from "../../../../../../types/work-item-status";
+import { WorkItemStatus } from "@roots-ai/platform-types/work-item-status";
 
 describe("RequeueItemUseCase", () => {
   let useCase: RequeueItemUseCase;

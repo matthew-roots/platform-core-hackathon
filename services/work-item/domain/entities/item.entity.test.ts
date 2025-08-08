@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { Item, EmbeddedTag } from "./item.entity";
 import { createTestItem, createTestEmbeddedTag } from "../../tests/fixtures/item.fixtures";
-import { TEST_UUIDS } from "../../../../../tests/utils/uuid-helpers";
+import { TEST_UUIDS } from "!tests/utils/uuid-helpers";
 
 describe("Item Entity", () => {
   describe("Item Creation", () => {

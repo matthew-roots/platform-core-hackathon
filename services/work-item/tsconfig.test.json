@@ -1,22 +1,23 @@
 {
-  "extends": "../../../tsconfig.json",
+  "extends": "../../tsconfig.json",
   "compilerOptions": {
-    "baseUrl": ".",
+    "baseUrl": "../../",
     "paths": {
-      "@/*": ["../../../*"],
-      "@/tests/*": ["../../../tests/*"],
-      "@/work-item/*": ["./*"],
-      "@roots-ai/platform-types/*": ["../../../types/*"],
-      "@roots-ai/platform-libraries/*": ["../../../libs/*"],
-      "@roots-ai/platform-services/*": ["../../../services/*"]
+      "@/*": ["./*"],
+      "@/tests/*": ["./tests/*"],
+      "@/work-item/*": ["./services/work-item/*"],
+      "@roots-ai/platform-types/*": ["./types/*"],
+      "@roots-ai/platform-libraries/*": ["./libraries/*"],
+      "@roots-ai/platform-services/*": ["./services/*"]
     },
     "types": ["vitest/globals", "node"]
   },
   "include": [
-    "./**/*.test.ts",
-    "./**/*.spec.ts",
+    "./services/work-item/**/*.test.ts",
+    "./services/work-item/**/*.spec.ts",
+    "./services/work-item/**/*.ts",
+    "./services/work-item/tests/**/*",
     "./tests/**/*",
-    "../../../tests/**/*",
-    "../../../types/**/*"
+    "./types/**/*"
   ]
 }

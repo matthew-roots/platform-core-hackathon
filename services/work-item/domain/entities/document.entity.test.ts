@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { Document } from "./document.entity";
-import { createTestDocument } from "@/work-item/backend/tests/fixtures/item.fixtures";
-import { TEST_UUIDS } from "../../../../../tests/utils/uuid-helpers";
+import { createTestDocument } from "@/work-item/tests/fixtures/item.fixtures";
+import { TEST_UUIDS } from "!tests/utils/uuid-helpers";
 
 describe("Document Entity", () => {
   describe("Document Creation", () => {

@@ -1,10 +1,10 @@
 import { describe, it, expect, vi, beforeEach, Mock } from "vitest";
 import { DeleteItemUseCase } from "./delete-item.usecase";
-import { ItemService } from "../../../domain/services/item.service";
-import { TEST_ITEM_IDS } from "../../../tests/fixtures/item.fixtures";
-import { TEST_UUIDS } from "../../../../../../tests/utils/uuid-helpers";
-import { APIError } from "encore.dev/api";
-import { ItemNotFoundError } from "../../../domain/errors";
+import { ItemService } from "@/work-item/domain/services/item.service";
+import { TEST_ITEM_IDS } from "@/work-item/tests/fixtures/item.fixtures";
+import { TEST_UUIDS } from "!tests/utils/uuid-helpers";
+import { APIError, ErrCode } from "encore.dev/api";
+import { ItemNotFoundError } from "@/work-item/domain/errors";
 
 describe("DeleteItemUseCase", () => {
   let useCase: DeleteItemUseCase;
@@ -58,7 +58,7 @@ describe("DeleteItemUseCase", () => {
     it("should preserve existing APIErrors", async () => {
       const itemId = TEST_ITEM_IDS.ITEM_1;
       const tenantId = TEST_UUIDS.TENANT_1;
-      const apiError = new APIError(400, "Bad Request", "Invalid item state");
+      const apiError = new APIError(ErrCode.InvalidArgument, "Invalid item state");
       
       (mockItemService.deleteItem as Mock).mockRejectedValue(apiError);
       
@@ -113,7 +113,7 @@ describe("DeleteItemUseCase", () => {
     it("should handle locked item deletion attempts", async () => {
       const itemId = TEST_ITEM_IDS.ITEM_LOCKED;
       const tenantId = TEST_UUIDS.TENANT_1;
-      const lockError = new APIError(409, "Conflict", "Cannot delete locked item");
+      const lockError = new APIError(ErrCode.FailedPrecondition, "Cannot delete locked item");
       
       (mockItemService.deleteItem as Mock).mockRejectedValue(lockError);
       
@@ -123,7 +123,7 @@ describe("DeleteItemUseCase", () => {
     it("should handle permission denied scenarios", async () => {
       const itemId = TEST_ITEM_IDS.ITEM_1;
       const tenantId = TEST_UUIDS.TENANT_1;
-      const permissionError = new APIError(403, "Forbidden", "Insufficient permissions");
+      const permissionError = new APIError(ErrCode.PermissionDenied, "Insufficient permissions");
       
       (mockItemService.deleteItem as Mock).mockRejectedValue(permissionError);
       
@@ -160,7 +160,7 @@ describe("DeleteItemUseCase", () => {
     it("should handle validation errors from service", async () => {
       const itemId = "invalid-id";
       const tenantId = TEST_UUIDS.TENANT_1;
-      const validationError = new APIError(400, "Bad Request", "Invalid item ID format");
+      const validationError = new APIError(ErrCode.InvalidArgument, "Invalid item ID format");
       
       (mockItemService.deleteItem as Mock).mockRejectedValue(validationError);
       
