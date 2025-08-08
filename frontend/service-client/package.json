@@ -1,0 +1,10 @@
+{
+  "name": "@roots-ai/platform-service-client",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@roots-ai/platform-types": "workspace:*",
+    "encore.dev": "catalog:"
+  }
+}

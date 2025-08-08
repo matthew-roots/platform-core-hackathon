@@ -5,16 +5,16 @@
   "type": "module",
   "scripts": {},
   "devDependencies": {
-    "@biomejs/biome": "2.0.6",
+    "@biomejs/biome": "catalog:",
     "@faker-js/faker": "^9.9.0",
     "@types/jsonwebtoken": "^9.0.10",
-    "@types/node": "^22.17.0",
-    "@vitest/coverage-v8": "^3.2.4",
+    "@types/node": "^22.17.1",
+    "@vitest/coverage-v8": "catalog:",
     "tsx": "catalog:",
     "typescript": "catalog:",
     "vite": "catalog:",
-    "vitest": "catalog:",
-    "vite-tsconfig-paths": "catalog:"
+    "vite-tsconfig-paths": "catalog:",
+    "vitest": "catalog:"
   },
   "packageManager": "pnpm@10.14.0+sha512.ad27a79641b49c3e481a16a805baa71817a04bbe06a38d17e60e2eaee83f6a146c6a688125f5792e48dd5ba30e7da52a5cda4c3992b9ccf333f9ce223af84748"
 }
