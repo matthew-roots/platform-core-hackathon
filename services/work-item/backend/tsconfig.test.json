@@ -1,0 +1,22 @@
+{
+  "extends": "../../../tsconfig.json",
+  "compilerOptions": {
+    "baseUrl": ".",
+    "paths": {
+      "@/*": ["../../../*"],
+      "@/tests/*": ["../../../tests/*"],
+      "@/work-item/*": ["./*"],
+      "@roots-ai/platform-types/*": ["../../../types/*"],
+      "@roots-ai/platform-libraries/*": ["../../../libs/*"],
+      "@roots-ai/platform-services/*": ["../../../services/*"]
+    },
+    "types": ["vitest/globals", "node"]
+  },
+  "include": [
+    "./**/*.test.ts",
+    "./**/*.spec.ts",
+    "./tests/**/*",
+    "../../../tests/**/*",
+    "../../../types/**/*"
+  ]
+}
