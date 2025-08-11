@@ -158,7 +158,7 @@ class DSLActivities:
                 ProcessReturnType.CODE: result.code,
                 ProcessReturnType.STDOUT: result.stdout,
                 ProcessReturnType.STDERR: result.stderr,
-                ProcessReturnType.ALL: result,
+                ProcessReturnType.ALL: result.model_dump(by_alias=True),
                 ProcessReturnType.NONE: None,
             }
             output = result_map.get(task.run.return_)
@@ -249,7 +249,7 @@ class DSLActivities:
         pass
 
     @activity.defn
-    async def task(self, ref: str, task: Task, state: State):
+    async def task(self, ref: str, task: Task, state: State) -> State:
         function_map = {
             CallTask: self._task_call,
             CallHttp: self.__task_call_http,
@@ -273,7 +273,7 @@ class DSLActivities:
         # Post-task actions
         await self.handle_task_output(ref, task, state, result)
         await self.handle_task_export(ref, task, state, result)
-        return result
+        return state
 
     @activity.defn
     async def runtime_expression(self, ref: str, expression: str, state: State) -> Any:

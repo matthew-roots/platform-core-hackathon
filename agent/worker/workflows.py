@@ -127,7 +127,11 @@ class DSLWorkflow:
                 if task.for_.each:
                     state.variables[task.for_.each] = value
                 this_ref = f"{ref}/{idx}"
-                await self.execute_task_list(this_ref, task.do, state)
+                try:
+                    await self.execute_task_list(this_ref, task.do, state)
+                finally:
+                    state.variables.pop(task.for_.at, None)
+                    state.variables.pop(task.for_.each, None)
 
         elif isinstance(task, SwitchTask):
             # used to dynamically select and execute one of multiple alternative paths based on specified conditions
@@ -167,11 +171,12 @@ class DSLWorkflow:
 
         # Rest of task types
         else:
-            await workflow.execute_activity_method(
+            this_state: State = await workflow.execute_activity_method(
                 DSLActivities.task,
                 args=[ref, task, state],
                 start_to_close_timeout=timedelta(minutes=1),
             )
+            state.variables |= this_state.variables
 
         self.handle_task_directive(task)
 
