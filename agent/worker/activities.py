@@ -10,7 +10,7 @@ from temporalio.exceptions import ApplicationError
 with workflow.unsafe.imports_passed_through():
     import aiohttp
     from aiohttp import client_exceptions
-    from agent.dsl.classes import State
+    from agent.dsl.classes import State, RuntimeExpressionArg
     from agent.dsl.models import (
         CallHttp,
         CallTask,
@@ -187,9 +187,19 @@ class DSLActivities:
         await asyncio.sleep(delay)
 
     async def handle_task_condition(self, ref: str, task: Task, state: State) -> None:
-        """Handles the condition of a task.
+        """
+        Evaluated on Transformed task input and handles the condition of a task.
         [raw input] -> [task.if]
         """
+        # https://github.com/serverlessworkflow/specification/blob/main/dsl.md#runtime-expression-arguments
+        allowed_arguments = {  # noqa
+            RuntimeExpressionArg.CONTEXT,
+            RuntimeExpressionArg.INPUT,
+            RuntimeExpressionArg.SECRETS,
+            RuntimeExpressionArg.TASK,
+            RuntimeExpressionArg.WORKFLOW,
+            RuntimeExpressionArg.RUNTIME,
+        }
         pass
 
     async def handle_task_import(self, ref: str, task: Task, state: State) -> None:
@@ -199,20 +209,45 @@ class DSLActivities:
         pass
 
     async def handle_task_input(self, ref: str, task: Task, state: State) -> None:
-        """Handles the input of a task.
+        """
+        Evaluated on Raw task input (i.e. transformed workflow input for the
+        first task, transformed output from previous task otherwise) and
+        produces Transformed task input.
+
+        Handles the input of a task.
         [validated input] -> [input.from] -> [$input]
                                           -> [task def]
         """
+        # https://github.com/serverlessworkflow/specification/blob/main/dsl.md#runtime-expression-arguments
+        allowed_arguments = {  # noqa
+            RuntimeExpressionArg.CONTEXT,
+            RuntimeExpressionArg.SECRETS,
+            RuntimeExpressionArg.TASK,
+            RuntimeExpressionArg.WORKFLOW,
+            RuntimeExpressionArg.RUNTIME,
+        }
         pass
 
     async def handle_task_output(
         self, ref: str, task: Task, state: State, result: Optional[Any] = None
     ) -> None:
-        """Handles the output of a task.
+        """
+        Evaluated on Raw task output and produces Transformed task output.
+        Handles the output of a task.
         [raw output] -> [output.as] -> [$output]
                                     -> [output.schema]
                                     -> [next task: raw input]
         """
+        # https://github.com/serverlessworkflow/specification/blob/main/dsl.md#runtime-expression-arguments
+        allowed_arguments = {  # noqa
+            RuntimeExpressionArg.CONTEXT,
+            RuntimeExpressionArg.INPUT,
+            RuntimeExpressionArg.SECRETS,
+            RuntimeExpressionArg.TASK,
+            RuntimeExpressionArg.WORKFLOW,
+            RuntimeExpressionArg.RUNTIME,
+            RuntimeExpressionArg.AUTHORIZATION,
+        }
         if result is None or task.output is None:
             activity.logger.warning(
                 "No result or output defined to handle for task, skipping output handling."
@@ -242,14 +277,40 @@ class DSLActivities:
     async def handle_task_export(
         self, ref: str, task: Task, state: State, result: Optional[Any] = None
     ) -> None:
-        """Handles the export of a task's output to the workflow context.
+        """
+        Evaluated on Transformed task output and produces $context.
+        Handles the export of a task's output to the workflow context.
         [output.schema] -> [export.as] -> [$context]
                                        -> [export.schema]
         """
+        # https://github.com/serverlessworkflow/specification/blob/main/dsl.md#runtime-expression-arguments
+        allowed_arguments = {  # noqa
+            RuntimeExpressionArg.CONTEXT,
+            RuntimeExpressionArg.INPUT,
+            RuntimeExpressionArg.OUTPUT,
+            RuntimeExpressionArg.SECRETS,
+            RuntimeExpressionArg.TASK,
+            RuntimeExpressionArg.WORKFLOW,
+            RuntimeExpressionArg.RUNTIME,
+            RuntimeExpressionArg.AUTHORIZATION,
+        }
         pass
 
     @activity.defn
     async def task(self, ref: str, task: Task, state: State) -> State:
+        """
+        Evaluated on Transformed task input
+        """
+        # https://github.com/serverlessworkflow/specification/blob/main/dsl.md#runtime-expression-arguments
+        allowed_arguments = {  # noqa
+            RuntimeExpressionArg.CONTEXT,
+            RuntimeExpressionArg.INPUT,
+            RuntimeExpressionArg.SECRETS,
+            RuntimeExpressionArg.TASK,
+            RuntimeExpressionArg.WORKFLOW,
+            RuntimeExpressionArg.RUNTIME,
+            RuntimeExpressionArg.AUTHORIZATION,
+        }
         function_map = {
             CallTask: self._task_call,
             CallHttp: self.__task_call_http,

@@ -12,7 +12,7 @@ with workflow.unsafe.sandbox_unrestricted():
         SwitchTask,
         TryTask,
     )
-    from agent.dsl.classes import DSLInput, State
+    from agent.dsl.classes import DSLInput, State, RuntimeExpressionArg
     from agent.dsl.exceptions import (
         FlowDirectiveContinue,
         FlowDirectiveExit,
@@ -35,7 +35,9 @@ class DSLWorkflow:
     @workflow.run
     async def run(self, input: DSLInput) -> Dict[str, Any]:
         workflow.logger.info("Running DSL workflow")
+        await self.handle_workflow_input()
         await self.execute_dsl(dsl=self.dsl, state=self.state)
+        await self.handle_workflow_output()
         workflow.logger.info("DSL workflow completed")
         return self.state.variables
 
@@ -179,6 +181,25 @@ class DSLWorkflow:
             state.variables |= this_state.variables
 
         self.handle_task_directive(task)
+
+    async def handle_workflow_input(self):
+        """Evaluated on Raw workflow input and produces Transformed workflow input"""
+        # https://github.com/serverlessworkflow/specification/blob/main/dsl.md#runtime-expression-arguments
+        allowed_arguments = {  # noqa
+            RuntimeExpressionArg.SECRETS,
+            RuntimeExpressionArg.WORKFLOW,
+            RuntimeExpressionArg.RUNTIME,
+        }
+
+    async def handle_workflow_output(self):
+        """Evaluated on Last task's transformed output and produces Transformed workflow output"""
+        # https://github.com/serverlessworkflow/specification/blob/main/dsl.md#runtime-expression-arguments
+        allowed_arguments = {  # noqa
+            RuntimeExpressionArg.CONTEXT,
+            RuntimeExpressionArg.SECRETS,
+            RuntimeExpressionArg.WORKFLOW,
+            RuntimeExpressionArg.RUNTIME,
+        }
 
     def handle_task_directive(self, task: Task) -> None:
         """Handles the directive of a task."""
