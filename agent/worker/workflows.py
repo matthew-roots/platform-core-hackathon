@@ -1,5 +1,5 @@
 from datetime import timedelta
-from typing import Dict, Any, Optional
+from typing import Dict, Any
 from temporalio import workflow
 
 with workflow.unsafe.sandbox_unrestricted():
@@ -11,7 +11,6 @@ with workflow.unsafe.sandbox_unrestricted():
         ForTask,
         SwitchTask,
         TryTask,
-        RuntimeExpression,
     )
     from agent.dsl.classes import DSLInput, State
     from agent.dsl.exceptions import (
@@ -107,13 +106,6 @@ class DSLWorkflow:
 
     async def execute_task(self, ref: str, task: Task, state: State):
         """Executes a single task based on its type."""
-        # Pre-task actions
-        await self.handle_task_condition(task, state)
-        await self.handle_task_import(task, state)
-        await self.handle_task_input(task, state)
-
-        result = None
-
         # Execute DoTask in subflows
         if isinstance(task, DoTask):
             await self.execute_task_list(ref, task.do, state)
@@ -165,82 +157,13 @@ class DSLWorkflow:
 
         # Rest of task types
         else:
-            result = await workflow.execute_activity_method(
+            await workflow.execute_activity_method(
                 DSLActivities.task,
                 args=[ref, task, state],
                 start_to_close_timeout=timedelta(minutes=1),
             )
 
-        # Post-task actions
-        await self.handle_task_output(task, state, result)
-        await self.handle_task_export(task, state, result)
         self.handle_task_directive(task)
-
-    async def handle_task_condition(self, task: Task, state: State) -> None:
-        """Handles the condition of a task.
-        [raw input] -> [task.if]
-        """
-        pass
-
-    async def handle_task_import(self, task: Task, state: State) -> None:
-        """Handles the import of a task.
-        [raw input] -> [input.schema] -> [validated input]
-        """
-        pass
-
-    async def handle_task_input(self, task: Task, state: State) -> None:
-        """Handles the input of a task.
-        [validated input] -> [input.from] -> [$input]
-                                          -> [task def]
-        """
-        pass
-
-    async def handle_task_output(
-        self, task: Task, state: State, result: Optional[Any] = None
-    ) -> None:
-        """Handles the output of a task.
-        [raw output] -> [output.as] -> [$output]
-                                    -> [output.schema]
-                                    -> [next task: raw input]
-        """
-        if result is None or task.output is None:
-            workflow.logger.warning(
-                "No result or output defined to handle for task, skipping output handling."
-            )
-            return
-
-        output_as = task.output.as_
-        if output_as is None:
-            workflow.logger.warning(
-                "No output definition provided, skipping output handling."
-            )
-            return
-
-        if isinstance(output_as, dict):
-            this_state = State(variables=result)
-            output = {}
-            for output_key, output_value in output_as.items():
-                jq_result = await workflow.execute_local_activity_method(
-                    DSLActivities.runtime_expression,
-                    args=[output_value, this_state],
-                    start_to_close_timeout=timedelta(minutes=1),
-                )
-                output[output_key] = jq_result
-            state.variables["output"] = output
-
-        elif isinstance(output_as, RuntimeExpression):
-            raise NotImplementedError(
-                "Handling RuntimeExpression output is not implemented yet."
-            )
-
-    async def handle_task_export(
-        self, task: Task, state: State, result: Optional[Any] = None
-    ) -> None:
-        """Handles the export of a task's output to the workflow context.
-        [output.schema] -> [export.as] -> [$context]
-                                       -> [export.schema]
-        """
-        pass
 
     def handle_task_directive(self, task: Task) -> None:
         """Handles the directive of a task."""

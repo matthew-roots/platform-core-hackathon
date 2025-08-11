@@ -2,7 +2,8 @@ import asyncio
 import base64
 import copy
 import json
-from typing import Any
+from datetime import timedelta
+from typing import Any, Optional
 
 from temporalio import activity, workflow
 
@@ -18,6 +19,7 @@ with workflow.unsafe.imports_passed_through():
         ProcessResult,
         DoTask,
         RunTask,
+        RuntimeExpression,
         ProcessReturnType,
         Task,
         WaitTask,
@@ -167,6 +169,72 @@ class DSLActivities:
         )
         await asyncio.sleep(delay)
 
+    async def handle_task_condition(self, task: Task, state: State) -> None:
+        """Handles the condition of a task.
+        [raw input] -> [task.if]
+        """
+        pass
+
+    async def handle_task_import(self, task: Task, state: State) -> None:
+        """Handles the import of a task.
+        [raw input] -> [input.schema] -> [validated input]
+        """
+        pass
+
+    async def handle_task_input(self, task: Task, state: State) -> None:
+        """Handles the input of a task.
+        [validated input] -> [input.from] -> [$input]
+                                          -> [task def]
+        """
+        pass
+
+    async def handle_task_output(
+        self, task: Task, state: State, result: Optional[Any] = None
+    ) -> None:
+        """Handles the output of a task.
+        [raw output] -> [output.as] -> [$output]
+                                    -> [output.schema]
+                                    -> [next task: raw input]
+        """
+        if result is None or task.output is None:
+            workflow.logger.warning(
+                "No result or output defined to handle for task, skipping output handling."
+            )
+            return
+
+        output_as = task.output.as_
+        if output_as is None:
+            workflow.logger.warning(
+                "No output definition provided, skipping output handling."
+            )
+            return
+
+        if isinstance(output_as, dict):
+            this_state = State(variables=result)
+            output = {}
+            for output_key, output_value in output_as.items():
+                jq_result = await workflow.execute_local_activity_method(
+                    DSLActivities.runtime_expression,
+                    args=[output_value, this_state],
+                    start_to_close_timeout=timedelta(minutes=1),
+                )
+                output[output_key] = jq_result
+            state.variables["output"] = output
+
+        elif isinstance(output_as, RuntimeExpression):
+            raise NotImplementedError(
+                "Handling RuntimeExpression output is not implemented yet."
+            )
+
+    async def handle_task_export(
+        self, task: Task, state: State, result: Optional[Any] = None
+    ) -> None:
+        """Handles the export of a task's output to the workflow context.
+        [output.schema] -> [export.as] -> [$context]
+                                       -> [export.schema]
+        """
+        pass
+
     @activity.defn
     async def task(self, ref: str, task: Task, state: State):
         function_map = {
@@ -181,7 +249,18 @@ class DSLActivities:
             raise NotImplementedError(
                 f"Task of type {type(task)} is not implemented yet."
             )
-        return await function(ref, task, state)
+        # Pre-task actions
+        await self.handle_task_condition(task, state)
+        await self.handle_task_import(task, state)
+        await self.handle_task_input(task, state)
+
+        # Perform task action
+        result = await function(ref, task, state)
+
+        # Post-task actions
+        await self.handle_task_output(task, state, result)
+        await self.handle_task_export(task, state, result)
+        return result
 
     @activity.defn
     async def runtime_expression(self, ref: str, expression: str, state: State) -> Any:
