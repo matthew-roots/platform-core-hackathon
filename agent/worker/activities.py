@@ -53,9 +53,10 @@ class DSLActivities:
         )
 
         # Resolve runtime expressions
-        for key, value in working_state.items():
-            if isinstance(value, RuntimeExpression):
-                working_state[key] = await self.runtime_expression(ref, value, state)
+        for target in (working_state, working_environment):
+            for key, value in target.items():
+                if isinstance(value, RuntimeExpression):
+                    target[key] = await self.runtime_expression(ref, value, state)
 
         # Create a pipe for communication between processes
         rx, tx = Pipe()
