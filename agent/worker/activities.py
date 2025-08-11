@@ -2,7 +2,6 @@ import asyncio
 import base64
 import copy
 import json
-from datetime import timedelta
 from typing import Any, Optional
 
 from temporalio import activity, workflow
@@ -197,14 +196,14 @@ class DSLActivities:
                                     -> [next task: raw input]
         """
         if result is None or task.output is None:
-            workflow.logger.warning(
+            activity.logger.warning(
                 "No result or output defined to handle for task, skipping output handling."
             )
             return
 
         output_as = task.output.as_
         if output_as is None:
-            workflow.logger.warning(
+            activity.logger.warning(
                 "No output definition provided, skipping output handling."
             )
             return
@@ -213,10 +212,8 @@ class DSLActivities:
             this_state = State(variables=result)
             output = {}
             for output_key, output_value in output_as.items():
-                jq_result = await workflow.execute_local_activity_method(
-                    DSLActivities.runtime_expression,
-                    args=[output_value, this_state],
-                    start_to_close_timeout=timedelta(minutes=1),
+                jq_result = evaluate_runtime_expression(
+                    output_value, this_state.variables
                 )
                 output[output_key] = jq_result
             state.variables["output"] = output
