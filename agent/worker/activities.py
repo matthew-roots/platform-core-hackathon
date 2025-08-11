@@ -116,7 +116,7 @@ class DSLActivities:
             uri=url,
             headers=headers,
         )
-        if response.headers.get("Content-Type", "").lower() == "application/json":
+        if "application/json" in response.headers.get("Content-Type", "").lower():
             try:
                 decoded_content = content.decode("utf-8")
                 content = json.loads(decoded_content)  # Parse JSON content
