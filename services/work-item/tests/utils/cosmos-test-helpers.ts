@@ -1,10 +1,10 @@
 import { CosmosClient, Database, Container } from "@azure/cosmos";
 import { TEST_UUIDS } from "!tests/utils/uuid-helpers";
-import { Agent } from "https";
 
 // Cosmos DB emulator connection details
 const COSMOS_EMULATOR_ENDPOINT = "http://localhost:8081";
-const COSMOS_EMULATOR_KEY = "C2y6yDjf5/R+ob0N8A7Cgv30VRDJIWEHLM+4QDU5DE2nQ9nDuVTqobD4b8mGGyPMbIZnqyMsEcaGQy67XIw/Jw==";
+const COSMOS_EMULATOR_KEY =
+  "C2y6yDjf5/R+ob0N8A7Cgv30VRDJIWEHLM+4QDU5DE2nQ9nDuVTqobD4b8mGGyPMbIZnqyMsEcaGQy67XIw/Jw==";
 const TEST_DATABASE_ID = "test-work-items";
 
 export class CosmosTestHelper {
@@ -17,19 +17,6 @@ export class CosmosTestHelper {
     this.client = new CosmosClient({
       endpoint: COSMOS_EMULATOR_ENDPOINT,
       key: COSMOS_EMULATOR_KEY,
-      connectionPolicy: {
-        enableEndpointDiscovery: false,
-        requestTimeout: 60000,
-        retryOptions: {
-          maxRetryAttemptCount: 3,
-          fixedRetryIntervalInMilliseconds: 1000,
-          maxWaitTimeInSeconds: 60,
-        },
-      },
-      // Additional options for emulator compatibility
-      agent: new Agent({ rejectUnauthorized: false }),
-      // Force consistency level for emulator
-      consistencyLevel: "Session" as any,
     });
   }
 
@@ -65,36 +52,42 @@ export class CosmosTestHelper {
       } catch (error: any) {
         // Ignore if container doesn't exist
         if (error.code !== 404) {
-          console.warn("Error deleting ProjectCounter container:", error.message);
+          console.warn(
+            "Error deleting ProjectCounter container:",
+            error.message,
+          );
         }
       }
 
       // Wait a moment for deletion to complete
-      await new Promise(resolve => setTimeout(resolve, 1000));
+      await new Promise((resolve) => setTimeout(resolve, 1000));
     } catch (error) {
       console.warn("Error during container cleanup:", error);
     }
 
     // Create Items container with production partition key configuration
-    const { container: itemsContainer } = await this.database.containers.create({
-      id: "Items",
-      partitionKey: {
-        paths: ["/tenantId", "/projectId", "/id"],
-        version: 2,
-        kind: "MultiHash" as any,
+    const { container: itemsContainer } = await this.database.containers.create(
+      {
+        id: "Items",
+        partitionKey: {
+          paths: ["/tenantId", "/projectId", "/id"],
+          version: 2,
+          kind: "MultiHash" as any,
+        },
       },
-    });
+    );
     this.itemsContainer = itemsContainer;
 
     // Create ProjectCounter container
-    const { container: counterContainer } = await this.database.containers.create({
-      id: "ProjectCounter",
-      partitionKey: {
-        paths: ["/projectId"],
-        version: 2,
-        kind: "Hash" as any,
-      },
-    });
+    const { container: counterContainer } =
+      await this.database.containers.create({
+        id: "ProjectCounter",
+        partitionKey: {
+          paths: ["/projectId"],
+          version: 2,
+          kind: "Hash" as any,
+        },
+      });
     this.counterContainer = counterContainer;
   }
 
@@ -104,19 +97,24 @@ export class CosmosTestHelper {
     try {
       // Delete all test items (items with test UUID prefix)
       const query = `SELECT c.id, c.tenantId, c.projectId FROM c WHERE STARTSWITH(c.tenantId, '${TEST_UUIDS.TENANT_1.substring(0, 8)}')`;
-      
+
       if (this.itemsContainer) {
         const { resources: items } = await this.itemsContainer.items
           .query(query)
           .fetchAll();
-        
+
         for (const item of items) {
           try {
-            await this.itemsContainer.item(item.id, [item.tenantId, item.projectId, item.id]).delete();
+            await this.itemsContainer
+              .item(item.id, [item.tenantId, item.projectId, item.id])
+              .delete();
           } catch (deleteError: any) {
             // Skip not found errors during cleanup
             if (deleteError.code !== 404) {
-              console.warn(`Failed to delete item ${item.id}:`, deleteError.message);
+              console.warn(
+                `Failed to delete item ${item.id}:`,
+                deleteError.message,
+              );
             }
           }
         }
@@ -125,16 +123,23 @@ export class CosmosTestHelper {
       // Clean up counters
       if (this.counterContainer) {
         const { resources: counters } = await this.counterContainer.items
-          .query(`SELECT c.id, c.projectId FROM c WHERE STARTSWITH(c.projectId, '${TEST_UUIDS.PROJECT_1.substring(0, 8)}')`)
+          .query(
+            `SELECT c.id, c.projectId FROM c WHERE STARTSWITH(c.projectId, '${TEST_UUIDS.PROJECT_1.substring(0, 8)}')`,
+          )
           .fetchAll();
-        
+
         for (const counter of counters) {
           try {
-            await this.counterContainer.item(counter.id, [counter.projectId]).delete();
+            await this.counterContainer
+              .item(counter.id, [counter.projectId])
+              .delete();
           } catch (deleteError: any) {
             // Skip not found errors during cleanup
             if (deleteError.code !== 404) {
-              console.warn(`Failed to delete counter ${counter.id}:`, deleteError.message);
+              console.warn(
+                `Failed to delete counter ${counter.id}:`,
+                deleteError.message,
+              );
             }
           }
         }
@@ -154,7 +159,11 @@ export class CosmosTestHelper {
     }
   }
 
-  async getItemById(id: string, tenantId: string, projectId: string): Promise<any> {
+  async getItemById(
+    id: string,
+    tenantId: string,
+    projectId: string,
+  ): Promise<any> {
     if (!this.itemsContainer) {
       throw new Error("Container not initialized. Call setup() first.");
     }
