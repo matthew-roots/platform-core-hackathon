@@ -17,6 +17,7 @@ with workflow.unsafe.imports_passed_through():
         HttpResponse,
         ProcessResult,
         DoTask,
+        RunScript,
         RunTask,
         RuntimeExpression,
         ProcessReturnType,
@@ -37,7 +38,7 @@ class DSLActivities:
         self.session = session
 
     async def __task_run_script(
-        self, ref: str, task: RunTask, state: State
+        self, ref: str, task: RunScript, state: State
     ) -> ProcessResult:
         script = task.run.script
         if script.language != "python":
@@ -50,6 +51,11 @@ class DSLActivities:
         working_environment = (
             copy.deepcopy(script.environment) if script.environment else {}
         )
+
+        # Resolve runtime expressions
+        for key, value in working_state.items():
+            if isinstance(value, RuntimeExpression):
+                working_state[key] = await self.runtime_expression(ref, value, state)
 
         # Create a pipe for communication between processes
         rx, tx = Pipe()
@@ -168,19 +174,19 @@ class DSLActivities:
         )
         await asyncio.sleep(delay)
 
-    async def handle_task_condition(self, task: Task, state: State) -> None:
+    async def handle_task_condition(self, ref: str, task: Task, state: State) -> None:
         """Handles the condition of a task.
         [raw input] -> [task.if]
         """
         pass
 
-    async def handle_task_import(self, task: Task, state: State) -> None:
+    async def handle_task_import(self, ref: str, task: Task, state: State) -> None:
         """Handles the import of a task.
         [raw input] -> [input.schema] -> [validated input]
         """
         pass
 
-    async def handle_task_input(self, task: Task, state: State) -> None:
+    async def handle_task_input(self, ref: str, task: Task, state: State) -> None:
         """Handles the input of a task.
         [validated input] -> [input.from] -> [$input]
                                           -> [task def]
@@ -188,7 +194,7 @@ class DSLActivities:
         pass
 
     async def handle_task_output(
-        self, task: Task, state: State, result: Optional[Any] = None
+        self, ref: str, task: Task, state: State, result: Optional[Any] = None
     ) -> None:
         """Handles the output of a task.
         [raw output] -> [output.as] -> [$output]
@@ -212,9 +218,7 @@ class DSLActivities:
             this_state = State(variables=result)
             output = {}
             for output_key, output_value in output_as.items():
-                jq_result = evaluate_runtime_expression(
-                    output_value, this_state.variables
-                )
+                jq_result = await self.runtime_expression(ref, output_value, this_state)
                 output[output_key] = jq_result
             state.variables["output"] = output
 
@@ -224,7 +228,7 @@ class DSLActivities:
             )
 
     async def handle_task_export(
-        self, task: Task, state: State, result: Optional[Any] = None
+        self, ref: str, task: Task, state: State, result: Optional[Any] = None
     ) -> None:
         """Handles the export of a task's output to the workflow context.
         [output.schema] -> [export.as] -> [$context]
@@ -247,21 +251,20 @@ class DSLActivities:
                 f"Task of type {type(task)} is not implemented yet."
             )
         # Pre-task actions
-        await self.handle_task_condition(task, state)
-        await self.handle_task_import(task, state)
-        await self.handle_task_input(task, state)
+        await self.handle_task_condition(ref, task, state)
+        await self.handle_task_import(ref, task, state)
+        await self.handle_task_input(ref, task, state)
 
         # Perform task action
         result = await function(ref, task, state)
 
         # Post-task actions
-        await self.handle_task_output(task, state, result)
-        await self.handle_task_export(task, state, result)
+        await self.handle_task_output(ref, task, state, result)
+        await self.handle_task_export(ref, task, state, result)
         return result
 
     @activity.defn
     async def runtime_expression(self, ref: str, expression: str, state: State) -> Any:
         """Evaluates a runtime expression using jq."""
-        context = state.variables
-        result = evaluate_runtime_expression(expression, context)
+        result = evaluate_runtime_expression(expression, state.variables)
         return result

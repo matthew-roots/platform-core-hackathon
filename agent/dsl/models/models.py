@@ -292,6 +292,16 @@ class Script(ServerlessWorkflowModel):
             raise ValueError("Invalid script language")
         return language
 
+    @model_validator(mode="before")
+    @classmethod
+    def check_one_of_present(cls, data: Any) -> Any:
+        one_of_fields = {"code", "source"}
+        if not any(field in data for field in one_of_fields):
+            raise ValueError(
+                f"One of the following fields must be present: {one_of_fields}"
+            )
+        return data
+
 
 # Shell Models
 class Shell(ServerlessWorkflowModel):
