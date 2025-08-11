@@ -127,6 +127,7 @@ class DSLActivities:
         raise NotImplementedError("Could not execute DoTask from within activity")
 
     async def _task_run(self, ref: str, task: RunTask, state: State):
+        output = None
         if task.run.container:
             raise NotImplementedError("RunTask with container is not implemented yet.")
         elif task.run.shell:
@@ -142,11 +143,13 @@ class DSLActivities:
                 ProcessReturnType.NONE: None,
             }
             output = result_map.get(task.run.return_)
-            activity.logger.logger.info(f"Script executed with {output}")
+            activity.logger.info(f"Script executed with {output}")
+
         elif task.run.workflow:
-            raise activity.logger(
+            activity.logger.info(
                 f"Running workflow: {task.run.workflow.namespace}.{task.run.workflow.name} v{task.run.workflow.version}"
             )
+        return output
 
     async def _task_wait(self, ref: str, task: WaitTask, state: State) -> None:
         duration = task.wait
