@@ -5,9 +5,11 @@ import json
 from typing import Any, Optional
 
 from temporalio import activity, workflow
+from temporalio.exceptions import ApplicationError
 
 with workflow.unsafe.imports_passed_through():
     import aiohttp
+    from aiohttp import client_exceptions
     from agent.dsl.classes import State
     from agent.dsl.models import (
         CallHttp,
@@ -96,7 +98,16 @@ class DSLActivities:
             json=payload,
             params=params,
         ) as response:
-            response.raise_for_status()  # Raise an error for bad response
+            try:
+                response.raise_for_status()  # Raise an error for bad response
+            except client_exceptions.ClientResponseError as e:
+                if 400 <= response.status < 500:
+                    raise ApplicationError(
+                        message=str(e),
+                        non_retryable=True,
+                    )
+                raise
+
             content = await response.read()
 
         b64content = base64.b64encode(content).decode("utf-8")

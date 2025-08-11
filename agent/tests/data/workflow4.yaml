@@ -1,0 +1,22 @@
+document:
+  dsl: '1.0.0'
+  namespace: default
+  name: try-catch
+  version: '0.1.0'
+do:
+  - tryGet:
+      try:
+        - get:
+            call: http
+            with:
+              method: get
+              endpoint: https://petstore.swagger.io/v2/pet/{petId}
+      catch:
+        do:
+          - runScript:
+              run:
+                script:
+                  language: python
+                  code: |
+                    print("error in get, placeholder for exception logic")
+                return: all
