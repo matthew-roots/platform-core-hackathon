@@ -117,8 +117,13 @@ class DSLWorkflow:
                 args=[ref, task.for_.in_, state],
                 start_to_close_timeout=timedelta(minutes=1),
             )
-            # TODO: inject idx, value to state
             for idx, value in enumerate(iterrable):
+                # add values of for.each and for.at to state if given
+                # https://github.com/serverlessworkflow/specification/blob/main/dsl-reference.md#for
+                if task.for_.at:
+                    state.variables[task.for_.at] = idx
+                if task.for_.each:
+                    state.variables[task.for_.each] = value
                 await self.execute_task_list(ref, task.do, state)
 
         elif isinstance(task, SwitchTask):
