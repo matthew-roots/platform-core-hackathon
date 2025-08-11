@@ -1,6 +1,6 @@
 from datetime import timedelta
 from typing import Dict, Any, Optional
-from temporalio import workflow as workflow
+from temporalio import workflow
 
 with workflow.unsafe.sandbox_unrestricted():
     from agent.dsl.models import (
@@ -21,7 +21,7 @@ with workflow.unsafe.sandbox_unrestricted():
         FlowDirectiveGoto,
     )
     from .actions import raise_directive
-from .activities import DSLActivities
+    from .activities import DSLActivities
 
 
 @workflow.defn
@@ -120,7 +120,7 @@ class DSLWorkflow:
 
         elif isinstance(task, ForTask):
             # used to iterate over a collection of items, and conditionally perform a task for each of them.
-            iterrable = await workflow.execute_activity_method(
+            iterrable = await workflow.execute_local_activity_method(
                 DSLActivities.runtime_expression,
                 args=[ref, task.for_.in_, state],
                 start_to_close_timeout=timedelta(minutes=1),
@@ -138,7 +138,7 @@ class DSLWorkflow:
                 if case_key == "default":
                     continue
 
-                jq_result = await workflow.execute_activity(
+                jq_result = await workflow.execute_local_activity_method(
                     DSLActivities.runtime_expression,
                     args=[ref, case_obj.when, state],
                     start_to_close_timeout=timedelta(minutes=1),
@@ -220,7 +220,7 @@ class DSLWorkflow:
             this_state = State(variables=result)
             output = {}
             for output_key, output_value in output_as.items():
-                jq_result = await workflow.execute_activity(
+                jq_result = await workflow.execute_local_activity_method(
                     DSLActivities.runtime_expression,
                     args=[output_value, this_state],
                     start_to_close_timeout=timedelta(minutes=1),

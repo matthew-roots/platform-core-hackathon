@@ -3,16 +3,12 @@ import logging
 from concurrent.futures import ThreadPoolExecutor
 
 import aiohttp
-from temporalio.client import Client
 from temporalio.worker import Worker
-from temporalio.contrib.pydantic import pydantic_data_converter
 
+from agent.worker.client import get_temporal_client
 from agent.worker.activities import DSLActivities
 from agent.worker.workflows import DSLWorkflow
 from agent.config import (
-    TEMPORAL_CLUSTER_URL,
-    TEMPORAL_CLUSTER_NAMESPACE,
-    TEMPORAL_CLUSTER_API_KEY,
     TEMPORAL_CLUSTER_TASK_QUEUE,
     TEMPORAL_MAX_CONCURRENT_WORKER_ACTIVITIES,
 )
@@ -23,12 +19,7 @@ interrupt_event = asyncio.Event()
 
 
 async def main() -> None:
-    client = await Client.connect(
-        target_host=TEMPORAL_CLUSTER_URL,
-        namespace=TEMPORAL_CLUSTER_NAMESPACE,
-        api_key=TEMPORAL_CLUSTER_API_KEY,
-        data_converter=pydantic_data_converter,
-    )
+    client = await get_temporal_client()
     max_concurrent_activities = TEMPORAL_MAX_CONCURRENT_WORKER_ACTIVITIES
     with ThreadPoolExecutor(max_workers=max_concurrent_activities) as executor:
         async with aiohttp.ClientSession() as session:

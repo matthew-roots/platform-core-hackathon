@@ -180,8 +180,6 @@ class DSLActivities:
             )
         return await function(ref, task, state)
 
-    # @activity.defn
-
     @activity.defn
     async def runtime_expression(self, ref: str, expression: str, state: State) -> Any:
         """Evaluates a runtime expression using jq."""
