@@ -42,7 +42,8 @@ class DSLWorkflow:
     async def execute_dsl(self, dsl: Workflow, state: State):
         try:
             task_list: TaskList = dsl.do
-            await self.execute_task_list(None, task_list, state)
+            this_ref = ""
+            await self.execute_task_list(this_ref, task_list, state)
         except (
             FlowDirectiveEnd,
             FlowDirectiveExit,
@@ -71,7 +72,8 @@ class DSLWorkflow:
                     workflow.logger.info(
                         f"Resuming at task {task_name} after Goto directive."
                     )
-                await self.execute_task(task_name, task_obj, state)
+                this_ref = f"{ref}/{task_name}"
+                await self.execute_task(this_ref, task_obj, state)
                 goto_task = None
                 completed_tasks.add(task_name)
 
@@ -124,7 +126,8 @@ class DSLWorkflow:
                     state.variables[task.for_.at] = idx
                 if task.for_.each:
                     state.variables[task.for_.each] = value
-                await self.execute_task_list(ref, task.do, state)
+                this_ref = f"{ref}/{idx}"
+                await self.execute_task_list(this_ref, task.do, state)
 
         elif isinstance(task, SwitchTask):
             # used to dynamically select and execute one of multiple alternative paths based on specified conditions
@@ -155,10 +158,12 @@ class DSLWorkflow:
             # used to attempt executing a specified task, and to handle any resulting errors gracefully,
             # allowing the workflow to continue without interruption.
             try:
-                await self.execute_task_list(ref, task.try_, state)
+                this_ref = f"{ref}/try"
+                await self.execute_task_list(this_ref, task.try_, state)
             except Exception as e:
                 workflow.logger.error(f"Exception in TryTask: {e}")
-                await self.execute_task_list(ref, task.catch.do, state)
+                this_ref = f"{ref}/catch"
+                await self.execute_task_list(this_ref, task.catch.do, state)
 
         # Rest of task types
         else:
