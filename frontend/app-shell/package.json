@@ -46,9 +46,9 @@
     "@storybook/react": "catalog:",
     "@storybook/react-vite": "catalog:",
     "@storybook/addon-essentials": "catalog:",
-    "@storybook/addon-interactions": "catalog:",
     "@storybook/testing-library": "catalog:",
-    "@chromatic-com/storybook": "catalog:"
+    "@chromatic-com/storybook": "catalog:",
+    "storybook": "catalog:"
   },
   "peerDependencies": {
     "react": "catalog:",
