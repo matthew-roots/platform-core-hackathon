@@ -40,7 +40,7 @@ class DSLActivities:
     def __init__(self, session: aiohttp.ClientSession):
         self.session = session
 
-    async def __task_run_script(
+    async def _task_run_script(
         self, ref: str, task: RunScript, state: State
     ) -> ProcessResult:
         script = task.run.script
@@ -84,19 +84,24 @@ class DSLActivities:
                 process.kill()
                 process.join()
 
-    async def __task_call_http(self, ref: str, task: CallHttp, state: State):
+    async def _task_call_http(self, ref: str, task: CallHttp, state: State):
         """Performs an HTTP call based on the provided task."""
-        method = task.with_.method
-        url = task.with_.endpoint
+        method = evaluate_runtime_expression(task.with_.method, state.variables)
+        url = evaluate_runtime_expression(task.with_.endpoint, state.variables)
         headers = task.with_.headers
         payload = task.with_.body
+        if isinstance(payload, dict):
+            for key, value in payload.items():
+                payload[key] = evaluate_runtime_expression(value, state.variables)
+        elif isinstance(payload, RuntimeExpression):
+            payload = evaluate_runtime_expression(payload, state.variables)
         params = task.with_.query
         output = task.with_.output or HttpOutput.CONTENT
         async with self.session.request(
             method=method,
             url=url,
             headers=headers,
-            json=payload,
+            data=payload,
             params=params,
         ) as response:
             try:
@@ -139,7 +144,7 @@ class DSLActivities:
 
     async def _task_call(self, ref: str, task: CallTask, state: State):
         if isinstance(task, CallHttp):
-            return await self.__task_call_http(ref, task, state)
+            return await self._task_call_http(ref, task, state)
 
         raise NotImplementedError(f"CallTask for {task.call} is not implemented yet.")
 
@@ -153,7 +158,7 @@ class DSLActivities:
         elif task.run.shell:
             raise NotImplementedError("RunTask with shell is not implemented yet.")
         elif task.run.script:
-            result = await self.__task_run_script(ref, task, state)
+            result = await self._task_run_script(ref, task, state)
 
             result_map = {
                 ProcessReturnType.CODE: result.code,
@@ -223,7 +228,7 @@ class DSLActivities:
         produces Transformed task input.
 
         Handles the input of a task.
-        [validated input] -> [input.from] -> [$input]
+        [validated input] -> [input.from_] -> [$input]
                                           -> [task def]
         """
         # https://github.com/serverlessworkflow/specification/blob/main/dsl.md#runtime-expression-arguments
@@ -234,7 +239,23 @@ class DSLActivities:
             RuntimeExpressionArg.WORKFLOW,
             RuntimeExpressionArg.RUNTIME,
         }
-        pass
+        input_from = task.input.from_
+        if input_from is None:
+            activity.logger.warning(
+                "No input definition provided, skipping input handling."
+            )
+            return
+
+        if isinstance(input_from, dict):
+            _input = {}
+            for input_key, input_value in input_from.items():
+                jq_result = await self.runtime_expression(ref, input_value, state)
+                _input[input_key] = jq_result
+            state.variables["input"] = _input
+
+        elif isinstance(input_from, RuntimeExpression):
+            jq_result = await self.runtime_expression(ref, input_from, state)
+            state.variables["input"] = jq_result
 
     async def handle_task_output(
         self, ref: str, task: Task, state: State, result: Optional[Any] = None
@@ -328,7 +349,7 @@ class DSLActivities:
         }
         function_map = {
             CallTask: self._task_call,
-            CallHttp: self.__task_call_http,
+            CallHttp: self._task_call_http,
             DoTask: self._task_do,
             RunTask: self._task_run,
             WaitTask: self._task_wait,

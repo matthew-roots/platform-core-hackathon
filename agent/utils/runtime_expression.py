@@ -6,7 +6,9 @@ from typing import Any, Optional, Union
 import jq
 
 # Regex to match ${ .inputs.name }-like placeholders
-JQ_REGEX_PATTERN = re.compile(r"\$\{\s*(.*?)\s*\}")
+JQ_REGEX_PATTERN = re.compile(r"^\$\{\s*(.*?)\s*\}$")
+JQ_BODY_REGEX_PATTERN = re.compile(r"^\$\{\s*(.*?)\s*\}")
+JQ_CONTEXT_REGEX_PATTERN = re.compile(r"^\$\{\s*?")
 
 
 def jqreplacer(expression: Union[re.Match, str], context: dict = None) -> Optional[Any]:
@@ -16,11 +18,9 @@ def jqreplacer(expression: Union[re.Match, str], context: dict = None) -> Option
         temp = re.match(JQ_REGEX_PATTERN, expression)
         expression = temp if temp is not None else expression
     expr = expression.group(1) if isinstance(expression, re.Match) else expression
-    expr = expr.lstrip(".")  # remove leading dot
     try:
-        return json.dumps(
-            jq.first(f".{expr}", context)
-        )  # use jq to evaluate the expression
+        query = jq.compile(expr).input_value(context)
+        return json.dumps(query.first())  # use jq to evaluate the expression
     except Exception:
         return (
             expression.group(0) if isinstance(expression, re.Match) else expression
