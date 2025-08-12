@@ -45,8 +45,6 @@
     "@biomejs/biome": "catalog:",
     "@storybook/react": "catalog:",
     "@storybook/react-vite": "catalog:",
-    "@storybook/addon-essentials": "catalog:",
-    "@storybook/testing-library": "catalog:",
     "@chromatic-com/storybook": "catalog:",
     "storybook": "catalog:"
   },
