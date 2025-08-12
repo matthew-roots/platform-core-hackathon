@@ -49,7 +49,9 @@ db-deploy:
 
 .PHONY: db-generate
 db-generate:
-	npx prisma generate
+	@echo $(CORE_DB_URL)
+	@echo $(CORE_DB_URL_SHADOW)
+	npx prisma generate --sql
 
 .PHONY: db-env
 db-env:

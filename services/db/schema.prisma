@@ -7,7 +7,7 @@ datasource db {
 generator client {
   provider        = "prisma-client"
   output          = "./client"
-  previewFeatures = ["relationJoins", "queryCompiler", "driverAdapters"]
+  previewFeatures = ["relationJoins", "queryCompiler", "driverAdapters", "typedSql"]
 }
 
 generator dbml {

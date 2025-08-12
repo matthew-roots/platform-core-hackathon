@@ -34,6 +34,7 @@ const BROWSER = typeof globalThis === "object" && ("window" in globalThis);
  */
 export default class Client {
     public readonly api_key: api_key.ServiceClient
+    public readonly domain_hint: domain_hint.ServiceClient
     public readonly identity_provider: identity_provider.ServiceClient
     public readonly permission: permission.ServiceClient
     public readonly project: project.ServiceClient
@@ -58,6 +59,7 @@ export default class Client {
         this.options = options ?? {}
         const base = new BaseClient(this.target, this.options)
         this.api_key = new api_key.ServiceClient(base)
+        this.domain_hint = new domain_hint.ServiceClient(base)
         this.identity_provider = new identity_provider.ServiceClient(base)
         this.permission = new permission.ServiceClient(base)
         this.project = new project.ServiceClient(base)
@@ -159,6 +161,29 @@ export namespace api_key {
             // Now make the actual call to the API
             const resp = await this.baseClient.callTypedAPI(`/api-key`, {query, method: "GET", body: undefined})
             return JSON.parse(await resp.text(), dateReviver) as ResponseType<typeof api_api_key_api_key_routes_listApiKeys>
+        }
+    }
+}
+
+/**
+ * Import the endpoint handlers to derive the types for the client.
+ */
+import { findDomainHintByUserEmail as api_domain_hint_domain_hint_routes_findDomainHintByUserEmail } from "~backend/domain-hint/domain-hint.routes";
+
+export namespace domain_hint {
+
+    export class ServiceClient {
+        private baseClient: BaseClient
+
+        constructor(baseClient: BaseClient) {
+            this.baseClient = baseClient
+            this.findDomainHintByUserEmail = this.findDomainHintByUserEmail.bind(this)
+        }
+
+        public async findDomainHintByUserEmail(params: RequestType<typeof api_domain_hint_domain_hint_routes_findDomainHintByUserEmail>): Promise<ResponseType<typeof api_domain_hint_domain_hint_routes_findDomainHintByUserEmail>> {
+            // Now make the actual call to the API
+            const resp = await this.baseClient.callTypedAPI(`/domain-hint`, {method: "POST", body: JSON.stringify(params)})
+            return JSON.parse(await resp.text(), dateReviver) as ResponseType<typeof api_domain_hint_domain_hint_routes_findDomainHintByUserEmail>
         }
     }
 }
@@ -618,6 +643,7 @@ export namespace user {
 import {
     createUserIdentity as api_user_identity_user_identity_routes_createUserIdentity,
     deleteUserIdentity as api_user_identity_user_identity_routes_deleteUserIdentity,
+    getUserIdentityByProviderUserId as api_user_identity_user_identity_routes_getUserIdentityByProviderUserId,
     listUserIdentities as api_user_identity_user_identity_routes_listUserIdentities
 } from "~backend/user-identity/user-identity.routes";
 
@@ -630,6 +656,7 @@ export namespace user_identity {
             this.baseClient = baseClient
             this.createUserIdentity = this.createUserIdentity.bind(this)
             this.deleteUserIdentity = this.deleteUserIdentity.bind(this)
+            this.getUserIdentityByProviderUserId = this.getUserIdentityByProviderUserId.bind(this)
             this.listUserIdentities = this.listUserIdentities.bind(this)
         }
 
@@ -643,6 +670,12 @@ export namespace user_identity {
             // Now make the actual call to the API
             const resp = await this.baseClient.callTypedAPI(`/user-identity/${encodeURIComponent(params.userId)}`, {method: "DELETE", body: undefined})
             return JSON.parse(await resp.text(), dateReviver) as ResponseType<typeof api_user_identity_user_identity_routes_deleteUserIdentity>
+        }
+
+        public async getUserIdentityByProviderUserId(params: { userId: string }): Promise<ResponseType<typeof api_user_identity_user_identity_routes_getUserIdentityByProviderUserId>> {
+            // Now make the actual call to the API
+            const resp = await this.baseClient.callTypedAPI(`/user-identity/${encodeURIComponent(params.userId)}`, {method: "GET", body: undefined})
+            return JSON.parse(await resp.text(), dateReviver) as ResponseType<typeof api_user_identity_user_identity_routes_getUserIdentityByProviderUserId>
         }
 
         public async listUserIdentities(params: RequestType<typeof api_user_identity_user_identity_routes_listUserIdentities>): Promise<ResponseType<typeof api_user_identity_user_identity_routes_listUserIdentities>> {
