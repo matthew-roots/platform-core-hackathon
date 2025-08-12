@@ -1,0 +1,146 @@
+document:
+  dsl: 1.0.0
+  namespace: default
+  name: sales-demo
+  version: 0.1.0
+do:
+  - getToken:
+      call: http
+      with:
+        method: post
+        endpoint: 'https://postman-echo.com/post'
+        headers:
+          step: getToken
+  - getEmailIds:
+      call: http
+      with:
+        method: post
+        endpoint: 'https://postman-echo.com/post'
+        headers:
+          step: getEmailIds
+  - triageEmails:
+      switch:
+        - case1:
+            when: '${ .emails | length >= 1 }'
+            then: processEmail
+        - default:
+            then: exit
+  - processEmail:
+      do:
+        - readEmail:
+            call: http
+            with:
+              method: post
+              endpoint: 'https://postman-echo.com/post'
+              headers:
+                step: readEmail
+        - formatEmail:
+            run:
+              script:
+                language: python
+                code: >
+                  allowed_keys = {'id', 'subject', 'has_attachments',
+                  'conversation_id', 'sent_date_time'}
+
+                  keys_to_delete = set(this_email.keys()) - allowed_keys
+
+                  for key in keys_to_delete:
+                      this_email.pop(key, None)
+                  this_email['label_name'] = f\"{this_email['subject'][:100]} @
+                  {this_email['sent_date_time']}\"
+              return: all
+        - addWorkItem:
+            call: http
+            with:
+              method: post
+              endpoint: 'https://postman-echo.com/post'
+              headers:
+                step: addWorkItem
+        - moveEmailtoFolder:
+            call: http
+            with:
+              method: post
+              endpoint: 'https://postman-echo.com/post'
+              headers:
+                step: moveEmail
+        - getWorkItem:
+            call: http
+            with:
+              method: post
+              endpoint: 'https://postman-echo.com/post'
+              headers:
+                step: getWorkItem
+        - downloadEmail:
+            call: http
+            with:
+              method: post
+              endpoint: 'https://postman-echo.com/post'
+              headers:
+                step: downloadEmail
+        - docIntake:
+            call: http
+            with:
+              method: post
+              endpoint: 'https://postman-echo.com/post'
+              headers:
+                step: docIntake
+        - addWorkItemDocument:
+            call: http
+            with:
+              method: post
+              endpoint: 'https://postman-echo.com/post'
+              headers:
+                step: addWorkItemDocument
+        - checkStatusLoop:
+            for:
+              each: checkAttempt
+              in: '${ [ range(60) ] }'
+            while: '${ .packageData.status == 1 or .packageData.status == 8 }'
+            do:
+              - docCheckStatus:
+                  call: http
+                  with:
+                    method: post
+                    endpoint: 'https://postman-echo.com/post'
+                    headers:
+                      step: docCheckStatus
+              - simpleWait:
+                  wait:
+                    seconds: 10
+        - formatResults:
+            run:
+              script:
+                language: python
+                arguments:
+                  email: '${ .this_email }'
+                code: |
+                  print(email)
+                  print("Combine package details and email data")
+              return: all
+            output:
+              as:
+                all: '${ . }'
+        - updateWorkItem:
+            do:
+              - setWorkItemData:
+                  call: http
+                  with:
+                    method: post
+                    endpoint: 'https://postman-echo.com/post'
+                    headers:
+                      step: setWorkItemData
+              - setWorkItemTags:
+                  call: http
+                  with:
+                    method: post
+                    endpoint: 'https://postman-echo.com/post'
+                    headers:
+                      step: setWorkItemData
+              - setWorkItemStatus:
+                  call: http
+                  with:
+                    method: post
+                    endpoint: 'https://postman-echo.com/post'
+                    headers:
+                      step: setWorkItemData
+      then: exit
