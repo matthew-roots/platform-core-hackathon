@@ -89,13 +89,20 @@ class DSLActivities:
         method = evaluate_runtime_expression(task.with_.method, state.variables)
         url = evaluate_runtime_expression(task.with_.endpoint, state.variables)
         headers = task.with_.headers
+        if headers:
+            for key, value in headers.items():
+                headers[key] = evaluate_runtime_expression(value, state.variables)
         payload = task.with_.body
-        if isinstance(payload, dict):
-            for key, value in payload.items():
-                payload[key] = evaluate_runtime_expression(value, state.variables)
-        elif isinstance(payload, RuntimeExpression):
-            payload = evaluate_runtime_expression(payload, state.variables)
+        if payload:
+            if isinstance(payload, dict):
+                for key, value in payload.items():
+                    payload[key] = evaluate_runtime_expression(value, state.variables)
+            elif isinstance(payload, RuntimeExpression):
+                payload = evaluate_runtime_expression(payload, state.variables)
         params = task.with_.query
+        if params:
+            for key, value in params.items():
+                params[key] = evaluate_runtime_expression(value, state.variables)
         output = task.with_.output or HttpOutput.CONTENT
         async with self.session.request(
             method=method,
@@ -239,6 +246,11 @@ class DSLActivities:
             RuntimeExpressionArg.WORKFLOW,
             RuntimeExpressionArg.RUNTIME,
         }
+        if task.input is None:
+            activity.logger.warning(
+                "No input defined to handle for task, skipping input handling."
+            )
+            return
         input_from = task.input.from_
         if input_from is None:
             activity.logger.warning(
