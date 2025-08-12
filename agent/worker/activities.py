@@ -207,7 +207,7 @@ class DSLActivities:
         """Handles the import of a task.
         [raw input] -> [input.schema] -> [validated input]
         """
-        if not task.input.schema_:
+        if not task.input or not task.input.schema_:
             return
         try:
             # TODO: add validation of $input against task.input.schema_
@@ -270,17 +270,15 @@ class DSLActivities:
             return
 
         if isinstance(output_as, dict):
-            this_state = State(variables=result)
             output = {}
             for output_key, output_value in output_as.items():
-                jq_result = await self.runtime_expression(ref, output_value, this_state)
+                jq_result = await self.runtime_expression(ref, output_value, state)
                 output[output_key] = jq_result
             state.variables["output"] = output
 
         elif isinstance(output_as, RuntimeExpression):
-            raise NotImplementedError(
-                "Handling RuntimeExpression output is not implemented yet."
-            )
+            jq_result = await self.runtime_expression(ref, output_as, state)
+            state.variables["output"] = jq_result
 
     async def handle_task_export(
         self, ref: str, task: Task, state: State, result: Optional[Any] = None
@@ -302,7 +300,7 @@ class DSLActivities:
             RuntimeExpressionArg.RUNTIME,
             RuntimeExpressionArg.AUTHORIZATION,
         }
-        if not task.output.schema_:
+        if not task.output or not task.output.schema_:
             return
         try:
             # TODO: add validation of $output against task.output.schema_
@@ -347,11 +345,14 @@ class DSLActivities:
 
         # Perform task action
         result = await function(ref, task, state)
+        output_state = State(variables=result)
 
         # Post-task actions
-        await self.handle_task_output(ref, task, state, result)
-        await self.handle_task_export(ref, task, state, result)
-        return state
+        await self.handle_task_output(ref, task, output_state, result)
+        await self.handle_task_export(ref, task, output_state, result)
+
+        # TODO: rebuild final state from intermediate states
+        return State(variables=(state.variables | (output_state.variables or {})))
 
     @activity.defn
     async def runtime_expression(self, ref: str, expression: str, state: State) -> Any:
