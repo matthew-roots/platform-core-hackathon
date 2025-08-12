@@ -11,6 +11,7 @@ with workflow.unsafe.imports_passed_through():
     import aiohttp
     from aiohttp import client_exceptions
     from agent.dsl.classes import State, RuntimeExpressionArg
+    from agent.dsl.exceptions import DSLValidationError
     from agent.dsl.models import (
         CallHttp,
         CallTask,
@@ -206,7 +207,14 @@ class DSLActivities:
         """Handles the import of a task.
         [raw input] -> [input.schema] -> [validated input]
         """
-        pass
+        if not task.input.schema_:
+            return
+        try:
+            # TODO: add validation of $input against task.input.schema_
+            pass
+        except Exception as e:
+            activity.logger.error(f"Task input schema validation failed for {ref}: {e}")
+            raise DSLValidationError(str(e))
 
     async def handle_task_input(self, ref: str, task: Task, state: State) -> None:
         """
@@ -294,7 +302,16 @@ class DSLActivities:
             RuntimeExpressionArg.RUNTIME,
             RuntimeExpressionArg.AUTHORIZATION,
         }
-        pass
+        if not task.output.schema_:
+            return
+        try:
+            # TODO: add validation of $output against task.output.schema_
+            pass
+        except Exception as e:
+            activity.logger.error(
+                f"Task output schema validation failed for {ref}: {e}"
+            )
+            raise DSLValidationError(str(e))
 
     @activity.defn
     async def task(self, ref: str, task: Task, state: State) -> State:
