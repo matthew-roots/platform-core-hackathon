@@ -29,6 +29,7 @@ with workflow.unsafe.imports_passed_through():
     )
     from agent.utils.subprocess_execution import process_wrapper, Pipe, Process
     from agent.utils.runtime_expression import evaluate_runtime_expression
+    from agent.mocks.secrets import MockSecretService
 
 
 class DSLActivities:
@@ -398,6 +399,14 @@ class DSLActivities:
             raise NotImplementedError(
                 f"Task of type {type(task)} is not implemented yet."
             )
+
+        # Resolve secrets
+        secret_service = MockSecretService()
+        original_secrets = copy.deepcopy(state.variables.get("secrets", {}))
+        for key, value in original_secrets.items():
+            resolved_secret = secret_service.get_secret(value)
+            state.variables["secrets"][key] = resolved_secret
+
         # Pre-task actions
         await self.handle_task_condition(ref, task, state)
         await self.handle_task_import(ref, task, state)
@@ -411,8 +420,12 @@ class DSLActivities:
         await self.handle_task_export(ref, task, state, result)
 
         # Cleanup
-        state.variables["input"] = state.variables.get("input") or {}
+        state.variables["input"] = state.variables.get("output") or {}
         state.variables["output"] = {}
+
+        # Restore secrets
+        state.variables["secrets"] = original_secrets
+
         return State(variables=state.variables)
 
     @activity.defn
