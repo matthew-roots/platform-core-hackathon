@@ -180,6 +180,9 @@ class DSLWorkflow:
             )
             state.variables |= this_state.variables
 
+        # Cleanup
+        state.variables["input"] = state.variables.pop("output", None)
+
         self.handle_task_directive(task)
 
     async def handle_workflow_input(self):

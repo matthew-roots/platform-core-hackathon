@@ -420,8 +420,7 @@ class DSLActivities:
         await self.handle_task_export(ref, task, state, result)
 
         # Cleanup
-        state.variables["input"] = state.variables.get("output") or {}
-        state.variables["output"] = {}
+        state.variables.pop("input", None)
 
         # Restore secrets
         state.variables["secrets"] = original_secrets
