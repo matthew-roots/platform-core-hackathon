@@ -19,7 +19,7 @@ do:
           grant_type: client_credentials
           client_id: ${ .input.client_id }
           client_secret: ${ .input.client_secret }
-      output:
+      export:
         as:
           access_token: '${ .access_token }'
 
@@ -27,6 +27,7 @@ do:
       call: http
       input:
         from:
+          access_token: '${ .context.access_token }'
           msgraph_user: '${ .msgraph_user }'
           msgraph_inbox: '${ .msgraph_inbox }'
       with:
@@ -34,14 +35,14 @@ do:
         endpoint: ${ "https://graph.microsoft.com/v1.0/users/\(.input.msgraph_user)/mailFolders/\(.input.msgraph_inbox)/messages" }
         headers:
           Prefer: IdType="ImmutableId"
-          Authorization: ${ "Bearer \(.access_token)" }
-      output:
+          Authorization: ${ "Bearer \(.input.access_token)" }
+      export:
         as:
           emails: '${ .value }'
   - triageEmails:
       switch:
         - case1:
-            when: ${ .output.emails | length > 0 }
+            when: ${ .context.emails | length > 0 }
             then: processEmail
         - default:
             then: exit
@@ -49,27 +50,42 @@ do:
       do:
         - readEmail:
             call: http
+            input:
+              from:
+                access_token: '${ .context.access_token }'
+                msgraph_user: '${ .msgraph_user }'
+                msgraph_inbox: '${ .msgraph_inbox }'
+                email_id: '${ .context.emails[-1].id }'
             with:
-              method: post
-              endpoint: 'https://postman-echo.com/post'
+              method: get
+              endpoint: ${ "https://graph.microsoft.com/v1.0/users/\(.input.msgraph_user)/messages/\(.input.email_id)" }
               headers:
-                step: readEmail
+                Prefer: IdType="ImmutableId"
+                Authorization: ${ "Bearer \(.input.access_token)" }
+            output:
+              as:
+                email: '${ . }'
         - formatEmail:
             run:
               script:
                 language: python
+                arguments:
+                  this_email: '${ .input.email }'
                 code: |
-                  # allowed_keys = {'id', 'subject', 'has_attachments',
-                  # 'conversation_id', 'sent_date_time'}
+                  import json
+                  allowed_keys = {'id', 'subject', 'has_attachments','conversation_id', 'sent_date_time'}
 
-                  # keys_to_delete = set(this_email.keys()) - allowed_keys
+                  keys_to_delete = set(this_email.keys()) - allowed_keys
 
-                  # for key in keys_to_delete:
-                  #     this_email.pop(key, None)
-                  # this_email['label_name'] = f\"{this_email['subject'][:100]} @
-                  # {this_email['sent_date_time']}\"
-                  print("formatting email")
+                  for key in keys_to_delete:
+                      this_email.pop(key, None)
+
+                  this_email['label_name'] = f\"{this_email['subject'][:100]} @ {this_email['sent_date_time']}\"
+                  print(json.dumps(this_email))
               return: all
+            output:
+              as:
+                formatted_email: '${ .stdout  | fromjson }'
         - addWorkItem:
             call: http
             with:
