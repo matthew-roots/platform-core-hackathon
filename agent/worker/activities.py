@@ -59,7 +59,7 @@ class DSLActivities:
         for target in (working_state, working_environment):
             for key, value in target.items():
                 if isinstance(value, RuntimeExpression):
-                    target[key] = await self.runtime_expression(ref, value, state)
+                    target[key] = evaluate_runtime_expression(value, state.variables)
 
         # Create a pipe for communication between processes
         rx, tx = Pipe()
@@ -219,7 +219,7 @@ class DSLActivities:
         """Handles the import of a task.
         [raw input] -> [input.schema] -> [validated input]
         """
-        if not task.input or not task.input.schema_:
+        if not task.input:
             return
         try:
             # TODO: add validation of $input against task.input.schema_
@@ -261,12 +261,12 @@ class DSLActivities:
         if isinstance(input_from, dict):
             _input = {}
             for input_key, input_value in input_from.items():
-                jq_result = await self.runtime_expression(ref, input_value, state)
+                jq_result = evaluate_runtime_expression(input_value, state.variables)
                 _input[input_key] = jq_result
             state.variables["input"] = _input
 
         elif isinstance(input_from, RuntimeExpression):
-            jq_result = await self.runtime_expression(ref, input_from, state)
+            jq_result = evaluate_runtime_expression(input_from, state.variables)
             state.variables["input"] = jq_result
 
     async def handle_task_output(
@@ -302,16 +302,20 @@ class DSLActivities:
             )
             return
 
+        output_state = State(variables=state.variables | result)
+
         if isinstance(output_as, dict):
             output = {}
             for output_key, output_value in output_as.items():
-                jq_result = await self.runtime_expression(ref, output_value, state)
+                jq_result = evaluate_runtime_expression(
+                    output_value, output_state.variables
+                )
                 output[output_key] = jq_result
-            state.variables["output"] = output
+            state.variables["output"] = output or state.variables.get("output")
 
         elif isinstance(output_as, RuntimeExpression):
-            jq_result = await self.runtime_expression(ref, output_as, state)
-            state.variables["output"] = jq_result
+            jq_result = evaluate_runtime_expression(output_as, output_state.variables)
+            state.variables["output"] = jq_result or state.variables.get("output")
 
     async def handle_task_export(
         self, ref: str, task: Task, state: State, result: Optional[Any] = None
@@ -333,8 +337,16 @@ class DSLActivities:
             RuntimeExpressionArg.RUNTIME,
             RuntimeExpressionArg.AUTHORIZATION,
         }
-        if not task.output or not task.output.schema_:
+        if not task.export:
             return
+
+        export_as = task.export.as_
+        if export_as is None:
+            activity.logger.warning(
+                "No export definition provided, skipping export handling."
+            )
+            return
+
         try:
             # TODO: add validation of $output against task.output.schema_
             pass
@@ -343,6 +355,21 @@ class DSLActivities:
                 f"Task output schema validation failed for {ref}: {e}"
             )
             raise DSLValidationError(str(e))
+
+        output_state = State(variables=state.variables | result)
+
+        if isinstance(export_as, dict):
+            output = {}
+            for output_key, output_value in export_as.items():
+                jq_result = evaluate_runtime_expression(
+                    output_value, output_state.variables
+                )
+                output[output_key] = jq_result
+            state.variables["context"] = (state.variables.get("context") or {}) | output
+
+        elif isinstance(export_as, RuntimeExpression):
+            jq_result = evaluate_runtime_expression(export_as, output_state.variables)
+            state.variables["context"] = jq_result or state.variables.get("context")
 
     @activity.defn
     async def task(self, ref: str, task: Task, state: State) -> State:
@@ -378,14 +405,15 @@ class DSLActivities:
 
         # Perform task action
         result = await function(ref, task, state)
-        output_state = State(variables=result)
 
         # Post-task actions
-        await self.handle_task_output(ref, task, output_state, result)
-        await self.handle_task_export(ref, task, output_state, result)
+        await self.handle_task_output(ref, task, state, result)
+        await self.handle_task_export(ref, task, state, result)
 
-        # TODO: rebuild final state from intermediate states
-        return State(variables=(state.variables | (output_state.variables or {})))
+        # Cleanup
+        state.variables["input"] = state.variables.get("input") or {}
+        state.variables["output"] = {}
+        return State(variables=state.variables)
 
     @activity.defn
     async def runtime_expression(self, ref: str, expression: str, state: State) -> Any:
