@@ -6,22 +6,42 @@ document:
 do:
   - getToken:
       call: http
+      input:
+        from:
+          client_id: '${ .msgraph_client_id }'
+          client_secret: '${ .secrets.msgraph_client_secret }'
+          tenant_id: '${ .msgraph_tenant_id }'
       with:
         method: post
-        endpoint: 'https://postman-echo.com/post'
-        headers:
-          step: getToken
+        endpoint: ${ "https://login.microsoftonline.com/\(.input.tenant_id)/oauth2/v2.0/token" }
+        body:
+          scope: https://graph.microsoft.com/.default
+          grant_type: client_credentials
+          client_id: ${ .input.client_id }
+          client_secret: ${ .input.client_secret }
+      output:
+        as:
+          access_token: '${ .access_token }'
+
   - getEmailIds:
       call: http
+      input:
+        from:
+          msgraph_user: '${ .msgraph_user }'
+          msgraph_inbox: '${ .msgraph_inbox }'
       with:
-        method: post
-        endpoint: 'https://postman-echo.com/post'
+        method: get
+        endpoint: ${ "https://graph.microsoft.com/v1.0/users/\(.input.msgraph_user)/mailFolders/\(.input.msgraph_inbox)/messages" }
         headers:
-          step: getEmailIds
+          Prefer: IdType="ImmutableId"
+          Authorization: ${ "Bearer \(.access_token)" }
+      output:
+        as:
+          emails: '${ .value }'
   - triageEmails:
       switch:
         - case1:
-            when: '${ .emails | length >= 1 }'
+            when: ${ .output.emails | length > 0 }
             then: processEmail
         - default:
             then: exit
@@ -38,16 +58,17 @@ do:
             run:
               script:
                 language: python
-                code: >
-                  allowed_keys = {'id', 'subject', 'has_attachments',
-                  'conversation_id', 'sent_date_time'}
+                code: |
+                  # allowed_keys = {'id', 'subject', 'has_attachments',
+                  # 'conversation_id', 'sent_date_time'}
 
-                  keys_to_delete = set(this_email.keys()) - allowed_keys
+                  # keys_to_delete = set(this_email.keys()) - allowed_keys
 
-                  for key in keys_to_delete:
-                      this_email.pop(key, None)
-                  this_email['label_name'] = f\"{this_email['subject'][:100]} @
-                  {this_email['sent_date_time']}\"
+                  # for key in keys_to_delete:
+                  #     this_email.pop(key, None)
+                  # this_email['label_name'] = f\"{this_email['subject'][:100]} @
+                  # {this_email['sent_date_time']}\"
+                  print("formatting email")
               return: all
         - addWorkItem:
             call: http
@@ -94,7 +115,7 @@ do:
         - checkStatusLoop:
             for:
               each: checkAttempt
-              in: '${ [ range(60) ] }'
+              in: '${ [ range(3) ] }'
             while: '${ .packageData.status == 1 or .packageData.status == 8 }'
             do:
               - docCheckStatus:
