@@ -209,7 +209,7 @@ class DSLActivities:
         allowed_arguments = {  # noqa
             RuntimeExpressionArg.CONTEXT,
             RuntimeExpressionArg.INPUT,
-            # RuntimeExpressionArg.SECRETS,
+            RuntimeExpressionArg.SECRETS,
             RuntimeExpressionArg.TASK,
             RuntimeExpressionArg.WORKFLOW,
             RuntimeExpressionArg.RUNTIME,
@@ -284,7 +284,7 @@ class DSLActivities:
         allowed_arguments = {  # noqa
             RuntimeExpressionArg.CONTEXT,
             RuntimeExpressionArg.INPUT,
-            # RuntimeExpressionArg.SECRETS,
+            RuntimeExpressionArg.SECRETS,
             RuntimeExpressionArg.TASK,
             RuntimeExpressionArg.WORKFLOW,
             RuntimeExpressionArg.RUNTIME,
@@ -332,7 +332,7 @@ class DSLActivities:
             RuntimeExpressionArg.CONTEXT,
             RuntimeExpressionArg.INPUT,
             RuntimeExpressionArg.OUTPUT,
-            # RuntimeExpressionArg.SECRETS,
+            RuntimeExpressionArg.SECRETS,
             RuntimeExpressionArg.TASK,
             RuntimeExpressionArg.WORKFLOW,
             RuntimeExpressionArg.RUNTIME,
@@ -381,7 +381,7 @@ class DSLActivities:
         allowed_arguments = {  # noqa
             RuntimeExpressionArg.CONTEXT,
             RuntimeExpressionArg.INPUT,
-            # RuntimeExpressionArg.SECRETS,
+            RuntimeExpressionArg.SECRETS,
             RuntimeExpressionArg.TASK,
             RuntimeExpressionArg.WORKFLOW,
             RuntimeExpressionArg.RUNTIME,
