@@ -303,7 +303,9 @@ class DSLActivities:
             )
             return
 
-        output_state = State(variables=state.variables | result)
+        output_state = State(
+            variables=(state.variables | result) if isinstance(result, dict) else result
+        )
 
         if isinstance(output_as, dict):
             output = {}
@@ -357,7 +359,9 @@ class DSLActivities:
             )
             raise DSLValidationError(str(e))
 
-        output_state = State(variables=state.variables | result)
+        output_state = State(
+            variables=(state.variables | result) if isinstance(result, dict) else result
+        )
 
         if isinstance(export_as, dict):
             output = {}
