@@ -44,7 +44,7 @@ export const createTag = api<
     try {
       const auth = getAuthDataOrThrow();
       checkTenantAccess(auth.tenantId);
-
+      checkProjectAccess(params.projectId);
       // Add tag to the specified item
       const updatedTags = await addTagToItemUseCase.execute(
         params.itemId,
@@ -141,14 +141,19 @@ export const listTags = api<
  * Add a tag to an item
  */
 export const addTagToItem = api<
-  { itemId: string & IsUUID; tagName: string },
+  { itemId: string & IsUUID; tagName: string; projectId: string & IsUUID },
   SingleResponse<TagResponseDto[]>
 >(
   { method: "POST", path: "/items/:itemId/tags", expose: true },
-  async ({ itemId, tagName }): Promise<SingleResponse<TagResponseDto[]>> => {
+  async ({
+    itemId,
+    tagName,
+    projectId,
+  }): Promise<SingleResponse<TagResponseDto[]>> => {
     try {
       const auth = getAuthDataOrThrow();
       checkTenantAccess(auth.tenantId);
+      checkProjectAccess(projectId);
 
       const updatedTags = await addTagToItemUseCase.execute(
         itemId,
@@ -178,14 +183,19 @@ export const addTagToItem = api<
  * Remove tags from an item
  */
 export const removeTagFromItem = api<
-  { itemId: string & IsUUID; tagIds: string[] },
+  { itemId: string & IsUUID; tagIds: string[]; projectId: string & IsUUID },
   SingleResponse<TagResponseDto[]>
 >(
   { method: "DELETE", path: "/items/:itemId/tags", expose: true },
-  async ({ itemId, tagIds }): Promise<SingleResponse<TagResponseDto[]>> => {
+  async ({
+    itemId,
+    tagIds,
+    projectId,
+  }): Promise<SingleResponse<TagResponseDto[]>> => {
     try {
       const auth = getAuthDataOrThrow();
       checkTenantAccess(auth.tenantId);
+      checkProjectAccess(projectId);
 
       const updatedTags = await removeTagsFromItemUseCase.execute(
         itemId,
@@ -215,14 +225,15 @@ export const removeTagFromItem = api<
  * Get all tags for a specific item
  */
 export const getTagsForItem = api<
-  { itemId: string & IsUUID },
+  { itemId: string & IsUUID; projectId: string & IsUUID },
   SingleResponse<TagResponseDto[]>
 >(
   { method: "GET", path: "/items/:itemId/tags", expose: true },
-  async ({ itemId }): Promise<SingleResponse<TagResponseDto[]>> => {
+  async ({ itemId, projectId }): Promise<SingleResponse<TagResponseDto[]>> => {
     try {
       const auth = getAuthDataOrThrow();
       checkTenantAccess(auth.tenantId);
+      checkProjectAccess(projectId);
 
       const tags = await getTagsForItemUseCase.execute(itemId, auth.tenantId);
 

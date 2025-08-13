@@ -23,6 +23,7 @@ import {
   checkTenantAccess,
   checkProjectAccess,
 } from "@/auth/utils/check-access";
+import { check } from "@/health/backend/health";
 
 // Get dependencies from the container
 const container = getDependencyContainer();
@@ -53,6 +54,7 @@ export const createItem = api<
     try {
       auth = getAuthDataOrThrow();
       checkTenantAccess(auth.tenantId);
+      checkProjectAccess(params.projectId);
       const createInput = ItemRequestMapper.toCreateInput(
         params,
         auth.tenantId,
@@ -76,19 +78,22 @@ export const createItem = api<
  * Get item by ID
  */
 export const getItemById = api<
-  { id: string & IsUUID },
+  { id: string & IsUUID; projectId: string & IsUUID },
   SingleResponse<ItemResponseDto>
 >(
   { method: "GET", path: "/items/:id", expose: true },
   async ({
     id,
+    projectId,
   }: {
     id: string & IsUUID;
+    projectId: string & IsUUID;
   }): Promise<SingleResponse<ItemResponseDto>> => {
     let auth;
     try {
       auth = getAuthDataOrThrow();
       checkTenantAccess(auth.tenantId);
+      checkProjectAccess(projectId);
       log.debug("Getting item by ID", {
         itemId: id,
         tenantId: auth.tenantId,
@@ -113,19 +118,22 @@ export const getItemById = api<
  * Get item by automation ID
  */
 export const getItemByAutomationId = api<
-  { automationId: string & IsUUID },
+  { automationId: string & IsUUID; projectId: string & IsUUID },
   SingleResponse<ItemResponseDto>
 >(
   { method: "GET", path: "/items/automation/:automationId", expose: true },
   async ({
     automationId,
+    projectId,
   }: {
     automationId: string & IsUUID;
+    projectId: string & IsUUID;
   }): Promise<SingleResponse<ItemResponseDto>> => {
     let auth;
     try {
       auth = getAuthDataOrThrow();
       checkTenantAccess(auth.tenantId);
+      checkProjectAccess(projectId);
       const item = await getItemUseCase.executeByAutomationId(
         automationId,
         auth.tenantId,
@@ -149,19 +157,22 @@ export const getItemByAutomationId = api<
  * Requeue a work item by automation ID
  */
 export const requeueItem = api<
-  { automationId: string & IsUUID },
+  { automationId: string & IsUUID; projectId: string & IsUUID },
   SingleResponse<ItemResponseDto>
 >(
   { method: "POST", path: "/items/requeue", expose: true },
   async ({
     automationId,
+    projectId,
   }: {
     automationId: string & IsUUID;
+    projectId: string & IsUUID;
   }): Promise<SingleResponse<ItemResponseDto>> => {
     let auth;
     try {
       auth = getAuthDataOrThrow();
       checkTenantAccess(auth.tenantId);
+      checkProjectAccess(projectId);
       const item = await requeueItemUseCase.execute(
         automationId,
         auth.tenantId,
@@ -196,6 +207,7 @@ export const getNextItem = api<
     try {
       auth = getAuthDataOrThrow();
       checkTenantAccess(auth.tenantId);
+      checkProjectAccess(params.projectId);
 
       const filters = ItemRequestMapper.toNextItemFilters(
         params,
@@ -274,18 +286,22 @@ export const getItemsByProjectId = api<
  * Update item
  */
 export const updateItem = api<
-  { id: string & IsUUID } & UpdateItemRequestDto,
+  { id: string & IsUUID; projectId: string & IsUUID } & UpdateItemRequestDto,
   SingleResponse<ItemResponseDto>
 >(
   { method: "PATCH", path: "/items/:id", expose: true },
   async (
-    params: { id: string & IsUUID } & UpdateItemRequestDto,
+    params: {
+      id: string & IsUUID;
+      projectId: string & IsUUID;
+    } & UpdateItemRequestDto,
   ): Promise<SingleResponse<ItemResponseDto>> => {
     let auth;
     try {
-      const { id, ...updateData } = params;
+      const { id, projectId, ...updateData } = params;
       auth = getAuthDataOrThrow();
       checkTenantAccess(auth.tenantId);
+      checkProjectAccess(projectId);
       const updateInput = ItemRequestMapper.toUpdateInput(updateData);
       const item = await updateItemUseCase.execute(
         id,
@@ -310,15 +326,25 @@ export const updateItem = api<
 /**
  * Delete item
  */
-export const deleteItem = api<{ id: string & IsUUID }, void>(
+export const deleteItem = api<
+  { id: string & IsUUID; projectId: string & IsUUID },
+  void
+>(
   { method: "DELETE", path: "/items/:id", expose: true },
-  async ({ id }: { id: string & IsUUID }): Promise<void> => {
+  async ({
+    id,
+    projectId,
+  }: {
+    id: string & IsUUID;
+    projectId: string & IsUUID;
+  }): Promise<void> => {
     // Use log.info for immediate console output
     log.info("DELETE CONTROLLER CALLED", { itemId: id });
     let auth;
     try {
       auth = getAuthDataOrThrow();
       checkTenantAccess(auth.tenantId);
+      checkProjectAccess(projectId);
       log.info("DELETE CONTROLLER AUTH", {
         tenantId: auth.tenantId,
         userId: auth.userID,
