@@ -32,17 +32,17 @@ do:
           msgraph_inbox: '${ .msgraph_inbox }'
       with:
         method: get
-        endpoint: ${ "https://graph.microsoft.com/v1.0/users/\(.input.msgraph_user)/mailFolders/\(.input.msgraph_inbox)/messages" }
+        endpoint: ${ "https://graph.microsoft.com/v1.0/users/\(.input.msgraph_user)/mailFolders/\(.input.msgraph_inbox)/messages?$select=id" }
         headers:
           Prefer: IdType="ImmutableId"
           Authorization: ${ "Bearer \(.input.access_token)" }
       export:
         as:
-          emails: '${ .value }'
+          email_ids: '${  [ .value[].id ] }'
   - triageEmails:
       switch:
         - case1:
-            when: ${ .context.emails | length > 0 }
+            when: ${ .context.email_ids | length > 0 }
             then: processEmail
         - default:
             then: exit
@@ -55,7 +55,7 @@ do:
                 access_token: '${ .context.access_token }'
                 msgraph_user: '${ .msgraph_user }'
                 msgraph_inbox: '${ .msgraph_inbox }'
-                email_id: '${ .context.emails[-1].id }'
+                email_id: '${ .context.email_ids[-1] }'
             with:
               method: get
               endpoint: ${ "https://graph.microsoft.com/v1.0/users/\(.input.msgraph_user)/messages/\(.input.email_id)" }
@@ -64,7 +64,7 @@ do:
                 Authorization: ${ "Bearer \(.input.access_token)" }
             output:
               as:
-                email: '${ . }'
+                email: '${ . | pick(.id, .subject, .hasAttachments, .conversationId, .sentDateTime) }'
         - formatEmail:
             run:
               script:
@@ -73,19 +73,12 @@ do:
                   this_email: '${ .input.email }'
                 code: |
                   import json
-                  allowed_keys = {'id', 'subject', 'has_attachments','conversation_id', 'sent_date_time'}
-
-                  keys_to_delete = set(this_email.keys()) - allowed_keys
-
-                  for key in keys_to_delete:
-                      this_email.pop(key, None)
-
-                  this_email['label_name'] = f\"{this_email['subject'][:100]} @ {this_email['sent_date_time']}\"
+                  this_email['labelName'] = f"{this_email['subject'][:100]} @ {this_email['sentDateTime']}"
                   print(json.dumps(this_email))
               return: all
-            output:
+            export:
               as:
-                formatted_email: '${ .stdout  | fromjson }'
+                email: '${ .stdout  | fromjson }'
         - addWorkItem:
             call: http
             with:
@@ -109,11 +102,22 @@ do:
                 step: getWorkItem
         - downloadEmail:
             call: http
+            input:
+              from:
+                access_token: '${ .context.access_token }'
+                msgraph_user: '${ .msgraph_user }'
+                msgraph_inbox: '${ .msgraph_inbox }'
+                email_id: '${ .context.email.id }'
             with:
-              method: post
-              endpoint: 'https://postman-echo.com/post'
+              method: get
+              endpoint: ${ "https://graph.microsoft.com/v1.0/users/\(.input.msgraph_user)/messages/\(.input.email_id)/$value" }
               headers:
-                step: downloadEmail
+                Prefer: IdType="ImmutableId"
+                Authorization: ${ "Bearer \(.input.access_token)" }
+              output: raw
+            output:
+              as:
+                email_file: '${ . }'
         - docIntake:
             call: http
             with:
