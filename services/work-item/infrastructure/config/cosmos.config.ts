@@ -3,7 +3,6 @@ import { DefaultAzureCredential } from "@azure/identity";
 import log from "encore.dev/log";
 import { appMeta } from "encore.dev";
 import { secret } from "encore.dev/config";
-import { Agent } from "https";
 
 // Environment configuration - dynamically detect local vs deployed environment
 export const useLocalCosmos = appMeta().environment.name === "local";

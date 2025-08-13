@@ -24,6 +24,7 @@
     "sourceMap": true,
 
     "declaration": true,
+    "noUnusedLocals": true,
 
     /* Advanced Options */
     "forceConsistentCasingInFileNames": true,
