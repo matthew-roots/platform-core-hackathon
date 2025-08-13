@@ -18,35 +18,15 @@ import {
   paginatedResponse,
   singleResponse,
 } from "@roots-ai/platform-libraries/utils/utils";
+import {
+  getAuthDataOrThrow,
+  checkTenantAccess,
+  checkProjectAccess,
+} from "@/auth/utils/check-access";
 
 // Get dependencies from the container
 const container = getDependencyContainer();
 
-/**
- * Get authenticated user data with validation
- * Currently mocked until auth services are fully up and running
- */
-function getValidatedAuthData() {
-  // Return mock auth data for development/testing
-  // TODO: Remove this mock when auth services are ready
-  // Using consistent IDs for testing purposes
-  return {
-    userID: "12345678-1234-5678-9012-123456789012", // Mock user ID
-    userType: "user" as any, // Mock user type - avoiding SubjectType import
-    tenantId: "01234567-89ab-7def-8123-456789abcdef", // Fixed tenant ID for testing
-    projectIds: [
-      "01234567-89ab-7def-8123-456789abcde0", // Fixed project ID 1
-      "01234567-89ab-7def-8123-456789abcde1", // Fixed project ID 2
-    ],
-    permissions: [
-      "workItems:create",
-      "workItems:read",
-      "workItems:update",
-      "workItems:delete",
-      "workItems:list",
-    ], // Mock permissions
-  };
-}
 // Extract use cases from container
 const {
   createItemUseCase,
@@ -69,8 +49,10 @@ export const createItem = api<
   async (
     params: CreateItemRequestDto,
   ): Promise<SingleResponse<ItemResponseDto>> => {
+    let auth;
     try {
-      const auth = getValidatedAuthData();
+      auth = getAuthDataOrThrow();
+      checkTenantAccess(auth.tenantId);
       const createInput = ItemRequestMapper.toCreateInput(
         params,
         auth.tenantId,
@@ -83,7 +65,7 @@ export const createItem = api<
       }
       log.error("Failed to create item", {
         error: err,
-        tenantId: getValidatedAuthData()?.tenantId,
+        tenantId: auth?.tenantId,
       });
       throw new APIError(ErrCode.Internal, "Failed to create item");
     }
@@ -103,8 +85,10 @@ export const getItemById = api<
   }: {
     id: string & IsUUID;
   }): Promise<SingleResponse<ItemResponseDto>> => {
+    let auth;
     try {
-      const auth = getValidatedAuthData();
+      auth = getAuthDataOrThrow();
+      checkTenantAccess(auth.tenantId);
       log.debug("Getting item by ID", {
         itemId: id,
         tenantId: auth.tenantId,
@@ -118,7 +102,7 @@ export const getItemById = api<
       log.error("Failed to get item by ID", {
         error: err,
         itemId: id,
-        tenantId: getValidatedAuthData()?.tenantId,
+        tenantId: auth?.tenantId,
       });
       throw new APIError(ErrCode.Internal, "Failed to get item");
     }
@@ -138,8 +122,10 @@ export const getItemByAutomationId = api<
   }: {
     automationId: string & IsUUID;
   }): Promise<SingleResponse<ItemResponseDto>> => {
+    let auth;
     try {
-      const auth = getValidatedAuthData();
+      auth = getAuthDataOrThrow();
+      checkTenantAccess(auth.tenantId);
       const item = await getItemUseCase.executeByAutomationId(
         automationId,
         auth.tenantId,
@@ -152,7 +138,7 @@ export const getItemByAutomationId = api<
       log.error("Failed to get item by automation ID", {
         error: err,
         automationId,
-        tenantId: getValidatedAuthData()?.tenantId,
+        tenantId: auth?.tenantId,
       });
       throw new APIError(ErrCode.Internal, "Failed to get item");
     }
@@ -172,8 +158,10 @@ export const requeueItem = api<
   }: {
     automationId: string & IsUUID;
   }): Promise<SingleResponse<ItemResponseDto>> => {
+    let auth;
     try {
-      const auth = getValidatedAuthData();
+      auth = getAuthDataOrThrow();
+      checkTenantAccess(auth.tenantId);
       const item = await requeueItemUseCase.execute(
         automationId,
         auth.tenantId,
@@ -186,7 +174,7 @@ export const requeueItem = api<
       log.error("Failed to requeue item", {
         error: err,
         automationId,
-        tenantId: getValidatedAuthData()?.tenantId,
+        tenantId: auth?.tenantId,
       });
       throw new APIError(ErrCode.Internal, "Failed to requeue item");
     }
@@ -204,8 +192,10 @@ export const getNextItem = api<
   async (
     params: GetNextItemRequestDto,
   ): Promise<SingleResponse<NextItemResponseDto>> => {
+    let auth;
     try {
-      const auth = getValidatedAuthData();
+      auth = getAuthDataOrThrow();
+      checkTenantAccess(auth.tenantId);
 
       const filters = ItemRequestMapper.toNextItemFilters(
         params,
@@ -226,7 +216,7 @@ export const getNextItem = api<
       log.error("Failed to get next item", {
         error: err,
         projectId: params.projectId,
-        tenantId: getValidatedAuthData()?.tenantId,
+        tenantId: auth?.tenantId,
       });
       throw new APIError(ErrCode.Internal, "Failed to get next item");
     }
@@ -246,8 +236,11 @@ export const getItemsByProjectId = api<
   }: {
     projectId: string & IsUUID;
   }): Promise<PaginatedListResponse<ItemResponseDto>> => {
+    let auth;
     try {
-      const auth = getValidatedAuthData();
+      auth = getAuthDataOrThrow();
+      checkTenantAccess(auth.tenantId);
+      checkProjectAccess(projectId);
 
       const filters = {
         tenantId: auth.tenantId,
@@ -270,7 +263,7 @@ export const getItemsByProjectId = api<
       log.error("Failed to get items by project ID", {
         error: err,
         projectId,
-        tenantId: getValidatedAuthData()?.tenantId,
+        tenantId: auth?.tenantId,
       });
       throw new APIError(ErrCode.Internal, "Failed to get items");
     }
@@ -288,9 +281,11 @@ export const updateItem = api<
   async (
     params: { id: string & IsUUID } & UpdateItemRequestDto,
   ): Promise<SingleResponse<ItemResponseDto>> => {
+    let auth;
     try {
       const { id, ...updateData } = params;
-      const auth = getValidatedAuthData();
+      auth = getAuthDataOrThrow();
+      checkTenantAccess(auth.tenantId);
       const updateInput = ItemRequestMapper.toUpdateInput(updateData);
       const item = await updateItemUseCase.execute(
         id,
@@ -305,7 +300,7 @@ export const updateItem = api<
       log.error("Failed to update item", {
         error: err,
         itemId: params.id,
-        tenantId: getValidatedAuthData()?.tenantId,
+        tenantId: auth?.tenantId,
       });
       throw new APIError(ErrCode.Internal, "Failed to update item");
     }
@@ -320,8 +315,10 @@ export const deleteItem = api<{ id: string & IsUUID }, void>(
   async ({ id }: { id: string & IsUUID }): Promise<void> => {
     // Use log.info for immediate console output
     log.info("DELETE CONTROLLER CALLED", { itemId: id });
+    let auth;
     try {
-      const auth = getValidatedAuthData();
+      auth = getAuthDataOrThrow();
+      checkTenantAccess(auth.tenantId);
       log.info("DELETE CONTROLLER AUTH", {
         tenantId: auth.tenantId,
         userId: auth.userID,
@@ -337,7 +334,7 @@ export const deleteItem = api<{ id: string & IsUUID }, void>(
       log.error("Failed to delete item", {
         error: err,
         itemId: id,
-        tenantId: getValidatedAuthData()?.tenantId,
+        tenantId: auth?.tenantId,
       });
       throw new APIError(ErrCode.Internal, "Failed to delete item");
     }
