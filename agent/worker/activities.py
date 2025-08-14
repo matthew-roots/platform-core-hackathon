@@ -446,8 +446,9 @@ class DSLActivities:
         workflow = task.run.workflow
         try:
             yaml_content = Path(f"agent/tests/data/{workflow.name}.yaml").read_text()
-        except Exception as e:
-            activity.logger.error(f"Unable to load workflow: {e}")
+        except Exception:
+            wf = workflow.model_dump(exclude={"input"})
+            activity.logger.error(f"Unable to load workflow: {wf}")
             raise WorkflowNotFoundError(
                 namespace=workflow.namespace,
                 workflow=workflow.name,

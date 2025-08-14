@@ -171,7 +171,11 @@ class DSLWorkflow:
             except Exception as e:
                 workflow.logger.error(f"Exception in TryTask: {e}")
                 this_ref = f"{ref}/catch"
-                await self.execute_task_list(this_ref, task.catch.do, state)
+                state.variables[task.catch.as_] = str(e)
+                try:
+                    await self.execute_task_list(this_ref, task.catch.do, state)
+                finally:
+                    state.variables.pop(task.catch.as_, None)
 
         elif isinstance(task, RunTask) and task.run.workflow:
             workflow.logger.info(

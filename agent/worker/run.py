@@ -27,6 +27,7 @@ async def main() -> None:
             activities = [
                 dsl_activities.task,
                 dsl_activities.runtime_expression,
+                dsl_activities.get_child_workflow,
             ]
             async with Worker(
                 client,
