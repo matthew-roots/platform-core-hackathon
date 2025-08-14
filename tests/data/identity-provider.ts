@@ -13,8 +13,8 @@ export async function createTestIdentityProvider(
   const data = {
     tenantId,
     name: faker.company.name(),
-    domainHint: `https://login.microsoftonline.com/${faker.string.uuid()}/oauth2/v2.0/authorize`,
-    hostnames: [`https://${domain}`],
+    domainHint: faker.string.alphanumeric(10),
+    hostnames: [domain],
     ...overrides,
   };
 
