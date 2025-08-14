@@ -14,4 +14,7 @@ export default defineConfig({
       return new PrismaPg({ connectionString: process.env.CORE_DB_URL! });
     },
   },
+  typedSql: {
+    path: path.join("db", "queries"),
+  },
 });

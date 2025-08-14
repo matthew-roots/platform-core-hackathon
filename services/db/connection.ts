@@ -60,7 +60,7 @@ if (environment.type !== "test" && environment.name !== "local") {
   log.info("Using direct connection string for database connection", {
     environment: environment.type,
     name: environment.name,
-    cloud: environment.cloud,
+    connectionString,
   });
   adapter = new PrismaPg({ connectionString });
 }
