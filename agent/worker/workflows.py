@@ -33,6 +33,16 @@ class DSLWorkflow:
         self.state: State = State(
             variables=input.variables,
         )
+        self.current_ref = None
+        self.ref_history = []
+
+    @workflow.query
+    def get_current_ref(self) -> str:
+        return self.current_ref
+
+    @workflow.query
+    def get_ref_history(self) -> list:
+        return self.ref_history
 
     @workflow.run
     async def run(self, input: DSLInput) -> Dict[str, Any]:
@@ -112,6 +122,9 @@ class DSLWorkflow:
 
     async def execute_task(self, ref: str, task: Task, state: State):
         """Executes a single task based on its type."""
+        self.current_ref = ref
+        self.ref_history.append(ref)
+
         # Execute DoTask in subflows
         if isinstance(task, DoTask):
             await self.execute_task_list(ref, task.do, state)
