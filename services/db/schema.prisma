@@ -75,7 +75,7 @@ model IdentityProvider {
   id         String   @id @default(uuid(7)) @db.Uuid
   name       String   @db.VarChar(255)
   domainHint String   @map("domain_hint") @db.VarChar(255)
-  hostnames  String[] @unique
+  hostnames  String[]
 
   createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
   createdBy String    @map("created_by") @db.Uuid
@@ -86,6 +86,8 @@ model IdentityProvider {
 
   userIdentities UserIdentity[]
 
+  @@unique([domainHint, deletedAt], name: "identityProviderDomainHintUnique", map: "identity_providers_domain_hint_unique")
+  @@unique([hostnames, deletedAt], name: "identityProviderHostnamesUnique", map: "identity_providers_hostnames_unique")
   @@map("identity_providers")
   @@schema("identity")
 }
@@ -165,7 +167,7 @@ model User {
   permissions UserTenantPermission[]
   roles       UserTenantRole[]
 
-  @@unique([email, status], name: "userEmailUnique")
+  @@unique([email, status, deletedAt], name: "userEmailUnique")
   @@map("users")
   @@schema("identity")
 }

@@ -7,9 +7,9 @@ export class DomainHintController {
   // Public
   // TODO: add rate limiter
   static async findDomainHintByUserEmail({ email }: DomainHintByUserEmailDto) {
-    const { id, domainHint } = await domainHintService.findByEmail(email);
+    const data = await domainHintService.findByEmail(email);
     return singleResponse<DomainHintResponseDto>({
-      data: { identityProviderId: id, domainHint },
+      data,
     });
   }
 }

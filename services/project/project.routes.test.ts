@@ -24,10 +24,14 @@ describe("Project", () => {
   let testProjectId: string = "";
 
   beforeAll(async () => {
-    const firstTenant = await createTestTenant();
+    const firstTenant = await createTestTenant({
+      name: "First Tenant for Project Tests",
+    });
     firstTenantId = firstTenant.id;
 
-    const secondTenant = await createTestTenant();
+    const secondTenant = await createTestTenant({
+      name: "Second Tenant for Project Tests",
+    });
     secondTenantId = secondTenant.id;
 
     await mockAuthDataWithOverrides({
@@ -36,15 +40,15 @@ describe("Project", () => {
   });
 
   afterAll(async () => {
-    await deleteTestTenant(firstTenantId);
-    await deleteTestTenant(secondTenantId);
+    if (firstTenantId) {
+      await deleteTestTenant(firstTenantId);
+    }
+    if (secondTenantId) {
+      await deleteTestTenant(secondTenantId);
+    }
   });
 
   test("createProject should create a new project", async () => {
-    await mockAuthDataWithOverrides({
-      tenantId: firstTenantId,
-    });
-
     const projectData = {
       name: testProjectName,
     };
@@ -61,10 +65,6 @@ describe("Project", () => {
   });
 
   test("createProject should throw error for duplicate project name within same tenant", async () => {
-    await mockAuthDataWithOverrides({
-      tenantId: firstTenantId,
-    });
-
     const projectData = {
       name: testProjectName,
     };

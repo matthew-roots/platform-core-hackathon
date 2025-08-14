@@ -44,53 +44,45 @@ docker-compose:
 	docker compose up --detach
 
 .PHONY: db-deploy
-db-deploy:
+db-deploy: db-env
 	npx prisma migrate deploy
-
-.PHONY: db-generate
-db-generate:
-	@echo $(CORE_DB_URL)
-	@echo $(CORE_DB_URL_SHADOW)
-	npx prisma generate --sql
 
 .PHONY: db-env
 db-env:
-	export CORE_DB_URL="$$(encore db conn-uri core)"; \
+	export CORE_DB_URL="$$(encore db conn-uri core)";
 	export CORE_DB_URL_SHADOW="$$(encore db conn-uri core --shadow)";
-	echo $$CORE_DB_URL && \
-	echo $$CORE_DB_URL_SHADOW
+
+.PHONY: db-generate
+db-generate: db-env
+	npx prisma generate --sql
 
 .PHONY: db-migrate
-db-migrate:
-	@echo $(CORE_DB_URL)
-	@echo $(CORE_DB_URL_SHADOW)
-	npx prisma migrate dev
+db-migrate: db-env
+	npx prisma migrate dev --skip-generate --skip-seed
 
 .PHONY: db-reset
-db-reset:
-	@echo $(CORE_DB_URL)
-	@echo $(CORE_DB_URL_SHADOW)
+db-reset: db-env
 	npx prisma migrate reset --force
 	encore db reset core
 
 .PHONY: db-seed
-db-seed:
+db-seed: db-env
 	encore exec -- npx tsx ./db/seed.ts
 
 .PHONY: db-seed-dev
-db-seed-dev:
+db-seed-dev: db-env
 	encore exec -- npx tsx ./db/seed.ts development
 
 .PHONY: db-seed-prod
-db-seed-prod:
+db-seed-prod: db-env
 	encore exec -- npx tsx ./db/seed.ts production
 
 .PHONY: db-status
-db-status:
+db-status: db-env
 	npx prisma migrate status
 
 .PHONY: db-studio
-db-studio:
+db-studio: db-env
 	npx prisma studio
 
 .PHONY: local-secrets
