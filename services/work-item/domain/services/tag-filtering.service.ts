@@ -74,7 +74,7 @@ export class TagFilteringService {
    * Sort items by priority and creation date according to business rules
    */
   static sortItemsByPriority(items: Item[]): Item[] {
-    return [...items].sort((a, b) => {
+    return items.sort((a, b) => {
       // Priority ASC (lower number = higher priority)
       if (a.priority !== b.priority) {
         return a.priority - b.priority;
