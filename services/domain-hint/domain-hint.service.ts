@@ -37,7 +37,7 @@ export const domainHintService = {
     // If no domain hint found in user, check identity provider
     if (!domainHint && identityProvider.length > 0) {
       for (const row of identityProvider) {
-        log.debug("identity provider is deleted", { email, ...row });
+        log.debug("identity provider found via hostname lookup fallback", { email, ...row });
         identityProviderId = row.id;
         domainHint = row.domainHint;
         break;
