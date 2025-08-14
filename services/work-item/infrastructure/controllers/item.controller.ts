@@ -23,7 +23,6 @@ import {
   checkTenantAccess,
   checkProjectAccess,
 } from "@/auth/utils/check-access";
-import { check } from "@/health/backend/health";
 
 // Get dependencies from the container
 const container = getDependencyContainer();
