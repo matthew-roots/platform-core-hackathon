@@ -1,0 +1,29 @@
+document:
+  dsl: 1.0.0
+  namespace: default
+  name: call-subflow
+  version: 0.1.0
+do:
+  - trySubFlow:
+      try:
+        - workflow5:
+            run:
+              workflow:
+                namespace: default
+                name: workflow5
+                version: 1.0.0
+      catch:
+        as: error
+        do:
+          - printError:
+              run:
+                script:
+                  language: python
+                  arguments:
+                    error: '${ .error }'
+                  code: |
+                    print(error)
+                return: all
+              output:
+                as:
+                  message: '${ .stdout }'
