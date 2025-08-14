@@ -8,20 +8,24 @@ import { IsUUID } from "@roots-ai/platform-types/validations";
 export interface CreateTagRequestDto {
   name: string;
   itemId: string & IsUUID;
+  projectId: string & IsUUID;
 }
 
 export interface AddTagToItemRequestDto {
   itemId: string & IsUUID;
   tagId: string & IsUUID;
+  projectId: string & IsUUID;
 }
 
 export interface RemoveTagFromItemRequestDto {
   itemId: string & IsUUID;
   tagIds: (string & IsUUID)[];
+  projectId: string & IsUUID;
 }
 
 export interface GetTagsForItemRequestDto {
   itemId: string & IsUUID;
+  projectId: string & IsUUID;
 }
 
 export interface ListProjectTagsRequestDto {
