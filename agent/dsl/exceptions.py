@@ -1,3 +1,9 @@
+from temporalio.exceptions import ApplicationError
+
+
+# Flow Directives
+
+
 class FlowDirectiveContinue(Exception):
     """Instructs the workflow to proceed with the next task in line.
     This action may conclude the execution of a particular workflow or
@@ -37,6 +43,7 @@ class DSLBaseError(Exception):
         super().__init__(*args)
 
 
+# Serverless Workflow Errors
 class DSLConfigurationError(DSLBaseError):
     """Errors resulting from incorrect or invalid configuration settings,
     such as missing or misconfigured environment variables,
@@ -122,3 +129,12 @@ class DSLRuntimeError(DSLBaseError):
     """
 
     status_code: int = 500
+
+
+# Temporal Errors
+class WorkflowNotFoundError(ApplicationError):
+    """Raised when a workflow is not found."""
+
+    def __init__(self, namespace: str, workflow: str, version: str):
+        message = f"Workflow '{workflow}' version '{version}' in namespace '{namespace}' not found."
+        super().__init__(message=message, non_retryable=True)

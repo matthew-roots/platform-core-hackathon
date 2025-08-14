@@ -1,5 +1,6 @@
 from datetime import timedelta
 from typing import Dict, Any
+
 from temporalio import workflow
 
 with workflow.unsafe.sandbox_unrestricted():
@@ -9,6 +10,7 @@ with workflow.unsafe.sandbox_unrestricted():
         Task,
         DoTask,
         ForTask,
+        RunTask,
         SwitchTask,
         TryTask,
     )
@@ -170,6 +172,35 @@ class DSLWorkflow:
                 workflow.logger.error(f"Exception in TryTask: {e}")
                 this_ref = f"{ref}/catch"
                 await self.execute_task_list(this_ref, task.catch.do, state)
+
+        elif isinstance(task, RunTask) and task.run.workflow:
+            workflow.logger.info(
+                f"Attempting to run subflow: {task.run.workflow.namespace}/{task.run.workflow.name}@{task.run.workflow.version}"
+            )
+            if self.dsl.document.namespace != task.run.workflow.namespace:
+                workflow.logger.warning(
+                    "Trying to access a workflow from a different namespace from the parent workflow."
+                )
+            child_workflow = await workflow.execute_local_activity_method(
+                DSLActivities.get_child_workflow,
+                args=[ref, task, state],
+                start_to_close_timeout=timedelta(minutes=1),
+            )
+            dsl_input = DSLInput(
+                workflow=child_workflow,
+                variables=state.variables,
+            )
+            workflow_id = workflow.info().workflow_id
+            subflow_id = str(workflow.uuid4())
+            this_id = f"{workflow_id}-child-{subflow_id}"
+
+            # Execute child workflow
+            results = await workflow.execute_child_workflow(
+                workflow=DSLWorkflow.run,
+                arg=dsl_input,
+                id=this_id,
+            )
+            state.variables.update(results)
 
         # Rest of task types
         else:

@@ -2,6 +2,8 @@ import asyncio
 import base64
 import copy
 import json
+import yaml
+from pathlib import Path
 from typing import Any, Optional
 
 from temporalio import activity, workflow
@@ -11,7 +13,7 @@ with workflow.unsafe.imports_passed_through():
     import aiohttp
     from aiohttp import client_exceptions
     from agent.dsl.classes import State, RuntimeExpressionArg
-    from agent.dsl.exceptions import DSLValidationError
+    from agent.dsl.exceptions import DSLValidationError, WorkflowNotFoundError
     from agent.dsl.models import (
         CallHttp,
         CallTask,
@@ -26,6 +28,7 @@ with workflow.unsafe.imports_passed_through():
         ProcessReturnType,
         Task,
         WaitTask,
+        Workflow,
     )
     from agent.utils.subprocess_execution import process_wrapper, Pipe, Process
     from agent.utils.runtime_expression import evaluate_runtime_expression
@@ -179,9 +182,8 @@ class DSLActivities:
             activity.logger.info(f"Script executed with {output}")
 
         elif task.run.workflow:
-            activity.logger.info(
-                f"Running workflow: {task.run.workflow.namespace}.{task.run.workflow.name} v{task.run.workflow.version}"
-            )
+            raise NotImplementedError("RunTask with shell is not implemented yet.")
+
         return output
 
     async def _task_wait(self, ref: str, task: WaitTask, state: State) -> None:
@@ -436,3 +438,22 @@ class DSLActivities:
         """Evaluates a runtime expression using jq."""
         result = evaluate_runtime_expression(expression, state.variables)
         return result
+
+    @activity.defn
+    async def get_child_workflow(
+        self, ref: str, task: RunTask, state: State
+    ) -> Workflow:
+        workflow = task.run.workflow
+        try:
+            yaml_content = Path(f"agent/tests/data/{workflow.name}.yaml").read_text()
+        except Exception as e:
+            activity.logger.error(f"Unable to load workflow: {e}")
+            raise WorkflowNotFoundError(
+                namespace=workflow.namespace,
+                workflow=workflow.name,
+                version=workflow.version,
+            )
+        child_workflow_json = yaml.safe_load(yaml_content)
+        child_workflow = Workflow.model_validate(child_workflow_json)
+
+        return child_workflow
