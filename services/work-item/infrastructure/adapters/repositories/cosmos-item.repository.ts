@@ -269,7 +269,9 @@ export class CosmosItemRepository implements ItemRepository {
     const { resources: countResult } = await this.itemsContainer.items
       .query(countQuerySpec)
       .fetchAll();
-    const total = countResult[0] || 0;
+    const total = (typeof countResult[0] === 'object' && countResult[0]?.count !== undefined) 
+      ? countResult[0].count 
+      : countResult[0] || 0;
 
     // Data query with pagination
     const dataQuerySpec = {
@@ -1085,10 +1087,10 @@ export class CosmosItemRepository implements ItemRepository {
         cosmosDoc.status.statusName ||
         getWorkItemStatusName(cosmosDoc.status.statusId),
       attempts: cosmosDoc.attempts,
-      nextReviewDate: cosmosDoc.nextReviewDate,
-      createdAt: cosmosDoc.createdAt,
-      updatedAt: cosmosDoc.updatedAt,
-      deletedAt: cosmosDoc.deletedAt,
+      nextReviewDate: cosmosDoc.nextReviewDate ? new Date(cosmosDoc.nextReviewDate) : undefined,
+      createdAt: new Date(cosmosDoc.createdAt),
+      updatedAt: new Date(cosmosDoc.updatedAt),
+      deletedAt: cosmosDoc.deletedAt ? new Date(cosmosDoc.deletedAt) : undefined,
       tags: (cosmosDoc.tags || []).map((tag) => ({
         id: tag.id,
         value: tag.value,

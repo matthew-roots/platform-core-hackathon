@@ -1,5 +1,5 @@
 // scripts/initCosmos.ts
-import { PartitionKeyKind, TriggerOperation, TriggerType } from "@azure/cosmos";
+import { PartitionKeyKind } from "@azure/cosmos";
 import { getCosmosConfig } from "@roots-ai/platform-services/work-item/infrastructure/config/cosmos.config";
 
 async function main() {
