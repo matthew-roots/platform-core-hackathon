@@ -48,16 +48,16 @@ class DSLWorkflow:
     async def run(self, input: DSLInput) -> Dict[str, Any]:
         workflow.logger.info("Running DSL workflow")
         await self.handle_workflow_input()
-        await self.execute_dsl(dsl=self.dsl, state=self.state)
+        await self.execute_dsl()
         await self.handle_workflow_output()
         workflow.logger.info("DSL workflow completed")
         return self.state.variables
 
-    async def execute_dsl(self, dsl: Workflow, state: State):
+    async def execute_dsl(self):
         try:
-            task_list: TaskList = dsl.do
+            task_list: TaskList = self.dsl.do
             this_ref = ""
-            await self.execute_task_list(this_ref, task_list, state)
+            await self.execute_task_list(this_ref, task_list)
         except (
             FlowDirectiveEnd,
             FlowDirectiveExit,
@@ -69,7 +69,7 @@ class DSLWorkflow:
             )
             return
 
-    async def execute_task_list(self, ref: str, task_list: TaskList, state: State):
+    async def execute_task_list(self, ref: str, task_list: TaskList):
         goto_task = None
         completed_tasks = set()
 
@@ -87,7 +87,7 @@ class DSLWorkflow:
                         f"Resuming at task {task_name} after Goto directive."
                     )
                 this_ref = f"{ref}/{task_name}"
-                await self.execute_task(this_ref, task_obj, state)
+                await self.execute_task(this_ref, task_obj)
                 goto_task = None
                 completed_tasks.add(task_name)
 
@@ -120,35 +120,35 @@ class DSLWorkflow:
             )
             raise FlowDirectiveEnd
 
-    async def execute_task(self, ref: str, task: Task, state: State):
+    async def execute_task(self, ref: str, task: Task):
         """Executes a single task based on its type."""
         self.current_ref = ref
         self.ref_history.append(ref)
 
         # Execute DoTask in subflows
         if isinstance(task, DoTask):
-            await self.execute_task_list(ref, task.do, state)
+            await self.execute_task_list(ref, task.do)
 
         elif isinstance(task, ForTask):
             # used to iterate over a collection of items, and conditionally perform a task for each of them.
             iterrable = await workflow.execute_local_activity_method(
                 DSLActivities.runtime_expression,
-                args=[ref, task.for_.in_, state],
+                args=[ref, task.for_.in_, self.state],
                 start_to_close_timeout=timedelta(minutes=1),
             )
             for idx, value in enumerate(iterrable):
                 # add values of for.each and for.at to state if given
                 # https://github.com/serverlessworkflow/specification/blob/main/dsl-reference.md#for
                 if task.for_.at:
-                    state.variables[task.for_.at] = idx
+                    self.state.variables[task.for_.at] = idx
                 if task.for_.each:
-                    state.variables[task.for_.each] = value
+                    self.state.variables[task.for_.each] = value
                 this_ref = f"{ref}/{idx}"
                 try:
-                    await self.execute_task_list(this_ref, task.do, state)
+                    await self.execute_task_list(this_ref, task.do)
                 finally:
-                    state.variables.pop(task.for_.at, None)
-                    state.variables.pop(task.for_.each, None)
+                    self.state.variables.pop(task.for_.at, None)
+                    self.state.variables.pop(task.for_.each, None)
 
         elif isinstance(task, SwitchTask):
             # used to dynamically select and execute one of multiple alternative paths based on specified conditions
@@ -161,7 +161,7 @@ class DSLWorkflow:
 
                 jq_result = await workflow.execute_local_activity_method(
                     DSLActivities.runtime_expression,
-                    args=[ref, case_obj.when, state],
+                    args=[ref, case_obj.when, self.state],
                     start_to_close_timeout=timedelta(minutes=1),
                 )
                 if jq_result is True:
@@ -180,15 +180,15 @@ class DSLWorkflow:
             # allowing the workflow to continue without interruption.
             try:
                 this_ref = f"{ref}/try"
-                await self.execute_task_list(this_ref, task.try_, state)
+                await self.execute_task_list(this_ref, task.try_)
             except Exception as e:
                 workflow.logger.error(f"Exception in TryTask: {e}")
                 this_ref = f"{ref}/catch"
-                state.variables[task.catch.as_] = str(e)
+                self.state.variables[task.catch.as_] = str(e)
                 try:
-                    await self.execute_task_list(this_ref, task.catch.do, state)
+                    await self.execute_task_list(this_ref, task.catch.do)
                 finally:
-                    state.variables.pop(task.catch.as_, None)
+                    self.state.variables.pop(task.catch.as_, None)
 
         elif isinstance(task, RunTask) and task.run.workflow:
             workflow.logger.info(
@@ -200,12 +200,12 @@ class DSLWorkflow:
                 )
             child_workflow = await workflow.execute_local_activity_method(
                 DSLActivities.get_child_workflow,
-                args=[ref, task, state],
+                args=[ref, task, self.state],
                 start_to_close_timeout=timedelta(minutes=1),
             )
             dsl_input = DSLInput(
                 workflow=child_workflow,
-                variables=state.variables,
+                variables=self.state.variables,
             )
             workflow_id = workflow.info().workflow_id
             subflow_id = str(workflow.uuid4())
@@ -217,19 +217,19 @@ class DSLWorkflow:
                 arg=dsl_input,
                 id=this_id,
             )
-            state.variables.update(results)
+            self.state.variables.update(results)
 
         # Rest of task types
         else:
             this_state: State = await workflow.execute_activity_method(
                 DSLActivities.task,
-                args=[ref, task, state],
+                args=[ref, task, self.state],
                 start_to_close_timeout=timedelta(minutes=1),
             )
-            state.variables |= this_state.variables
+            self.state.variables |= this_state.variables
 
         # Cleanup
-        state.variables["input"] = state.variables.pop("output", None)
+        self.state.variables["input"] = self.state.variables.pop("output", None)
 
         self.handle_task_directive(task)
 
