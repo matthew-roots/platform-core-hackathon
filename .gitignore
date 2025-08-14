@@ -153,3 +153,6 @@ test_scripts/
 test_scripts/**
 .secrets*.cue
 coverage/
+
+
+.idea/
