@@ -248,6 +248,9 @@ class DSLWorkflow:
             RuntimeExpressionArg.WORKFLOW,
             RuntimeExpressionArg.RUNTIME,
         }
+        if not self.dsl.input:
+            workflow.logger.warning("No input defined for workflow.")
+            return
 
     async def handle_workflow_output(self):
         """Evaluated on Last task's transformed output and produces Transformed workflow output"""
@@ -258,6 +261,9 @@ class DSLWorkflow:
             RuntimeExpressionArg.WORKFLOW,
             RuntimeExpressionArg.RUNTIME,
         }
+        if not self.dsl.output:
+            workflow.logger.warning("No output defined for workflow.")
+            return
 
     def handle_task_directive(self, task: Task) -> None:
         """Handles the directive of a task."""
