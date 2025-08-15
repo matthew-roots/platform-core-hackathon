@@ -30,8 +30,9 @@ class DSLWorkflow:
     @workflow.init
     def __init__(self, input: DSLInput) -> None:
         self.dsl: Workflow = input.workflow
+        initial_data = {arg.value: dict() for arg in RuntimeExpressionArg}
         self.state: State = State(
-            variables=input.variables,
+            variables=initial_data | input.variables,
         )
         self.current_ref = None
         self.ref_history = []

@@ -9,6 +9,16 @@ import jq
 JQ_REGEX_PATTERN = re.compile(r"^\$\{\s*(.*?)\s*\}$")
 JQ_BODY_REGEX_PATTERN = re.compile(r"^\$\{\s*(.*?)\s*\}")
 JQ_CONTEXT_REGEX_PATTERN = re.compile(r"^\$\{\s*?")
+ADD_SYMBOLIC_BINDING_EXPR = (
+    '."$context" as $context | ."$input" as $input | '
+    '."$output" as $output | ."$secrets" as $secrets | '
+    '."$task" as $task | ."$workflow" as $workflow | '
+    '."$runtime" as $runtime | ."$authorization" as $authorization | '
+)
+DEL_SYMBOLIC_BINDING_EXPR = (
+    'del(."$context" , ."$input", ."$output", ."$secrets", '
+    '."$task", ."$workflow", ."$runtime", ."$authorization") | '
+)
 
 
 def jqreplacer(expression: Union[re.Match, str], context: dict = None) -> Optional[Any]:
@@ -18,7 +28,13 @@ def jqreplacer(expression: Union[re.Match, str], context: dict = None) -> Option
         temp = re.match(JQ_REGEX_PATTERN, expression)
         expression = temp if temp is not None else expression
     expr = expression.group(1) if isinstance(expression, re.Match) else expression
+    expr = expr.strip()
     try:
+        # Enrich the expression with context to ${RuntimeExpressionArg}
+        enrichment_expr = (
+            ADD_SYMBOLIC_BINDING_EXPR if "$" in expr else DEL_SYMBOLIC_BINDING_EXPR
+        )
+        expr = enrichment_expr + expr
         query = jq.compile(expr).input_value(context)
         return json.dumps(query.first())  # use jq to evaluate the expression
     except Exception:

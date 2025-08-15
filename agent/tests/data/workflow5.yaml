@@ -9,16 +9,16 @@ do:
       input:
         from:
           client_id: '${ .msgraph_client_id }'
-          client_secret: '${ .secrets.msgraph_client_secret }'
+          client_secret: '${ $secrets.msgraph_client_secret }'
           tenant_id: '${ .msgraph_tenant_id }'
       with:
         method: post
-        endpoint: ${ "https://login.microsoftonline.com/\(.input.tenant_id)/oauth2/v2.0/token" }
+        endpoint: ${ "https://login.microsoftonline.com/\($input.tenant_id)/oauth2/v2.0/token" }
         body:
           scope: https://graph.microsoft.com/.default
           grant_type: client_credentials
-          client_id: ${ .input.client_id }
-          client_secret: ${ .input.client_secret }
+          client_id: ${ $input.client_id }
+          client_secret: ${ $input.client_secret }
       export:
         as:
           access_token: '${ .access_token }'
@@ -27,22 +27,22 @@ do:
       call: http
       input:
         from:
-          access_token: '${ .context.access_token }'
+          access_token: '${ $context.access_token }'
           msgraph_user: '${ .msgraph_user }'
           msgraph_inbox: '${ .msgraph_inbox }'
       with:
         method: get
-        endpoint: ${ "https://graph.microsoft.com/v1.0/users/\(.input.msgraph_user)/mailFolders/\(.input.msgraph_inbox)/messages?$select=id" }
+        endpoint: ${ "https://graph.microsoft.com/v1.0/users/\($input.msgraph_user)/mailFolders/\($input.msgraph_inbox)/messages?$select=id" }
         headers:
           Prefer: IdType="ImmutableId"
-          Authorization: ${ "Bearer \(.input.access_token)" }
+          Authorization: ${ "Bearer \($input.access_token)" }
       export:
         as:
           email_ids: '${  [ .value[].id ] }'
   - triageEmails:
       switch:
         - case1:
-            when: ${ .context.email_ids | length > 0 }
+            when: ${ $context.email_ids | length > 0 }
             then: processEmail
         - default:
             then: exit
@@ -52,16 +52,16 @@ do:
             call: http
             input:
               from:
-                access_token: '${ .context.access_token }'
+                access_token: '${ $context.access_token }'
                 msgraph_user: '${ .msgraph_user }'
                 msgraph_inbox: '${ .msgraph_inbox }'
-                email_id: '${ .context.email_ids[-1] }'
+                email_id: '${ $context.email_ids[-1] }'
             with:
               method: get
-              endpoint: ${ "https://graph.microsoft.com/v1.0/users/\(.input.msgraph_user)/messages/\(.input.email_id)" }
+              endpoint: ${ "https://graph.microsoft.com/v1.0/users/\($input.msgraph_user)/messages/\($input.email_id)" }
               headers:
                 Prefer: IdType="ImmutableId"
-                Authorization: ${ "Bearer \(.input.access_token)" }
+                Authorization: ${ "Bearer \($input.access_token)" }
             output:
               as:
                 email: '${ . | pick(.id, .subject, .hasAttachments, .conversationId, .sentDateTime) }'
@@ -70,7 +70,7 @@ do:
               script:
                 language: python
                 arguments:
-                  this_email: '${ .input.email }'
+                  this_email: '${ $input.email }'
                 code: |
                   import json
                   this_email['labelName'] = f"{this_email['subject'][:100]} @ {this_email['sentDateTime']}"
@@ -104,16 +104,16 @@ do:
             call: http
             input:
               from:
-                access_token: '${ .context.access_token }'
+                access_token: '${ $context.access_token }'
                 msgraph_user: '${ .msgraph_user }'
                 msgraph_inbox: '${ .msgraph_inbox }'
-                email_id: '${ .context.email.id }'
+                email_id: '${ $context.email.id }'
             with:
               method: get
-              endpoint: ${ "https://graph.microsoft.com/v1.0/users/\(.input.msgraph_user)/messages/\(.input.email_id)/$value" }
+              endpoint: ${ "https://graph.microsoft.com/v1.0/users/\($input.msgraph_user)/messages/\($input.email_id)/$value" }
               headers:
                 Prefer: IdType="ImmutableId"
-                Authorization: ${ "Bearer \(.input.access_token)" }
+                Authorization: ${ "Bearer \($input.access_token)" }
               output: raw
             output:
               as:

@@ -34,7 +34,7 @@ async def main() -> None:
             "msgraph_client_id": "782edac9-3abc-4084-810b-44b6a8373b3b",
             "msgraph_user": "adf94d60-b8d3-4ce2-8852-f37fc0423c2c",
             "msgraph_inbox": "AAMkADBkYTRiZDMzLTY2YjEtNGRkZC04NjYyLTA0ZDQxZjIyMjY5NwAuAAAAAAASlVPPJn5aSaXpRxfuSq_2AQDTMf15KSHVTb0B1FCaCfuZAAAAAAEMAAA=",
-            "secrets": {"msgraph_client_secret": "MSGRAPH_CLIENT_SECRET"},
+            "$secrets": {"msgraph_client_secret": "MSGRAPH_CLIENT_SECRET"},
         },
     )
 
