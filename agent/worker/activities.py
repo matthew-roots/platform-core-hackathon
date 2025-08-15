@@ -266,11 +266,11 @@ class DSLActivities:
             for input_key, input_value in input_from.items():
                 jq_result = evaluate_runtime_expression(input_value, state.variables)
                 _input[input_key] = jq_result
-            state.variables["input"] = _input
+            state.variables[RuntimeExpressionArg.INPUT] = _input
 
         elif isinstance(input_from, RuntimeExpression):
             jq_result = evaluate_runtime_expression(input_from, state.variables)
-            state.variables["input"] = jq_result
+            state.variables[RuntimeExpressionArg.INPUT] = jq_result
 
     async def handle_task_output(
         self, ref: str, task: Task, state: State, result: Optional[Any] = None
@@ -316,11 +316,15 @@ class DSLActivities:
                     output_value, output_state.variables
                 )
                 output[output_key] = jq_result
-            state.variables["output"] = output or state.variables.get("output")
+            state.variables[RuntimeExpressionArg.OUTPUT] = (
+                output or state.variables.get(RuntimeExpressionArg.OUTPUT)
+            )
 
         elif isinstance(output_as, RuntimeExpression):
             jq_result = evaluate_runtime_expression(output_as, output_state.variables)
-            state.variables["output"] = jq_result or state.variables.get("output")
+            state.variables[RuntimeExpressionArg.OUTPUT] = (
+                jq_result or state.variables.get(RuntimeExpressionArg.OUTPUT)
+            )
 
     async def handle_task_export(
         self, ref: str, task: Task, state: State, result: Optional[Any] = None
@@ -372,11 +376,15 @@ class DSLActivities:
                     output_value, output_state.variables
                 )
                 output[output_key] = jq_result
-            state.variables["context"] = (state.variables.get("context") or {}) | output
+            state.variables[RuntimeExpressionArg.CONTEXT] = (
+                state.variables.get(RuntimeExpressionArg.CONTEXT) or {}
+            ) | output
 
         elif isinstance(export_as, RuntimeExpression):
             jq_result = evaluate_runtime_expression(export_as, output_state.variables)
-            state.variables["context"] = jq_result or state.variables.get("context")
+            state.variables[RuntimeExpressionArg.CONTEXT] = (
+                jq_result or state.variables.get(RuntimeExpressionArg.CONTEXT)
+            )
 
     @activity.defn
     async def task(self, ref: str, task: Task, state: State) -> State:
@@ -408,10 +416,12 @@ class DSLActivities:
 
         # Resolve secrets
         secret_service = MockSecretService()
-        original_secrets = copy.deepcopy(state.variables.get("secrets", {}))
+        original_secrets = copy.deepcopy(
+            state.variables.get(RuntimeExpressionArg.SECRETS, {})
+        )
         for key, value in original_secrets.items():
             resolved_secret = secret_service.get_secret(value)
-            state.variables["secrets"][key] = resolved_secret
+            state.variables[RuntimeExpressionArg.SECRETS][key] = resolved_secret
 
         # Pre-task actions
         await self.handle_task_condition(ref, task, state)
@@ -426,10 +436,10 @@ class DSLActivities:
         await self.handle_task_export(ref, task, state, result)
 
         # Cleanup
-        state.variables.pop("input", None)
+        state.variables.pop(RuntimeExpressionArg.INPUT, None)
 
         # Restore secrets
-        state.variables["secrets"] = original_secrets
+        state.variables[RuntimeExpressionArg.SECRETS] = original_secrets
 
         return State(variables=state.variables)
 
