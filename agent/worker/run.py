@@ -5,10 +5,10 @@ from concurrent.futures import ThreadPoolExecutor
 import aiohttp
 from temporalio.worker import Worker
 
-from agent.worker.client import get_temporal_client
-from agent.worker.activities import DSLActivities
-from agent.worker.workflows import DSLWorkflow
-from agent.config import (
+from worker.client import get_temporal_client
+from worker.activities import DSLActivities
+from worker.workflows import DSLWorkflow
+from config import (
     TEMPORAL_CLUSTER_TASK_QUEUE,
     TEMPORAL_MAX_CONCURRENT_WORKER_ACTIVITIES,
 )

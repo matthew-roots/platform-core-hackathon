@@ -5,20 +5,20 @@ import yaml
 from pathlib import Path
 from uuid import uuid4
 
-from agent.dsl.models import Workflow
-from agent.dsl.classes import DSLInput
-from agent.utils.schema_validation import validate_workflow
-from agent.worker.client import get_temporal_client
-from agent.worker.workflows import DSLWorkflow
-from agent.config import TEMPORAL_CLUSTER_TASK_QUEUE
+from dsl.models import Workflow
+from dsl.classes import DSLInput
+from utils.schema_validation import validate_workflow
+from worker.client import get_temporal_client
+from worker.workflows import DSLWorkflow
+from config import TEMPORAL_CLUSTER_TASK_QUEUE
 
 logger = logging.getLogger("agent_starter")
 
 
 async def main() -> None:
-    schema_path = Path("shared/schemas/serverlessworkflow/v1.0.0/schema.json")
+    schema_path = Path("../shared/schemas/serverlessworkflow/v1.0.0/schema.json")
     schema = json.loads(schema_path.read_text())
-    yaml_content = Path("agent/tests/data/workflow5.yaml").read_text()
+    yaml_content = Path("tests/data/workflow2.yaml").read_text()
     workflow_json = yaml.safe_load(yaml_content)
     await validate_workflow(workflow_json, schema=schema)
 

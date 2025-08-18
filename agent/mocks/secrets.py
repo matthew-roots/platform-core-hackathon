@@ -7,7 +7,7 @@ class MockSecretService:
     def __init__(self):
         from dotenv import load_dotenv
 
-        assert load_dotenv()
+        load_dotenv()
         self.secrets = {}
         self.secrets.update(os.environ)
 

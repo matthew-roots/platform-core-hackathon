@@ -1,7 +1,7 @@
 from temporalio.client import Client
 from temporalio.contrib.pydantic import pydantic_data_converter
 
-from agent.config import (
+from config import (
     TEMPORAL_CLUSTER_URL,
     TEMPORAL_CLUSTER_NAMESPACE,
     TEMPORAL_CLUSTER_API_KEY,

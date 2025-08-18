@@ -12,9 +12,9 @@ from temporalio.exceptions import ApplicationError
 with workflow.unsafe.imports_passed_through():
     import aiohttp
     from aiohttp import client_exceptions
-    from agent.dsl.classes import State, RuntimeExpressionArg
-    from agent.dsl.exceptions import DSLValidationError, WorkflowNotFoundError
-    from agent.dsl.models import (
+    from dsl.classes import State, RuntimeExpressionArg
+    from dsl.exceptions import DSLValidationError, WorkflowNotFoundError
+    from dsl.models import (
         CallHttp,
         CallTask,
         HttpOutput,
@@ -30,9 +30,9 @@ with workflow.unsafe.imports_passed_through():
         WaitTask,
         Workflow,
     )
-    from agent.utils.subprocess_execution import process_wrapper, Pipe, Process
-    from agent.utils.runtime_expression import evaluate_runtime_expression
-    from agent.mocks.secrets import MockSecretService
+    from utils.subprocess_execution import process_wrapper, Pipe, Process
+    from utils.runtime_expression import evaluate_runtime_expression
+    from mocks.secrets import MockSecretService
 
 
 class DSLActivities:

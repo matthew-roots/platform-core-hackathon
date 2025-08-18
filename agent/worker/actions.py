@@ -1,10 +1,10 @@
-from agent.dsl.exceptions import (
+from dsl.exceptions import (
     FlowDirectiveContinue,
     FlowDirectiveExit,
     FlowDirectiveEnd,
     FlowDirectiveGoto,
 )
-from agent.dsl.models import FlowDirectiveEnum
+from dsl.models import FlowDirectiveEnum
 
 
 def raise_directive(directive: str) -> None:

@@ -4,7 +4,7 @@ from typing import Dict, Any
 from temporalio import workflow
 
 with workflow.unsafe.sandbox_unrestricted():
-    from agent.dsl.models import (
+    from dsl.models import (
         Workflow,
         TaskList,
         Task,
@@ -14,8 +14,8 @@ with workflow.unsafe.sandbox_unrestricted():
         SwitchTask,
         TryTask,
     )
-    from agent.dsl.classes import DSLInput, State, RuntimeExpressionArg
-    from agent.dsl.exceptions import (
+    from dsl.classes import DSLInput, State, RuntimeExpressionArg
+    from dsl.exceptions import (
         FlowDirectiveContinue,
         FlowDirectiveExit,
         FlowDirectiveEnd,
