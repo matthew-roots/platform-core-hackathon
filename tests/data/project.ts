@@ -1,4 +1,4 @@
-import { projectService } from "@roots-ai/platform-services/tenant/backend/services/project.service";
+import { projectService } from "@roots-ai/platform-services/project/project.service";
 import { faker } from "@faker-js/faker";
 
 export async function createTestProject(

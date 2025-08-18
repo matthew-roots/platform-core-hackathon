@@ -4,7 +4,7 @@
 import log from "encore.dev/log";
 import { faker } from "@faker-js/faker";
 import { WorkItemStatus } from "@roots-ai/platform-types/work-item-status";
-import { getCosmosConfig } from "@/work-item/backend/infrastructure/config/cosmos.config";
+import { getCosmosConfig } from "@/work-item/infrastructure/config/cosmos.config";
 import { PrismaClient } from "@/db/client/client";
 import { TenantModel, ProjectModel, UserModel } from "@/db/client/models";
 import { BaseSeeder } from "./base-seeder";

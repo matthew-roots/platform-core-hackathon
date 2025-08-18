@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json.schemastore.org/tsconfig",
+  "extends": "../../tsconfig.frontend.json",
+  "compilerOptions": {
+    "allowJs": false,
+    "noFallthroughCasesInSwitch": true,
+    "noEmit": true,
+    "baseUrl": ".",
+    "paths": {
+      "@/*": ["./src/*"],
+      "@/components/*": ["./components/*"],
+      "@/hooks/*": ["src/hooks/*"]
+    }
+  },
+  "include": [
+    "src/**/*",
+    "components/**/*",
+    "src/hooks/**/*",
+    "**/*.ts",
+    "**/*.tsx"
+  ],
+  "exclude": ["node_modules", "dist", "build", "storybook-static"]
+}

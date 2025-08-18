@@ -154,6 +154,9 @@ test_scripts/**
 .secrets*.cue
 coverage/
 
+
+.idea/
+
 # Byte-compiled / optimized / DLL files
 __pycache__/
 *.py[codz]
