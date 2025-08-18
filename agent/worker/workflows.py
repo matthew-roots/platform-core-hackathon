@@ -167,14 +167,14 @@ class DSLWorkflow:
                 )
                 if jq_result is True:
                     workflow.logger.info(f"Executing SwitchCase: {case_key}")
-                    raise_directive(case_obj.then)
+                    self.handle_task_directive(case_obj)
 
             # do default case if no other case matched
             else:
                 workflow.logger.warning(
                     "No matching case found, executing default case."
                 )
-                raise_directive(case_obj.then)
+                self.handle_task_directive(case_obj)
 
         elif isinstance(task, TryTask):
             # used to attempt executing a specified task, and to handle any resulting errors gracefully,
