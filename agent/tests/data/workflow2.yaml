@@ -7,7 +7,7 @@ document:
 do:
   - simpleWait:
       wait:
-        seconds: 5
+        seconds: 1
   - greet:
       for:
         each: pet
@@ -22,7 +22,7 @@ do:
                 USERNAME: bob
                 PASSWORD: secret
               arguments:
-                greetings: 'Hello, world!'
+                greetings: 'Hello, ${ .pet }!'
                 num: 1
               code: |
                 import os
@@ -30,6 +30,12 @@ do:
                 print(greetings)
                 num += 1
             return: all
+          output:
+            as:
+              all: ${ . }
+              code: ${ .code }
+              stdout: ${ .stdout }
+              stderr: ${ .stderr}
 
   - processOrder:
       switch:
@@ -81,8 +87,12 @@ do:
             with:
               method: post
               endpoint: https://postman-echo.com/post
+              output: response
               headers:
                 step: scheduleShipping
+            output:
+              as:
+                all: ${ . }
       then: exit
 
   - handleUnknownOrderType:
