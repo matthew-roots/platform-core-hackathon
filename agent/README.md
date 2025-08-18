@@ -26,10 +26,12 @@ uv pip install -r agent/requirements.txt -r agent/requirements-dev.txt
 ### Samples
 To run the workflow starter
 ```bash
-python -m agent.worker.starter
+cd agent
+python -m worker.starter
 ```
 
 To run the worker to execute the workflow tasks
 ```bash
-python -m agent.worker.run
+cd agent
+python -m worker.run
 ```

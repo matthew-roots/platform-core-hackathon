@@ -1,0 +1,13 @@
+services:
+  agent-worker:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: agent-worker:latest
+    container_name: agent-worker
+    hostname: agent-worker
+    environment:
+      TEMPORAL_CLUSTER_URL: "http://host.docker.internal:7233"
+      TEMPORAL_CLUSTER_NAMESPACE: "default"
+      TEMPORAL_CLUSTER_API_KEY: None
+      TEMPORAL_CLUSTER_TASK_QUEUE: "local-task-queue"
