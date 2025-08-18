@@ -18,7 +18,7 @@ logger = logging.getLogger("agent_starter")
 async def main() -> None:
     schema_path = Path("../shared/schemas/serverlessworkflow/v1.0.0/schema.json")
     schema = json.loads(schema_path.read_text())
-    yaml_content = Path("tests/data/workflow2.yaml").read_text()
+    yaml_content = Path("tests/data/workflow6.yaml").read_text()
     workflow_json = yaml.safe_load(yaml_content)
     await validate_workflow(workflow_json, schema=schema)
 

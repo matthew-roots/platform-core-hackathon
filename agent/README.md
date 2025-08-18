@@ -35,3 +35,9 @@ To run the worker to execute the workflow tasks
 cd agent
 python -m worker.run
 ```
+
+Or launch the agent-workers using docker compose
+```bash
+cd agent
+docker compose up --build
+```
