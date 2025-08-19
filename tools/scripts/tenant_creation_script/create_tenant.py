@@ -74,7 +74,7 @@ def get_platform_user_id(conn):
             (user_email,)
         )
         user_id = cursor.fetchone()
-        return user_id
+        return user_id[0] if user_id else None
     except (subprocess.CalledProcessError, FileNotFoundError) as e:
         print(f"Error getting platform user ID: {e}")
         return None
