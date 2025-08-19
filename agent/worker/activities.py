@@ -160,7 +160,8 @@ class DSLActivities:
         raise NotImplementedError(f"CallTask for {task.call} is not implemented yet.")
 
     async def _task_do(self, ref: str, task: DoTask, state: State):
-        raise NotImplementedError("Could not execute DoTask from within activity")
+        # place holder to log DoTask in workflow
+        pass
 
     async def _task_run(self, ref: str, task: RunTask, state: State):
         output = None

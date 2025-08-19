@@ -1,3 +1,4 @@
+import asyncio
 from datetime import timedelta
 from typing import Dict, Any
 
@@ -56,9 +57,7 @@ class DSLWorkflow:
 
     async def execute_dsl(self):
         try:
-            task_list: TaskList = self.dsl.do
-            this_ref = ""
-            await self.execute_task_list(this_ref, task_list)
+            await self.execute_task_list("", self.dsl.do)
         except (
             FlowDirectiveEnd,
             FlowDirectiveExit,
@@ -74,7 +73,7 @@ class DSLWorkflow:
         goto_task = None
         completed_tasks = set()
 
-        for task in task_list:
+        for idx, task in enumerate(task_list):
             task_name, task_obj = next(iter(task.items()))
             if goto_task and task_name != goto_task:
                 workflow.logger.info(
@@ -87,7 +86,7 @@ class DSLWorkflow:
                     workflow.logger.info(
                         f"Resuming at task {task_name} after Goto directive."
                     )
-                this_ref = f"{ref}/{task_name}"
+                this_ref = f"{ref}/{idx}/{task_name}"
                 await self.execute_task(this_ref, task_obj)
                 goto_task = None
                 completed_tasks.add(task_name)
@@ -128,7 +127,14 @@ class DSLWorkflow:
 
         # Execute DoTask in subflows
         if isinstance(task, DoTask):
-            await self.execute_task_list(ref, task.do)
+            this_ref = f"{ref}/do"
+            do_fut = workflow.execute_activity_method(
+                DSLActivities.task,
+                args=[this_ref, task, self.state],
+                start_to_close_timeout=timedelta(minutes=1),
+            )
+            task_list_fut = self.execute_task_list(this_ref, task.do)
+            await asyncio.gather(do_fut, task_list_fut)
 
         elif isinstance(task, ForTask):
             # used to iterate over a collection of items, and conditionally perform a task for each of them.
@@ -144,9 +150,9 @@ class DSLWorkflow:
                     self.state.variables[task.for_.at] = idx
                 if task.for_.each:
                     self.state.variables[task.for_.each] = value
-                this_ref = f"{ref}/{idx}"
+                this_ref = f"{ref}/for/{idx}"
                 try:
-                    await self.execute_task_list(this_ref, task.do)
+                    await self.execute_task(this_ref, DoTask(do=task.do))
                 finally:
                     self.state.variables.pop(task.for_.at, None)
                     self.state.variables.pop(task.for_.each, None)
@@ -181,13 +187,13 @@ class DSLWorkflow:
             # allowing the workflow to continue without interruption.
             try:
                 this_ref = f"{ref}/try"
-                await self.execute_task_list(this_ref, task.try_)
+                await self.execute_task(this_ref, DoTask(do=task.try_))
             except Exception as e:
                 workflow.logger.error(f"Exception in TryTask: {e}")
                 this_ref = f"{ref}/catch"
                 self.state.variables[task.catch.as_] = str(e)
                 try:
-                    await self.execute_task_list(this_ref, task.catch.do)
+                    await self.execute_task(this_ref, DoTask(do=task.catch.do))
                 finally:
                     self.state.variables.pop(task.catch.as_, None)
 
