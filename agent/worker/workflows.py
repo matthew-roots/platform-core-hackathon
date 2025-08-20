@@ -235,7 +235,7 @@ class DSLWorkflow:
             # Transform raw output to transformed output
             transformed_output = self.state.variables.pop(RuntimeExpressionArg.OUTPUT)
             # This becomes the raw input for the next task
-            self.state.variables[RuntimeExpressionArg.INPUT] = transformed_output
+            self.state.input = transformed_output
 
         self.handle_task_directive(task)
 
