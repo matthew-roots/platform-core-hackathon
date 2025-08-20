@@ -80,6 +80,16 @@ from agent.utils.runtime_expression import evaluate_runtime_expression
             {"pets": [{"id": 1}]},
             [{"id": 1}, {"id": 2}],
         ),
+        (
+            "${ .totalPurchases > 10000 }",
+            {"totalPurchases": 50000},
+            True,
+        ),
+        (
+            "${ .totalPurchases > 10000 }",
+            {},
+            False,
+        ),
     ],
 )
 def test_evaluate_runtime_expression(expr: str, context: dict, expected: Any):
