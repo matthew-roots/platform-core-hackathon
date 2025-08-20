@@ -1,4 +1,4 @@
-from typing import Optional, Union, Dict, Any
+from typing import Optional, Dict, Any
 
 from pydantic import Field
 
@@ -31,7 +31,7 @@ class LinearBackoff(ServerlessWorkflowModel):
     )
 
 
-RetryBackoff = Union[ConstantBackoff, ExponentialBackoff, LinearBackoff]
+RetryBackoff = ConstantBackoff | ExponentialBackoff | LinearBackoff
 
 
 class RetryLimitAttempt(ServerlessWorkflowModel):

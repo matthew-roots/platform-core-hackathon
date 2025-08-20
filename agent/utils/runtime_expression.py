@@ -1,7 +1,7 @@
 import json
 import re
 from functools import partial
-from typing import Any, Optional, Union
+from typing import Any, Optional
 
 import jq
 
@@ -21,7 +21,7 @@ DEL_SYMBOLIC_BINDING_EXPR = (
 )
 
 
-def jqreplacer(expression: Union[re.Match, str], context: dict = None) -> Optional[Any]:
+def jqreplacer(expression: re.Match | str, context: dict = None) -> Optional[Any]:
     if context is None:
         context = {}
     if isinstance(expression, str):

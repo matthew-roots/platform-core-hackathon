@@ -5,6 +5,11 @@ from pydantic import Field, field_validator
 
 from .base import ServerlessWorkflowModel
 
+SEMVER_REGEX_PATTERN = re.compile(
+    r"^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-((?:0|[1-9]\d*|\d*[a-zA-Z-][0-9a-zA-Z-]*)(?:\.(?:0|[1-9]\d*|\d*[a-zA-Z-][0-9a-zA-Z-]*))*))?(?:\+([0-9a-zA-Z-]+(?:\.[0-9a-zA-Z-]+)*))?$"
+)
+NAME_REGEX_PATTERN = re.compile(r"^[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?$")
+
 
 # Document Models
 class Document(ServerlessWorkflowModel):
@@ -26,15 +31,15 @@ class Document(ServerlessWorkflowModel):
     @field_validator("dsl", "version")
     @classmethod
     def validate_semantic_version(cls, v):
-        pattern = r"^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-((?:0|[1-9]\d*|\d*[a-zA-Z-][0-9a-zA-Z-]*)(?:\.(?:0|[1-9]\d*|\d*[a-zA-Z-][0-9a-zA-Z-]*))*))?(?:\+([0-9a-zA-Z-]+(?:\.[0-9a-zA-Z-]+)*))?$"
-        if not re.match(pattern, v):
+        if not SEMVER_REGEX_PATTERN.match(v):
             raise ValueError(f"Value must be a valid semantic version: {v}")
         return v
 
     @field_validator("namespace", "name")
     @classmethod
     def validate_name_pattern(cls, v):
-        pattern = r"^[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?$"
-        if not re.match(pattern, v):
-            raise ValueError(f"Value must match pattern {pattern}: {v}")
+        if not NAME_REGEX_PATTERN.match(v):
+            raise ValueError(
+                f"Value must match pattern {NAME_REGEX_PATTERN.pattern}: {v}"
+            )
         return v

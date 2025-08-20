@@ -1,4 +1,4 @@
-from typing import List, Optional, Union
+from typing import List, Optional
 from pydantic import Field
 
 from .base import ServerlessWorkflowModel, UriTemplate
@@ -130,21 +130,21 @@ class DigestAuthenticationProperties(ServerlessWorkflowModel):
 class AuthenticationPolicy(ServerlessWorkflowModel):
     """Authentication policy definition"""
 
-    basic: Optional[
-        Union[BasicAuthenticationProperties, SecretBasedAuthenticationPolicy]
-    ] = None
+    basic: Optional[BasicAuthenticationProperties | SecretBasedAuthenticationPolicy] = (
+        None
+    )
     bearer: Optional[
-        Union[BearerAuthenticationProperties, SecretBasedAuthenticationPolicy]
+        BearerAuthenticationProperties | SecretBasedAuthenticationPolicy
     ] = None
     digest: Optional[
-        Union[DigestAuthenticationProperties, SecretBasedAuthenticationPolicy]
+        DigestAuthenticationProperties | SecretBasedAuthenticationPolicy
     ] = None
     oauth2: Optional[
-        Union[OAuth2ConnectAuthenticationProperties, SecretBasedAuthenticationPolicy]
+        OAuth2ConnectAuthenticationProperties | SecretBasedAuthenticationPolicy
     ] = None
-    oidc: Optional[
-        Union[OAuth2AuthenticationProperties, SecretBasedAuthenticationPolicy]
-    ] = None
+    oidc: Optional[OAuth2AuthenticationProperties | SecretBasedAuthenticationPolicy] = (
+        None
+    )
 
 
 class ReferenceableAuthenticationPolicy(ServerlessWorkflowModel):
@@ -155,18 +155,18 @@ class ReferenceableAuthenticationPolicy(ServerlessWorkflowModel):
     )
 
     # Can also be an inline AuthenticationPolicy
-    basic: Optional[
-        Union[BasicAuthenticationProperties, SecretBasedAuthenticationPolicy]
-    ] = None
+    basic: Optional[BasicAuthenticationProperties | SecretBasedAuthenticationPolicy] = (
+        None
+    )
     bearer: Optional[
-        Union[BearerAuthenticationProperties, SecretBasedAuthenticationPolicy]
+        BearerAuthenticationProperties | SecretBasedAuthenticationPolicy
     ] = None
     digest: Optional[
-        Union[DigestAuthenticationProperties, SecretBasedAuthenticationPolicy]
+        DigestAuthenticationProperties | SecretBasedAuthenticationPolicy
     ] = None
     oauth2: Optional[
-        Union[OAuth2ConnectAuthenticationProperties, SecretBasedAuthenticationPolicy]
+        OAuth2ConnectAuthenticationProperties | SecretBasedAuthenticationPolicy
     ] = None
-    oidc: Optional[
-        Union[OAuth2AuthenticationProperties, SecretBasedAuthenticationPolicy]
-    ] = None
+    oidc: Optional[OAuth2AuthenticationProperties | SecretBasedAuthenticationPolicy] = (
+        None
+    )

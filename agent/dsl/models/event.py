@@ -1,4 +1,4 @@
-from typing import Any, Dict, List, Optional, Union
+from typing import Any, Dict, List, Optional
 
 from pydantic import Field
 
@@ -10,23 +10,23 @@ class EventProperties(ServerlessWorkflowModel):
     """Event properties description"""
 
     id: Optional[str] = Field(None, description="The event's unique identifier")
-    source: Optional[Union[UriTemplate, RuntimeExpression]] = Field(
+    source: Optional[UriTemplate | RuntimeExpression] = Field(
         None, description="Identifies the context in which an event happened"
     )
     type: Optional[str] = Field(
         None, description="This attribute contains a value describing the type of event"
     )
-    time: Optional[Union[str, RuntimeExpression]] = Field(
+    time: Optional[str | RuntimeExpression] = Field(
         None, description="When the event occurred"
     )
     subject: Optional[str] = Field(None, description="The subject of the event")
     datacontenttype: Optional[str] = Field(
         None, description="Content type of data value"
     )
-    dataschema: Optional[Union[UriTemplate, RuntimeExpression]] = Field(
+    dataschema: Optional[UriTemplate | RuntimeExpression] = Field(
         None, description="The schema describing the event format"
     )
-    data: Optional[Union[RuntimeExpression, Any]] = Field(
+    data: Optional[RuntimeExpression | Any] = Field(
         None, description="The event's payload data"
     )
 
@@ -74,7 +74,7 @@ class AnyEventConsumptionStrategy(ServerlessWorkflowModel):
     any: List[EventFilter] = Field(
         ..., description="A list containing any of the events to consume"
     )
-    until: Optional[Union[str, "EventConsumptionStrategy"]] = Field(
+    until: Optional[str | "EventConsumptionStrategy"] = Field(
         None, description="Condition or strategy to stop listening"
     )
 
@@ -85,8 +85,8 @@ class OneEventConsumptionStrategy(ServerlessWorkflowModel):
     one: EventFilter = Field(..., description="The single event to consume")
 
 
-EventConsumptionStrategy = Union[
-    AllEventConsumptionStrategy,
-    AnyEventConsumptionStrategy,
-    OneEventConsumptionStrategy,
-]
+EventConsumptionStrategy = (
+    AllEventConsumptionStrategy
+    | AnyEventConsumptionStrategy
+    | OneEventConsumptionStrategy
+)

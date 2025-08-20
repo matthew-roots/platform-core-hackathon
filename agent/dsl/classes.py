@@ -1,6 +1,6 @@
 from dataclasses import dataclass, field
 from enum import Enum
-from typing import Dict, Any
+from typing import Any
 
 from .models import Workflow
 
@@ -8,12 +8,12 @@ from .models import Workflow
 @dataclass
 class DSLInput:
     workflow: Workflow
-    variables: Dict[str, Any] = field(default_factory=dict)
+    variables: dict[str, Any] = field(default_factory=dict)
 
 
 @dataclass
 class State:
-    variables: Dict[str, Any] = field(default_factory=dict)
+    variables: dict[str, Any] = field(default_factory=dict)
 
 
 class RuntimeExpressionArg(str, Enum):

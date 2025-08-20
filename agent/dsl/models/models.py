@@ -3,7 +3,7 @@ Pydantic models for Serverless Workflow DSL v1.0.0
 Generated from: https://serverlessworkflow.io/schemas/1.0.0/workflow.yaml
 """
 
-from typing import Dict, List, Optional, Union, Any, Literal
+from typing import Dict, List, Optional, Any, Literal
 
 from pydantic import Field, field_validator, model_validator
 
@@ -53,15 +53,13 @@ class HttpResponse(ServerlessWorkflowModel):
 class EndpointConfiguration(ServerlessWorkflowModel):
     """Endpoint configuration"""
 
-    uri: Union[UriTemplate, RuntimeExpression] = Field(
-        ..., description="The endpoint's URI"
-    )
+    uri: UriTemplate | RuntimeExpression = Field(..., description="The endpoint's URI")
     authentication: Optional[ReferenceableAuthenticationPolicy] = Field(
         None, description="The authentication policy to use"
     )
 
 
-Endpoint = Union[RuntimeExpression, UriTemplate, EndpointConfiguration]
+Endpoint = RuntimeExpression | UriTemplate | EndpointConfiguration
 
 
 # External Resource Models
@@ -91,7 +89,7 @@ class SchemaExternal(ServerlessWorkflowModel):
     )
 
 
-Schema = Union[SchemaInline, SchemaExternal]
+Schema = SchemaInline | SchemaExternal
 
 
 # Input/Output/Export Models
@@ -103,7 +101,7 @@ class Input(ServerlessWorkflowModel):
         alias="schema",
         description="The schema used to describe and validate the input",
     )
-    from_: Optional[Union[RuntimeExpression, Dict[str, Any]]] = Field(
+    from_: Optional[RuntimeExpression | Dict[str, Any]] = Field(
         None,
         alias="from",
         description="A runtime expression used to mutate and/or filter the input",
@@ -118,7 +116,7 @@ class Output(ServerlessWorkflowModel):
         alias="schema",
         description="The schema used to describe and validate the output",
     )
-    as_: Optional[Union[RuntimeExpression, Dict[str, Any]]] = Field(
+    as_: Optional[RuntimeExpression | Dict[str, Any]] = Field(
         None,
         alias="as",
         description="A runtime expression used to mutate and/or filter the output",
@@ -133,7 +131,7 @@ class Export(ServerlessWorkflowModel):
         alias="schema",
         description="The schema used to describe and validate the workflow context",
     )
-    as_: Optional[Union[RuntimeExpression, Dict[str, Any]]] = Field(
+    as_: Optional[RuntimeExpression | Dict[str, Any]] = Field(
         None,
         alias="as",
         description="A runtime expression used to export the output data to the context",
@@ -211,11 +209,11 @@ class AsyncApiMessageConsumptionPolicyUntil(ServerlessWorkflowModel):
     )
 
 
-AsyncApiMessageConsumptionPolicy = Union[
-    AsyncApiMessageConsumptionPolicyAmount,
-    AsyncApiMessageConsumptionPolicyWhile,
-    AsyncApiMessageConsumptionPolicyUntil,
-]
+AsyncApiMessageConsumptionPolicy = (
+    AsyncApiMessageConsumptionPolicyAmount
+    | AsyncApiMessageConsumptionPolicyWhile
+    | AsyncApiMessageConsumptionPolicyUntil
+)
 
 
 class SubscriptionIterator(ServerlessWorkflowModel):
@@ -363,10 +361,10 @@ class TaskBase(ServerlessWorkflowModel):
     input: Optional[Input] = Field(None, description="Configure the task's input")
     output: Optional[Output] = Field(None, description="Configure the task's output")
     export: Optional[Export] = Field(None, description="Export task output to context")
-    timeout: Optional[Union[Timeout, str]] = Field(
+    timeout: Optional[Timeout | str] = Field(
         None, description="The task's timeout configuration"
     )
-    then: Optional[Union[FlowDirectiveEnum, str]] = Field(
+    then: Optional[FlowDirectiveEnum | str] = Field(
         None, description="The flow directive to be performed upon completion"
     )
     metadata: Optional[Dict[str, Any]] = Field(
@@ -537,7 +535,7 @@ class CallFunction(TaskBase):
         return v
 
 
-CallTask = Union[CallAsyncAPI, CallGrpc, CallHttp, CallOpenApi, CallFunction]
+CallTask = CallAsyncAPI | CallGrpc | CallHttp | CallOpenApi | CallFunction
 
 
 # Other Task Models
@@ -653,7 +651,7 @@ class ListenTask(TaskBase):
 class RaiseTaskConfiguration(ServerlessWorkflowModel):
     """Raise task configuration"""
 
-    error: Union[Error, str] = Field(..., description="The error to raise")
+    error: Error | str = Field(..., description="The error to raise")
 
 
 class RaiseTask(TaskBase):
@@ -748,7 +746,7 @@ class SwitchCase(ServerlessWorkflowModel):
         None,
         description="A runtime expression used to determine whether the case matches",
     )
-    then: Union[FlowDirectiveEnum, str] = Field(
+    then: FlowDirectiveEnum | str = Field(
         ..., description="The flow directive to execute when the case matches"
     )
 
@@ -786,7 +784,7 @@ class TryTaskCatch(ServerlessWorkflowModel):
         alias="exceptWhen",
         description="A runtime expression used to determine whether not to catch the filtered error",
     )
-    retry: Optional[Union[RetryPolicy, str]] = Field(
+    retry: Optional[RetryPolicy | str] = Field(
         None, description="The retry policy to use when catching errors"
     )
     do: Optional[TaskList] = Field(
@@ -810,20 +808,20 @@ class WaitTask(TaskBase):
 
 
 # Union of all task types
-Task = Union[
-    CallTask,
-    ForkTask,
-    DoTask,
-    EmitTask,
-    ForTask,
-    ListenTask,
-    RaiseTask,
-    RunTask,
-    SetTask,
-    SwitchTask,
-    TryTask,
-    WaitTask,
-]
+Task = (
+    CallTask
+    | ForkTask
+    | DoTask
+    | EmitTask
+    | ForTask
+    | ListenTask
+    | RaiseTask
+    | RunTask
+    | SetTask
+    | SwitchTask
+    | TryTask
+    | WaitTask
+)
 
 
 # Use Models
@@ -886,7 +884,7 @@ class Workflow(ServerlessWorkflowModel):
     do: TaskList = Field(
         ..., description="Defines the task(s) the workflow must perform"
     )
-    timeout: Optional[Union[Timeout, str]] = Field(
+    timeout: Optional[Timeout | str] = Field(
         None, description="The workflow's timeout configuration"
     )
     output: Optional[Output] = Field(

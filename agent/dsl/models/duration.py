@@ -1,4 +1,4 @@
-from typing import Optional, Union
+from typing import Optional
 
 from pydantic import Field
 
@@ -17,4 +17,4 @@ class DurationInline(ServerlessWorkflowModel):
     )
 
 
-Duration = Union[DurationInline, str]  # str should match ISO 8601 pattern
+Duration = DurationInline | str  # str should match ISO 8601 pattern
