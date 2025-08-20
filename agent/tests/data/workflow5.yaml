@@ -3,6 +3,7 @@ document:
   namespace: default
   name: sales-demo
   version: 0.1.0
+
 do:
   - getToken:
       call: http
@@ -22,14 +23,18 @@ do:
       export:
         as:
           access_token: '${ .access_token }'
+          client_id: '${ .msgraph_client_id }' # export to context from initial input
+          tenant_id: '${ .msgraph_tenant_id }' # export to context from initial input
+          msgraph_user: '${ .msgraph_user }' # export to context from initial input
+          msgraph_inbox: '${ .msgraph_inbox }' # export to context from initial input
 
   - getEmailIds:
       call: http
       input:
         from:
           access_token: '${ $context.access_token }'
-          msgraph_user: '${ .msgraph_user }'
-          msgraph_inbox: '${ .msgraph_inbox }'
+          msgraph_user: '${ $context.msgraph_user }'
+          msgraph_inbox: '${ $context.msgraph_inbox }'
       with:
         method: get
         endpoint: ${ "https://graph.microsoft.com/v1.0/users/\($input.msgraph_user)/mailFolders/\($input.msgraph_inbox)/messages?$select=id" }
@@ -53,8 +58,8 @@ do:
             input:
               from:
                 access_token: '${ $context.access_token }'
-                msgraph_user: '${ .msgraph_user }'
-                msgraph_inbox: '${ .msgraph_inbox }'
+                msgraph_user: '${ $context.msgraph_user }'
+                msgraph_inbox: '${ $context.msgraph_inbox }'
                 email_id: '${ $context.email_ids[-1] }'
             with:
               method: get
@@ -66,6 +71,9 @@ do:
               as:
                 email: '${ . | pick(.id, .subject, .hasAttachments, .conversationId, .sentDateTime) }'
         - formatEmail:
+            input:
+              from:
+                email: '${ .email }'
             run:
               script:
                 language: python
@@ -105,8 +113,8 @@ do:
             input:
               from:
                 access_token: '${ $context.access_token }'
-                msgraph_user: '${ .msgraph_user }'
-                msgraph_inbox: '${ .msgraph_inbox }'
+                msgraph_user: '${ $context.msgraph_user }'
+                msgraph_inbox: '${ $context.msgraph_inbox }'
                 email_id: '${ $context.email.id }'
             with:
               method: get
