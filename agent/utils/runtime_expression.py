@@ -32,7 +32,9 @@ def jqreplacer(expression: re.Match | str, context: dict = None) -> Optional[Any
     try:
         # Enrich the expression with context to ${RuntimeExpressionArg}
         enrichment_expr = (
-            ADD_SYMBOLIC_BINDING_EXPR if "$" in expr else DEL_SYMBOLIC_BINDING_EXPR
+            (ADD_SYMBOLIC_BINDING_EXPR if "$" in expr else DEL_SYMBOLIC_BINDING_EXPR)
+            if isinstance(context, dict)
+            else ""
         )
         expr = enrichment_expr + expr
         query = jq.compile(expr).input_value(context)
