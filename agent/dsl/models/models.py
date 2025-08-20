@@ -3,7 +3,7 @@ Pydantic models for Serverless Workflow DSL v1.0.0
 Generated from: https://serverlessworkflow.io/schemas/1.0.0/workflow.yaml
 """
 
-from typing import Dict, List, Optional, Any, Literal
+from typing import List, Optional, Any, Literal
 
 from pydantic import Field, field_validator, model_validator
 
@@ -35,7 +35,7 @@ from .timeout import Timeout
 class HttpRequest(ServerlessWorkflowModel):
     method: HttpMethod
     uri: str
-    headers: Optional[Dict[str, str]]
+    headers: Optional[dict[str, str]]
 
     @field_validator("method", mode="before")
     def validate_method(cls, method) -> HttpMethod:
@@ -45,7 +45,7 @@ class HttpRequest(ServerlessWorkflowModel):
 class HttpResponse(ServerlessWorkflowModel):
     request: HttpRequest
     status_code: int = Field(..., alias="statusCode")
-    headers: Optional[Dict[str, str]]
+    headers: Optional[dict[str, str]]
     content: Optional[Any]
 
 
@@ -101,7 +101,7 @@ class Input(ServerlessWorkflowModel):
         alias="schema",
         description="The schema used to describe and validate the input",
     )
-    from_: Optional[RuntimeExpression | Dict[str, Any]] = Field(
+    from_: Optional[RuntimeExpression | dict[str, Any]] = Field(
         None,
         alias="from",
         description="A runtime expression used to mutate and/or filter the input",
@@ -116,7 +116,7 @@ class Output(ServerlessWorkflowModel):
         alias="schema",
         description="The schema used to describe and validate the output",
     )
-    as_: Optional[RuntimeExpression | Dict[str, Any]] = Field(
+    as_: Optional[RuntimeExpression | dict[str, Any]] = Field(
         None,
         alias="as",
         description="A runtime expression used to mutate and/or filter the output",
@@ -131,7 +131,7 @@ class Export(ServerlessWorkflowModel):
         alias="schema",
         description="The schema used to describe and validate the workflow context",
     )
-    as_: Optional[RuntimeExpression | Dict[str, Any]] = Field(
+    as_: Optional[RuntimeExpression | dict[str, Any]] = Field(
         None,
         alias="as",
         description="A runtime expression used to export the output data to the context",
@@ -143,7 +143,7 @@ class AsyncApiServer(ServerlessWorkflowModel):
     """AsyncAPI server configuration"""
 
     name: str = Field(..., description="The target server's name")
-    variables: Optional[Dict[str, Any]] = Field(
+    variables: Optional[dict[str, Any]] = Field(
         None, description="The target server's variables, if any"
     )
 
@@ -151,10 +151,10 @@ class AsyncApiServer(ServerlessWorkflowModel):
 class AsyncApiOutboundMessage(ServerlessWorkflowModel):
     """AsyncAPI outbound message configuration"""
 
-    payload: Optional[Dict[str, Any]] = Field(
+    payload: Optional[dict[str, Any]] = Field(
         None, description="The message's payload, if any"
     )
-    headers: Optional[Dict[str, Any]] = Field(
+    headers: Optional[dict[str, Any]] = Field(
         None, description="The message's headers, if any"
     )
 
@@ -270,10 +270,10 @@ class Script(ServerlessWorkflowModel):
     """Script configuration"""
 
     language: str = Field(..., description="The language of the script to run")
-    arguments: Optional[Dict[str, Any]] = Field(
+    arguments: Optional[dict[str, Any]] = Field(
         None, description="Arguments to use when running the script"
     )
-    environment: Optional[Dict[str, Any]] = Field(
+    environment: Optional[dict[str, Any]] = Field(
         None, description="Environment variables to use when running the script"
     )
 
@@ -306,10 +306,10 @@ class Shell(ServerlessWorkflowModel):
     """Shell command configuration"""
 
     command: str = Field(..., description="The shell command to run")
-    arguments: Optional[Dict[str, Any]] = Field(
+    arguments: Optional[dict[str, Any]] = Field(
         None, description="Arguments of the shell command"
     )
-    environment: Optional[Dict[str, Any]] = Field(
+    environment: Optional[dict[str, Any]] = Field(
         None, description="Environment variables to use"
     )
 
@@ -367,13 +367,13 @@ class TaskBase(ServerlessWorkflowModel):
     then: Optional[FlowDirectiveEnum | str] = Field(
         None, description="The flow directive to be performed upon completion"
     )
-    metadata: Optional[Dict[str, Any]] = Field(
+    metadata: Optional[dict[str, Any]] = Field(
         None, description="Additional information about the task"
     )
 
 
 # Forward declarations for Task types
-TaskList = List[Dict[str, "Task"]]
+TaskList = List[dict[str, "Task"]]
 
 
 # Call Task Models
@@ -429,7 +429,7 @@ class GrpcArguments(ServerlessWorkflowModel):
     method: str = Field(
         ..., description="The name of the method to call on the defined GRPC service"
     )
-    arguments: Optional[Dict[str, Any]] = Field(
+    arguments: Optional[dict[str, Any]] = Field(
         None, description="The arguments to call the method with"
     )
 
@@ -443,13 +443,13 @@ class HttpArguments(ServerlessWorkflowModel):
     endpoint: Endpoint = Field(
         ..., description="The HTTP endpoint to send the request to"
     )
-    headers: Optional[Dict[str, Any]] = Field(
+    headers: Optional[dict[str, Any]] = Field(
         None, description="Headers of the HTTP request to perform"
     )
     body: Optional[Any] = Field(
         None, description="The body of the HTTP request to perform"
     )
-    query: Optional[Dict[str, Any]] = Field(
+    query: Optional[dict[str, Any]] = Field(
         None, description="Query parameters of the HTTP request to perform"
     )
     output: HttpOutput = Field(
@@ -469,7 +469,7 @@ class OpenApiArguments(ServerlessWorkflowModel):
     operation_id: str = Field(
         ..., alias="operationId", description="The id of the OpenAPI operation to call"
     )
-    parameters: Optional[Dict[str, Any]] = Field(
+    parameters: Optional[dict[str, Any]] = Field(
         None, description="Parameters of the OpenAPI operation to call"
     )
     authentication: Optional[ReferenceableAuthenticationPolicy] = Field(
@@ -523,7 +523,7 @@ class CallFunction(TaskBase):
     """Function call task"""
 
     call: str = Field(..., description="The name of the function to call")
-    with_: Optional[Dict[str, Any]] = Field(
+    with_: Optional[dict[str, Any]] = Field(
         None, alias="with", description="Parameters to call the function with"
     )
 
@@ -736,7 +736,7 @@ class RunTask(TaskBase):
 class SetTask(TaskBase):
     """Set task for setting data"""
 
-    set: Dict[str, Any] = Field(..., min_length=1, description="The data to set")
+    set: dict[str, Any] = Field(..., min_length=1, description="The data to set")
 
 
 class SwitchCase(ServerlessWorkflowModel):
@@ -754,7 +754,7 @@ class SwitchCase(ServerlessWorkflowModel):
 class SwitchTask(TaskBase):
     """Switch task for conditional branching"""
 
-    switch: List[Dict[str, SwitchCase]] = Field(
+    switch: List[dict[str, SwitchCase]] = Field(
         ..., min_length=1, description="The definition of the switch to use"
     )
 
@@ -828,28 +828,28 @@ Task = (
 class Use(ServerlessWorkflowModel):
     """Workflow reusable components"""
 
-    authentications: Optional[Dict[str, AuthenticationPolicy]] = Field(
+    authentications: Optional[dict[str, AuthenticationPolicy]] = Field(
         None, description="The workflow's reusable authentication policies"
     )
-    errors: Optional[Dict[str, Error]] = Field(
+    errors: Optional[dict[str, Error]] = Field(
         None, description="The workflow's reusable errors"
     )
-    extensions: Optional[List[Dict[str, Extension]]] = Field(
+    extensions: Optional[List[dict[str, Extension]]] = Field(
         None, description="The workflow's extensions"
     )
-    functions: Optional[Dict[str, Task]] = Field(
+    functions: Optional[dict[str, Task]] = Field(
         None, description="The workflow's reusable functions"
     )
-    retries: Optional[Dict[str, RetryPolicy]] = Field(
+    retries: Optional[dict[str, RetryPolicy]] = Field(
         None, description="The workflow's reusable retry policies"
     )
     secrets: Optional[List[str]] = Field(
         None, description="The workflow's reusable secrets"
     )
-    timeouts: Optional[Dict[str, Timeout]] = Field(
+    timeouts: Optional[dict[str, Timeout]] = Field(
         None, description="The workflow's reusable timeouts"
     )
-    catalogs: Optional[Dict[str, Catalog]] = Field(
+    catalogs: Optional[dict[str, Catalog]] = Field(
         None, description="The workflow's reusable catalogs"
     )
 

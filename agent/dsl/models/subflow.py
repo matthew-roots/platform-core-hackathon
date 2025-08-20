@@ -1,4 +1,4 @@
-from typing import Dict, Any, Optional
+from typing import Any, Optional
 
 from pydantic import Field
 
@@ -14,6 +14,6 @@ class SubflowConfiguration(ServerlessWorkflowModel):
     )
     name: str = Field(..., description="The name of the workflow to run")
     version: str = Field("latest", description="The version of the workflow to run")
-    input: Optional[Dict[str, Any]] = Field(
+    input: Optional[dict[str, Any]] = Field(
         None, description="The data to pass as input to the workflow to execute"
     )

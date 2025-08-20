@@ -1,6 +1,6 @@
 import asyncio
 from datetime import timedelta
-from typing import Dict, Any
+from typing import Any
 
 from temporalio import workflow
 
@@ -47,7 +47,7 @@ class DSLWorkflow:
         return self.ref_history
 
     @workflow.run
-    async def run(self, input: DSLInput) -> Dict[str, Any]:
+    async def run(self, input: DSLInput) -> dict[str, Any]:
         workflow.logger.info("Running DSL workflow")
         await self.handle_workflow_input()
         await self.execute_dsl()

@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from typing import Any, Dict, List, Optional
+from typing import Any, List, Optional
 
 from pydantic import Field
 
@@ -56,7 +56,7 @@ class EventFilter(ServerlessWorkflowModel):
     with_: EventProperties = Field(
         ..., alias="with", description="Event filter criteria"
     )
-    correlate: Optional[Dict[str, EventFilterCorrelate]] = Field(
+    correlate: Optional[dict[str, EventFilterCorrelate]] = Field(
         None, description="Event correlation mapping"
     )
 

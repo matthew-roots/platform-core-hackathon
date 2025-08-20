@@ -1,4 +1,4 @@
-from typing import Dict, Optional, Any
+from typing import Optional, Any
 
 from pydantic import Field, field_validator
 
@@ -44,13 +44,13 @@ class Container(ServerlessWorkflowModel):
     command: Optional[str] = Field(
         None, description="The command, if any, to execute on the container"
     )
-    ports: Optional[Dict[str, Any]] = Field(
+    ports: Optional[dict[str, Any]] = Field(
         None, description="The container's port mappings, if any"
     )
-    volumes: Optional[Dict[str, Any]] = Field(
+    volumes: Optional[dict[str, Any]] = Field(
         None, description="The container's volume mappings, if any"
     )
-    environment: Optional[Dict[str, Any]] = Field(
+    environment: Optional[dict[str, Any]] = Field(
         None, description="Environment variables to use when running the container"
     )
     lifetime: Optional[ContainerLifetime] = Field(

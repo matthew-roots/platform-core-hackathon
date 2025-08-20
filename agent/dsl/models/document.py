@@ -1,5 +1,5 @@
 import re
-from typing import Any, Dict, Optional
+from typing import Any, Optional
 
 from pydantic import Field, field_validator
 
@@ -21,10 +21,10 @@ class Document(ServerlessWorkflowModel):
     version: str = Field(..., description="The workflow's semantic version")
     title: Optional[str] = Field(None, description="The workflow's title")
     summary: Optional[str] = Field(None, description="The workflow's Markdown summary")
-    tags: Optional[Dict[str, Any]] = Field(
+    tags: Optional[dict[str, Any]] = Field(
         None, description="A key/value mapping of the workflow's tags"
     )
-    metadata: Optional[Dict[str, Any]] = Field(
+    metadata: Optional[dict[str, Any]] = Field(
         None, description="Additional information about the workflow"
     )
 

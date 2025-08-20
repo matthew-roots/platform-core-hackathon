@@ -1,4 +1,4 @@
-from typing import Optional, Dict, Any
+from typing import Optional, Any
 
 from pydantic import Field
 
@@ -10,7 +10,7 @@ from .duration import Duration
 class ConstantBackoff(ServerlessWorkflowModel):
     """Constant backoff definition"""
 
-    constant: Dict[str, Any] = Field(
+    constant: dict[str, Any] = Field(
         ..., description="The definition of the constant backoff to use"
     )
 
@@ -18,7 +18,7 @@ class ConstantBackoff(ServerlessWorkflowModel):
 class ExponentialBackoff(ServerlessWorkflowModel):
     """Exponential backoff definition"""
 
-    exponential: Dict[str, Any] = Field(
+    exponential: dict[str, Any] = Field(
         ..., description="The definition of the exponential backoff to use"
     )
 
@@ -26,7 +26,7 @@ class ExponentialBackoff(ServerlessWorkflowModel):
 class LinearBackoff(ServerlessWorkflowModel):
     """Linear backoff definition"""
 
-    linear: Dict[str, Any] = Field(
+    linear: dict[str, Any] = Field(
         ..., description="The definition of the linear backoff to use"
     )
 
