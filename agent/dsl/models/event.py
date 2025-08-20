@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 from typing import Any, Dict, List, Optional
 
 from pydantic import Field
@@ -74,7 +76,7 @@ class AnyEventConsumptionStrategy(ServerlessWorkflowModel):
     any: List[EventFilter] = Field(
         ..., description="A list containing any of the events to consume"
     )
-    until: Optional[str | "EventConsumptionStrategy"] = Field(
+    until: Optional[str | EventConsumptionStrategy] = Field(
         None, description="Condition or strategy to stop listening"
     )
 
