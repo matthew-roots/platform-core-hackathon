@@ -16,6 +16,8 @@ class State:
     variables: dict[str, Any] = field(default_factory=dict)
 
     def __post_init__(self):
+        if not isinstance(self.variables, dict):
+            return
         self.variables = {
             arg.value: {} for arg in RuntimeExpressionArg
         } | self.variables

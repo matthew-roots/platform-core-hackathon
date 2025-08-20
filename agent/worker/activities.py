@@ -456,13 +456,11 @@ class DSLActivities:
         await self.handle_task_output(ref, task, state, result)
         await self.handle_task_export(ref, task, state, result)
 
-        # Cleanup
-        state.input = dict()
-
         # Restore secrets
         state.secrets = original_secrets
 
-        return State(variables=state.variables)
+        state.clear_raw_values()
+        return state
 
     @activity.defn
     async def runtime_expression(self, ref: str, expression: str, state: State) -> Any:
