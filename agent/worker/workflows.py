@@ -1,4 +1,3 @@
-import asyncio
 from datetime import timedelta
 from typing import Any
 
@@ -57,7 +56,7 @@ class DSLWorkflow:
 
     async def execute_dsl(self):
         try:
-            await self.execute_task_list("/do", self.dsl.do)
+            await self.execute_task("", DoTask(do=self.dsl.do))
         except (
             FlowDirectiveEnd,
             FlowDirectiveExit,
@@ -128,13 +127,7 @@ class DSLWorkflow:
         # Execute DoTask in subflows
         if isinstance(task, DoTask):
             this_ref = f"{ref}/do"
-            do_fut = workflow.execute_activity_method(
-                DSLActivities.task,
-                args=[this_ref, task, self.state],
-                start_to_close_timeout=timedelta(minutes=1),
-            )
-            task_list_fut = self.execute_task_list(this_ref, task.do)
-            await asyncio.gather(do_fut, task_list_fut)
+            await self.execute_task_list(this_ref, task.do)
 
         elif isinstance(task, ForTask):
             # used to iterate over a collection of items, and conditionally perform a task for each of them.

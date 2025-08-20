@@ -44,6 +44,8 @@ def jqreplacer(expression: re.Match | str, context: dict = None) -> Optional[Any
 
 
 def evaluate_runtime_expression(text: str, context: dict = None) -> Optional[Any]:
+    if (text in {"${ . }", "${.}"}) and not isinstance(context, dict):
+        return context
     if context is None:
         context = {}
     fn = partial(jqreplacer, context=context)
