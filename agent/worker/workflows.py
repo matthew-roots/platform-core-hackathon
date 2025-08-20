@@ -57,7 +57,7 @@ class DSLWorkflow:
 
     async def execute_dsl(self):
         try:
-            await self.execute_task_list("", self.dsl.do)
+            await self.execute_task_list("/do", self.dsl.do)
         except (
             FlowDirectiveEnd,
             FlowDirectiveExit,
