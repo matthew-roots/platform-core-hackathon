@@ -26,6 +26,7 @@ with workflow.unsafe.imports_passed_through():
         RunTask,
         RuntimeExpression,
         ProcessReturnType,
+        SetTask,
         Task,
         WaitTask,
         Workflow,
@@ -202,6 +203,34 @@ class DSLActivities:
             + (duration.days if duration.days else 0) * 86400  # days
         )
         await asyncio.sleep(delay)
+
+    async def _task_set(self, ref: str, task: SetTask, state: State) -> None:
+        """
+        A task used to set data.
+        https://github.com/serverlessworkflow/specification/blob/main/dsl-reference.md#set
+        """
+        # TODO: resolve expressions with greater depth
+        for key, value in task.set.items():
+            if isinstance(value, RuntimeExpression):
+                jq_result = evaluate_runtime_expression(value, state.variables)
+                state.variables[key] = jq_result
+
+            elif isinstance(value, dict):
+                state.variables[key] = {
+                    k: evaluate_runtime_expression(v, state.variables)
+                    if isinstance(v, RuntimeExpression)
+                    else v
+                    for k, v in value.items()
+                }
+            elif isinstance(value, list):
+                state.variables[key] = [
+                    evaluate_runtime_expression(item, state.variables)
+                    if isinstance(item, RuntimeExpression)
+                    else item
+                    for item in value
+                ]
+            else:
+                state.variables[key] = value
 
     async def handle_task_condition(self, ref: str, task: Task, state: State) -> None:
         """
@@ -408,6 +437,7 @@ class DSLActivities:
             DoTask: self._task_do,
             RunTask: self._task_run,
             WaitTask: self._task_wait,
+            SetTask: self._task_set,
         }
         function = function_map.get(type(task))
         if function is None:
