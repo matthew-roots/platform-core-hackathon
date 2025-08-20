@@ -229,14 +229,9 @@ class DSLWorkflow:
             self.state.variables |= this_state.variables
 
         # Cleanup
-
-        # After task execution, properly handle the transformation chain
-        if RuntimeExpressionArg.OUTPUT in self.state.variables:
-            # Transform raw output to transformed output
-            transformed_output = self.state.variables.pop(RuntimeExpressionArg.OUTPUT)
-            # This becomes the raw input for the next task
-            self.state.variables[RuntimeExpressionArg.INPUT] = transformed_output
-
+        self.state.clear_arg(RuntimeExpressionArg.INPUT)
+        self.state.clear_raw_values()
+        self.state.raw_input = self.state.pop_arg(RuntimeExpressionArg.OUTPUT)
         self.handle_task_directive(task)
 
     async def handle_workflow_input(self):

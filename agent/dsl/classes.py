@@ -15,6 +15,104 @@ class DSLInput:
 class State:
     variables: dict[str, Any] = field(default_factory=dict)
 
+    def __post_init__(self):
+        if not isinstance(self.variables, dict):
+            return
+        self.variables = {
+            arg.value: {} for arg in RuntimeExpressionArg
+        } | self.variables
+
+    def clear_raw_values(self) -> None:
+        self.variables = {
+            k: v
+            for k, v in self.variables.items()
+            if k in {arg.value for arg in RuntimeExpressionArg}
+        }
+
+    def clear_arg(self, arg: str) -> None:
+        if arg in self.variables and arg in RuntimeExpressionArg:
+            self.variables[arg] = {}
+
+    def pop_arg(self, arg: str) -> dict:
+        result = {}
+        if arg in self.variables and arg in RuntimeExpressionArg:
+            result = self.variables.pop(arg)
+            self.__set_arg_value(arg, {})
+        return result
+
+    def __get_raw_values(self) -> dict:
+        return dict(
+            filter(
+                lambda item: item[0] not in {arg.value for arg in RuntimeExpressionArg},
+                self.variables.items(),
+            )
+        )
+
+    def __get_arg_values(self) -> dict:
+        return dict(
+            filter(
+                lambda item: item[0] in {arg.value for arg in RuntimeExpressionArg},
+                self.variables.items(),
+            )
+        )
+
+    def __set_raw_value(self, value: dict) -> None:
+        self.variables = value | self.__get_arg_values()
+
+    def __set_arg_value(self, arg: str, value: dict) -> None:
+        self.variables[arg] = {}
+        if not isinstance(value, dict):
+            raise TypeError(f"Expected a dictionary for {arg}")
+        self.variables[arg] = value
+
+    @property
+    def raw_input(self) -> dict:
+        return self.__get_raw_values()
+
+    @raw_input.setter
+    def raw_input(self, value: dict) -> None:
+        self.__set_raw_value(value)
+
+    @property
+    def raw_output(self) -> dict:
+        return self.__get_raw_values()
+
+    @raw_output.setter
+    def raw_output(self, value: dict) -> None:
+        self.__set_raw_value(value)
+
+    @property
+    def context(self) -> dict:
+        return self.variables.get(RuntimeExpressionArg.CONTEXT, {})
+
+    @context.setter
+    def context(self, value: dict) -> None:
+        self.__set_arg_value(RuntimeExpressionArg.CONTEXT, value)
+
+    @property
+    def input(self) -> dict:
+        return self.variables.get(RuntimeExpressionArg.INPUT, {})
+
+    @input.setter
+    def input(self, value: dict) -> None:
+        self.__set_arg_value(RuntimeExpressionArg.INPUT, value)
+
+    @property
+    def output(self) -> dict:
+        return self.variables.get(RuntimeExpressionArg.OUTPUT, {})
+
+    @output.setter
+    def output(self, value: dict) -> None:
+        self.__set_arg_value(RuntimeExpressionArg.OUTPUT, value)
+
+    @property
+    def secrets(self) -> dict:
+        return self.variables.get(RuntimeExpressionArg.SECRETS, {})
+
+    @secrets.setter
+    def secrets(self, value: dict) -> None:
+        self.__set_arg_value(RuntimeExpressionArg.SECRETS, value)
+
 
 class RuntimeExpressionArg(str, Enum):
     """Represents different runtime expression arguments"""

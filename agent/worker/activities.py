@@ -26,6 +26,7 @@ with workflow.unsafe.imports_passed_through():
         RunTask,
         RuntimeExpression,
         ProcessReturnType,
+        SetTask,
         Task,
         WaitTask,
         Workflow,
@@ -203,6 +204,34 @@ class DSLActivities:
         )
         await asyncio.sleep(delay)
 
+    async def _task_set(self, ref: str, task: SetTask, state: State) -> None:
+        """
+        A task used to set data.
+        https://github.com/serverlessworkflow/specification/blob/main/dsl-reference.md#set
+        """
+        # TODO: resolve expressions with greater depth
+        for key, value in task.set.items():
+            if isinstance(value, RuntimeExpression):
+                jq_result = evaluate_runtime_expression(value, state.variables)
+                state.variables[key] = jq_result
+
+            elif isinstance(value, dict):
+                state.variables[key] = {
+                    k: evaluate_runtime_expression(v, state.variables)
+                    if isinstance(v, RuntimeExpression)
+                    else v
+                    for k, v in value.items()
+                }
+            elif isinstance(value, list):
+                state.variables[key] = [
+                    evaluate_runtime_expression(item, state.variables)
+                    if isinstance(item, RuntimeExpression)
+                    else item
+                    for item in value
+                ]
+            else:
+                state.variables[key] = value
+
     async def handle_task_condition(self, ref: str, task: Task, state: State) -> None:
         """
         Evaluated on Transformed task input and handles the condition of a task.
@@ -267,11 +296,11 @@ class DSLActivities:
             for input_key, input_value in input_from.items():
                 jq_result = evaluate_runtime_expression(input_value, state.variables)
                 _input[input_key] = jq_result
-            state.variables[RuntimeExpressionArg.INPUT] = _input
+            state.input = _input
 
         elif isinstance(input_from, RuntimeExpression):
             jq_result = evaluate_runtime_expression(input_from, state.variables)
-            state.variables[RuntimeExpressionArg.INPUT] = jq_result
+            state.input = jq_result
 
     async def handle_task_output(
         self, ref: str, task: Task, state: State, result: Optional[Any] = None
@@ -317,15 +346,11 @@ class DSLActivities:
                     output_value, output_state.variables
                 )
                 output[output_key] = jq_result
-            state.variables[RuntimeExpressionArg.OUTPUT] = (
-                output or state.variables.get(RuntimeExpressionArg.OUTPUT)
-            )
+            state.output = output or state.output
 
         elif isinstance(output_as, RuntimeExpression):
             jq_result = evaluate_runtime_expression(output_as, output_state.variables)
-            state.variables[RuntimeExpressionArg.OUTPUT] = (
-                jq_result or state.variables.get(RuntimeExpressionArg.OUTPUT)
-            )
+            state.output = jq_result or state.output
 
     async def handle_task_export(
         self, ref: str, task: Task, state: State, result: Optional[Any] = None
@@ -377,15 +402,11 @@ class DSLActivities:
                     output_value, output_state.variables
                 )
                 output[output_key] = jq_result
-            state.variables[RuntimeExpressionArg.CONTEXT] = (
-                state.variables.get(RuntimeExpressionArg.CONTEXT) or {}
-            ) | output
+            state.context |= output
 
         elif isinstance(export_as, RuntimeExpression):
             jq_result = evaluate_runtime_expression(export_as, output_state.variables)
-            state.variables[RuntimeExpressionArg.CONTEXT] = (
-                jq_result or state.variables.get(RuntimeExpressionArg.CONTEXT)
-            )
+            state.context = jq_result or state.context
 
     @activity.defn
     async def task(self, ref: str, task: Task, state: State) -> State:
@@ -408,6 +429,7 @@ class DSLActivities:
             DoTask: self._task_do,
             RunTask: self._task_run,
             WaitTask: self._task_wait,
+            SetTask: self._task_set,
         }
         function = function_map.get(type(task))
         if function is None:
@@ -417,12 +439,10 @@ class DSLActivities:
 
         # Resolve secrets
         secret_service = MockSecretService()
-        original_secrets = copy.deepcopy(
-            state.variables.get(RuntimeExpressionArg.SECRETS, {})
-        )
+        original_secrets = copy.deepcopy(state.secrets)
         for key, value in original_secrets.items():
             resolved_secret = secret_service.get_secret(value)
-            state.variables[RuntimeExpressionArg.SECRETS][key] = resolved_secret
+            state.secrets[key] = resolved_secret
 
         # Pre-task actions
         await self.handle_task_condition(ref, task, state)
@@ -436,13 +456,11 @@ class DSLActivities:
         await self.handle_task_output(ref, task, state, result)
         await self.handle_task_export(ref, task, state, result)
 
-        # Cleanup
-        state.variables.pop(RuntimeExpressionArg.INPUT, None)
-
         # Restore secrets
-        state.variables[RuntimeExpressionArg.SECRETS] = original_secrets
+        state.secrets = original_secrets
 
-        return State(variables=state.variables)
+        state.clear_raw_values()
+        return state
 
     @activity.defn
     async def runtime_expression(self, ref: str, expression: str, state: State) -> Any:
