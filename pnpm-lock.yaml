@@ -55,8 +55,8 @@ catalogs:
       specifier: ^3.8.4
       version: 3.8.4
     encore.dev:
-      specifier: ^1.48.12
-      version: 1.48.12
+      specifier: ^1.49.1
+      version: 1.49.1
     idb:
       specifier: ^8.0.0
       version: 8.0.3
@@ -224,7 +224,7 @@ importers:
         version: link:../../types
       encore.dev:
         specifier: 'catalog:'
-        version: 1.48.12
+        version: 1.49.1
 
   libraries:
     dependencies:
@@ -236,7 +236,7 @@ importers:
         version: link:../types
       encore.dev:
         specifier: 'catalog:'
-        version: 1.48.12
+        version: 1.49.1
 
   services:
     dependencies:
@@ -271,8 +271,8 @@ importers:
         specifier: link:db/client
         version: link:db/client
       encore.dev:
-        specifier: ^1.48.12
-        version: 1.48.12
+        specifier: ^1.49.1
+        version: 1.49.1
       graphql:
         specifier: ^16.11.0
         version: 16.11.0
@@ -360,7 +360,7 @@ importers:
     devDependencies:
       encore.dev:
         specifier: 'catalog:'
-        version: 1.48.12
+        version: 1.49.1
 
 packages:
 
@@ -2243,8 +2243,8 @@ packages:
     resolution: {integrity: sha512-i6UzDscO/XfAcNYD75CfICkmfLedpyPDdozrLMmQc5ORaQcdMoc21OnlEylMIqI7U8eniKrPMxxtj8k0vhmJhA==}
     engines: {node: '>=14'}
 
-  encore.dev@1.48.12:
-    resolution: {integrity: sha512-9oA52CPrGeI5aFqa7w5DjbF0B8uGFWoBbIm9Tp+hmo+MqgjZiEocb+z+AXZz2Mfvekuj/qClxcwNr4UdlaibJQ==}
+  encore.dev@1.49.1:
+    resolution: {integrity: sha512-LnfCm9e6Dm2lmcGbNpsqsFMW1X/Y9RZxHRIAn1aRhBFX4SXmG6JkUY3Z29lJZPTSL68PaAVnVotZswnPLgabHw==}
     engines: {node: '>=18.0.0'}
 
   end-of-stream@1.4.5:
@@ -5865,7 +5865,7 @@ snapshots:
 
   empathic@2.0.0: {}
 
-  encore.dev@1.48.12: {}
+  encore.dev@1.49.1: {}
 
   end-of-stream@1.4.5:
     dependencies:

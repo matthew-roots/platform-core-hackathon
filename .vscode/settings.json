@@ -15,7 +15,7 @@
   "coverage-gutters.coverageBaseDir": "coverage/**",
   "coverage-gutters.coverageFileNames": ["cobertura-coverage.xml"],
   "vitest.nodeEnv": {
-    "ENCORE_RUNTIME_LIB": "/opt/homebrew/Cellar/encore/1.48.12/libexec/runtimes/js/encore-runtime.node"
+    "ENCORE_RUNTIME_LIB": "/opt/homebrew/Cellar/encore/1.49.1/libexec/runtimes/js/encore-runtime.node"
   },
   "vitest.filesWatcherInclude": "**/*.{ts,tsx,js,jsx,json,vue}",
   "makefile.configureOnOpen": false
