@@ -214,6 +214,19 @@ class DSLWorkflow:
                 arg=dsl_input,
                 id=this_id,
             )
+
+            # Get child ref history
+            child_ref_history = await workflow.execute_activity(
+                DSLActivities.query_child_workflow,
+                args=[this_id, "get_ref_history"],
+                start_to_close_timeout=timedelta(seconds=30),
+            )
+
+            # Update parent ref history
+            for history in child_ref_history:
+                prefixed_history = ref + history
+                self.ref_history.append(prefixed_history)
+
             self.state.update(results)
 
         # Rest of task types

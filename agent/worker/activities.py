@@ -34,6 +34,7 @@ with workflow.unsafe.imports_passed_through():
     from utils.subprocess_execution import process_wrapper, Pipe, Process
     from utils.runtime_expression import evaluate_runtime_expression
     from mocks.secrets import MockSecretService
+    from .client import get_temporal_client
 
 
 class DSLActivities:
@@ -488,3 +489,11 @@ class DSLActivities:
         child_workflow = Workflow.model_validate(child_workflow_json)
 
         return child_workflow
+
+    @activity.defn
+    async def query_child_workflow(self, child_workflow_id: str, query: str) -> Any:
+        client = await get_temporal_client()
+        child_workflow_handle = client.get_workflow_handle(
+            workflow_id=child_workflow_id
+        )
+        return await child_workflow_handle.query(query)

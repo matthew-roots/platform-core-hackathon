@@ -39,7 +39,6 @@ async def main() -> None:
     )
 
     client = await get_temporal_client()
-
     # Execute a workflow
     logger.info("executing workflow...")
     workflow_id = str(uuid4())

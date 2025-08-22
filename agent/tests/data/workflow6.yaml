@@ -27,3 +27,13 @@ do:
               output:
                 as:
                   message: '${ .stdout }'
+  - afterSubFlow:
+      run:
+        script:
+          language: python
+          code: |
+            print("afterSubFlow logic")
+        return: all
+      output:
+        as:
+          message: ${ .stdout }
