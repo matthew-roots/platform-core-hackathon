@@ -213,24 +213,25 @@ class DSLActivities:
         for key, value in task.set.items():
             if isinstance(value, RuntimeExpression):
                 jq_result = evaluate_runtime_expression(value, state.variables)
-                state.variables[key] = jq_result
-
+                state.output[key] = jq_result
             elif isinstance(value, dict):
-                state.variables[key] = {
+                resolved_value = {
                     k: evaluate_runtime_expression(v, state.variables)
                     if isinstance(v, RuntimeExpression)
                     else v
                     for k, v in value.items()
                 }
+                state.output[key] = resolved_value
             elif isinstance(value, list):
-                state.variables[key] = [
+                resolved_value = [
                     evaluate_runtime_expression(item, state.variables)
                     if isinstance(item, RuntimeExpression)
                     else item
                     for item in value
                 ]
+                state.output[key] = resolved_value
             else:
-                state.variables[key] = value
+                state.output[key] = value
 
     async def handle_task_condition(self, ref: str, task: Task, state: State) -> None:
         """
