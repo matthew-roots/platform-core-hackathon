@@ -5,38 +5,6 @@ document:
   version: '1.0.0-8'
 
 do:
-  - simpleWait:
-      wait:
-        seconds: 1
-  - greet:
-      for:
-        each: pet
-        in: ${ .pets }
-        at: index
-      do:
-      - runScript:
-          run:
-            script:
-              language: python
-              environment:
-                USERNAME: bob
-                PASSWORD: secret
-              arguments:
-                greetings: 'Hello, ${ .pet }!'
-                num: 1
-              code: |
-                import os
-                print(os.environ)
-                print(greetings)
-                num += 1
-            return: all
-          output:
-            as:
-              all: ${ . }
-              code: ${ .code }
-              stdout: ${ .stdout }
-              stderr: ${ .stderr}
-
   - processOrder:
       switch:
         - case1:

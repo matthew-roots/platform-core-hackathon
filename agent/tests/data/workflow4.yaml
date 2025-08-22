@@ -20,3 +20,6 @@ do:
                   code: |
                     print("error in get, placeholder for exception logic")
                 return: all
+              output:
+                as:
+                  all: ${ . }
