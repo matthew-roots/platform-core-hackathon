@@ -90,6 +90,22 @@ from agent.utils.runtime_expression import evaluate_runtime_expression
             {},
             False,
         ),
+        # handle special args
+        (
+            "${ $index }",
+            {"$index": 0, "$context": {}},
+            0,
+        ),
+        (
+            "${ $number }",
+            {"$number": 1, "$context": {}},
+            1,
+        ),
+        (
+            "${ . }",
+            {"$number": 1, "$context": {}},
+            {"$number": 1},
+        ),
     ],
 )
 def test_evaluate_runtime_expression(expr: str, context: dict, expected: Any):

@@ -21,6 +21,29 @@ DEL_SYMBOLIC_BINDING_EXPR = (
 )
 
 
+def generate_symbolic_binding_expr(context: dict) -> str:
+    expr = ADD_SYMBOLIC_BINDING_EXPR
+    if not context:
+        return expr
+    reserved_keys = {
+        "$context",
+        "$input",
+        "$output",
+        "$secrets",
+        "$task",
+        "$workflow",
+        "$runtime",
+        "$authorization",
+    }
+    target_keys = filter(
+        lambda k: k.startswith("$") and k not in reserved_keys,
+        context.keys(),
+    )
+    for key in target_keys:
+        expr += f'."{key}" as {key} | '
+    return expr
+
+
 def jqreplacer(expression: re.Match | str, context: dict = None) -> Optional[Any]:
     if context is None:
         context = {}
@@ -32,7 +55,11 @@ def jqreplacer(expression: re.Match | str, context: dict = None) -> Optional[Any
     try:
         # Enrich the expression with context to ${RuntimeExpressionArg}
         enrichment_expr = (
-            (ADD_SYMBOLIC_BINDING_EXPR if "$" in expr else DEL_SYMBOLIC_BINDING_EXPR)
+            (
+                generate_symbolic_binding_expr(context)
+                if "$" in expr
+                else DEL_SYMBOLIC_BINDING_EXPR
+            )
             if isinstance(context, dict)
             else ""
         )
