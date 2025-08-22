@@ -131,12 +131,16 @@ class DSLWorkflow:
 
         elif isinstance(task, ForTask):
             # used to iterate over a collection of items, and conditionally perform a task for each of them.
-            iterrable = await workflow.execute_local_activity_method(
+            iterable = await workflow.execute_local_activity_method(
                 DSLActivities.runtime_expression,
                 args=[ref, task.for_.in_, self.state],
                 start_to_close_timeout=timedelta(minutes=1),
             )
-            for idx, value in enumerate(iterrable):
+            if not hasattr(iterable, "__iter__"):
+                workflow.logger.warning("ForTask input is not iterable")
+                return
+
+            for idx, value in enumerate(iterable):
                 # add values of for.each and for.at to state if given
                 # https://github.com/serverlessworkflow/specification/blob/main/dsl-reference.md#for
                 if task.for_.at:
