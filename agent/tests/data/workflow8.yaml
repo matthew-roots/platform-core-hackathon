@@ -1,0 +1,32 @@
+document:
+  dsl: 1.0.0
+  namespace: default
+  name: for-example
+  version: 1.0.0
+
+do:
+  - setNumbers:
+      set:
+        numbers: [ 1, 2, 3, 4 ]
+
+  - checkNumbers:
+      for:
+        each: number
+        in: ${ .numbers }
+        at: index
+      while: $number != 3 # skip number 3
+      do:
+        - oddEven:
+            run:
+              script:
+                language: python
+                arguments:
+                  n: '${ $number }'
+                  idx: '${ $index }'
+                code: |
+                  print(f"Now processing {n} at {idx=:}")
+                  print(f"Is {n} odd? {'Yes' if n % 2 != 0 else 'No'}")
+              return: all
+            output:
+              as:
+                results: ${ . }

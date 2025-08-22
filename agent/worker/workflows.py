@@ -144,11 +144,15 @@ class DSLWorkflow:
                 # add values of for.each and for.at to state if given
                 # https://github.com/serverlessworkflow/specification/blob/main/dsl-reference.md#for
                 if task.for_.at:
-                    self.state.raw_input |= {task.for_.at: idx}
+                    self.state.raw_input |= {"$" + task.for_.at: idx}
                 if task.for_.each:
-                    self.state.raw_input |= {task.for_.each: value}
+                    self.state.raw_input |= {"$" + task.for_.each: value}
                 this_ref = f"{ref}/for/{idx}"
-                await self.execute_task(this_ref, DoTask(do=task.do))
+                try:
+                    await self.execute_task(this_ref, DoTask(do=task.do))
+                finally:
+                    self.state.pop_arg("$" + task.for_.at)
+                    self.state.pop_arg("$" + task.for_.each)
 
         elif isinstance(task, SwitchTask):
             # used to dynamically select and execute one of multiple alternative paths based on specified conditions
