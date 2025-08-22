@@ -144,15 +144,11 @@ class DSLWorkflow:
                 # add values of for.each and for.at to state if given
                 # https://github.com/serverlessworkflow/specification/blob/main/dsl-reference.md#for
                 if task.for_.at:
-                    self.state.variables[task.for_.at] = idx
+                    self.state.raw_input |= {task.for_.at: idx}
                 if task.for_.each:
-                    self.state.variables[task.for_.each] = value
+                    self.state.raw_input |= {task.for_.each: value}
                 this_ref = f"{ref}/for/{idx}"
-                try:
-                    await self.execute_task(this_ref, DoTask(do=task.do))
-                finally:
-                    self.state.variables.pop(task.for_.at, None)
-                    self.state.variables.pop(task.for_.each, None)
+                await self.execute_task(this_ref, DoTask(do=task.do))
 
         elif isinstance(task, SwitchTask):
             # used to dynamically select and execute one of multiple alternative paths based on specified conditions
@@ -188,11 +184,8 @@ class DSLWorkflow:
             except Exception as e:
                 workflow.logger.error(f"Exception in TryTask: {e}")
                 this_ref = f"{ref}/catch"
-                self.state.variables[task.catch.as_] = str(e)
-                try:
-                    await self.execute_task(this_ref, DoTask(do=task.catch.do))
-                finally:
-                    self.state.variables.pop(task.catch.as_, None)
+                self.state.raw_input |= {task.catch.as_: str(e)}
+                await self.execute_task(this_ref, DoTask(do=task.catch.do))
 
         elif isinstance(task, RunTask) and task.run.workflow:
             workflow.logger.info(
@@ -221,7 +214,7 @@ class DSLWorkflow:
                 arg=dsl_input,
                 id=this_id,
             )
-            self.state.variables.update(results)
+            self.state.update(results)
 
         # Rest of task types
         else:
@@ -230,7 +223,7 @@ class DSLWorkflow:
                 args=[ref, task, self.state],
                 start_to_close_timeout=timedelta(minutes=1),
             )
-            self.state.variables |= this_state.variables
+            self.state.update(this_state.variables)
 
         # Cleanup
         self.state.clear_arg(RuntimeExpressionArg.INPUT)

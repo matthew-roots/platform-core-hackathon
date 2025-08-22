@@ -22,6 +22,9 @@ class State:
             arg.value: {} for arg in RuntimeExpressionArg
         } | self.variables
 
+    def update(self, variables: dict) -> None:
+        self.variables.update(variables)
+
     def clear_raw_values(self) -> None:
         self.variables = {
             k: v
