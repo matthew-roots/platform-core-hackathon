@@ -56,7 +56,7 @@ class DSLWorkflow:
 
     async def execute_dsl(self):
         try:
-            await self.execute_task("", DoTask(do=self.dsl.do))
+            await self.execute_task(None, DoTask(do=self.dsl.do))
         except (
             FlowDirectiveEnd,
             FlowDirectiveExit,
@@ -121,12 +121,12 @@ class DSLWorkflow:
 
     async def execute_task(self, ref: str, task: Task):
         """Executes a single task based on its type."""
-        self.current_ref = ref
-        self.ref_history.append(ref)
+        if ref:
+            self.current_ref = ref
+            self.ref_history.append(ref)
 
-        # Execute DoTask in subflows
         if isinstance(task, DoTask):
-            this_ref = f"{ref}/do"
+            this_ref = f"{ref}/do" if ref else "/do"
             await self.execute_task_list(this_ref, task.do)
 
         elif isinstance(task, ForTask):
