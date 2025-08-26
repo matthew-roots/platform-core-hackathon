@@ -243,9 +243,13 @@ class DSLWorkflow:
             self.state.update(this_state.variables)
 
         # Cleanup
-        self.state.clear_arg(RuntimeExpressionArg.INPUT)
+        # perform task cleanup routine, except for root do task
+        # in order to bubble up state to handle_workflow_output
+        if not ref and isinstance(task, DoTask):
+            return
+        self.state.clear_arg(RuntimeExpressionArg.INPUT.value)
         self.state.clear_raw_values()
-        self.state.raw_input = self.state.pop_arg(RuntimeExpressionArg.OUTPUT)
+        self.state.raw_input = self.state.pop_arg(RuntimeExpressionArg.OUTPUT.value)
         self.handle_task_directive(task)
 
     async def handle_workflow_input(self):

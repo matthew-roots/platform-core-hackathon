@@ -86,35 +86,35 @@ class State:
 
     @property
     def context(self) -> dict:
-        return self.variables.get(RuntimeExpressionArg.CONTEXT, {})
+        return self.variables.get(RuntimeExpressionArg.CONTEXT.value, {})
 
     @context.setter
     def context(self, value: dict) -> None:
-        self.__set_arg_value(RuntimeExpressionArg.CONTEXT, value)
+        self.__set_arg_value(RuntimeExpressionArg.CONTEXT.value, value)
 
     @property
     def input(self) -> dict:
-        return self.variables.get(RuntimeExpressionArg.INPUT, {})
+        return self.variables.get(RuntimeExpressionArg.INPUT.value, {})
 
     @input.setter
     def input(self, value: dict) -> None:
-        self.__set_arg_value(RuntimeExpressionArg.INPUT, value)
+        self.__set_arg_value(RuntimeExpressionArg.INPUT.value, value)
 
     @property
     def output(self) -> dict:
-        return self.variables.get(RuntimeExpressionArg.OUTPUT, {})
+        return self.variables.get(RuntimeExpressionArg.OUTPUT.value, {})
 
     @output.setter
     def output(self, value: dict) -> None:
-        self.__set_arg_value(RuntimeExpressionArg.OUTPUT, value)
+        self.__set_arg_value(RuntimeExpressionArg.OUTPUT.value, value)
 
     @property
     def secrets(self) -> dict:
-        return self.variables.get(RuntimeExpressionArg.SECRETS, {})
+        return self.variables.get(RuntimeExpressionArg.SECRETS.value, {})
 
     @secrets.setter
     def secrets(self, value: dict) -> None:
-        self.__set_arg_value(RuntimeExpressionArg.SECRETS, value)
+        self.__set_arg_value(RuntimeExpressionArg.SECRETS.value, value)
 
 
 class RuntimeExpressionArg(str, Enum):
