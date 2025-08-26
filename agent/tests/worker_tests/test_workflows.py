@@ -43,7 +43,25 @@ from utils.schema_validation import validate_workflow
                 "/do/1/checkNumbers/for/3",
                 "/do/1/checkNumbers/for/3/do/0/oddEven",
             ],
-        )
+        ),
+        (
+            Path("tests/data/workflow9.yaml"),
+            {"numbers": [5, 2, 4, 8]},
+            {
+                "$authorization": {},
+                "$context": {},
+                "$input": {},
+                "$output": {"isOdd": True},
+                "$runtime": {},
+                "$secrets": {},
+                "$task": {},
+                "$workflow": {},
+            },
+            [
+                "/do/0/setNumber",
+                "/do/1/isNumberOdd",
+            ],
+        ),
     ],
 )
 @pytest.mark.asyncio
