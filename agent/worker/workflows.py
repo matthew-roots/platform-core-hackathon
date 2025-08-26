@@ -13,6 +13,7 @@ with workflow.unsafe.sandbox_unrestricted():
         RunTask,
         SwitchTask,
         TryTask,
+        RuntimeExpression,
     )
     from dsl.classes import DSLInput, State, RuntimeExpressionArg
     from dsl.exceptions import (
@@ -20,9 +21,12 @@ with workflow.unsafe.sandbox_unrestricted():
         FlowDirectiveExit,
         FlowDirectiveEnd,
         FlowDirectiveGoto,
+        DSLValidationError,
     )
     from .actions import raise_directive
     from .activities import DSLActivities
+    from utils.runtime_expression import evaluate_runtime_expression
+    from utils.schema_validation import validate_and_raise
 
 
 @workflow.defn
@@ -47,12 +51,18 @@ class DSLWorkflow:
 
     @workflow.run
     async def run(self, input: DSLInput) -> dict[str, Any]:
-        workflow.logger.info("Running DSL workflow")
-        await self.handle_workflow_input()
-        await self.execute_dsl()
-        await self.handle_workflow_output()
-        workflow.logger.info("DSL workflow completed")
-        return self.state.variables
+        try:
+            workflow.logger.info("Running DSL workflow")
+            await self.handle_workflow_input()
+            await self.execute_dsl()
+            await self.handle_workflow_output()
+            # clear raw workflow output (from last task)
+            self.state.clear_raw_values()
+            workflow.logger.info("DSL workflow completed")
+        except DSLValidationError as e:
+            self.state.variables["$error"] = str(e)
+        finally:
+            return self.state.variables
 
     async def execute_dsl(self):
         try:
@@ -276,6 +286,29 @@ class DSLWorkflow:
         if not self.dsl.output:
             workflow.logger.warning("No output defined for workflow.")
             return
+
+        # transform raw workflow output [raw_output] -> [$output]
+        output_as = self.dsl.output.as_
+        if output_as is None:
+            return
+
+        if isinstance(output_as, dict):
+            output = {}
+            for output_key, output_value in output_as.items():
+                jq_result = evaluate_runtime_expression(
+                    output_value, self.state.variables
+                )
+                output[output_key] = jq_result
+
+        elif isinstance(output_as, RuntimeExpression):
+            output = evaluate_runtime_expression(output_as, self.state.variables)
+
+        # validate workflow $output against schema
+        output_schema = self.dsl.output.schema_
+        if output_schema and output_schema.format.lower() == "json":
+            validate_and_raise(output, output_schema.document)
+
+        self.state.output = output
 
     def handle_task_directive(self, task: Task) -> None:
         """Handles the directive of a task."""

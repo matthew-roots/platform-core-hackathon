@@ -1,5 +1,8 @@
 import aiohttp
-from jsonschema.validators import validate
+import jsonschema.exceptions
+import jsonschema.validators
+
+from dsl.exceptions import DSLValidationError
 
 
 async def get_json_schema(version: str) -> dict:
@@ -18,4 +21,14 @@ async def validate_workflow(
         if version is None:
             raise ValueError("Either schema or version must be provided.")
         schema = await get_json_schema(version)
-    validate(workflow, schema)
+    try:
+        jsonschema.validators.validate(workflow, schema)
+    except jsonschema.exceptions.ValidationError as e:
+        raise DSLValidationError(e)
+
+
+def validate_and_raise(target: dict, schema: dict):
+    try:
+        jsonschema.validators.validate(target, schema)
+    except jsonschema.exceptions.ValidationError as e:
+        raise DSLValidationError(e)
