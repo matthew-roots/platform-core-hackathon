@@ -1,0 +1,99 @@
+import uuid
+from pathlib import Path
+
+import aiohttp
+import pytest
+import yaml
+from temporalio.worker import Worker, UnsandboxedWorkflowRunner
+from temporalio.testing import WorkflowEnvironment
+
+
+from agent.worker.activities import DSLActivities
+from agent.worker.workflows import DSLWorkflow
+from agent.dsl.classes import DSLInput
+from agent.dsl.models import Workflow
+from utils.schema_validation import validate_workflow
+
+
+@pytest.mark.parametrize(
+    "workflow_path, initial_state, final_state, ref_history",
+    [
+        (
+            Path("tests/data/workflow8.yaml"),
+            {},
+            {
+                "$authorization": {},
+                "$context": {},
+                "$input": {},
+                "$output": {},
+                "$runtime": {},
+                "$secrets": {},
+                "$task": {},
+                "$workflow": {},
+            },
+            [
+                "/do/0/setNumbers",
+                "/do/1/checkNumbers",
+                "/do/1/checkNumbers/for/0",
+                "/do/1/checkNumbers/for/0/do/0/oddEven",
+                "/do/1/checkNumbers/for/1",
+                "/do/1/checkNumbers/for/1/do/0/oddEven",
+                "/do/1/checkNumbers/for/2",
+                "/do/1/checkNumbers/for/2/do/0/oddEven",
+                "/do/1/checkNumbers/for/3",
+                "/do/1/checkNumbers/for/3/do/0/oddEven",
+            ],
+        )
+    ],
+)
+@pytest.mark.asyncio
+async def test_dsl_workflow(
+    swf_schema: dict,
+    workflow_path: Path,
+    initial_state: dict,
+    final_state: dict,
+    ref_history: list[str],
+):
+    task_queue_name = str(uuid.uuid4())
+
+    yaml_content = workflow_path.read_text()
+    workflow_json = yaml.safe_load(yaml_content)
+    await validate_workflow(workflow_json, schema=swf_schema)
+
+    workflow = Workflow.model_validate(workflow_json)
+    dsl_input = DSLInput(
+        workflow=workflow,
+        variables=initial_state,
+    )
+
+    async with aiohttp.ClientSession() as session:
+        dsl_activities = DSLActivities(session=session)
+        async with await WorkflowEnvironment.start_time_skipping() as env:
+            client = env.client
+            async with Worker(
+                client,
+                task_queue=task_queue_name,
+                workflows=[DSLWorkflow],
+                activities=[
+                    dsl_activities.task,
+                    dsl_activities.runtime_expression,
+                    dsl_activities.get_child_workflow,
+                    dsl_activities.query_child_workflow,
+                ],
+                workflow_runner=UnsandboxedWorkflowRunner(),
+                debug_mode=True,
+            ):
+                handle = await client.start_workflow(
+                    workflow=DSLWorkflow.run,
+                    arg=dsl_input,
+                    id="test" + str(uuid.uuid4()),
+                    task_queue=task_queue_name,
+                )
+
+                # verify the resulting state
+                results = await handle.result()
+                assert results == final_state
+
+                # verify the path taken
+                path_taken = await handle.query(DSLWorkflow.get_ref_history)
+                assert path_taken == ref_history
