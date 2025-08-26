@@ -274,6 +274,29 @@ class DSLWorkflow:
             workflow.logger.warning("No input defined for workflow.")
             return
 
+        # validate workflow raw_input against schema
+        input_schema = self.dsl.input.schema_
+        if input_schema and input_schema.format.lower() == "json":
+            validate_and_raise(self.state.raw_input, input_schema.document)
+
+        # transform workflow input to first task input [raw_input] -> [raw_input]
+        input_from = self.dsl.input.from_
+        if input_from is None:
+            return
+
+        if isinstance(input_from, dict):
+            _input = {}
+            for input_key, input_value in input_from.items():
+                jq_result = evaluate_runtime_expression(
+                    input_value, self.state.variables
+                )
+                _input[input_key] = jq_result
+
+        elif isinstance(input_from, RuntimeExpression):
+            _input = evaluate_runtime_expression(input_from, self.state.variables)
+
+        self.state.raw_input = _input
+
     async def handle_workflow_output(self):
         """Evaluated on Last task's transformed output and produces Transformed workflow output"""
         # https://github.com/serverlessworkflow/specification/blob/main/dsl.md#runtime-expression-arguments
