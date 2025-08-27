@@ -212,10 +212,11 @@ class DSLActivities:
         https://github.com/serverlessworkflow/specification/blob/main/dsl-reference.md#set
         """
         # TODO: resolve expressions with greater depth
+        raw_output = {}
         for key, value in task.set.items():
             if isinstance(value, RuntimeExpression):
                 jq_result = evaluate_runtime_expression(value, state.variables)
-                state.output[key] = jq_result
+                raw_output[key] = jq_result
             elif isinstance(value, dict):
                 resolved_value = {
                     k: evaluate_runtime_expression(v, state.variables)
@@ -223,7 +224,7 @@ class DSLActivities:
                     else v
                     for k, v in value.items()
                 }
-                state.output[key] = resolved_value
+                raw_output[key] = resolved_value
             elif isinstance(value, list):
                 resolved_value = [
                     evaluate_runtime_expression(item, state.variables)
@@ -231,9 +232,10 @@ class DSLActivities:
                     else item
                     for item in value
                 ]
-                state.output[key] = resolved_value
+                raw_output[key] = resolved_value
             else:
-                state.output[key] = value
+                raw_output[key] = value
+        return raw_output
 
     async def handle_task_condition(self, ref: str, task: Task, state: State) -> None:
         """
@@ -286,14 +288,16 @@ class DSLActivities:
         }
         if task.input is None:
             activity.logger.warning(
-                "No input defined to handle for task, skipping input handling."
+                "No input defined to handle for task, defaulting to identity expression."
             )
+            state.input = state.raw_input
             return
         input_from = task.input.from_
         if input_from is None:
             activity.logger.warning(
-                "No input definition provided, skipping input handling."
+                "No input definition provided, defaulting to identity expression."
             )
+            state.input = state.raw_input
             return
 
         if isinstance(input_from, dict):
@@ -333,15 +337,17 @@ class DSLActivities:
         }
         if result is None or task.output is None:
             activity.logger.warning(
-                "No result or output defined to handle for task, skipping output handling."
+                "No result or output defined to handle for task, defaulting to identity expression."
             )
+            state.output = state.raw_output
             return
 
         output_as = task.output.as_
         if output_as is None:
             activity.logger.warning(
-                "No output definition provided, skipping output handling."
+                "No output definition provided, defaulting to identity expression."
             )
+            state.output = state.raw_output
             return
 
         output_state = State(
@@ -470,6 +476,9 @@ class DSLActivities:
 
             # Perform task action
             result = await function(ref, task, state)
+            state.clear_raw_values()
+            if result is None or isinstance(result, dict):
+                state.raw_output = result or {}
 
             # Post-task actions
             await self.handle_task_output(ref, task, state, result)
@@ -480,7 +489,6 @@ class DSLActivities:
 
         # Restore secrets
         state.secrets = original_secrets
-        state.clear_raw_values()
 
         return state
 

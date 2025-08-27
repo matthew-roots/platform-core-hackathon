@@ -327,12 +327,19 @@ class DSLWorkflow:
             RuntimeExpressionArg.RUNTIME,
         }
         if not self.dsl.output:
-            workflow.logger.warning("No output defined for workflow.")
+            workflow.logger.warning(
+                "No output defined for workflow, defaulting to identity expression."
+            )
+            self.state.output = self.state.raw_output
             return
 
         # transform raw workflow output [raw_output] -> [$output]
         output_as = self.dsl.output.as_
         if output_as is None:
+            workflow.logger.warning(
+                "No output definition for workflow, defaulting to identity expression."
+            )
+            self.state.output = self.state.raw_output
             return
 
         if isinstance(output_as, dict):
