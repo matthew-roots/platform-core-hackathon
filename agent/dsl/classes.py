@@ -1,6 +1,7 @@
+import json
 from dataclasses import dataclass, field
 from enum import Enum
-from typing import Any
+from typing import Any, Optional
 
 from .models import Workflow
 
@@ -115,6 +116,20 @@ class State:
     @secrets.setter
     def secrets(self, value: dict) -> None:
         self.__set_arg_value(RuntimeExpressionArg.SECRETS.value, value)
+
+    @property
+    def error(self) -> Optional[str | dict]:
+        return self.variables.get("$error")
+
+    @property
+    def error_message(self) -> Optional[str]:
+        if self.error is None:
+            return
+        return self.error if isinstance(self.error, str) else json.dumps(self.error)
+
+    @error.setter
+    def error(self, value: str | dict) -> None:
+        self.variables["$error"] = value
 
 
 class RuntimeExpressionArg(str, Enum):

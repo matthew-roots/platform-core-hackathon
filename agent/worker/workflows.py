@@ -61,7 +61,7 @@ class DSLWorkflow:
             self.state.clear_raw_values()
             workflow.logger.info("DSL workflow completed")
         except DSLValidationError as e:
-            self.state.variables["$error"] = str(e)
+            self.state.error = str(e)
         finally:
             return self.state.variables
 
