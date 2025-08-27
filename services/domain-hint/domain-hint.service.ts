@@ -1,10 +1,6 @@
 import log from "encore.dev/log";
 import { APIError } from "encore.dev/api";
 import { prisma } from "@/db/connection";
-import {
-  getDomainHintByUserEmail,
-  getDomainHintByHostname,
-} from "@/db/client/sql";
 
 export const domainHintService = {
   findByEmail: async (email: string) => {
@@ -12,17 +8,39 @@ export const domainHintService = {
     log.info("lookup by email or hostname", { email, hostname });
 
     const [user, identityProvider] = await Promise.all([
-      prisma.$queryRawTyped(getDomainHintByUserEmail(email)),
-      prisma.$queryRawTyped(getDomainHintByHostname(hostname)),
+      prisma.$queryRaw<
+        {
+          id: string | null;
+          domainHint: string | null;
+          deletedAt: Date | null;
+        }[]
+      >`
+        SELECT ip.id, ip.domain_hint as "domainHint", u.deleted_at as "deletedAt"
+        FROM identity.users u 
+        LEFT JOIN identity.user_identities ui ON ui.user_id = u.id
+        LEFT JOIN identity.identity_providers ip ON ip.id = ui.identity_provider_id
+        WHERE LOWER(u.email) = LOWER(${email})
+        AND ip.deleted_at IS NULL
+      `,
+      prisma.$queryRaw<
+        {
+          id: string;
+          domainHint: string;
+        }[]
+      >`
+        SELECT ip.id, ip.domain_hint as "domainHint"
+        FROM identity.identity_providers ip
+        WHERE LOWER(${hostname}) = ANY(LOWER(ip.hostnames::text)::text[])
+        AND ip.deleted_at IS NULL;
+      `,
     ]);
 
     let identityProviderId: string | null = null;
     let domainHint: string | null = null;
     let isDeleted = false;
 
-    // not that we expect more than one row,
-    // but I couldn't find a way to hint Prisma to return just one row
-    // and not an array
+    // If user is deleted,
+    // we need to short circuit to avoid returning domain hint
     for (const row of user) {
       if (row.deletedAt) {
         log.debug("domain hint is deleted", { email, ...row });
@@ -37,7 +55,10 @@ export const domainHintService = {
     // If no domain hint found in user, check identity provider
     if (!domainHint && identityProvider.length > 0) {
       for (const row of identityProvider) {
-        log.debug("identity provider found via hostname lookup fallback", { email, ...row });
+        log.debug("identity provider found via hostname lookup fallback", {
+          email,
+          ...row,
+        });
         identityProviderId = row.id;
         domainHint = row.domainHint;
         break;

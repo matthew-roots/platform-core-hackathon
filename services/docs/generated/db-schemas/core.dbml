@@ -53,7 +53,7 @@ Table identity_providers {
   id String [pk]
   name String [not null]
   domainHint String [not null]
-  hostnames String[] [unique, not null]
+  hostnames String[] [not null]
   createdAt DateTime [default: `now()`, not null]
   createdBy String [not null]
   updatedAt DateTime
@@ -61,6 +61,11 @@ Table identity_providers {
   deletedAt DateTime
   deletedBy String
   userIdentities user_identities [not null]
+
+  indexes {
+    (domainHint, deletedAt) [unique]
+    (hostnames, deletedAt) [unique]
+  }
 }
 
 Table permissions {
@@ -131,7 +136,7 @@ Table users {
   roles user_tenant_roles [not null]
 
   indexes {
-    (email, status) [unique]
+    (email, status, deletedAt) [unique]
   }
 }
 

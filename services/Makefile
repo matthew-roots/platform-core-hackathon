@@ -53,8 +53,8 @@ db-env:
 	export CORE_DB_URL_SHADOW="$$(encore db conn-uri core --shadow)";
 
 .PHONY: db-generate
-db-generate: db-env
-	npx prisma generate --sql
+db-generate:
+	npx prisma generate
 
 .PHONY: db-migrate
 db-migrate: db-env
