@@ -120,6 +120,9 @@ class DSLWorkflow:
                 workflow.logger.info(f"Goto directive encountered: {e.directive}")
                 goto_task = e.directive
 
+        # set last output from last task, if present
+        self.state.output = self.state.raw_output
+
         if goto_task and goto_task not in completed_tasks:
             workflow.logger.warning(f"Could not find {goto_task}, raising to parent")
             raise FlowDirectiveGoto(goto_task)
@@ -273,10 +276,6 @@ class DSLWorkflow:
             self.state.update(this_state.variables)
 
         # Cleanup
-        # perform task cleanup routine, except for root do task
-        # in order to bubble up state to handle_workflow_output
-        if not ref and isinstance(task, DoTask):
-            return
         self.state.clear_arg(RuntimeExpressionArg.INPUT.value)
         self.state.clear_raw_values()
         self.state.raw_input = self.state.pop_arg(RuntimeExpressionArg.OUTPUT.value)

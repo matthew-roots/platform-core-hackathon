@@ -1,5 +1,6 @@
 import uuid
 from pathlib import Path
+from unittest.mock import AsyncMock, patch
 
 import aiohttp
 import pytest
@@ -18,6 +19,29 @@ from utils.schema_validation import validate_workflow
 @pytest.mark.parametrize(
     "workflow_path, initial_state, final_state, ref_history",
     [
+        (
+            Path("tests/data/workflow6.yaml"),
+            {},
+            {
+                "$authorization": {},
+                "$context": {"finalMessage": "afterSubFlow logic: True"},
+                "$input": {},
+                "$output": {"message": "afterSubFlow logic: True"},
+                "$runtime": {},
+                "$secrets": {},
+                "$task": {},
+                "$workflow": {},
+            },
+            [
+                "/do/0/beforeSubFlow",
+                "/do/1/setNumbers",
+                "/do/2/trySubFlow",
+                "/do/2/trySubFlow/try/0/workflow9",
+                "/do/2/trySubFlow/try/0/workflow9/do/0/setNumber",
+                "/do/2/trySubFlow/try/0/workflow9/do/1/isNumberOdd",
+                "/do/2/trySubFlow/try/1/afterSubFlow",
+            ],
+        ),
         (
             Path("tests/data/workflow8.yaml"),
             {},
@@ -105,30 +129,34 @@ async def test_dsl_workflow(
         dsl_activities = DSLActivities(session=session)
         async with await WorkflowEnvironment.start_time_skipping() as env:
             client = env.client
-            async with Worker(
-                client,
-                task_queue=task_queue_name,
-                workflows=[DSLWorkflow],
-                activities=[
-                    dsl_activities.task,
-                    dsl_activities.runtime_expression,
-                    dsl_activities.get_child_workflow,
-                    dsl_activities.query_child_workflow,
-                ],
-                workflow_runner=UnsandboxedWorkflowRunner(),
-                debug_mode=True,
+            with patch(
+                "agent.worker.activities.get_temporal_client",
+                new=AsyncMock(return_value=client),
             ):
-                handle = await client.start_workflow(
-                    workflow=DSLWorkflow.run,
-                    arg=dsl_input,
-                    id="test" + str(uuid.uuid4()),
+                async with Worker(
+                    client,
                     task_queue=task_queue_name,
-                )
+                    workflows=[DSLWorkflow],
+                    activities=[
+                        dsl_activities.task,
+                        dsl_activities.runtime_expression,
+                        dsl_activities.get_child_workflow,
+                        dsl_activities.query_child_workflow,
+                    ],
+                    workflow_runner=UnsandboxedWorkflowRunner(),
+                    debug_mode=True,
+                ):
+                    handle = await client.start_workflow(
+                        workflow=DSLWorkflow.run,
+                        arg=dsl_input,
+                        id="test" + str(uuid.uuid4()),
+                        task_queue=task_queue_name,
+                    )
 
-                # verify the resulting state
-                results = await handle.result()
-                assert results == final_state
+                    # verify the resulting state
+                    results = await handle.result()
+                    assert results == final_state
 
-                # verify the path taken
-                path_taken = await handle.query(DSLWorkflow.get_ref_history)
-                assert path_taken == ref_history
+                    # verify the path taken
+                    path_taken = await handle.query(DSLWorkflow.get_ref_history)
+                    assert path_taken == ref_history
