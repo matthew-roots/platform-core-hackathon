@@ -31,6 +31,7 @@ with workflow.unsafe.imports_passed_through():
         WaitTask,
         Workflow,
     )
+    from utils.schema_validation import validate_and_raise
     from utils.subprocess_execution import process_wrapper, Pipe, Process
     from utils.runtime_expression import evaluate_runtime_expression
     from mocks.secrets import MockSecretService
@@ -257,8 +258,10 @@ class DSLActivities:
         if not task.input:
             return
         try:
-            # TODO: add validation of $input against task.input.schema_
-            pass
+            # validate raw_input against task.input.schema_
+            input_schema = task.input.schema_
+            if input_schema and input_schema.format.lower() == "json":
+                validate_and_raise(state.raw_input, input_schema.document)
         except Exception as e:
             activity.logger.error(f"Task input schema validation failed for {ref}: {e}")
             raise DSLValidationError(str(e))
@@ -296,7 +299,11 @@ class DSLActivities:
         if isinstance(input_from, dict):
             _input = {}
             for input_key, input_value in input_from.items():
-                jq_result = evaluate_runtime_expression(input_value, state.variables)
+                jq_result = (
+                    evaluate_runtime_expression(input_value, state.variables)
+                    if isinstance(input_value, RuntimeExpression)
+                    else input_value
+                )
                 _input[input_key] = jq_result
             state.input = _input
 
@@ -344,8 +351,10 @@ class DSLActivities:
         if isinstance(output_as, dict):
             output = {}
             for output_key, output_value in output_as.items():
-                jq_result = evaluate_runtime_expression(
-                    output_value, output_state.variables
+                jq_result = (
+                    evaluate_runtime_expression(output_value, output_state.variables)
+                    if isinstance(output_value, RuntimeExpression)
+                    else output_value
                 )
                 output[output_key] = jq_result
             state.output = output or state.output
@@ -353,6 +362,11 @@ class DSLActivities:
         elif isinstance(output_as, RuntimeExpression):
             jq_result = evaluate_runtime_expression(output_as, output_state.variables)
             state.output = jq_result or state.output
+
+        # validate $output against task.output.schema_
+        output_schema = task.output.schema_
+        if output_schema and output_schema.format.lower() == "json":
+            validate_and_raise(state.output, output_schema.document)
 
     async def handle_task_export(
         self, ref: str, task: Task, state: State, result: Optional[Any] = None
@@ -384,15 +398,6 @@ class DSLActivities:
             )
             return
 
-        try:
-            # TODO: add validation of $output against task.output.schema_
-            pass
-        except Exception as e:
-            activity.logger.error(
-                f"Task output schema validation failed for {ref}: {e}"
-            )
-            raise DSLValidationError(str(e))
-
         output_state = State(
             variables=(state.variables | result) if isinstance(result, dict) else result
         )
@@ -409,6 +414,17 @@ class DSLActivities:
         elif isinstance(export_as, RuntimeExpression):
             jq_result = evaluate_runtime_expression(export_as, output_state.variables)
             state.context = jq_result or state.context
+
+        try:
+            # validate $context against task.export.schema_
+            export_schema = task.export.schema_
+            if export_schema and export_schema.format.lower() == "json":
+                validate_and_raise(state.context, export_schema.document)
+        except Exception as e:
+            activity.logger.error(
+                f"Task output schema validation failed for {ref}: {e}"
+            )
+            raise DSLValidationError(str(e))
 
     @activity.defn
     async def task(self, ref: str, task: Task, state: State) -> State:
@@ -446,22 +462,26 @@ class DSLActivities:
             resolved_secret = secret_service.get_secret(value)
             state.secrets[key] = resolved_secret
 
-        # Pre-task actions
-        await self.handle_task_condition(ref, task, state)
-        await self.handle_task_import(ref, task, state)
-        await self.handle_task_input(ref, task, state)
+        try:
+            # Pre-task actions
+            await self.handle_task_import(ref, task, state)
+            await self.handle_task_input(ref, task, state)
+            await self.handle_task_condition(ref, task, state)
 
-        # Perform task action
-        result = await function(ref, task, state)
+            # Perform task action
+            result = await function(ref, task, state)
 
-        # Post-task actions
-        await self.handle_task_output(ref, task, state, result)
-        await self.handle_task_export(ref, task, state, result)
+            # Post-task actions
+            await self.handle_task_output(ref, task, state, result)
+            await self.handle_task_export(ref, task, state, result)
+
+        except DSLValidationError as e:
+            raise ApplicationError(message=str(e), non_retryable=True)
 
         # Restore secrets
         state.secrets = original_secrets
-
         state.clear_raw_values()
+
         return state
 
     @activity.defn
