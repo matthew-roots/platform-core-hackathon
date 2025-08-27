@@ -62,6 +62,23 @@ from utils.schema_validation import validate_workflow
                 "/do/1/isNumberOdd",
             ],
         ),
+        (
+            Path("tests/data/workflow10.yaml"),
+            {"numbers": [5, 2, 4, 8]},
+            {
+                "$authorization": {},
+                "$context": {"ex": 1000},
+                "$input": {},
+                "$output": {"result": True, "x": 1000},
+                "$runtime": {},
+                "$secrets": {},
+                "$task": {},
+                "$workflow": {},
+            },
+            [
+                "/do/0/isNumberOdd",
+            ],
+        ),
     ],
 )
 @pytest.mark.asyncio
