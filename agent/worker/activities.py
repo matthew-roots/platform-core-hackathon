@@ -492,6 +492,7 @@ class DSLActivities:
 
     @activity.defn
     async def query_child_workflow(self, child_workflow_id: str, query: str) -> Any:
+        # TODO: handle how function is executed for pytest context
         client = await get_temporal_client()
         child_workflow_handle = client.get_workflow_handle(
             workflow_id=child_workflow_id

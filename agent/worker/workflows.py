@@ -14,6 +14,7 @@ with workflow.unsafe.sandbox_unrestricted():
         SwitchTask,
         TryTask,
         RuntimeExpression,
+        ProcessReturnType,
     )
     from dsl.classes import DSLInput, State, RuntimeExpressionArg
     from dsl.exceptions import (
@@ -214,9 +215,25 @@ class DSLWorkflow:
                 args=[ref, task, self.state],
                 start_to_close_timeout=timedelta(minutes=1),
             )
+            subflow_input = task.run.workflow.input
+            subflow_variables = {}
+            if subflow_input:
+                # evaluate subflow input if given
+                if isinstance(subflow_input, dict):
+                    for input_key, input_value in subflow_input.items():
+                        jq_result = evaluate_runtime_expression(
+                            input_value, self.state.variables
+                        )
+                        subflow_variables |= {input_key: jq_result}
+
+                elif isinstance(subflow_input, RuntimeExpression):
+                    subflow_variables = evaluate_runtime_expression(
+                        subflow_input, self.state
+                    )
+
             dsl_input = DSLInput(
                 workflow=child_workflow,
-                variables=self.state.variables,
+                variables=subflow_variables,
             )
             workflow_id = workflow.info().workflow_id
             subflow_id = str(workflow.uuid4())
@@ -230,7 +247,7 @@ class DSLWorkflow:
             )
 
             # Get child ref history
-            child_ref_history = await workflow.execute_activity(
+            child_ref_history = await workflow.execute_local_activity(
                 DSLActivities.query_child_workflow,
                 args=[this_id, "get_ref_history"],
                 start_to_close_timeout=timedelta(seconds=30),
@@ -241,7 +258,10 @@ class DSLWorkflow:
                 prefixed_history = ref + history
                 self.ref_history.append(prefixed_history)
 
-            self.state.update(results)
+            output_state = State(variables=results)
+            # TODO: handle other process return types
+            if task.run.return_ == ProcessReturnType.STDOUT.value:
+                self.state.output = output_state.output
 
         # Rest of task types
         else:

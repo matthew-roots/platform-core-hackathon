@@ -4,14 +4,48 @@ document:
   name: call-subflow
   version: 0.1.0
 do:
+  - beforeSubFlow:
+      run:
+          script:
+            language: python
+            code: |
+              print("beforeSubFlow logic")
+          return: all
+      output:
+        as:
+          message: ${ .stdout }
+
+  - setNumbers:
+      set:
+        numbers: [5, 4, 3, 2]
+
   - trySubFlow:
       try:
-        - workflow5:
+        - workflow9:
             run:
               workflow:
                 namespace: default
-                name: workflow5
+                name: workflow9
                 version: 1.0.0
+                input:
+                  numbers: ${ .numbers }
+              return: stdout
+        - afterSubFlow:
+            run:
+              script:
+                language: python
+                arguments:
+                  result: ${ .isOdd }
+                code: |
+                  print(f"afterSubFlow logic: {result}")
+              return: all
+            output:
+              as:
+                message: ${ .stdout }
+            export:
+              as:
+                finalMessage: ${ $output.message }
+
       catch:
         as: error
         do:
@@ -27,13 +61,3 @@ do:
               output:
                 as:
                   message: '${ .stdout }'
-  - afterSubFlow:
-      run:
-        script:
-          language: python
-          code: |
-            print("afterSubFlow logic")
-        return: all
-      output:
-        as:
-          message: ${ .stdout }
