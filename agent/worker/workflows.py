@@ -195,7 +195,7 @@ class DSLWorkflow:
             # allowing the workflow to continue without interruption.
             try:
                 this_ref = f"{ref}/try"
-                await self.execute_task(this_ref, DoTask(do=task.try_))
+                await self.execute_task_list(this_ref, task.try_)
             except Exception as e:
                 workflow.logger.error(f"Exception in TryTask: {e}")
                 this_ref = f"{ref}/catch"
