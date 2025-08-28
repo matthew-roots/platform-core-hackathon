@@ -1,0 +1,6 @@
+commitizen
+coverage
+pre-commit
+pytest
+pytest-asyncio
+ruff

@@ -1,0 +1,28 @@
+*.env
+*.yaml
+*.md
+.vscode
+.venv
+.azure
+.ruff_cache
+
+# Docker
+docker-compose.yml
+Dockerfile
+.docker
+.dockerignore
+
+# Git
+.git
+.github
+.gitignore
+.gitattributes
+
+# Byte-compiled / optimized / DLL files
+**/__pycache__/
+*.py[codz]
+*$py.class
+
+# Project files
+# tests
+requirements-dev.txt

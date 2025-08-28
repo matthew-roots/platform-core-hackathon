@@ -8,7 +8,12 @@
   },
   "[markdown]": {
     "editor.defaultFormatter": "DavidAnson.vscode-markdownlint",
-    "editor.rulers": [{ "column": 120, "color": "#ff0000c0" }]
+    "editor.rulers": [
+      {
+        "column": 120,
+        "color": "#ff0000c0"
+      }
+    ]
   },
   "coverage-gutters.showGutterCoverage": false,
   "coverage-gutters.showLineCoverage": true,
@@ -18,5 +23,9 @@
     "ENCORE_RUNTIME_LIB": "/opt/homebrew/Cellar/encore/1.49.1/libexec/runtimes/js/encore-runtime.node"
   },
   "vitest.filesWatcherInclude": "**/*.{ts,tsx,js,jsx,json,vue}",
-  "makefile.configureOnOpen": false
+  "makefile.configureOnOpen": false,
+  "python.testing.pytestArgs": ["."],
+  "python.testing.unittestEnabled": false,
+  "python.testing.pytestEnabled": true,
+  "python.testing.cwd": "${workspaceFolder}/agent"
 }

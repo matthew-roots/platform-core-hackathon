@@ -1,0 +1,17 @@
+document:
+  dsl: 1.0.0
+  namespace: default
+  name: set-basic
+  version: 0.1.0
+do:
+  - initialData:
+      set:
+        user:
+          name: "Bob"
+          id: 100
+        status: "active"
+        numbers: [1, 2, 3]
+
+  - additionalData:
+      set:
+        winners: ["${ .user.name }"]

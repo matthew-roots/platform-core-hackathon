@@ -1,0 +1,54 @@
+import asyncio
+import logging
+from concurrent.futures import ThreadPoolExecutor
+
+import aiohttp
+from temporalio.worker import Worker
+
+from worker.client import get_temporal_client
+from worker.activities import DSLActivities
+from worker.workflows import DSLWorkflow
+from config import (
+    TEMPORAL_CLUSTER_TASK_QUEUE,
+    TEMPORAL_MAX_CONCURRENT_WORKER_ACTIVITIES,
+)
+
+logger = logging.getLogger("agent_worker")
+
+interrupt_event = asyncio.Event()
+
+
+async def main() -> None:
+    client = await get_temporal_client()
+    max_concurrent_activities = TEMPORAL_MAX_CONCURRENT_WORKER_ACTIVITIES
+    with ThreadPoolExecutor(max_workers=max_concurrent_activities) as executor:
+        async with aiohttp.ClientSession() as session:
+            dsl_activities = DSLActivities(session=session)
+            activities = [
+                dsl_activities.task,
+                dsl_activities.runtime_expression,
+                dsl_activities.get_child_workflow,
+                dsl_activities.query_child_workflow,
+            ]
+            async with Worker(
+                client,
+                task_queue=TEMPORAL_CLUSTER_TASK_QUEUE,
+                workflows=[DSLWorkflow],
+                activities=activities,
+                activity_executor=executor,
+                max_concurrent_activities=max_concurrent_activities,
+            ):
+                # Wait until interrupted
+                logger.warning("Worker started, ctrl+c to exit")
+                await interrupt_event.wait()
+                logger.warning("Shutting down")
+
+
+if __name__ == "__main__":
+    logging.basicConfig(level=logging.INFO)
+    loop = asyncio.new_event_loop()
+    try:
+        loop.run_until_complete(main())
+    except KeyboardInterrupt:
+        interrupt_event.set()
+        loop.run_until_complete(loop.shutdown_asyncgens())

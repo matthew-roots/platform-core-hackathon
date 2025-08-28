@@ -1,0 +1,28 @@
+document:
+  dsl: '1.0.0'
+  namespace: default
+  name: call-http
+  version: '1.0.0'
+do:
+  - get:
+      call: http
+      with:
+        method: get
+        endpoint: https://postman-echo.com/get
+  - post:
+      call: http
+      with:
+        method: post
+        endpoint: https://postman-echo.com/post
+        body:
+          key1: value1
+          key2: value2
+        headers:
+          Content-Type: application/json
+      output:
+        as:
+          responseBody: ${ .content }
+          responseHeaders: ${ .headers }
+  - simpleWait:
+      wait:
+        seconds: 1

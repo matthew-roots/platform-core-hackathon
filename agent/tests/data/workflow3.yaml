@@ -1,0 +1,22 @@
+document:
+  dsl: '1.0.0'
+  namespace: test
+  name: call-example
+  version: '0.1.0'
+do:
+  - getPet:
+      call: http
+      with:
+        method: get
+        endpoint: https://petstore.swagger.io/v2/pet/2
+        output: response
+        headers:
+          Content-Type: application/json
+      output:
+        as:
+          petId: ${ .content.id + 100 }
+          name: ${ .content.name }
+          nameLength: ${ .content.name | length }
+          categoryName: ${ .content.category.name == "dog" }
+          content: ${ .content }
+          all: ${ . }

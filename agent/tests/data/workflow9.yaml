@@ -1,0 +1,57 @@
+document:
+  dsl: 1.0.0
+  namespace: default
+  name: workflow-input-output
+  version: 1.0.0
+
+input:
+  schema:
+      format: json
+      document:
+        type: object
+        required: ["numbers"]
+        properties:
+          numbers:
+            type: array
+            items:
+              type: integer
+  # [using runtime expression]
+  # from: "${ {numbers: .numbers } }"
+  # [using key-value expression]
+  from:
+    numbers: ${ .numbers }
+
+output:
+  # [using key-value definition]
+  # as:
+  #   isOdd: ${ .result }
+  # [using runtime expression]
+  as: "${ {isOdd: .result } }"
+  schema:
+    format: json
+    document:
+      type: object
+      required: ["isOdd"]
+      properties:
+        isOdd:
+          type: boolean
+
+do:
+  - setNumber:
+      set:
+        number: ${ .numbers[0] }
+
+  - isNumberOdd:
+      run:
+        script:
+          language: python
+          arguments:
+            n: ${ .number }
+          code: |
+            import json
+            result = n % 2 != 0
+            print(json.dumps(result))
+        return: all
+      output:
+        as:
+          result: ${ .stdout  | fromjson }

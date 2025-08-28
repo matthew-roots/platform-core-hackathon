@@ -1,0 +1,56 @@
+document:
+  dsl: 1.0.0
+  namespace: default
+  name: task-input-output
+  version: 1.0.0
+
+do:
+  - isNumberOdd:
+      input:
+        schema:
+            format: json
+            document:
+              type: object
+              required: ["numbers"]
+              properties:
+                numbers:
+                  type: array
+                  items:
+                    type: integer
+        from:
+          nums: ${ .numbers }
+      run:
+        script:
+          language: python
+          arguments:
+            n: ${ $input.nums[0] }
+          code: |
+            import json
+            result = n % 2 != 0
+            print(json.dumps(result))
+        return: all
+      output:
+        as:
+          result: ${ .stdout  | fromjson }
+          x: 1000
+        schema:
+          format: json
+          document:
+            type: object
+            required: ["result", "x"]
+            properties:
+              result:
+                type: boolean
+              x:
+                type: integer
+      export:
+        as:
+          ex: ${ $output.x }
+        schema:
+          format: json
+          document:
+            type: object
+            required: ["ex"]
+            properties:
+              ex:
+                type: integer
