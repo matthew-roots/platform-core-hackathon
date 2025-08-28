@@ -405,7 +405,9 @@ class DSLActivities:
             return
 
         output_state = State(
-            variables=(state.variables | result) if isinstance(result, dict) else result
+            variables=(state.variables | state.output)
+            if isinstance(state.output, dict)
+            else state.output
         )
 
         if isinstance(export_as, dict):
