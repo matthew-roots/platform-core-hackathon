@@ -476,6 +476,8 @@ class DSLActivities:
 
             # Perform task action
             result = await function(ref, task, state)
+
+            # flush raw_input
             state.clear_raw_values()
             if result is None or isinstance(result, dict):
                 state.raw_output = result or {}
@@ -483,6 +485,9 @@ class DSLActivities:
             # Post-task actions
             await self.handle_task_output(ref, task, state, result)
             await self.handle_task_export(ref, task, state, result)
+
+            # flush raw_output
+            state.clear_raw_values()
 
         except DSLValidationError as e:
             raise ApplicationError(message=str(e), non_retryable=True)
