@@ -62,10 +62,10 @@ async def test_runtime_expression_activity():
             {},
             SetTask(
                 set={"numbers": [1, 2, 3, 4]},
-                export=Export(as_={"numbers": "${ $output.numbers}"}),
+                export=Export(as_={"exported_numbers": "${ $output.numbers}"}),
             ),
             {
-                "$context": {"numbers": [1, 2, 3, 4]},
+                "$context": {"exported_numbers": [1, 2, 3, 4]},
                 "$input": {},
                 "$output": {"numbers": [1, 2, 3, 4]},
                 "$secrets": {},
@@ -80,10 +80,10 @@ async def test_runtime_expression_activity():
             {},
             SetTask(
                 set={"numbers": [1, 2, 3, 4]},
-                export=Export(as_={"numbers": "${ .numbers}"}),
+                export=Export(as_={"exported_numbers": "${ .numbers}"}),
             ),
             {
-                "$context": {"numbers": [1, 2, 3, 4]},
+                "$context": {"exported_numbers": [1, 2, 3, 4]},
                 "$input": {},
                 "$output": {"numbers": [1, 2, 3, 4]},
                 "$secrets": {},
@@ -100,11 +100,11 @@ async def test_runtime_expression_activity():
                 set={"numbers": [1, 2, 3, 4]},
                 output=Output(as_={"transformed_numbers": "${ .numbers }"}),
                 export=Export(
-                    as_={"context_numbers": "${ $output.transformed_numbers }"}
+                    as_={"exported_numbers": "${ $output.transformed_numbers }"}
                 ),
             ),
             {
-                "$context": {"context_numbers": [1, 2, 3, 4]},
+                "$context": {"exported_numbers": [1, 2, 3, 4]},
                 "$input": {},
                 "$output": {"transformed_numbers": [1, 2, 3, 4]},
                 "$secrets": {},
@@ -120,10 +120,10 @@ async def test_runtime_expression_activity():
             SetTask(
                 set={"numbers": [1, 2, 3, 4]},
                 output=Output(as_={"transformed_numbers": "${ .numbers }"}),
-                export=Export(as_={"context_numbers": "${ .transformed_numbers }"}),
+                export=Export(as_={"exported_numbers": "${ .transformed_numbers }"}),
             ),
             {
-                "$context": {"context_numbers": [1, 2, 3, 4]},
+                "$context": {"exported_numbers": [1, 2, 3, 4]},
                 "$input": {},
                 "$output": {"transformed_numbers": [1, 2, 3, 4]},
                 "$secrets": {},
@@ -140,11 +140,11 @@ async def test_runtime_expression_activity():
                 set={"numbers": [1, 2, 3, 4]},
                 output=Output(as_={"transformed_numbers": "${ .numbers }"}),
                 export=Export(
-                    as_={"context_numbers": "${ $output.transformed_numbers }"}
+                    as_={"exported_numbers": "${ $output.transformed_numbers }"}
                 ),
             ),
             {
-                "$context": {"context_numbers": [1, 2, 3, 4]},
+                "$context": {"exported_numbers": [1, 2, 3, 4]},
                 "$input": {},
                 "$output": {"transformed_numbers": [1, 2, 3, 4]},
                 "$secrets": {},
@@ -161,11 +161,11 @@ async def test_runtime_expression_activity():
                 set={"numbers": [1, 2, 3, 4]},
                 output=Output(as_="${ . + {transformed_numbers: .numbers } }"),
                 export=Export(
-                    as_={"context_numbers": "${ $output.transformed_numbers }"}
+                    as_={"exported_numbers": "${ $output.transformed_numbers }"}
                 ),
             ),
             {
-                "$context": {"context_numbers": [1, 2, 3, 4]},
+                "$context": {"exported_numbers": [1, 2, 3, 4]},
                 "$input": {},
                 "$output": {
                     "numbers": [1, 2, 3, 4],
@@ -184,10 +184,10 @@ async def test_runtime_expression_activity():
             SetTask(
                 set={"numbers": [1, 2, 3, 4]},
                 output=Output(as_="${ . + {transformed_numbers: .numbers } }"),
-                export=Export(as_={"context_numbers": "${ $output.numbers }"}),
+                export=Export(as_={"exported_numbers": "${ $output.numbers }"}),
             ),
             {
-                "$context": {"context_numbers": [1, 2, 3, 4]},
+                "$context": {"exported_numbers": [1, 2, 3, 4]},
                 "$input": {},
                 "$output": {
                     "numbers": [1, 2, 3, 4],
