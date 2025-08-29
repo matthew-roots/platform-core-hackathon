@@ -5,28 +5,36 @@ document:
   version: 0.1.0
 
 do:
+  - setVariables:
+      set:
+        client_id: '${ .msgraph_client_id }'
+        tenant_id: '${ .msgraph_tenant_id }'
+        msgraph_user: '${ .msgraph_user }'
+        msgraph_inbox: '${ .msgraph_inbox }'
+      export:
+        as:
+          client_id: '${ .client_id }'
+          tenant_id: '${ .tenant_id }'
+          msgraph_user: '${ .msgraph_user }'
+          msgraph_inbox: '${ .msgraph_inbox }'
+          # these will be available anywhere in the workflow as
+          # $context.client_id
+          # $context.tenant_id
+          # $context.msgraph_user
+          # $context.msgraph_inbox
   - getToken:
       call: http
-      input:
-        from:
-          client_id: '${ .msgraph_client_id }'
-          client_secret: '${ $secrets.msgraph_client_secret }'
-          tenant_id: '${ .msgraph_tenant_id }'
       with:
         method: post
         endpoint: ${ "https://login.microsoftonline.com/\($input.tenant_id)/oauth2/v2.0/token" }
         body:
           scope: https://graph.microsoft.com/.default
           grant_type: client_credentials
-          client_id: ${ $input.client_id }
-          client_secret: ${ $input.client_secret }
+          client_id: ${ .client_id }
+          client_secret: ${ $secrets.msgraph_client_secret }
       export:
         as:
-          access_token: '${ .access_token }'
-          client_id: '${ .msgraph_client_id }' # export to context from initial input
-          tenant_id: '${ .msgraph_tenant_id }' # export to context from initial input
-          msgraph_user: '${ .msgraph_user }' # export to context from initial input
-          msgraph_inbox: '${ .msgraph_inbox }' # export to context from initial input
+          access_token: '${ .access_token }' # this will be available anywhere in the workflow as $context.access_token
 
   - getEmailIds:
       call: http
