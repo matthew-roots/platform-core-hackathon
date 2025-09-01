@@ -1,5 +1,6 @@
 from .models import (
     AnyEventConsumptionStrategy,
+    CallFunction,
     CallHttp,
     CallTask,
     DoTask,
@@ -23,6 +24,7 @@ from .models import (
     RunScript,
     RunWorkflow,
     RuntimeExpression,
+    Schema,
     Script,
     SetTask,
     SubscriptionIterator,
@@ -33,6 +35,7 @@ from .models import (
     WaitTask,
     Workflow,
 )
+from .custom import CustomFunction
 
 
 # Update forward references
@@ -43,8 +46,10 @@ AnyEventConsumptionStrategy.model_rebuild()
 
 __all__ = [
     "AnyEventConsumptionStrategy",
+    "CallFunction",
     "CallHttp",
     "CallTask",
+    "CustomFunction",
     "DoTask",
     "Duration",
     "EmitTask",
@@ -64,6 +69,7 @@ __all__ = [
     "RaiseTask",
     "RunTask",
     "RuntimeExpression",
+    "Schema",
     "Script",
     "SetTask",
     "RunScript",
