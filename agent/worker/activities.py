@@ -36,6 +36,7 @@ with workflow.unsafe.imports_passed_through():
         Workflow,
     )
     from utils.custom_functions import load_custom_function
+    from utils.io_transformations import resolve_task_parameters
     from utils.schema_validation import validate_schema
     from utils.subprocess_execution import process_wrapper, Pipe, Process
     from utils.runtime_expression import evaluate_runtime_expression
@@ -241,31 +242,7 @@ class DSLActivities:
         A task used to set data.
         https://github.com/serverlessworkflow/specification/blob/main/dsl-reference.md#set
         """
-        # TODO: resolve expressions with greater depth
-        raw_output = {}
-        for key, value in task.set.items():
-            if isinstance(value, RuntimeExpression):
-                jq_result = evaluate_runtime_expression(value, state.variables)
-                raw_output[key] = jq_result
-            elif isinstance(value, dict):
-                resolved_value = {
-                    k: evaluate_runtime_expression(v, state.variables)
-                    if isinstance(v, RuntimeExpression)
-                    else v
-                    for k, v in value.items()
-                }
-                raw_output[key] = resolved_value
-            elif isinstance(value, list):
-                resolved_value = [
-                    evaluate_runtime_expression(item, state.variables)
-                    if isinstance(item, RuntimeExpression)
-                    else item
-                    for item in value
-                ]
-                raw_output[key] = resolved_value
-            else:
-                raw_output[key] = value
-        return raw_output
+        return resolve_task_parameters(task.set, state.variables)
 
     async def handle_task_condition(self, ref: str, task: Task, state: State) -> None:
         """
@@ -320,28 +297,15 @@ class DSLActivities:
             )
             state.input = state.raw_input
             return
-        input_from = task.input.from_
-        if input_from is None:
+
+        if task.input.from_ is None:
             activity.logger.warning(
                 "No input definition provided, defaulting to identity expression."
             )
             state.input = state.raw_input
             return
 
-        if isinstance(input_from, dict):
-            _input = {}
-            for input_key, input_value in input_from.items():
-                jq_result = (
-                    evaluate_runtime_expression(input_value, state.variables)
-                    if isinstance(input_value, RuntimeExpression)
-                    else input_value
-                )
-                _input[input_key] = jq_result
-            state.input = _input
-
-        elif isinstance(input_from, RuntimeExpression):
-            jq_result = evaluate_runtime_expression(input_from, state.variables)
-            state.input = jq_result
+        state.input = resolve_task_parameters(task.input.from_, state.variables)
 
     async def handle_task_output(
         self, ref: str, task: Task, state: State, result: Optional[Any] = None
@@ -370,8 +334,7 @@ class DSLActivities:
             state.output = state.raw_output
             return
 
-        output_as = task.output.as_
-        if output_as is None:
+        if task.output.as_ is None:
             activity.logger.warning(
                 "No output definition provided, defaulting to identity expression."
             )
@@ -382,20 +345,7 @@ class DSLActivities:
             variables=(state.variables | result) if isinstance(result, dict) else result
         )
 
-        if isinstance(output_as, dict):
-            output = {}
-            for output_key, output_value in output_as.items():
-                jq_result = (
-                    evaluate_runtime_expression(output_value, output_state.variables)
-                    if isinstance(output_value, RuntimeExpression)
-                    else output_value
-                )
-                output[output_key] = jq_result
-            state.output = output or state.output
-
-        elif isinstance(output_as, RuntimeExpression):
-            jq_result = evaluate_runtime_expression(output_as, output_state.variables)
-            state.output = jq_result or state.output
+        state.output = resolve_task_parameters(task.output.as_, output_state.variables)
 
         # validate $output against task.output.schema_
         validate_schema(state.output, task.output.schema_)
@@ -423,8 +373,7 @@ class DSLActivities:
         if not task.export:
             return
 
-        export_as = task.export.as_
-        if export_as is None:
+        if task.export.as_ is None:
             activity.logger.warning(
                 "No export definition provided, skipping export handling."
             )
@@ -436,18 +385,7 @@ class DSLActivities:
             else state.output
         )
 
-        if isinstance(export_as, dict):
-            output = {}
-            for output_key, output_value in export_as.items():
-                jq_result = evaluate_runtime_expression(
-                    output_value, output_state.variables
-                )
-                output[output_key] = jq_result
-            state.context |= output
-
-        elif isinstance(export_as, RuntimeExpression):
-            jq_result = evaluate_runtime_expression(export_as, output_state.variables)
-            state.context = jq_result or state.context
+        state.context = resolve_task_parameters(task.export.as_, output_state.variables)
 
         try:
             # validate $context against task.export.schema_

@@ -26,6 +26,7 @@ with workflow.unsafe.sandbox_unrestricted():
     )
     from .actions import raise_directive
     from .activities import DSLActivities
+    from utils.io_transformations import resolve_task_parameters
     from utils.runtime_expression import evaluate_runtime_expression
     from utils.schema_validation import validate_schema
 
@@ -297,22 +298,12 @@ class DSLWorkflow:
         validate_schema(self.state.raw_input, self.dsl.input.schema_)
 
         # transform workflow input to first task input [raw_input] -> [raw_input]
-        input_from = self.dsl.input.from_
-        if input_from is None:
+        if self.dsl.input.from_ is None:
             return
 
-        if isinstance(input_from, dict):
-            _input = {}
-            for input_key, input_value in input_from.items():
-                jq_result = evaluate_runtime_expression(
-                    input_value, self.state.variables
-                )
-                _input[input_key] = jq_result
-
-        elif isinstance(input_from, RuntimeExpression):
-            _input = evaluate_runtime_expression(input_from, self.state.variables)
-
-        self.state.raw_input = _input
+        self.state.raw_input = resolve_task_parameters(
+            self.dsl.input.from_, self.state.variables
+        )
 
     async def handle_workflow_output(self):
         """Evaluated on Last task's transformed output and produces Transformed workflow output"""
@@ -331,24 +322,14 @@ class DSLWorkflow:
             return
 
         # transform raw workflow output [raw_output] -> [$output]
-        output_as = self.dsl.output.as_
-        if output_as is None:
+        if self.dsl.output.as_ is None:
             workflow.logger.warning(
                 "No output definition for workflow, defaulting to identity expression."
             )
             self.state.output = self.state.raw_output
             return
 
-        if isinstance(output_as, dict):
-            output = {}
-            for output_key, output_value in output_as.items():
-                jq_result = evaluate_runtime_expression(
-                    output_value, self.state.variables
-                )
-                output[output_key] = jq_result
-
-        elif isinstance(output_as, RuntimeExpression):
-            output = evaluate_runtime_expression(output_as, self.state.variables)
+        output = resolve_task_parameters(self.dsl.output.as_, self.state.variables)
 
         # validate workflow $output against schema
         validate_schema(output, self.dsl.output.schema_)
