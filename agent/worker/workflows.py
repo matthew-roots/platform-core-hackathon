@@ -27,7 +27,7 @@ with workflow.unsafe.sandbox_unrestricted():
     from .actions import raise_directive
     from .activities import DSLActivities
     from utils.runtime_expression import evaluate_runtime_expression
-    from utils.schema_validation import validate_and_raise
+    from utils.schema_validation import validate_schema
 
 
 @workflow.defn
@@ -294,9 +294,7 @@ class DSLWorkflow:
             return
 
         # validate workflow raw_input against schema
-        input_schema = self.dsl.input.schema_
-        if input_schema and input_schema.format.lower() == "json":
-            validate_and_raise(self.state.raw_input, input_schema.document)
+        validate_schema(self.state.raw_input, self.dsl.input.schema_)
 
         # transform workflow input to first task input [raw_input] -> [raw_input]
         input_from = self.dsl.input.from_
@@ -353,9 +351,7 @@ class DSLWorkflow:
             output = evaluate_runtime_expression(output_as, self.state.variables)
 
         # validate workflow $output against schema
-        output_schema = self.dsl.output.schema_
-        if output_schema and output_schema.format.lower() == "json":
-            validate_and_raise(output, output_schema.document)
+        validate_schema(output, self.dsl.output.schema_)
 
         self.state.output = output
 

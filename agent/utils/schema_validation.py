@@ -3,6 +3,7 @@ import jsonschema.exceptions
 import jsonschema.validators
 
 from dsl.exceptions import DSLValidationError
+from dsl.models import Schema
 
 
 async def get_json_schema(version: str) -> dict:
@@ -32,3 +33,8 @@ def validate_and_raise(target: dict, schema: dict):
         jsonschema.validators.validate(target, schema)
     except jsonschema.exceptions.ValidationError as e:
         raise DSLValidationError(e)
+
+
+def validate_schema(target: dict, schema: Schema):
+    if schema and schema.format.lower() == "json":
+        validate_and_raise(target, schema.document)
