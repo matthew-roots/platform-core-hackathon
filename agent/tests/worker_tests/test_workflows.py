@@ -103,6 +103,24 @@ from utils.schema_validation import validate_workflow
                 "/do/0/isNumberOdd",
             ],
         ),
+        (
+            Path("tests/data/workflow11.yaml"),
+            {},
+            {
+                "$authorization": {},
+                "$context": {},
+                "$input": {},
+                "$output": {"greetings": "Hello, John Doe!"},
+                "$runtime": {},
+                "$secrets": {},
+                "$task": {},
+                "$workflow": {},
+            },
+            [
+                "/do/0/setUser",
+                "/do/1/callCustomGreet",
+            ],
+        ),
     ],
 )
 @pytest.mark.asyncio
