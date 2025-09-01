@@ -13,8 +13,12 @@ with workflow.unsafe.imports_passed_through():
     import aiohttp
     from aiohttp import client_exceptions
     from dsl.classes import State, RuntimeExpressionArg
-    from dsl.exceptions import DSLValidationError, WorkflowNotFoundError
+    from dsl.exceptions import (
+        DSLValidationError,
+        WorkflowNotFoundError,
+    )
     from dsl.models import (
+        CallFunction,
         CallHttp,
         CallTask,
         HttpOutput,
@@ -31,7 +35,8 @@ with workflow.unsafe.imports_passed_through():
         WaitTask,
         Workflow,
     )
-    from utils.schema_validation import validate_and_raise
+    from utils.custom_functions import load_custom_function
+    from utils.schema_validation import validate_schema
     from utils.subprocess_execution import process_wrapper, Pipe, Process
     from utils.runtime_expression import evaluate_runtime_expression
     from mocks.secrets import MockSecretService
@@ -156,6 +161,36 @@ class DSLActivities:
             output_response = content
         return output_response
 
+    async def _task_call_function(self, ref: str, task: CallFunction, state: State):
+        custom_function = await load_custom_function(task)
+        this_task = RunTask(
+            run=custom_function.run,
+            input=custom_function.input,
+            output=custom_function.output,
+        )
+
+        # handle call parameters
+        raw_input = {}
+        for key, value in task.with_.items():
+            raw_input |= {key: evaluate_runtime_expression(value, state.variables)}
+
+        this_state = State(variables=raw_input)
+
+        # Pre-task actions
+        await self.handle_task_import(ref, this_task, this_state)
+        await self.handle_task_input(ref, this_task, this_state)
+
+        result = await self._task_run(ref, this_task, this_state)
+        # flush raw_input
+        this_state.clear_raw_values()
+        if result is None or isinstance(result, dict):
+            this_state.raw_output = result or {}
+
+        # Post-task actions
+        await self.handle_task_output(ref, this_task, this_state, result)
+
+        return this_state.output
+
     async def _task_call(self, ref: str, task: CallTask, state: State):
         if isinstance(task, CallHttp):
             return await self._task_call_http(ref, task, state)
@@ -261,9 +296,7 @@ class DSLActivities:
             return
         try:
             # validate raw_input against task.input.schema_
-            input_schema = task.input.schema_
-            if input_schema and input_schema.format.lower() == "json":
-                validate_and_raise(state.raw_input, input_schema.document)
+            validate_schema(state.raw_input, task.input.schema_)
         except Exception as e:
             activity.logger.error(f"Task input schema validation failed for {ref}: {e}")
             raise DSLValidationError(str(e))
@@ -370,9 +403,7 @@ class DSLActivities:
             state.output = jq_result or state.output
 
         # validate $output against task.output.schema_
-        output_schema = task.output.schema_
-        if output_schema and output_schema.format.lower() == "json":
-            validate_and_raise(state.output, output_schema.document)
+        validate_schema(state.output, task.output.schema_)
 
     async def handle_task_export(
         self, ref: str, task: Task, state: State, result: Optional[Any] = None
@@ -425,9 +456,7 @@ class DSLActivities:
 
         try:
             # validate $context against task.export.schema_
-            export_schema = task.export.schema_
-            if export_schema and export_schema.format.lower() == "json":
-                validate_and_raise(state.context, export_schema.document)
+            validate_schema(state.context, task.export.schema_)
         except Exception as e:
             activity.logger.error(
                 f"Task output schema validation failed for {ref}: {e}"
@@ -452,6 +481,7 @@ class DSLActivities:
         function_map = {
             CallTask: self._task_call,
             CallHttp: self._task_call_http,
+            CallFunction: self._task_call_function,
             DoTask: self._task_do,
             RunTask: self._task_run,
             WaitTask: self._task_wait,
