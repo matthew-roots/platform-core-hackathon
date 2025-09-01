@@ -1,0 +1,14 @@
+document:
+  dsl: 1.0.0
+  namespace: default
+  name: custom-local-function
+  version: 1.0.0
+
+do:
+  - callPostmanEcho:
+      call: postman-echo:1.0.0
+      with:
+        method: post
+      output:
+        as:
+          url: ${ .content.url }
