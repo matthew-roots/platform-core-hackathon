@@ -4,7 +4,7 @@ import copy
 import json
 import yaml
 from pathlib import Path
-from typing import Any, Optional
+from typing import Any, Callable, Optional
 
 from temporalio import activity, workflow
 from temporalio.exceptions import ApplicationError
@@ -20,7 +20,6 @@ with workflow.unsafe.imports_passed_through():
     from dsl.models import (
         CallFunction,
         CallHttp,
-        CallTask,
         HttpOutput,
         HttpRequest,
         HttpResponse,
@@ -52,6 +51,22 @@ class DSLActivities:
 
     def __init__(self, session: aiohttp.ClientSession):
         self.session = session
+
+    def __get_task_callable(self, task: Task) -> Callable:
+        function_map = {
+            CallHttp: self._task_call_http,
+            CallFunction: self._task_call_function,
+            DoTask: self._task_do,
+            RunTask: self._task_run,
+            WaitTask: self._task_wait,
+            SetTask: self._task_set,
+        }
+        function = function_map.get(type(task))
+        if function is None:
+            raise NotImplementedError(
+                f"Task of type {type(task)} is not implemented yet."
+            )
+        return function
 
     async def _task_run_script(
         self, ref: str, task: RunScript, state: State
@@ -165,10 +180,10 @@ class DSLActivities:
     async def _task_call_function(self, ref: str, task: CallFunction, state: State):
         custom_function = await load_custom_function(task)
 
+        function = self.__get_task_callable(custom_function)
+
         # handle call parameters
-        raw_input = {}
-        for key, value in task.with_.items():
-            raw_input |= {key: evaluate_runtime_expression(value, state.variables)}
+        raw_input = resolve_task_parameters(task.with_, state.variables)
 
         this_state = State(variables=raw_input)
 
@@ -176,7 +191,8 @@ class DSLActivities:
         await self.handle_task_import(ref, custom_function, this_state)
         await self.handle_task_input(ref, custom_function, this_state)
 
-        result = await self._task_run(ref, custom_function, this_state)
+        result = await function(ref, custom_function, this_state)
+
         # flush raw_input
         this_state.clear_raw_values()
         if result is None or isinstance(result, dict):
@@ -186,12 +202,6 @@ class DSLActivities:
         await self.handle_task_output(ref, custom_function, this_state, result)
 
         return this_state.output
-
-    async def _task_call(self, ref: str, task: CallTask, state: State):
-        if isinstance(task, CallHttp):
-            return await self._task_call_http(ref, task, state)
-
-        raise NotImplementedError(f"CallTask for {task.call} is not implemented yet.")
 
     async def _task_do(self, ref: str, task: DoTask, state: State):
         # place holder to log DoTask in workflow
@@ -411,20 +421,7 @@ class DSLActivities:
             RuntimeExpressionArg.RUNTIME,
             RuntimeExpressionArg.AUTHORIZATION,
         }
-        function_map = {
-            CallTask: self._task_call,
-            CallHttp: self._task_call_http,
-            CallFunction: self._task_call_function,
-            DoTask: self._task_do,
-            RunTask: self._task_run,
-            WaitTask: self._task_wait,
-            SetTask: self._task_set,
-        }
-        function = function_map.get(type(task))
-        if function is None:
-            raise NotImplementedError(
-                f"Task of type {type(task)} is not implemented yet."
-            )
+        function = self.__get_task_callable(task)
 
         # Resolve secrets
         secret_service = MockSecretService()
