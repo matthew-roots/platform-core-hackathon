@@ -1,7 +1,10 @@
 from .models import (
     AnyEventConsumptionStrategy,
-    CallFunction,
+    CallAsyncAPI,
+    CallGrpc,
     CallHttp,
+    CallOpenApi,
+    CallFunction,
     CallTask,
     DoTask,
     Duration,
@@ -35,7 +38,6 @@ from .models import (
     WaitTask,
     Workflow,
 )
-from .custom import CustomFunction
 
 
 # Update forward references
@@ -44,12 +46,35 @@ SubscriptionIterator.model_rebuild()
 Extension.model_rebuild()
 AnyEventConsumptionStrategy.model_rebuild()
 
+AllTasks = (
+    CallAsyncAPI,
+    CallGrpc,
+    CallHttp,
+    CallOpenApi,
+    CallFunction,
+    ForkTask,
+    DoTask,
+    EmitTask,
+    ForTask,
+    ListenTask,
+    RaiseTask,
+    RunTask,
+    SetTask,
+    SwitchTask,
+    TryTask,
+    WaitTask,
+)
+
+
 __all__ = [
+    "AllTasks",
     "AnyEventConsumptionStrategy",
-    "CallFunction",
+    "CallAsyncAPI",
+    "CallGrpc",
     "CallHttp",
+    "CallOpenApi",
+    "CallFunction",
     "CallTask",
-    "CustomFunction",
     "DoTask",
     "Duration",
     "EmitTask",

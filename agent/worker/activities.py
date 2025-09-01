@@ -163,11 +163,6 @@ class DSLActivities:
 
     async def _task_call_function(self, ref: str, task: CallFunction, state: State):
         custom_function = await load_custom_function(task)
-        this_task = RunTask(
-            run=custom_function.run,
-            input=custom_function.input,
-            output=custom_function.output,
-        )
 
         # handle call parameters
         raw_input = {}
@@ -177,17 +172,17 @@ class DSLActivities:
         this_state = State(variables=raw_input)
 
         # Pre-task actions
-        await self.handle_task_import(ref, this_task, this_state)
-        await self.handle_task_input(ref, this_task, this_state)
+        await self.handle_task_import(ref, custom_function, this_state)
+        await self.handle_task_input(ref, custom_function, this_state)
 
-        result = await self._task_run(ref, this_task, this_state)
+        result = await self._task_run(ref, custom_function, this_state)
         # flush raw_input
         this_state.clear_raw_values()
         if result is None or isinstance(result, dict):
             this_state.raw_output = result or {}
 
         # Post-task actions
-        await self.handle_task_output(ref, this_task, this_state, result)
+        await self.handle_task_output(ref, custom_function, this_state, result)
 
         return this_state.output
 

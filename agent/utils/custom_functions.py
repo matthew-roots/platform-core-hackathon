@@ -1,8 +1,10 @@
 import yaml
 from pathlib import Path
 
+from pydantic import ValidationError
+
 from dsl.exceptions import DSLConfigurationError
-from dsl.models import CallFunction, CustomFunction
+from dsl.models import CallFunction, Task, AllTasks
 
 
 async def load_local_custom_function(task: CallFunction) -> dict:
@@ -32,7 +34,19 @@ async def load_catalog_custom_function(task: CallFunction) -> dict:
     raise NotImplementedError("Catalog custom function loading not implemented yet.")
 
 
-async def load_custom_function(task: CallFunction) -> CustomFunction:
+def resolve_task_model(model: dict) -> Task:
+    """
+    Try to determine the task model from the provided dictionary.
+    """
+    for task in AllTasks:
+        try:
+            return task.model_validate(model)
+        except ValidationError:
+            continue
+    raise DSLConfigurationError("Failed to resolve task model.")
+
+
+async def load_custom_function(task: CallFunction) -> Task:
     """
     Loads a custom function, trying local, remote, and catalog sources in order.
     """
@@ -43,8 +57,8 @@ async def load_custom_function(task: CallFunction) -> CustomFunction:
     )
     for loader_function in loader_functions:
         try:
-            function_json = await loader_function(task)
-            return CustomFunction.model_validate(function_json)
+            model_json = await loader_function(task)
+            return resolve_task_model(model_json)
         except (DSLConfigurationError, NotImplementedError):
             continue
 
