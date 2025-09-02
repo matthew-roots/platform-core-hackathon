@@ -1,0 +1,14 @@
+document:
+  dsl: 1.0.0
+  namespace: default
+  name: custom-local-function
+  version: 1.0.0
+
+do:
+  - callDocProc:
+      call: docproc:1.0.0
+      with:
+        arg1: dummy
+      output:
+        as:
+          results: ${ . }
