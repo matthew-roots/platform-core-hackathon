@@ -1,6 +1,10 @@
 from .models import (
     AnyEventConsumptionStrategy,
+    CallAsyncAPI,
+    CallGrpc,
     CallHttp,
+    CallOpenApi,
+    CallFunction,
     CallTask,
     DoTask,
     Duration,
@@ -23,6 +27,7 @@ from .models import (
     RunScript,
     RunWorkflow,
     RuntimeExpression,
+    Schema,
     Script,
     SetTask,
     SubscriptionIterator,
@@ -41,9 +46,34 @@ SubscriptionIterator.model_rebuild()
 Extension.model_rebuild()
 AnyEventConsumptionStrategy.model_rebuild()
 
+AllTasks = (
+    CallAsyncAPI,
+    CallGrpc,
+    CallHttp,
+    CallOpenApi,
+    CallFunction,
+    ForkTask,
+    DoTask,
+    EmitTask,
+    ForTask,
+    ListenTask,
+    RaiseTask,
+    RunTask,
+    SetTask,
+    SwitchTask,
+    TryTask,
+    WaitTask,
+)
+
+
 __all__ = [
+    "AllTasks",
     "AnyEventConsumptionStrategy",
+    "CallAsyncAPI",
+    "CallGrpc",
     "CallHttp",
+    "CallOpenApi",
+    "CallFunction",
     "CallTask",
     "DoTask",
     "Duration",
@@ -64,6 +94,7 @@ __all__ = [
     "RaiseTask",
     "RunTask",
     "RuntimeExpression",
+    "Schema",
     "Script",
     "SetTask",
     "RunScript",

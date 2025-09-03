@@ -1,0 +1,31 @@
+input:
+  schema:
+    document:
+      type: object
+      description: The function's input
+      properties:
+        name:
+          type: string
+          description: The name to greet.
+      required: [ name ]
+
+output:
+  schema:
+    document:
+      type: object
+      description: The function's output
+      properties:
+        greetings:
+          type: string
+          description: The greeting message.
+  as:
+    greetings: ${ .stdout }
+
+run:
+  script:
+    language: python
+    arguments:
+      name: ${ .name }
+    code: |
+      print(f"Hello, {name}!")
+  return: all
