@@ -79,6 +79,9 @@ web_modules/
 .env.production.local
 .env.local
 
+# direnv environment variable files
+.envrc
+
 # parcel-bundler cache (https://parceljs.org/)
 .cache
 .parcel-cache
@@ -161,3 +164,12 @@ coverage/
 __pycache__/
 *.py[codz]
 *$py.class
+
+# Python virtualenvs
+.venv
+env/
+venv/
+ENV/
+env.bak/
+venv.bak/
+
