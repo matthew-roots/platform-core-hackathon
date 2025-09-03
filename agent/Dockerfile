@@ -36,4 +36,4 @@ RUN rm -rf /var/lib/apt/lists/* \
 COPY . .
 
 # Start the app
-ENTRYPOINT ["uv", "run", "python", "-m", "worker.run"]
+ENTRYPOINT ["uv", "run", "--no-default-groups", "-m", "worker.run"]
