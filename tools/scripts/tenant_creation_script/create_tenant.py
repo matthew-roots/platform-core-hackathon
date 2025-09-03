@@ -10,8 +10,15 @@ This script automates the complete tenant onboarding process including:
 - Additional admin user invitations
 - Comprehensive error handling with rollback capabilities
 
+SQL Schema Compatibility:
+- All SQL queries have been verified against the Platform-SQL repository
+- Uses UNIQUEIDENTIFIER types for all ID fields (matching actual schema)
+- Includes required columns: tenant_role_id, tenant_user_id, etc.
+- Proper foreign key relationships and schema prefixes
+- Uses GETUTCDATE() for timestamp fields
+
 Author: Platform Team
-Version: 2.0
+Version: 2.1 - Updated for Platform-SQL schema compatibility
 """
 
 import os
@@ -376,33 +383,33 @@ def create_tenant_roles_in_platform(
     try:
         print("Creating tenant roles...")
 
+        # Generate UUIDs for roles
+        roots_admin_role_id = str(uuid.uuid4())
+        annotator_role_id = str(uuid.uuid4())
+
         # Create ROOTS_INTERNAL_ADMIN role
         cursor.execute(
             """
             INSERT INTO [plfrm-tenant-db].tenant.tenant_role
-            (tenant_id, role_name, created_at, created_by)
-            OUTPUT INSERTED.tenant_role_id
-            VALUES (?, N'ROOTS_INTERNAL_ADMIN', getDate(), ?)
+            (tenant_role_id, tenant_id, role_name, description, created_at, created_by)
+            VALUES (?, ?, N'ROOTS_INTERNAL_ADMIN', N'Internal administrator role for Roots Automation', GETUTCDATE(), ?)
             """,
+            roots_admin_role_id,
             tenant_id,
             user_id,
         )
-        result = cursor.fetchone()
-        roots_admin_role_id = result[0] if result else None
 
         # Create ANNOTATOR role
         cursor.execute(
             """
             INSERT INTO [plfrm-tenant-db].tenant.tenant_role
-            (tenant_id, role_name, created_at, created_by)
-            OUTPUT INSERTED.tenant_role_id
-            VALUES (?, N'ANNOTATOR', getDate(), ?)
+            (tenant_role_id, tenant_id, role_name, description, created_at, created_by)
+            VALUES (?, ?, N'ANNOTATOR', N'Annotator role for data annotation tasks', GETUTCDATE(), ?)
             """,
+            annotator_role_id,
             tenant_id,
             user_id,
         )
-        result = cursor.fetchone()
-        annotator_role_id = result[0] if result else None
 
         conn.commit()
         print("✓ Tenant roles created successfully")
@@ -421,33 +428,38 @@ def add_user_to_tenant(
     """Adds a user to the tenant and assigns admin role."""
     cursor = conn.cursor()
     try:
+        # Generate UUID for tenant user
+        tenant_user_id = str(uuid.uuid4())
+        
         # Create tenant user
         cursor.execute(
             """
             INSERT INTO [plfrm-tenant-db].tenant.tenant_user
-            (tenant_id, platform_user_id, display_name, first_name, last_name, created_at)
-            OUTPUT INSERTED.tenant_user_id
-            VALUES (?, ?, ?, ?, ?, getDate())
+            (tenant_user_id, tenant_id, platform_user_id, display_name, first_name, last_name, created_at, created_by)
+            VALUES (?, ?, ?, ?, ?, ?, GETUTCDATE(), ?)
             """,
+            tenant_user_id,
             tenant_id,
             user_id,
             f"{user_info.first_name} {user_info.last_name}",
             user_info.first_name,
             user_info.last_name,
+            user_id,
         )
-        result = cursor.fetchone()
-        tenant_user_id = result[0] if result else None
-
+        
         # Assign admin role
         if tenant_user_id and roots_admin_role_id:
+            tenant_user_role_id = str(uuid.uuid4())
             cursor.execute(
                 """
                 INSERT INTO [plfrm-tenant-db].tenant.tenant_user_role
-                (tenant_user_id, tenant_role_id, created_at)
-                VALUES (?, ?, getDate())
+                (tenant_user_role_id, tenant_user_id, tenant_role_id, created_at, created_by)
+                VALUES (?, ?, ?, GETUTCDATE(), ?)
                 """,
+                tenant_user_role_id,
                 tenant_user_id,
                 roots_admin_role_id,
+                user_id,
             )
 
         conn.commit()
@@ -478,8 +490,8 @@ def create_default_project(
         cursor.execute(
             """
             INSERT INTO [plfrm-tenant-db].tenant.project
-            (id, tenant_id, name, description, created_at, created_by, is_active)
-            VALUES (?, ?, ?, ?, getDate(), ?, 1)
+            (project_id, tenant_id, project_name, description, created_at, created_by)
+            VALUES (?, ?, ?, ?, GETUTCDATE(), ?)
             """,
             project_id,
             tenant_id,
