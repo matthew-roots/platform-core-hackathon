@@ -4,7 +4,7 @@ from typing import Any
 from temporalio import workflow
 
 with workflow.unsafe.sandbox_unrestricted():
-    from automation_library.docproc.workflows import DocProcWorkflow
+    from automation_library import MODULE_MANIFEST
     from dsl.models import (
         Workflow,
         TaskList,
@@ -282,11 +282,7 @@ class DSLWorkflow:
             subflow_id = str(workflow.uuid4())
             this_id = f"{workflow_id}-module-{subflow_id}"
 
-            # TODO: get workflow to run from manifest
-            module_manifest = {
-                "docproc:1.0.0": DocProcWorkflow,
-            }
-            module_workflow = module_manifest.get(task.call)
+            module_workflow = MODULE_MANIFEST.get(task.call)
 
             if module_workflow:
                 # Pre-task actions
@@ -297,6 +293,7 @@ class DSLWorkflow:
                     workflow=module_workflow.run,
                     arg=args,
                     id=this_id,
+                    task_queue=module_workflow.task_queue,
                 )
                 # flush raw_input
                 self.state.clear_raw_values()
