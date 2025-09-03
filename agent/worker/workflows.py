@@ -4,10 +4,12 @@ from typing import Any
 from temporalio import workflow
 
 with workflow.unsafe.sandbox_unrestricted():
+    from automation_library import MODULE_MANIFEST
     from dsl.models import (
         Workflow,
         TaskList,
         Task,
+        CallFunction,
         DoTask,
         ForTask,
         RunTask,
@@ -26,8 +28,15 @@ with workflow.unsafe.sandbox_unrestricted():
     )
     from .actions import raise_directive
     from .activities import DSLActivities
+    from utils.io_transformations import resolve_task_parameters
     from utils.runtime_expression import evaluate_runtime_expression
-    from utils.schema_validation import validate_and_raise
+    from utils.schema_validation import validate_schema
+    from utils.task_handlers import (
+        handle_task_import,
+        handle_task_input,
+        handle_task_output,
+        handle_task_export,
+    )
 
 
 @workflow.defn
@@ -41,6 +50,7 @@ class DSLWorkflow:
         )
         self.current_ref = None
         self.ref_history = []
+        self.logger = workflow.logger
 
     @workflow.query
     def get_current_ref(self) -> str:
@@ -53,13 +63,13 @@ class DSLWorkflow:
     @workflow.run
     async def run(self, input: DSLInput) -> dict[str, Any]:
         try:
-            workflow.logger.info("Running DSL workflow")
+            self.logger.info("Running DSL workflow")
             await self.handle_workflow_input()
             await self.execute_dsl()
             await self.handle_workflow_output()
             # clear raw workflow output (from last task)
             self.state.clear_raw_values()
-            workflow.logger.info("DSL workflow completed")
+            self.logger.info("DSL workflow completed")
         except DSLValidationError as e:
             self.state.error = str(e)
         finally:
@@ -74,7 +84,7 @@ class DSLWorkflow:
             FlowDirectiveContinue,
             FlowDirectiveGoto,
         ):
-            workflow.logger.warning(
+            self.logger.warning(
                 "Flow directive received from parent task, exiting workflow"
             )
             return
@@ -86,14 +96,12 @@ class DSLWorkflow:
         for idx, task in enumerate(task_list):
             task_name, task_obj = next(iter(task.items()))
             if goto_task and task_name != goto_task:
-                workflow.logger.info(
-                    f"Skipping task {task_name} due to Goto directive."
-                )
+                self.logger.info(f"Skipping task {task_name} due to Goto directive.")
                 continue
 
             try:
                 if goto_task:
-                    workflow.logger.info(
+                    self.logger.info(
                         f"Resuming at task {task_name} after Goto directive."
                     )
                 this_ref = f"{ref}/{idx}/{task_name}"
@@ -102,33 +110,33 @@ class DSLWorkflow:
                 completed_tasks.add(task_name)
 
             except FlowDirectiveContinue:
-                workflow.logger.info(f"Continuing to next task after {task_name}")
+                self.logger.info(f"Continuing to next task after {task_name}")
                 goto_task = None
                 continue
 
             except FlowDirectiveExit:
-                workflow.logger.info(f"Exiting task list after {task_name}")
+                self.logger.info(f"Exiting task list after {task_name}")
                 goto_task = None
                 break
 
             except FlowDirectiveEnd:
-                workflow.logger.info("Shutdown flow signal received")
+                self.logger.info("Shutdown flow signal received")
                 goto_task = None
                 raise
 
             except FlowDirectiveGoto as e:
-                workflow.logger.info(f"Goto directive encountered: {e.directive}")
+                self.logger.info(f"Goto directive encountered: {e.directive}")
                 goto_task = e.directive
 
         # set last output from last task, if present
         self.state.output = self.state.raw_output
 
         if goto_task and goto_task not in completed_tasks:
-            workflow.logger.warning(f"Could not find {goto_task}, raising to parent")
+            self.logger.warning(f"Could not find {goto_task}, raising to parent")
             raise FlowDirectiveGoto(goto_task)
 
         if goto_task and goto_task in completed_tasks:
-            workflow.logger.warning(
+            self.logger.warning(
                 f"Task {goto_task} already completed, could not go back, ending current scope."
             )
             raise FlowDirectiveEnd
@@ -151,7 +159,7 @@ class DSLWorkflow:
                 start_to_close_timeout=timedelta(minutes=1),
             )
             if not hasattr(iterable, "__iter__"):
-                workflow.logger.warning("ForTask input is not iterable")
+                self.logger.warning("ForTask input is not iterable")
                 return
 
             for idx, value in enumerate(iterable):
@@ -183,14 +191,12 @@ class DSLWorkflow:
                     start_to_close_timeout=timedelta(minutes=1),
                 )
                 if jq_result is True:
-                    workflow.logger.info(f"Executing SwitchCase: {case_key}")
+                    self.logger.info(f"Executing SwitchCase: {case_key}")
                     self.handle_task_directive(case_obj)
 
             # do default case if no other case matched
             else:
-                workflow.logger.warning(
-                    "No matching case found, executing default case."
-                )
+                self.logger.warning("No matching case found, executing default case.")
                 self.handle_task_directive(case_obj)
 
         elif isinstance(task, TryTask):
@@ -200,17 +206,17 @@ class DSLWorkflow:
                 this_ref = f"{ref}/try"
                 await self.execute_task_list(this_ref, task.try_)
             except Exception as e:
-                workflow.logger.error(f"Exception in TryTask: {e}")
+                self.logger.error(f"Exception in TryTask: {e}")
                 this_ref = f"{ref}/catch"
                 self.state.raw_input |= {task.catch.as_: str(e)}
                 await self.execute_task(this_ref, DoTask(do=task.catch.do))
 
         elif isinstance(task, RunTask) and task.run.workflow:
-            workflow.logger.info(
+            self.logger.info(
                 f"Attempting to run subflow: {task.run.workflow.namespace}/{task.run.workflow.name}@{task.run.workflow.version}"
             )
             if self.dsl.document.namespace != task.run.workflow.namespace:
-                workflow.logger.warning(
+                self.logger.warning(
                     "Trying to access a workflow from a different namespace from the parent workflow."
                 )
             child_workflow = await workflow.execute_local_activity_method(
@@ -266,6 +272,38 @@ class DSLWorkflow:
             if task.run.return_ == ProcessReturnType.STDOUT.value:
                 self.state.output = output_state.output
 
+        elif (
+            isinstance(task, CallFunction)
+            and task.metadata
+            and task.metadata.get("type") == "module"
+        ):
+            # handle custom module (i.e. CallLLMWorkflow, FormatODRWorkflow, DocProcWorkflow)
+            workflow_id = workflow.info().workflow_id
+            subflow_id = str(workflow.uuid4())
+            this_id = f"{workflow_id}-module-{subflow_id}"
+
+            module_workflow = MODULE_MANIFEST.get(task.call)
+
+            if module_workflow:
+                # Pre-task actions
+                handle_task_import(ref, task, self.state, self.logger)
+                handle_task_input(ref, task, self.state, self.logger)
+                args = resolve_task_parameters(task.with_, self.state.variables)
+                module_output = await workflow.execute_child_workflow(
+                    workflow=module_workflow.run,
+                    arg=args,
+                    id=this_id,
+                    task_queue=module_workflow.task_queue,
+                )
+                # flush raw_input
+                self.state.clear_raw_values()
+                if module_output is None or isinstance(module_output, dict):
+                    self.state.raw_output = module_output or {}
+
+                # Post-task actions
+                handle_task_output(ref, task, self.state, module_output, self.logger)
+                handle_task_export(ref, task, self.state, module_output, self.logger)
+
         # Rest of task types
         else:
             this_state: State = await workflow.execute_activity_method(
@@ -290,31 +328,19 @@ class DSLWorkflow:
             RuntimeExpressionArg.RUNTIME,
         }
         if not self.dsl.input:
-            workflow.logger.warning("No input defined for workflow.")
+            self.logger.warning("No input defined for workflow.")
             return
 
         # validate workflow raw_input against schema
-        input_schema = self.dsl.input.schema_
-        if input_schema and input_schema.format.lower() == "json":
-            validate_and_raise(self.state.raw_input, input_schema.document)
+        validate_schema(self.state.raw_input, self.dsl.input.schema_)
 
         # transform workflow input to first task input [raw_input] -> [raw_input]
-        input_from = self.dsl.input.from_
-        if input_from is None:
+        if self.dsl.input.from_ is None:
             return
 
-        if isinstance(input_from, dict):
-            _input = {}
-            for input_key, input_value in input_from.items():
-                jq_result = evaluate_runtime_expression(
-                    input_value, self.state.variables
-                )
-                _input[input_key] = jq_result
-
-        elif isinstance(input_from, RuntimeExpression):
-            _input = evaluate_runtime_expression(input_from, self.state.variables)
-
-        self.state.raw_input = _input
+        self.state.raw_input = resolve_task_parameters(
+            self.dsl.input.from_, self.state.variables
+        )
 
     async def handle_workflow_output(self):
         """Evaluated on Last task's transformed output and produces Transformed workflow output"""
@@ -326,41 +352,29 @@ class DSLWorkflow:
             RuntimeExpressionArg.RUNTIME,
         }
         if not self.dsl.output:
-            workflow.logger.warning(
+            self.logger.warning(
                 "No output defined for workflow, defaulting to identity expression."
             )
             self.state.output = self.state.raw_output
             return
 
         # transform raw workflow output [raw_output] -> [$output]
-        output_as = self.dsl.output.as_
-        if output_as is None:
-            workflow.logger.warning(
+        if self.dsl.output.as_ is None:
+            self.logger.warning(
                 "No output definition for workflow, defaulting to identity expression."
             )
             self.state.output = self.state.raw_output
             return
 
-        if isinstance(output_as, dict):
-            output = {}
-            for output_key, output_value in output_as.items():
-                jq_result = evaluate_runtime_expression(
-                    output_value, self.state.variables
-                )
-                output[output_key] = jq_result
-
-        elif isinstance(output_as, RuntimeExpression):
-            output = evaluate_runtime_expression(output_as, self.state.variables)
+        output = resolve_task_parameters(self.dsl.output.as_, self.state.variables)
 
         # validate workflow $output against schema
-        output_schema = self.dsl.output.schema_
-        if output_schema and output_schema.format.lower() == "json":
-            validate_and_raise(output, output_schema.document)
+        validate_schema(output, self.dsl.output.schema_)
 
         self.state.output = output
 
     def handle_task_directive(self, task: Task) -> None:
         """Handles the directive of a task."""
         if task.then:
-            workflow.logger.info(f"Executing `then` directive -> {task.then}")
+            self.logger.info(f"Executing `then` directive -> {task.then}")
             raise_directive(task.then)

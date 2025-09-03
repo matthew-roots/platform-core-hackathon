@@ -103,6 +103,41 @@ from utils.schema_validation import validate_workflow
                 "/do/0/isNumberOdd",
             ],
         ),
+        (
+            Path("tests/data/workflow11.yaml"),
+            {},
+            {
+                "$authorization": {},
+                "$context": {},
+                "$input": {},
+                "$output": {"greetings": "Hello, John Doe!"},
+                "$runtime": {},
+                "$secrets": {},
+                "$task": {},
+                "$workflow": {},
+            },
+            [
+                "/do/0/setUser",
+                "/do/1/callCustomGreet",
+            ],
+        ),
+        (
+            Path("tests/data/workflow12.yaml"),
+            {},
+            {
+                "$authorization": {},
+                "$context": {},
+                "$input": {},
+                "$output": {"url": "https://postman-echo.com/post"},
+                "$runtime": {},
+                "$secrets": {},
+                "$task": {},
+                "$workflow": {},
+            },
+            [
+                "/do/0/callPostmanEcho",
+            ],
+        ),
     ],
 )
 @pytest.mark.asyncio

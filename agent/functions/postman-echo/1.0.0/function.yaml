@@ -1,0 +1,28 @@
+input:
+  schema:
+    document:
+      type: object
+      description: The function's input
+      properties:
+        method:
+          type: string
+          description: The HTTP method to use
+      required: [ method ]
+
+output:
+  schema:
+    document:
+      type: object
+      description: The function's output
+      properties:
+        response:
+          type: object
+          description: The response body
+
+call: http
+with:
+  method: ${ .method }
+  endpoint: ${ "https://postman-echo.com/\( .method )" }
+  headers:
+    Content-Type: application/json
+  output: response
