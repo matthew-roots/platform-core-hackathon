@@ -5,10 +5,16 @@ document:
   version: 1.0.0
 
 do:
+  - setFile:
+      set:
+        myfile: test.pdf
   - callDocProc:
       call: docproc:1.0.0
       with:
+        file: ${ .myfile }
         arg1: dummy
       output:
         as:
-          results: ${ . }
+          docproc_results: ${ . }
+      metadata:
+        type: "module"

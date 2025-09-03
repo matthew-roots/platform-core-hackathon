@@ -1,3 +1,5 @@
+from typing import Any
+
 from datetime import timedelta
 from temporalio import workflow
 
@@ -9,7 +11,8 @@ with workflow.unsafe.imports_passed_through():
 @workflow.defn
 class DocProcWorkflow:
     @workflow.run
-    async def run(self, file: str) -> dict:
+    async def run(self, args: dict[str, Any]) -> dict:
+        file = args.get("file")
         return await workflow.execute_activity(
             run_ocr, file, start_to_close_timeout=timedelta(seconds=5)
         )
