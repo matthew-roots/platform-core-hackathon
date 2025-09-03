@@ -4,7 +4,7 @@ import copy
 import json
 import yaml
 from pathlib import Path
-from typing import Any, Callable, Optional
+from typing import Any, Callable
 
 from temporalio import activity, workflow
 from temporalio.exceptions import ApplicationError
@@ -36,9 +36,15 @@ with workflow.unsafe.imports_passed_through():
     )
     from utils.custom_functions import load_custom_function
     from utils.io_transformations import resolve_task_parameters
-    from utils.schema_validation import validate_schema
     from utils.subprocess_execution import process_wrapper, Pipe, Process
     from utils.runtime_expression import evaluate_runtime_expression
+    from utils.task_handlers import (
+        handle_task_import,
+        handle_task_input,
+        handle_task_condition,
+        handle_task_output,
+        handle_task_export,
+    )
     from mocks.secrets import MockSecretService
     from .client import get_temporal_client
 
@@ -51,6 +57,7 @@ class DSLActivities:
 
     def __init__(self, session: aiohttp.ClientSession):
         self.session = session
+        self.logger = activity.logger
 
     def __get_task_callable(self, task: Task) -> Callable:
         function_map = {
@@ -188,8 +195,8 @@ class DSLActivities:
         this_state = State(variables=raw_input)
 
         # Pre-task actions
-        await self.handle_task_import(ref, custom_function, this_state)
-        await self.handle_task_input(ref, custom_function, this_state)
+        handle_task_import(ref, custom_function, this_state, self.logger)
+        handle_task_input(ref, custom_function, this_state, self.logger)
 
         result = await function(ref, custom_function, this_state)
 
@@ -199,7 +206,7 @@ class DSLActivities:
             this_state.raw_output = result or {}
 
         # Post-task actions
-        await self.handle_task_output(ref, custom_function, this_state, result)
+        handle_task_output(ref, custom_function, this_state, result, self.logger)
 
         return this_state.output
 
@@ -254,158 +261,6 @@ class DSLActivities:
         """
         return resolve_task_parameters(task.set, state.variables)
 
-    async def handle_task_condition(self, ref: str, task: Task, state: State) -> None:
-        """
-        Evaluated on Transformed task input and handles the condition of a task.
-        [raw input] -> [task.if]
-        """
-        # https://github.com/serverlessworkflow/specification/blob/main/dsl.md#runtime-expression-arguments
-        allowed_arguments = {  # noqa
-            RuntimeExpressionArg.CONTEXT,
-            RuntimeExpressionArg.INPUT,
-            RuntimeExpressionArg.SECRETS,
-            RuntimeExpressionArg.TASK,
-            RuntimeExpressionArg.WORKFLOW,
-            RuntimeExpressionArg.RUNTIME,
-        }
-        pass
-
-    async def handle_task_import(self, ref: str, task: Task, state: State) -> None:
-        """Handles the import of a task.
-        [raw input] -> [input.schema] -> [validated input]
-        """
-        if not task.input:
-            return
-        try:
-            # validate raw_input against task.input.schema_
-            validate_schema(state.raw_input, task.input.schema_)
-        except Exception as e:
-            activity.logger.error(f"Task input schema validation failed for {ref}: {e}")
-            raise DSLValidationError(str(e))
-
-    async def handle_task_input(self, ref: str, task: Task, state: State) -> None:
-        """
-        Evaluated on Raw task input (i.e. transformed workflow input for the
-        first task, transformed output from previous task otherwise) and
-        produces Transformed task input.
-
-        Handles the input of a task.
-        [validated input] -> [input.from_] -> [$input]
-                                          -> [task def]
-        """
-        # https://github.com/serverlessworkflow/specification/blob/main/dsl.md#runtime-expression-arguments
-        allowed_arguments = {  # noqa
-            RuntimeExpressionArg.CONTEXT,
-            RuntimeExpressionArg.SECRETS,
-            RuntimeExpressionArg.TASK,
-            RuntimeExpressionArg.WORKFLOW,
-            RuntimeExpressionArg.RUNTIME,
-        }
-        if task.input is None:
-            activity.logger.warning(
-                "No input defined to handle for task, defaulting to identity expression."
-            )
-            state.input = state.raw_input
-            return
-
-        if task.input.from_ is None:
-            activity.logger.warning(
-                "No input definition provided, defaulting to identity expression."
-            )
-            state.input = state.raw_input
-            return
-
-        state.input = resolve_task_parameters(task.input.from_, state.variables)
-
-    async def handle_task_output(
-        self, ref: str, task: Task, state: State, result: Optional[Any] = None
-    ) -> None:
-        """
-        Evaluated on Raw task output and produces Transformed task output.
-        Handles the output of a task.
-        [raw output] -> [output.as] -> [$output]
-                                    -> [output.schema]
-                                    -> [next task: raw input]
-        """
-        # https://github.com/serverlessworkflow/specification/blob/main/dsl.md#runtime-expression-arguments
-        allowed_arguments = {  # noqa
-            RuntimeExpressionArg.CONTEXT,
-            RuntimeExpressionArg.INPUT,
-            RuntimeExpressionArg.SECRETS,
-            RuntimeExpressionArg.TASK,
-            RuntimeExpressionArg.WORKFLOW,
-            RuntimeExpressionArg.RUNTIME,
-            RuntimeExpressionArg.AUTHORIZATION,
-        }
-        if result is None or task.output is None:
-            activity.logger.warning(
-                "No result or output defined to handle for task, defaulting to identity expression."
-            )
-            state.output = state.raw_output
-            return
-
-        if task.output.as_ is None:
-            activity.logger.warning(
-                "No output definition provided, defaulting to identity expression."
-            )
-            state.output = state.raw_output
-            return
-
-        output_state = State(
-            variables=(state.variables | result) if isinstance(result, dict) else result
-        )
-
-        state.output = resolve_task_parameters(task.output.as_, output_state.variables)
-
-        # validate $output against task.output.schema_
-        validate_schema(state.output, task.output.schema_)
-
-    async def handle_task_export(
-        self, ref: str, task: Task, state: State, result: Optional[Any] = None
-    ) -> None:
-        """
-        Evaluated on Transformed task output and produces $context.
-        Handles the export of a task's output to the workflow context.
-        [output.schema] -> [export.as] -> [$context]
-                                       -> [export.schema]
-        """
-        # https://github.com/serverlessworkflow/specification/blob/main/dsl.md#runtime-expression-arguments
-        allowed_arguments = {  # noqa
-            RuntimeExpressionArg.CONTEXT,
-            RuntimeExpressionArg.INPUT,
-            RuntimeExpressionArg.OUTPUT,
-            RuntimeExpressionArg.SECRETS,
-            RuntimeExpressionArg.TASK,
-            RuntimeExpressionArg.WORKFLOW,
-            RuntimeExpressionArg.RUNTIME,
-            RuntimeExpressionArg.AUTHORIZATION,
-        }
-        if not task.export:
-            return
-
-        if task.export.as_ is None:
-            activity.logger.warning(
-                "No export definition provided, skipping export handling."
-            )
-            return
-
-        output_state = State(
-            variables=(state.variables | state.output)
-            if isinstance(state.output, dict)
-            else state.output
-        )
-
-        state.context = resolve_task_parameters(task.export.as_, output_state.variables)
-
-        try:
-            # validate $context against task.export.schema_
-            validate_schema(state.context, task.export.schema_)
-        except Exception as e:
-            activity.logger.error(
-                f"Task output schema validation failed for {ref}: {e}"
-            )
-            raise DSLValidationError(str(e))
-
     @activity.defn
     async def task(self, ref: str, task: Task, state: State) -> State:
         """
@@ -432,9 +287,9 @@ class DSLActivities:
 
         try:
             # Pre-task actions
-            await self.handle_task_import(ref, task, state)
-            await self.handle_task_input(ref, task, state)
-            await self.handle_task_condition(ref, task, state)
+            handle_task_import(ref, task, state, self.logger)
+            handle_task_input(ref, task, state, self.logger)
+            handle_task_condition(ref, task, state, self.logger)
 
             # Perform task action
             result = await function(ref, task, state)
@@ -445,8 +300,8 @@ class DSLActivities:
                 state.raw_output = result or {}
 
             # Post-task actions
-            await self.handle_task_output(ref, task, state, result)
-            await self.handle_task_export(ref, task, state, result)
+            handle_task_output(ref, task, state, result, self.logger)
+            handle_task_export(ref, task, state, result, self.logger)
 
             # flush raw_output
             state.clear_raw_values()
