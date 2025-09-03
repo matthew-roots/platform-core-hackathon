@@ -11,7 +11,10 @@ async def load_local_custom_function(task: CallFunction) -> dict:
     """
     Loads a local custom function from the filesystem.
     """
-    function_name, function_version = task.call.split(":")
+    try:
+        function_name, function_version = task.call.split(":")
+    except ValueError:
+        raise DSLConfigurationError(f"Invalid function call format for {task.call}")
     function_path = Path(f"functions/{function_name}/{function_version}/function.yaml")
     if not function_path.exists():
         raise DSLConfigurationError(f"Failed to load the custom function {task.call}")
