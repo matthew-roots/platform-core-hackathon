@@ -28,5 +28,8 @@ dev = [
     "ruff>=0.12.9",
 ]
 
+[tool.pytest.ini_options]
+pythonpath = ["."]
+
 [tool.poe.tasks]
 clean = "find . -type d -name '__pycache__' -exec rm -r {} \\;"
