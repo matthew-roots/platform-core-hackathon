@@ -18,7 +18,7 @@ An enhanced automation script that reduces tenant onboarding time from hours to 
 
 - Python 3.8 or higher
 - Azure CLI installed and configured
-- ODBC Driver 17 for SQL Server
+- ODBC Driver for SQL Server (supports versions 18, 17, 16, or 15 with automatic detection)
 - Access to Platform V1 infrastructure
 
 ### Azure Authentication
@@ -63,6 +63,8 @@ pip install -r requirements_enhanced.txt
 
 ### 4. Configure Environment Variables
 
+The script automatically loads environment variables from a `.env` file if present. 
+
 Copy the environment template and configure your values:
 
 ```bash
@@ -87,33 +89,16 @@ The script requires the following environment variables to be set:
 | `TENANT_DB_NAME` | Platform tenant database name | `plfrm-tenant-db` |
 | `AZURE_AD_RESOURCE` | Azure AD resource identifier | `https://database.windows.net/` |
 
-### Environment Setup Methods
+### Environment Setup
 
-#### Option 1: Using .env file
+The script automatically loads environment variables from a `.env` file if present in the script directory:
 
 ```bash
 # Copy template and edit
 cp .env.template .env
 # Edit .env file with your values
-```
-
-#### Option 2: Export variables directly
-
-```bash
-export GRAPHQL_ENDPOINT='https://api-prd.internal.rootsautomation.net/decision-tree'
-export GRAPHQL_API_KEY='your-secret-api-key'
-export DB_HOST='e2pplfrmazsql-server.database.windows.net'
-export IRIS_DB_NAME='pcapa-engine-db'
-export AUTH_DB_NAME='pfrnd-auth-db'
-export TENANT_DB_NAME='plfrm-tenant-db'
-export AZURE_AD_RESOURCE='https://database.windows.net/'
-```
-
-#### Option 3: Using source command with .env
-
-```bash
-# If you have a .env file, source it
-source .env
+# Run script - it will automatically load the .env file
+python create_tenant.py
 ```
 
 ### Environment Validation

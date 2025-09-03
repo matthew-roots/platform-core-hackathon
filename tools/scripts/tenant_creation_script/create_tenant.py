@@ -31,6 +31,10 @@ import sys
 import uuid
 from typing import Optional, List, Dict, Any, Tuple
 from dataclasses import dataclass
+from dotenv import load_dotenv
+
+# Load environment variables from .env file
+load_dotenv()
 
 # --- Configuration ---
 GRAPHQL_ENDPOINT = os.environ.get("GRAPHQL_ENDPOINT")
@@ -164,13 +168,39 @@ def get_current_user_email() -> str:
         raise TenantCreationError(f"Failed to get current user email: {e}")
 
 
+def _get_available_odbc_driver() -> str:
+    """Auto-detect the best available ODBC driver for SQL Server."""
+    # Try drivers in order of preference (newer versions first)
+    preferred_drivers = [
+        "ODBC Driver 18 for SQL Server",
+        "ODBC Driver 17 for SQL Server",
+        "ODBC Driver 16 for SQL Server",
+        "ODBC Driver 15 for SQL Server",
+    ]
+    
+    available_drivers = [x.lower() for x in pyodbc.drivers()]
+    
+    for driver in preferred_drivers:
+        if driver.lower() in available_drivers:
+            print(f"Using ODBC driver: {driver}")
+            return driver
+    
+    # Fallback - this will cause an error if no SQL Server driver is found
+    raise TenantCreationError(
+        f"No suitable ODBC driver found. Available drivers: {pyodbc.drivers()}"
+    )
+
+
 def get_db_connection(server: str, db_name: str, access_token: str):
     """Establishes a connection to the Azure SQL Database."""
     if not access_token:
         raise ValueError("Access token is not available.")
 
+    # Auto-detect available ODBC driver
+    odbc_driver = _get_available_odbc_driver()
+    
     conn_str = (
-        f"DRIVER={{ODBC Driver 17 for SQL Server}};SERVER={server};DATABASE={db_name}"
+        f"DRIVER={{{odbc_driver}}};SERVER={server};DATABASE={db_name}"
     )
 
     # Pack the token for authentication
@@ -190,7 +220,7 @@ def get_platform_user_id(conn, user_email: str, user_info: UserInfo = None) -> s
     try:
         cursor = conn.cursor()
         cursor.execute(
-            "SELECT id FROM [platform-auth-db].[platform-auth].[user] WHERE email = ?",
+            "SELECT id FROM [platform-auth].[user] WHERE email = ?",
             (user_email,)
         )
         row = cursor.fetchone()
@@ -229,7 +259,7 @@ def create_platform_user(conn, user_info: UserInfo) -> str:
         # Create the platform user following Confluence documentation
         cursor.execute(
             """
-            INSERT INTO [platform-auth-db].[platform-auth].[user] 
+            INSERT INTO [platform-auth].[user] 
             (id, name, email, [image], created_on, verified_on) 
             VALUES (?, ?, ?, NULL, GETUTCDATE(), GETUTCDATE())
             """,
@@ -380,7 +410,7 @@ def create_tenant_account_in_iris(conn, tenant_id: str, tenant_name: str) -> Non
         print("Creating tenant account in Iris DB...")
         cursor.execute(
             """
-            INSERT INTO [pcapa-engine-db].dbo.account (
+            INSERT INTO dbo.account (
                 name,
                 platform_tenant_uuid,
                 monthly_forms_allowance,
@@ -446,7 +476,7 @@ def create_tenant_permissions(conn, tenant_id: str, created_by: str) -> bool:
             permission_id = str(uuid.uuid4())
             cursor.execute(
                 """
-                INSERT INTO [plfrm-tenant-db].tenant.tenant_permission 
+                INSERT INTO tenant.tenant_permission 
                 (tenant_permission_id, tenant_permission_name, permission_description, 
                  permission_group, created_at, created_by, updated_at, updated_by, tenant_id) 
                 VALUES (?, ?, ?, ?, GETUTCDATE(), ?, GETUTCDATE(), ?, ?)
@@ -481,9 +511,9 @@ def create_tenant_roles_in_platform(
         # Create ROOTS_INTERNAL_ADMIN role
         cursor.execute(
             """
-            INSERT INTO [plfrm-tenant-db].tenant.tenant_role
-            (tenant_role_id, tenant_id, role_name, description, created_at, created_by)
-            VALUES (?, ?, N'ROOTS_INTERNAL_ADMIN', N'Internal administrator role for Roots Automation', GETUTCDATE(), ?)
+            INSERT INTO tenant.tenant_role
+            (tenant_role_id, tenant_id, role_name, created_at, created_by)
+            VALUES (?, ?, N'ROOTS_INTERNAL_ADMIN', GETUTCDATE(), ?)
             """,
             roots_admin_role_id,
             tenant_id,
@@ -493,9 +523,9 @@ def create_tenant_roles_in_platform(
         # Create ANNOTATOR role
         cursor.execute(
             """
-            INSERT INTO [plfrm-tenant-db].tenant.tenant_role
-            (tenant_role_id, tenant_id, role_name, description, created_at, created_by)
-            VALUES (?, ?, N'ANNOTATOR', N'Annotator role for data annotation tasks', GETUTCDATE(), ?)
+            INSERT INTO tenant.tenant_role
+            (tenant_role_id, tenant_id, role_name, created_at, created_by)
+            VALUES (?, ?, N'ANNOTATOR', GETUTCDATE(), ?)
             """,
             annotator_role_id,
             tenant_id,
@@ -520,7 +550,7 @@ def create_role_permission_relationships(conn, tenant_id: str, roots_admin_role_
         
         # Get all tenant permissions
         cursor.execute(
-            "SELECT tenant_permission_id, tenant_permission_name FROM [plfrm-tenant-db].tenant.tenant_permission WHERE tenant_id = ?",
+            "SELECT tenant_permission_id, tenant_permission_name FROM tenant.tenant_permission WHERE tenant_id = ?",
             (tenant_id,)
         )
         permissions = cursor.fetchall()
@@ -532,7 +562,7 @@ def create_role_permission_relationships(conn, tenant_id: str, roots_admin_role_
             role_permission_id = str(uuid.uuid4())
             cursor.execute(
                 """
-                INSERT INTO [plfrm-tenant-db].tenant.tenant_role_permission 
+                INSERT INTO tenant.tenant_role_permission 
                 (tenant_role_permission_id, tenant_role_id, tenant_permission_id, 
                  created_at, created_by, updated_at, updated_by) 
                 VALUES (?, ?, ?, GETUTCDATE(), ?, GETUTCDATE(), ?)
@@ -547,7 +577,7 @@ def create_role_permission_relationships(conn, tenant_id: str, roots_admin_role_
                 role_permission_id = str(uuid.uuid4())
                 cursor.execute(
                     """
-                    INSERT INTO [plfrm-tenant-db].tenant.tenant_role_permission 
+                    INSERT INTO tenant.tenant_role_permission 
                     (tenant_role_permission_id, tenant_role_id, tenant_permission_id,
                      created_at, created_by, updated_at, updated_by) 
                     VALUES (?, ?, ?, GETUTCDATE(), ?, GETUTCDATE(), ?)
@@ -581,7 +611,7 @@ def add_user_to_tenant(
         # Create tenant user
         cursor.execute(
             """
-            INSERT INTO [plfrm-tenant-db].tenant.tenant_user
+            INSERT INTO tenant.tenant_user
             (tenant_user_id, tenant_id, platform_user_id, display_name, first_name, last_name, created_at, created_by)
             VALUES (?, ?, ?, ?, ?, ?, GETUTCDATE(), ?)
             """,
@@ -599,7 +629,7 @@ def add_user_to_tenant(
             tenant_user_role_id = str(uuid.uuid4())
             cursor.execute(
                 """
-                INSERT INTO [plfrm-tenant-db].tenant.tenant_user_role
+                INSERT INTO tenant.tenant_user_role
                 (tenant_user_role_id, tenant_user_id, tenant_role_id, created_at, created_by)
                 VALUES (?, ?, ?, GETUTCDATE(), ?)
                 """,
@@ -623,9 +653,9 @@ def add_user_to_tenant(
 
 
 def create_default_project(
-    conn, tenant_id: str, project_info: Dict[str, str], creator_user_id: str
+    conn, tenant_id: str, project_info: Dict[str, str], creator_tenant_user_id: str
 ) -> str:
-    """Creates a default project for the tenant."""
+    """Creates a default project for the tenant and adds the creator as a member."""
     cursor = conn.cursor()
     try:
         print(f"Creating default project: {project_info['name']}")
@@ -633,22 +663,36 @@ def create_default_project(
         # Generate project UUID
         project_id = str(uuid.uuid4())
 
-        # Create project (this is a simplified version - actual schema may vary)
+        # Create project
         cursor.execute(
             """
-            INSERT INTO [plfrm-tenant-db].tenant.project
-            (project_id, tenant_id, project_name, description, created_at, created_by)
-            VALUES (?, ?, ?, ?, GETUTCDATE(), ?)
+            INSERT INTO tenant.project
+            (project_id, tenant_id, display_name, created_at, created_by)
+            VALUES (?, ?, ?, GETUTCDATE(), ?)
             """,
             project_id,
             tenant_id,
             project_info["name"],
-            project_info["description"],
-            creator_user_id,
+            creator_tenant_user_id,
+        )
+
+        # Add creator as project member
+        project_member_id = str(uuid.uuid4())
+        cursor.execute(
+            """
+            INSERT INTO tenant.project_members
+            (id, project_id, tenant_user_id, created_at, created_by)
+            VALUES (?, ?, ?, GETUTCDATE(), ?)
+            """,
+            project_member_id,
+            project_id,
+            creator_tenant_user_id,
+            creator_tenant_user_id,
         )
 
         conn.commit()
         print(f"✓ Default project '{project_info['name']}' created successfully")
+        print(f"✓ Creator added as project member")
         return project_id
 
     except Exception as e:
@@ -801,10 +845,7 @@ def main():
                 f"Additional Admins: {added_users_count}/{len(additional_users)} added"
             )
         if project_info:
-            project_status = (
-                "✓ Created" if result.default_project_created else "✗ Failed"
-            )
-            print(f"Default Project: {project_status}")
+            print(f"Default Project: {project_info['name']}")
         print("\nTenant is ready for use! 🚀")
 
     except TenantCreationError as e:
