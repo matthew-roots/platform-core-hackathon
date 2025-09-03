@@ -13,12 +13,13 @@ This script automates the complete tenant onboarding process including:
 SQL Schema Compatibility:
 - All SQL queries have been verified against the Platform-SQL repository
 - Uses UNIQUEIDENTIFIER types for all ID fields (matching actual schema)
-- Includes required columns: tenant_role_id, tenant_user_id, etc.
+- Includes required columns: tenant_permission_id, tenant_permission_name, etc.
 - Proper foreign key relationships and schema prefixes
 - Uses GETUTCDATE() for timestamp fields
+- Database name corrected to [platform-auth-db]
 
 Author: Platform Team
-Version: 2.1 - Updated for Platform-SQL schema compatibility
+Version: 2.2 - Fixed Platform-SQL schema compliance issues
 """
 
 import os
@@ -184,30 +185,67 @@ def get_db_connection(server: str, db_name: str, access_token: str):
 
 
 # --- User Management Functions ---
-def get_platform_user_id(conn, user_email: str) -> Optional[str]:
-    """Retrieves the platform user ID by email from the database."""
+def get_platform_user_id(conn, user_email: str, user_info: UserInfo = None) -> str:
+    """Get platform user ID. Create user if not exists and user_info provided."""
     try:
         cursor = conn.cursor()
         cursor.execute(
-            """
-            SELECT id
-            FROM [pfrnd-auth-db].[platform-auth].[user]
-            WHERE email = ?
-            """,
-            (user_email,),
+            "SELECT id FROM [platform-auth-db].[platform-auth].[user] WHERE email = ?",
+            (user_email,)
         )
-        result = cursor.fetchone()
+        row = cursor.fetchone()
         cursor.close()
-        return result[0] if result else None
+        
+        if row:
+            return row[0]
+        elif user_info:
+            # Create the user if they don't exist and we have user info
+            return create_platform_user(conn, user_info)
+        else:
+            return None
+            
     except Exception as e:
-        print(f"Error getting platform user ID for {user_email}: {e}")
-        return None
+        print(f"Error getting/creating platform user {user_email}: {e}")
+        raise
 
 
 def validate_user_exists(conn, user_email: str) -> bool:
     """Check if a user exists in the platform database."""
     user_id = get_platform_user_id(conn, user_email)
     return user_id is not None
+
+
+def create_platform_user(conn, user_info: UserInfo) -> str:
+    """Creates a new platform user and returns the user ID."""
+    try:
+        cursor = conn.cursor()
+        
+        # Generate UUID for the new user
+        user_id = str(uuid.uuid4())
+        
+        # Create display name from first and last name
+        display_name = f"{user_info.first_name} {user_info.last_name}".strip()
+        
+        # Create the platform user following Confluence documentation
+        cursor.execute(
+            """
+            INSERT INTO [platform-auth-db].[platform-auth].[user] 
+            (id, name, email, [image], created_on, verified_on) 
+            VALUES (?, ?, ?, NULL, GETUTCDATE(), GETUTCDATE())
+            """,
+            (user_id, display_name, user_info.email),
+        )
+        
+        conn.commit()
+        cursor.close()
+        
+        print(f"✓ Created platform user: {user_info.email}")
+        return user_id
+        
+    except Exception as e:
+        print(f"Error creating platform user {user_info.email}: {e}")
+        conn.rollback()
+        raise
 
 
 # --- Input Functions ---
@@ -375,6 +413,59 @@ def create_tenant_account_in_iris(conn, tenant_id: str, tenant_name: str) -> Non
         cursor.close()
 
 
+def create_tenant_permissions(conn, tenant_id: str, created_by: str) -> bool:
+    """Creates all tenant permissions following Confluence documentation."""
+    try:
+        cursor = conn.cursor()
+        
+        # Define permissions with proper metadata
+        permissions = [
+            ('all', 'All permissions', 'admin'),
+            ('admin.all', 'All admin permissions', 'admin'),
+            ('work_items.view', 'View work items', 'work_items'),
+            ('work_items.create', 'Create work items', 'work_items'),
+            ('work_items.edit', 'Edit work items', 'work_items'),
+            ('work_items.delete', 'Delete work items', 'work_items'),
+            ('work_items.assign', 'Assign work items', 'work_items'),
+            ('users.view', 'View users', 'users'),
+            ('users.invite', 'Invite users', 'users'),
+            ('users.edit', 'Edit users', 'users'),
+            ('users.delete', 'Delete users', 'users'),
+            ('roles.view', 'View roles', 'roles'),
+            ('roles.create', 'Create roles', 'roles'),
+            ('roles.edit', 'Edit roles', 'roles'),
+            ('roles.delete', 'Delete roles', 'roles'),
+            ('projects.view', 'View projects', 'projects'),
+            ('projects.create', 'Create projects', 'projects'),
+            ('projects.edit', 'Edit projects', 'projects'),
+            ('projects.delete', 'Delete projects', 'projects')
+        ]
+        
+        print("Creating tenant permissions...")
+        for permission_name, description, group in permissions:
+            permission_id = str(uuid.uuid4())
+            cursor.execute(
+                """
+                INSERT INTO [plfrm-tenant-db].tenant.tenant_permission 
+                (tenant_permission_id, tenant_permission_name, permission_description, 
+                 permission_group, created_at, created_by, updated_at, updated_by, tenant_id) 
+                VALUES (?, ?, ?, ?, GETUTCDATE(), ?, GETUTCDATE(), ?, ?)
+                """,
+                (permission_id, permission_name, description, group, created_by, created_by, tenant_id)
+            )
+        
+        conn.commit()
+        print(f"✓ Created {len(permissions)} tenant permissions")
+        return True
+        
+    except Exception as e:
+        print(f"Error creating tenant permissions: {e}")
+        conn.rollback()
+        return False
+    finally:
+        cursor.close()
+
+
 def create_tenant_roles_in_platform(
     conn, tenant_id: str, user_id: str
 ) -> Tuple[str, str]:
@@ -418,6 +509,62 @@ def create_tenant_roles_in_platform(
     except Exception as e:
         conn.rollback()
         raise TenantCreationError(f"Failed to create tenant roles: {e}")
+    finally:
+        cursor.close()
+
+
+def create_role_permission_relationships(conn, tenant_id: str, roots_admin_role_id: str, annotator_role_id: str, created_by: str) -> bool:
+    """Creates role-permission relationships following Confluence documentation."""
+    try:
+        cursor = conn.cursor()
+        
+        # Get all tenant permissions
+        cursor.execute(
+            "SELECT tenant_permission_id, tenant_permission_name FROM [plfrm-tenant-db].tenant.tenant_permission WHERE tenant_id = ?",
+            (tenant_id,)
+        )
+        permissions = cursor.fetchall()
+        
+        print("Creating role-permission relationships...")
+        
+        # ROOTS_INTERNAL_ADMIN gets all permissions
+        for permission_id, permission_name in permissions:
+            role_permission_id = str(uuid.uuid4())
+            cursor.execute(
+                """
+                INSERT INTO [plfrm-tenant-db].tenant.tenant_role_permission 
+                (tenant_role_permission_id, tenant_role_id, tenant_permission_id, 
+                 created_at, created_by, updated_at, updated_by) 
+                VALUES (?, ?, ?, GETUTCDATE(), ?, GETUTCDATE(), ?)
+                """,
+                (role_permission_id, roots_admin_role_id, permission_id, created_by, created_by)
+            )
+        
+        # ANNOTATOR gets limited permissions (work items view/create/edit, users view)
+        annotator_permissions = ['work_items.view', 'work_items.create', 'work_items.edit', 'users.view']
+        for permission_id, permission_name in permissions:
+            if permission_name in annotator_permissions:
+                role_permission_id = str(uuid.uuid4())
+                cursor.execute(
+                    """
+                    INSERT INTO [plfrm-tenant-db].tenant.tenant_role_permission 
+                    (tenant_role_permission_id, tenant_role_id, tenant_permission_id,
+                     created_at, created_by, updated_at, updated_by) 
+                    VALUES (?, ?, ?, GETUTCDATE(), ?, GETUTCDATE(), ?)
+                    """,
+                    (role_permission_id, annotator_role_id, permission_id, created_by, created_by)
+                )
+        
+        conn.commit()
+        admin_count = len(permissions)
+        annotator_count = len(annotator_permissions)
+        print(f"✓ Created role-permission relationships (Admin: {admin_count}, Annotator: {annotator_count})")
+        return True
+        
+    except Exception as e:
+        print(f"Error creating role-permission relationships: {e}")
+        conn.rollback()
+        return False
     finally:
         cursor.close()
 
@@ -566,26 +713,19 @@ def main():
 
         result.tenant_name = tenant_name
 
-        # 4. Validate primary user exists in platform
+        # 4. Validate primary user exists in platform (create if needed)
         print("\nValidating users...")
         auth_conn = get_db_connection(DB_HOST, AUTH_DB_NAME, access_token)
 
-        primary_user_id = get_platform_user_id(auth_conn, primary_user.email)
-        if not primary_user_id:
-            raise TenantCreationError(
-                f"Primary user {primary_user.email} not found in platform database"
-            )
+        primary_user_id = get_platform_user_id(auth_conn, primary_user.email, primary_user)
+        print(f"✓ Primary user {primary_user.email} validated/created")
 
-        # Validate additional users
+        # Validate/create additional users
         additional_user_ids = {}
         for user in additional_users:
-            user_id = get_platform_user_id(auth_conn, user.email)
-            if not user_id:
-                print(
-                    f"⚠ Warning: User {user.email} not found in platform database - will be skipped"
-                )
-            else:
-                additional_user_ids[user.email] = user_id
+            user_id = get_platform_user_id(auth_conn, user.email, user)
+            additional_user_ids[user.email] = user_id
+            print(f"✓ User {user.email} validated/created")
 
         auth_conn.close()
         print("✓ User validation completed")
@@ -606,10 +746,17 @@ def main():
         print("\nSetting up platform database...")
         tenant_conn = get_db_connection(DB_HOST, TENANT_DB_NAME, access_token)
 
+        # Create tenant permissions
+        create_tenant_permissions(tenant_conn, tenant_id, primary_user_id)
+
+        # Create tenant roles
         roots_admin_role_id, annotator_role_id = create_tenant_roles_in_platform(
             tenant_conn, tenant_id, primary_user_id
         )
         result.platform_roles_created = True
+
+        # Create role-permission relationships
+        create_role_permission_relationships(tenant_conn, tenant_id, roots_admin_role_id, annotator_role_id, primary_user_id)
 
         # Add primary user
         primary_tenant_user_id = add_user_to_tenant(
@@ -619,18 +766,17 @@ def main():
         # Add additional users
         added_users_count = 0
         for user in additional_users:
-            if user.email in additional_user_ids:
-                try:
-                    add_user_to_tenant(
-                        tenant_conn,
-                        tenant_id,
-                        additional_user_ids[user.email],
-                        user,
-                        roots_admin_role_id,
-                    )
-                    added_users_count += 1
-                except Exception as e:
-                    print(f"⚠ Warning: Failed to add user {user.email}: {e}")
+            try:
+                add_user_to_tenant(
+                    tenant_conn,
+                    tenant_id,
+                    additional_user_ids[user.email],
+                    user,
+                    roots_admin_role_id,
+                )
+                added_users_count += 1
+            except Exception as e:
+                print(f"⚠ Warning: Failed to add user {user.email}: {e}")
 
         result.additional_users_added = added_users_count > 0
 
