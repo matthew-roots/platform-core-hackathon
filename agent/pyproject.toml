@@ -1,0 +1,25 @@
+[project]
+name = "agent"
+version = "0.1.0"
+description = "Agentic Automation"
+readme = "README.md"
+requires-python = ">=3.13"
+dependencies = [
+    "aiohttp~=3.12.15",
+    "jq~=1.10.0",
+    "jsonschema~=4.25.0",
+    "pydantic~=2.10.6,<3.0.0",
+    "python-dotenv~=1.1.1",
+    "pyyaml~=6.0.2",
+    "temporalio~=1.14.1"
+]
+
+[project.optional-dependencies]
+dev = [
+    "commitizen",
+    "coverage",
+    "pre-commit",
+    "pytest",
+    "pytest-asyncio",
+    "ruff"
+]
