@@ -20,7 +20,7 @@ async def test_workflow1():
         ):
             assert {"words": [], "lines": []} == await env.client.execute_workflow(
                 DocProcWorkflow.run,
-                "test.pdf",
+                {"file": "test.pdf"},
                 id=str(uuid.uuid4()),
                 task_queue=task_queue_name,
             )
