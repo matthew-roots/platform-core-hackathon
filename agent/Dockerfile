@@ -20,17 +20,16 @@ ENV PATH="/root/.local/bin/:$PATH"
 WORKDIR /app
 
 # Copy only requirements first (leveraging Docker's caching mechanism)
-COPY requirements.txt .
+COPY pyproject.toml .
 
 # Install Python packages
-RUN uv pip install -r requirements.txt \
-     --no-cache-dir \
-     --system \
-     --compile-bytecode
+RUN uv sync \
+    --no-dev \
+    --no-cache \
+    --compile-bytecode
 
 # Cleanup pip and apt cache
-RUN rm -Rf /root/.cache/pip \
-    && rm -rf /var/lib/apt/lists/* \
+RUN rm -rf /var/lib/apt/lists/* \
     && uv cache clean
 
 # Copy the agent code
