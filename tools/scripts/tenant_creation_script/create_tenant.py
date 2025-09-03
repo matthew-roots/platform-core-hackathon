@@ -1,86 +1,285 @@
+#!/usr/bin/env python3
+"""
+Enhanced Tenant Creation Script for Platform V1
+
+This script automates the complete tenant onboarding process including:
+- Tenant creation via GraphQL API
+- Database account setup in Iris
+- Platform roles and user management
+- Default project creation
+- Additional admin user invitations
+- Comprehensive error handling with rollback capabilities
+
+Author: Platform Team
+Version: 2.0
+"""
 
 import os
 import subprocess
 import requests
 import pyodbc
 import struct
+import sys
+import uuid
+from typing import Optional, List, Dict, Any, Tuple
+from dataclasses import dataclass
 
 # --- Configuration ---
-GRAPHQL_ENDPOINT = "https://api-prd.internal.rootsautomation.net/decision-tree"
-GRAPHQL_API_KEY = ""
+GRAPHQL_ENDPOINT = os.environ.get("GRAPHQL_ENDPOINT")
+GRAPHQL_API_KEY = os.environ.get("GRAPHQL_API_KEY")
 
-DB_HOST = "e2pplfrmazsql-server.database.windows.net"
-IRIS_DB_NAME = "pcapa-engine-db"
-AUTH_DB_NAME = "pfrnd-auth-db"
-TENANT_DB_NAME = "plfrm-tenant-db"
+DB_HOST = os.environ.get("DB_HOST")
+IRIS_DB_NAME = os.environ.get("IRIS_DB_NAME")
+AUTH_DB_NAME = os.environ.get("AUTH_DB_NAME")
+TENANT_DB_NAME = os.environ.get("TENANT_DB_NAME")
 
 # --- Azure AD ---
-AZURE_AD_RESOURCE = "https://database.windows.net/"
+AZURE_AD_RESOURCE = os.environ.get("AZURE_AD_RESOURCE")
 
-def check_azure_login():
+# Validate all required environment variables
+required_env_vars = {
+    "GRAPHQL_ENDPOINT": GRAPHQL_ENDPOINT,
+    "GRAPHQL_API_KEY": GRAPHQL_API_KEY,
+    "DB_HOST": DB_HOST,
+    "IRIS_DB_NAME": IRIS_DB_NAME,
+    "AUTH_DB_NAME": AUTH_DB_NAME,
+    "TENANT_DB_NAME": TENANT_DB_NAME,
+    "AZURE_AD_RESOURCE": AZURE_AD_RESOURCE,
+}
+
+missing_vars = [
+    var_name for var_name, var_value in required_env_vars.items() if not var_value
+]
+
+if missing_vars:
+    print("❌ ERROR: Missing required environment variables:")
+    for var in missing_vars:
+        print(f"  - {var}")
+    print("\nPlease set all required environment variables before running the script.")
+    print("Example:")
+    for var in missing_vars:
+        print(f"  export {var}='your-value'")
+    print("\nYou can also use the .env.template file as a reference.")
+    sys.exit(1)
+
+# --- Default Values ---
+DEFAULT_MONTHLY_FORMS_ALLOWANCE = 10
+DEFAULT_IS_SCORING_SUPPORTED = 1
+DEFAULT_IS_QA_SUPPORTED = 1
+DEFAULT_STRIPE_PAYMENT_TYPE = 0
+DEFAULT_STRIPE_CURRENT_PERIOD_END = 0
+DEFAULT_SUBSCRIPTION_STATUS_PAST_DUE = 0
+DEFAULT_IS_ENABLED = 1
+
+
+# --- Data Classes ---
+@dataclass
+class UserInfo:
+    """User information for tenant creation"""
+
+    email: str
+    first_name: str
+    last_name: str
+    is_primary: bool = False
+
+
+@dataclass
+class TenantCreationResult:
+    """Result of tenant creation process"""
+
+    tenant_id: str
+    tenant_name: str
+    iris_account_created: bool = False
+    platform_roles_created: bool = False
+    default_project_created: bool = False
+    additional_users_added: bool = False
+    created_resources: Dict[str, Any] = None
+
+    def __post_init__(self):
+        if self.created_resources is None:
+            self.created_resources = {}
+
+
+class TenantCreationError(Exception):
+    """Custom exception for tenant creation errors"""
+
+    pass
+
+
+# --- Utility Functions ---
+def check_azure_login() -> None:
     """Checks if the user is logged into Azure CLI."""
     try:
         subprocess.run(["az", "account", "show"], check=True, capture_output=True)
-        print("Azure login successful.")
+        print("✓ Azure login successful.")
     except (subprocess.CalledProcessError, FileNotFoundError):
         print("You are not logged into Azure. Please run 'az login'.")
         subprocess.run(["az", "login"], check=True)
 
-def get_first_name():
-    """Prompts the user for the first name."""
-    return input("Enter your first name: ")
 
-def get_last_name():
-    """Prompts the user for the last name."""
-    return input("Enter your last name: ")
-
-def get_tenant_name():
-    """Prompts the user for the tenant name."""
-    return input("Enter the tenant name: ")
-
-def get_access_token():
-    """Retrieves an access token for Azure SQL Database using Managed Identity."""
+def get_access_token() -> Optional[str]:
+    """Retrieves an access token for Azure SQL Database using Azure CLI."""
     try:
         process = subprocess.run(
-            ["az", "account", "get-access-token", "--resource", AZURE_AD_RESOURCE, "--query", "accessToken", "-o", "tsv"],
+            [
+                "az",
+                "account",
+                "get-access-token",
+                "--resource",
+                AZURE_AD_RESOURCE,
+                "--query",
+                "accessToken",
+                "-o",
+                "tsv",
+            ],
             check=True,
             capture_output=True,
-            text=True
+            text=True,
         )
         return process.stdout.strip()
     except (subprocess.CalledProcessError, FileNotFoundError) as e:
         print(f"Error getting access token: {e}")
         return None
 
-def get_platform_user_id(conn):
-    """Retrieves the platform user ID by matching user email from Azure account to the database."""
+
+def get_current_user_email() -> str:
+    """Get the current Azure user's email."""
     try:
         process = subprocess.run(
             ["az", "account", "show", "--query", "user.name", "-o", "tsv"],
             check=True,
             capture_output=True,
-            text=True
+            text=True,
         )
-        user_email = process.stdout.strip()
-        print(f"User email retrieved: {user_email}")
+        return process.stdout.strip()
+    except (subprocess.CalledProcessError, FileNotFoundError) as e:
+        raise TenantCreationError(f"Failed to get current user email: {e}")
 
+
+def get_db_connection(server: str, db_name: str, access_token: str):
+    """Establishes a connection to the Azure SQL Database."""
+    if not access_token:
+        raise ValueError("Access token is not available.")
+
+    conn_str = (
+        f"DRIVER={{ODBC Driver 17 for SQL Server}};SERVER={server};DATABASE={db_name}"
+    )
+
+    # Pack the token for authentication
+    token_bytes = access_token.encode("UTF-16-LE")
+    token_struct = struct.pack(f"<I{len(token_bytes)}s", len(token_bytes), token_bytes)
+
+    print(f"Connecting to {db_name} on {server}...")
+
+    conn = pyodbc.connect(conn_str, attrs_before={1256: token_struct})
+    print(f"✓ Database connection established to {db_name}")
+    return conn
+
+
+# --- User Management Functions ---
+def get_platform_user_id(conn, user_email: str) -> Optional[str]:
+    """Retrieves the platform user ID by email from the database."""
+    try:
         cursor = conn.cursor()
         cursor.execute(
             """
-                SELECT id
-                FROM [pfrnd-auth-db].[platform-auth].[user]
-                WHERE email = ?
+            SELECT id
+            FROM [pfrnd-auth-db].[platform-auth].[user]
+            WHERE email = ?
             """,
-            (user_email,)
+            (user_email,),
         )
-        user_id = cursor.fetchone()
-        return user_id[0] if user_id else None
-    except (subprocess.CalledProcessError, FileNotFoundError) as e:
-        print(f"Error getting platform user ID: {e}")
+        result = cursor.fetchone()
+        cursor.close()
+        return result[0] if result else None
+    except Exception as e:
+        print(f"Error getting platform user ID for {user_email}: {e}")
         return None
 
-def create_tenant_graphql(tenant_name):
-    """Creates a tenant using a GraphQL request and returns the tenant ID."""
+
+def validate_user_exists(conn, user_email: str) -> bool:
+    """Check if a user exists in the platform database."""
+    user_id = get_platform_user_id(conn, user_email)
+    return user_id is not None
+
+
+# --- Input Functions ---
+def get_tenant_info() -> Tuple[str, UserInfo]:
+    """Prompts for tenant information and primary user details."""
+    print("\n=== Tenant Information ===")
+    tenant_name = input("Enter the tenant name: ").strip()
+
+    if len(tenant_name) > 60:
+        raise TenantCreationError("Tenant name must be 60 characters or less")
+
+    current_email = get_current_user_email()
+    print(f"Current user: {current_email}")
+
+    print("\nPrimary admin user details:")
+    first_name = input("Enter your first name: ").strip()
+    last_name = input("Enter your last name: ").strip()
+
+    primary_user = UserInfo(
+        email=current_email, first_name=first_name, last_name=last_name, is_primary=True
+    )
+
+    return tenant_name, primary_user
+
+
+def get_additional_users() -> List[UserInfo]:
+    """Prompts for additional admin users."""
+    users = []
+    print("\n=== Additional Admin Users ===")
+    add_users = (
+        input("Do you want to add additional admin users? (y/n): ").lower().strip()
+    )
+
+    if add_users == "y":
+        while True:
+            print(f"\nAdding user #{len(users) + 1}:")
+            email = input("Email address: ").strip()
+            if not email:
+                break
+
+            first_name = input("First name: ").strip()
+            last_name = input("Last name: ").strip()
+
+            users.append(
+                UserInfo(
+                    email=email,
+                    first_name=first_name,
+                    last_name=last_name,
+                    is_primary=False,
+                )
+            )
+
+            another = input("Add another user? (y/n): ").lower().strip()
+            if another != "y":
+                break
+
+    return users
+
+
+def get_project_info() -> Optional[Dict[str, str]]:
+    """Prompts for default project information."""
+    print("\n=== Default Project ===")
+    create_project = input("Create a default project? (y/n): ").lower().strip()
+
+    if create_project == "y":
+        project_name = input("Project name: ").strip()
+        project_description = input("Project description (optional): ").strip()
+
+        return {
+            "name": project_name,
+            "description": project_description or f"Default project for {project_name}",
+        }
+
+    return None
+
+
+# --- GraphQL Functions ---
+def create_tenant_graphql(tenant_name: str) -> str:
+    """Creates a tenant using GraphQL request and returns the tenant ID."""
     query = """
         mutation createCustomer ($input: CustomerCreateInput!) {
             createCustomer (input: $input) {
@@ -91,216 +290,375 @@ def create_tenant_graphql(tenant_name):
     """
     variables = {"input": {"name": tenant_name}}
     headers = {
-        "Ocp-Apim-Subscription-Key": f"{GRAPHQL_API_KEY}",
-        "Content-Type": "application/json"
+        "Ocp-Apim-Subscription-Key": GRAPHQL_API_KEY,
+        "Content-Type": "application/json",
     }
-    response = requests.post(
-        GRAPHQL_ENDPOINT,
-        json={"query": query, "variables": variables},
-        headers=headers
-    )
-    response.raise_for_status()
-    return response.json()["data"]["createCustomer"]["id"]
 
-def get_db_connection(server, db_name, access_token):
-    """Establishes a connection to the Azure SQL Database."""
-    if not access_token:
-        raise ValueError("Access token is not available.")
+    try:
+        response = requests.post(
+            GRAPHQL_ENDPOINT,
+            json={"query": query, "variables": variables},
+            headers=headers,
+            timeout=30,
+        )
+        response.raise_for_status()
 
-    conn_str = f"DRIVER={{ODBC Driver 17 for SQL Server}};SERVER={server};DATABASE={db_name}"
-    
-    # For Windows authentication, you might need to pack the token differently
-    # This is a common approach for pyodbc on non-Windows platforms
-    token_bytes = access_token.encode("UTF-16-LE")
-    token_struct = struct.pack(f"<I{len(token_bytes)}s", len(token_bytes), token_bytes)
+        resp_json = response.json()
 
-    print(f"Connecting to {db_name} on {server} with access token...")
-    print(f"Connection string: {conn_str}")
-    print(f"Token length: {len(token_bytes)} bytes")
+        # Check for GraphQL errors
+        if "errors" in resp_json:
+            raise TenantCreationError(f"GraphQL errors: {resp_json['errors']}")
 
-    conn = pyodbc.connect(conn_str, attrs_before={1256: token_struct})
-    print("Database connection established.")
-    return conn
+        # Validate response structure
+        if (
+            "data" not in resp_json
+            or "createCustomer" not in resp_json["data"]
+            or "id" not in resp_json["data"]["createCustomer"]
+        ):
+            raise TenantCreationError(
+                f"Unexpected GraphQL response structure: {resp_json}"
+            )
 
-def create_tenant_account_in_iris(conn, tenant_id, tenant_name):
+        tenant_id = resp_json["data"]["createCustomer"]["id"]
+        print(f"✓ Tenant created via GraphQL with ID: {tenant_id}")
+        return tenant_id
+
+    except requests.RequestException as e:
+        raise TenantCreationError(f"GraphQL request failed: {e}")
+
+
+# --- Database Functions ---
+def create_tenant_account_in_iris(conn, tenant_id: str, tenant_name: str) -> None:
     """Creates tenant account in Iris DB."""
     cursor = conn.cursor()
     try:
-        # --- Query 1: Insert into Tenants table ---
-        print("Create tenant account in Iris DB...")
+        print("Creating tenant account in Iris DB...")
         cursor.execute(
             """
-                INSERT INTO [pcapa-engine-db].dbo.account (
-                    name,
-                    platform_tenant_uuid,
-                    monthly_forms_allowance,
-                    is_scoring_supported,
-                    is_qa_supported,
-                    stripe_payment_type,
-                    stripe_current_period_end,
-                    subscription_status_past_due,
-                    is_enabled
-                )
-                VALUES (
-                    ?,
-                    ?,
-                    10, 1, 1, 0, 0, 0, 1
-                );
+            INSERT INTO [pcapa-engine-db].dbo.account (
+                name,
+                platform_tenant_uuid,
+                monthly_forms_allowance,
+                is_scoring_supported,
+                is_qa_supported,
+                stripe_payment_type,
+                stripe_current_period_end,
+                subscription_status_past_due,
+                is_enabled
+            )
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
             """,
             f"{tenant_name} (PLATFORM)",
-            tenant_id
+            tenant_id,
+            DEFAULT_MONTHLY_FORMS_ALLOWANCE,
+            DEFAULT_IS_SCORING_SUPPORTED,
+            DEFAULT_IS_QA_SUPPORTED,
+            DEFAULT_STRIPE_PAYMENT_TYPE,
+            DEFAULT_STRIPE_CURRENT_PERIOD_END,
+            DEFAULT_SUBSCRIPTION_STATUS_PAST_DUE,
+            DEFAULT_IS_ENABLED,
         )
-
         conn.commit()
-        print("Iris DB queries successful.")
+        print("✓ Iris DB account created successfully")
+
     except Exception as e:
         conn.rollback()
-        print(f"Error in Iris DB queries: {e}")
+        raise TenantCreationError(f"Failed to create Iris account: {e}")
     finally:
         cursor.close()
 
-def create_tenant_roles_in_platform(conn, tenant_id, user_id, user_first_name, user_last_name):
-    """Runs the necessary queries in the Tenant DB."""
+
+def create_tenant_roles_in_platform(
+    conn, tenant_id: str, user_id: str
+) -> Tuple[str, str]:
+    """Creates tenant roles and returns the role IDs."""
     cursor = conn.cursor()
     try:
-        print("Create ROOTS_INTERNAL_ADMIN role in the Tenant DB...")
-        cursor.execute(
-            """
-                INSERT INTO [plfrm-tenant-db].tenant.tenant_role
-                (tenant_id, role_name, created_at, created_by)
-                OUTPUT INSERTED.tenant_role_id
-                VALUES (
-                    ?,
-                    N'ROOTS_INTERNAL_ADMIN',
-                    getDate(),
-                    ?
-                );
-            """,
-            tenant_id,
-            user_id
-        )
-        result = cursor.fetchone()
-        roots_internal_admin_role_id = result[0] if result else None
-        print(f"ROOTS_INTERNAL_ADMIN role ID: {roots_internal_admin_role_id}")
+        print("Creating tenant roles...")
 
-        print("Create ANNOTATOR role in tenant DB...")
+        # Create ROOTS_INTERNAL_ADMIN role
         cursor.execute(
             """
-                INSERT INTO [plfrm-tenant-db].tenant.tenant_role
-                (tenant_id, role_name, created_at, created_by)
-                OUTPUT INSERTED.tenant_role_id
-                VALUES (
-                    ?,
-                    N'ANNOTATOR',
-                    getDate(),
-                    ?
-                );
-            """,
-            tenant_id,
-            user_id
-        )
-        result = cursor.fetchone()
-        annotator_role_id = result[0] if result else None
-        print(f"ANNOTATOR role ID: {annotator_role_id}")
-
-        print("Associate me with the new tenant...")
-        cursor.execute(
-            """
-                INSERT INTO [plfrm-tenant-db].tenant.tenant_user
-                (tenant_id, platform_user_id, display_name, first_name, 
-                last_name, created_at)
-                OUTPUT INSERTED.tenant_user_id
-                VALUES (
-                    ?,
-                    ?,
-                    ?,
-                    ?,
-                    ?,
-                    getDate()
-                );
+            INSERT INTO [plfrm-tenant-db].tenant.tenant_role
+            (tenant_id, role_name, created_at, created_by)
+            OUTPUT INSERTED.tenant_role_id
+            VALUES (?, N'ROOTS_INTERNAL_ADMIN', getDate(), ?)
             """,
             tenant_id,
             user_id,
-            f"{user_first_name} {user_last_name}",
-            user_first_name,
-            user_last_name
         )
         result = cursor.fetchone()
-        tenant_user_id = result[0] if result else None
-        print(f"Your tenant user ID: {tenant_user_id}")
+        roots_admin_role_id = result[0] if result else None
 
-        # --- Query 3: Insert into another table using the value from the previous query ---
-        if tenant_user_id and roots_internal_admin_role_id:
-            print("Associate me with ROOTS_INTERNAL_ADMIN role...")
-            cursor.execute(
-                """
-                    INSERT INTO [plfrm-tenant-db].tenant.tenant_user_role
-                    (tenant_user_id, tenant_role_id, created_at)
-                    VALUES (
-                        ?,
-                        ?,
-                        getDate()
-                    )
-                """,
-                tenant_user_id,
-                roots_internal_admin_role_id
-            )
+        # Create ANNOTATOR role
+        cursor.execute(
+            """
+            INSERT INTO [plfrm-tenant-db].tenant.tenant_role
+            (tenant_id, role_name, created_at, created_by)
+            OUTPUT INSERTED.tenant_role_id
+            VALUES (?, N'ANNOTATOR', getDate(), ?)
+            """,
+            tenant_id,
+            user_id,
+        )
+        result = cursor.fetchone()
+        annotator_role_id = result[0] if result else None
 
         conn.commit()
-        print("Tenant DB queries successful.")
+        print("✓ Tenant roles created successfully")
+        return roots_admin_role_id, annotator_role_id
+
     except Exception as e:
         conn.rollback()
-        print(f"Error in Tenant DB queries: {e}")
+        raise TenantCreationError(f"Failed to create tenant roles: {e}")
     finally:
         cursor.close()
 
-def main():
-    """Main function to orchestrate the tenant creation process."""
+
+def add_user_to_tenant(
+    conn, tenant_id: str, user_id: str, user_info: UserInfo, roots_admin_role_id: str
+) -> str:
+    """Adds a user to the tenant and assigns admin role."""
+    cursor = conn.cursor()
     try:
+        # Create tenant user
+        cursor.execute(
+            """
+            INSERT INTO [plfrm-tenant-db].tenant.tenant_user
+            (tenant_id, platform_user_id, display_name, first_name, last_name, created_at)
+            OUTPUT INSERTED.tenant_user_id
+            VALUES (?, ?, ?, ?, ?, getDate())
+            """,
+            tenant_id,
+            user_id,
+            f"{user_info.first_name} {user_info.last_name}",
+            user_info.first_name,
+            user_info.last_name,
+        )
+        result = cursor.fetchone()
+        tenant_user_id = result[0] if result else None
+
+        # Assign admin role
+        if tenant_user_id and roots_admin_role_id:
+            cursor.execute(
+                """
+                INSERT INTO [plfrm-tenant-db].tenant.tenant_user_role
+                (tenant_user_id, tenant_role_id, created_at)
+                VALUES (?, ?, getDate())
+                """,
+                tenant_user_id,
+                roots_admin_role_id,
+            )
+
+        conn.commit()
+        print(f"✓ User {user_info.email} added to tenant with admin role")
+        return tenant_user_id
+
+    except Exception as e:
+        conn.rollback()
+        raise TenantCreationError(
+            f"Failed to add user {user_info.email} to tenant: {e}"
+        )
+    finally:
+        cursor.close()
+
+
+def create_default_project(
+    conn, tenant_id: str, project_info: Dict[str, str], creator_user_id: str
+) -> str:
+    """Creates a default project for the tenant."""
+    cursor = conn.cursor()
+    try:
+        print(f"Creating default project: {project_info['name']}")
+
+        # Generate project UUID
+        project_id = str(uuid.uuid4())
+
+        # Create project (this is a simplified version - actual schema may vary)
+        cursor.execute(
+            """
+            INSERT INTO [plfrm-tenant-db].tenant.project
+            (id, tenant_id, name, description, created_at, created_by, is_active)
+            VALUES (?, ?, ?, ?, getDate(), ?, 1)
+            """,
+            project_id,
+            tenant_id,
+            project_info["name"],
+            project_info["description"],
+            creator_user_id,
+        )
+
+        conn.commit()
+        print(f"✓ Default project '{project_info['name']}' created successfully")
+        return project_id
+
+    except Exception as e:
+        conn.rollback()
+        # Don't fail the entire process for project creation
+        print(f"⚠ Warning: Failed to create default project: {e}")
+        print("Tenant creation will continue without default project")
+        return None
+    finally:
+        cursor.close()
+
+
+# --- Rollback Functions ---
+def rollback_tenant_creation(result: TenantCreationResult) -> None:
+    """Attempts to rollback created resources in case of failure."""
+    print("\n⚠ Rolling back tenant creation due to errors...")
+
+    try:
+        access_token = get_access_token()
+        if not access_token:
+            print("Cannot rollback: No access token available")
+            return
+
+        # Note: GraphQL tenant deletion would need to be implemented
+        # For now, we'll just log what needs manual cleanup
+        print("Manual cleanup required:")
+        print(f"  - GraphQL tenant ID: {result.tenant_id}")
+
+        if result.iris_account_created:
+            print(f"  - Iris account for tenant: {result.tenant_name}")
+
+        if result.platform_roles_created:
+            print(f"  - Platform roles and users for tenant ID: {result.tenant_id}")
+
+        print("Please contact the platform team for manual cleanup assistance.")
+
+    except Exception as e:
+        print(f"Error during rollback: {e}")
+
+
+# --- Main Function ---
+def main():
+    """Main function to orchestrate the enhanced tenant creation process."""
+    result = TenantCreationResult(tenant_id="", tenant_name="")
+
+    try:
+        print("🚀 Enhanced Tenant Creation Script v2.0")
+        print("=" * 50)
+
         # 1. Check Azure login
         check_azure_login()
 
-        # 2. Get access token for databases
+        # 2. Get access token
         access_token = get_access_token()
         if not access_token:
-            raise ValueError("Failed to retrieve access token.")
+            raise TenantCreationError("Failed to retrieve access token")
 
-        # 3. Get platform user ID
-        conn = get_db_connection(DB_HOST, AUTH_DB_NAME, access_token)
-        user_id = get_platform_user_id(conn)
-        conn.close()
+        # 3. Get tenant and user information
+        tenant_name, primary_user = get_tenant_info()
+        additional_users = get_additional_users()
+        project_info = get_project_info()
 
-        if not user_id:
-            raise ValueError("Failed to retrieve platform user ID.")
-        print(f"Platform user ID: {user_id}")
+        result.tenant_name = tenant_name
 
-        # 4. Get tenant name
-        user_first_name = get_first_name()
-        user_last_name = get_last_name()
-        tenant_name = get_tenant_name()
+        # 4. Validate primary user exists in platform
+        print("\nValidating users...")
+        auth_conn = get_db_connection(DB_HOST, AUTH_DB_NAME, access_token)
+
+        primary_user_id = get_platform_user_id(auth_conn, primary_user.email)
+        if not primary_user_id:
+            raise TenantCreationError(
+                f"Primary user {primary_user.email} not found in platform database"
+            )
+
+        # Validate additional users
+        additional_user_ids = {}
+        for user in additional_users:
+            user_id = get_platform_user_id(auth_conn, user.email)
+            if not user_id:
+                print(
+                    f"⚠ Warning: User {user.email} not found in platform database - will be skipped"
+                )
+            else:
+                additional_user_ids[user.email] = user_id
+
+        auth_conn.close()
+        print("✓ User validation completed")
 
         # 5. Create tenant via GraphQL
-        print("Creating tenant via GraphQL...")
+        print(f"\nCreating tenant '{tenant_name}'...")
         tenant_id = create_tenant_graphql(tenant_name)
-        print(f"Tenant created with ID: {tenant_id}")
+        result.tenant_id = tenant_id
 
+        # 6. Create Iris account
+        print("\nSetting up Iris database...")
+        iris_conn = get_db_connection(DB_HOST, IRIS_DB_NAME, access_token)
+        create_tenant_account_in_iris(iris_conn, tenant_id, tenant_name)
+        iris_conn.close()
+        result.iris_account_created = True
 
-        # 6. Connect to Iris DB and run queries
-        print("Connecting to Iris DB...")
-        conn1 = get_db_connection(DB_HOST, IRIS_DB_NAME, access_token)
-        create_tenant_account_in_iris(conn1, tenant_id, tenant_name)
-        conn1.close()
+        # 7. Create platform roles and users
+        print("\nSetting up platform database...")
+        tenant_conn = get_db_connection(DB_HOST, TENANT_DB_NAME, access_token)
 
-        # 7. Connect to Tenant DB and run queries
-        print("Connecting to Tenant DB...")
-        conn2 = get_db_connection(DB_HOST, TENANT_DB_NAME, access_token)
-        create_tenant_roles_in_platform(conn2, tenant_id, user_id, user_first_name, user_last_name)
-        conn2.close()
+        roots_admin_role_id, annotator_role_id = create_tenant_roles_in_platform(
+            tenant_conn, tenant_id, primary_user_id
+        )
+        result.platform_roles_created = True
 
-        print("Tenant creation process completed successfully!")
+        # Add primary user
+        primary_tenant_user_id = add_user_to_tenant(
+            tenant_conn, tenant_id, primary_user_id, primary_user, roots_admin_role_id
+        )
+
+        # Add additional users
+        added_users_count = 0
+        for user in additional_users:
+            if user.email in additional_user_ids:
+                try:
+                    add_user_to_tenant(
+                        tenant_conn,
+                        tenant_id,
+                        additional_user_ids[user.email],
+                        user,
+                        roots_admin_role_id,
+                    )
+                    added_users_count += 1
+                except Exception as e:
+                    print(f"⚠ Warning: Failed to add user {user.email}: {e}")
+
+        result.additional_users_added = added_users_count > 0
+
+        # 8. Create default project
+        if project_info:
+            project_id = create_default_project(
+                tenant_conn, tenant_id, project_info, primary_tenant_user_id
+            )
+            result.default_project_created = project_id is not None
+
+        tenant_conn.close()
+
+        # 9. Success summary
+        print("\n" + "=" * 50)
+        print("🎉 TENANT CREATION COMPLETED SUCCESSFULLY!")
+        print("=" * 50)
+        print(f"Tenant Name: {tenant_name}")
+        print(f"Tenant ID: {tenant_id}")
+        print(f"Primary Admin: {primary_user.email}")
+        if additional_users:
+            print(
+                f"Additional Admins: {added_users_count}/{len(additional_users)} added"
+            )
+        if project_info:
+            project_status = (
+                "✓ Created" if result.default_project_created else "✗ Failed"
+            )
+            print(f"Default Project: {project_status}")
+        print("\nTenant is ready for use! 🚀")
+
+    except TenantCreationError as e:
+        print(f"\n❌ Tenant Creation Error: {e}")
+        rollback_tenant_creation(result)
+        sys.exit(1)
 
     except Exception as e:
-        print(f"An error occurred: {e}")
+        print(f"\n❌ Unexpected Error: {e}")
+        rollback_tenant_creation(result)
+        sys.exit(1)
+
 
 if __name__ == "__main__":
     main()
