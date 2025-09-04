@@ -356,8 +356,13 @@ class DSLWorkflow:
         if self.dsl.input.from_ is None:
             return
 
-        self.state.raw_input = resolve_task_parameters(
+        resolved_raw_input = resolve_task_parameters(
             self.dsl.input.from_, self.state.variables
+        )
+        self.state.raw_input = (
+            resolved_raw_input
+            if isinstance(resolved_raw_input, RuntimeExpression)
+            else (self.state.raw_input | resolved_raw_input)
         )
 
     def handle_workflow_output(self):
@@ -384,12 +389,18 @@ class DSLWorkflow:
             self.state.output = self.state.raw_output
             return
 
-        output = resolve_task_parameters(self.dsl.output.as_, self.state.variables)
+        resolved_output = resolve_task_parameters(
+            self.dsl.output.as_, self.state.variables
+        )
 
         # validate workflow $output against schema
-        validate_schema(output, self.dsl.output.schema_)
+        validate_schema(resolved_output, self.dsl.output.schema_)
 
-        self.state.output = output
+        self.state.output = (
+            resolved_output
+            if isinstance(resolved_output, RuntimeExpression)
+            else (self.state.output | resolved_output)
+        )
 
     def handle_task_directive(self, task: Task) -> None:
         """Handles the directive of a task."""
