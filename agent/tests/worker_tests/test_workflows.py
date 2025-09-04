@@ -1,6 +1,6 @@
 import uuid
 from pathlib import Path
-from unittest.mock import AsyncMock, patch
+from unittest.mock import patch
 
 import aiohttp
 import pytest
@@ -14,6 +14,31 @@ from agent.worker.workflows import DSLWorkflow
 from agent.dsl.classes import DSLInput
 from agent.dsl.models import Workflow
 from utils.schema_validation import validate_workflow
+
+# from agent.mocks.secrets import MockSecretService
+
+
+class FakeMockSecretService:
+    """A fake mock secret service for testing purposes."""
+
+    def __init__(self):
+        self.secrets = {
+            "default": {
+                "MY_SECRET": "secret",
+            }
+        }
+
+    async def __aenter__(self):
+        return self
+
+    async def __aexit__(self, exc_type, exc_value, traceback):
+        pass
+
+    async def get_secret(self, namespace: str, key: str) -> str:
+        try:
+            return self.secrets[namespace][key]
+        except KeyError:
+            return
 
 
 @pytest.mark.parametrize(
@@ -160,16 +185,12 @@ from utils.schema_validation import validate_workflow
 )
 @pytest.mark.asyncio
 async def test_dsl_workflow(
-    monkeypatch,
     swf_schema: dict,
     workflow_path: Path,
     initial_state: dict,
     final_state: dict,
     ref_history: list[str],
 ):
-    # set envars to use
-    monkeypatch.setenv("MY_SECRET", "secret")
-
     task_queue_name = str(uuid.uuid4())
 
     yaml_content = workflow_path.read_text()
@@ -182,14 +203,14 @@ async def test_dsl_workflow(
         variables=initial_state,
     )
 
-    async with aiohttp.ClientSession() as session:
-        dsl_activities = DSLActivities(session=session)
-        async with await WorkflowEnvironment.start_time_skipping() as env:
-            client = env.client
-            with patch(
-                "agent.worker.activities.get_temporal_client",
-                new=AsyncMock(return_value=client),
-            ):
+    with patch(
+        "agent.worker.activities.MockSecretService",
+        FakeMockSecretService,
+    ):
+        async with aiohttp.ClientSession() as session:
+            async with await WorkflowEnvironment.start_time_skipping() as env:
+                client = env.client
+                dsl_activities = DSLActivities(client=client, session=session)
                 async with Worker(
                     client,
                     task_queue=task_queue_name,
