@@ -9,8 +9,9 @@ import {
 } from "react-router";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
-import { FeatureFlagProvider, queryClient } from "@frontend/app-shell";
+import { FeatureFlagProvider, queryClient, ThemeProvider } from "@frontend/app-shell";
 import type { LinksFunction } from "react-router";
+import './styles/globals.css'
 
 export const links: LinksFunction = () => [
   { rel: "preconnect", href: "https://fonts.googleapis.com" },
@@ -46,9 +47,11 @@ export function Layout({ children }: { children: React.ReactNode }) {
 export default function App() {
   return (
     <QueryClientProvider client={queryClient}>
+      <ThemeProvider>
       <FeatureFlagProvider>
         <Outlet />
       </FeatureFlagProvider>
+      </ThemeProvider>
       <ReactQueryDevtools initialIsOpen={false} />
     </QueryClientProvider>
   );

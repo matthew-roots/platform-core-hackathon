@@ -4,12 +4,13 @@
     "**/*",
     "**/.server/**/*",
     "**/.client/**/*",
-    ".react-router/types/**/*"
+    ".react-router/types/**/*",
+    "../service-client"
   ],
   "compilerOptions": {
     "baseUrl": ".",
     "paths": {
-      "~/*": ["./app/*"],
+      "@/*": ["./app/*"],
       "@frontend/app-shell": ["./app/app-shell"]
     }
   }
