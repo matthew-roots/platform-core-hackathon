@@ -287,15 +287,13 @@ def get_tenant_info() -> Tuple[str, UserInfo]:
     if len(tenant_name) > 60:
         raise TenantCreationError("Tenant name must be 60 characters or less")
 
-    current_email = get_current_user_email()
-    print(f"Current user: {current_email}")
-
     print("\nPrimary admin user details:")
-    first_name = input("Enter your first name: ").strip()
-    last_name = input("Enter your last name: ").strip()
+    user_email = input("New User Email to Onboard: ").strip()
+    first_name = input("Enter first name: ").strip()
+    last_name = input("Enter last name: ").strip()
 
     primary_user = UserInfo(
-        email=current_email, first_name=first_name, last_name=last_name, is_primary=True
+        email=user_email, first_name=first_name, last_name=last_name, is_primary=True
     )
 
     return tenant_name, primary_user
@@ -400,6 +398,96 @@ def create_tenant_graphql(tenant_name: str) -> str:
 
     except requests.RequestException as e:
         raise TenantCreationError(f"GraphQL request failed: {e}")
+
+
+# --- Project Management Functions ---
+def add_project_member(
+    conn, project_id: str, tenant_user_id: str, created_by: str
+) -> str:
+    """Adds a project member using the platform API or directly to database."""
+    cursor = conn.cursor()
+    try:
+        # Generate UUID for project member
+        project_member_id = str(uuid.uuid4())
+        
+        # Validate that the project exists
+        cursor.execute(
+            "SELECT project_id FROM tenant.project WHERE project_id = ?",
+            (project_id,)
+        )
+        if not cursor.fetchone():
+            raise TenantCreationError(f"Project with ID {project_id} does not exist")
+        
+        # Validate that the tenant user exists
+        cursor.execute(
+            "SELECT tenant_user_id FROM tenant.tenant_user WHERE tenant_user_id = ?",
+            (tenant_user_id,)
+        )
+        if not cursor.fetchone():
+            raise TenantCreationError(f"Tenant user with ID {tenant_user_id} does not exist")
+        
+        # Check if member already exists
+        cursor.execute(
+            """
+            SELECT id FROM tenant.project_members 
+            WHERE project_id = ? AND tenant_user_id = ? AND deleted_at IS NULL
+            """,
+            (project_id, tenant_user_id)
+        )
+        if cursor.fetchone():
+            raise TenantCreationError(f"User {tenant_user_id} is already a member of project {project_id}")
+        
+        # Add project member with all required columns
+        cursor.execute(
+            """
+            INSERT INTO tenant.project_members
+            (id, project_id, tenant_user_id, created_at, created_by, updated_at, updated_by, deleted_at, deleted_by)
+            VALUES (?, ?, ?, GETUTCDATE(), ?, NULL, NULL, NULL, NULL)
+            """,
+            project_member_id,
+            project_id,
+            tenant_user_id,
+            created_by,
+        )
+        
+        conn.commit()
+        print(f"✓ Added user {tenant_user_id} as member of project {project_id}")
+        return project_member_id
+        
+    except Exception as e:
+        conn.rollback()
+        raise TenantCreationError(f"Failed to add project member: {e}")
+    finally:
+        cursor.close()
+
+
+def add_project_member_via_api(
+    project_id: str, tenant_user_id: str, created_by: str
+) -> bool:
+    """Adds a project member via the platform API endpoint."""
+    api_endpoint = f"https://api-stg.internal.rootsautomation.net/platform-auth/project/members/{project_id}"
+    
+    payload = {
+        "project_id": project_id,
+        "tenant_user_id": tenant_user_id,
+        "created_by": created_by
+    }
+    
+    headers = {
+        "Content-Type": "application/json"
+    }
+    
+    try:
+        print(f"Adding project member via API: {api_endpoint}")
+        response = requests.post(api_endpoint, json=payload, headers=headers, timeout=30)
+        response.raise_for_status()
+        
+        print(f"✓ Successfully added project member via API")
+        return True
+        
+    except requests.RequestException as e:
+        print(f"⚠ Warning: Failed to add project member via API: {e}")
+        return False
 
 
 # --- Database Functions ---
@@ -653,9 +741,9 @@ def add_user_to_tenant(
 
 
 def create_default_project(
-    conn, tenant_id: str, project_info: Dict[str, str], creator_tenant_user_id: str
+    conn, tenant_id: str, project_info: Dict[str, str], creator_tenant_user_id: str, all_tenant_user_ids: List[str]
 ) -> str:
-    """Creates a default project for the tenant and adds the creator as a member."""
+    """Creates a default project for the tenant and adds ALL admin users as members."""
     cursor = conn.cursor()
     try:
         print(f"Creating default project: {project_info['name']}")
@@ -676,23 +764,29 @@ def create_default_project(
             creator_tenant_user_id,
         )
 
-        # Add creator as project member
-        project_member_id = str(uuid.uuid4())
-        cursor.execute(
-            """
-            INSERT INTO tenant.project_members
-            (id, project_id, tenant_user_id, created_at, created_by)
-            VALUES (?, ?, ?, GETUTCDATE(), ?)
-            """,
-            project_member_id,
-            project_id,
-            creator_tenant_user_id,
-            creator_tenant_user_id,
-        )
+        # Add ALL admin users as project members
+        members_added = 0
+        for tenant_user_id in all_tenant_user_ids:
+            try:
+                project_member_id = str(uuid.uuid4())
+                cursor.execute(
+                    """
+                    INSERT INTO tenant.project_members
+                    (id, project_id, tenant_user_id, created_at, created_by, updated_at, updated_by, deleted_at, deleted_by)
+                    VALUES (?, ?, ?, GETUTCDATE(), ?, NULL, NULL, NULL, NULL)
+                    """,
+                    project_member_id,
+                    project_id,
+                    tenant_user_id,
+                    creator_tenant_user_id,
+                )
+                members_added += 1
+            except Exception as e:
+                print(f"⚠ Warning: Failed to add tenant user {tenant_user_id} to project: {e}")
 
         conn.commit()
         print(f"✓ Default project '{project_info['name']}' created successfully")
-        print(f"✓ Creator added as project member")
+        print(f"✓ Added {members_added} admin users as project members")
         return project_id
 
     except Exception as e:
@@ -807,27 +901,33 @@ def main():
             tenant_conn, tenant_id, primary_user_id, primary_user, roots_admin_role_id
         )
 
+        # Collect all tenant user IDs for project membership
+        all_tenant_user_ids = [primary_tenant_user_id]
+
         # Add additional users
         added_users_count = 0
+        additional_tenant_user_ids = []
         for user in additional_users:
             try:
-                add_user_to_tenant(
+                additional_tenant_user_id = add_user_to_tenant(
                     tenant_conn,
                     tenant_id,
                     additional_user_ids[user.email],
                     user,
                     roots_admin_role_id,
                 )
+                additional_tenant_user_ids.append(additional_tenant_user_id)
+                all_tenant_user_ids.append(additional_tenant_user_id)
                 added_users_count += 1
             except Exception as e:
                 print(f"⚠ Warning: Failed to add user {user.email}: {e}")
 
         result.additional_users_added = added_users_count > 0
 
-        # 8. Create default project
+        # 8. Create default project and add ALL admin users as members
         if project_info:
             project_id = create_default_project(
-                tenant_conn, tenant_id, project_info, primary_tenant_user_id
+                tenant_conn, tenant_id, project_info, primary_tenant_user_id, all_tenant_user_ids
             )
             result.default_project_created = project_id is not None
 
@@ -845,7 +945,9 @@ def main():
                 f"Additional Admins: {added_users_count}/{len(additional_users)} added"
             )
         if project_info:
+            total_project_members = 1 + added_users_count  # primary + additional users
             print(f"Default Project: {project_info['name']}")
+            print(f"Project Members: {total_project_members} admin users added")
         print("\nTenant is ready for use! 🚀")
 
     except TenantCreationError as e:
@@ -859,5 +961,59 @@ def main():
         sys.exit(1)
 
 
+def test_project_members_endpoint():
+    """Test function to demonstrate project members endpoint usage."""
+    print("\n=== Testing Project Members Endpoint ===")
+    
+    try:
+        # Get access token
+        access_token = get_access_token()
+        if not access_token:
+            raise TenantCreationError("Failed to retrieve access token for testing")
+        
+        # Get user input for testing
+        project_id = input("Enter project ID to add member to: ").strip()
+        tenant_user_id = input("Enter tenant user ID to add: ").strip()
+        
+        # Get current user as created_by
+        current_user_email = get_current_user_email()
+        print(f"Using current user email: {current_user_email}")
+        
+        # Get platform user ID for created_by
+        auth_conn = get_db_connection(DB_HOST, AUTH_DB_NAME, access_token)
+        created_by = get_platform_user_id(auth_conn, current_user_email)
+        auth_conn.close()
+        
+        if not created_by:
+            raise TenantCreationError(f"Could not find platform user ID for {current_user_email}")
+        
+        print(f"Using created_by platform user ID: {created_by}")
+        
+        # Method 1: Try API endpoint first
+        print("\n--- Method 1: Using API Endpoint ---")
+        api_success = add_project_member_via_api(project_id, tenant_user_id, created_by)
+        
+        if not api_success:
+            # Method 2: Fallback to direct database insertion
+            print("\n--- Method 2: Using Direct Database Insert ---")
+            tenant_conn = get_db_connection(DB_HOST, TENANT_DB_NAME, access_token)
+            try:
+                member_id = add_project_member(tenant_conn, project_id, tenant_user_id, created_by)
+                print(f"✓ Project member added with ID: {member_id}")
+            finally:
+                tenant_conn.close()
+        
+        print("\n✓ Project members test completed successfully")
+        
+    except Exception as e:
+        print(f"❌ Test failed: {e}")
+
+
 if __name__ == "__main__":
-    main()
+    import sys
+    
+    # Check if user wants to test project members endpoint
+    if len(sys.argv) > 1 and sys.argv[1] == "--test-project-members":
+        test_project_members_endpoint()
+    else:
+        main()
