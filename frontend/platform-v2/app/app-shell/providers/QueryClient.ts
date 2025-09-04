@@ -1,6 +1,5 @@
 import { QueryClient } from "@tanstack/react-query";
 
-// Create a client with default configuration
 export const queryClient = new QueryClient({
   defaultOptions: {
     queries: {

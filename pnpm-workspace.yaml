@@ -1,6 +1,6 @@
 packages:
-  - frontend
-  - frontend/app-shell
+  - frontend/platform-v2
+  - frontend/platform-v2/app/app-shell
   - frontend/libraries/components
   - frontend/service-client
   - libraries
@@ -32,7 +32,6 @@ catalog:
   msw: ^2.10.5
   react: ^19.1.1
   react-dom: ^19.1.1
-  react-router-dom: ^7.7.1
   reactflow: ^11.11.4
   storybook: ^9.1.2
   tsx: ^4.20.4

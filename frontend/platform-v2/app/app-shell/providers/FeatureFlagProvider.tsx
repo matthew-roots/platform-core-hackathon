@@ -17,7 +17,7 @@ export const FeatureFlagProvider: React.FC<FeatureFlagProviderProps> = ({
   const clientSideId = import.meta.env.VITE_LAUNCHDARKLY_CLIENT_ID || "";
 
   const user = {
-    key: "anonymous-user", // This would be the actual user ID in production
+    key: "anonymous-user",
     anonymous: true,
   };
 

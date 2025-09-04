@@ -3,7 +3,7 @@ import React from "react";
 /**
  * Returns the JSX.Element with the Roots logo
  */
-export default function RootsLogo(): JSX.Element {
+export default function RootsLogo(): React.JSX.Element {
   return (
     <div>
       <svg
