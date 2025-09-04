@@ -19,5 +19,69 @@ services:
       retries: 5
       start_period: 60s
 
+  temporal-postgresql:
+    container_name: temporal-postgresql
+    image: postgres:${POSTGRESQL_VERSION:-16}
+    environment:
+      POSTGRES_USER: ${TEMPORAL_POSTGRES_USER:-temporal}
+      POSTGRES_PASSWORD: ${TEMPORAL_POSTGRES_PASS:-temporal}
+    networks:
+      - temporal-network
+    ports:
+      - 5432:5432
+    volumes:
+      - temporal-postgresql-data:/var/lib/postgresql/data
+
+  temporal:
+    container_name: temporal
+    image: temporalio/auto-setup:${TEMPORAL_VERSION:-1.28.1}
+    depends_on:
+      - temporal-postgresql
+    environment:
+      - DB=postgres12
+      - DB_PORT=5432
+      - POSTGRES_USER=${TEMPORAL_POSTGRES_USER:-temporal}
+      - POSTGRES_PWD=${TEMPORAL_POSTGRES_PASS:-temporal}
+      - POSTGRES_SEEDS=temporal-postgresql
+      - TEMPORAL_ADDRESS=temporal:7233
+      - TEMPORAL_CLI_ADDRESS=temporal:7233
+    networks:
+      - temporal-network
+    ports:
+      - 7233:7233
+
+  # [Optional] uncomment if you want to run temporal-cli commands in a container
+  # temporal-admin-tools:
+  #   container_name: temporal-admin-tools
+  #   image: temporalio/admin-tools:${TEMPORAL_ADMINTOOLS_VERSION:-1.28.1-tctl-1.18.4-cli-1.4.1}
+  #   depends_on:
+  #     - temporal
+  #   environment:
+  #     - TEMPORAL_ADDRESS=temporal:7233
+  #     - TEMPORAL_CLI_ADDRESS=temporal:7233
+  #   networks:
+  #     - temporal-network
+  #   stdin_open: true
+  #   tty: true
+
+  temporal-ui:
+    container_name: temporal-ui
+    image: temporalio/ui:${TEMPORAL_UI_VERSION:-2.34.0}
+    depends_on:
+      - temporal
+    environment:
+      - TEMPORAL_ADDRESS=temporal:7233
+      - TEMPORAL_CORS_ORIGINS=http://localhost:8080
+    networks:
+      - temporal-network
+    ports:
+      - 8233:8080
+
 volumes:
   cosmos-data:
+  temporal-postgresql-data:
+
+networks:
+  temporal-network:
+    driver: bridge
+    name: temporal-network
