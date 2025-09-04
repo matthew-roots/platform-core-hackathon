@@ -361,7 +361,7 @@ class DSLWorkflow:
         )
         self.state.raw_input = (
             resolved_raw_input
-            if isinstance(resolved_raw_input, RuntimeExpression)
+            if isinstance(self.dsl.input.from_, RuntimeExpression)
             else (self.state.raw_input | resolved_raw_input)
         )
 
@@ -398,7 +398,7 @@ class DSLWorkflow:
 
         self.state.output = (
             resolved_output
-            if isinstance(resolved_output, RuntimeExpression)
+            if isinstance(self.dsl.output.as_, RuntimeExpression)
             else (self.state.output | resolved_output)
         )
 
