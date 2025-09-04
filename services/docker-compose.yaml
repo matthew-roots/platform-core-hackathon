@@ -30,7 +30,7 @@ services:
     ports:
       - 5432:5432
     volumes:
-      - /var/lib/postgresql/data
+      - temporal-postgresql-data:/var/lib/postgresql/data
 
   temporal:
     container_name: temporal
@@ -79,6 +79,7 @@ services:
 
 volumes:
   cosmos-data:
+  temporal-postgresql-data:
 
 networks:
   temporal-network:
