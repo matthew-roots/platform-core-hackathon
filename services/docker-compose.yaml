@@ -77,6 +77,37 @@ services:
     ports:
       - 8233:8080
 
+  platform-azurite:
+    image: mcr.microsoft.com/azure-storage/azurite
+    container_name: platform-azurite
+    hostname: platform-azurite
+    healthcheck:
+      test: nc platform-azurite 10000 -z && nc platform-azurite 10001 -z && nc platform-azurite 10002 -z
+      interval: 1s
+      retries: 30
+    expose:
+      - 10000
+      - 10001
+      - 10002
+    ports:
+      - 10000:10000  # Azurite blob service port
+      - 10001:10001  # Azurite queue service port
+      - 10002:10002  # Azurite table service port
+
+  platform-azurite-init:
+    image: mcr.microsoft.com/azure-cli:latest
+    container_name: platform-azurite-init
+    command:
+      - /bin/sh
+      - -c
+      - |
+          az storage table create --name secrets
+    depends_on:
+      platform-azurite:
+        condition: service_healthy
+    environment:
+      AZURE_STORAGE_CONNECTION_STRING: ${AZURE_STORAGE_CONNECTION_STRING:-DefaultEndpointsProtocol=http;AccountKey=Eby8vdM02xNOcqFlqUwJPLlmEtlCDXJ1OUzFT50uSRZ6IFsuFq2UVErCz4I6tq/K1SZFPTOtr/KBHBeksoGMGw==;AccountName=devstoreaccount1;BlobEndpoint=http://host.docker.internal:10000/devstoreaccount1;QueueEndpoint=http://host.docker.internal:10001/devstoreaccount1;TableEndpoint=http://host.docker.internal:10002/devstoreaccount1;}
+
 volumes:
   cosmos-data:
   temporal-postgresql-data:
