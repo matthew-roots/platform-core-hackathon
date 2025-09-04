@@ -64,9 +64,10 @@ class DSLWorkflow:
     async def run(self, input: DSLInput) -> dict[str, Any]:
         try:
             self.logger.info("Running DSL workflow")
-            await self.handle_workflow_input()
+            self.handle_workflow_use()
+            self.handle_workflow_input()
             await self.execute_dsl()
-            await self.handle_workflow_output()
+            self.handle_workflow_output()
             # clear raw workflow output (from last task)
             self.state.clear_raw_values()
             self.logger.info("DSL workflow completed")
@@ -319,7 +320,21 @@ class DSLWorkflow:
         self.state.raw_input = self.state.pop_arg(RuntimeExpressionArg.OUTPUT.value)
         self.handle_task_directive(task)
 
-    async def handle_workflow_input(self):
+    def handle_workflow_use(self) -> None:
+        """Evaluates the defined workflow's reusable components"""
+        # https://github.com/serverlessworkflow/specification/blob/main/dsl-reference.md#use
+        use = self.dsl.use
+        if use is None:
+            return
+
+        # TODO: Implement handling of the following workflow.use properties:
+        # authentications, errors, extensions, functions
+        # retries, secrets, timeouts, catalogs
+        if use.secrets:
+            for secret in use.secrets:
+                self.state.secrets[secret] = None
+
+    def handle_workflow_input(self):
         """Evaluated on Raw workflow input and produces Transformed workflow input"""
         # https://github.com/serverlessworkflow/specification/blob/main/dsl.md#runtime-expression-arguments
         allowed_arguments = {  # noqa
@@ -342,7 +357,7 @@ class DSLWorkflow:
             self.dsl.input.from_, self.state.variables
         )
 
-    async def handle_workflow_output(self):
+    def handle_workflow_output(self):
         """Evaluated on Last task's transformed output and produces Transformed workflow output"""
         # https://github.com/serverlessworkflow/specification/blob/main/dsl.md#runtime-expression-arguments
         allowed_arguments = {  # noqa

@@ -281,8 +281,8 @@ class DSLActivities:
         # Resolve secrets
         secret_service = MockSecretService()
         original_secrets = copy.deepcopy(state.secrets)
-        for key, value in original_secrets.items():
-            resolved_secret = secret_service.get_secret(value)
+        for key, _ in original_secrets.items():
+            resolved_secret = secret_service.get_secret(key)
             state.secrets[key] = resolved_secret
 
         try:
