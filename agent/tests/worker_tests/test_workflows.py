@@ -140,7 +140,7 @@ from utils.schema_validation import validate_workflow
         ),
         (
             Path("tests/data/workflow14.yaml"),
-            {},
+            {"$secrets": {"MY_INJECTED_SECRET": None}},
             {
                 "$authorization": {},
                 "$context": {},

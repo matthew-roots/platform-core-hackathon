@@ -48,6 +48,9 @@ class DSLWorkflow:
         self.state: State = State(
             variables=initial_data | input.variables,
         )
+        # prevent $secrets from being injected directly from DSLInput
+        # and should be declared in workflow.use instead
+        self.state.secrets = {}
         self.current_ref = None
         self.ref_history = []
         self.logger = workflow.logger
