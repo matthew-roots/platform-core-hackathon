@@ -138,16 +138,38 @@ from utils.schema_validation import validate_workflow
                 "/do/0/callPostmanEcho",
             ],
         ),
+        (
+            Path("tests/data/workflow14.yaml"),
+            {},
+            {
+                "$authorization": {},
+                "$context": {},
+                "$input": {},
+                "$output": {"isValid": True},
+                "$runtime": {},
+                "$secrets": {"MY_SECRET": None},
+                "$task": {},
+                "$workflow": {},
+            },
+            [
+                "/do/0/setSecretHash",
+                "/do/1/validateSecret",
+            ],
+        ),
     ],
 )
 @pytest.mark.asyncio
 async def test_dsl_workflow(
+    monkeypatch,
     swf_schema: dict,
     workflow_path: Path,
     initial_state: dict,
     final_state: dict,
     ref_history: list[str],
 ):
+    # set envars to use
+    monkeypatch.setenv("MY_SECRET", "secret")
+
     task_queue_name = str(uuid.uuid4())
 
     yaml_content = workflow_path.read_text()
