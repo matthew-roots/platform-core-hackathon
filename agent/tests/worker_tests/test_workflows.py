@@ -21,12 +21,7 @@ from utils.schema_validation import validate_workflow
 class FakeMockSecretService:
     """A fake mock secret service for testing purposes."""
 
-    def __init__(self):
-        self.secrets = {
-            "default": {
-                "MY_SECRET": "secret",
-            }
-        }
+    secrets: dict = {}
 
     async def __aenter__(self):
         return self
@@ -42,10 +37,11 @@ class FakeMockSecretService:
 
 
 @pytest.mark.parametrize(
-    "workflow_path, initial_state, final_state, ref_history",
+    "workflow_path, initial_state, secrets, final_state, ref_history",
     [
         (
             Path("tests/data/workflow6.yaml"),
+            {},
             {},
             {
                 "$authorization": {},
@@ -69,6 +65,7 @@ class FakeMockSecretService:
         ),
         (
             Path("tests/data/workflow8.yaml"),
+            {},
             {},
             {
                 "$authorization": {},
@@ -96,6 +93,7 @@ class FakeMockSecretService:
         (
             Path("tests/data/workflow9.yaml"),
             {"numbers": [5, 2, 4, 8]},
+            {},
             {
                 "$authorization": {},
                 "$context": {},
@@ -114,6 +112,7 @@ class FakeMockSecretService:
         (
             Path("tests/data/workflow10.yaml"),
             {"numbers": [5, 2, 4, 8]},
+            {},
             {
                 "$authorization": {},
                 "$context": {"ex": 1000},
@@ -130,6 +129,7 @@ class FakeMockSecretService:
         ),
         (
             Path("tests/data/workflow11.yaml"),
+            {},
             {},
             {
                 "$authorization": {},
@@ -149,6 +149,7 @@ class FakeMockSecretService:
         (
             Path("tests/data/workflow12.yaml"),
             {},
+            {},
             {
                 "$authorization": {},
                 "$context": {},
@@ -167,10 +168,38 @@ class FakeMockSecretService:
             Path("tests/data/workflow14.yaml"),
             {"$secrets": {"MY_INJECTED_SECRET": None}},
             {
+                "default": {
+                    "MY_SECRET": "secret",
+                }
+            },
+            {
                 "$authorization": {},
                 "$context": {},
                 "$input": {},
                 "$output": {"isValid": True},
+                "$runtime": {},
+                "$secrets": {"MY_SECRET": None},
+                "$task": {},
+                "$workflow": {},
+            },
+            [
+                "/do/0/setSecretHash",
+                "/do/1/validateSecret",
+            ],
+        ),
+        (
+            Path("tests/data/workflow14.yaml"),
+            {"$secrets": {"MY_INJECTED_SECRET": None}},
+            {
+                "default": {
+                    "MY_SECRET": "wrong secret",
+                }
+            },
+            {
+                "$authorization": {},
+                "$context": {},
+                "$input": {},
+                "$output": {"isValid": False},
                 "$runtime": {},
                 "$secrets": {"MY_SECRET": None},
                 "$task": {},
@@ -188,6 +217,7 @@ async def test_dsl_workflow(
     swf_schema: dict,
     workflow_path: Path,
     initial_state: dict,
+    secrets: dict,
     final_state: dict,
     ref_history: list[str],
 ):
@@ -207,6 +237,8 @@ async def test_dsl_workflow(
         "agent.worker.activities.MockSecretService",
         FakeMockSecretService,
     ):
+        # change the secrets to be used in the fake service
+        FakeMockSecretService.secrets = secrets
         async with aiohttp.ClientSession() as session:
             async with await WorkflowEnvironment.start_time_skipping() as env:
                 client = env.client
