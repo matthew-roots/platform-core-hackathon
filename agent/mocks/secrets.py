@@ -15,7 +15,7 @@ class MockSecretService:
             from dotenv import load_dotenv
 
             load_dotenv()
-            key = os.getenv("SECRET_SERVICE_PASSWORD", "1r2o3o4t5s6a7i8")
+            key = os.getenv("SECRET_SERVICE_KEY", "1r2o3o4t5s6a7i8")
         self.__encryption_key = hashlib.sha256(key.encode()).digest()
         self.__table_client = TableClient.from_connection_string(
             conn_str=os.getenv(
