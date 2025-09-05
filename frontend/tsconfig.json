@@ -1,11 +1,10 @@
 {
-  "extends": "../../tsconfig.frontend.json",
+  "extends": "../tsconfig.frontend.json",
   "include": [
     "**/*",
     "**/.server/**/*",
     "**/.client/**/*",
-    ".react-router/types/**/*",
-    "../service-client"
+    ".react-router/types/**/*"
   ],
   "compilerOptions": {
     "baseUrl": ".",

@@ -1,9 +1,8 @@
-
 import { Button } from "@/components/base/buttons/button";
 import { Form } from "@/components/base/form/form";
 import { Input } from "@/components/base/input/input";
 
-export const LoginSimpleSocialLoginLeading = () => {
+export default function LoginPage() {
     return (
         <section className="relative min-h-screen overflow-hidden bg-primary px-4 py-12 md:px-8 md:pt-24">
             <div className="mx-auto flex w-full flex-col gap-8 sm:max-w-90">

@@ -1,5 +1,5 @@
-import { useProjects } from "@/features/projects/hooks/useProjects";
-import { ProjectsTable } from "@/features/projects/components/projects-table";
+import { useProjects } from "./hooks/useProjects";
+import { ProjectsTable } from "./components/projects-table";
 
 export default function ProjectsPage() {
   const { data: projects, isLoading, error } = useProjects();
