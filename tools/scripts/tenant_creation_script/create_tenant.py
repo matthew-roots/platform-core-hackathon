@@ -39,6 +39,7 @@ load_dotenv()
 # --- Configuration ---
 GRAPHQL_ENDPOINT = os.environ.get("GRAPHQL_ENDPOINT")
 GRAPHQL_API_KEY = os.environ.get("GRAPHQL_API_KEY")
+TENANT_LIST_API_ENDPOINT = os.environ.get("TENANT_LIST_API_ENDPOINT")
 
 DB_HOST = os.environ.get("DB_HOST")
 IRIS_DB_NAME = os.environ.get("IRIS_DB_NAME")
@@ -57,6 +58,7 @@ required_env_vars = {
     "AUTH_DB_NAME": AUTH_DB_NAME,
     "TENANT_DB_NAME": TENANT_DB_NAME,
     "AZURE_AD_RESOURCE": AZURE_AD_RESOURCE,
+    "TENANT_LIST_API_ENDPOINT": TENANT_LIST_API_ENDPOINT,
 }
 
 missing_vars = [
@@ -177,14 +179,14 @@ def _get_available_odbc_driver() -> str:
         "ODBC Driver 16 for SQL Server",
         "ODBC Driver 15 for SQL Server",
     ]
-    
+
     available_drivers = [x.lower() for x in pyodbc.drivers()]
-    
+
     for driver in preferred_drivers:
         if driver.lower() in available_drivers:
             print(f"Using ODBC driver: {driver}")
             return driver
-    
+
     # Fallback - this will cause an error if no SQL Server driver is found
     raise TenantCreationError(
         f"No suitable ODBC driver found. Available drivers: {pyodbc.drivers()}"
@@ -198,10 +200,8 @@ def get_db_connection(server: str, db_name: str, access_token: str):
 
     # Auto-detect available ODBC driver
     odbc_driver = _get_available_odbc_driver()
-    
-    conn_str = (
-        f"DRIVER={{{odbc_driver}}};SERVER={server};DATABASE={db_name}"
-    )
+
+    conn_str = f"DRIVER={{{odbc_driver}}};SERVER={server};DATABASE={db_name}"
 
     # Pack the token for authentication
     token_bytes = access_token.encode("UTF-16-LE")
@@ -220,12 +220,11 @@ def get_platform_user_id(conn, user_email: str, user_info: UserInfo = None) -> s
     try:
         cursor = conn.cursor()
         cursor.execute(
-            "SELECT id FROM [platform-auth].[user] WHERE email = ?",
-            (user_email,)
+            "SELECT id FROM [platform-auth].[user] WHERE email = ?", (user_email,)
         )
         row = cursor.fetchone()
         cursor.close()
-        
+
         if row:
             return row[0]
         elif user_info:
@@ -233,7 +232,7 @@ def get_platform_user_id(conn, user_email: str, user_info: UserInfo = None) -> s
             return create_platform_user(conn, user_info)
         else:
             return None
-            
+
     except Exception as e:
         print(f"Error getting/creating platform user {user_email}: {e}")
         raise
@@ -249,13 +248,13 @@ def create_platform_user(conn, user_info: UserInfo) -> str:
     """Creates a new platform user and returns the user ID."""
     try:
         cursor = conn.cursor()
-        
+
         # Generate UUID for the new user
         user_id = str(uuid.uuid4())
-        
+
         # Create display name from first and last name
         display_name = f"{user_info.first_name} {user_info.last_name}".strip()
-        
+
         # Create the platform user following Confluence documentation
         cursor.execute(
             """
@@ -265,13 +264,13 @@ def create_platform_user(conn, user_info: UserInfo) -> str:
             """,
             (user_id, display_name, user_info.email),
         )
-        
+
         conn.commit()
         cursor.close()
-        
+
         print(f"✓ Created platform user: {user_info.email}")
         return user_id
-        
+
     except Exception as e:
         print(f"Error creating platform user {user_info.email}: {e}")
         conn.rollback()
@@ -279,13 +278,69 @@ def create_platform_user(conn, user_info: UserInfo) -> str:
 
 
 # --- Input Functions ---
-def get_tenant_info() -> Tuple[str, UserInfo]:
-    """Prompts for tenant information and primary user details."""
-    print("\n=== Tenant Information ===")
-    tenant_name = input("Enter the tenant name: ").strip()
+def get_tenant_info(
+    tenant_list: Optional[Dict[str, Any]] = None,
+) -> Tuple[str, UserInfo]:
+    """
+    Prompts for tenant information and primary user details.
 
-    if len(tenant_name) > 60:
-        raise TenantCreationError("Tenant name must be 60 characters or less")
+    Args:
+        tenant_list: Optional dictionary of existing tenants (from get_tenant_list())
+                    with tenant_name as key and tenant object(s) as value
+
+    Returns:
+        Tuple of (tenant_name, primary_user_info)
+    """
+    print("\n=== Tenant Information ===")
+
+    while True:
+        tenant_name = input("Enter the tenant name: ").strip()
+
+        if len(tenant_name) > 60:
+            print(
+                "❌ Error: Tenant name must be 60 characters or less. Please try again."
+            )
+            continue
+
+        # Check against existing tenant list if provided
+        if tenant_list:
+            # Check for exact match
+            if tenant_name in tenant_list:
+                existing_tenant = tenant_list[tenant_name]
+                if isinstance(existing_tenant, list):
+                    print(
+                        f"❌ Error: Tenant name '{tenant_name}' already exists ({len(existing_tenant)} tenants found)."
+                    )
+                else:
+                    tenant_id = existing_tenant.get("tenant_id", "Unknown")
+                    print(
+                        f"❌ Error: Tenant name '{tenant_name}' already exists (ID: {tenant_id})."
+                    )
+
+                print("Please choose a different tenant name.")
+                continue
+
+            # Check for case-insensitive match to be extra helpful
+            case_insensitive_matches = [
+                name
+                for name in tenant_list.keys()
+                if name.lower() == tenant_name.lower() and name != tenant_name
+            ]
+
+            if case_insensitive_matches:
+                print(
+                    f"⚠ Warning: Similar tenant name found with different casing: '{case_insensitive_matches[0]}'"
+                )
+                confirm = (
+                    input("Do you want to proceed with this name anyway? (y/n): ")
+                    .lower()
+                    .strip()
+                )
+                if confirm != "y":
+                    continue
+
+        # If we get here, the tenant name is valid
+        break
 
     print("\nPrimary admin user details:")
     user_email = input("New User Email to Onboard: ").strip()
@@ -400,6 +455,102 @@ def create_tenant_graphql(tenant_name: str) -> str:
         raise TenantCreationError(f"GraphQL request failed: {e}")
 
 
+def get_tenant_list() -> Dict[str, Any]:
+    """
+    Retrieves the list of tenants from the API and converts it to a dictionary.
+
+    Returns:
+        Dict[str, Any]: Dictionary with tenant_name as key. If multiple tenants
+                       have the same name, the value will be a list of tenant objects.
+                       Otherwise, the value will be the single tenant object.
+
+    Raises:
+        TenantCreationError: If the API request fails or returns invalid data.
+    """
+    if not TENANT_LIST_API_ENDPOINT:
+        raise TenantCreationError(
+            "TENANT_LIST_API_ENDPOINT environment variable is not set. "
+            "Please set it to retrieve the tenant list."
+        )
+
+    if not GRAPHQL_API_KEY:
+        raise TenantCreationError(
+            "GRAPHQL_API_KEY environment variable is not set. "
+            "This key is required for the Ocp-Apim-Subscription-Key header."
+        )
+
+    headers = {
+        "Ocp-Apim-Subscription-Key": GRAPHQL_API_KEY,
+        "Content-Type": "application/json",
+    }
+
+    try:
+        print("Retrieving tenant list from API...")
+        response = requests.get(
+            TENANT_LIST_API_ENDPOINT,
+            headers=headers,
+            timeout=30,
+        )
+        response.raise_for_status()
+
+        tenant_list = response.json()
+
+        # Validate that we got a list
+        if not isinstance(tenant_list, list):
+            raise TenantCreationError(
+                f"Expected a list of tenants, but got: {type(tenant_list)}"
+            )
+
+        # Convert to dictionary with tenant_name as key
+        tenant_dict = {}
+
+        for tenant in tenant_list:
+            # Validate tenant object structure
+            if not isinstance(tenant, dict):
+                print(f"⚠ Warning: Skipping invalid tenant object: {tenant}")
+                continue
+
+            if "tenant_name" not in tenant:
+                print(f"⚠ Warning: Skipping tenant without tenant_name: {tenant}")
+                continue
+
+            tenant_name = tenant["tenant_name"]
+
+            # Handle empty or None tenant names
+            if not tenant_name:
+                tenant_name = "<empty_name>"
+
+            # If tenant_name already exists, convert to list or append to existing list
+            if tenant_name in tenant_dict:
+                existing_value = tenant_dict[tenant_name]
+                if isinstance(existing_value, list):
+                    # Already a list, append to it
+                    existing_value.append(tenant)
+                else:
+                    # Convert single item to list and add new item
+                    tenant_dict[tenant_name] = [existing_value, tenant]
+            else:
+                # First occurrence of this tenant_name
+                tenant_dict[tenant_name] = tenant
+
+        print(f"✓ Successfully retrieved {len(tenant_list)} tenants")
+        print(f"✓ Found {len(tenant_dict)} unique tenant names")
+
+        # Count duplicates
+        duplicate_count = sum(
+            1 for value in tenant_dict.values() if isinstance(value, list)
+        )
+        if duplicate_count > 0:
+            print(f"⚠ Found {duplicate_count} tenant names with multiple entries")
+
+        return tenant_dict
+
+    except requests.RequestException as e:
+        raise TenantCreationError(f"Failed to retrieve tenant list: {e}")
+    except ValueError as e:
+        raise TenantCreationError(f"Invalid JSON response from tenant list API: {e}")
+
+
 # --- Project Management Functions ---
 def add_project_member(
     conn, project_id: str, tenant_user_id: str, created_by: str
@@ -409,34 +560,37 @@ def add_project_member(
     try:
         # Generate UUID for project member
         project_member_id = str(uuid.uuid4())
-        
+
         # Validate that the project exists
         cursor.execute(
-            "SELECT project_id FROM tenant.project WHERE project_id = ?",
-            (project_id,)
+            "SELECT project_id FROM tenant.project WHERE project_id = ?", (project_id,)
         )
         if not cursor.fetchone():
             raise TenantCreationError(f"Project with ID {project_id} does not exist")
-        
+
         # Validate that the tenant user exists
         cursor.execute(
             "SELECT tenant_user_id FROM tenant.tenant_user WHERE tenant_user_id = ?",
-            (tenant_user_id,)
+            (tenant_user_id,),
         )
         if not cursor.fetchone():
-            raise TenantCreationError(f"Tenant user with ID {tenant_user_id} does not exist")
-        
+            raise TenantCreationError(
+                f"Tenant user with ID {tenant_user_id} does not exist"
+            )
+
         # Check if member already exists
         cursor.execute(
             """
             SELECT id FROM tenant.project_members 
             WHERE project_id = ? AND tenant_user_id = ? AND deleted_at IS NULL
             """,
-            (project_id, tenant_user_id)
+            (project_id, tenant_user_id),
         )
         if cursor.fetchone():
-            raise TenantCreationError(f"User {tenant_user_id} is already a member of project {project_id}")
-        
+            raise TenantCreationError(
+                f"User {tenant_user_id} is already a member of project {project_id}"
+            )
+
         # Add project member with all required columns
         cursor.execute(
             """
@@ -449,11 +603,11 @@ def add_project_member(
             tenant_user_id,
             created_by,
         )
-        
+
         conn.commit()
         print(f"✓ Added user {tenant_user_id} as member of project {project_id}")
         return project_member_id
-        
+
     except Exception as e:
         conn.rollback()
         raise TenantCreationError(f"Failed to add project member: {e}")
@@ -466,25 +620,25 @@ def add_project_member_via_api(
 ) -> bool:
     """Adds a project member via the platform API endpoint."""
     api_endpoint = f"https://api-stg.internal.rootsautomation.net/platform-auth/project/members/{project_id}"
-    
+
     payload = {
         "project_id": project_id,
         "tenant_user_id": tenant_user_id,
-        "created_by": created_by
+        "created_by": created_by,
     }
-    
-    headers = {
-        "Content-Type": "application/json"
-    }
-    
+
+    headers = {"Content-Type": "application/json"}
+
     try:
         print(f"Adding project member via API: {api_endpoint}")
-        response = requests.post(api_endpoint, json=payload, headers=headers, timeout=30)
+        response = requests.post(
+            api_endpoint, json=payload, headers=headers, timeout=30
+        )
         response.raise_for_status()
-        
+
         print(f"✓ Successfully added project member via API")
         return True
-        
+
     except requests.RequestException as e:
         print(f"⚠ Warning: Failed to add project member via API: {e}")
         return False
@@ -535,30 +689,30 @@ def create_tenant_permissions(conn, tenant_id: str, created_by: str) -> bool:
     """Creates all tenant permissions following Confluence documentation."""
     try:
         cursor = conn.cursor()
-        
+
         # Define permissions with proper metadata
         permissions = [
-            ('all', 'All permissions', 'admin'),
-            ('admin.all', 'All admin permissions', 'admin'),
-            ('work_items.view', 'View work items', 'work_items'),
-            ('work_items.create', 'Create work items', 'work_items'),
-            ('work_items.edit', 'Edit work items', 'work_items'),
-            ('work_items.delete', 'Delete work items', 'work_items'),
-            ('work_items.assign', 'Assign work items', 'work_items'),
-            ('users.view', 'View users', 'users'),
-            ('users.invite', 'Invite users', 'users'),
-            ('users.edit', 'Edit users', 'users'),
-            ('users.delete', 'Delete users', 'users'),
-            ('roles.view', 'View roles', 'roles'),
-            ('roles.create', 'Create roles', 'roles'),
-            ('roles.edit', 'Edit roles', 'roles'),
-            ('roles.delete', 'Delete roles', 'roles'),
-            ('projects.view', 'View projects', 'projects'),
-            ('projects.create', 'Create projects', 'projects'),
-            ('projects.edit', 'Edit projects', 'projects'),
-            ('projects.delete', 'Delete projects', 'projects')
+            ("all", "All permissions", "admin"),
+            ("admin.all", "All admin permissions", "admin"),
+            ("work_items.view", "View work items", "work_items"),
+            ("work_items.create", "Create work items", "work_items"),
+            ("work_items.edit", "Edit work items", "work_items"),
+            ("work_items.delete", "Delete work items", "work_items"),
+            ("work_items.assign", "Assign work items", "work_items"),
+            ("users.view", "View users", "users"),
+            ("users.invite", "Invite users", "users"),
+            ("users.edit", "Edit users", "users"),
+            ("users.delete", "Delete users", "users"),
+            ("roles.view", "View roles", "roles"),
+            ("roles.create", "Create roles", "roles"),
+            ("roles.edit", "Edit roles", "roles"),
+            ("roles.delete", "Delete roles", "roles"),
+            ("projects.view", "View projects", "projects"),
+            ("projects.create", "Create projects", "projects"),
+            ("projects.edit", "Edit projects", "projects"),
+            ("projects.delete", "Delete projects", "projects"),
         ]
-        
+
         print("Creating tenant permissions...")
         for permission_name, description, group in permissions:
             permission_id = str(uuid.uuid4())
@@ -569,13 +723,21 @@ def create_tenant_permissions(conn, tenant_id: str, created_by: str) -> bool:
                  permission_group, created_at, created_by, updated_at, updated_by, tenant_id) 
                 VALUES (?, ?, ?, ?, GETUTCDATE(), ?, GETUTCDATE(), ?, ?)
                 """,
-                (permission_id, permission_name, description, group, created_by, created_by, tenant_id)
+                (
+                    permission_id,
+                    permission_name,
+                    description,
+                    group,
+                    created_by,
+                    created_by,
+                    tenant_id,
+                ),
             )
-        
+
         conn.commit()
         print(f"✓ Created {len(permissions)} tenant permissions")
         return True
-        
+
     except Exception as e:
         print(f"Error creating tenant permissions: {e}")
         conn.rollback()
@@ -631,20 +793,26 @@ def create_tenant_roles_in_platform(
         cursor.close()
 
 
-def create_role_permission_relationships(conn, tenant_id: str, roots_admin_role_id: str, annotator_role_id: str, created_by: str) -> bool:
+def create_role_permission_relationships(
+    conn,
+    tenant_id: str,
+    roots_admin_role_id: str,
+    annotator_role_id: str,
+    created_by: str,
+) -> bool:
     """Creates role-permission relationships following Confluence documentation."""
     try:
         cursor = conn.cursor()
-        
+
         # Get all tenant permissions
         cursor.execute(
             "SELECT tenant_permission_id, tenant_permission_name FROM tenant.tenant_permission WHERE tenant_id = ?",
-            (tenant_id,)
+            (tenant_id,),
         )
         permissions = cursor.fetchall()
-        
+
         print("Creating role-permission relationships...")
-        
+
         # ROOTS_INTERNAL_ADMIN gets all permissions
         for permission_id, permission_name in permissions:
             role_permission_id = str(uuid.uuid4())
@@ -655,11 +823,22 @@ def create_role_permission_relationships(conn, tenant_id: str, roots_admin_role_
                  created_at, created_by, updated_at, updated_by) 
                 VALUES (?, ?, ?, GETUTCDATE(), ?, GETUTCDATE(), ?)
                 """,
-                (role_permission_id, roots_admin_role_id, permission_id, created_by, created_by)
+                (
+                    role_permission_id,
+                    roots_admin_role_id,
+                    permission_id,
+                    created_by,
+                    created_by,
+                ),
             )
-        
+
         # ANNOTATOR gets limited permissions (work items view/create/edit, users view)
-        annotator_permissions = ['work_items.view', 'work_items.create', 'work_items.edit', 'users.view']
+        annotator_permissions = [
+            "work_items.view",
+            "work_items.create",
+            "work_items.edit",
+            "users.view",
+        ]
         for permission_id, permission_name in permissions:
             if permission_name in annotator_permissions:
                 role_permission_id = str(uuid.uuid4())
@@ -670,15 +849,23 @@ def create_role_permission_relationships(conn, tenant_id: str, roots_admin_role_
                      created_at, created_by, updated_at, updated_by) 
                     VALUES (?, ?, ?, GETUTCDATE(), ?, GETUTCDATE(), ?)
                     """,
-                    (role_permission_id, annotator_role_id, permission_id, created_by, created_by)
+                    (
+                        role_permission_id,
+                        annotator_role_id,
+                        permission_id,
+                        created_by,
+                        created_by,
+                    ),
                 )
-        
+
         conn.commit()
         admin_count = len(permissions)
         annotator_count = len(annotator_permissions)
-        print(f"✓ Created role-permission relationships (Admin: {admin_count}, Annotator: {annotator_count})")
+        print(
+            f"✓ Created role-permission relationships (Admin: {admin_count}, Annotator: {annotator_count})"
+        )
         return True
-        
+
     except Exception as e:
         print(f"Error creating role-permission relationships: {e}")
         conn.rollback()
@@ -695,7 +882,7 @@ def add_user_to_tenant(
     try:
         # Generate UUID for tenant user
         tenant_user_id = str(uuid.uuid4())
-        
+
         # Create tenant user
         cursor.execute(
             """
@@ -711,7 +898,7 @@ def add_user_to_tenant(
             user_info.last_name,
             user_id,
         )
-        
+
         # Assign admin role
         if tenant_user_id and roots_admin_role_id:
             tenant_user_role_id = str(uuid.uuid4())
@@ -741,7 +928,11 @@ def add_user_to_tenant(
 
 
 def create_default_project(
-    conn, tenant_id: str, project_info: Dict[str, str], creator_tenant_user_id: str, all_tenant_user_ids: List[str]
+    conn,
+    tenant_id: str,
+    project_info: Dict[str, str],
+    creator_tenant_user_id: str,
+    all_tenant_user_ids: List[str],
 ) -> str:
     """Creates a default project for the tenant and adds ALL admin users as members."""
     cursor = conn.cursor()
@@ -782,7 +973,9 @@ def create_default_project(
                 )
                 members_added += 1
             except Exception as e:
-                print(f"⚠ Warning: Failed to add tenant user {tenant_user_id} to project: {e}")
+                print(
+                    f"⚠ Warning: Failed to add tenant user {tenant_user_id} to project: {e}"
+                )
 
         conn.commit()
         print(f"✓ Default project '{project_info['name']}' created successfully")
@@ -844,18 +1037,24 @@ def main():
         if not access_token:
             raise TenantCreationError("Failed to retrieve access token")
 
-        # 3. Get tenant and user information
-        tenant_name, primary_user = get_tenant_info()
+        # 3. Get existing tenant list
+        print("\nRetrieving existing tenant list...")
+        tenant_list = get_tenant_list()
+
+        # 4. Get tenant and user information
+        tenant_name, primary_user = get_tenant_info(tenant_list)
         additional_users = get_additional_users()
         project_info = get_project_info()
 
         result.tenant_name = tenant_name
 
-        # 4. Validate primary user exists in platform (create if needed)
+        # 5. Validate primary user exists in platform (create if needed)
         print("\nValidating users...")
         auth_conn = get_db_connection(DB_HOST, AUTH_DB_NAME, access_token)
 
-        primary_user_id = get_platform_user_id(auth_conn, primary_user.email, primary_user)
+        primary_user_id = get_platform_user_id(
+            auth_conn, primary_user.email, primary_user
+        )
         print(f"✓ Primary user {primary_user.email} validated/created")
 
         # Validate/create additional users
@@ -868,19 +1067,19 @@ def main():
         auth_conn.close()
         print("✓ User validation completed")
 
-        # 5. Create tenant via GraphQL
+        # 6. Create tenant via GraphQL
         print(f"\nCreating tenant '{tenant_name}'...")
         tenant_id = create_tenant_graphql(tenant_name)
         result.tenant_id = tenant_id
 
-        # 6. Create Iris account
+        # 7. Create Iris account
         print("\nSetting up Iris database...")
         iris_conn = get_db_connection(DB_HOST, IRIS_DB_NAME, access_token)
         create_tenant_account_in_iris(iris_conn, tenant_id, tenant_name)
         iris_conn.close()
         result.iris_account_created = True
 
-        # 7. Create platform roles and users
+        # 8. Create platform roles and users
         print("\nSetting up platform database...")
         tenant_conn = get_db_connection(DB_HOST, TENANT_DB_NAME, access_token)
 
@@ -894,7 +1093,13 @@ def main():
         result.platform_roles_created = True
 
         # Create role-permission relationships
-        create_role_permission_relationships(tenant_conn, tenant_id, roots_admin_role_id, annotator_role_id, primary_user_id)
+        create_role_permission_relationships(
+            tenant_conn,
+            tenant_id,
+            roots_admin_role_id,
+            annotator_role_id,
+            primary_user_id,
+        )
 
         # Add primary user
         primary_tenant_user_id = add_user_to_tenant(
@@ -927,7 +1132,11 @@ def main():
         # 8. Create default project and add ALL admin users as members
         if project_info:
             project_id = create_default_project(
-                tenant_conn, tenant_id, project_info, primary_tenant_user_id, all_tenant_user_ids
+                tenant_conn,
+                tenant_id,
+                project_info,
+                primary_tenant_user_id,
+                all_tenant_user_ids,
             )
             result.default_project_created = project_id is not None
 
@@ -964,54 +1173,58 @@ def main():
 def test_project_members_endpoint():
     """Test function to demonstrate project members endpoint usage."""
     print("\n=== Testing Project Members Endpoint ===")
-    
+
     try:
         # Get access token
         access_token = get_access_token()
         if not access_token:
             raise TenantCreationError("Failed to retrieve access token for testing")
-        
+
         # Get user input for testing
         project_id = input("Enter project ID to add member to: ").strip()
         tenant_user_id = input("Enter tenant user ID to add: ").strip()
-        
+
         # Get current user as created_by
         current_user_email = get_current_user_email()
         print(f"Using current user email: {current_user_email}")
-        
+
         # Get platform user ID for created_by
         auth_conn = get_db_connection(DB_HOST, AUTH_DB_NAME, access_token)
         created_by = get_platform_user_id(auth_conn, current_user_email)
         auth_conn.close()
-        
+
         if not created_by:
-            raise TenantCreationError(f"Could not find platform user ID for {current_user_email}")
-        
+            raise TenantCreationError(
+                f"Could not find platform user ID for {current_user_email}"
+            )
+
         print(f"Using created_by platform user ID: {created_by}")
-        
+
         # Method 1: Try API endpoint first
         print("\n--- Method 1: Using API Endpoint ---")
         api_success = add_project_member_via_api(project_id, tenant_user_id, created_by)
-        
+
         if not api_success:
             # Method 2: Fallback to direct database insertion
             print("\n--- Method 2: Using Direct Database Insert ---")
             tenant_conn = get_db_connection(DB_HOST, TENANT_DB_NAME, access_token)
             try:
-                member_id = add_project_member(tenant_conn, project_id, tenant_user_id, created_by)
+                member_id = add_project_member(
+                    tenant_conn, project_id, tenant_user_id, created_by
+                )
                 print(f"✓ Project member added with ID: {member_id}")
             finally:
                 tenant_conn.close()
-        
+
         print("\n✓ Project members test completed successfully")
-        
+
     except Exception as e:
         print(f"❌ Test failed: {e}")
 
 
 if __name__ == "__main__":
     import sys
-    
+
     # Check if user wants to test project members endpoint
     if len(sys.argv) > 1 and sys.argv[1] == "--test-project-members":
         test_project_members_endpoint()
