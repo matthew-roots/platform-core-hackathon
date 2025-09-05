@@ -29,12 +29,26 @@ import pyodbc
 import struct
 import sys
 import uuid
+import time
+import logging
 from typing import Optional, List, Dict, Any, Tuple
 from dataclasses import dataclass
 from dotenv import load_dotenv
 
 # Load environment variables from .env file
 load_dotenv()
+
+# Setup logging
+log_filename = f"{int(time.time())}-actions.txt"
+logging.basicConfig(
+    level=logging.INFO,
+    format='%(asctime)s - %(levelname)s - %(message)s',
+    handlers=[
+        logging.FileHandler(log_filename),
+        logging.StreamHandler()  # Also log to console
+    ]
+)
+logger = logging.getLogger(__name__)
 
 # --- Configuration ---
 GRAPHQL_ENDPOINT = os.environ.get("GRAPHQL_ENDPOINT")
@@ -75,6 +89,9 @@ if missing_vars:
         print(f"  export {var}='your-value'")
     print("\nYou can also use the .env.template file as a reference.")
     sys.exit(1)
+
+# Log that logging is set up
+print(f"📝 Logging enabled - Log file: {log_filename}")
 
 # --- Default Values ---
 DEFAULT_MONTHLY_FORMS_ALLOWANCE = 10
@@ -422,6 +439,9 @@ def create_tenant_graphql(tenant_name: str) -> str:
         "Content-Type": "application/json",
     }
 
+    logger.info(f"GraphQL API Call - URL: {GRAPHQL_ENDPOINT}")
+    logger.info(f"GraphQL Mutation: createCustomer for tenant '{tenant_name}'")
+
     try:
         response = requests.post(
             GRAPHQL_ENDPOINT,
@@ -435,6 +455,7 @@ def create_tenant_graphql(tenant_name: str) -> str:
 
         # Check for GraphQL errors
         if "errors" in resp_json:
+            logger.error(f"GraphQL API Error: {resp_json['errors']}")
             raise TenantCreationError(f"GraphQL errors: {resp_json['errors']}")
 
         # Validate response structure
@@ -443,15 +464,18 @@ def create_tenant_graphql(tenant_name: str) -> str:
             or "createCustomer" not in resp_json["data"]
             or "id" not in resp_json["data"]["createCustomer"]
         ):
+            logger.error(f"Invalid GraphQL response structure: {resp_json}")
             raise TenantCreationError(
                 f"Unexpected GraphQL response structure: {resp_json}"
             )
 
         tenant_id = resp_json["data"]["createCustomer"]["id"]
         print(f"✓ Tenant created via GraphQL with ID: {tenant_id}")
+        logger.info(f"✓ GraphQL API Success - Tenant created with ID: {tenant_id}")
         return tenant_id
 
     except requests.RequestException as e:
+        logger.error(f"GraphQL API Request Failed: {e}")
         raise TenantCreationError(f"GraphQL request failed: {e}")
 
 
@@ -484,6 +508,8 @@ def get_tenant_list() -> Dict[str, Any]:
         "Content-Type": "application/json",
     }
 
+    logger.info(f"Tenant List API Call - URL: {TENANT_LIST_API_ENDPOINT}")
+
     try:
         print("Retrieving tenant list from API...")
         response = requests.get(
@@ -494,9 +520,11 @@ def get_tenant_list() -> Dict[str, Any]:
         response.raise_for_status()
 
         tenant_list = response.json()
+        logger.info(f"✓ Tenant List API Success - Retrieved {len(tenant_list)} tenants")
 
         # Validate that we got a list
         if not isinstance(tenant_list, list):
+            logger.error(f"Invalid tenant list response type: {type(tenant_list)}")
             raise TenantCreationError(
                 f"Expected a list of tenants, but got: {type(tenant_list)}"
             )
@@ -546,8 +574,10 @@ def get_tenant_list() -> Dict[str, Any]:
         return tenant_dict
 
     except requests.RequestException as e:
+        logger.error(f"Tenant List API Request Failed: {e}")
         raise TenantCreationError(f"Failed to retrieve tenant list: {e}")
     except ValueError as e:
+        logger.error(f"Invalid JSON response from tenant list API: {e}")
         raise TenantCreationError(f"Invalid JSON response from tenant list API: {e}")
 
 
@@ -648,23 +678,30 @@ def add_project_member_via_api(
 def create_tenant_account_in_iris(conn, tenant_id: str, tenant_name: str) -> None:
     """Creates tenant account in Iris DB."""
     cursor = conn.cursor()
+    logger.info(f"Creating Iris account for tenant: {tenant_name} (ID: {tenant_id})")
+    
+    sql_query = """
+        INSERT INTO dbo.account (
+            name,
+            platform_tenant_uuid,
+            monthly_forms_allowance,
+            is_scoring_supported,
+            is_qa_supported,
+            stripe_payment_type,
+            stripe_current_period_end,
+            subscription_status_past_due,
+            is_enabled
+        )
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+        """
+    
+    logger.info(f"SQL Query - Database: {IRIS_DB_NAME}")
+    logger.info(f"SQL Query: {sql_query.strip()}")
+    
     try:
         print("Creating tenant account in Iris DB...")
         cursor.execute(
-            """
-            INSERT INTO dbo.account (
-                name,
-                platform_tenant_uuid,
-                monthly_forms_allowance,
-                is_scoring_supported,
-                is_qa_supported,
-                stripe_payment_type,
-                stripe_current_period_end,
-                subscription_status_past_due,
-                is_enabled
-            )
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
-            """,
+            sql_query,
             f"{tenant_name} (PLATFORM)",
             tenant_id,
             DEFAULT_MONTHLY_FORMS_ALLOWANCE,
@@ -677,9 +714,11 @@ def create_tenant_account_in_iris(conn, tenant_id: str, tenant_name: str) -> Non
         )
         conn.commit()
         print("✓ Iris DB account created successfully")
+        logger.info(f"✓ SQL Success - Iris account created for tenant {tenant_id}")
 
     except Exception as e:
         conn.rollback()
+        logger.error(f"SQL Error - Failed to create Iris account: {e}")
         raise TenantCreationError(f"Failed to create Iris account: {e}")
     finally:
         cursor.close()
@@ -714,15 +753,21 @@ def create_tenant_permissions(conn, tenant_id: str, created_by: str) -> bool:
         ]
 
         print("Creating tenant permissions...")
+        logger.info(f"Creating {len(permissions)} tenant permissions for tenant {tenant_id}")
+        
+        sql_query = """
+            INSERT INTO tenant.tenant_permission 
+            (tenant_permission_id, tenant_permission_name, permission_description, 
+             permission_group, created_at, created_by, updated_at, updated_by, tenant_id) 
+            VALUES (?, ?, ?, ?, GETUTCDATE(), ?, GETUTCDATE(), ?, ?)
+            """
+        logger.info(f"SQL Query - Database: {TENANT_DB_NAME}")
+        logger.info(f"SQL Query: {sql_query.strip()}")
+        
         for permission_name, description, group in permissions:
             permission_id = str(uuid.uuid4())
             cursor.execute(
-                """
-                INSERT INTO tenant.tenant_permission 
-                (tenant_permission_id, tenant_permission_name, permission_description, 
-                 permission_group, created_at, created_by, updated_at, updated_by, tenant_id) 
-                VALUES (?, ?, ?, ?, GETUTCDATE(), ?, GETUTCDATE(), ?, ?)
-                """,
+                sql_query,
                 (
                     permission_id,
                     permission_name,
@@ -736,10 +781,12 @@ def create_tenant_permissions(conn, tenant_id: str, created_by: str) -> bool:
 
         conn.commit()
         print(f"✓ Created {len(permissions)} tenant permissions")
+        logger.info(f"✓ SQL Success - Created {len(permissions)} tenant permissions for tenant {tenant_id}")
         return True
 
     except Exception as e:
         print(f"Error creating tenant permissions: {e}")
+        logger.error(f"SQL Error - Failed to create tenant permissions: {e}")
         conn.rollback()
         return False
     finally:
@@ -936,6 +983,8 @@ def create_default_project(
 ) -> str:
     """Creates a default project for the tenant and adds ALL admin users as members."""
     cursor = conn.cursor()
+    logger.info(f"Creating default project '{project_info['name']}' for tenant {tenant_id}")
+    
     try:
         print(f"Creating default project: {project_info['name']}")
 
@@ -943,47 +992,60 @@ def create_default_project(
         project_id = str(uuid.uuid4())
 
         # Create project
-        cursor.execute(
-            """
+        project_sql = """
             INSERT INTO tenant.project
             (project_id, tenant_id, display_name, created_at, created_by)
             VALUES (?, ?, ?, GETUTCDATE(), ?)
-            """,
+            """
+        logger.info(f"SQL Query - Database: {TENANT_DB_NAME}")
+        logger.info(f"SQL Query (Create Project): {project_sql.strip()}")
+        
+        cursor.execute(
+            project_sql,
             project_id,
             tenant_id,
             project_info["name"],
             creator_tenant_user_id,
         )
+        logger.info(f"✓ SQL Success - Project created with ID: {project_id}")
 
         # Add ALL admin users as project members
         members_added = 0
+        member_sql = """
+            INSERT INTO tenant.project_members
+            (id, project_id, tenant_user_id, created_at, created_by, updated_at, updated_by, deleted_at, deleted_by)
+            VALUES (?, ?, ?, GETUTCDATE(), ?, NULL, NULL, NULL, NULL)
+            """
+        logger.info(f"SQL Query (Add Members): {member_sql.strip()}")
+        logger.info(f"Adding {len(all_tenant_user_ids)} members to project {project_id}")
+        
         for tenant_user_id in all_tenant_user_ids:
             try:
                 project_member_id = str(uuid.uuid4())
                 cursor.execute(
-                    """
-                    INSERT INTO tenant.project_members
-                    (id, project_id, tenant_user_id, created_at, created_by, updated_at, updated_by, deleted_at, deleted_by)
-                    VALUES (?, ?, ?, GETUTCDATE(), ?, NULL, NULL, NULL, NULL)
-                    """,
+                    member_sql,
                     project_member_id,
                     project_id,
                     tenant_user_id,
                     creator_tenant_user_id,
                 )
                 members_added += 1
+                logger.info(f"✓ Added member {tenant_user_id} to project")
             except Exception as e:
                 print(
                     f"⚠ Warning: Failed to add tenant user {tenant_user_id} to project: {e}"
                 )
+                logger.error(f"Failed to add tenant user {tenant_user_id} to project: {e}")
 
         conn.commit()
         print(f"✓ Default project '{project_info['name']}' created successfully")
         print(f"✓ Added {members_added} admin users as project members")
+        logger.info(f"✓ SQL Success - Project created and {members_added} members added successfully")
         return project_id
 
     except Exception as e:
         conn.rollback()
+        logger.error(f"SQL Error - Failed to create default project: {e}")
         # Don't fail the entire process for project creation
         print(f"⚠ Warning: Failed to create default project: {e}")
         print("Tenant creation will continue without default project")
@@ -1028,34 +1090,58 @@ def main():
     try:
         print("🚀 Enhanced Tenant Creation Script v2.0")
         print("=" * 50)
+        
+        logger.info("=== TENANT CREATION SCRIPT STARTED ===")
+        logger.info(f"Log file: {log_filename}")
 
         # 1. Check Azure login
+        logger.info("Checking Azure login status...")
         check_azure_login()
 
         # 2. Get access token
+        logger.info("Retrieving Azure access token...")
         access_token = get_access_token()
         if not access_token:
             raise TenantCreationError("Failed to retrieve access token")
+        logger.info("✓ Azure access token retrieved successfully")
 
         # 3. Get existing tenant list
         print("\nRetrieving existing tenant list...")
+        logger.info("Fetching existing tenant list for validation...")
         tenant_list = get_tenant_list()
+        logger.info(f"✓ Retrieved {len(tenant_list.get('data', []))} tenants from API")
 
         # 4. Get tenant and user information
+        logger.info("Collecting user inputs...")
         tenant_name, primary_user = get_tenant_info(tenant_list)
         additional_users = get_additional_users()
         project_info = get_project_info()
+
+        # Log all user inputs
+        logger.info("=== USER INPUTS COLLECTED ===")
+        logger.info(f"Tenant Name: {tenant_name}")
+        logger.info(f"Primary User - Email: {primary_user.email}, Name: {primary_user.first_name} {primary_user.last_name}")
+        logger.info(f"Additional Users: {len(additional_users)}")
+        for i, user in enumerate(additional_users, 1):
+            logger.info(f"  User {i} - Email: {user.email}, Name: {user.first_name} {user.last_name}")
+        if project_info:
+            logger.info(f"Default Project: {project_info['name']} - {project_info.get('description', 'No description')}")
+        else:
+            logger.info("Default Project: None (user declined)")
 
         result.tenant_name = tenant_name
 
         # 5. Validate primary user exists in platform (create if needed)
         print("\nValidating users...")
+        logger.info("=== USER VALIDATION PHASE ===")
         auth_conn = get_db_connection(DB_HOST, AUTH_DB_NAME, access_token)
+        logger.info(f"Connected to authentication database: {AUTH_DB_NAME}")
 
         primary_user_id = get_platform_user_id(
             auth_conn, primary_user.email, primary_user
         )
         print(f"✓ Primary user {primary_user.email} validated/created")
+        logger.info(f"✓ Primary user {primary_user.email} validated/created with ID: {primary_user_id}")
 
         # Validate/create additional users
         additional_user_ids = {}
@@ -1063,36 +1149,50 @@ def main():
             user_id = get_platform_user_id(auth_conn, user.email, user)
             additional_user_ids[user.email] = user_id
             print(f"✓ User {user.email} validated/created")
+            logger.info(f"✓ User {user.email} validated/created with ID: {user_id}")
 
         auth_conn.close()
         print("✓ User validation completed")
+        logger.info("Database connection closed for authentication database")
 
         # 6. Create tenant via GraphQL
         print(f"\nCreating tenant '{tenant_name}'...")
+        logger.info("=== TENANT CREATION PHASE ===")
+        logger.info(f"Creating tenant via GraphQL API: {tenant_name}")
         tenant_id = create_tenant_graphql(tenant_name)
         result.tenant_id = tenant_id
+        logger.info(f"✓ Tenant created successfully with ID: {tenant_id}")
 
         # 7. Create Iris account
         print("\nSetting up Iris database...")
+        logger.info("=== IRIS DATABASE SETUP ===")
         iris_conn = get_db_connection(DB_HOST, IRIS_DB_NAME, access_token)
+        logger.info(f"Connected to Iris database: {IRIS_DB_NAME}")
         create_tenant_account_in_iris(iris_conn, tenant_id, tenant_name)
         iris_conn.close()
         result.iris_account_created = True
+        logger.info("✓ Iris account created and database connection closed")
 
         # 8. Create platform roles and users
         print("\nSetting up platform database...")
+        logger.info("=== PLATFORM DATABASE SETUP ===")
         tenant_conn = get_db_connection(DB_HOST, TENANT_DB_NAME, access_token)
+        logger.info(f"Connected to tenant database: {TENANT_DB_NAME}")
 
         # Create tenant permissions
+        logger.info("Creating tenant permissions...")
         create_tenant_permissions(tenant_conn, tenant_id, primary_user_id)
 
         # Create tenant roles
+        logger.info("Creating tenant roles...")
         roots_admin_role_id, annotator_role_id = create_tenant_roles_in_platform(
             tenant_conn, tenant_id, primary_user_id
         )
         result.platform_roles_created = True
+        logger.info(f"✓ Tenant roles created - Admin Role ID: {roots_admin_role_id}, Annotator Role ID: {annotator_role_id}")
 
         # Create role-permission relationships
+        logger.info("Creating role-permission relationships...")
         create_role_permission_relationships(
             tenant_conn,
             tenant_id,
@@ -1102,9 +1202,11 @@ def main():
         )
 
         # Add primary user
+        logger.info("Adding primary user to tenant...")
         primary_tenant_user_id = add_user_to_tenant(
             tenant_conn, tenant_id, primary_user_id, primary_user, roots_admin_role_id
         )
+        logger.info(f"✓ Primary user added to tenant with ID: {primary_tenant_user_id}")
 
         # Collect all tenant user IDs for project membership
         all_tenant_user_ids = [primary_tenant_user_id]
@@ -1112,6 +1214,7 @@ def main():
         # Add additional users
         added_users_count = 0
         additional_tenant_user_ids = []
+        logger.info(f"Adding {len(additional_users)} additional users to tenant...")
         for user in additional_users:
             try:
                 additional_tenant_user_id = add_user_to_tenant(
@@ -1124,13 +1227,18 @@ def main():
                 additional_tenant_user_ids.append(additional_tenant_user_id)
                 all_tenant_user_ids.append(additional_tenant_user_id)
                 added_users_count += 1
+                logger.info(f"✓ Additional user {user.email} added to tenant with ID: {additional_tenant_user_id}")
             except Exception as e:
                 print(f"⚠ Warning: Failed to add user {user.email}: {e}")
+                logger.error(f"Failed to add user {user.email} to tenant: {e}")
 
         result.additional_users_added = added_users_count > 0
+        logger.info(f"✓ Additional users added: {added_users_count}/{len(additional_users)}")
 
         # 8. Create default project and add ALL admin users as members
         if project_info:
+            logger.info("=== DEFAULT PROJECT CREATION ===")
+            logger.info(f"Creating default project: {project_info['name']}")
             project_id = create_default_project(
                 tenant_conn,
                 tenant_id,
@@ -1139,8 +1247,14 @@ def main():
                 all_tenant_user_ids,
             )
             result.default_project_created = project_id is not None
+            if project_id:
+                logger.info(f"✓ Default project created with ID: {project_id}")
+                logger.info(f"✓ Added {len(all_tenant_user_ids)} members to project")
+            else:
+                logger.error("Failed to create default project")
 
         tenant_conn.close()
+        logger.info("Platform database connection closed")
 
         # 9. Success summary
         print("\n" + "=" * 50)
@@ -1159,13 +1273,28 @@ def main():
             print(f"Project Members: {total_project_members} admin users added")
         print("\nTenant is ready for use! 🚀")
 
+        # Log final success summary
+        logger.info("=== TENANT CREATION COMPLETED SUCCESSFULLY ===")
+        logger.info(f"Final Results:")
+        logger.info(f"  - Tenant Name: {tenant_name}")
+        logger.info(f"  - Tenant ID: {tenant_id}")
+        logger.info(f"  - Primary Admin: {primary_user.first_name} {primary_user.last_name} ({primary_user.email})")
+        for i, user in enumerate(additional_users, 1):
+            logger.info(f"  - Additional Admin {i}: {user.first_name} {user.last_name} ({user.email})")
+        if project_info:
+            logger.info(f"  - Default Project: {project_info['name']}")
+            logger.info(f"  - Project Members: {len(all_tenant_user_ids)} admin users")
+        logger.info("Tenant is fully configured and ready for use!")
+
     except TenantCreationError as e:
         print(f"\n❌ Tenant Creation Error: {e}")
+        logger.error(f"Tenant Creation Error: {e}")
         rollback_tenant_creation(result)
         sys.exit(1)
 
     except Exception as e:
         print(f"\n❌ Unexpected Error: {e}")
+        logger.error(f"Unexpected Error: {e}")
         rollback_tenant_creation(result)
         sys.exit(1)
 
