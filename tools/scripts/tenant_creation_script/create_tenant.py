@@ -42,11 +42,11 @@ load_dotenv()
 log_filename = f"{int(time.time())}-actions.txt"
 logging.basicConfig(
     level=logging.INFO,
-    format='%(asctime)s - %(levelname)s - %(message)s',
+    format="%(asctime)s - %(levelname)s - %(message)s",
     handlers=[
         logging.FileHandler(log_filename),
-        logging.StreamHandler()  # Also log to console
-    ]
+        logging.StreamHandler(),  # Also log to console
+    ],
 )
 logger = logging.getLogger(__name__)
 
@@ -666,7 +666,7 @@ def add_project_member_via_api(
         )
         response.raise_for_status()
 
-        print(f"✓ Successfully added project member via API")
+        print("✓ Successfully added project member via API")
         return True
 
     except requests.RequestException as e:
@@ -679,7 +679,7 @@ def create_tenant_account_in_iris(conn, tenant_id: str, tenant_name: str) -> Non
     """Creates tenant account in Iris DB."""
     cursor = conn.cursor()
     logger.info(f"Creating Iris account for tenant: {tenant_name} (ID: {tenant_id})")
-    
+
     sql_query = """
         INSERT INTO dbo.account (
             name,
@@ -694,10 +694,10 @@ def create_tenant_account_in_iris(conn, tenant_id: str, tenant_name: str) -> Non
         )
         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
         """
-    
+
     logger.info(f"SQL Query - Database: {IRIS_DB_NAME}")
     logger.info(f"SQL Query: {sql_query.strip()}")
-    
+
     try:
         print("Creating tenant account in Iris DB...")
         cursor.execute(
@@ -753,8 +753,10 @@ def create_tenant_permissions(conn, tenant_id: str, created_by: str) -> bool:
         ]
 
         print("Creating tenant permissions...")
-        logger.info(f"Creating {len(permissions)} tenant permissions for tenant {tenant_id}")
-        
+        logger.info(
+            f"Creating {len(permissions)} tenant permissions for tenant {tenant_id}"
+        )
+
         sql_query = """
             INSERT INTO tenant.tenant_permission 
             (tenant_permission_id, tenant_permission_name, permission_description, 
@@ -763,7 +765,7 @@ def create_tenant_permissions(conn, tenant_id: str, created_by: str) -> bool:
             """
         logger.info(f"SQL Query - Database: {TENANT_DB_NAME}")
         logger.info(f"SQL Query: {sql_query.strip()}")
-        
+
         for permission_name, description, group in permissions:
             permission_id = str(uuid.uuid4())
             cursor.execute(
@@ -781,7 +783,9 @@ def create_tenant_permissions(conn, tenant_id: str, created_by: str) -> bool:
 
         conn.commit()
         print(f"✓ Created {len(permissions)} tenant permissions")
-        logger.info(f"✓ SQL Success - Created {len(permissions)} tenant permissions for tenant {tenant_id}")
+        logger.info(
+            f"✓ SQL Success - Created {len(permissions)} tenant permissions for tenant {tenant_id}"
+        )
         return True
 
     except Exception as e:
@@ -983,8 +987,10 @@ def create_default_project(
 ) -> str:
     """Creates a default project for the tenant and adds ALL admin users as members."""
     cursor = conn.cursor()
-    logger.info(f"Creating default project '{project_info['name']}' for tenant {tenant_id}")
-    
+    logger.info(
+        f"Creating default project '{project_info['name']}' for tenant {tenant_id}"
+    )
+
     try:
         print(f"Creating default project: {project_info['name']}")
 
@@ -999,7 +1005,7 @@ def create_default_project(
             """
         logger.info(f"SQL Query - Database: {TENANT_DB_NAME}")
         logger.info(f"SQL Query (Create Project): {project_sql.strip()}")
-        
+
         cursor.execute(
             project_sql,
             project_id,
@@ -1017,8 +1023,10 @@ def create_default_project(
             VALUES (?, ?, ?, GETUTCDATE(), ?, NULL, NULL, NULL, NULL)
             """
         logger.info(f"SQL Query (Add Members): {member_sql.strip()}")
-        logger.info(f"Adding {len(all_tenant_user_ids)} members to project {project_id}")
-        
+        logger.info(
+            f"Adding {len(all_tenant_user_ids)} members to project {project_id}"
+        )
+
         for tenant_user_id in all_tenant_user_ids:
             try:
                 project_member_id = str(uuid.uuid4())
@@ -1035,12 +1043,16 @@ def create_default_project(
                 print(
                     f"⚠ Warning: Failed to add tenant user {tenant_user_id} to project: {e}"
                 )
-                logger.error(f"Failed to add tenant user {tenant_user_id} to project: {e}")
+                logger.error(
+                    f"Failed to add tenant user {tenant_user_id} to project: {e}"
+                )
 
         conn.commit()
         print(f"✓ Default project '{project_info['name']}' created successfully")
         print(f"✓ Added {members_added} admin users as project members")
-        logger.info(f"✓ SQL Success - Project created and {members_added} members added successfully")
+        logger.info(
+            f"✓ SQL Success - Project created and {members_added} members added successfully"
+        )
         return project_id
 
     except Exception as e:
@@ -1090,7 +1102,7 @@ def main():
     try:
         print("🚀 Enhanced Tenant Creation Script v2.0")
         print("=" * 50)
-        
+
         logger.info("=== TENANT CREATION SCRIPT STARTED ===")
         logger.info(f"Log file: {log_filename}")
 
@@ -1120,12 +1132,18 @@ def main():
         # Log all user inputs
         logger.info("=== USER INPUTS COLLECTED ===")
         logger.info(f"Tenant Name: {tenant_name}")
-        logger.info(f"Primary User - Email: {primary_user.email}, Name: {primary_user.first_name} {primary_user.last_name}")
+        logger.info(
+            f"Primary User - Email: {primary_user.email}, Name: {primary_user.first_name} {primary_user.last_name}"
+        )
         logger.info(f"Additional Users: {len(additional_users)}")
         for i, user in enumerate(additional_users, 1):
-            logger.info(f"  User {i} - Email: {user.email}, Name: {user.first_name} {user.last_name}")
+            logger.info(
+                f"  User {i} - Email: {user.email}, Name: {user.first_name} {user.last_name}"
+            )
         if project_info:
-            logger.info(f"Default Project: {project_info['name']} - {project_info.get('description', 'No description')}")
+            logger.info(
+                f"Default Project: {project_info['name']} - {project_info.get('description', 'No description')}"
+            )
         else:
             logger.info("Default Project: None (user declined)")
 
@@ -1141,7 +1159,9 @@ def main():
             auth_conn, primary_user.email, primary_user
         )
         print(f"✓ Primary user {primary_user.email} validated/created")
-        logger.info(f"✓ Primary user {primary_user.email} validated/created with ID: {primary_user_id}")
+        logger.info(
+            f"✓ Primary user {primary_user.email} validated/created with ID: {primary_user_id}"
+        )
 
         # Validate/create additional users
         additional_user_ids = {}
@@ -1189,7 +1209,9 @@ def main():
             tenant_conn, tenant_id, primary_user_id
         )
         result.platform_roles_created = True
-        logger.info(f"✓ Tenant roles created - Admin Role ID: {roots_admin_role_id}, Annotator Role ID: {annotator_role_id}")
+        logger.info(
+            f"✓ Tenant roles created - Admin Role ID: {roots_admin_role_id}, Annotator Role ID: {annotator_role_id}"
+        )
 
         # Create role-permission relationships
         logger.info("Creating role-permission relationships...")
@@ -1227,13 +1249,17 @@ def main():
                 additional_tenant_user_ids.append(additional_tenant_user_id)
                 all_tenant_user_ids.append(additional_tenant_user_id)
                 added_users_count += 1
-                logger.info(f"✓ Additional user {user.email} added to tenant with ID: {additional_tenant_user_id}")
+                logger.info(
+                    f"✓ Additional user {user.email} added to tenant with ID: {additional_tenant_user_id}"
+                )
             except Exception as e:
                 print(f"⚠ Warning: Failed to add user {user.email}: {e}")
                 logger.error(f"Failed to add user {user.email} to tenant: {e}")
 
         result.additional_users_added = added_users_count > 0
-        logger.info(f"✓ Additional users added: {added_users_count}/{len(additional_users)}")
+        logger.info(
+            f"✓ Additional users added: {added_users_count}/{len(additional_users)}"
+        )
 
         # 8. Create default project and add ALL admin users as members
         if project_info:
@@ -1275,12 +1301,16 @@ def main():
 
         # Log final success summary
         logger.info("=== TENANT CREATION COMPLETED SUCCESSFULLY ===")
-        logger.info(f"Final Results:")
+        logger.info("Final Results:")
         logger.info(f"  - Tenant Name: {tenant_name}")
         logger.info(f"  - Tenant ID: {tenant_id}")
-        logger.info(f"  - Primary Admin: {primary_user.first_name} {primary_user.last_name} ({primary_user.email})")
+        logger.info(
+            f"  - Primary Admin: {primary_user.first_name} {primary_user.last_name} ({primary_user.email})"
+        )
         for i, user in enumerate(additional_users, 1):
-            logger.info(f"  - Additional Admin {i}: {user.first_name} {user.last_name} ({user.email})")
+            logger.info(
+                f"  - Additional Admin {i}: {user.first_name} {user.last_name} ({user.email})"
+            )
         if project_info:
             logger.info(f"  - Default Project: {project_info['name']}")
             logger.info(f"  - Project Members: {len(all_tenant_user_ids)} admin users")
