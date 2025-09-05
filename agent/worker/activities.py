@@ -46,7 +46,7 @@ with workflow.unsafe.imports_passed_through():
         handle_task_output,
         handle_task_export,
     )
-    from mocks.secrets import MockSecretService
+    from agent.mocks.secretservice import MockSecretService
 
 
 class DSLActivities:

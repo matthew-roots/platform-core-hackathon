@@ -15,8 +15,6 @@ from agent.dsl.classes import DSLInput
 from agent.dsl.models import Workflow
 from utils.schema_validation import validate_workflow
 
-# from agent.mocks.secrets import MockSecretService
-
 
 class FakeMockSecretService:
     """A fake mock secret service for testing purposes."""
