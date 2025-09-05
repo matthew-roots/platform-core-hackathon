@@ -1,7 +1,4 @@
-import {
-  StandardService,
-  List,
-} from "@roots-ai/platform-types/service-interfaces";
+import { StandardService, List } from "@/types/service-interfaces";
 import { CreateUserIdentityDto } from "./dto/create-user-identity.dto";
 import { ListUserIdentitiesDto } from "./dto/list-user-identities.dto";
 

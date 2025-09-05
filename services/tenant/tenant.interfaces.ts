@@ -1,7 +1,4 @@
-import {
-  List,
-  StandardService,
-} from "@roots-ai/platform-types/service-interfaces";
+import { List, StandardService } from "@/types/service-interfaces";
 import { ListTenantsDto } from "./dto/list-tenants.dto";
 
 export interface DecisionTreeCustomer {

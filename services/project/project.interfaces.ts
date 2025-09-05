@@ -4,8 +4,8 @@ import {
   List,
   ListDto,
   StandardServiceWithTenantId,
-} from "@roots-ai/platform-types/service-interfaces";
-import { IsUUID } from "@roots-ai/platform-types/validations";
+} from "@/types/service-interfaces";
+import { IsUUID } from "@/types/validations";
 import { UserProjectDto } from "./dto/user-project.dto";
 
 export interface ListProjectsDto extends ListDto {

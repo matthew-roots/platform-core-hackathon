@@ -5,7 +5,7 @@ import {
   ProjectTagSummary,
   TagService,
 } from "@/work-item/domain/services/tag.service";
-import { IsUUID } from "@roots-ai/platform-types/validations";
+import { IsUUID } from "@/types/validations";
 import { ItemRepositoryCapabilities } from "@/work-item/domain/ports/repositories/item.repository";
 import { useLocalCosmos } from "@/work-item/infrastructure/config/cosmos.config";
 

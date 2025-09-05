@@ -11,11 +11,8 @@ import {
   TEST_ITEM_IDS,
 } from "@/work-item/tests/fixtures/item.fixtures";
 import { TEST_UUIDS } from "!tests/utils/uuid-helpers";
-import { IsUUID } from "@roots-ai/platform-types/validations";
-import {
-  ItemNotFoundError,
-  ConcurrencyError,
-} from "@/work-item/domain/errors";
+import { IsUUID } from "@/types/validations";
+import { ItemNotFoundError, ConcurrencyError } from "@/work-item/domain/errors";
 
 describe("ItemService", () => {
   let itemService: ItemService;
@@ -51,17 +48,19 @@ describe("ItemService", () => {
     it("should create a new item with provided data", async () => {
       const input = createTestItemInput();
       const expectedItem = createTestItem();
-      
+
       (mockRepository.create as Mock).mockResolvedValue(expectedItem);
-      
+
       const result = await itemService.createItem(input);
-      
-      expect(mockRepository.create).toHaveBeenCalledWith(expect.objectContaining({
-        ...input,
-        assignedTo: input.assignedTo || input.assignedBy || "",
-        assignedBy: input.assignedBy || "",
-        priority: input.priority || 0,
-      }));
+
+      expect(mockRepository.create).toHaveBeenCalledWith(
+        expect.objectContaining({
+          ...input,
+          assignedTo: input.assignedTo || input.assignedBy || "",
+          assignedBy: input.assignedBy || "",
+          priority: input.priority || 0,
+        }),
+      );
       expect(result).toEqual(expectedItem);
     });
 
@@ -72,36 +71,44 @@ describe("ItemService", () => {
         priority: undefined,
       });
       const expectedItem = createTestItem();
-      
+
       (mockRepository.create as Mock).mockResolvedValue(expectedItem);
-      
+
       await itemService.createItem(input);
-      
-      expect(mockRepository.create).toHaveBeenCalledWith(expect.objectContaining({
-        assignedTo: "",
-        assignedBy: "",
-        priority: 0,
-      }));
+
+      expect(mockRepository.create).toHaveBeenCalledWith(
+        expect.objectContaining({
+          assignedTo: "",
+          assignedBy: "",
+          priority: 0,
+        }),
+      );
     });
   });
 
   describe("findItemById", () => {
     it("should find an item by ID and tenant", async () => {
       const item = createTestItem();
-      
+
       (mockRepository.findById as Mock).mockResolvedValue(item);
-      
+
       const result = await itemService.findItemById(item.id, item.tenantId);
-      
-      expect(mockRepository.findById).toHaveBeenCalledWith(item.id, item.tenantId);
+
+      expect(mockRepository.findById).toHaveBeenCalledWith(
+        item.id,
+        item.tenantId,
+      );
       expect(result).toEqual(item);
     });
 
     it("should return null when item is not found", async () => {
       (mockRepository.findById as Mock).mockResolvedValue(null);
-      
-      const result = await itemService.findItemById("non-existent", TEST_UUIDS.TENANT_1);
-      
+
+      const result = await itemService.findItemById(
+        "non-existent",
+        TEST_UUIDS.TENANT_1,
+      );
+
       expect(result).toBeNull();
     });
   });
@@ -109,19 +116,19 @@ describe("ItemService", () => {
   describe("findItemByDisplayId", () => {
     it("should find an item by project ID and display ID", async () => {
       const item = createTestItem();
-      
+
       (mockRepository.findByDisplayId as Mock).mockResolvedValue(item);
-      
+
       const result = await itemService.findItemByDisplayId(
         item.projectId,
         item.displayId!,
-        item.tenantId
+        item.tenantId,
       );
-      
+
       expect(mockRepository.findByDisplayId).toHaveBeenCalledWith(
         item.projectId,
         item.displayId,
-        item.tenantId
+        item.tenantId,
       );
       expect(result).toEqual(item);
     });
@@ -130,17 +137,17 @@ describe("ItemService", () => {
   describe("findItemByAutomationId", () => {
     it("should find an item by automation ID", async () => {
       const item = createTestItem();
-      
+
       (mockRepository.findByAutomationId as Mock).mockResolvedValue(item);
-      
+
       const result = await itemService.findItemByAutomationId(
         item.automationId,
-        item.tenantId
+        item.tenantId,
       );
-      
+
       expect(mockRepository.findByAutomationId).toHaveBeenCalledWith(
         item.automationId,
-        item.tenantId
+        item.tenantId,
       );
       expect(result).toEqual(item);
     });
@@ -160,11 +167,11 @@ describe("ItemService", () => {
         total: 1,
         hasMore: false,
       };
-      
+
       (mockRepository.findAll as Mock).mockResolvedValue(paginatedResult);
-      
+
       const result = await itemService.listItems(filters);
-      
+
       expect(mockRepository.findAll).toHaveBeenCalledWith(filters);
       expect(result).toEqual(paginatedResult);
     });
@@ -175,11 +182,11 @@ describe("ItemService", () => {
         total: 1,
         hasMore: false,
       };
-      
+
       (mockRepository.findAll as Mock).mockResolvedValue(paginatedResult);
-      
+
       const result = await itemService.listItems();
-      
+
       expect(mockRepository.findAll).toHaveBeenCalledWith(undefined);
       expect(result).toEqual(paginatedResult);
     });
@@ -190,29 +197,40 @@ describe("ItemService", () => {
       const item = createTestItem();
       const updateData = createUpdateItemInput();
       const updatedItem = { ...item, ...updateData };
-      
+
       (mockRepository.findById as Mock).mockResolvedValue(item);
       (mockRepository.update as Mock).mockResolvedValue(updatedItem);
-      
-      const result = await itemService.updateItem(item.id, item.tenantId, updateData);
-      
-      expect(mockRepository.findById).toHaveBeenCalledWith(item.id, item.tenantId);
+
+      const result = await itemService.updateItem(
+        item.id,
+        item.tenantId,
+        updateData,
+      );
+
+      expect(mockRepository.findById).toHaveBeenCalledWith(
+        item.id,
+        item.tenantId,
+      );
       expect(mockRepository.update).toHaveBeenCalledWith(
         item.id,
         expect.objectContaining({
           ...updateData,
           lastUpdatedBy: updateData.lastUpdatedBy || item.lastUpdatedBy,
         }),
-        item.tenantId
+        item.tenantId,
       );
       expect(result).toEqual(updatedItem);
     });
 
     it("should throw ItemNotFoundError when item doesn't exist", async () => {
       (mockRepository.findById as Mock).mockResolvedValue(null);
-      
+
       await expect(
-        itemService.updateItem("non-existent", TEST_UUIDS.TENANT_1, createUpdateItemInput())
+        itemService.updateItem(
+          "non-existent",
+          TEST_UUIDS.TENANT_1,
+          createUpdateItemInput(),
+        ),
       ).rejects.toThrow(ItemNotFoundError);
     });
   });
@@ -220,21 +238,27 @@ describe("ItemService", () => {
   describe("deleteItem", () => {
     it("should delete an existing item", async () => {
       const item = createTestItem();
-      
+
       (mockRepository.findById as Mock).mockResolvedValue(item);
       (mockRepository.delete as Mock).mockResolvedValue(undefined);
-      
+
       await itemService.deleteItem(item.id, item.tenantId);
-      
-      expect(mockRepository.findById).toHaveBeenCalledWith(item.id, item.tenantId);
-      expect(mockRepository.delete).toHaveBeenCalledWith(item.id, item.tenantId);
+
+      expect(mockRepository.findById).toHaveBeenCalledWith(
+        item.id,
+        item.tenantId,
+      );
+      expect(mockRepository.delete).toHaveBeenCalledWith(
+        item.id,
+        item.tenantId,
+      );
     });
 
     it("should throw ItemNotFoundError when item doesn't exist", async () => {
       (mockRepository.findById as Mock).mockResolvedValue(null);
-      
+
       await expect(
-        itemService.deleteItem("non-existent", TEST_UUIDS.TENANT_1)
+        itemService.deleteItem("non-existent", TEST_UUIDS.TENANT_1),
       ).rejects.toThrow(ItemNotFoundError);
     });
   });
@@ -245,36 +269,36 @@ describe("ItemService", () => {
       const assignedTo = TEST_UUIDS.USER_2 as string & IsUUID;
       const assignedBy = TEST_UUIDS.USER_1 as string & IsUUID;
       const assignedItem = { ...item, assignedTo, assignedBy };
-      
+
       (mockRepository.findById as Mock).mockResolvedValue(item);
       (mockRepository.assignItem as Mock).mockResolvedValue(assignedItem);
-      
+
       const result = await itemService.assignItem(
         item.id,
         assignedTo,
         assignedBy,
-        item.tenantId
+        item.tenantId,
       );
-      
+
       expect(mockRepository.assignItem).toHaveBeenCalledWith(
         item.id,
         assignedTo,
         assignedBy,
-        item.tenantId
+        item.tenantId,
       );
       expect(result).toEqual(assignedItem);
     });
 
     it("should throw ItemNotFoundError when item doesn't exist", async () => {
       (mockRepository.findById as Mock).mockResolvedValue(null);
-      
+
       await expect(
         itemService.assignItem(
           "non-existent",
           TEST_UUIDS.USER_2 as string & IsUUID,
           TEST_UUIDS.USER_1 as string & IsUUID,
-          TEST_UUIDS.TENANT_1
-        )
+          TEST_UUIDS.TENANT_1,
+        ),
       ).rejects.toThrow(ItemNotFoundError);
     });
   });
@@ -284,29 +308,33 @@ describe("ItemService", () => {
       const item = createTestItem({ locked: false });
       const lockedBy = TEST_UUIDS.USER_2 as string & IsUUID;
       const lockedItem = { ...item, locked: true, lockedBy };
-      
+
       (mockRepository.findById as Mock).mockResolvedValue(item);
       (mockRepository.lockItem as Mock).mockResolvedValue(lockedItem);
-      
-      const result = await itemService.lockItem(item.id, lockedBy, item.tenantId);
-      
+
+      const result = await itemService.lockItem(
+        item.id,
+        lockedBy,
+        item.tenantId,
+      );
+
       expect(mockRepository.lockItem).toHaveBeenCalledWith(
         item.id,
         lockedBy,
-        item.tenantId
+        item.tenantId,
       );
       expect(result).toEqual(lockedItem);
     });
 
     it("should throw ItemNotFoundError when item doesn't exist", async () => {
       (mockRepository.findById as Mock).mockResolvedValue(null);
-      
+
       await expect(
         itemService.lockItem(
           "non-existent",
           TEST_UUIDS.USER_2 as string & IsUUID,
-          TEST_UUIDS.TENANT_1
-        )
+          TEST_UUIDS.TENANT_1,
+        ),
       ).rejects.toThrow(ItemNotFoundError);
     });
   });
@@ -315,21 +343,24 @@ describe("ItemService", () => {
     it("should unlock a locked item", async () => {
       const item = createLockedItem();
       const unlockedItem = { ...item, locked: false, lockedBy: null };
-      
+
       (mockRepository.findById as Mock).mockResolvedValue(item);
       (mockRepository.unlockItem as Mock).mockResolvedValue(unlockedItem);
-      
+
       const result = await itemService.unlockItem(item.id, item.tenantId);
-      
-      expect(mockRepository.unlockItem).toHaveBeenCalledWith(item.id, item.tenantId);
+
+      expect(mockRepository.unlockItem).toHaveBeenCalledWith(
+        item.id,
+        item.tenantId,
+      );
       expect(result).toEqual(unlockedItem);
     });
 
     it("should throw ItemNotFoundError when item doesn't exist", async () => {
       (mockRepository.findById as Mock).mockResolvedValue(null);
-      
+
       await expect(
-        itemService.unlockItem("non-existent", TEST_UUIDS.TENANT_1)
+        itemService.unlockItem("non-existent", TEST_UUIDS.TENANT_1),
       ).rejects.toThrow(ItemNotFoundError);
     });
   });
@@ -352,11 +383,11 @@ describe("ItemService", () => {
           projectId: TEST_UUIDS.PROJECT_1,
           statusIds: [1, 2],
         };
-        
+
         (mockRepository.findNextItem as Mock).mockResolvedValue(nextItem);
-        
+
         const result = await itemService.findNextItem(filters);
-        
+
         expect(mockRepository.findNextItem).toHaveBeenCalledWith(filters);
         expect(result).toEqual(nextItem);
       });
@@ -367,11 +398,11 @@ describe("ItemService", () => {
           projectId: TEST_UUIDS.PROJECT_1,
           statusIds: [1, 2],
         };
-        
+
         (mockRepository.findNextItem as Mock).mockResolvedValue(null);
-        
+
         const result = await itemService.findNextItem(filters);
-        
+
         expect(result).toBeNull();
       });
     });
@@ -393,13 +424,13 @@ describe("ItemService", () => {
           statusIds: [1, 2],
           includeTags: ["urgent"],
         };
-        
+
         (mockRepository.findCandidateItems as Mock).mockResolvedValue(
-          testData.tagFilterItems
+          testData.tagFilterItems,
         );
-        
+
         const result = await itemService.findNextItem(filters);
-        
+
         expect(mockRepository.findCandidateItems).toHaveBeenCalled();
         // Result should be filtered and sorted by application logic
         expect(result).toBeDefined();
@@ -411,11 +442,11 @@ describe("ItemService", () => {
           projectId: TEST_UUIDS.PROJECT_1,
           statusIds: [1, 2],
         };
-        
+
         (mockRepository.findCandidateItems as Mock).mockResolvedValue([]);
-        
+
         const result = await itemService.findNextItem(filters);
-        
+
         expect(result).toBeNull();
       });
     });
@@ -428,13 +459,15 @@ describe("ItemService", () => {
           projectId: TEST_UUIDS.PROJECT_1,
           statusIds: [1, 2, 3],
         };
-        
+
         // Only unlocked items should be considered
-        const unlockedItem = testData.mixedLockItems.find(item => !item.locked);
+        const unlockedItem = testData.mixedLockItems.find(
+          (item) => !item.locked,
+        );
         (mockRepository.findNextItem as Mock).mockResolvedValue(unlockedItem);
-        
+
         const result = await itemService.findNextItem(filters);
-        
+
         expect(result).toBeDefined();
         expect(result?.locked).toBe(false);
       });
@@ -446,12 +479,14 @@ describe("ItemService", () => {
           projectId: TEST_UUIDS.PROJECT_1,
           statusIds: [1], // Only "To Do" status
         };
-        
-        const todoItem = testData.statusFilterItems.find(item => item.statusId === 1);
+
+        const todoItem = testData.statusFilterItems.find(
+          (item) => item.statusId === 1,
+        );
         (mockRepository.findNextItem as Mock).mockResolvedValue(todoItem);
-        
+
         const result = await itemService.findNextItem(filters);
-        
+
         expect(result?.statusId).toBe(1);
       });
 
@@ -462,13 +497,15 @@ describe("ItemService", () => {
           projectId: TEST_UUIDS.PROJECT_1,
           statusIds: [1, 2, 3],
         };
-        
+
         // Should return highest priority item
         const highestPriorityItem = testData.priorityItems[2]; // Priority 10
-        (mockRepository.findNextItem as Mock).mockResolvedValue(highestPriorityItem);
-        
+        (mockRepository.findNextItem as Mock).mockResolvedValue(
+          highestPriorityItem,
+        );
+
         const result = await itemService.findNextItem(filters);
-        
+
         expect(result?.priority).toBe(10);
       });
     });

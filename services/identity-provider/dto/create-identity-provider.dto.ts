@@ -1,5 +1,5 @@
 import { IsURL, MinLen } from "encore.dev/validate";
-import { CreateDtoWithTenantId } from "@roots-ai/platform-types/service-interfaces";
+import { CreateDtoWithTenantId } from "@/types/service-interfaces";
 
 export interface CreateIdentityProviderDto extends CreateDtoWithTenantId {
   // tenantId is already defined in CreateDtoWithTenantId

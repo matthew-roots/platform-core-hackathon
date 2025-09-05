@@ -1,4 +1,4 @@
-import { IsUUID } from "@roots-ai/platform-types/validations";
+import { IsUUID } from "@/types/validations";
 import { Query } from "encore.dev/api";
 import { Max, Min } from "encore.dev/validate";
 
