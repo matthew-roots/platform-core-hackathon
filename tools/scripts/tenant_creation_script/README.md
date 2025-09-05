@@ -84,9 +84,9 @@ The script requires the following environment variables to be set:
 
 | Variable | Description | Example |
 |----------|-------------|---------|
-| `GRAPHQL_ENDPOINT` | Decision Tree GraphQL API endpoint | `https://api-prd.internal.rootsautomation.net/decision-tree` |
-| `GRAPHQL_API_KEY` | API key for GraphQL authentication | `your-secret-api-key` |
-| `TENANT_LIST_API_ENDPOINT` | REST API endpoint to retrieve existing tenant list | `https://api-stg.internal.rootsautomation.net/tenants` |
+| `GRAPHQL_ENDPOINT` | Decision Tree GraphQL API endpoint | `https://api-stg.internal.rootsautomation.net/decision-tree` |
+| `GRAPHQL_API_KEY` | API key for GraphQL authentication | `your_graphql_api_key_here` |
+| `TENANT_LIST_API_ENDPOINT` | REST API endpoint to retrieve existing tenant list | `https://api-stg.internal.rootsautomation.net/platform-auth/tenant` |
 | `DB_HOST` | Azure SQL Server hostname | `e2pplfrmazsql-server.database.windows.net` |
 | `IRIS_DB_NAME` | Iris database name | `pcapa-engine-db` |
 | `AUTH_DB_NAME` | Authentication database name | `pfrnd-auth-db` |
@@ -104,6 +104,8 @@ cp .env.template .env
 # Run script - it will automatically load the .env file
 python create_tenant.py
 ```
+
+**⚠️ Security Note**: The `.env.template` file contains placeholder values for security. Always use actual API keys only in your local `.env` file and never commit them to version control.
 
 ### Environment Validation
 
