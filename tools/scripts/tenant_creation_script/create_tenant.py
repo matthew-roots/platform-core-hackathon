@@ -31,6 +31,7 @@ import sys
 import uuid
 import time
 import logging
+import argparse
 from typing import Optional, List, Dict, Any, Tuple
 from dataclasses import dataclass
 from dotenv import load_dotenv
@@ -38,17 +39,26 @@ from dotenv import load_dotenv
 # Load environment variables from .env file
 load_dotenv()
 
-# Setup logging
-log_filename = f"{int(time.time())}-actions.txt"
-logging.basicConfig(
-    level=logging.INFO,
-    format="%(asctime)s - %(levelname)s - %(message)s",
-    handlers=[
-        logging.FileHandler(log_filename),
-        logging.StreamHandler(),  # Also log to console
-    ],
-)
-logger = logging.getLogger(__name__)
+# Global variables for logging
+log_filename = None
+logger = None
+
+
+def setup_logging():
+    """Setup logging configuration."""
+    global log_filename, logger
+    log_filename = f"{int(time.time())}-actions.txt"
+    logging.basicConfig(
+        level=logging.INFO,
+        format="%(asctime)s - %(levelname)s - %(message)s",
+        handlers=[
+            logging.FileHandler(log_filename),
+            logging.StreamHandler(),  # Also log to console
+        ],
+    )
+    logger = logging.getLogger(__name__)
+    print(f"📝 Logging enabled - Log file: {log_filename}")
+
 
 # --- Configuration ---
 GRAPHQL_ENDPOINT = os.environ.get("GRAPHQL_ENDPOINT")
@@ -63,35 +73,38 @@ TENANT_DB_NAME = os.environ.get("TENANT_DB_NAME")
 # --- Azure AD ---
 AZURE_AD_RESOURCE = os.environ.get("AZURE_AD_RESOURCE")
 
-# Validate all required environment variables
-required_env_vars = {
-    "GRAPHQL_ENDPOINT": GRAPHQL_ENDPOINT,
-    "GRAPHQL_API_KEY": GRAPHQL_API_KEY,
-    "DB_HOST": DB_HOST,
-    "IRIS_DB_NAME": IRIS_DB_NAME,
-    "AUTH_DB_NAME": AUTH_DB_NAME,
-    "TENANT_DB_NAME": TENANT_DB_NAME,
-    "AZURE_AD_RESOURCE": AZURE_AD_RESOURCE,
-    "TENANT_LIST_API_ENDPOINT": TENANT_LIST_API_ENDPOINT,
-}
 
-missing_vars = [
-    var_name for var_name, var_value in required_env_vars.items() if not var_value
-]
+def validate_environment_variables():
+    """Validate all required environment variables."""
+    # Validate all required environment variables
+    required_env_vars = {
+        "GRAPHQL_ENDPOINT": GRAPHQL_ENDPOINT,
+        "GRAPHQL_API_KEY": GRAPHQL_API_KEY,
+        "DB_HOST": DB_HOST,
+        "IRIS_DB_NAME": IRIS_DB_NAME,
+        "AUTH_DB_NAME": AUTH_DB_NAME,
+        "TENANT_DB_NAME": TENANT_DB_NAME,
+        "AZURE_AD_RESOURCE": AZURE_AD_RESOURCE,
+        "TENANT_LIST_API_ENDPOINT": TENANT_LIST_API_ENDPOINT,
+    }
 
-if missing_vars:
-    print("❌ ERROR: Missing required environment variables:")
-    for var in missing_vars:
-        print(f"  - {var}")
-    print("\nPlease set all required environment variables before running the script.")
-    print("Example:")
-    for var in missing_vars:
-        print(f"  export {var}='your-value'")
-    print("\nYou can also use the .env.template file as a reference.")
-    sys.exit(1)
+    missing_vars = [
+        var_name for var_name, var_value in required_env_vars.items() if not var_value
+    ]
 
-# Log that logging is set up
-print(f"📝 Logging enabled - Log file: {log_filename}")
+    if missing_vars:
+        print("❌ ERROR: Missing required environment variables:")
+        for var in missing_vars:
+            print(f"  - {var}")
+        print(
+            "\nPlease set all required environment variables before running the script."
+        )
+        print("Example:")
+        for var in missing_vars:
+            print(f"  export {var}='your-value'")
+        print("\nYou can also use the .env.template file as a reference.")
+        sys.exit(1)
+
 
 # --- Default Values ---
 DEFAULT_MONTHLY_FORMS_ALLOWANCE = 10
@@ -1097,6 +1110,12 @@ def rollback_tenant_creation(result: TenantCreationResult) -> None:
 # --- Main Function ---
 def main():
     """Main function to orchestrate the enhanced tenant creation process."""
+    # Validate environment variables first
+    validate_environment_variables()
+
+    # Setup logging
+    setup_logging()
+
     result = TenantCreationResult(tenant_id="", tenant_name="")
 
     try:
@@ -1331,6 +1350,12 @@ def main():
 
 def test_project_members_endpoint():
     """Test function to demonstrate project members endpoint usage."""
+    # Validate environment variables first
+    validate_environment_variables()
+
+    # Setup logging
+    setup_logging()
+
     print("\n=== Testing Project Members Endpoint ===")
 
     try:
@@ -1381,11 +1406,38 @@ def test_project_members_endpoint():
         print(f"❌ Test failed: {e}")
 
 
-if __name__ == "__main__":
-    import sys
+def parse_arguments():
+    """Parse command line arguments."""
+    parser = argparse.ArgumentParser(
+        description="Enhanced Tenant Creation Script for Platform V1",
+        epilog="""
+This script automates the complete tenant onboarding process including:
+- Tenant creation via GraphQL API
+- Database account setup in Iris
+- Platform roles and user management
+- Default project creation
+- Additional admin user invitations
 
-    # Check if user wants to test project members endpoint
-    if len(sys.argv) > 1 and sys.argv[1] == "--test-project-members":
+Examples:
+  %(prog)s                          # Run the interactive tenant creation
+  %(prog)s --test-project-members   # Test project members endpoint functionality
+        """,
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+    )
+
+    parser.add_argument(
+        "--test-project-members",
+        action="store_true",
+        help="Test project member endpoint functionality without creating a tenant",
+    )
+
+    return parser.parse_args()
+
+
+if __name__ == "__main__":
+    args = parse_arguments()
+
+    if args.test_project_members:
         test_project_members_endpoint()
     else:
         main()
