@@ -1,0 +1,16 @@
+{
+  "extends": "../tsconfig.frontend.json",
+  "include": [
+    "**/*",
+    "**/.server/**/*",
+    "**/.client/**/*",
+    ".react-router/types/**/*"
+  ],
+  "compilerOptions": {
+    "baseUrl": ".",
+    "paths": {
+      "@/*": ["./app/*"],
+      "@frontend/app-shell": ["./app/app-shell"]
+    }
+  }
+}
