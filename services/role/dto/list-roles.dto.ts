@@ -1,6 +1,6 @@
 import { Query } from "encore.dev/api";
-import { ListDto } from "@roots-ai/platform-types/service-interfaces";
-import { IsUUID } from "@roots-ai/platform-types/validations";
+import { ListDto } from "@/types/service-interfaces";
+import { IsUUID } from "@/types/validations";
 
 export interface ListRolesDto extends ListDto {
   apiKeyId?: Query<string & IsUUID>;

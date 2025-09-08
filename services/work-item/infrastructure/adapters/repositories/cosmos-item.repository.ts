@@ -14,7 +14,7 @@ import {
   NextItemFilters,
   ItemRepositoryCapabilities,
 } from "@/work-item/domain/ports/repositories/item.repository";
-import { IsUUID } from "@roots-ai/platform-types/validations";
+import { IsUUID } from "@/types/validations";
 import { getWorkItemStatusName } from "@roots-ai/platform-libraries/utils/work-item";
 import { CosmosCounterService } from "@/work-item/infrastructure/adapters/services/cosmos-counter.service";
 import { CounterService } from "@/work-item/domain/ports/services/counter.service";
@@ -269,9 +269,10 @@ export class CosmosItemRepository implements ItemRepository {
     const { resources: countResult } = await this.itemsContainer.items
       .query(countQuerySpec)
       .fetchAll();
-    const total = (typeof countResult[0] === 'object' && countResult[0]?.count !== undefined) 
-      ? countResult[0].count 
-      : countResult[0] || 0;
+    const total =
+      typeof countResult[0] === "object" && countResult[0]?.count !== undefined
+        ? countResult[0].count
+        : countResult[0] || 0;
 
     // Data query with pagination
     const dataQuerySpec = {
@@ -1087,10 +1088,14 @@ export class CosmosItemRepository implements ItemRepository {
         cosmosDoc.status.statusName ||
         getWorkItemStatusName(cosmosDoc.status.statusId),
       attempts: cosmosDoc.attempts,
-      nextReviewDate: cosmosDoc.nextReviewDate ? new Date(cosmosDoc.nextReviewDate) : undefined,
+      nextReviewDate: cosmosDoc.nextReviewDate
+        ? new Date(cosmosDoc.nextReviewDate)
+        : undefined,
       createdAt: new Date(cosmosDoc.createdAt),
       updatedAt: new Date(cosmosDoc.updatedAt),
-      deletedAt: cosmosDoc.deletedAt ? new Date(cosmosDoc.deletedAt) : undefined,
+      deletedAt: cosmosDoc.deletedAt
+        ? new Date(cosmosDoc.deletedAt)
+        : undefined,
       tags: (cosmosDoc.tags || []).map((tag) => ({
         id: tag.id,
         value: tag.value,

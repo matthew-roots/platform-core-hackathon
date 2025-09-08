@@ -55,8 +55,8 @@ catalogs:
       specifier: ^3.8.4
       version: 3.8.4
     encore.dev:
-      specifier: ^1.49.1
-      version: 1.49.1
+      specifier: ^1.49.3
+      version: 1.49.3
     idb:
       specifier: ^8.0.0
       version: 8.0.3
@@ -224,7 +224,7 @@ importers:
         version: link:../../types
       encore.dev:
         specifier: 'catalog:'
-        version: 1.49.1
+        version: 1.49.3
 
   libraries:
     dependencies:
@@ -236,7 +236,7 @@ importers:
         version: link:../types
       encore.dev:
         specifier: 'catalog:'
-        version: 1.49.1
+        version: 1.49.3
 
   services:
     dependencies:
@@ -261,18 +261,12 @@ importers:
       '@prisma/client':
         specifier: ^6.14.0
         version: 6.14.0(prisma@6.14.0(magicast@0.3.5)(typescript@5.9.2))(typescript@5.9.2)
-      '@roots-ai/platform-libraries':
-        specifier: workspace:*
-        version: link:../libraries
-      '@roots-ai/platform-types':
-        specifier: workspace:*
-        version: link:../types
       db:
         specifier: link:db/client
         version: link:db/client
       encore.dev:
-        specifier: ^1.49.1
-        version: 1.49.1
+        specifier: ^1.49.3
+        version: 1.49.3
       graphql:
         specifier: ^16.11.0
         version: 16.11.0
@@ -356,11 +350,7 @@ importers:
         specifier: workspace:*
         version: link:../services
 
-  types:
-    devDependencies:
-      encore.dev:
-        specifier: 'catalog:'
-        version: 1.49.1
+  types: {}
 
 packages:
 
@@ -2243,8 +2233,8 @@ packages:
     resolution: {integrity: sha512-i6UzDscO/XfAcNYD75CfICkmfLedpyPDdozrLMmQc5ORaQcdMoc21OnlEylMIqI7U8eniKrPMxxtj8k0vhmJhA==}
     engines: {node: '>=14'}
 
-  encore.dev@1.49.1:
-    resolution: {integrity: sha512-LnfCm9e6Dm2lmcGbNpsqsFMW1X/Y9RZxHRIAn1aRhBFX4SXmG6JkUY3Z29lJZPTSL68PaAVnVotZswnPLgabHw==}
+  encore.dev@1.49.3:
+    resolution: {integrity: sha512-7014blH0NESWGBQ0iSEjK1uDb3Yd3fT1XA/miFkPWTBGTmj26MI78f6NUEw/HfGcU5LtoA6MhwCl0icCrLB62A==}
     engines: {node: '>=18.0.0'}
 
   end-of-stream@1.4.5:
@@ -5865,7 +5855,7 @@ snapshots:
 
   empathic@2.0.0: {}
 
-  encore.dev@1.49.1: {}
+  encore.dev@1.49.3: {}
 
   end-of-stream@1.4.5:
     dependencies:

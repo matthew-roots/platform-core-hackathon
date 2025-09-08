@@ -5,7 +5,9 @@
     "paths": {
       "~encore/*": ["./encore.gen/*"],
       "!tests/*": ["../tests/*"],
-      "@/*": ["./*"]
+      "@/*": ["./*"],
+      "@roots-ai/platform-types/*": ["./types/*", "../types/*"],
+      "@roots-ai/platform-libraries/*": ["../libraries/*"]
     }
   },
   "include": [
@@ -14,6 +16,7 @@
     "../vite.config.ts",
     "../tests/**/*.ts",
     "../tests/**/*.json",
-    "../types/config.ts"
+    "../libraries/**/*.ts",
+    "../types/**/*.ts"
   ]
 }

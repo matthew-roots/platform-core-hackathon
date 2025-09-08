@@ -1,7 +1,4 @@
-import {
-  List,
-  StandardServiceWithTenantId,
-} from "@roots-ai/platform-types/service-interfaces";
+import { List, StandardServiceWithTenantId } from "@/types/service-interfaces";
 import { tenantId } from "@roots-ai/platform-types/base-models";
 import { ListRolesDto } from "./dto/list-roles.dto";
 

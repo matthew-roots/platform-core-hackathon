@@ -1,7 +1,4 @@
-import {
-  StandardService,
-  List,
-} from "@roots-ai/platform-types/service-interfaces";
+import { StandardService, List } from "@/types/service-interfaces";
 import { ListPermissionsDto } from "./dto/list-permissions.dto";
 
 export interface PermissionService<T> extends StandardService<T> {

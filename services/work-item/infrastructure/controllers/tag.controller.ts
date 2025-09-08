@@ -4,7 +4,7 @@ import {
   SingleResponse,
   PaginatedListResponse,
 } from "@roots-ai/platform-types/responses";
-import { IsUUID } from "@roots-ai/platform-types/validations";
+import { IsUUID } from "@/types/validations";
 import {
   CreateTagRequestDto,
   TagResponseDto,

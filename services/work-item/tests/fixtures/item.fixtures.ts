@@ -1,9 +1,14 @@
 import { TEST_UUIDS } from "!tests/utils/uuid-helpers";
-import { Item, EmbeddedTag, CreateItemInput, UpdateItemInput } from "@/work-item/domain/entities/item.entity";
+import {
+  Item,
+  EmbeddedTag,
+  CreateItemInput,
+  UpdateItemInput,
+} from "@/work-item/domain/entities/item.entity";
 import { Status } from "@/work-item/domain/entities/status.entity";
 import { Tag } from "@/work-item/domain/entities/tag.entity";
 import { Document } from "@/work-item/domain/entities/document.entity";
-import { IsUUID } from "@roots-ai/platform-types/validations";
+import { IsUUID } from "@/types/validations";
 
 export const TEST_ITEM_IDS = {
   ITEM_1: TEST_UUIDS.generateTestId("item", 1) as string & IsUUID,
@@ -44,7 +49,9 @@ export const createTestTag = (overrides?: Partial<Tag>): Tag => ({
   ...overrides,
 });
 
-export const createTestEmbeddedTag = (overrides?: Partial<EmbeddedTag>): EmbeddedTag => ({
+export const createTestEmbeddedTag = (
+  overrides?: Partial<EmbeddedTag>,
+): EmbeddedTag => ({
   id: TEST_TAG_IDS.TAG_URGENT,
   value: "urgent",
   createdAt: new Date(),
@@ -52,7 +59,9 @@ export const createTestEmbeddedTag = (overrides?: Partial<EmbeddedTag>): Embedde
   ...overrides,
 });
 
-export const createTestDocument = (overrides?: Partial<Document>): Document => ({
+export const createTestDocument = (
+  overrides?: Partial<Document>,
+): Document => ({
   id: TEST_UUIDS.generateTestId("doc", 1),
   itemId: TEST_ITEM_IDS.ITEM_1,
   name: "test-document.pdf",
@@ -88,7 +97,9 @@ export const createTestItem = (overrides?: Partial<Item>): Item => ({
   ...overrides,
 });
 
-export const createTestItemInput = (overrides?: Partial<CreateItemInput>): CreateItemInput => ({
+export const createTestItemInput = (
+  overrides?: Partial<CreateItemInput>,
+): CreateItemInput => ({
   tenantId: TEST_UUIDS.TENANT_1 as string & IsUUID,
   projectId: TEST_UUIDS.PROJECT_1 as string & IsUUID,
   automationId: TEST_AUTOMATION_IDS.AUTOMATION_1,
@@ -102,7 +113,9 @@ export const createTestItemInput = (overrides?: Partial<CreateItemInput>): Creat
   ...overrides,
 });
 
-export const createUpdateItemInput = (overrides?: Partial<UpdateItemInput>): UpdateItemInput => ({
+export const createUpdateItemInput = (
+  overrides?: Partial<UpdateItemInput>,
+): UpdateItemInput => ({
   data: { updated: true },
   assignedTo: TEST_UUIDS.USER_2 as string & IsUUID,
   priority: 7,
@@ -112,7 +125,7 @@ export const createUpdateItemInput = (overrides?: Partial<UpdateItemInput>): Upd
   ...overrides,
 });
 
-export const createLockedItem = (overrides?: Partial<Item>): Item => 
+export const createLockedItem = (overrides?: Partial<Item>): Item =>
   createTestItem({
     id: TEST_ITEM_IDS.ITEM_LOCKED,
     locked: true,
@@ -162,7 +175,10 @@ export const createFilterTestData = () => ({
     createTestItem({
       id: TEST_UUIDS.generateTestId("filter", 2) as string & IsUUID,
       tags: [
-        createTestEmbeddedTag({ id: TEST_TAG_IDS.TAG_FEATURE, value: "feature" }),
+        createTestEmbeddedTag({
+          id: TEST_TAG_IDS.TAG_FEATURE,
+          value: "feature",
+        }),
       ],
     }),
     createTestItem({

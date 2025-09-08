@@ -12,7 +12,7 @@ import {
   SingleResponse,
   PaginatedListResponse,
 } from "@roots-ai/platform-types/responses";
-import { IsUUID } from "@roots-ai/platform-types/validations";
+import { IsUUID } from "@/types/validations";
 import { getDependencyContainer } from "@/work-item/infrastructure/config/dependencies";
 import {
   paginatedResponse,

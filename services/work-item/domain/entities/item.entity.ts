@@ -2,7 +2,7 @@
  * Item entity representing core domain object
  */
 
-import { IsUUID } from "@roots-ai/platform-types/validations";
+import { IsUUID } from "@/types/validations";
 
 /**
  * Embedded tag structure

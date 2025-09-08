@@ -2,7 +2,7 @@ import log from "encore.dev/log";
 import { APIError, ErrCode, Gateway } from "encore.dev/api";
 import { authHandler } from "encore.dev/auth";
 import type { AuthData } from "@roots-ai/platform-types/auth";
-import { AuthParams } from "@roots-ai/platform-types/auth-params";
+import { AuthParams } from "@/types/auth-params";
 import { getAuthDataFromApiKey } from "@/api-key/api-key.service";
 import { tokenService } from "@/token/token.service";
 import { extractTokenFromHeader } from "@/token/token.utils";

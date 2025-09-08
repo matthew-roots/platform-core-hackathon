@@ -1,4 +1,4 @@
-import { IsUUID } from "@roots-ai/platform-types/validations";
+import { IsUUID } from "@/types/validations";
 
 export interface UserByIdDto {
   id: string & IsUUID;
