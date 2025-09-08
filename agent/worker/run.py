@@ -23,7 +23,7 @@ async def main() -> None:
     max_concurrent_activities = TEMPORAL_MAX_CONCURRENT_WORKER_ACTIVITIES
     with ThreadPoolExecutor(max_workers=max_concurrent_activities) as executor:
         async with aiohttp.ClientSession() as session:
-            dsl_activities = DSLActivities(session=session)
+            dsl_activities = DSLActivities(client=client, session=session)
             activities = [
                 dsl_activities.task,
                 dsl_activities.runtime_expression,

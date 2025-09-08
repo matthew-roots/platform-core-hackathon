@@ -7,6 +7,7 @@ from pathlib import Path
 from typing import Any, Callable
 
 from temporalio import activity, workflow
+from temporalio.client import Client
 from temporalio.exceptions import ApplicationError
 
 with workflow.unsafe.imports_passed_through():
@@ -45,8 +46,7 @@ with workflow.unsafe.imports_passed_through():
         handle_task_output,
         handle_task_export,
     )
-    from mocks.secrets import MockSecretService
-    from .client import get_temporal_client
+    from agent.mocks.secretservice import MockSecretService
 
 
 class DSLActivities:
@@ -55,9 +55,10 @@ class DSLActivities:
     These activities are used to execute tasks defined in the workflow.
     """
 
-    def __init__(self, session: aiohttp.ClientSession):
+    def __init__(self, client: Client, session: aiohttp.ClientSession):
         self.session = session
         self.logger = activity.logger
+        self.client = client
 
     def __get_task_callable(self, task: Task) -> Callable:
         function_map = {
@@ -279,11 +280,12 @@ class DSLActivities:
         function = self.__get_task_callable(task)
 
         # Resolve secrets
-        secret_service = MockSecretService()
         original_secrets = copy.deepcopy(state.secrets)
-        for key, value in original_secrets.items():
-            resolved_secret = secret_service.get_secret(value)
-            state.secrets[key] = resolved_secret
+        namespace = activity.info().workflow_namespace
+        async with MockSecretService() as secret_service:
+            for key, _ in original_secrets.items():
+                resolved_secret = await secret_service.get_secret(namespace, key)
+                state.secrets[key] = resolved_secret
 
         try:
             # Pre-task actions
@@ -342,8 +344,7 @@ class DSLActivities:
 
     @activity.defn
     async def query_child_workflow(self, child_workflow_id: str, query: str) -> Any:
-        client = await get_temporal_client()
-        child_workflow_handle = client.get_workflow_handle(
+        child_workflow_handle = self.client.get_workflow_handle(
             workflow_id=child_workflow_id
         )
         return await child_workflow_handle.query(query)

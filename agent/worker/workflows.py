@@ -48,6 +48,9 @@ class DSLWorkflow:
         self.state: State = State(
             variables=initial_data | input.variables,
         )
+        # prevent $secrets from being injected directly from DSLInput
+        # and should be declared in workflow.use instead
+        self.state.secrets = {}
         self.current_ref = None
         self.ref_history = []
         self.logger = workflow.logger
@@ -64,9 +67,10 @@ class DSLWorkflow:
     async def run(self, input: DSLInput) -> dict[str, Any]:
         try:
             self.logger.info("Running DSL workflow")
-            await self.handle_workflow_input()
+            self.handle_workflow_use()
+            self.handle_workflow_input()
             await self.execute_dsl()
-            await self.handle_workflow_output()
+            self.handle_workflow_output()
             # clear raw workflow output (from last task)
             self.state.clear_raw_values()
             self.logger.info("DSL workflow completed")
@@ -319,7 +323,21 @@ class DSLWorkflow:
         self.state.raw_input = self.state.pop_arg(RuntimeExpressionArg.OUTPUT.value)
         self.handle_task_directive(task)
 
-    async def handle_workflow_input(self):
+    def handle_workflow_use(self) -> None:
+        """Evaluates the defined workflow's reusable components"""
+        # https://github.com/serverlessworkflow/specification/blob/main/dsl-reference.md#use
+        use = self.dsl.use
+        if use is None:
+            return
+
+        # TODO: Implement handling of the following workflow.use properties:
+        # authentications, errors, extensions, functions
+        # retries, secrets, timeouts, catalogs
+        if use.secrets:
+            for secret in use.secrets:
+                self.state.secrets[secret] = None
+
+    def handle_workflow_input(self):
         """Evaluated on Raw workflow input and produces Transformed workflow input"""
         # https://github.com/serverlessworkflow/specification/blob/main/dsl.md#runtime-expression-arguments
         allowed_arguments = {  # noqa
@@ -338,11 +356,16 @@ class DSLWorkflow:
         if self.dsl.input.from_ is None:
             return
 
-        self.state.raw_input = resolve_task_parameters(
+        resolved_raw_input = resolve_task_parameters(
             self.dsl.input.from_, self.state.variables
         )
+        self.state.raw_input = (
+            resolved_raw_input
+            if isinstance(self.dsl.input.from_, RuntimeExpression)
+            else (self.state.raw_input | resolved_raw_input)
+        )
 
-    async def handle_workflow_output(self):
+    def handle_workflow_output(self):
         """Evaluated on Last task's transformed output and produces Transformed workflow output"""
         # https://github.com/serverlessworkflow/specification/blob/main/dsl.md#runtime-expression-arguments
         allowed_arguments = {  # noqa
@@ -366,12 +389,18 @@ class DSLWorkflow:
             self.state.output = self.state.raw_output
             return
 
-        output = resolve_task_parameters(self.dsl.output.as_, self.state.variables)
+        resolved_output = resolve_task_parameters(
+            self.dsl.output.as_, self.state.variables
+        )
 
         # validate workflow $output against schema
-        validate_schema(output, self.dsl.output.schema_)
+        validate_schema(resolved_output, self.dsl.output.schema_)
 
-        self.state.output = output
+        self.state.output = (
+            resolved_output
+            if isinstance(self.dsl.output.as_, RuntimeExpression)
+            else (self.state.output | resolved_output)
+        )
 
     def handle_task_directive(self, task: Task) -> None:
         """Handles the directive of a task."""

@@ -1,0 +1,30 @@
+document:
+  dsl: 1.0.0
+  namespace: default
+  name: secrets-example
+  version: 1.0.0
+
+use:
+  secrets:
+    - MY_SECRET
+
+do:
+  - setSecretHash:
+      set:
+        secret_hash: 2bb80d537b1da3e38bd30361aa855686bde0eacd7162fef6a25fe97bf527a25b
+  - validateSecret:
+      run:
+        script:
+          language: python
+          arguments:
+            secret: ${ $secrets.MY_SECRET }
+            expected_hash: ${ .secret_hash }
+          code: |
+            import hashlib
+            import json
+            this_hash = hashlib.sha256(secret.encode()).hexdigest()
+            print(json.dumps(this_hash == expected_hash))
+        return: all
+      output:
+        as:
+          isValid: ${ .stdout | fromjson }

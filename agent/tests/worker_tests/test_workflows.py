@@ -1,6 +1,6 @@
 import uuid
 from pathlib import Path
-from unittest.mock import AsyncMock, patch
+from unittest.mock import patch
 
 import aiohttp
 import pytest
@@ -16,11 +16,30 @@ from agent.dsl.models import Workflow
 from utils.schema_validation import validate_workflow
 
 
+class FakeMockSecretService:
+    """A fake mock secret service for testing purposes."""
+
+    secrets: dict = {}
+
+    async def __aenter__(self):
+        return self
+
+    async def __aexit__(self, exc_type, exc_value, traceback):
+        pass
+
+    async def get_secret(self, namespace: str, key: str) -> str:
+        try:
+            return self.secrets[namespace][key]
+        except KeyError:
+            return
+
+
 @pytest.mark.parametrize(
-    "workflow_path, initial_state, final_state, ref_history",
+    "workflow_path, initial_state, secrets, final_state, ref_history",
     [
         (
             Path("tests/data/workflow6.yaml"),
+            {},
             {},
             {
                 "$authorization": {},
@@ -44,6 +63,7 @@ from utils.schema_validation import validate_workflow
         ),
         (
             Path("tests/data/workflow8.yaml"),
+            {},
             {},
             {
                 "$authorization": {},
@@ -71,6 +91,7 @@ from utils.schema_validation import validate_workflow
         (
             Path("tests/data/workflow9.yaml"),
             {"numbers": [5, 2, 4, 8]},
+            {},
             {
                 "$authorization": {},
                 "$context": {},
@@ -89,6 +110,7 @@ from utils.schema_validation import validate_workflow
         (
             Path("tests/data/workflow10.yaml"),
             {"numbers": [5, 2, 4, 8]},
+            {},
             {
                 "$authorization": {},
                 "$context": {"ex": 1000},
@@ -105,6 +127,7 @@ from utils.schema_validation import validate_workflow
         ),
         (
             Path("tests/data/workflow11.yaml"),
+            {},
             {},
             {
                 "$authorization": {},
@@ -124,6 +147,7 @@ from utils.schema_validation import validate_workflow
         (
             Path("tests/data/workflow12.yaml"),
             {},
+            {},
             {
                 "$authorization": {},
                 "$context": {},
@@ -138,6 +162,52 @@ from utils.schema_validation import validate_workflow
                 "/do/0/callPostmanEcho",
             ],
         ),
+        (
+            Path("tests/data/workflow14.yaml"),
+            {"$secrets": {"MY_INJECTED_SECRET": None}},
+            {
+                "default": {
+                    "MY_SECRET": "secret",
+                }
+            },
+            {
+                "$authorization": {},
+                "$context": {},
+                "$input": {},
+                "$output": {"isValid": True},
+                "$runtime": {},
+                "$secrets": {"MY_SECRET": None},
+                "$task": {},
+                "$workflow": {},
+            },
+            [
+                "/do/0/setSecretHash",
+                "/do/1/validateSecret",
+            ],
+        ),
+        (
+            Path("tests/data/workflow14.yaml"),
+            {"$secrets": {"MY_INJECTED_SECRET": None}},
+            {
+                "default": {
+                    "MY_SECRET": "wrong secret",
+                }
+            },
+            {
+                "$authorization": {},
+                "$context": {},
+                "$input": {},
+                "$output": {"isValid": False},
+                "$runtime": {},
+                "$secrets": {"MY_SECRET": None},
+                "$task": {},
+                "$workflow": {},
+            },
+            [
+                "/do/0/setSecretHash",
+                "/do/1/validateSecret",
+            ],
+        ),
     ],
 )
 @pytest.mark.asyncio
@@ -145,6 +215,7 @@ async def test_dsl_workflow(
     swf_schema: dict,
     workflow_path: Path,
     initial_state: dict,
+    secrets: dict,
     final_state: dict,
     ref_history: list[str],
 ):
@@ -160,14 +231,16 @@ async def test_dsl_workflow(
         variables=initial_state,
     )
 
-    async with aiohttp.ClientSession() as session:
-        dsl_activities = DSLActivities(session=session)
-        async with await WorkflowEnvironment.start_time_skipping() as env:
-            client = env.client
-            with patch(
-                "agent.worker.activities.get_temporal_client",
-                new=AsyncMock(return_value=client),
-            ):
+    with patch(
+        "agent.worker.activities.MockSecretService",
+        FakeMockSecretService,
+    ):
+        # change the secrets to be used in the fake service
+        FakeMockSecretService.secrets = secrets
+        async with aiohttp.ClientSession() as session:
+            async with await WorkflowEnvironment.start_time_skipping() as env:
+                client = env.client
+                dsl_activities = DSLActivities(client=client, session=session)
                 async with Worker(
                     client,
                     task_queue=task_queue_name,

@@ -4,6 +4,10 @@ document:
   name: sales-demo
   version: 0.1.0
 
+use:
+  secrets:
+    - MSGRAPH_CLIENT_SECRET
+
 do:
   - setVariables:
       set:
@@ -31,7 +35,7 @@ do:
           scope: https://graph.microsoft.com/.default
           grant_type: client_credentials
           client_id: ${ .client_id }
-          client_secret: ${ $secrets.msgraph_client_secret }
+          client_secret: ${ $secrets.MSGRAPH_CLIENT_SECRET }
       export:
         as:
           access_token: '${ .access_token }' # this will be available anywhere in the workflow as $context.access_token

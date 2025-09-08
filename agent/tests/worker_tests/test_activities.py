@@ -12,7 +12,8 @@ from dsl.models import SetTask, Export, Output
 async def test_runtime_expression_activity():
     env = ActivityEnvironment()
     mock_session = MagicMock()
-    acts = DSLActivities(mock_session)
+    mock_client = MagicMock()
+    acts = DSLActivities(mock_client, mock_session)
     expression = "${ . }"
     state = State(variables={"name": "Alice", "$secrets": {"API_KEY": "API_KEY"}})
     result = await env.run(
@@ -207,7 +208,8 @@ async def test_set_task_activity(variables, task, expected_output):
     ref = "/do/0/set"
     env = ActivityEnvironment()
     mock_session = MagicMock()
-    acts = DSLActivities(mock_session)
+    mock_client = MagicMock()
+    acts = DSLActivities(mock_client, mock_session)
     state = State(variables)
     result = await env.run(
         acts.task,

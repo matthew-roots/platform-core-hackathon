@@ -5,7 +5,7 @@ from dsl.classes import State, RuntimeExpressionArg
 from dsl.exceptions import (
     DSLValidationError,
 )
-from dsl.models import Task
+from dsl.models import Task, RuntimeExpression
 from utils.io_transformations import resolve_task_parameters
 from utils.schema_validation import validate_schema
 
@@ -81,7 +81,12 @@ def handle_task_input(
         state.input = state.raw_input
         return
 
-    state.input = resolve_task_parameters(task.input.from_, state.variables)
+    resolved_input = resolve_task_parameters(task.input.from_, state.variables)
+    state.input = (
+        resolved_input
+        if isinstance(task.input.from_, RuntimeExpression)
+        else (state.input | resolved_input)
+    )
 
 
 def handle_task_output(
@@ -126,7 +131,12 @@ def handle_task_output(
         variables=(state.variables | result) if isinstance(result, dict) else result
     )
 
-    state.output = resolve_task_parameters(task.output.as_, output_state.variables)
+    resolved_output = resolve_task_parameters(task.output.as_, output_state.variables)
+    state.output = (
+        resolved_output
+        if isinstance(task.output.as_, RuntimeExpression)
+        else (state.output | resolved_output)
+    )
 
     # validate $output against task.output.schema_
     validate_schema(state.output, task.output.schema_)
@@ -169,7 +179,12 @@ def handle_task_export(
         else state.output
     )
 
-    state.context = resolve_task_parameters(task.export.as_, output_state.variables)
+    resolved_context = resolve_task_parameters(task.export.as_, output_state.variables)
+    state.context = (
+        resolved_context
+        if isinstance(task.export.as_, RuntimeExpression)
+        else (state.context | resolved_context)
+    )
 
     try:
         # validate $context against task.export.schema_
