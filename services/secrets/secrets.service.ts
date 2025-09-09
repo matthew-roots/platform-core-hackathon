@@ -1,15 +1,15 @@
 import log from "encore.dev/log";
 import { APIError } from "encore.dev/api";
-import { AzureTableStorageClient } from "../utils/azure-table-client.utils";
-import { VariablePrecedenceResolver } from "../utils/variable-precedence.utils";
-import { K8sSecretsManager } from "../utils/k8s-secrets-manager.utils";
-import { VariableEncryption } from "../utils/azure-encryption.utils";
+import { AzureTableStorageClient } from "./utils/azure-table-client.utils";
+import { VariablePrecedenceResolver } from "./utils/variable-precedence.utils";
+import { K8sSecretsManager } from "./utils/k8s-secrets-manager.utils";
+import { VariableEncryption } from "./utils/azure-encryption.utils";
 import type {
   EnvVariableEntity,
   OrganizationEntity,
   EnvironmentEntity,
-} from "../interfaces/azure-table.interfaces";
-import type { VariableResolutionRequest } from "../interfaces/variable-resolution.interfaces";
+} from "./interfaces/azure-table.interfaces";
+import type { VariableResolutionRequest } from "./interfaces/variable-resolution.interfaces";
 
 /**
  * Secrets Domain Service

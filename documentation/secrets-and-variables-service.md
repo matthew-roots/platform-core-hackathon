@@ -55,8 +55,7 @@ A comprehensive secrets and environment variables management service built with 
 │   ├── azure-encryption.utils.ts
 │   ├── k8s-secrets-manager.utils.ts
 │   └── variable-precedence.utils.ts
-├── services/                  # Domain services
-│   └── secrets.service.ts
+├── secrets.service.ts         # Domain service
 └── tests/                     # Unit tests
     └── secrets.service.test.ts
 ```

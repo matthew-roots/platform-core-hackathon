@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach } from "vitest";
-import { SecretsService } from "../services/secrets.service";
+import { SecretsService } from "../secrets.service";
 
 describe("Secrets Service", () => {
   let service: SecretsService;
