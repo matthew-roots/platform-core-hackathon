@@ -1,4 +1,5 @@
 import { api, APIError, Query } from "encore.dev/api";
+import { appMeta } from "encore.dev";
 import log from "encore.dev/log";
 import type {
   VariableResolutionRequest,
@@ -418,9 +419,9 @@ export const healthCheck = api(
   }> => {
     try {
       // Test local storage access (if in development mode)
+      const environment = appMeta().environment;
       const isLocalMode =
-        process.env.NODE_ENV === "development" ||
-        process.env.ENCORE_ENV === "local";
+        environment.type === "development" && environment.cloud === "local";
 
       return {
         status: "healthy",

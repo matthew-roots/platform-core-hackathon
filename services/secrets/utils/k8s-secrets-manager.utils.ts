@@ -1,4 +1,5 @@
 import { secret } from "encore.dev/config";
+import { appMeta } from "encore.dev";
 import log from "encore.dev/log";
 import { APIError } from "encore.dev/api";
 import fs from "fs/promises";
@@ -13,8 +14,8 @@ import type { SecretExpirationEntity } from "../interfaces/azure-table.interface
 import { AzureTableStorageClient } from "./azure-table-client.utils";
 
 // Encore secrets for K8s configuration
-const k8sWorkflowNamespace = secret("ENVVARS_K8S_WORKFLOW_NAMESPACE");
-const localK8sSecretsPath = secret("ENVVARS_LOCAL_K8S_SECRETS_PATH");
+const k8sWorkflowNamespace = secret("SECRETSVC_K8S_WORKFLOW_NAMESPACE");
+const localK8sSecretsPath = secret("SECRETSVC_LOCAL_K8S_SECRETS_PATH");
 
 /**
  * Kubernetes Secrets Manager with local development mocking
@@ -29,9 +30,10 @@ export class K8sSecretsManager {
   private tableClient: AzureTableStorageClient;
 
   constructor() {
+    // Get environment metadata to determine if we're in local development
+    const environment = appMeta().environment;
     this.isLocalMode =
-      process.env.NODE_ENV === "development" ||
-      process.env.ENCORE_ENV === "local";
+      environment.type === "development" && environment.cloud === "local";
 
     this.config = {
       namespace: k8sWorkflowNamespace() || "workflow-runners",

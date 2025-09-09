@@ -1,5 +1,6 @@
 import { CronJob } from "encore.dev/cron";
 import { api } from "encore.dev/api";
+import { appMeta } from "encore.dev";
 import log from "encore.dev/log";
 import fs from "fs/promises";
 import { AzureTableStorageClient } from "./utils/azure-table-client.utils";
@@ -121,9 +122,9 @@ export const cleanupExpiredSecrets = api(
 async function cleanupSingleSecret(
   secret: SecretExpirationEntity,
 ): Promise<void> {
+  const environment = appMeta().environment;
   const isLocalMode =
-    process.env.NODE_ENV === "development" ||
-    process.env.ENCORE_ENV === "local";
+    environment.type === "development" && environment.cloud === "local";
 
   if (isLocalMode && secret.SecretPath) {
     // Local mode: delete the JSON file

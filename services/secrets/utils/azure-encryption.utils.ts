@@ -1,11 +1,12 @@
 import crypto from "crypto";
 import { secret } from "encore.dev/config";
+import { appMeta } from "encore.dev";
 import log from "encore.dev/log";
 import { APIError } from "encore.dev/api";
 
 // Encore secrets for encryption configuration
-const encryptionAlgorithm = secret("ENVVARS_ENCRYPTION_ALGORITHM"); // AES-256-GCM
-const localMockEncryptionKey = secret("ENVVARS_LOCAL_MOCK_KEY"); // For local development
+const encryptionAlgorithm = secret("SECRETSVC_ENCRYPTION_ALGORITHM"); // AES-256-GCM
+const localMockEncryptionKey = secret("SECRETSVC_LOCAL_MOCK_KEY"); // For local development
 
 export class VariableEncryption {
   private static readonly ALGORITHM = "aes-256-gcm";
@@ -103,16 +104,16 @@ export class VariableEncryption {
   private static async getOrgEncryptionKey(orgId: string): Promise<Buffer> {
     try {
       // Check if we're in local development mode
+      const environment = appMeta().environment;
       const isLocalMode =
-        process.env.NODE_ENV === "development" ||
-        process.env.ENCORE_ENV === "local";
+        environment.type === "development" && environment.cloud === "local";
 
       if (isLocalMode) {
         // Use mock encryption key from secrets.local.cue
         const mockKey = localMockEncryptionKey();
         if (!mockKey) {
           throw new Error(
-            "ENVVARS_LOCAL_MOCK_KEY not configured in secrets.local.cue",
+            "SECRETSVC_LOCAL_MOCK_KEY not configured in secrets.local.cue",
           );
         }
 

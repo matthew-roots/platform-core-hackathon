@@ -29,7 +29,7 @@ A comprehensive secrets and environment variables management service built with 
 - Automatic secret injection for workflow execution
 - Database-backed TTL cleanup with CronJob scheduling (every 15 minutes)
 - Persistent cleanup tracking across service restarts
-- Local development mocking with JSON file persistence
+- Local development with Azurite Table Service emulation
 
 ### 🚀 Local Development
 
@@ -112,7 +112,7 @@ A comprehensive secrets and environment variables management service built with 
 
 ## Local Development Setup
 
-The Secrets Service is designed for complete offline development with no cloud dependencies. All data is persisted locally using JSON files, and encryption uses mock keys.
+The Secrets Service is designed for complete offline development with realistic cloud emulation. All data is persisted locally using Azurite Table Service, providing full Azure Table Storage compatibility, while encryption uses mock keys for development.
 
 ### 1. Prerequisites
 
@@ -120,41 +120,65 @@ The Secrets Service is designed for complete offline development with no cloud d
 - **Encore CLI** installed globally (`npm install -g @encore.dev/cli`)
 - **pnpm** package manager
 
-### 2. Configure Local Secrets
+### 2. Install and Start Azurite
+
+The service uses Azurite for local Azure Table Storage emulation:
+
+```bash
+# Install Azurite globally
+npm install -g azurite
+
+# Start Azurite Table Service (in a separate terminal)
+azurite-table --location /tmp/azurite --debug /tmp/azurite-debug.log
+
+# Alternative: Start all Azurite services
+azurite --location /tmp/azurite --debug /tmp/azurite-debug.log
+```
+
+Azurite will start on default ports:
+
+- **Table Service**: `http://127.0.0.1:10002`
+- **Blob Service**: `http://127.0.0.1:10000`
+- **Queue Service**: `http://127.0.0.1:10001`
+
+The Secrets Service automatically connects to the Table Service at `http://127.0.0.1:10002` for local development.
+
+### 3. Configure Local Secrets
 
 The service requires local secrets configuration. Create or update `.secrets.local.cue` in the `/services` directory:
 
 ```cue
 // Secrets Service Configuration
-ENVVARS_LOCAL_TABLE_STORAGE_PATH: "/tmp/env-vars-table-storage"
-ENVVARS_LOCAL_K8S_SECRETS_PATH: "/tmp/env-vars-k8s-secrets"
-ENVVARS_LOCAL_MOCK_KEY: "mock-encryption-key-for-development-only-32bytes-long"
-ENVVARS_ENCRYPTION_ALGORITHM: "aes-256-gcm"
-ENVVARS_K8S_WORKFLOW_NAMESPACE: "default"
+AESKey: "your-32-byte-base64-encoded-encryption-key-here"
+KubernetesConfig: "your-k8s-config-as-base64-string"
 ```
 
 **Important Notes:**
 
-- These paths can be customized but must be absolute paths
-- The mock key is used for AES-256-GCM encryption in development
-- Never use these mock keys in production environments
+- Replace the placeholder values with actual secure keys
+- The AESKey must be exactly 32 bytes when base64 decoded
+- Never use development keys in production environments
 
-### 3. Local Storage Structure
+### 3. Azurite Table Storage Structure
 
-The service automatically creates and manages local JSON files:
+The service automatically creates and manages the following Azure Tables in Azurite:
 
-```text
-/tmp/env-vars-table-storage/
-├── organizations.json          # Organization entities
-├── environments.json           # Environment entities  
-├── variables.json             # Encrypted variable entities
-└── secret-expirations.json   # TTL cleanup tracking
+**Azure Tables:**
 
-/tmp/env-vars-k8s-secrets/
-├── metadata.json              # Secret metadata tracking
-├── workflow-*.json            # Individual workflow secrets
-└── cleanup-schedule.json      # TTL cleanup tracking (legacy)
-```
+- **organizations** - Organization entities with metadata
+- **environments** - Environment definitions and configurations  
+- **variables** - Encrypted variable storage with scoping
+- **workitems** - Work item tracking and metadata
+- **secretexpirations** - TTL cleanup tracking for expired secrets
+
+**Connection Details:**
+
+- **Service**: Azurite Table Storage
+- **Endpoint**: `http://127.0.0.1:10002/devstoreaccount1`
+- **Account Name**: `devstoreaccount1`
+- **Account Key**: `Eby8vdM02xNOcqFlqUwJPLlmEtlCDXJ1OUzFT50uSRZ6IFsuFq2UVErCz4I6tq/K1SZFPTOtr/KBHBeksoGMGw==`
+
+The service uses the Azure Table Storage SDK (`@azure/data-tables`) for all operations, providing realistic cloud behavior during local development.
 
 ### 4. Start the Development Environment
 
@@ -200,7 +224,7 @@ curl http://127.0.0.1:4000/secrets/health
 
 **✅ Data Persistence:**
 
-- All data stored in local JSON files
+- All data stored in Azurite Table Service
 - Automatic file creation and management
 - Data survives service restarts
 
@@ -301,7 +325,7 @@ ls -la /tmp/env-vars-k8s-secrets/
 
 | Feature | Local Development | Production |
 |---------|------------------|------------|
-| **Storage** | JSON files in `/tmp` | Azure Table Storage |
+| **Storage** | Azurite Table Service | Azure Table Storage |
 | **Encryption** | Mock keys (32-byte string) | Azure Key Vault |
 | **K8s Secrets** | File simulation | Real Kubernetes API |
 | **Authentication** | Mocked/bypassed | Full JWT validation |
@@ -476,7 +500,7 @@ export const secretCleanupJob = new CronJob("secret-cleanup", {
 
 In local development mode, TTL cleanup:
 
-- Tracks expiration in local JSON files
+- Tracks expiration in Azurite Table Storage
 - Removes expired secret files from filesystem
 - Simulates K8s cleanup operations
 - Provides full audit trail in logs
@@ -605,9 +629,9 @@ npm run test:coverage
 Production secrets (managed via Encore Cloud):
 
 ```text
-ENVVARS_AZURE_STORAGE_CONNECTION_STRING
-ENVVARS_K8S_WORKFLOW_NAMESPACE
-ENVVARS_AZURE_KEY_VAULT_URL
+SECRETSVC_AZURE_STORAGE_CONNECTION_STRING
+SECRETSVC_K8S_WORKFLOW_NAMESPACE
+SECRETSVC_AZURE_KEY_VAULT_URL
 ```
 
 ### Scaling Considerations
