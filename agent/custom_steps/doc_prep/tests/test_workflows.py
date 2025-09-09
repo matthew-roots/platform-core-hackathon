@@ -4,8 +4,8 @@ import pytest
 from temporalio.worker import Worker
 from temporalio.testing import WorkflowEnvironment
 
-from automation_library.docproc.activities import run_ocr
-from automation_library.docproc.workflows import DocProcWorkflow
+from custom_steps.doc_prep.activities import run_ocr
+from custom_steps.doc_prep.workflows import DocPrepWorkflow
 
 
 @pytest.mark.asyncio
@@ -15,11 +15,11 @@ async def test_workflow1():
         async with Worker(
             env.client,
             task_queue=task_queue_name,
-            workflows=[DocProcWorkflow],
+            workflows=[DocPrepWorkflow],
             activities=[run_ocr],
         ):
             assert {"words": [], "lines": []} == await env.client.execute_workflow(
-                DocProcWorkflow.run,
+                DocPrepWorkflow.run,
                 {"file": "test.pdf"},
                 id=str(uuid.uuid4()),
                 task_queue=task_queue_name,

@@ -239,10 +239,78 @@ Table project_users {
   }
 }
 
+Table orgs {
+  id String [pk]
+  name String [not null]
+  slug String [unique, not null]
+  createdAt DateTime [default: `now()`, not null]
+  workspaces workspaces [not null]
+}
+
+Table workspaces {
+  id String [pk]
+  orgId String [not null]
+  name String [not null]
+  description String
+  createdAt DateTime [default: `now()`, not null]
+  org orgs [not null]
+  files files [not null]
+
+  indexes {
+    (orgId, name) [unique]
+  }
+}
+
+Table files {
+  id String [pk]
+  workspaceId String [not null]
+  workflowRunId String
+  filename String [not null]
+  originalFilename String [not null]
+  category FileCategory [not null]
+  mimeType String [not null]
+  storageUri String [not null]
+  checksum String [not null]
+  pageCount Int [not null, default: 0]
+  fileSize BigInt [not null]
+  status FileStatus [not null]
+  metadata Json [not null]
+  uploadedAt DateTime [default: `now()`, not null]
+  processedAt DateTime
+  workspace workspaces [not null]
+}
+
+Table flows {
+  id String [pk]
+  name String [not null]
+  description String
+  category String
+  configuration Json
+  isActive Boolean [not null, default: true]
+  createdBy String [not null]
+  createdAt DateTime [default: `now()`, not null]
+}
+
 Enum UserStatus {
   INVITED
   ACTIVE
   DEACTIVATED
+}
+
+Enum FileStatus {
+  UPLOADING
+  UPLOADED
+  PROCESSING
+  PROCESSED
+  FAILED
+  DELETED
+}
+
+Enum FileCategory {
+  KNOWLEDGE
+  CONTEXT
+  HELPER
+  DOCUMENT_PROCESSING
 }
 
 Ref: api_key_permissions.(tenantId, apiKeyId) > api_keys.(tenantId, id) [delete: Cascade]
@@ -274,3 +342,7 @@ Ref: projects.tenantId > tenants.id
 Ref: project_users.tenantId > tenants.id
 
 Ref: project_users.(tenantId, projectId) > projects.(tenantId, id) [delete: Cascade]
+
+Ref: workspaces.orgId > orgs.id
+
+Ref: files.workspaceId > workspaces.id

@@ -16,6 +16,6 @@ run:
     arguments:
       arg1: ${ .arg1 }
     code: |
-      from automation_library.docproc import starter
+      from automation_library.doc_prep import starter
       print(starter(arg1))
   return: all

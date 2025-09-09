@@ -1,0 +1,39 @@
+document:
+  dsl: 1.0.0
+  namespace: default
+  name: doc-prep-workflow
+  version: 1.0.0
+
+do:
+  - setBlobUrl:
+      set:
+        blob_url: http://azurite:10000/devstoreaccount1/uploads/demands_sample.pdf
+  - callDocPrep:
+      call: doc_prep:1.0.0
+      with:
+        file: ${ .blob_url }
+      output:
+        as:
+          ocr_results: ${ . }
+      metadata:
+        type: "module"
+  - callLLMExtraction:
+      call: llm_extraction:1.0.0
+      with:
+        json_files: ${ .ocr_results.json_files }
+        prompt: "Extract the following information from this document"
+        fields:
+          - key: "date"
+            description: "The date of the document"
+            field_type: "date"
+          - key: "amount"
+            description: "The total amount or value"
+            field_type: "number"
+          - key: "vendor"
+            description: "The vendor or supplier name"
+            field_type: "string"
+      output:
+        as:
+          extraction_results: ${ . }
+      metadata:
+        type: "module"

@@ -1,6 +1,6 @@
 import pytest
 
-from automation_library.docproc.activities import run_ocr
+from custom_steps.docproc.activities import run_ocr
 
 
 @pytest.mark.asyncio
