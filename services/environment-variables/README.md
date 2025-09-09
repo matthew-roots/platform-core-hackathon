@@ -27,7 +27,8 @@ A comprehensive environment variables management service built with Encore.ts, p
 ### ☸️ Kubernetes Integration
 
 - Automatic secret injection for workflow execution
-- TTL-based cleanup of temporary secrets
+- Database-backed TTL cleanup with CronJob scheduling (every 15 minutes)
+- Persistent cleanup tracking across service restarts
 - Local development mocking with JSON file persistence
 
 ### 🚀 Local Development
@@ -44,6 +45,7 @@ A comprehensive environment variables management service built with Encore.ts, p
 /services/environment-variables/
 ├── encore.service.ts           # Service definition
 ├── api.ts                     # REST API endpoints
+├── secret-cleanup.cron.ts     # TTL cleanup CronJob
 ├── interfaces/                # TypeScript interfaces
 │   ├── azure-table.interfaces.ts
 │   ├── k8s-secrets.interfaces.ts
@@ -100,6 +102,10 @@ A comprehensive environment variables management service built with Encore.ts, p
 - `POST /workflows/:workItemId/secrets` - Inject secrets
 - `DELETE /workflows/:workItemId/secrets` - Cleanup secrets
 
+### TTL Cleanup
+
+- `POST /environment-variables/cleanupExpiredSecrets` - Manual TTL cleanup trigger (internal)
+
 ### Health & Status
 
 - `GET /environment-variables/health` - Service health check
@@ -141,12 +147,13 @@ The service automatically creates and manages local JSON files:
 /tmp/env-vars-table-storage/
 ├── organizations.json          # Organization entities
 ├── environments.json           # Environment entities  
-└── variables.json             # Encrypted variable entities
+├── variables.json             # Encrypted variable entities
+└── secret-expirations.json   # TTL cleanup tracking
 
 /tmp/env-vars-k8s-secrets/
 ├── metadata.json              # Secret metadata tracking
 ├── workflow-*.json            # Individual workflow secrets
-└── cleanup-schedule.json      # TTL cleanup tracking
+└── cleanup-schedule.json      # TTL cleanup tracking (legacy)
 ```
 
 ### 4. Start the Development Environment
@@ -413,6 +420,110 @@ const result = await injectWorkflowSecrets({
 // Secrets available in K8s as: workflow-12345
 // Auto-cleanup after 1 hour TTL
 ```
+
+### TTL Cleanup System
+
+The service implements a robust database-backed TTL cleanup system for automatic secret lifecycle management.
+
+#### Architecture Overview
+
+The TTL cleanup system replaces traditional `setTimeout` approaches with a persistent, scalable solution:
+
+- **Database Tracking**: All secret expirations tracked in Azure Table Storage
+- **CronJob Execution**: Automated cleanup runs every 15 minutes via Encore CronJob
+- **Multi-Instance Safe**: Atomic operations prevent race conditions
+- **Restart Resilient**: Cleanup continues across service restarts
+- **Audit Trail**: Complete tracking of cleanup attempts and failures
+
+#### Implementation Details
+
+**Secret Expiration Tracking**:
+
+```typescript
+interface SecretExpirationEntity {
+  PartitionKey: string;    // "SECRET_EXPIRATION"
+  RowKey: string;          // secretName
+  WorkItemId: string;      // Associated workflow
+  OrganizationId?: string; // Organization scope
+  ExpirationTime: Date;    // When to cleanup
+  CleanupCompleted: boolean; // Cleanup status
+  CleanupAttempts: number;   // Retry tracking
+  LastCleanupError?: string; // Error details
+  CreatedAt: Date;         // Audit timestamp
+  UpdatedAt: Date;         // Last modification
+}
+```
+
+**Cleanup Process**:
+
+1. **Expiration Registration**: When secrets are injected, expiration entries are created
+2. **Scheduled Cleanup**: CronJob runs every 15 minutes to query expired secrets
+3. **Atomic Processing**: Each secret processed individually with atomic status updates
+4. **Local & K8s Cleanup**: Handles both JSON file cleanup (dev) and K8s API calls (prod)
+5. **Error Handling**: Failed cleanups logged with retry counters for investigation
+
+**CronJob Configuration**:
+
+```typescript
+export const secretCleanupJob = new CronJob("secret-cleanup", {
+  title: "Clean up expired workflow secrets",
+  every: "15m", // Runs every 15 minutes
+  endpoint: cleanupExpiredSecrets,
+});
+```
+
+#### Local Development TTL Cleanup
+
+In local development mode, TTL cleanup:
+
+- Tracks expiration in local JSON files
+- Removes expired secret files from filesystem
+- Simulates K8s cleanup operations
+- Provides full audit trail in logs
+
+#### Production Mode TTL Cleanup
+
+In production environments, TTL cleanup:
+
+- Uses Azure Table Storage for expiration tracking
+- Integrates with Kubernetes API for secret deletion
+- Provides metrics and monitoring hooks
+- Handles retry logic for failed K8s operations
+
+#### TTL Cleanup Monitoring
+
+The cleanup system provides comprehensive logging:
+
+```typescript
+// Cleanup job results
+{
+  success: boolean,
+  expiredCount: number,
+  cleanedCount: number,
+  failedCount: number,
+  errors?: string[]
+}
+```
+
+**Key Metrics Tracked**:
+
+- Total expired secrets found per run
+- Successful cleanup operations
+- Failed cleanup attempts with error details
+- Cleanup job execution duration
+- Retry attempt counts per secret
+
+#### Benefits Over setTimeout Approach
+
+**Persistence**: Cleanup operations survive service restarts and deployments
+
+**Scalability**: Multiple service instances can safely coordinate cleanup
+
+**Reliability**: Database-backed tracking with atomic operations prevents race conditions  
+
+**Observability**: Complete audit trail of cleanup operations and failures
+
+**Maintainability**: Centralized cleanup logic with comprehensive error handling
 
 ## Security Considerations
 
