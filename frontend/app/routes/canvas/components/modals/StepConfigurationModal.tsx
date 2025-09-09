@@ -1,4 +1,5 @@
-import { useCallback, useState, useEffect } from "react";
+import { useCallback, useState, useMemo } from "react";
+import { useSearchParams } from "react-router";
 import { X } from "@untitledui/icons";
 import {
   ModalOverlay,
@@ -24,35 +25,62 @@ export function StepConfigurationModal({
   initialValues = {},
   onSave,
 }: StepConfigurationModalProps) {
-  const [values, setValues] = useState<StepConfigurationValues>(initialValues);
+  const [searchParams, setSearchParams] = useSearchParams();
   const [errors, setErrors] = useState<ValidationError[]>([]);
-  const [isDirty, setIsDirty] = useState(false);
 
-  // Reset state when step changes or modal opens
-  useEffect(() => {
-    if (isOpen && step) {
-      const defaultValues: StepConfigurationValues = {};
-      step.inputs.forEach((input) => {
-        defaultValues[input.fieldName] =
+  // Build current values from URL params, falling back to initial values
+  const values = useMemo(() => {
+    if (!step) return initialValues;
+
+    const currentValues: StepConfigurationValues = {};
+    step.inputs.forEach((input) => {
+      const urlValue = searchParams.get(`config_${input.fieldName}`);
+      if (urlValue !== null) {
+        // Convert URL value to proper type
+        switch (input.type) {
+          case "number":
+            const numValue = parseFloat(urlValue);
+            currentValues[input.fieldName] = isNaN(numValue) ? "" : numValue;
+            break;
+          case "checkbox":
+            currentValues[input.fieldName] = urlValue === "true";
+            break;
+          default:
+            currentValues[input.fieldName] = urlValue;
+        }
+      } else {
+        currentValues[input.fieldName] =
           initialValues[input.fieldName] ?? input.defaultValue ?? "";
-      });
-      setValues(defaultValues);
-      setErrors([]);
-      setIsDirty(false);
-    }
-  }, [isOpen, step, initialValues]);
+      }
+    });
+    return currentValues;
+  }, [step, searchParams, initialValues]);
+
+  // Derive dirty state from comparing current values with initial values
+  const isDirty = useMemo(() => {
+    if (!step) return false;
+
+    return step.inputs.some((input) => {
+      const currentValue = values[input.fieldName];
+      const initialValue = initialValues[input.fieldName];
+      return String(currentValue) !== String(initialValue);
+    });
+  }, [step, values, initialValues]);
 
   const handleFieldChange = useCallback(
     (fieldName: string, value: string | number | boolean) => {
-      setValues((prev) => ({ ...prev, [fieldName]: value }));
-      setIsDirty(true);
+      // Update URL immediately
+      setSearchParams((prev) => {
+        prev.set(`config_${fieldName}`, String(value));
+        return prev;
+      });
 
-      // Clear error for this field if it exists
+      // Clear errors for this field
       setErrors((prev) =>
         prev.filter((error) => error.fieldName !== fieldName),
       );
     },
-    [],
+    [setSearchParams],
   );
 
   const validateForm = useCallback((): ValidationError[] => {
@@ -137,7 +165,7 @@ export function StepConfigurationModal({
   return (
     <ModalOverlay isOpen={isOpen} onOpenChange={onClose}>
       <Modal className="flex justify-center">
-        <Dialog className="w-full max-w-[600px]">
+        <Dialog className="w-full max-w-[560px]">
           <div className="bg-white rounded-xl shadow-xl max-h-[90vh] flex flex-col w-full">
             {/* Header */}
             <div className="flex items-center justify-between p-6 border-b border-gray-200">
@@ -155,7 +183,7 @@ export function StepConfigurationModal({
                 color="secondary"
                 size="sm"
                 onClick={handleCancel}
-                className="p-2 bg-white hover:bg-gray-50 hover:text-gray-700 border border-gray-300"
+                className="p-2 bg-white hover:bg-gray-50 border border-gray-300"
                 title="Close"
               >
                 <X className="w-5 h-5" />
@@ -191,7 +219,7 @@ export function StepConfigurationModal({
                 <Button
                   color="secondary"
                   onClick={handleCancel}
-                  className="bg-white hover:bg-gray-50 text-gray-500 hover:text-gray-700 border-none"
+                  className="bg-white hover:bg-gray-50 border border-gray-300"
                 >
                   Cancel
                 </Button>
