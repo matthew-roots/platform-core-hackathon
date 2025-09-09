@@ -181,10 +181,11 @@ export class VariablePrecedenceResolver {
       const variables = variablesByPrecedence.get(level) || [];
       for (const variable of variables) {
         // Extract variable name from RowKey (format: "scope:key[:flowId|agentId|workspaceId]")
-        const rowKeyParts = typeof variable.RowKey === "string" ? variable.RowKey.split(":") : [];
+        const rowKeyParts =
+          typeof variable.RowKey === "string" ? variable.RowKey.split(":") : [];
         if (rowKeyParts.length < 2) {
           log.warn(
-            `Invalid RowKey format for variable: ${variable.RowKey}. Expected format 'scope:key[:id]'. Skipping variable.`
+            `Invalid RowKey format for variable: ${variable.RowKey}. Expected format 'scope:key[:id]'. Skipping variable.`,
           );
           continue;
         }
