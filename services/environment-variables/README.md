@@ -1,0 +1,574 @@
+# Environment Variables Service
+
+A comprehensive environment variables management service built with Encore.ts, providing secure storage, hierarchical precedence resolution, and Kubernetes secrets integration.
+
+## Features
+
+### 🏢 Multi-Organization Support
+
+- Organization-level isolation with dedicated encryption keys
+- Environment grouping within organizations
+- Hierarchical data structure using Azure Table Storage
+
+### 🔐 Security & Encryption
+
+- AES-256-GCM encryption for all variable values
+- Organization-specific encryption keys
+- Local development mocking with configurable secrets via `secrets.local.cue`
+
+### 📊 Variable Precedence & Scoping
+
+- **Workspace-level**: Organization-wide defaults
+- **Agent-level**: Environment-specific overrides
+- **Flow-level**: Workflow-specific variables (highest precedence)
+- Server-side variable reference resolution (e.g., `${OTHER_VAR}`)
+- Circular dependency detection
+
+### ☸️ Kubernetes Integration
+
+- Automatic secret injection for workflow execution
+- TTL-based cleanup of temporary secrets
+- Local development mocking with JSON file persistence
+
+### 🚀 Local Development
+
+- Complete offline functionality with JSON file storage
+- Mock encryption using local keys
+- Simulated Kubernetes secrets via file system
+
+## Architecture
+
+### Service Structure
+
+```text
+/services/environment-variables/
+├── encore.service.ts           # Service definition
+├── api.ts                     # REST API endpoints
+├── interfaces/                # TypeScript interfaces
+│   ├── azure-table.interfaces.ts
+│   ├── k8s-secrets.interfaces.ts
+│   └── variable-resolution.interfaces.ts
+├── utils/                     # Utility classes
+│   ├── azure-table-client.utils.ts
+│   ├── azure-encryption.utils.ts
+│   ├── k8s-secrets-manager.utils.ts
+│   └── variable-precedence.utils.ts
+├── services/                  # Domain services
+│   └── environment-variables.service.ts
+└── tests/                     # Unit tests
+    └── environment-variables.service.test.ts
+```
+
+### Data Models
+
+#### Organizations
+
+- **PartitionKey**: "ORG"
+- **RowKey**: organizationId
+- Stores encryption key references and metadata
+
+#### Environments
+
+- **PartitionKey**: organizationId
+- **RowKey**: environmentId
+- Environment-specific configuration
+
+#### Variables
+
+- **PartitionKey**: environmentId
+- **RowKey**: "scope:key[:scopeId]"
+- AES-256-GCM encrypted values with nonce
+
+## API Endpoints
+
+### Organization Management
+
+- `POST /organizations` - Create organization
+- `POST /organizations/:orgId/environments` - Create environment
+
+### Variable Management
+
+- `PUT /organizations/:orgId/environments/:envId/variables` - Create/update variable
+- `GET /organizations/:orgId/environments/:envId/variables` - List variables
+
+### Variable Resolution
+
+- `POST /organizations/:orgId/resolve` - Resolve variables with precedence
+
+### Kubernetes Secrets
+
+- `POST /workflows/:workItemId/secrets` - Inject secrets
+- `DELETE /workflows/:workItemId/secrets` - Cleanup secrets
+
+### Health & Status
+
+- `GET /environment-variables/health` - Service health check
+
+## Local Development Setup
+
+The Environment Variables Service is designed for complete offline development with no cloud dependencies. All data is persisted locally using JSON files, and encryption uses mock keys.
+
+### 1. Prerequisites
+
+- **Node.js** (v18 or later)
+- **Encore CLI** installed globally (`npm install -g @encore.dev/cli`)
+- **pnpm** package manager
+
+### 2. Configure Local Secrets
+
+The service requires local secrets configuration. Create or update `.secrets.local.cue` in the `/services` directory:
+
+```cue
+// Environment Variables Service Configuration
+ENVVARS_LOCAL_TABLE_STORAGE_PATH: "/tmp/env-vars-table-storage"
+ENVVARS_LOCAL_K8S_SECRETS_PATH: "/tmp/env-vars-k8s-secrets"
+ENVVARS_LOCAL_MOCK_KEY: "mock-encryption-key-for-development-only-32bytes-long"
+ENVVARS_ENCRYPTION_ALGORITHM: "aes-256-gcm"
+ENVVARS_K8S_WORKFLOW_NAMESPACE: "default"
+```
+
+**Important Notes:**
+
+- These paths can be customized but must be absolute paths
+- The mock key is used for AES-256-GCM encryption in development
+- Never use these mock keys in production environments
+
+### 3. Local Storage Structure
+
+The service automatically creates and manages local JSON files:
+
+```text
+/tmp/env-vars-table-storage/
+├── organizations.json          # Organization entities
+├── environments.json           # Environment entities  
+└── variables.json             # Encrypted variable entities
+
+/tmp/env-vars-k8s-secrets/
+├── metadata.json              # Secret metadata tracking
+├── workflow-*.json            # Individual workflow secrets
+└── cleanup-schedule.json      # TTL cleanup tracking
+```
+
+### 4. Start the Development Environment
+
+```bash
+# Navigate to services directory
+cd /path/to/platform-core/services
+
+# Install dependencies (if not already done)
+pnpm install
+
+# Start Encore development server
+encore run --watch=false
+
+# Or with watch mode for auto-restart
+encore run
+```
+
+**Service Endpoints:**
+
+- **API Base URL**: `http://127.0.0.1:4000`
+- **Development Dashboard**: `http://127.0.0.1:9400/[app-id]`
+- **Health Check**: `http://127.0.0.1:4000/environment-variables/health`
+
+### 5. Verify Local Setup
+
+Test the service is running correctly:
+
+```bash
+# Check service health
+curl http://127.0.0.1:4000/environment-variables/health
+
+# Expected response:
+# {"status": "healthy", "timestamp": "...", "service": "environment-variables"}
+```
+
+### 6. Local Development Features
+
+**✅ Complete Offline Operation:**
+
+- No Azure Table Storage required
+- No Kubernetes cluster needed  
+- No external dependencies
+
+**✅ Data Persistence:**
+
+- All data stored in local JSON files
+- Automatic file creation and management
+- Data survives service restarts
+
+**✅ Encryption Simulation:**
+
+- Uses mock AES-256-GCM encryption
+- Organization-specific key simulation
+- Maintains production encryption compatibility
+
+**✅ Kubernetes Secrets Simulation:**
+
+- File-based secret storage
+- TTL cleanup simulation
+- Workflow lifecycle management
+
+### 7. Development Workflow
+
+1. **Create Organization & Environment:**
+
+   ```bash
+   # Create organization
+   curl -X POST http://127.0.0.1:4000/organizations \
+     -H "Content-Type: application/json" \
+     -d '{"organizationId": "dev-org", "name": "Development Org", "createdBy": "developer"}'
+
+   # Create environment
+   curl -X POST http://127.0.0.1:4000/organizations/dev-org/environments \
+     -H "Content-Type: application/json" \
+     -d '{"environmentId": "local", "name": "Local Development", "createdBy": "developer"}'
+   ```
+
+2. **Manage Variables:**
+
+   ```bash
+   # Set a variable
+   curl -X PUT http://127.0.0.1:4000/organizations/dev-org/environments/local/variables \
+     -H "Content-Type: application/json" \
+     -d '{"scope": "workspace", "key": "API_URL", "value": "http://localhost:3000", "createdBy": "developer"}'
+
+   # List variables
+   curl http://127.0.0.1:4000/organizations/dev-org/environments/local/variables
+   ```
+
+3. **Test Variable Resolution:**
+
+   ```bash
+   # Resolve variables with precedence
+   curl -X POST http://127.0.0.1:4000/organizations/dev-org/resolve \
+     -H "Content-Type: application/json" \
+     -d '{"environmentId": "local", "scope": "runtime"}'
+   ```
+
+### 8. Debugging Local Development
+
+**Check Local Files:**
+
+```bash
+# View organization data
+cat /tmp/env-vars-table-storage/organizations.json | jq '.'
+
+# View variables (encrypted)
+cat /tmp/env-vars-table-storage/variables.json | jq '.'
+
+# View K8s secrets
+ls -la /tmp/env-vars-k8s-secrets/
+```
+
+**Common Issues:**
+
+1. **Permission Errors:**
+
+   ```bash
+   # Ensure write permissions to temp directories
+   mkdir -p /tmp/env-vars-table-storage /tmp/env-vars-k8s-secrets
+   chmod 755 /tmp/env-vars-table-storage /tmp/env-vars-k8s-secrets
+   ```
+
+2. **Service Won't Start:**
+
+   ```bash
+   # Check Encore logs
+   encore logs --env=local
+
+   # Verify secrets configuration
+   encore secret list --type=local
+   ```
+
+3. **Clear Local Data:**
+
+   ```bash
+   # Reset all local storage
+   rm -rf /tmp/env-vars-table-storage /tmp/env-vars-k8s-secrets
+   
+   # Service will recreate directories on next startup
+   ```
+
+### 9. Development vs Production Differences
+
+| Feature | Local Development | Production |
+|---------|------------------|------------|
+| **Storage** | JSON files in `/tmp` | Azure Table Storage |
+| **Encryption** | Mock keys (32-byte string) | Azure Key Vault |
+| **K8s Secrets** | File simulation | Real Kubernetes API |
+| **Authentication** | Mocked/bypassed | Full JWT validation |
+| **Persistence** | File system | Cloud storage |
+| **Monitoring** | Local logs only | Full observability stack |
+
+### 10. Testing API Endpoints
+
+Use the **Encore Development Dashboard** at `http://127.0.0.1:9400/[app-id]` for:
+
+- Interactive API testing
+- Request/response inspection
+- Service topology visualization
+- Real-time logging
+
+Or use any HTTP client (curl, Postman, etc.) with the base URL `http://127.0.0.1:4000`.
+
+## Usage Examples
+
+### Create Organization & Environment
+
+```typescript
+// Create organization
+const org = await createOrganization({
+  organizationId: "acme-corp",
+  name: "ACME Corporation",
+  createdBy: "admin"
+});
+
+// Create environment
+const env = await createEnvironment({
+  organizationId: "acme-corp",
+  environmentId: "production",
+  name: "Production",
+  createdBy: "admin"
+});
+```
+
+### Manage Variables
+
+```typescript
+// Create workspace-level variable (organization default)
+await upsertVariable({
+  organizationId: "acme-corp",
+  environmentId: "production",
+  scope: "workspace",
+  key: "API_BASE_URL",
+  value: "https://api.acme.com",
+  createdBy: "admin"
+});
+
+// Create agent-specific override
+await upsertVariable({
+  organizationId: "acme-corp",
+  environmentId: "production",
+  scope: "agent",
+  key: "API_BASE_URL",
+  value: "https://api-v2.acme.com",
+  agentId: "data-processor",
+  createdBy: "admin"
+});
+```
+
+### Resolve Variables
+
+```typescript
+// Resolve with precedence (agent overrides workspace)
+const response = await resolveVariables({
+  organizationId: "acme-corp",
+  environmentId: "production",
+  scope: "runtime"
+});
+
+// Result: API_BASE_URL = "https://api-v2.acme.com" (agent override)
+```
+
+### Variable References
+
+```typescript
+// Create variables with references
+await upsertVariable({
+  organizationId: "acme-corp",
+  environmentId: "production",
+  scope: "workspace",
+  key: "DATABASE_URL",
+  value: "postgresql://user:pass@${DB_HOST}:5432/mydb",
+  createdBy: "admin"
+});
+
+await upsertVariable({
+  organizationId: "acme-corp",
+  environmentId: "production",
+  scope: "workspace",
+  key: "DB_HOST",
+  value: "db.acme.com",
+  createdBy: "admin"
+});
+
+// Resolution resolves references:
+// DATABASE_URL = "postgresql://user:pass@db.acme.com:5432/mydb"
+```
+
+### Kubernetes Secrets Injection
+
+```typescript
+// Inject secrets for workflow
+const result = await injectWorkflowSecrets({
+  workItemId: "workflow-12345",
+  environmentId: "production",
+  variables: {
+    "API_KEY": "secret-key-value",
+    "DATABASE_URL": "postgresql://..."
+  }
+});
+
+// Secrets available in K8s as: workflow-12345
+// Auto-cleanup after 1 hour TTL
+```
+
+## Security Considerations
+
+### Encryption
+
+- All variable values encrypted with AES-256-GCM
+- Organization-specific encryption keys
+- Nonce uniqueness for each encrypted value
+
+### Access Control
+
+- Service-level authentication required
+- Organization isolation enforced
+- Audit logging for all operations
+
+### Local Development Security
+
+- Mock keys clearly identifiable
+- No production data in local development
+- Separate configuration for each environment
+
+## Monitoring & Observability
+
+### Logging
+
+- Structured logging with correlation IDs
+- Operation-level tracing
+- Error details with context
+
+### Health Checks
+
+- Service health endpoint
+- Dependency status reporting
+- Local vs. production mode detection
+
+### Metrics (Future)
+
+- Variable resolution performance
+- Encryption/decryption timings
+- K8s secret lifecycle tracking
+
+## Testing Strategy
+
+### Unit Tests
+
+- Service layer business logic
+- Validation methods
+- Error handling scenarios
+
+### Integration Tests
+
+- API endpoint functionality
+- Local storage mocking
+- End-to-end workflows
+
+### Local Development Testing
+
+```bash
+# Run all tests
+npm test
+
+# Run specific test suite
+npm test environment-variables.service.test.ts
+
+# Run with coverage
+npm run test:coverage
+```
+
+## Production Deployment
+
+### Prerequisites
+
+- Azure Table Storage account
+- Kubernetes cluster with secret management
+- Organization encryption keys in Azure Key Vault
+
+### Configuration
+
+Production secrets (managed via Encore Cloud):
+
+```text
+ENVVARS_AZURE_STORAGE_CONNECTION_STRING
+ENVVARS_K8S_WORKFLOW_NAMESPACE
+ENVVARS_AZURE_KEY_VAULT_URL
+```
+
+### Scaling Considerations
+
+- Table Storage partitioning by organization
+- Read-heavy workload optimization
+- Variable resolution caching (future enhancement)
+
+## Future Enhancements
+
+### Performance
+
+- Variable resolution result caching
+- Batch variable operations
+- Async encryption for large payloads
+
+### Advanced Features
+
+- Variable versioning and rollback
+- Audit trail and change history
+- Variable templates and inheritance
+- Advanced validation rules
+- Import/export functionality
+
+### Security
+
+- Hardware Security Module (HSM) integration
+- Role-based access control (RBAC)
+- Variable access policies
+- Compliance reporting
+
+### Observability
+
+- Detailed metrics and dashboards
+- Performance monitoring
+- Cost optimization insights
+
+## Troubleshooting
+
+### Common Issues
+
+#### Local Development
+
+```bash
+# Clear local storage
+rm -rf ./local-data/
+
+# Verify secrets configuration
+encore secret list
+
+# Check service logs
+encore logs --env=local
+```
+
+#### Variable Resolution Issues
+
+- Check variable precedence order
+- Verify variable key naming conventions
+- Review circular dependency warnings in logs
+
+#### Kubernetes Integration
+
+- Verify namespace permissions
+- Check secret TTL configuration
+- Monitor secret cleanup processes
+
+---
+
+## Contributing
+
+1. Follow existing code patterns and interfaces
+2. Add comprehensive tests for new features
+3. Update documentation for API changes
+4. Ensure local development mocking works
+5. Test both local and production scenarios
