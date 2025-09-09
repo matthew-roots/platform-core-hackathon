@@ -7,9 +7,6 @@ import { initialMockEdges, initialMockNodes } from "./utils/mockData";
 export async function loader({ request }: LoaderFunctionArgs) {
   const url = new URL(request.url);
   const configNodeId = url.searchParams.get("configure");
-
-  // In a real app, you'd fetch this from an API
-  // For now, we'll use the initial data
   let nodes = [...initialMockNodes];
 
   if (configNodeId) {
