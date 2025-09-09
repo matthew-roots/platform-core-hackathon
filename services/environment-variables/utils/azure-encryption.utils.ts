@@ -66,10 +66,15 @@ export class VariableEncryption {
       // Extract IV, AuthTag, and encrypted data
       const iv = Buffer.from(nonce, "hex");
       const authTag = Buffer.from(
-        encryptedValue.substring(0, this.TAG_LENGTH * 2),
+        encryptedValue.substring(
+          this.IV_LENGTH * 2,
+          (this.IV_LENGTH + this.TAG_LENGTH) * 2,
+        ),
         "hex",
       );
-      const encrypted = encryptedValue.substring(this.TAG_LENGTH * 2);
+      const encrypted = encryptedValue.substring(
+        (this.IV_LENGTH + this.TAG_LENGTH) * 2,
+      );
 
       const decipher = crypto.createDecipheriv(this.ALGORITHM, key, iv);
       decipher.setAuthTag(authTag);
