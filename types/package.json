@@ -2,26 +2,5 @@
   "name": "@roots-ai/platform-types",
   "version": "1.0.0",
   "private": true,
-  "type": "module",
-  "exports": {
-    "./api-key": "./api-key.ts",
-    "./auth": "./auth.ts",
-    "./auth-params": "./auth-params.ts",
-    "./base-models": "./base-models.ts",
-    "./config": "./config.ts",
-    "./health-check": "./health-check.ts",
-    "./identity-provider": "./identity-provider.ts",
-    "./permission": "./permission.ts",
-    "./project": "./project.ts",
-    "./responses": "./responses.ts",
-    "./role": "./role.ts",
-    "./service-interfaces": "./service-interfaces.ts",
-    "./subject": "./subject.ts",
-    "./tenant": "./tenant.ts",
-    "./token": "./token.ts",
-    "./user": "./user.ts",
-    "./user-identity": "./user-identity.ts",
-    "./validations": "./validations.ts",
-    "./work-item-status": "./work-item-status.ts"
-  }
+  "type": "module"
 }

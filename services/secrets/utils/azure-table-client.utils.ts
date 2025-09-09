@@ -1,49 +1,102 @@
 import { secret } from "encore.dev/config";
+import { appMeta } from "encore.dev";
 import log from "encore.dev/log";
-import { APIError } from "encore.dev/api";
-import fs from "fs/promises";
-import path from "path";
+import { APIError, ErrCode } from "encore.dev/api";
+import { TableClient, TableEntity, odata } from "@azure/data-tables";
 import type {
   OrganizationEntity,
   EnvironmentEntity,
   EnvVariableEntity,
   WorkItemEntity,
   SecretExpirationEntity,
-  LocalTableStorageConfig,
 } from "../interfaces/azure-table.interfaces";
 
 // Encore secrets for table storage configuration
-// const azureStorageConnectionString = secret("ENVVARS_AZURE_STORAGE_CONNECTION_STRING"); // Will be used for Azure SDK
-const localTableStoragePath = secret("ENVVARS_LOCAL_TABLE_STORAGE_PATH");
+const azureStorageConnectionString = secret(
+  "SECRETSVC_AZURE_STORAGE_CONNECTION_STRING",
+);
 
 /**
- * Azure Table Storage client with local development mocking
+ * Azure Table Storage client using @azure/data-tables SDK
  *
- * In production: Uses Azure Table Storage SDK
- * In local development: Uses JSON files for data persistence
+ * Connection string is configured via SECRETSVC_AZURE_STORAGE_CONNECTION_STRING secret:
+ * - Local development: Use Azurite connection string in secrets.local.cue
+ * - Production: Use Azure Table Storage connection string via Encore Cloud
  */
 export class AzureTableStorageClient {
-  private localConfig: LocalTableStorageConfig;
-  private isLocalMode: boolean;
+  private organizationsTable: TableClient;
+  private environmentsTable: TableClient;
+  private variablesTable: TableClient;
+  private workItemsTable: TableClient;
+  private secretExpirationTable: TableClient;
 
   constructor() {
-    this.isLocalMode =
-      process.env.NODE_ENV === "development" ||
-      process.env.ENCORE_ENV === "local";
+    // Use connection string from secrets configuration
+    const connectionString = azureStorageConnectionString();
 
-    // Note: Azure Storage connection string will be used when implementing Azure Table Storage SDK
-    // const connectionString = azureStorageConnectionString() || "";
+    // Get environment metadata to determine if we're in local development
+    const environment = appMeta().environment;
+    const isLocalDevelopment =
+      environment.type === "development" && environment.cloud === "local";
 
-    this.localConfig = {
-      enabled: this.isLocalMode,
-      dataPath: localTableStoragePath() || "./local-data/table-storage",
+    // Client options - only allow insecure connections for local development (Azurite)
+    const clientOptions = {
+      allowInsecureConnection: isLocalDevelopment, // Required for HTTP connections to Azurite in local dev
     };
 
-    if (this.isLocalMode) {
-      log.info("Azure Table Storage running in local mock mode", {
-        dataPath: this.localConfig.dataPath,
-      });
-      this.initializeLocalStorage();
+    // Initialize table clients using fromConnectionString method
+    this.organizationsTable = TableClient.fromConnectionString(
+      connectionString,
+      "organizations",
+      clientOptions,
+    );
+    this.environmentsTable = TableClient.fromConnectionString(
+      connectionString,
+      "environments",
+      clientOptions,
+    );
+    this.variablesTable = TableClient.fromConnectionString(
+      connectionString,
+      "variables",
+      clientOptions,
+    );
+    this.workItemsTable = TableClient.fromConnectionString(
+      connectionString,
+      "workitems",
+      clientOptions,
+    );
+    this.secretExpirationTable = TableClient.fromConnectionString(
+      connectionString,
+      "secretexpiration",
+      clientOptions,
+    );
+
+    // Initialize tables (create if they don't exist)
+    this.initializeTables();
+  }
+
+  /**
+   * Initialize Azure Table Storage tables
+   */
+  private async initializeTables(): Promise<void> {
+    try {
+      // Create tables if they don't exist
+      await Promise.all([
+        this.organizationsTable.createTable(),
+        this.environmentsTable.createTable(),
+        this.variablesTable.createTable(),
+        this.workItemsTable.createTable(),
+        this.secretExpirationTable.createTable(),
+      ]);
+
+      log.info("Azure Table Storage tables initialized successfully");
+    } catch (error: any) {
+      // Tables might already exist, which is fine
+      if (error?.statusCode !== 409) {
+        log.error("Error initializing Azure Table Storage tables", {
+          error: error.message,
+        });
+      }
     }
   }
 
@@ -51,71 +104,194 @@ export class AzureTableStorageClient {
   async createOrganization(
     entity: OrganizationEntity,
   ): Promise<OrganizationEntity> {
-    if (this.isLocalMode) {
-      return this.createLocalEntity("organizations", entity);
-    }
+    try {
+      const tableEntity: TableEntity<OrganizationEntity> = {
+        partitionKey: entity.PartitionKey,
+        rowKey: entity.RowKey,
+        ...entity,
+      };
 
-    // TODO: Implement Azure Table Storage SDK calls
-    throw new Error(
-      "Azure Table Storage not yet implemented - use local development mode",
-    );
+      await this.organizationsTable.createEntity(tableEntity);
+
+      log.info("Organization created successfully", {
+        orgId: entity.RowKey,
+        name: entity.Name,
+      });
+
+      return entity;
+    } catch (error: any) {
+      log.error("Error creating organization", {
+        orgId: entity.RowKey,
+        error: error.message,
+      });
+      throw new APIError(
+        ErrCode.Internal,
+        `Failed to create organization: ${error.message}`,
+      );
+    }
   }
 
   async getOrganization(orgId: string): Promise<OrganizationEntity | null> {
-    if (this.isLocalMode) {
-      return this.getLocalEntity("organizations", "ORG", orgId);
-    }
+    try {
+      const entity =
+        await this.organizationsTable.getEntity<OrganizationEntity>(
+          "ORG",
+          orgId,
+        );
 
-    throw new Error(
-      "Azure Table Storage not yet implemented - use local development mode",
-    );
+      return {
+        PartitionKey: "ORG",
+        RowKey: entity.RowKey as string,
+        Name: entity.Name as string,
+        EncryptionKeyRef: entity.EncryptionKeyRef as string,
+        CreatedAt: entity.CreatedAt as Date,
+      };
+    } catch (error: any) {
+      if (error?.statusCode === 404) {
+        return null;
+      }
+
+      log.error("Error getting organization", {
+        orgId,
+        error: error.message,
+      });
+      throw new APIError(
+        ErrCode.Internal,
+        `Failed to get organization: ${error.message}`,
+      );
+    }
   }
 
   // Environment operations
   async createEnvironment(
     entity: EnvironmentEntity,
   ): Promise<EnvironmentEntity> {
-    if (this.isLocalMode) {
-      return this.createLocalEntity("environments", entity);
-    }
+    try {
+      const tableEntity: TableEntity<EnvironmentEntity> = {
+        partitionKey: entity.PartitionKey,
+        rowKey: entity.RowKey,
+        ...entity,
+      };
 
-    throw new Error(
-      "Azure Table Storage not yet implemented - use local development mode",
-    );
+      await this.environmentsTable.createEntity(tableEntity);
+
+      log.info("Environment created successfully", {
+        orgId: entity.PartitionKey,
+        envId: entity.RowKey,
+        name: entity.Name,
+      });
+
+      return entity;
+    } catch (error: any) {
+      log.error("Error creating environment", {
+        orgId: entity.PartitionKey,
+        envId: entity.RowKey,
+        error: error.message,
+      });
+      throw new APIError(
+        ErrCode.Internal,
+        `Failed to create environment: ${error.message}`,
+      );
+    }
   }
 
   async getEnvironment(
     orgId: string,
     envId: string,
   ): Promise<EnvironmentEntity | null> {
-    if (this.isLocalMode) {
-      return this.getLocalEntity("environments", orgId, envId);
-    }
+    try {
+      const entity = await this.environmentsTable.getEntity<EnvironmentEntity>(
+        orgId,
+        envId,
+      );
 
-    throw new Error(
-      "Azure Table Storage not yet implemented - use local development mode",
-    );
+      return {
+        PartitionKey: entity.PartitionKey as string,
+        RowKey: entity.RowKey as string,
+        Name: entity.Name as string,
+        Description: entity.Description as string | undefined,
+        CreatedBy: entity.CreatedBy as string,
+        CreatedAt: entity.CreatedAt as Date,
+      };
+    } catch (error: any) {
+      if (error?.statusCode === 404) {
+        return null;
+      }
+
+      log.error("Error getting environment", {
+        orgId,
+        envId,
+        error: error.message,
+      });
+      throw new APIError(
+        ErrCode.Internal,
+        `Failed to get environment: ${error.message}`,
+      );
+    }
   }
 
   async listEnvironments(orgId: string): Promise<EnvironmentEntity[]> {
-    if (this.isLocalMode) {
-      return this.listLocalEntitiesByPartition("environments", orgId);
-    }
+    try {
+      const entities = this.environmentsTable.listEntities<EnvironmentEntity>({
+        queryOptions: {
+          filter: odata`PartitionKey eq ${orgId}`,
+        },
+      });
 
-    throw new Error(
-      "Azure Table Storage not yet implemented - use local development mode",
-    );
+      const environments: EnvironmentEntity[] = [];
+      for await (const entity of entities) {
+        environments.push({
+          PartitionKey: entity.PartitionKey as string,
+          RowKey: entity.RowKey as string,
+          Name: entity.Name as string,
+          Description: entity.Description as string | undefined,
+          CreatedBy: entity.CreatedBy as string,
+          CreatedAt: entity.CreatedAt as Date,
+        });
+      }
+
+      return environments;
+    } catch (error: any) {
+      log.error("Error listing environments", {
+        orgId,
+        error: error.message,
+      });
+      throw new APIError(
+        ErrCode.Internal,
+        `Failed to list environments: ${error.message}`,
+      );
+    }
   }
 
   // Variable operations
   async upsertVariable(entity: EnvVariableEntity): Promise<EnvVariableEntity> {
-    if (this.isLocalMode) {
-      return this.upsertLocalEntity("variables", entity);
-    }
+    try {
+      const tableEntity: TableEntity<EnvVariableEntity> = {
+        partitionKey: entity.PartitionKey,
+        rowKey: entity.RowKey,
+        ...entity,
+      };
 
-    throw new Error(
-      "Azure Table Storage not yet implemented - use local development mode",
-    );
+      await this.variablesTable.upsertEntity(tableEntity);
+
+      log.info("Variable upserted successfully", {
+        envId: entity.PartitionKey,
+        rowKey: entity.RowKey,
+        scope: entity.Scope,
+      });
+
+      return entity;
+    } catch (error: any) {
+      log.error("Error upserting variable", {
+        envId: entity.PartitionKey,
+        rowKey: entity.RowKey,
+        error: error.message,
+      });
+      throw new APIError(
+        ErrCode.Internal,
+        `Failed to upsert variable: ${error.message}`,
+      );
+    }
   }
 
   async getVariable(
@@ -123,32 +299,86 @@ export class AzureTableStorageClient {
     scope: string,
     key: string,
   ): Promise<EnvVariableEntity | null> {
-    const rowKey = `${scope}:${key}`;
-    if (this.isLocalMode) {
-      return this.getLocalEntity("variables", envId, rowKey);
-    }
+    try {
+      const rowKey = `${scope}:${key}`;
+      const entity = await this.variablesTable.getEntity<EnvVariableEntity>(
+        envId,
+        rowKey,
+      );
 
-    throw new Error(
-      "Azure Table Storage not yet implemented - use local development mode",
-    );
+      return {
+        PartitionKey: entity.PartitionKey as string,
+        RowKey: entity.RowKey as string,
+        Scope: entity.Scope as "workspace" | "agent" | "flow",
+        WorkspaceId: entity.WorkspaceId as string | undefined,
+        AgentId: entity.AgentId as string | undefined,
+        FlowId: entity.FlowId as string | undefined,
+        ValueEnc: entity.ValueEnc as string,
+        Nonce: entity.Nonce as string,
+        Version: entity.Version as number,
+        CreatedBy: entity.CreatedBy as string,
+        CreatedAt: entity.CreatedAt as Date,
+        UpdatedAt: entity.UpdatedAt as Date | undefined,
+      };
+    } catch (error: any) {
+      if (error?.statusCode === 404) {
+        return null;
+      }
+
+      log.error("Error getting variable", {
+        envId,
+        scope,
+        key,
+        error: error.message,
+      });
+      throw new APIError(
+        ErrCode.Internal,
+        `Failed to get variable: ${error.message}`,
+      );
+    }
   }
 
   async listVariablesByScope(
     envId: string,
     scope: string,
   ): Promise<EnvVariableEntity[]> {
-    if (this.isLocalMode) {
-      const variables =
-        await this.listLocalEntitiesByPartition<EnvVariableEntity>(
-          "variables",
-          envId,
-        );
-      return variables.filter((v) => v.Scope === scope);
-    }
+    try {
+      const entities = this.variablesTable.listEntities<EnvVariableEntity>({
+        queryOptions: {
+          filter: odata`PartitionKey eq ${envId} and Scope eq ${scope}`,
+        },
+      });
 
-    throw new Error(
-      "Azure Table Storage not yet implemented - use local development mode",
-    );
+      const variables: EnvVariableEntity[] = [];
+      for await (const entity of entities) {
+        variables.push({
+          PartitionKey: entity.PartitionKey as string,
+          RowKey: entity.RowKey as string,
+          Scope: entity.Scope as "workspace" | "agent" | "flow",
+          WorkspaceId: entity.WorkspaceId as string | undefined,
+          AgentId: entity.AgentId as string | undefined,
+          FlowId: entity.FlowId as string | undefined,
+          ValueEnc: entity.ValueEnc as string,
+          Nonce: entity.Nonce as string,
+          Version: entity.Version as number,
+          CreatedBy: entity.CreatedBy as string,
+          CreatedAt: entity.CreatedAt as Date,
+          UpdatedAt: entity.UpdatedAt as Date | undefined,
+        });
+      }
+
+      return variables;
+    } catch (error: any) {
+      log.error("Error listing variables by scope", {
+        envId,
+        scope,
+        error: error.message,
+      });
+      throw new APIError(
+        ErrCode.Internal,
+        `Failed to list variables: ${error.message}`,
+      );
+    }
   }
 
   async deleteVariable(
@@ -156,75 +386,175 @@ export class AzureTableStorageClient {
     scope: string,
     key: string,
   ): Promise<void> {
-    const rowKey = `${scope}:${key}`;
-    if (this.isLocalMode) {
-      return this.deleteLocalEntity("variables", envId, rowKey);
-    }
+    try {
+      const rowKey = `${scope}:${key}`;
+      await this.variablesTable.deleteEntity(envId, rowKey);
 
-    throw new Error(
-      "Azure Table Storage not yet implemented - use local development mode",
-    );
+      log.info("Variable deleted successfully", {
+        envId,
+        scope,
+        key,
+      });
+    } catch (error: any) {
+      if (error?.statusCode === 404) {
+        // Variable doesn't exist, which is fine for delete operation
+        return;
+      }
+
+      log.error("Error deleting variable", {
+        envId,
+        scope,
+        key,
+        error: error.message,
+      });
+      throw new APIError(
+        ErrCode.Internal,
+        `Failed to delete variable: ${error.message}`,
+      );
+    }
   }
 
   // Work item operations
   async createWorkItem(entity: WorkItemEntity): Promise<WorkItemEntity> {
-    if (this.isLocalMode) {
-      return this.createLocalEntity("workitems", entity);
-    }
+    try {
+      const tableEntity: TableEntity<WorkItemEntity> = {
+        partitionKey: entity.PartitionKey,
+        rowKey: entity.RowKey,
+        ...entity,
+      };
 
-    throw new Error(
-      "Azure Table Storage not yet implemented - use local development mode",
-    );
+      await this.workItemsTable.createEntity(tableEntity);
+
+      log.info("Work item created successfully", {
+        orgId: entity.PartitionKey,
+        workItemId: entity.RowKey,
+        flowId: entity.FlowId,
+      });
+
+      return entity;
+    } catch (error: any) {
+      log.error("Error creating work item", {
+        orgId: entity.PartitionKey,
+        workItemId: entity.RowKey,
+        error: error.message,
+      });
+      throw new APIError(
+        ErrCode.Internal,
+        `Failed to create work item: ${error.message}`,
+      );
+    }
   }
 
   async listWorkItemsByEnvironment(
     orgId: string,
     environmentId: string,
   ): Promise<WorkItemEntity[]> {
-    if (this.isLocalMode) {
-      const workItems = await this.listLocalEntitiesByPartition<WorkItemEntity>(
-        "workitems",
-        orgId,
-      );
-      return workItems.filter((wi) => wi.EnvironmentId === environmentId);
-    }
+    try {
+      const entities = this.workItemsTable.listEntities<WorkItemEntity>({
+        queryOptions: {
+          filter: odata`PartitionKey eq ${orgId} and EnvironmentId eq ${environmentId}`,
+        },
+      });
 
-    throw new Error(
-      "Azure Table Storage not yet implemented - use local development mode",
-    );
+      const workItems: WorkItemEntity[] = [];
+      for await (const entity of entities) {
+        workItems.push({
+          PartitionKey: entity.PartitionKey as string,
+          RowKey: entity.RowKey as string,
+          FlowId: entity.FlowId as string,
+          AgentId: entity.AgentId as string,
+          EnvironmentId: entity.EnvironmentId as string,
+          Status: entity.Status as string,
+          CreatedBy: entity.CreatedBy as string,
+          CreatedAt: entity.CreatedAt as Date,
+        });
+      }
+
+      return workItems;
+    } catch (error: any) {
+      log.error("Error listing work items by environment", {
+        orgId,
+        environmentId,
+        error: error.message,
+      });
+      throw new APIError(
+        ErrCode.Internal,
+        `Failed to list work items: ${error.message}`,
+      );
+    }
   }
 
   // Secret expiration operations
   async createSecretExpiration(
     entity: SecretExpirationEntity,
   ): Promise<SecretExpirationEntity> {
-    if (this.isLocalMode) {
-      return this.createLocalEntity("secret-expirations", entity);
-    }
+    try {
+      const tableEntity: TableEntity<SecretExpirationEntity> = {
+        partitionKey: entity.PartitionKey,
+        rowKey: entity.RowKey,
+        ...entity,
+      };
 
-    throw new Error(
-      "Azure Table Storage not yet implemented - use local development mode",
-    );
+      await this.secretExpirationTable.createEntity(tableEntity);
+
+      log.info("Secret expiration created successfully", {
+        secretName: entity.RowKey,
+        expiresAt: entity.ExpiresAt,
+        workItemId: entity.WorkItemId,
+      });
+
+      return entity;
+    } catch (error: any) {
+      log.error("Error creating secret expiration", {
+        secretName: entity.RowKey,
+        error: error.message,
+      });
+      throw new APIError(
+        ErrCode.Internal,
+        `Failed to create secret expiration: ${error.message}`,
+      );
+    }
   }
 
   async queryExpiredSecrets(
     currentTime: Date,
   ): Promise<SecretExpirationEntity[]> {
-    if (this.isLocalMode) {
-      const allSecrets =
-        await this.listLocalEntitiesByPartition<SecretExpirationEntity>(
-          "secret-expirations",
-          "SECRET_EXPIRATION",
-        );
-      return allSecrets.filter(
-        (secret) =>
-          new Date(secret.ExpiresAt) <= currentTime && !secret.CleanedUp,
+    try {
+      const entities =
+        this.secretExpirationTable.listEntities<SecretExpirationEntity>({
+          queryOptions: {
+            filter: odata`PartitionKey eq 'SECRET_EXPIRATION' and ExpiresAt le datetime'${currentTime.toISOString()}' and (CleanedUp eq false or CleanedUp eq null)`,
+          },
+        });
+
+      const expiredSecrets: SecretExpirationEntity[] = [];
+      for await (const entity of entities) {
+        expiredSecrets.push({
+          PartitionKey: "SECRET_EXPIRATION",
+          RowKey: entity.RowKey as string,
+          ExpiresAt: entity.ExpiresAt as Date,
+          WorkItemId: entity.WorkItemId as string,
+          SecretPath: entity.SecretPath as string | undefined,
+          OrganizationId: entity.OrganizationId as string | undefined,
+          EnvironmentId: entity.EnvironmentId as string | undefined,
+          CreatedAt: entity.CreatedAt as Date,
+          CleanedUp: entity.CleanedUp as boolean | undefined,
+          CleanupAttempts: entity.CleanupAttempts as number | undefined,
+          LastCleanupError: entity.LastCleanupError as string | undefined,
+        });
+      }
+
+      return expiredSecrets;
+    } catch (error: any) {
+      log.error("Error querying expired secrets", {
+        currentTime: currentTime.toISOString(),
+        error: error.message,
+      });
+      throw new APIError(
+        ErrCode.Internal,
+        `Failed to query expired secrets: ${error.message}`,
       );
     }
-
-    throw new Error(
-      "Azure Table Storage not yet implemented - use local development mode",
-    );
   }
 
   async markSecretCleaned(
@@ -232,220 +562,87 @@ export class AzureTableStorageClient {
     cleanupSuccess: boolean = true,
     errorMessage?: string,
   ): Promise<void> {
-    if (this.isLocalMode) {
-      const tablePath = path.join(
-        this.localConfig.dataPath,
-        "secret-expirations.json",
-      );
-
-      try {
-        const data = JSON.parse(await fs.readFile(tablePath, "utf-8"));
-        const secretIndex = data.findIndex(
-          (item: SecretExpirationEntity) =>
-            item.PartitionKey === "SECRET_EXPIRATION" &&
-            item.RowKey === secretName,
+    try {
+      // Get the existing entity to update it
+      const existingEntity =
+        await this.secretExpirationTable.getEntity<SecretExpirationEntity>(
+          "SECRET_EXPIRATION",
+          secretName,
         );
 
-        if (secretIndex !== -1) {
-          data[secretIndex].CleanedUp = cleanupSuccess;
-          data[secretIndex].CleanupAttempts =
-            (data[secretIndex].CleanupAttempts || 0) + 1;
+      // Update the entity with cleanup information
+      const updatedEntity = {
+        ...existingEntity,
+        partitionKey: "SECRET_EXPIRATION",
+        rowKey: secretName,
+        CleanedUp: cleanupSuccess,
+        CleanupAttempts: ((existingEntity.CleanupAttempts as number) || 0) + 1,
+        LastCleanupError:
+          !cleanupSuccess && errorMessage ? errorMessage : undefined,
+      };
 
-          if (!cleanupSuccess && errorMessage) {
-            data[secretIndex].LastCleanupError = errorMessage;
-          }
+      await this.secretExpirationTable.updateEntity(updatedEntity);
 
-          await fs.writeFile(tablePath, JSON.stringify(data, null, 2));
-
-          log.debug("Secret expiration marked as cleaned", {
-            secretName,
-            success: cleanupSuccess,
-          });
-        }
-      } catch (error) {
-        const e = error as Error;
-        log.error("Failed to mark secret as cleaned", {
+      log.info("Secret expiration marked as cleaned", {
+        secretName,
+        success: cleanupSuccess,
+        attempts: updatedEntity.CleanupAttempts,
+      });
+    } catch (error: any) {
+      if (error?.statusCode === 404) {
+        log.warn("Secret expiration not found for cleanup marking", {
           secretName,
-          error: e.message,
         });
-        throw APIError.internal("Failed to update secret status", e);
+        return;
       }
-      return;
-    }
 
-    throw new Error(
-      "Azure Table Storage not yet implemented - use local development mode",
-    );
+      log.error("Failed to mark secret as cleaned", {
+        secretName,
+        error: error.message,
+      });
+      throw new APIError(
+        ErrCode.Internal,
+        `Failed to update secret status: ${error.message}`,
+      );
+    }
   }
 
   async getSecretExpiration(
     secretName: string,
   ): Promise<SecretExpirationEntity | null> {
-    if (this.isLocalMode) {
-      return this.getLocalEntity(
-        "secret-expirations",
-        "SECRET_EXPIRATION",
+    try {
+      const entity =
+        await this.secretExpirationTable.getEntity<SecretExpirationEntity>(
+          "SECRET_EXPIRATION",
+          secretName,
+        );
+
+      return {
+        PartitionKey: "SECRET_EXPIRATION",
+        RowKey: entity.RowKey as string,
+        ExpiresAt: entity.ExpiresAt as Date,
+        WorkItemId: entity.WorkItemId as string,
+        SecretPath: entity.SecretPath as string | undefined,
+        OrganizationId: entity.OrganizationId as string | undefined,
+        EnvironmentId: entity.EnvironmentId as string | undefined,
+        CreatedAt: entity.CreatedAt as Date,
+        CleanedUp: entity.CleanedUp as boolean | undefined,
+        CleanupAttempts: entity.CleanupAttempts as number | undefined,
+        LastCleanupError: entity.LastCleanupError as string | undefined,
+      };
+    } catch (error: any) {
+      if (error?.statusCode === 404) {
+        return null;
+      }
+
+      log.error("Error getting secret expiration", {
         secretName,
+        error: error.message,
+      });
+      throw new APIError(
+        ErrCode.Internal,
+        `Failed to get secret expiration: ${error.message}`,
       );
-    }
-
-    throw new Error(
-      "Azure Table Storage not yet implemented - use local development mode",
-    );
-  }
-
-  // Local storage implementation methods
-  private async initializeLocalStorage(): Promise<void> {
-    try {
-      await fs.mkdir(this.localConfig.dataPath, { recursive: true });
-
-      const tables = [
-        "organizations",
-        "environments",
-        "variables",
-        "workitems",
-      ];
-      for (const table of tables) {
-        const tablePath = path.join(this.localConfig.dataPath, `${table}.json`);
-        try {
-          await fs.access(tablePath);
-        } catch {
-          await fs.writeFile(tablePath, JSON.stringify([], null, 2));
-        }
-      }
-
-      log.debug("Local table storage initialized", {
-        dataPath: this.localConfig.dataPath,
-      });
-    } catch (error) {
-      const e = error as Error;
-      log.error("Failed to initialize local table storage", {
-        error: e.message,
-      });
-      throw APIError.internal("Local storage initialization failed", e);
-    }
-  }
-
-  private async createLocalEntity<T>(table: string, entity: T): Promise<T> {
-    try {
-      const tablePath = path.join(this.localConfig.dataPath, `${table}.json`);
-      const data = JSON.parse(await fs.readFile(tablePath, "utf-8"));
-
-      data.push(entity);
-      await fs.writeFile(tablePath, JSON.stringify(data, null, 2));
-
-      log.debug("Local entity created", { table, entity });
-      return entity;
-    } catch (error) {
-      const e = error as Error;
-      log.error("Failed to create local entity", { table, error: e.message });
-      throw APIError.internal("Local storage operation failed", e);
-    }
-  }
-
-  private async getLocalEntity<T>(
-    table: string,
-    partitionKey: string,
-    rowKey: string,
-  ): Promise<T | null> {
-    try {
-      const tablePath = path.join(this.localConfig.dataPath, `${table}.json`);
-      const data = JSON.parse(await fs.readFile(tablePath, "utf-8"));
-
-      const entity = data.find(
-        (item: any) =>
-          item.PartitionKey === partitionKey && item.RowKey === rowKey,
-      );
-
-      return entity || null;
-    } catch (error) {
-      const e = error as Error;
-      log.error("Failed to get local entity", {
-        table,
-        partitionKey,
-        rowKey,
-        error: e.message,
-      });
-      throw APIError.internal("Local storage operation failed", e);
-    }
-  }
-
-  private async listLocalEntitiesByPartition<T>(
-    table: string,
-    partitionKey: string,
-  ): Promise<T[]> {
-    try {
-      const tablePath = path.join(this.localConfig.dataPath, `${table}.json`);
-      const data = JSON.parse(await fs.readFile(tablePath, "utf-8"));
-
-      return data.filter((item: any) => item.PartitionKey === partitionKey);
-    } catch (error) {
-      const e = error as Error;
-      log.error("Failed to list local entities", {
-        table,
-        partitionKey,
-        error: e.message,
-      });
-      throw APIError.internal("Local storage operation failed", e);
-    }
-  }
-
-  private async upsertLocalEntity<
-    T extends { PartitionKey: string; RowKey: string },
-  >(table: string, entity: T): Promise<T> {
-    try {
-      const tablePath = path.join(this.localConfig.dataPath, `${table}.json`);
-      const data = JSON.parse(await fs.readFile(tablePath, "utf-8"));
-
-      const existingIndex = data.findIndex(
-        (item: any) =>
-          item.PartitionKey === entity.PartitionKey &&
-          item.RowKey === entity.RowKey,
-      );
-
-      if (existingIndex >= 0) {
-        data[existingIndex] = entity;
-      } else {
-        data.push(entity);
-      }
-
-      await fs.writeFile(tablePath, JSON.stringify(data, null, 2));
-
-      log.debug("Local entity upserted", { table, entity });
-      return entity;
-    } catch (error) {
-      const e = error as Error;
-      log.error("Failed to upsert local entity", { table, error: e.message });
-      throw APIError.internal("Local storage operation failed", e);
-    }
-  }
-
-  private async deleteLocalEntity(
-    table: string,
-    partitionKey: string,
-    rowKey: string,
-  ): Promise<void> {
-    try {
-      const tablePath = path.join(this.localConfig.dataPath, `${table}.json`);
-      const data = JSON.parse(await fs.readFile(tablePath, "utf-8"));
-
-      const filteredData = data.filter(
-        (item: any) =>
-          !(item.PartitionKey === partitionKey && item.RowKey === rowKey),
-      );
-
-      await fs.writeFile(tablePath, JSON.stringify(filteredData, null, 2));
-
-      log.debug("Local entity deleted", { table, partitionKey, rowKey });
-    } catch (error) {
-      const e = error as Error;
-      log.error("Failed to delete local entity", {
-        table,
-        partitionKey,
-        rowKey,
-        error: e.message,
-      });
-      throw APIError.internal("Local storage operation failed", e);
     }
   }
 }
