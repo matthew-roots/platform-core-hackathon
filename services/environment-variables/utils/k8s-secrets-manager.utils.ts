@@ -9,6 +9,8 @@ import type {
   WorkflowSecretInjection,
   LocalK8sSecretsConfig,
 } from "../interfaces/k8s-secrets.interfaces";
+import type { SecretExpirationEntity } from "../interfaces/azure-table.interfaces";
+import { AzureTableStorageClient } from "./azure-table-client.utils";
 
 // Encore secrets for K8s configuration
 const k8sWorkflowNamespace = secret("ENVVARS_K8S_WORKFLOW_NAMESPACE");
@@ -24,6 +26,7 @@ export class K8sSecretsManager {
   private config: K8sSecretsConfig;
   private localConfig: LocalK8sSecretsConfig;
   private isLocalMode: boolean;
+  private tableClient: AzureTableStorageClient;
 
   constructor() {
     this.isLocalMode =
@@ -41,6 +44,9 @@ export class K8sSecretsManager {
       secretsPath: localK8sSecretsPath() || "./local-data/k8s-secrets",
       mockSecrets: {},
     };
+
+    // Initialize table client for expiration tracking
+    this.tableClient = new AzureTableStorageClient();
 
     if (this.isLocalMode) {
       log.info("K8s Secrets Manager running in local mock mode", {
@@ -62,7 +68,25 @@ export class K8sSecretsManager {
       return this.injectLocalSecrets(secretName, injection);
     }
 
-    // TODO: Implement Kubernetes API calls
+    // TODO: Implement Kubernetes API calls for production
+    // When implementing production K8s API:
+    // 1. Create K8s secret via Kubernetes API
+    // 2. Track expiration in database (same as local mode but without SecretPath)
+    const expiresAt = new Date(Date.now() + 60 * 60 * 1000); // 1 hour TTL
+    const expirationEntity: SecretExpirationEntity = {
+      PartitionKey: "SECRET_EXPIRATION",
+      RowKey: secretName,
+      ExpiresAt: expiresAt,
+      WorkItemId: injection.workItemId,
+      EnvironmentId: injection.environmentId,
+      CreatedAt: new Date(),
+      CleanedUp: false,
+      CleanupAttempts: 0,
+    };
+    
+    // Store expiration tracking even for TODO implementation
+    await this.tableClient.createSecretExpiration(expirationEntity);
+    
     throw new Error(
       "Kubernetes API not yet implemented - use local development mode",
     );
@@ -178,21 +202,21 @@ export class K8sSecretsManager {
       // Update metadata to track active secrets
       await this.addToActiveSecrets(secretName);
 
-      // Set TTL cleanup (simulate K8s secret expiration)
-      setTimeout(
-        async () => {
-          try {
-            await this.cleanupLocalSecrets(secretName);
-            log.debug("Local secret expired and cleaned up", { secretName });
-          } catch (error) {
-            log.error("Failed to cleanup expired secret", {
-              secretName,
-              error,
-            });
-          }
-        },
-        60 * 60 * 1000,
-      ); // 1 hour TTL
+      // Track secret expiration in database (replaces setTimeout for persistence)
+      const expiresAt = new Date(Date.now() + 60 * 60 * 1000); // 1 hour TTL
+      const expirationEntity: SecretExpirationEntity = {
+        PartitionKey: "SECRET_EXPIRATION",
+        RowKey: secretName,
+        ExpiresAt: expiresAt,
+        WorkItemId: injection.workItemId,
+        SecretPath: secretPath, // Local file path for cleanup
+        EnvironmentId: injection.environmentId,
+        CreatedAt: new Date(),
+        CleanedUp: false,
+        CleanupAttempts: 0,
+      };
+
+      await this.tableClient.createSecretExpiration(expirationEntity);
 
       log.info("Local workflow secrets injected", {
         secretName,

@@ -43,6 +43,20 @@ export interface WorkItemEntity {
   CreatedAt: Date;
 }
 
+export interface SecretExpirationEntity {
+  PartitionKey: "SECRET_EXPIRATION"; // Fixed value for all secret expirations
+  RowKey: string; // secretName (e.g., "workflow-12345")
+  ExpiresAt: Date; // When to cleanup this secret
+  WorkItemId: string; // Associated work item for tracking
+  SecretPath?: string; // Local file path (local mode only)
+  OrganizationId?: string; // For audit trail
+  EnvironmentId?: string; // For audit trail
+  CreatedAt: Date; // When the secret was created
+  CleanedUp?: boolean; // Flag to prevent double cleanup
+  CleanupAttempts?: number; // Track retry attempts
+  LastCleanupError?: string; // Last cleanup failure reason
+}
+
 // Table Storage Client configuration
 export interface TableStorageConfig {
   connectionString: string;
@@ -50,6 +64,7 @@ export interface TableStorageConfig {
   environmentsTable: string;
   variablesTable: string;
   workItemsTable: string;
+  secretExpirationTable: string;
 }
 
 // Local development configuration for mocking Azure Table Storage

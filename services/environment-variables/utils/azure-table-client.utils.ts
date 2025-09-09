@@ -8,6 +8,7 @@ import type {
   EnvironmentEntity,
   EnvVariableEntity,
   WorkItemEntity,
+  SecretExpirationEntity,
   LocalTableStorageConfig,
 } from "../interfaces/azure-table.interfaces";
 
@@ -186,6 +187,96 @@ export class AzureTableStorageClient {
         orgId,
       );
       return workItems.filter((wi) => wi.EnvironmentId === environmentId);
+    }
+
+    throw new Error(
+      "Azure Table Storage not yet implemented - use local development mode",
+    );
+  }
+
+  // Secret expiration operations
+  async createSecretExpiration(
+    entity: SecretExpirationEntity,
+  ): Promise<SecretExpirationEntity> {
+    if (this.isLocalMode) {
+      return this.createLocalEntity("secret-expirations", entity);
+    }
+
+    throw new Error(
+      "Azure Table Storage not yet implemented - use local development mode",
+    );
+  }
+
+  async queryExpiredSecrets(currentTime: Date): Promise<SecretExpirationEntity[]> {
+    if (this.isLocalMode) {
+      const allSecrets = await this.listLocalEntitiesByPartition<SecretExpirationEntity>(
+        "secret-expirations",
+        "SECRET_EXPIRATION",
+      );
+      return allSecrets.filter(
+        (secret) =>
+          new Date(secret.ExpiresAt) <= currentTime && !secret.CleanedUp,
+      );
+    }
+
+    throw new Error(
+      "Azure Table Storage not yet implemented - use local development mode",
+    );
+  }
+
+  async markSecretCleaned(
+    secretName: string,
+    cleanupSuccess: boolean = true,
+    errorMessage?: string,
+  ): Promise<void> {
+    if (this.isLocalMode) {
+      const tablePath = path.join(
+        this.localConfig.dataPath,
+        "secret-expirations.json",
+      );
+      
+      try {
+        const data = JSON.parse(await fs.readFile(tablePath, "utf-8"));
+        const secretIndex = data.findIndex(
+          (item: SecretExpirationEntity) =>
+            item.PartitionKey === "SECRET_EXPIRATION" &&
+            item.RowKey === secretName,
+        );
+
+        if (secretIndex !== -1) {
+          data[secretIndex].CleanedUp = cleanupSuccess;
+          data[secretIndex].CleanupAttempts = (data[secretIndex].CleanupAttempts || 0) + 1;
+          
+          if (!cleanupSuccess && errorMessage) {
+            data[secretIndex].LastCleanupError = errorMessage;
+          }
+
+          await fs.writeFile(tablePath, JSON.stringify(data, null, 2));
+          
+          log.debug("Secret expiration marked as cleaned", {
+            secretName,
+            success: cleanupSuccess,
+          });
+        }
+      } catch (error) {
+        const e = error as Error;
+        log.error("Failed to mark secret as cleaned", {
+          secretName,
+          error: e.message,
+        });
+        throw APIError.internal("Failed to update secret status", e);
+      }
+      return;
+    }
+
+    throw new Error(
+      "Azure Table Storage not yet implemented - use local development mode",
+    );
+  }
+
+  async getSecretExpiration(secretName: string): Promise<SecretExpirationEntity | null> {
+    if (this.isLocalMode) {
+      return this.getLocalEntity("secret-expirations", "SECRET_EXPIRATION", secretName);
     }
 
     throw new Error(
