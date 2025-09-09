@@ -207,12 +207,15 @@ export class AzureTableStorageClient {
     );
   }
 
-  async queryExpiredSecrets(currentTime: Date): Promise<SecretExpirationEntity[]> {
+  async queryExpiredSecrets(
+    currentTime: Date,
+  ): Promise<SecretExpirationEntity[]> {
     if (this.isLocalMode) {
-      const allSecrets = await this.listLocalEntitiesByPartition<SecretExpirationEntity>(
-        "secret-expirations",
-        "SECRET_EXPIRATION",
-      );
+      const allSecrets =
+        await this.listLocalEntitiesByPartition<SecretExpirationEntity>(
+          "secret-expirations",
+          "SECRET_EXPIRATION",
+        );
       return allSecrets.filter(
         (secret) =>
           new Date(secret.ExpiresAt) <= currentTime && !secret.CleanedUp,
@@ -234,7 +237,7 @@ export class AzureTableStorageClient {
         this.localConfig.dataPath,
         "secret-expirations.json",
       );
-      
+
       try {
         const data = JSON.parse(await fs.readFile(tablePath, "utf-8"));
         const secretIndex = data.findIndex(
@@ -245,14 +248,15 @@ export class AzureTableStorageClient {
 
         if (secretIndex !== -1) {
           data[secretIndex].CleanedUp = cleanupSuccess;
-          data[secretIndex].CleanupAttempts = (data[secretIndex].CleanupAttempts || 0) + 1;
-          
+          data[secretIndex].CleanupAttempts =
+            (data[secretIndex].CleanupAttempts || 0) + 1;
+
           if (!cleanupSuccess && errorMessage) {
             data[secretIndex].LastCleanupError = errorMessage;
           }
 
           await fs.writeFile(tablePath, JSON.stringify(data, null, 2));
-          
+
           log.debug("Secret expiration marked as cleaned", {
             secretName,
             success: cleanupSuccess,
@@ -274,9 +278,15 @@ export class AzureTableStorageClient {
     );
   }
 
-  async getSecretExpiration(secretName: string): Promise<SecretExpirationEntity | null> {
+  async getSecretExpiration(
+    secretName: string,
+  ): Promise<SecretExpirationEntity | null> {
     if (this.isLocalMode) {
-      return this.getLocalEntity("secret-expirations", "SECRET_EXPIRATION", secretName);
+      return this.getLocalEntity(
+        "secret-expirations",
+        "SECRET_EXPIRATION",
+        secretName,
+      );
     }
 
     throw new Error(

@@ -29,10 +29,10 @@ export const cleanupExpiredSecrets = api(
 
     try {
       const now = new Date();
-      
+
       // Query all expired secrets that haven't been cleaned up yet
       const expiredSecrets = await tableClient.queryExpiredSecrets(now);
-      
+
       if (expiredSecrets.length === 0) {
         log.debug("No expired secrets found for cleanup");
         return {
@@ -45,7 +45,7 @@ export const cleanupExpiredSecrets = api(
 
       log.info("Found expired secrets for cleanup", {
         count: expiredSecrets.length,
-        secrets: expiredSecrets.map(s => s.RowKey),
+        secrets: expiredSecrets.map((s) => s.RowKey),
       });
 
       let cleanedCount = 0;
@@ -56,27 +56,27 @@ export const cleanupExpiredSecrets = api(
       for (const secret of expiredSecrets) {
         try {
           await cleanupSingleSecret(secret);
-          
+
           // Mark as successfully cleaned
           await tableClient.markSecretCleaned(secret.RowKey, true);
           cleanedCount++;
-          
+
           log.debug("Successfully cleaned up secret", {
             secretName: secret.RowKey,
             workItemId: secret.WorkItemId,
           });
-          
         } catch (cleanupError) {
-          const errorMsg = cleanupError instanceof Error 
-            ? cleanupError.message 
-            : String(cleanupError);
-          
+          const errorMsg =
+            cleanupError instanceof Error
+              ? cleanupError.message
+              : String(cleanupError);
+
           errors.push(`${secret.RowKey}: ${errorMsg}`);
           failedCount++;
-          
+
           // Mark as failed cleanup with error details
           await tableClient.markSecretCleaned(secret.RowKey, false, errorMsg);
-          
+
           log.error("Failed to cleanup individual secret", {
             secretName: secret.RowKey,
             workItemId: secret.WorkItemId,
@@ -101,16 +101,15 @@ export const cleanupExpiredSecrets = api(
       });
 
       return result;
-      
     } catch (error) {
       const e = error as Error;
       const duration = Date.now() - startTime;
-      
+
       log.error("Expired secrets cleanup job failed", {
         error: e.message,
         durationMs: duration,
       });
-      
+
       throw error;
     }
   },
@@ -119,9 +118,11 @@ export const cleanupExpiredSecrets = api(
 /**
  * Cleanup a single secret (handles both local and production modes)
  */
-async function cleanupSingleSecret(secret: SecretExpirationEntity): Promise<void> {
-  const isLocalMode = 
-    process.env.NODE_ENV === "development" || 
+async function cleanupSingleSecret(
+  secret: SecretExpirationEntity,
+): Promise<void> {
+  const isLocalMode =
+    process.env.NODE_ENV === "development" ||
     process.env.ENCORE_ENV === "local";
 
   if (isLocalMode && secret.SecretPath) {
@@ -135,7 +136,7 @@ async function cleanupSingleSecret(secret: SecretExpirationEntity): Promise<void
     } catch (error) {
       // If file doesn't exist, consider it already cleaned
       const e = error as NodeJS.ErrnoException;
-      if (e.code === 'ENOENT') {
+      if (e.code === "ENOENT") {
         log.debug("Local secret file already deleted", {
           secretName: secret.RowKey,
           path: secret.SecretPath,
@@ -154,24 +155,24 @@ async function cleanupSingleSecret(secret: SecretExpirationEntity): Promise<void
  * Delete Kubernetes secret via API (production implementation)
  */
 async function deleteKubernetesSecret(
-  secretName: string, 
-  organizationId?: string
+  secretName: string,
+  organizationId?: string,
 ): Promise<void> {
   // TODO: Implement Kubernetes API calls when production K8s integration is ready
   log.debug("Kubernetes secret cleanup not yet implemented", {
     secretName,
     organizationId,
   });
-  
+
   // For now, just log the action (will be implemented with K8s SDK)
   log.info("Would delete Kubernetes secret", {
     secretName,
     organizationId,
     namespace: "workflow-runners", // From K8sSecretsManager config
   });
-  
+
   // Simulate successful cleanup for development
-  await new Promise(resolve => setTimeout(resolve, 100));
+  await new Promise((resolve) => setTimeout(resolve, 100));
 }
 
 /**

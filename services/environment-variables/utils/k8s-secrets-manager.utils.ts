@@ -83,10 +83,10 @@ export class K8sSecretsManager {
       CleanedUp: false,
       CleanupAttempts: 0,
     };
-    
+
     // Store expiration tracking even for TODO implementation
     await this.tableClient.createSecretExpiration(expirationEntity);
-    
+
     throw new Error(
       "Kubernetes API not yet implemented - use local development mode",
     );
