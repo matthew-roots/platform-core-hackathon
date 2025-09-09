@@ -1,0 +1,44 @@
+import type { Node } from '@xyflow/react';
+
+export type NodeType = 'trigger' | 'igpt' | 'human' | 'http';
+
+export interface BaseNodeData extends Record<string, unknown> {
+  id: string;
+  type: NodeType;
+  label: string;
+  isDraft?: boolean;
+  // Configuration data will be added here later
+  config?: Record<string, unknown>;
+}
+
+export interface TriggerNodeData extends BaseNodeData {
+  type: 'trigger';
+  triggerType?: string;
+}
+
+export interface IGPTNodeData extends BaseNodeData {
+  type: 'igpt';
+  modelConfig?: Record<string, unknown>;
+}
+
+export interface HumanNodeData extends BaseNodeData {
+  type: 'human';
+  reviewConfig?: Record<string, unknown>;
+}
+
+export interface HTTPNodeData extends BaseNodeData {
+  type: 'http';
+  endpoint?: string;
+  method?: string;
+}
+
+export type CustomNodeData = TriggerNodeData | IGPTNodeData | HumanNodeData | HTTPNodeData;
+
+export type CustomNode = Node<CustomNodeData>;
+
+export interface BaseNodeProps {
+  data: CustomNodeData;
+  selected?: boolean;
+  isConnectable?: boolean;
+  onDoubleClick?: () => void;
+}
