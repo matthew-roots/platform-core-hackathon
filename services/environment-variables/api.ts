@@ -17,6 +17,27 @@ const tableClient = new AzureTableStorageClient();
 const precedenceResolver = new VariablePrecedenceResolver();
 const secretsManager = new K8sSecretsManager();
 
+// Helper functions
+/**
+ * Build scope suffix for RowKey based on variable scope
+ */
+function buildScopeSuffix(
+  scope: "workspace" | "agent" | "flow",
+  agentId?: string,
+  flowId?: string,
+): string {
+  switch (scope) {
+    case "workspace":
+      return "";
+    case "agent":
+      return agentId ? `:${agentId}` : "";
+    case "flow":
+      return flowId ? `:${flowId}` : "";
+    default:
+      return "";
+  }
+}
+
 // API Types for requests and responses
 interface CreateOrganizationRequest {
   organizationId: string;
@@ -151,12 +172,7 @@ export const upsertVariable = api(
       );
 
       // Create the variable entity
-      const scopeSuffix =
-        req.scope === "workspace"
-          ? ""
-          : req.scope === "agent"
-            ? `:${req.agentId}`
-            : `:${req.flowId}`;
+      const scopeSuffix = buildScopeSuffix(req.scope, req.agentId, req.flowId);
 
       const variable: EnvVariableEntity = {
         PartitionKey: req.environmentId,
