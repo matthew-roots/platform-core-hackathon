@@ -12,12 +12,12 @@ import type {
 import type { VariableResolutionRequest } from "../interfaces/variable-resolution.interfaces";
 
 /**
- * Environment Variables Domain Service
+ * Secrets Domain Service
  *
- * Handles business logic for environment variables management,
+ * Handles business logic for secrets and environment variables management,
  * including validation, encryption, and lifecycle operations.
  */
-export class EnvironmentVariablesService {
+export class SecretsService {
   private tableClient: AzureTableStorageClient;
   private precedenceResolver: VariablePrecedenceResolver;
   private secretsManager: K8sSecretsManager;

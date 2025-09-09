@@ -1,11 +1,11 @@
 import { describe, it, expect, beforeEach } from "vitest";
-import { EnvironmentVariablesService } from "../services/environment-variables.service";
+import { SecretsService } from "../services/secrets.service";
 
-describe("Environment Variables Service", () => {
-  let service: EnvironmentVariablesService;
+describe("Secrets Service", () => {
+  let service: SecretsService;
 
   beforeEach(() => {
-    service = new EnvironmentVariablesService();
+    service = new SecretsService();
   });
 
   describe("Organization Management", () => {

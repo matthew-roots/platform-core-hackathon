@@ -183,7 +183,7 @@ export class K8sSecretsManager {
           namespace: this.config.namespace,
           labels: {
             app: "platform-core",
-            component: "environment-variables",
+            component: "secrets",
             workItemId: injection.workItemId,
             environmentId: injection.environmentId,
           },

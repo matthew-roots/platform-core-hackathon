@@ -15,7 +15,7 @@ import { VariableEncryption } from "./azure-encryption.utils";
 /**
  * Variable Precedence Resolution Utility
  *
- * Handles server-side resolution of environment variables with precedence rules:
+ * Handles server-side resolution of secrets and environment variables with precedence rules:
  * 1. Work Item specific variables (highest precedence)
  * 2. Environment specific variables
  * 3. Organization-wide variables (lowest precedence)

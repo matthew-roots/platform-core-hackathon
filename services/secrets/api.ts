@@ -48,7 +48,7 @@ interface CreateOrganizationRequest {
 // Organization Management APIs
 
 /**
- * Create a new organization for environment variables
+ * Create a new organization for secrets management
  */
 export const createOrganization = api(
   { method: "POST", path: "/organizations", auth: true },
@@ -407,10 +407,10 @@ export const cleanupWorkflowSecrets = api(
 // Health and Status APIs
 
 /**
- * Health check for the environment variables service
+ * Health check for the secrets service
  */
 export const healthCheck = api(
-  { method: "GET", path: "/environment-variables/health" },
+  { method: "GET", path: "/secrets/health" },
   async (): Promise<{
     status: string;
     timestamp: string;

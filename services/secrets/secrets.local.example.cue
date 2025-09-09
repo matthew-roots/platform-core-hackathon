@@ -1,4 +1,4 @@
-# Environment Variables Service - Local Development Configuration
+# Secrets Service - Local Development Configuration
 #
 # Add these secrets to your secrets.local.cue file for local development
 # These settings enable full local mocking of Azure services and K8s secrets

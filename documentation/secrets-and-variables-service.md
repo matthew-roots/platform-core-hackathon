@@ -1,6 +1,6 @@
-# Environment Variables Service
+# Secrets Service
 
-A comprehensive environment variables management service built with Encore.ts, providing secure storage, hierarchical precedence resolution, and Kubernetes secrets integration.
+A comprehensive secrets and environment variables management service built with Encore.ts, providing secure storage, hierarchical precedence resolution, and Kubernetes secrets integration.
 
 ## Features
 
@@ -42,7 +42,7 @@ A comprehensive environment variables management service built with Encore.ts, p
 ### Service Structure
 
 ```text
-/services/environment-variables/
+/services/secrets/
 ├── encore.service.ts           # Service definition
 ├── api.ts                     # REST API endpoints
 ├── secret-cleanup.cron.ts     # TTL cleanup CronJob
@@ -56,9 +56,9 @@ A comprehensive environment variables management service built with Encore.ts, p
 │   ├── k8s-secrets-manager.utils.ts
 │   └── variable-precedence.utils.ts
 ├── services/                  # Domain services
-│   └── environment-variables.service.ts
+│   └── secrets.service.ts
 └── tests/                     # Unit tests
-    └── environment-variables.service.test.ts
+    └── secrets.service.test.ts
 ```
 
 ### Data Models
@@ -104,15 +104,15 @@ A comprehensive environment variables management service built with Encore.ts, p
 
 ### TTL Cleanup
 
-- `POST /environment-variables/cleanupExpiredSecrets` - Manual TTL cleanup trigger (internal)
+- `POST /secrets/cleanupExpiredSecrets` - Manual TTL cleanup trigger (internal)
 
 ### Health & Status
 
-- `GET /environment-variables/health` - Service health check
+- `GET /secrets/health` - Service health check
 
 ## Local Development Setup
 
-The Environment Variables Service is designed for complete offline development with no cloud dependencies. All data is persisted locally using JSON files, and encryption uses mock keys.
+The Secrets Service is designed for complete offline development with no cloud dependencies. All data is persisted locally using JSON files, and encryption uses mock keys.
 
 ### 1. Prerequisites
 
@@ -125,7 +125,7 @@ The Environment Variables Service is designed for complete offline development w
 The service requires local secrets configuration. Create or update `.secrets.local.cue` in the `/services` directory:
 
 ```cue
-// Environment Variables Service Configuration
+// Secrets Service Configuration
 ENVVARS_LOCAL_TABLE_STORAGE_PATH: "/tmp/env-vars-table-storage"
 ENVVARS_LOCAL_K8S_SECRETS_PATH: "/tmp/env-vars-k8s-secrets"
 ENVVARS_LOCAL_MOCK_KEY: "mock-encryption-key-for-development-only-32bytes-long"
@@ -176,7 +176,7 @@ encore run
 
 - **API Base URL**: `http://127.0.0.1:4000`
 - **Development Dashboard**: `http://127.0.0.1:9400/[app-id]`
-- **Health Check**: `http://127.0.0.1:4000/environment-variables/health`
+- **Health Check**: `http://127.0.0.1:4000/secrets/health`
 
 ### 5. Verify Local Setup
 
@@ -184,10 +184,10 @@ Test the service is running correctly:
 
 ```bash
 # Check service health
-curl http://127.0.0.1:4000/environment-variables/health
+curl http://127.0.0.1:4000/secrets/health
 
 # Expected response:
-# {"status": "healthy", "timestamp": "...", "service": "environment-variables"}
+# {"status": "healthy", "timestamp": "...", "service": "secrets"}
 ```
 
 ### 6. Local Development Features
