@@ -2,9 +2,8 @@ import { api, APIError, Query } from "encore.dev/api";
 import { appMeta } from "encore.dev";
 import log from "encore.dev/log";
 import type {
-  VariableResolutionRequest,
+  ResolveVariablesRequest,
   VariableResolutionResponse,
-  VariableScope,
   EnvVariableScope,
 } from "./interfaces/variable-resolution.interfaces";
 import type { EnvVariableEntity } from "./interfaces/azure-table.interfaces";
@@ -292,7 +291,6 @@ export const resolveVariables = api(
     organizationId: string;
     environmentId?: string;
     workItemId?: string;
-    scope?: VariableScope;
     requiredVariables?: string[];
   }): Promise<VariableResolutionResponse> => {
     try {
@@ -300,14 +298,12 @@ export const resolveVariables = api(
         organizationId: req.organizationId,
         environmentId: req.environmentId,
         workItemId: req.workItemId,
-        scope: req.scope,
       });
 
-      const request: VariableResolutionRequest = {
+      const request: ResolveVariablesRequest = {
         organizationId: req.organizationId,
         environmentId: req.environmentId,
         workItemId: req.workItemId,
-        scope: req.scope,
         requiredVariables: req.requiredVariables,
       };
 

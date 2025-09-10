@@ -9,7 +9,7 @@ import type {
   OrganizationEntity,
   EnvironmentEntity,
 } from "./interfaces/azure-table.interfaces";
-import type { VariableResolutionRequest } from "./interfaces/variable-resolution.interfaces";
+import type { ResolveVariablesRequest } from "./interfaces/variable-resolution.interfaces";
 
 /**
  * Secrets Domain Service
@@ -267,11 +267,10 @@ export class SecretsService {
     workItemId?: string,
     requiredVariables?: string[],
   ): Promise<Record<string, string>> {
-    const request: VariableResolutionRequest = {
+    const request: ResolveVariablesRequest = {
       organizationId,
       environmentId,
       workItemId,
-      scope: "runtime",
       requiredVariables,
     };
 
@@ -310,11 +309,10 @@ export class SecretsService {
     organizationId: string,
   ): Promise<string> {
     // Resolve all variables (including secrets) for the workflow
-    const request: VariableResolutionRequest = {
+    const request: ResolveVariablesRequest = {
       organizationId,
       environmentId,
       workItemId,
-      scope: "all",
     };
 
     const response = await this.precedenceResolver.resolveVariables(request);

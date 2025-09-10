@@ -1,7 +1,7 @@
 import log from "encore.dev/log";
 import { APIError } from "encore.dev/api";
 import type {
-  VariableResolutionRequest,
+  ResolveVariablesRequest,
   VariableResolutionResponse,
   ResolvedVariable,
   VariablePrecedenceLevel,
@@ -33,14 +33,13 @@ export class VariablePrecedenceResolver {
    * Resolve variables for a specific scope with precedence rules
    */
   async resolveVariables(
-    request: VariableResolutionRequest,
+    request: ResolveVariablesRequest,
   ): Promise<VariableResolutionResponse> {
     try {
       log.info("Starting variable resolution", {
         organizationId: request.organizationId,
         environmentId: request.environmentId,
         workItemId: request.workItemId,
-        scope: request.scope,
       });
 
       // Collect variables from all precedence levels
@@ -53,10 +52,8 @@ export class VariablePrecedenceResolver {
       );
 
       // Filter by requested scope if specified
-      const filteredVariables = this.filterByScope(
-        resolvedVariables,
-        request.scope,
-      );
+      // Return all resolved variables since scope filtering is removed
+      const filteredVariables = resolvedVariables;
 
       const response: VariableResolutionResponse = {
         variables: filteredVariables,
@@ -90,11 +87,10 @@ export class VariablePrecedenceResolver {
     environmentId?: string,
     workItemId?: string,
   ): Promise<string | null> {
-    const request: VariableResolutionRequest = {
+    const request: ResolveVariablesRequest = {
       organizationId,
       environmentId,
       workItemId,
-      scope: "runtime",
     };
 
     const response = await this.resolveVariables(request);
@@ -112,11 +108,10 @@ export class VariablePrecedenceResolver {
     environmentId?: string,
     workItemId?: string,
   ): Promise<ResolvedVariable | null> {
-    const request: VariableResolutionRequest = {
+    const request: ResolveVariablesRequest = {
       organizationId,
       environmentId,
       workItemId,
-      scope: "all",
     };
 
     const response = await this.resolveVariables(request);
@@ -126,7 +121,7 @@ export class VariablePrecedenceResolver {
   // Private methods for resolution logic
 
   private async collectVariablesByPrecedence(
-    request: VariableResolutionRequest,
+    request: ResolveVariablesRequest,
   ): Promise<Map<VariablePrecedenceLevel, EnvVariableEntity[]>> {
     const variablesByPrecedence = new Map<
       VariablePrecedenceLevel,
@@ -304,19 +299,5 @@ export class VariablePrecedenceResolver {
     }
   }
 
-  private filterByScope(
-    variables: ResolvedVariable[],
-    scope?: VariableScope,
-  ): ResolvedVariable[] {
-    if (!scope || scope === "all") {
-      return variables;
-    }
 
-    if (scope === "runtime") {
-      // Runtime scope includes all non-secret variables
-      return variables.filter((v) => !v.isSecret);
-    }
-
-    return variables.filter((v) => v.scope === scope);
-  }
 }

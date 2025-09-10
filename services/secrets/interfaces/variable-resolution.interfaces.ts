@@ -6,7 +6,7 @@ export type VariableScope =
   | "workitem"
   | "runtime"
   | "workspace"
-  | "agent" 
+  | "agent"
   | "flow"
   | "all";
 
@@ -17,11 +17,10 @@ export type VariablePrecedenceLevel =
   | "environment"
   | "workitem";
 
-export interface VariableResolutionRequest {
+export interface ResolveVariablesRequest {
   organizationId: string;
   environmentId?: string;
   workItemId?: string;
-  scope?: VariableScope;
   requiredVariables?: string[]; // Optional list of required variable names
 }
 
@@ -43,7 +42,11 @@ export interface ResolveVariablesResponse {
 }
 
 // Default precedence as specified in TDD
-export const DEFAULT_VARIABLE_PRECEDENCE: VariableScope[] = ["flow", "agent", "workspace"];
+export const DEFAULT_VARIABLE_PRECEDENCE: VariableScope[] = [
+  "flow",
+  "agent",
+  "workspace",
+];
 
 export interface ResolvedVariable {
   name: string;
