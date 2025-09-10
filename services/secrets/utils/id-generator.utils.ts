@@ -10,6 +10,15 @@ import { v7 as uuidv7 } from "uuid";
  */
 export class IdGenerator {
   /**
+   * Validate if a string is a valid UUID v7 format
+   * UUID v7 format: xxxxxxxx-xxxx-7xxx-xxxx-xxxxxxxxxxxx
+   */
+  static isValidUUIDv7(uuid: string): boolean {
+    const uuidv7Regex =
+      /^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+    return uuidv7Regex.test(uuid);
+  }
+  /**
    * Generate a new UUID v7 for environment IDs
    */
   static generateEnvironmentId(): string {

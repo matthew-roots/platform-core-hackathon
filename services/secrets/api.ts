@@ -59,6 +59,21 @@ export const createEnvironment = api(
     req: CreateEnvironmentRequest,
   ): Promise<{ success: boolean; environmentId: string }> => {
     try {
+      // Validation 1: If environmentId is supplied, validate it as UUID v7 format
+      if (req.environmentId && !IdGenerator.isValidUUIDv7(req.environmentId)) {
+        throw APIError.invalidArgument(
+          "Invalid environmentId format. Must be a valid UUID v7.",
+        );
+      }
+
+      // Validation 2: Check that the name is unique
+      const isNameUnique = await tableClient.isEnvironmentNameUnique(req.name);
+      if (!isNameUnique) {
+        throw APIError.invalidArgument(
+          `Environment name '${req.name}' already exists. Please choose a different name.`,
+        );
+      }
+
       // Generate UUID v7 if environmentId not provided
       const environmentId =
         req.environmentId || IdGenerator.generateEnvironmentId();

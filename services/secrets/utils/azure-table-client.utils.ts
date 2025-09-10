@@ -209,6 +209,35 @@ export class AzureTableStorageClient {
     }
   }
 
+  /**
+   * Check if an environment with the given name already exists
+   */
+  async isEnvironmentNameUnique(name: string): Promise<boolean> {
+    try {
+      const entities = this.environmentsTable.listEntities<EnvironmentEntity>({
+        queryOptions: {
+          filter: odata`PartitionKey eq ${"ENV"} and Name eq ${name}`,
+        },
+      });
+
+      // Check if any entity exists with this name
+      for await (const _entity of entities) {
+        return false; // Name is not unique if we find any entity
+      }
+
+      return true; // Name is unique if no entities found
+    } catch (error: any) {
+      log.error("Error checking environment name uniqueness", {
+        name,
+        error: error.message,
+      });
+      throw new APIError(
+        ErrCode.Internal,
+        `Failed to check environment name uniqueness: ${error.message}`,
+      );
+    }
+  }
+
   // Variable operations
   async upsertVariable(entity: EnvVariableEntity): Promise<EnvVariableEntity> {
     try {
