@@ -5,7 +5,6 @@ import type {
   ResolveVariablesResponse,
   ResolvedVariable,
   VariablePrecedenceLevel,
-  VariableScope,
   EnvVariableScope,
 } from "../interfaces/variable-resolution.interfaces";
 import { DEFAULT_VARIABLE_PRECEDENCE } from "../interfaces/variable-resolution.interfaces";
@@ -197,9 +196,8 @@ export class VariablePrecedenceResolver {
           originalValue: decryptedValue,
           resolvedValue: decryptedValue, // TODO: Implement reference resolution
           precedenceLevel: this.mapScopeToLevel(scope),
-          scope: scope as VariableScope,
+          scope: scope as EnvVariableScope,
           isSecret: true, // All variables are treated as secrets for now
-          references: [], // TODO: Parse and resolve references
         });
       }
 
