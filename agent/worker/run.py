@@ -45,7 +45,12 @@ async def main() -> None:
 
 
 if __name__ == "__main__":
-    logging.basicConfig(level=logging.INFO)
+    # TODO: Standardize Logging
+    logging.basicConfig(
+        level=logging.INFO,
+        format="[%(asctime)s %(levelname).4s] [%(pathname)s:%(lineno)d] | %(message)s",
+        datefmt="%Y-%m-%d %H:%M:%S",
+    )
     loop = asyncio.new_event_loop()
     try:
         loop.run_until_complete(main())

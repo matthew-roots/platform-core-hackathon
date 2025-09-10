@@ -2,9 +2,10 @@ from datetime import timedelta
 from typing import Any
 
 from temporalio import workflow
+from temporalio.client import WorkflowExecutionStatus
 
 with workflow.unsafe.sandbox_unrestricted():
-    from automation_library import MODULE_MANIFEST
+    from custom_steps import MODULE_MANIFEST
     from dsl.models import (
         Workflow,
         TaskList,
@@ -63,9 +64,19 @@ class DSLWorkflow:
     def get_ref_history(self) -> list:
         return self.ref_history
 
+    @workflow.query
+    def get_workflow_status(self) -> list:
+        return self.child_workflow_ids
+
     @workflow.run
     async def run(self, input: DSLInput) -> dict[str, Any]:
         try:
+            self.child_workflow_ids = {
+                workflow.info().workflow_id: {
+                    "name": "main",
+                    "status": WorkflowExecutionStatus.RUNNING.name,
+                }
+            }
             self.logger.info("Running DSL workflow")
             self.handle_workflow_use()
             self.handle_workflow_input()
@@ -77,6 +88,9 @@ class DSLWorkflow:
         except DSLValidationError as e:
             self.state.error = str(e)
         finally:
+            self.child_workflow_ids[workflow.info().workflow_id]["status"] = (
+                WorkflowExecutionStatus.COMPLETED.name
+            )
             return self.state.variables
 
     async def execute_dsl(self):
@@ -281,10 +295,13 @@ class DSLWorkflow:
             and task.metadata
             and task.metadata.get("type") == "module"
         ):
-            # handle custom module (i.e. CallLLMWorkflow, FormatODRWorkflow, DocProcWorkflow)
+            # handle custom module (i.e. CallLLMWorkflow, FormatODRWorkflow, DocPrepWorkflow)
             workflow_id = workflow.info().workflow_id
             subflow_id = str(workflow.uuid4())
             this_id = f"{workflow_id}-module-{subflow_id}"
+
+            workflow.logger.info(f"Task metadata: {task.model_dump()}")
+            workflow.logger.info(f"Ref: {ref}")
 
             module_workflow = MODULE_MANIFEST.get(task.call)
 
@@ -293,12 +310,30 @@ class DSLWorkflow:
                 handle_task_import(ref, task, self.state, self.logger)
                 handle_task_input(ref, task, self.state, self.logger)
                 args = resolve_task_parameters(task.with_, self.state.variables)
-                module_output = await workflow.execute_child_workflow(
+                child_handle = await workflow.start_child_workflow(
                     workflow=module_workflow.run,
                     arg=args,
                     id=this_id,
                     task_queue=module_workflow.task_queue,
                 )
+                self.child_workflow_ids[child_handle.id] = {
+                    "name": ref.split("/").pop(),
+                    "status": WorkflowExecutionStatus.RUNNING.name,
+                    "outputs": None,
+                }
+
+                try:
+                    module_output = await child_handle
+                except Exception:
+                    self.child_workflow_ids[child_handle.id]["status"] = (
+                        WorkflowExecutionStatus.FAILED.name
+                    )
+                else:
+                    self.child_workflow_ids[child_handle.id]["status"] = (
+                        WorkflowExecutionStatus.COMPLETED.name
+                    )
+                    self.child_workflow_ids[child_handle.id]["outputs"] = module_output
+
                 # flush raw_input
                 self.state.clear_raw_values()
                 if module_output is None or isinstance(module_output, dict):

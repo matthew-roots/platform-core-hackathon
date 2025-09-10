@@ -5,8 +5,8 @@ from concurrent.futures import ThreadPoolExecutor
 from temporalio.worker import Worker
 
 from worker.client import get_temporal_client
-from .activities import run_ocr
-from .workflows import DocProcWorkflow
+from .activities import download_ocr_json, extract_with_llm
+from .workflows import LLMExtractionWorkflow
 from config import (
     TEMPORAL_MAX_CONCURRENT_WORKER_ACTIVITIES,
 )
@@ -22,20 +22,24 @@ async def main() -> None:
     with ThreadPoolExecutor(max_workers=max_concurrent_activities) as executor:
         async with Worker(
             client,
-            task_queue=DocProcWorkflow.task_queue,
-            workflows=[DocProcWorkflow],
-            activities=[run_ocr],
+            task_queue=LLMExtractionWorkflow.task_queue,
+            workflows=[LLMExtractionWorkflow],
+            activities=[download_ocr_json, extract_with_llm],
             activity_executor=executor,
             max_concurrent_activities=max_concurrent_activities,
         ):
             # Wait until interrupted
-            logger.warning("Worker started, ctrl+c to exit")
+            logger.warning("LLM Extraction Worker started, ctrl+c to exit")
             await interrupt_event.wait()
             logger.warning("Shutting down")
 
 
 if __name__ == "__main__":
-    logging.basicConfig(level=logging.INFO)
+    logging.basicConfig(
+        level=logging.INFO,
+        format="[%(asctime)s %(levelname).4s] [%(pathname)s:%(lineno)d] | %(message)s",
+        datefmt="%Y-%m-%d %H:%M:%S",
+    )
     loop = asyncio.new_event_loop()
     try:
         loop.run_until_complete(main())
