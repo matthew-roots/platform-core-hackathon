@@ -1,4 +1,6 @@
 import { useCallback, useMemo } from "react";
+import { DebugControls } from "./DebugControls";
+
 import { useLoaderData, useSearchParams } from "react-router";
 import {
   ReactFlow,
@@ -116,6 +118,7 @@ export default function Canvas() {
         fitView
         className="bg-gray-50"
       >
+        <DebugControls />
         <Controls />
         <MiniMap />
         <Background variant={BackgroundVariant.Dots} gap={20} size={1} />
