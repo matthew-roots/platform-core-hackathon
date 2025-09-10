@@ -3,7 +3,7 @@ import { appMeta } from "encore.dev";
 import log from "encore.dev/log";
 import type {
   ResolveVariablesRequest,
-  VariableResolutionResponse,
+  ResolveVariablesResponse,
   EnvVariableScope,
 } from "./interfaces/variable-resolution.interfaces";
 import type { EnvVariableEntity } from "./interfaces/azure-table.interfaces";
@@ -40,75 +40,33 @@ function buildScopeSuffix(
 }
 
 // API Types for requests and responses
-interface CreateOrganizationRequest {
-  organizationId: string;
+interface CreateEnvironmentRequest {
+  environmentId: string;
   name: string;
   createdBy: string;
 }
 
-// Organization Management APIs
+// Environment Management APIs
 
 /**
- * Create a new organization for secrets management
- */
-export const createOrganization = api(
-  { method: "POST", path: "/organizations", auth: true },
-  async (
-    req: CreateOrganizationRequest,
-  ): Promise<{ success: boolean; organizationId: string }> => {
-    try {
-      log.info("Creating organization", { organizationId: req.organizationId });
-
-      await tableClient.createOrganization({
-        PartitionKey: "ORG",
-        RowKey: req.organizationId,
-        Name: req.name,
-        EncryptionKeyRef: `mock-key-${req.organizationId}`,
-        CreatedAt: new Date(),
-      });
-
-      log.info("Organization created successfully", {
-        organizationId: req.organizationId,
-      });
-
-      return {
-        success: true,
-        organizationId: req.organizationId,
-      };
-    } catch (error) {
-      const e = error as Error;
-      log.error("Failed to create organization", {
-        organizationId: req.organizationId,
-        error: e.message,
-      });
-      throw APIError.internal("Failed to create organization", e);
-    }
-  },
-);
-
-/**
- * Create a new environment within an organization
+ * Create a new environment
  */
 export const createEnvironment = api(
   {
     method: "POST",
-    path: "/organizations/:organizationId/environments",
+    path: "/environments",
     auth: true,
   },
-  async (req: {
-    organizationId: string;
-    environmentId: string;
-    name: string;
-    createdBy: string;
-  }): Promise<{ success: boolean; environmentId: string }> => {
+  async (
+    req: CreateEnvironmentRequest,
+  ): Promise<{ success: boolean; environmentId: string }> => {
     try {
       log.info("Creating environment", {
-        organizationId: req.organizationId,
         environmentId: req.environmentId,
       });
 
       await tableClient.createEnvironment({
-        PartitionKey: req.organizationId,
+        PartitionKey: "ENV",
         RowKey: req.environmentId,
         Name: req.name,
         CreatedBy: req.createdBy,
@@ -116,7 +74,6 @@ export const createEnvironment = api(
       });
 
       log.info("Environment created successfully", {
-        organizationId: req.organizationId,
         environmentId: req.environmentId,
       });
 
@@ -127,7 +84,6 @@ export const createEnvironment = api(
     } catch (error) {
       const e = error as Error;
       log.error("Failed to create environment", {
-        organizationId: req.organizationId,
         environmentId: req.environmentId,
         error: e.message,
       });
@@ -144,11 +100,10 @@ export const createEnvironment = api(
 export const upsertVariable = api(
   {
     method: "PUT",
-    path: "/organizations/:organizationId/environments/:environmentId/variables",
+    path: "/environments/:environmentId/variables",
     auth: true,
   },
   async (req: {
-    organizationId: string;
     environmentId: string;
     scope: EnvVariableScope;
     key: string;
@@ -160,7 +115,6 @@ export const upsertVariable = api(
   }): Promise<{ success: boolean; version: number }> => {
     try {
       log.info("Upserting variable", {
-        organizationId: req.organizationId,
         environmentId: req.environmentId,
         scope: req.scope,
         key: req.key,
@@ -169,7 +123,6 @@ export const upsertVariable = api(
       // Encrypt the variable value
       const { encryptedValue, nonce } = await VariableEncryption.encryptValue(
         req.value,
-        req.organizationId,
       );
 
       // Create the variable entity
@@ -192,7 +145,6 @@ export const upsertVariable = api(
       const result = await tableClient.upsertVariable(variable);
 
       log.info("Variable upserted successfully", {
-        organizationId: req.organizationId,
         environmentId: req.environmentId,
         key: req.key,
         version: result.Version,
@@ -205,7 +157,6 @@ export const upsertVariable = api(
     } catch (error) {
       const e = error as Error;
       log.error("Failed to upsert variable", {
-        organizationId: req.organizationId,
         environmentId: req.environmentId,
         key: req.key,
         error: e.message,
@@ -221,10 +172,9 @@ export const upsertVariable = api(
 export const listVariables = api(
   {
     method: "GET",
-    path: "/organizations/:organizationId/environments/:environmentId/variables",
+    path: "/environments/:environmentId/variables",
   },
   async (req: {
-    organizationId: string;
     environmentId: string;
     scope?: Query<EnvVariableScope>;
     includeSecrets?: Query<boolean>;
@@ -238,7 +188,6 @@ export const listVariables = api(
   }> => {
     try {
       log.info("Listing variables", {
-        organizationId: req.organizationId,
         environmentId: req.environmentId,
         scope: req.scope,
       });
@@ -258,7 +207,6 @@ export const listVariables = api(
       }));
 
       log.info("Variables listed successfully", {
-        organizationId: req.organizationId,
         environmentId: req.environmentId,
         count: result.length,
       });
@@ -267,7 +215,6 @@ export const listVariables = api(
     } catch (error) {
       const e = error as Error;
       log.error("Failed to list variables", {
-        organizationId: req.organizationId,
         environmentId: req.environmentId,
         error: e.message,
       });
@@ -284,41 +231,42 @@ export const listVariables = api(
 export const resolveVariables = api(
   {
     method: "POST",
-    path: "/organizations/:organizationId/resolve",
+    path: "/environments/:environmentId/resolve",
     auth: true,
   },
   async (req: {
-    organizationId: string;
-    environmentId?: string;
-    workItemId?: string;
-    requiredVariables?: string[];
-  }): Promise<VariableResolutionResponse> => {
+    environmentId: string;
+    workspaceId?: string;
+    agentId?: string;
+    flowId?: string;
+  }): Promise<ResolveVariablesResponse> => {
     try {
       log.info("Resolving variables", {
-        organizationId: req.organizationId,
         environmentId: req.environmentId,
-        workItemId: req.workItemId,
+        workspaceId: req.workspaceId,
+        agentId: req.agentId,
+        flowId: req.flowId,
       });
 
       const request: ResolveVariablesRequest = {
-        organizationId: req.organizationId,
         environmentId: req.environmentId,
-        workItemId: req.workItemId,
-        requiredVariables: req.requiredVariables,
+        workspaceId: req.workspaceId,
+        agentId: req.agentId,
+        flowId: req.flowId,
       };
 
       const response = await precedenceResolver.resolveVariables(request);
 
       log.info("Variables resolved successfully", {
-        organizationId: req.organizationId,
-        totalCount: response.totalCount,
+        environmentId: req.environmentId,
+        envId: response.envId,
       });
 
       return response;
     } catch (error) {
       const e = error as Error;
       log.error("Failed to resolve variables", {
-        organizationId: req.organizationId,
+        environmentId: req.environmentId,
         error: e.message,
       });
       throw APIError.internal("Failed to resolve variables", e);

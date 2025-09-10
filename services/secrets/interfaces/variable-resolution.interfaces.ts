@@ -18,10 +18,10 @@ export type VariablePrecedenceLevel =
   | "workitem";
 
 export interface ResolveVariablesRequest {
-  organizationId: string;
-  environmentId?: string;
-  workItemId?: string;
-  requiredVariables?: string[]; // Optional list of required variable names
+  environmentId: string;
+  workspaceId?: string;
+  agentId?: string;
+  flowId?: string;
 }
 
 export interface VariableResolutionResponse {
@@ -33,16 +33,13 @@ export interface VariableResolutionResponse {
 }
 
 export interface ResolveVariablesResponse {
-  variables: ResolvedVariable[];
-  precedence?: VariableScope[]; // Defaults to ["flow","agent","workspace"]
-  precedenceApplied: boolean;
-  referencesResolved: boolean;
-  totalCount: number;
-  missingVariables?: string[];
+  envId: string;
+  resolved: Record<string, string>; // { "API_TOKEN": "plain" }
+  precedence: string[]; // ["flow","agent","workspace"]
 }
 
 // Default precedence as specified in TDD
-export const DEFAULT_VARIABLE_PRECEDENCE: VariableScope[] = [
+export const DEFAULT_VARIABLE_PRECEDENCE: string[] = [
   "flow",
   "agent",
   "workspace",

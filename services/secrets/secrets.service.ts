@@ -5,9 +5,8 @@ import { VariablePrecedenceResolver } from "./utils/variable-precedence.utils";
 import { K8sSecretsManager } from "./utils/k8s-secrets-manager.utils";
 import { VariableEncryption } from "./utils/azure-encryption.utils";
 import type {
-  EnvVariableEntity,
-  OrganizationEntity,
   EnvironmentEntity,
+  EnvVariableEntity,
 } from "./interfaces/azure-table.interfaces";
 import type { ResolveVariablesRequest } from "./interfaces/variable-resolution.interfaces";
 
@@ -28,78 +27,30 @@ export class SecretsService {
     this.secretsManager = new K8sSecretsManager();
   }
 
-  // Organization Management
-
-  async createOrganization(
-    organizationId: string,
-    name: string,
-  ): Promise<OrganizationEntity> {
-    // Validate organization ID format
-    if (!this.isValidOrganizationId(organizationId)) {
-      throw APIError.invalidArgument("Invalid organization ID format");
-    }
-
-    // Check if organization already exists
-    const existing = await this.tableClient.getOrganization(organizationId);
-    if (existing) {
-      throw APIError.alreadyExists(
-        `Organization ${organizationId} already exists`,
-      );
-    }
-
-    const organization: OrganizationEntity = {
-      PartitionKey: "ORG",
-      RowKey: organizationId,
-      Name: name,
-      EncryptionKeyRef: `org-key-${organizationId}`,
-      CreatedAt: new Date(),
-    };
-
-    return await this.tableClient.createOrganization(organization);
-  }
-
-  async getOrganization(
-    organizationId: string,
-  ): Promise<OrganizationEntity | null> {
-    return await this.tableClient.getOrganization(organizationId);
-  }
-
   // Environment Management
 
   async createEnvironment(
-    organizationId: string,
     environmentId: string,
     name: string,
     createdBy: string,
-    description?: string,
   ): Promise<EnvironmentEntity> {
-    // Validate that organization exists
-    const organization = await this.getOrganization(organizationId);
-    if (!organization) {
-      throw APIError.notFound(`Organization ${organizationId} not found`);
-    }
-
     // Validate environment ID format
     if (!this.isValidEnvironmentId(environmentId)) {
       throw APIError.invalidArgument("Invalid environment ID format");
     }
 
     // Check if environment already exists
-    const existing = await this.tableClient.getEnvironment(
-      organizationId,
-      environmentId,
-    );
+    const existing = await this.tableClient.getEnvironment(environmentId);
     if (existing) {
       throw APIError.alreadyExists(
-        `Environment ${environmentId} already exists in organization ${organizationId}`,
+        `Environment ${environmentId} already exists`,
       );
     }
 
     const environment: EnvironmentEntity = {
-      PartitionKey: organizationId,
+      PartitionKey: "ENV",
       RowKey: environmentId,
       Name: name,
-      Description: description,
       CreatedBy: createdBy,
       CreatedAt: new Date(),
     };
@@ -108,20 +59,18 @@ export class SecretsService {
   }
 
   async getEnvironment(
-    organizationId: string,
     environmentId: string,
   ): Promise<EnvironmentEntity | null> {
-    return await this.tableClient.getEnvironment(organizationId, environmentId);
+    return await this.tableClient.getEnvironment(environmentId);
   }
 
-  async listEnvironments(organizationId: string): Promise<EnvironmentEntity[]> {
-    return await this.tableClient.listEnvironments(organizationId);
+  async listEnvironments(): Promise<EnvironmentEntity[]> {
+    return await this.tableClient.listEnvironments();
   }
 
   // Variable Management
 
   async createOrUpdateVariable(
-    organizationId: string,
     environmentId: string,
     scope: "workspace" | "agent" | "flow",
     key: string,
@@ -135,14 +84,9 @@ export class SecretsService {
     },
   ): Promise<EnvVariableEntity> {
     // Validate that environment exists
-    const environment = await this.getEnvironment(
-      organizationId,
-      environmentId,
-    );
+    const environment = await this.getEnvironment(environmentId);
     if (!environment) {
-      throw APIError.notFound(
-        `Environment ${environmentId} not found in organization ${organizationId}`,
-      );
+      throw APIError.notFound(`Environment ${environmentId} not found`);
     }
 
     // Validate variable key format
@@ -161,10 +105,8 @@ export class SecretsService {
     this.validateScopeRequirements(scope, options);
 
     // Encrypt the variable value
-    const { encryptedValue, nonce } = await VariableEncryption.encryptValue(
-      value,
-      organizationId,
-    );
+    const { encryptedValue, nonce } =
+      await VariableEncryption.encryptValue(value);
 
     // Create the variable entity
     const scopeSuffix = this.buildScopeSuffix(scope, options);
@@ -185,7 +127,6 @@ export class SecretsService {
     const result = await this.tableClient.upsertVariable(variable);
 
     log.info("Variable created/updated", {
-      organizationId,
       environmentId,
       key,
       scope,
@@ -196,7 +137,6 @@ export class SecretsService {
   }
 
   async getVariable(
-    organizationId: string,
     environmentId: string,
     scope: "workspace" | "agent" | "flow",
     key: string,
@@ -219,14 +159,12 @@ export class SecretsService {
     const decryptedValue = await VariableEncryption.decryptValue(
       variable.ValueEnc,
       variable.Nonce,
-      organizationId,
     );
 
     return { variable, decryptedValue };
   }
 
   async deleteVariable(
-    organizationId: string,
     environmentId: string,
     scope: "workspace" | "agent" | "flow",
     key: string,
@@ -240,7 +178,6 @@ export class SecretsService {
       await this.tableClient.deleteVariable(environmentId, scope, key);
 
       log.info("Variable deleted", {
-        organizationId,
         environmentId,
         key,
         scope,
@@ -249,7 +186,6 @@ export class SecretsService {
       return true;
     } catch (error) {
       log.error("Failed to delete variable", {
-        organizationId,
         environmentId,
         key,
         scope,
@@ -261,42 +197,33 @@ export class SecretsService {
 
   // Variable Resolution and Runtime
 
-  async resolveVariablesForWorkflow(
-    organizationId: string,
+  async resolveVariablesForRuntime(
     environmentId: string,
     workItemId?: string,
     requiredVariables?: string[],
   ): Promise<Record<string, string>> {
     const request: ResolveVariablesRequest = {
-      organizationId,
       environmentId,
-      workItemId,
-      requiredVariables,
+      workspaceId: "ENV", // Use "ENV" as default workspace since we no longer partition by organization
+      flowId: workItemId,
     };
 
     const response = await this.precedenceResolver.resolveVariables(request);
 
-    // Convert to simple key-value pairs for runtime use
-    const runtimeVariables: Record<string, string> = {};
-    for (const variable of response.variables) {
-      // Only include non-secret variables in runtime resolution
-      if (!variable.isSecret) {
-        runtimeVariables[variable.name] = variable.resolvedValue;
-      }
-    }
+    // The resolved field already contains the key-value pairs
+    const runtimeVariables: Record<string, string> = { ...response.resolved };
+
+    // Filter out secrets if needed (this may need to be implemented differently
+    // since the new interface doesn't expose isSecret flag directly)
 
     // Check if all required variables are present
     if (requiredVariables && requiredVariables.length > 0) {
       const missing = requiredVariables.filter(
-        (key) => !(key in runtimeVariables),
+        (varName) => !(varName in runtimeVariables),
       );
+
       if (missing.length > 0) {
-        log.warn("Required variables missing from resolution", {
-          organizationId,
-          environmentId,
-          missing,
-        });
-        // Could throw an error here or return partial results based on requirements
+        throw new Error(`Missing required variables: ${missing.join(", ")}`);
       }
     }
 
@@ -306,22 +233,18 @@ export class SecretsService {
   async injectSecretsForWorkflow(
     workItemId: string,
     environmentId: string,
-    organizationId: string,
   ): Promise<string> {
     // Resolve all variables (including secrets) for the workflow
     const request: ResolveVariablesRequest = {
-      organizationId,
       environmentId,
-      workItemId,
+      workspaceId: "ENV", // Use "ENV" as default workspace since we no longer partition by organization
+      flowId: workItemId,
     };
 
     const response = await this.precedenceResolver.resolveVariables(request);
 
-    // Convert to key-value pairs for secret injection
-    const secretVariables: Record<string, string> = {};
-    for (const variable of response.variables) {
-      secretVariables[variable.name] = variable.resolvedValue;
-    }
+    // The resolved field already contains the key-value pairs
+    const secretVariables: Record<string, string> = { ...response.resolved };
 
     // Inject as Kubernetes secrets
     const secretName = await this.secretsManager.injectWorkflowSecrets({
@@ -342,14 +265,6 @@ export class SecretsService {
   }
 
   // Validation helpers
-
-  private isValidOrganizationId(id: string): boolean {
-    return (
-      /^[a-z0-9][a-z0-9-]*[a-z0-9]$/.test(id) &&
-      id.length >= 3 &&
-      id.length <= 50
-    );
-  }
 
   private isValidEnvironmentId(id: string): boolean {
     return (

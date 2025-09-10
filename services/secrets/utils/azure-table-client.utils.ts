@@ -195,13 +195,10 @@ export class AzureTableStorageClient {
     }
   }
 
-  async getEnvironment(
-    orgId: string,
-    envId: string,
-  ): Promise<EnvironmentEntity | null> {
+  async getEnvironment(envId: string): Promise<EnvironmentEntity | null> {
     try {
       const entity = await this.environmentsTable.getEntity<EnvironmentEntity>(
-        orgId,
+        "ENV", // Use "ENV" as partition key since we no longer partition by organization
         envId,
       );
 
@@ -219,7 +216,6 @@ export class AzureTableStorageClient {
       }
 
       log.error("Error getting environment", {
-        orgId,
         envId,
         error: error.message,
       });
@@ -230,11 +226,11 @@ export class AzureTableStorageClient {
     }
   }
 
-  async listEnvironments(orgId: string): Promise<EnvironmentEntity[]> {
+  async listEnvironments(): Promise<EnvironmentEntity[]> {
     try {
       const entities = this.environmentsTable.listEntities<EnvironmentEntity>({
         queryOptions: {
-          filter: odata`PartitionKey eq ${orgId}`,
+          filter: odata`PartitionKey eq ${"ENV"}`, // Use "ENV" as partition key since we no longer partition by organization
         },
       });
 
@@ -253,7 +249,6 @@ export class AzureTableStorageClient {
       return environments;
     } catch (error: any) {
       log.error("Error listing environments", {
-        orgId,
         error: error.message,
       });
       throw new APIError(

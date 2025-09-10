@@ -2,13 +2,14 @@ import log from "encore.dev/log";
 import { APIError } from "encore.dev/api";
 import type {
   ResolveVariablesRequest,
-  VariableResolutionResponse,
+  ResolveVariablesResponse,
   ResolvedVariable,
   VariablePrecedenceLevel,
   VariableScope,
-  VariableReference,
+  EnvVariableScope,
 } from "../interfaces/variable-resolution.interfaces";
-import type { EnvVariableEntity } from "../interfaces/azure-table.interfaces";
+import { DEFAULT_VARIABLE_PRECEDENCE } from "../interfaces/variable-resolution.interfaces";
+
 import { AzureTableStorageClient } from "./azure-table-client.utils";
 import { VariableEncryption } from "./azure-encryption.utils";
 
@@ -34,44 +35,53 @@ export class VariablePrecedenceResolver {
    */
   async resolveVariables(
     request: ResolveVariablesRequest,
-  ): Promise<VariableResolutionResponse> {
+  ): Promise<ResolveVariablesResponse> {
     try {
       log.info("Starting variable resolution", {
-        organizationId: request.organizationId,
         environmentId: request.environmentId,
-        workItemId: request.workItemId,
+        workspaceId: request.workspaceId,
+        agentId: request.agentId,
+        flowId: request.flowId,
       });
 
-      // Collect variables from all precedence levels
-      const allVariables = await this.collectVariablesByPrecedence(request);
+      // Initialize the resolved variables map
+      const resolved: Record<string, string> = {};
 
-      // Apply precedence rules and resolve references
-      const resolvedVariables = await this.applyPrecedenceAndResolveReferences(
-        allVariables,
-        request.organizationId,
-      );
+      // Apply precedence order: flow -> agent -> workspace
+      // Variables from higher precedence levels override lower ones
+      for (const scope of DEFAULT_VARIABLE_PRECEDENCE) {
+        const variables = await this.getVariablesForScope(
+          request.environmentId,
+          scope,
+          request.workspaceId,
+          request.agentId,
+          request.flowId,
+        );
 
-      // Filter by requested scope if specified
-      // Return all resolved variables since scope filtering is removed
-      const filteredVariables = resolvedVariables;
+        // Add variables that haven't been set by higher precedence
+        for (const variable of variables) {
+          if (!(variable.name in resolved)) {
+            resolved[variable.name] = variable.resolvedValue;
+          }
+        }
+      }
 
-      const response: VariableResolutionResponse = {
-        variables: filteredVariables,
-        precedenceApplied: true,
-        referencesResolved: true,
-        totalCount: filteredVariables.length,
+      const response: ResolveVariablesResponse = {
+        envId: request.environmentId,
+        resolved,
+        precedence: DEFAULT_VARIABLE_PRECEDENCE,
       };
 
       log.info("Variable resolution completed", {
-        totalVariables: response.totalCount,
-        organizationId: request.organizationId,
+        totalVariables: Object.keys(resolved).length,
+        environmentId: request.environmentId,
       });
 
       return response;
     } catch (error) {
       const e = error as Error;
       log.error("Variable resolution failed", {
-        organizationId: request.organizationId,
+        environmentId: request.environmentId,
         error: e.message,
       });
       throw APIError.internal("Variable resolution failed", e);
@@ -82,98 +92,61 @@ export class VariablePrecedenceResolver {
    * Resolve a single variable reference (for workflow runtime)
    */
   async resolveSingleVariable(
-    organizationId: string,
+    environmentId: string,
     variableName: string,
-    environmentId?: string,
-    workItemId?: string,
+    workspaceId?: string,
+    agentId?: string,
+    flowId?: string,
   ): Promise<string | null> {
     const request: ResolveVariablesRequest = {
-      organizationId,
       environmentId,
-      workItemId,
+      workspaceId,
+      agentId,
+      flowId,
     };
 
     const response = await this.resolveVariables(request);
-    const variable = response.variables.find((v) => v.name === variableName);
-
-    return variable?.resolvedValue || null;
+    return response.resolved[variableName] || null;
   }
 
   /**
    * Get variable precedence information (for debugging)
    */
   async getVariablePrecedence(
-    organizationId: string,
+    environmentId: string,
     variableName: string,
-    environmentId?: string,
-    workItemId?: string,
-  ): Promise<ResolvedVariable | null> {
+    workspaceId?: string,
+    agentId?: string,
+    flowId?: string,
+  ): Promise<string | null> {
     const request: ResolveVariablesRequest = {
-      organizationId,
       environmentId,
-      workItemId,
+      workspaceId,
+      agentId,
+      flowId,
     };
 
     const response = await this.resolveVariables(request);
-    return response.variables.find((v) => v.name === variableName) || null;
+    return response.resolved[variableName] || null;
   }
 
   // Private methods for resolution logic
 
-  private async collectVariablesByPrecedence(
-    request: ResolveVariablesRequest,
-  ): Promise<Map<VariablePrecedenceLevel, EnvVariableEntity[]>> {
-    const variablesByPrecedence = new Map<
-      VariablePrecedenceLevel,
-      EnvVariableEntity[]
-    >();
-
-    // Environment-specific variables
-    if (request.environmentId) {
-      // Get workspace-level variables (organization equivalent)
-      const workspaceVariables = await this.tableClient.listVariablesByScope(
-        request.environmentId,
-        "workspace",
-      );
-      variablesByPrecedence.set("organization", workspaceVariables);
-
-      // Get agent-level variables (environment equivalent)
-      const agentVariables = await this.tableClient.listVariablesByScope(
-        request.environmentId,
-        "agent",
-      );
-      variablesByPrecedence.set("environment", agentVariables);
-
-      // Get flow-level variables (workitem equivalent)
-      const flowVariables = await this.tableClient.listVariablesByScope(
-        request.environmentId,
-        "flow",
-      );
-      variablesByPrecedence.set("workitem", flowVariables);
-    }
-
-    return variablesByPrecedence;
-  }
-
-  private async applyPrecedenceAndResolveReferences(
-    variablesByPrecedence: Map<VariablePrecedenceLevel, EnvVariableEntity[]>,
-    organizationId: string,
+  private async getVariablesForScope(
+    environmentId: string,
+    scope: string,
+    workspaceId?: string,
+    agentId?: string,
+    flowId?: string,
   ): Promise<ResolvedVariable[]> {
-    // Create a map of final variables (highest precedence wins)
-    const finalVariables = new Map<
-      string,
-      { entity: EnvVariableEntity; precedence: VariablePrecedenceLevel }
-    >();
+    try {
+      const variables = await this.tableClient.listVariablesByScope(
+        environmentId,
+        scope as EnvVariableScope,
+      );
 
-    // Apply precedence: organization -> environment -> workitem (later overwrites earlier)
-    const precedenceOrder: VariablePrecedenceLevel[] = [
-      "organization",
-      "environment",
-      "workitem",
-    ];
+      const resolved: ResolvedVariable[] = [];
 
-    for (const level of precedenceOrder) {
-      const variables = variablesByPrecedence.get(level) || [];
       for (const variable of variables) {
         // Extract variable name from RowKey (format: "scope:key[:flowId|agentId|workspaceId]")
         const rowKeyParts =
@@ -184,120 +157,74 @@ export class VariablePrecedenceResolver {
           );
           continue;
         }
+
         const variableName = rowKeyParts[1];
-        finalVariables.set(variableName, {
-          entity: variable,
-          precedence: level,
-        });
-      }
-    }
 
-    // Convert to resolved variables and decrypt values
-    const resolvedVariables: ResolvedVariable[] = [];
-    for (const [variableName, { entity, precedence }] of finalVariables) {
-      const decryptedValue = await VariableEncryption.decryptValue(
-        entity.ValueEnc,
-        entity.Nonce,
-        organizationId,
-      );
-
-      // Determine if this is a secret based on naming convention or scope
-      const isSecret =
-        variableName.includes("SECRET") ||
-        variableName.includes("PASSWORD") ||
-        variableName.includes("TOKEN");
-
-      resolvedVariables.push({
-        name: variableName,
-        originalValue: decryptedValue,
-        resolvedValue: decryptedValue, // Will be updated during reference resolution
-        precedenceLevel: precedence,
-        scope: entity.Scope as VariableScope,
-        isSecret: isSecret,
-        references: this.extractReferences(decryptedValue),
-      });
-    }
-
-    // Resolve variable references
-    await this.resolveVariableReferences(resolvedVariables);
-
-    return resolvedVariables;
-  }
-
-  private extractReferences(value: string): VariableReference[] {
-    const references: VariableReference[] = [];
-    const referencePattern = /\$\{([A-Z_][A-Z0-9_]*)\}/g;
-    let match;
-
-    while ((match = referencePattern.exec(value)) !== null) {
-      references.push({
-        variableName: match[1],
-        fullMatch: match[0],
-        startIndex: match.index,
-        endIndex: match.index + match[0].length,
-      });
-    }
-
-    return references;
-  }
-
-  private async resolveVariableReferences(
-    variables: ResolvedVariable[],
-  ): Promise<void> {
-    const variableMap = new Map<string, ResolvedVariable>();
-    for (const variable of variables) {
-      variableMap.set(variable.name, variable);
-    }
-
-    // Resolve references using topological sort to handle dependencies
-    const resolved = new Set<string>();
-    const resolving = new Set<string>();
-
-    const resolveVariable = (variable: ResolvedVariable): string => {
-      if (resolved.has(variable.name)) {
-        return variable.resolvedValue;
-      }
-
-      if (resolving.has(variable.name)) {
-        // Circular dependency detected
-        log.warn("Circular dependency detected in variable references", {
-          variableName: variable.name,
-          chain: Array.from(resolving),
-        });
-        return variable.originalValue; // Fall back to original value
-      }
-
-      resolving.add(variable.name);
-
-      let resolvedValue = variable.originalValue;
-
-      // Replace each reference
-      for (const ref of variable.references) {
-        const referencedVariable = variableMap.get(ref.variableName);
-        if (referencedVariable) {
-          const referencedValue = resolveVariable(referencedVariable);
-          resolvedValue = resolvedValue.replace(ref.fullMatch, referencedValue);
-        } else {
-          log.warn("Variable reference not found", {
-            variableName: variable.name,
-            referencedVariable: ref.variableName,
-          });
-          // Keep the reference as-is if not found
+        // Check if this variable matches the current scope context
+        if (
+          scope === "flow" &&
+          flowId &&
+          rowKeyParts.length >= 3 &&
+          rowKeyParts[2] !== flowId
+        ) {
+          continue; // Skip if flow-scoped but doesn't match flowId
         }
+        if (
+          scope === "agent" &&
+          agentId &&
+          rowKeyParts.length >= 3 &&
+          rowKeyParts[2] !== agentId
+        ) {
+          continue; // Skip if agent-scoped but doesn't match agentId
+        }
+        if (
+          scope === "workspace" &&
+          workspaceId &&
+          rowKeyParts.length >= 3 &&
+          rowKeyParts[2] !== workspaceId
+        ) {
+          continue; // Skip if workspace-scoped but doesn't match workspaceId
+        }
+
+        // Decrypt the value
+        const decryptedValue = await VariableEncryption.decryptValue(
+          variable.ValueEnc || "",
+          variable.Nonce || "",
+        );
+
+        resolved.push({
+          name: variableName,
+          originalValue: decryptedValue,
+          resolvedValue: decryptedValue, // TODO: Implement reference resolution
+          precedenceLevel: this.mapScopeToLevel(scope),
+          scope: scope as VariableScope,
+          isSecret: true, // All variables are treated as secrets for now
+          references: [], // TODO: Parse and resolve references
+        });
       }
 
-      variable.resolvedValue = resolvedValue;
-      resolving.delete(variable.name);
-      resolved.add(variable.name);
-
-      return resolvedValue;
-    };
-
-    // Resolve all variables
-    for (const variable of variables) {
-      resolveVariable(variable);
+      return resolved;
+    } catch (error) {
+      const e = error as Error;
+      log.error("Failed to get variables for scope", {
+        environmentId,
+        scope,
+        error: e.message,
+      });
+      return [];
     }
   }
 
-
+  private mapScopeToLevel(scope: string): VariablePrecedenceLevel {
+    switch (scope) {
+      case "workspace":
+        return "organization";
+      case "agent":
+        return "environment";
+      case "flow":
+        return "workitem";
+      default:
+        return "organization";
+    }
+  }
 }
