@@ -2,7 +2,6 @@ import log from "encore.dev/log";
 import { APIError } from "encore.dev/api";
 import { AzureTableStorageClient } from "./utils/azure-table-client.utils";
 import { VariablePrecedenceResolver } from "./utils/variable-precedence.utils";
-import { K8sSecretsManager } from "./utils/k8s-secrets-manager.utils";
 import { VariableEncryption } from "./utils/azure-encryption.utils";
 import type {
   EnvironmentEntity,
@@ -19,12 +18,10 @@ import type { ResolveVariablesRequest } from "./interfaces/variable-resolution.i
 export class SecretsService {
   private tableClient: AzureTableStorageClient;
   private precedenceResolver: VariablePrecedenceResolver;
-  private secretsManager: K8sSecretsManager;
 
   constructor() {
     this.tableClient = new AzureTableStorageClient();
     this.precedenceResolver = new VariablePrecedenceResolver();
-    this.secretsManager = new K8sSecretsManager();
   }
 
   // Environment Management
@@ -228,40 +225,6 @@ export class SecretsService {
     }
 
     return runtimeVariables;
-  }
-
-  async injectSecretsForWorkflow(
-    workItemId: string,
-    environmentId: string,
-  ): Promise<string> {
-    // Resolve all variables (including secrets) for the workflow
-    const request: ResolveVariablesRequest = {
-      environmentId,
-      workspaceId: "ENV", // Use "ENV" as default workspace since we no longer partition by organization
-      flowId: workItemId,
-    };
-
-    const response = await this.precedenceResolver.resolveVariables(request);
-
-    // The resolved field already contains the key-value pairs
-    const secretVariables: Record<string, string> = { ...response.resolved };
-
-    // Inject as Kubernetes secrets
-    const secretName = await this.secretsManager.injectWorkflowSecrets({
-      workItemId,
-      secretName: `workflow-${workItemId}`,
-      environmentId,
-      variables: secretVariables,
-    });
-
-    log.info("Secrets injected for workflow", {
-      workItemId,
-      environmentId,
-      secretName,
-      variableCount: Object.keys(secretVariables).length,
-    });
-
-    return secretName;
   }
 
   // Validation helpers

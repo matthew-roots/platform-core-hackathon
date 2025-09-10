@@ -4,11 +4,9 @@ import log from "encore.dev/log";
 import { APIError, ErrCode } from "encore.dev/api";
 import { TableClient, TableEntity, odata } from "@azure/data-tables";
 import type {
-  OrganizationEntity,
   EnvironmentEntity,
   EnvVariableEntity,
   WorkItemEntity,
-  SecretExpirationEntity,
 } from "../interfaces/azure-table.interfaces";
 
 // Encore secrets for table storage configuration
@@ -24,11 +22,9 @@ const azureStorageConnectionString = secret(
  * - Production: Use Azure Table Storage connection string via Encore Cloud
  */
 export class AzureTableStorageClient {
-  private organizationsTable: TableClient;
   private environmentsTable: TableClient;
   private variablesTable: TableClient;
   private workItemsTable: TableClient;
-  private secretExpirationTable: TableClient;
 
   constructor() {
     // Use connection string from secrets configuration
@@ -44,12 +40,6 @@ export class AzureTableStorageClient {
       allowInsecureConnection: isLocalDevelopment, // Required for HTTP connections to Azurite in local dev
     };
 
-    // Initialize table clients using fromConnectionString method
-    this.organizationsTable = TableClient.fromConnectionString(
-      connectionString,
-      "organizations",
-      clientOptions,
-    );
     this.environmentsTable = TableClient.fromConnectionString(
       connectionString,
       "environments",
@@ -65,11 +55,6 @@ export class AzureTableStorageClient {
       "workitems",
       clientOptions,
     );
-    this.secretExpirationTable = TableClient.fromConnectionString(
-      connectionString,
-      "secretexpiration",
-      clientOptions,
-    );
 
     // Initialize tables (create if they don't exist)
     this.initializeTables();
@@ -82,11 +67,9 @@ export class AzureTableStorageClient {
     try {
       // Create tables if they don't exist
       await Promise.all([
-        this.organizationsTable.createTable(),
         this.environmentsTable.createTable(),
         this.variablesTable.createTable(),
         this.workItemsTable.createTable(),
-        this.secretExpirationTable.createTable(),
       ]);
 
       log.info("Azure Table Storage tables initialized successfully");
@@ -97,68 +80,6 @@ export class AzureTableStorageClient {
           error: error.message,
         });
       }
-    }
-  }
-
-  // Organization operations
-  async createOrganization(
-    entity: OrganizationEntity,
-  ): Promise<OrganizationEntity> {
-    try {
-      const tableEntity: TableEntity<OrganizationEntity> = {
-        partitionKey: entity.PartitionKey,
-        rowKey: entity.RowKey,
-        ...entity,
-      };
-
-      await this.organizationsTable.createEntity(tableEntity);
-
-      log.info("Organization created successfully", {
-        orgId: entity.RowKey,
-        name: entity.Name,
-      });
-
-      return entity;
-    } catch (error: any) {
-      log.error("Error creating organization", {
-        orgId: entity.RowKey,
-        error: error.message,
-      });
-      throw new APIError(
-        ErrCode.Internal,
-        `Failed to create organization: ${error.message}`,
-      );
-    }
-  }
-
-  async getOrganization(orgId: string): Promise<OrganizationEntity | null> {
-    try {
-      const entity =
-        await this.organizationsTable.getEntity<OrganizationEntity>(
-          "ORG",
-          orgId,
-        );
-
-      return {
-        PartitionKey: "ORG",
-        RowKey: entity.rowKey as string,
-        Name: entity.Name as string,
-        EncryptionKeyRef: entity.EncryptionKeyRef as string,
-        CreatedAt: entity.CreatedAt as Date,
-      };
-    } catch (error: any) {
-      if (error?.statusCode === 404) {
-        return null;
-      }
-
-      log.error("Error getting organization", {
-        orgId,
-        error: error.message,
-      });
-      throw new APIError(
-        ErrCode.Internal,
-        `Failed to get organization: ${error.message}`,
-      );
     }
   }
 
@@ -475,168 +396,6 @@ export class AzureTableStorageClient {
       throw new APIError(
         ErrCode.Internal,
         `Failed to list work items: ${error.message}`,
-      );
-    }
-  }
-
-  // Secret expiration operations
-  async createSecretExpiration(
-    entity: SecretExpirationEntity,
-  ): Promise<SecretExpirationEntity> {
-    try {
-      const tableEntity: TableEntity<SecretExpirationEntity> = {
-        partitionKey: entity.PartitionKey,
-        rowKey: entity.RowKey,
-        ...entity,
-      };
-
-      await this.secretExpirationTable.createEntity(tableEntity);
-
-      log.info("Secret expiration created successfully", {
-        secretName: entity.RowKey,
-        expiresAt: entity.ExpiresAt,
-        workItemId: entity.WorkItemId,
-      });
-
-      return entity;
-    } catch (error: any) {
-      log.error("Error creating secret expiration", {
-        secretName: entity.RowKey,
-        error: error.message,
-      });
-      throw new APIError(
-        ErrCode.Internal,
-        `Failed to create secret expiration: ${error.message}`,
-      );
-    }
-  }
-
-  async queryExpiredSecrets(
-    currentTime: Date,
-  ): Promise<SecretExpirationEntity[]> {
-    try {
-      const entities =
-        this.secretExpirationTable.listEntities<SecretExpirationEntity>({
-          queryOptions: {
-            filter: odata`PartitionKey eq 'SECRET_EXPIRATION' and ExpiresAt le datetime'${currentTime.toISOString()}' and (CleanedUp eq false or CleanedUp eq null)`,
-          },
-        });
-
-      const expiredSecrets: SecretExpirationEntity[] = [];
-      for await (const entity of entities) {
-        expiredSecrets.push({
-          PartitionKey: "SECRET_EXPIRATION",
-          RowKey: entity.rowKey as string,
-          ExpiresAt: entity.ExpiresAt as Date,
-          WorkItemId: entity.WorkItemId as string,
-          SecretPath: entity.SecretPath as string | undefined,
-          OrganizationId: entity.OrganizationId as string | undefined,
-          EnvironmentId: entity.EnvironmentId as string | undefined,
-          CreatedAt: entity.CreatedAt as Date,
-          CleanedUp: entity.CleanedUp as boolean | undefined,
-          CleanupAttempts: entity.CleanupAttempts as number | undefined,
-          LastCleanupError: entity.LastCleanupError as string | undefined,
-        });
-      }
-
-      return expiredSecrets;
-    } catch (error: any) {
-      log.error("Error querying expired secrets", {
-        currentTime: currentTime.toISOString(),
-        error: error.message,
-      });
-      throw new APIError(
-        ErrCode.Internal,
-        `Failed to query expired secrets: ${error.message}`,
-      );
-    }
-  }
-
-  async markSecretCleaned(
-    secretName: string,
-    cleanupSuccess: boolean = true,
-    errorMessage?: string,
-  ): Promise<void> {
-    try {
-      // Get the existing entity to update it
-      const existingEntity =
-        await this.secretExpirationTable.getEntity<SecretExpirationEntity>(
-          "SECRET_EXPIRATION",
-          secretName,
-        );
-
-      // Update the entity with cleanup information
-      const updatedEntity = {
-        ...existingEntity,
-        partitionKey: "SECRET_EXPIRATION",
-        rowKey: secretName,
-        CleanedUp: cleanupSuccess,
-        CleanupAttempts: ((existingEntity.CleanupAttempts as number) || 0) + 1,
-        LastCleanupError:
-          !cleanupSuccess && errorMessage ? errorMessage : undefined,
-      };
-
-      await this.secretExpirationTable.updateEntity(updatedEntity);
-
-      log.info("Secret expiration marked as cleaned", {
-        secretName,
-        success: cleanupSuccess,
-        attempts: updatedEntity.CleanupAttempts,
-      });
-    } catch (error: any) {
-      if (error?.statusCode === 404) {
-        log.warn("Secret expiration not found for cleanup marking", {
-          secretName,
-        });
-        return;
-      }
-
-      log.error("Failed to mark secret as cleaned", {
-        secretName,
-        error: error.message,
-      });
-      throw new APIError(
-        ErrCode.Internal,
-        `Failed to update secret status: ${error.message}`,
-      );
-    }
-  }
-
-  async getSecretExpiration(
-    secretName: string,
-  ): Promise<SecretExpirationEntity | null> {
-    try {
-      const entity =
-        await this.secretExpirationTable.getEntity<SecretExpirationEntity>(
-          "SECRET_EXPIRATION",
-          secretName,
-        );
-
-      return {
-        PartitionKey: "SECRET_EXPIRATION",
-        RowKey: entity.RowKey as string,
-        ExpiresAt: entity.ExpiresAt as Date,
-        WorkItemId: entity.WorkItemId as string,
-        SecretPath: entity.SecretPath as string | undefined,
-        OrganizationId: entity.OrganizationId as string | undefined,
-        EnvironmentId: entity.EnvironmentId as string | undefined,
-        CreatedAt: entity.CreatedAt as Date,
-        CleanedUp: entity.CleanedUp as boolean | undefined,
-        CleanupAttempts: entity.CleanupAttempts as number | undefined,
-        LastCleanupError: entity.LastCleanupError as string | undefined,
-      };
-    } catch (error: any) {
-      if (error?.statusCode === 404) {
-        return null;
-      }
-
-      log.error("Error getting secret expiration", {
-        secretName,
-        error: error.message,
-      });
-      throw new APIError(
-        ErrCode.Internal,
-        `Failed to get secret expiration: ${error.message}`,
       );
     }
   }

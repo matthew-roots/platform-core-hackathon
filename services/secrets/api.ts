@@ -7,16 +7,13 @@ import type {
   EnvVariableScope,
 } from "./interfaces/variable-resolution.interfaces";
 import type { EnvVariableEntity } from "./interfaces/azure-table.interfaces";
-import type { WorkflowSecretInjection } from "./interfaces/k8s-secrets.interfaces";
 import { AzureTableStorageClient } from "./utils/azure-table-client.utils";
 import { VariablePrecedenceResolver } from "./utils/variable-precedence.utils";
-import { K8sSecretsManager } from "./utils/k8s-secrets-manager.utils";
 import { VariableEncryption } from "./utils/azure-encryption.utils";
 
 // Initialize utility classes
 const tableClient = new AzureTableStorageClient();
 const precedenceResolver = new VariablePrecedenceResolver();
-const secretsManager = new K8sSecretsManager();
 
 // Helper functions
 /**
@@ -270,82 +267,6 @@ export const resolveVariables = api(
         error: e.message,
       });
       throw APIError.internal("Failed to resolve variables", e);
-    }
-  },
-);
-
-// Kubernetes Secrets Integration APIs
-
-/**
- * Inject variables as Kubernetes secrets for workflow execution
- */
-export const injectWorkflowSecrets = api(
-  { method: "POST", path: "/workflows/:workItemId/secrets", auth: true },
-  async (req: {
-    workItemId: string;
-    environmentId: string;
-    variables: Record<string, string>;
-    ttlMinutes?: number;
-  }): Promise<{ success: boolean; secretName: string }> => {
-    try {
-      log.info("Injecting workflow secrets", {
-        workItemId: req.workItemId,
-        environmentId: req.environmentId,
-        variableCount: Object.keys(req.variables).length,
-      });
-
-      const injection: WorkflowSecretInjection = {
-        workItemId: req.workItemId,
-        secretName: `workflow-${req.workItemId}`,
-        environmentId: req.environmentId,
-        variables: req.variables,
-      };
-
-      const secretName = await secretsManager.injectWorkflowSecrets(injection);
-
-      log.info("Workflow secrets injected successfully", {
-        workItemId: req.workItemId,
-        secretName,
-      });
-
-      return {
-        success: true,
-        secretName,
-      };
-    } catch (error) {
-      const e = error as Error;
-      log.error("Failed to inject workflow secrets", {
-        workItemId: req.workItemId,
-        error: e.message,
-      });
-      throw APIError.internal("Failed to inject workflow secrets", e);
-    }
-  },
-);
-
-/**
- * Cleanup workflow secrets after execution
- */
-export const cleanupWorkflowSecrets = api(
-  { method: "DELETE", path: "/workflows/:workItemId/secrets", auth: true },
-  async (req: { workItemId: string }): Promise<{ success: boolean }> => {
-    try {
-      log.info("Cleaning up workflow secrets", { workItemId: req.workItemId });
-
-      await secretsManager.cleanupWorkflowSecrets(req.workItemId);
-
-      log.info("Workflow secrets cleaned up successfully", {
-        workItemId: req.workItemId,
-      });
-
-      return { success: true };
-    } catch (error) {
-      const e = error as Error;
-      log.error("Failed to cleanup workflow secrets", {
-        workItemId: req.workItemId,
-        error: e.message,
-      });
-      throw APIError.internal("Failed to cleanup workflow secrets", e);
     }
   },
 );
