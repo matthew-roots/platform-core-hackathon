@@ -1,8 +1,9 @@
 from datetime import timedelta
-from typing import Any
+from typing import Any, Sequence
 
 from temporalio import workflow
 from temporalio.client import WorkflowExecutionStatus
+from temporalio.common import RawValue
 
 with workflow.unsafe.sandbox_unrestricted():
     from custom_steps import MODULE_MANIFEST
@@ -55,6 +56,25 @@ class DSLWorkflow:
         self.current_ref = None
         self.ref_history = []
         self.logger = workflow.logger
+        self.__hitl_approved = False
+        self.__hitl_approval_code = None
+
+    @workflow.signal(dynamic=True)
+    def dynamic_signal(self, name: str, args: Sequence[RawValue]) -> None:
+        self.logger.warning(f"Received unhandled signal: {name} with args: {args}")
+
+    @workflow.signal
+    def hitl_approve(self, approval_code: str = None) -> None:
+        # Called by your app/service when the human approves
+        if self.__hitl_approval_code is None:
+            self.logger.warning("HITL approval code not set, ignoring approval signal.")
+            return
+        if self.__hitl_approval_code != approval_code:
+            self.logger.warning(
+                "HITL approval code does not match, ignoring approval signal."
+            )
+            return
+        self.__hitl_approved = True
 
     @workflow.query
     def get_current_ref(self) -> str:
@@ -164,6 +184,18 @@ class DSLWorkflow:
         if ref:
             self.current_ref = ref
             self.ref_history.append(ref)
+
+        # TODO: move to own custom dsl task type handler
+        if (
+            task.metadata
+            and task.metadata.get("hitl")
+            and task.metadata.get("approval_code")
+        ):
+            self.__hitl_approval_code = task.metadata.get("approval_code")
+            await workflow.wait_condition(lambda: self.__hitl_approved)
+            # re-arm HITL state
+            self.__hitl_approved = False
+            self.__hitl_approval_code = None
 
         if isinstance(task, DoTask):
             this_ref = f"{ref}/do" if ref else "/do"
