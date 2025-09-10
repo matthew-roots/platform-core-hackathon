@@ -243,8 +243,9 @@ model Tenant {
   deletedAt DateTime? @map("deleted_at") @db.Timestamptz(6)
   deletedBy String?   @map("deleted_by") @db.Uuid
 
-  projects Project[]
-  users    ProjectUser[]
+  projects  Project[]
+  users     ProjectUser[]
+  schedules Schedule[]
 
   @@unique(name: "tenantNameUnique", [name, deletedAt], map: "tenants_name_unique")
   @@map("tenants")
@@ -305,15 +306,15 @@ model Org {
 }
 
 model Workspace {
-  id          String  @id @default(uuid(7)) @db.Uuid
-  orgId       String  @map("org_id") @db.Uuid
-  name        String  @db.VarChar(255)
-  description String? @db.Text
+  id          String   @id @default(uuid(7)) @db.Uuid
+  orgId       String   @map("org_id") @db.Uuid
+  name        String   @db.VarChar(255)
+  description String?  @db.Text
   createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
-  
+
   org   Org    @relation(fields: [orgId], references: [id])
   files File[]
-  
+
   @@unique([orgId, name], name: "workspaceNameUnique")
   @@index([orgId])
   @@map("workspaces")
@@ -330,15 +331,15 @@ model File {
   mimeType         String       @map("mime_type") @db.VarChar(255)
   storageUri       String       @map("storage_uri") @db.Text
   checksum         String       @db.VarChar(128)
-  pageCount        Int          @map("page_count") @default(0)
+  pageCount        Int          @default(0) @map("page_count")
   fileSize         BigInt       @map("file_size")
   status           FileStatus
   metadata         Json         @db.JsonB
   uploadedAt       DateTime     @default(now()) @map("uploaded_at") @db.Timestamptz(6)
   processedAt      DateTime?    @map("processed_at") @db.Timestamptz(6)
-  
+
   workspace Workspace @relation(fields: [workspaceId], references: [id])
-  
+
   @@index([workspaceId])
   @@index([category])
   @@index([status])
@@ -379,4 +380,32 @@ model Flow {
 
   @@map("flows")
   @@schema("workflow")
+}
+
+model Schedule {
+  id           String  @id @default(uuid(7)) @db.Uuid
+  tenantId     String  @map("tenant_id") @db.Uuid
+  flowId       String? @map("flow_id") @db.Uuid // Foreign key to flow table (when it exists)
+  isActive     Boolean @default(true) @map("is_active")
+  temporalName String? @map("temporal_name") @db.VarChar(255) // Name of the schedule in Temporal
+
+  // JSONB configuration stores: spec, action, policies, memo, searchAttributes
+  configuration Json @db.JsonB
+
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy String    @map("created_by") @db.Uuid
+  updatedAt DateTime? @updatedAt @map("updated_at") @db.Timestamptz(6)
+  updatedBy String?   @map("updated_by") @db.Uuid
+  deletedAt DateTime? @map("deleted_at") @db.Timestamptz(6)
+  deletedBy String?   @map("deleted_by") @db.Uuid
+
+  tenant Tenant @relation(fields: [tenantId], references: [id])
+
+  @@index([tenantId])
+  @@index([flowId])
+  @@index([isActive])
+  @@index([temporalName])
+  @@index([deletedAt])
+  @@map("schedules")
+  @@schema("tenant")
 }
