@@ -5,6 +5,7 @@ import type {
   VariableResolutionRequest,
   VariableResolutionResponse,
   VariableScope,
+  EnvVariableScope,
 } from "./interfaces/variable-resolution.interfaces";
 import type { EnvVariableEntity } from "./interfaces/azure-table.interfaces";
 import type { WorkflowSecretInjection } from "./interfaces/k8s-secrets.interfaces";
@@ -23,7 +24,7 @@ const secretsManager = new K8sSecretsManager();
  * Build scope suffix for RowKey based on variable scope
  */
 function buildScopeSuffix(
-  scope: "workspace" | "agent" | "flow",
+  scope: EnvVariableScope,
   agentId?: string,
   flowId?: string,
 ): string {
@@ -150,7 +151,7 @@ export const upsertVariable = api(
   async (req: {
     organizationId: string;
     environmentId: string;
-    scope: "workspace" | "agent" | "flow";
+    scope: EnvVariableScope;
     key: string;
     value: string;
     workspaceId?: string;
@@ -226,7 +227,7 @@ export const listVariables = api(
   async (req: {
     organizationId: string;
     environmentId: string;
-    scope?: Query<"workspace" | "agent" | "flow">;
+    scope?: Query<EnvVariableScope>;
     includeSecrets?: Query<boolean>;
   }): Promise<{
     variables: Array<{

@@ -6,6 +6,9 @@ export type VariableScope =
   | "workitem"
   | "runtime"
   | "all";
+
+export type EnvVariableScope = "workspace" | "agent" | "flow";
+
 export type VariablePrecedenceLevel =
   | "organization"
   | "environment"
