@@ -41,11 +41,6 @@ do:
           tenant_id: "${ .tenant_id }"
           msgraph_user: "${ .msgraph_user }"
           msgraph_inbox: "${ .msgraph_inbox }"
-          # these will be available anywhere in the workflow as
-          # $context.client_id
-          # $context.tenant_id
-          # $context.msgraph_user
-          # $context.msgraph_inbox
   - getToken:
       call: http
       with:
@@ -105,66 +100,97 @@ do:
               as:
                 email: "${ . | pick(.id, .subject, .hasAttachments, .conversationId, .sentDateTime) }"
 
-        # - formatEmail:
-        #     input:
-        #       from:
-        #         email: '${ .email }'
-        #     run:
-        #       script:
-        #         language: python
-        #         arguments:
-        #           this_email: '${ $input.email }'
-        #         code: |
-        #           import json
-        #           this_email['labelName'] = f"{this_email['subject'][:100]} @ {this_email['sentDateTime']}"
-        #           print(json.dumps(this_email))
-        #       return: all
-        #     export:
-        #       as:
-        #         email: '${ .stdout  | fromjson }'
+        - formatEmail:
+            input:
+              from:
+                email: "${ .email }"
+            run:
+              script:
+                language: python
+                arguments:
+                  this_email: "${ $input.email }"
+                code: |
+                  import json
+                  this_email['labelName'] = f"{this_email['subject'][:100]} @ {this_email['sentDateTime']}"
+                  print(json.dumps(this_email))
+              return: all
+            export:
+              as:
+                email: "${ .stdout  | fromjson }"
 
-        # - addWorkItem:
-        #     call: http
-        #     with:
-        #       method: post
-        #       endpoint: 'https://postman-echo.com/post'
-        #       headers:
-        #         step: addWorkItem
+        - downloadEmail:
+            call: http
+            input:
+              from:
+                access_token: "${ $context.access_token }"
+                msgraph_user: "${ $context.msgraph_user }"
+                msgraph_inbox: "${ $context.msgraph_inbox }"
+                email_id: "${ $context.email.id }"
+            with:
+              method: get
+              endpoint: ${ "https://graph.microsoft.com/v1.0/users/\($input.msgraph_user)/messages/\($input.email_id)/$value" }
+              headers:
+                Prefer: IdType="ImmutableId"
+                Authorization: ${ "Bearer \($input.access_token)" }
+              output: raw
+            output:
+              as:
+                email_file: "${ . }"
 
-        # - moveEmailtoFolder:
-        #     call: http
-        #     with:
-        #       method: post
-        #       endpoint: 'https://postman-echo.com/post'
-        #       headers:
-        #         step: moveEmail
+        - fileUpload:
+            call: http
+            with:
+              method: post
+              endpoint: http://host.docker.internal:4000/files/upload
+              headers:
+                Content-Type: application/json
+              body:
+                filename": "test_email.eml"
+                mimeType": "message/rfc822"
+                filename: "test_email.eml.pdf"
+                mimeType: "application/pdf"
+                organizationId: "00000000-f3d1-4bf6-aacb-fc2a689be561"
+                workspaceId: "00000000-f509-4633-8dbc-ce65c58c60ee"
+                fileData: ${ .email_file }
+            output:
+              as:
+                upload_response: "${ . }"
 
-        # - getWorkItem:
-        #     call: http
-        #     with:
-        #       method: post
-        #       endpoint: 'https://postman-echo.com/post'
-        #       headers:
-        #         step: getWorkItem
+        - setBlobUrl:
+            set:
+              blob_url: http://host.docker.internal:10000/devstoreaccount1/uploads/67400ee1-39dd-4e68-945e-6d52c4b84597.pdf
 
-        # - downloadEmail:
-        #     call: http
-        #     input:
-        #       from:
-        #         access_token: '${ $context.access_token }'
-        #         msgraph_user: '${ $context.msgraph_user }'
-        #         msgraph_inbox: '${ $context.msgraph_inbox }'
-        #         email_id: '${ $context.email.id }'
-        #     with:
-        #       method: get
-        #       endpoint: ${ "https://graph.microsoft.com/v1.0/users/\($input.msgraph_user)/messages/\($input.email_id)/$value" }
-        #       headers:
-        #         Prefer: IdType="ImmutableId"
-        #         Authorization: ${ "Bearer \($input.access_token)" }
-        #       output: raw
-        #     output:
-        #       as:
-        #         email_file: '${ . }'
+        - callDocPrep:
+            call: doc_prep:1.0.0
+            with:
+              file: ${ .blob_url }
+            output:
+              as:
+                ocr_results: ${ . }
+            metadata:
+              type: "module"
+
+        - callLLMExtraction:
+            call: llm_extraction:1.0.0
+            with:
+              json_files: ${ .ocr_results.json_files }
+              prompt: "Extract the following information from this document"
+              fields:
+                - key: "date"
+                  description: "The date of the document"
+                  field_type: "date"
+                - key: "amount"
+                  description: "The total amount or value"
+                  field_type: "number"
+                - key: "vendor"
+                  description: "The vendor or supplier name"
+                  field_type: "string"
+            export:
+              as:
+                extraction_results: ${ . }
+            metadata:
+              type: "module"
+
         - igptFNOL:
             run:
               script:
@@ -238,70 +264,4 @@ do:
               description: |
                 HTTP: Claim Creation (Guidewire)
 
-        # - docIntake:
-        #     call: http
-        #     with:
-        #       method: post
-        #       endpoint: 'https://postman-echo.com/post'
-        #       headers:
-        #         step: docIntake
-        # - addWorkItemDocument:
-        #     call: http
-        #     with:
-        #       method: post
-        #       endpoint: 'https://postman-echo.com/post'
-        #       headers:
-        #         step: addWorkItemDocument
-        # - checkStatusLoop:
-        #     for:
-        #       each: checkAttempt
-        #       in: '${ [ range(3) ] }'
-        #     while: '${ .packageData.status == 1 or .packageData.status == 8 }'
-        #     do:
-        #       - docCheckStatus:
-        #           call: http
-        #           with:
-        #             method: post
-        #             endpoint: 'https://postman-echo.com/post'
-        #             headers:
-        #               step: docCheckStatus
-        #       - simpleWait:
-        #           wait:
-        #             seconds: 10
-        # - formatResults:
-        #     run:
-        #       script:
-        #         language: python
-        #         arguments:
-        #           email: '${ .this_email }'
-        #         code: |
-        #           print(email)
-        #           print("Combine package details and email data")
-        #       return: all
-        #     output:
-        #       as:
-        #         all: '${ . }'
-        # - updateWorkItem:
-        #     do:
-        #       - setWorkItemData:
-        #           call: http
-        #           with:
-        #             method: post
-        #             endpoint: 'https://postman-echo.com/post'
-        #             headers:
-        #               step: setWorkItemData
-        #       - setWorkItemTags:
-        #           call: http
-        #           with:
-        #             method: post
-        #             endpoint: 'https://postman-echo.com/post'
-        #             headers:
-        #               step: setWorkItemData
-        #       - setWorkItemStatus:
-        #           call: http
-        #           with:
-        #             method: post
-        #             endpoint: 'https://postman-echo.com/post'
-        #             headers:
-        #               step: setWorkItemData
       then: exit
