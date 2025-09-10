@@ -21,14 +21,14 @@ const precedenceResolver = new VariablePrecedenceResolver();
  */
 function buildScopeSuffix(
   scope: EnvVariableScope,
-  agentId?: string,
+  projectId?: string,
   flowId?: string,
 ): string {
   switch (scope) {
     case "workspace":
       return "";
-    case "agent":
-      return agentId ? `:${agentId}` : "";
+    case "project":
+      return projectId ? `:${projectId}` : "";
     case "flow":
       return flowId ? `:${flowId}` : "";
     default:
@@ -106,7 +106,7 @@ export const upsertVariable = api(
     key: string;
     value: string;
     workspaceId?: string;
-    agentId?: string;
+    projectId?: string;
     flowId?: string;
     createdBy: string;
   }): Promise<{ success: boolean; version: number }> => {
@@ -123,14 +123,18 @@ export const upsertVariable = api(
       );
 
       // Create the variable entity
-      const scopeSuffix = buildScopeSuffix(req.scope, req.agentId, req.flowId);
+      const scopeSuffix = buildScopeSuffix(
+        req.scope,
+        req.projectId,
+        req.flowId,
+      );
 
       const variable: EnvVariableEntity = {
         PartitionKey: req.environmentId,
         RowKey: `${req.scope}:${req.key}${scopeSuffix}`,
         Scope: req.scope,
         WorkspaceId: req.workspaceId,
-        AgentId: req.agentId,
+        ProjectId: req.projectId,
         FlowId: req.flowId,
         ValueEnc: encryptedValue,
         Nonce: nonce,
@@ -234,21 +238,21 @@ export const resolveVariables = api(
   async (req: {
     environmentId: string;
     workspaceId?: string;
-    agentId?: string;
+    projectId?: string;
     flowId?: string;
   }): Promise<ResolveVariablesResponse> => {
     try {
       log.info("Resolving variables", {
         environmentId: req.environmentId,
         workspaceId: req.workspaceId,
-        agentId: req.agentId,
+        projectId: req.projectId,
         flowId: req.flowId,
       });
 
       const request: ResolveVariablesRequest = {
         environmentId: req.environmentId,
         workspaceId: req.workspaceId,
-        agentId: req.agentId,
+        projectId: req.projectId,
         flowId: req.flowId,
       };
 

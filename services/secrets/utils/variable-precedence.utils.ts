@@ -38,21 +38,21 @@ export class VariablePrecedenceResolver {
       log.info("Starting variable resolution", {
         environmentId: request.environmentId,
         workspaceId: request.workspaceId,
-        agentId: request.agentId,
+        projectId: request.projectId,
         flowId: request.flowId,
       });
 
       // Initialize the resolved variables map
       const resolved: Record<string, string> = {};
 
-      // Apply precedence order: flow -> agent -> workspace
+      // Apply precedence order: flow -> project -> workspace
       // Variables from higher precedence levels override lower ones
       for (const scope of DEFAULT_VARIABLE_PRECEDENCE) {
         const variables = await this.getVariablesForScope(
           request.environmentId,
           scope,
           request.workspaceId,
-          request.agentId,
+          request.projectId,
           request.flowId,
         );
 
@@ -93,13 +93,13 @@ export class VariablePrecedenceResolver {
     environmentId: string,
     variableName: string,
     workspaceId?: string,
-    agentId?: string,
+    projectId?: string,
     flowId?: string,
   ): Promise<string | null> {
     const request: ResolveVariablesRequest = {
       environmentId,
       workspaceId,
-      agentId,
+      projectId,
       flowId,
     };
 
@@ -114,13 +114,13 @@ export class VariablePrecedenceResolver {
     environmentId: string,
     variableName: string,
     workspaceId?: string,
-    agentId?: string,
+    projectId?: string,
     flowId?: string,
   ): Promise<string | null> {
     const request: ResolveVariablesRequest = {
       environmentId,
       workspaceId,
-      agentId,
+      projectId,
       flowId,
     };
 
@@ -134,7 +134,7 @@ export class VariablePrecedenceResolver {
     environmentId: string,
     scope: string,
     workspaceId?: string,
-    agentId?: string,
+    projectId?: string,
     flowId?: string,
   ): Promise<ResolvedVariable[]> {
     try {
@@ -146,7 +146,7 @@ export class VariablePrecedenceResolver {
       const resolved: ResolvedVariable[] = [];
 
       for (const variable of variables) {
-        // Extract variable name from RowKey (format: "scope:key[:flowId|agentId|workspaceId]")
+        // Extract variable name from RowKey (format: "scope:key[:flowId|projectId|workspaceId]")
         const rowKeyParts =
           typeof variable.RowKey === "string" ? variable.RowKey.split(":") : [];
         if (rowKeyParts.length < 2) {
@@ -168,12 +168,12 @@ export class VariablePrecedenceResolver {
           continue; // Skip if flow-scoped but doesn't match flowId
         }
         if (
-          scope === "agent" &&
-          agentId &&
+          scope === "project" &&
+          projectId &&
           rowKeyParts.length >= 3 &&
-          rowKeyParts[2] !== agentId
+          rowKeyParts[2] !== projectId
         ) {
-          continue; // Skip if agent-scoped but doesn't match agentId
+          continue; // Skip if project-scoped but doesn't match projectId
         }
         if (
           scope === "workspace" &&

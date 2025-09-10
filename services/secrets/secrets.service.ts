@@ -69,13 +69,13 @@ export class SecretsService {
 
   async createOrUpdateVariable(
     environmentId: string,
-    scope: "workspace" | "agent" | "flow",
+    scope: "workspace" | "project" | "flow",
     key: string,
     value: string,
     createdBy: string,
     options?: {
       workspaceId?: string;
-      agentId?: string;
+      projectId?: string;
       flowId?: string;
       isSecret?: boolean;
     },
@@ -112,7 +112,7 @@ export class SecretsService {
       RowKey: `${scope}:${key}${scopeSuffix}`,
       Scope: scope,
       WorkspaceId: options?.workspaceId,
-      AgentId: options?.agentId,
+      ProjectId: options?.projectId,
       FlowId: options?.flowId,
       ValueEnc: encryptedValue,
       Nonce: nonce,
@@ -135,11 +135,11 @@ export class SecretsService {
 
   async getVariable(
     environmentId: string,
-    scope: "workspace" | "agent" | "flow",
+    scope: "workspace" | "project" | "flow",
     key: string,
     options?: {
       workspaceId?: string;
-      agentId?: string;
+      projectId?: string;
       flowId?: string;
     },
   ): Promise<{ variable: EnvVariableEntity; decryptedValue: string } | null> {
@@ -163,11 +163,11 @@ export class SecretsService {
 
   async deleteVariable(
     environmentId: string,
-    scope: "workspace" | "agent" | "flow",
+    scope: "workspace" | "project" | "flow",
     key: string,
     options?: {
       workspaceId?: string;
-      agentId?: string;
+      projectId?: string;
       flowId?: string;
     },
   ): Promise<boolean> {
@@ -244,18 +244,18 @@ export class SecretsService {
   }
 
   private validateScopeRequirements(
-    scope: "workspace" | "agent" | "flow",
+    scope: "workspace" | "project" | "flow",
     options?: {
       workspaceId?: string;
-      agentId?: string;
+      projectId?: string;
       flowId?: string;
     },
   ): void {
     switch (scope) {
-      case "agent":
-        if (!options?.agentId) {
+      case "project":
+        if (!options?.projectId) {
           throw APIError.invalidArgument(
-            "agentId is required for agent-scoped variables",
+            "projectId is required for project-scoped variables",
           );
         }
         break;
@@ -273,18 +273,18 @@ export class SecretsService {
   }
 
   private buildScopeSuffix(
-    scope: "workspace" | "agent" | "flow",
+    scope: "workspace" | "project" | "flow",
     options?: {
       workspaceId?: string;
-      agentId?: string;
+      projectId?: string;
       flowId?: string;
     },
   ): string {
     switch (scope) {
       case "workspace":
         return "";
-      case "agent":
-        return `:${options?.agentId}`;
+      case "project":
+        return `:${options?.projectId}`;
       case "flow":
         return `:${options?.flowId}`;
       default:

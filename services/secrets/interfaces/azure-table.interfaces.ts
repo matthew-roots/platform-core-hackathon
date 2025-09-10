@@ -19,10 +19,10 @@ export interface EnvironmentEntity {
 
 export interface EnvVariableEntity {
   PartitionKey: string; // envId
-  RowKey: string; // "scope:key[:flowId|agentId|workspaceId]"
-  Scope: "workspace" | "agent" | "flow";
+  RowKey: string; // "scope:key[:flowId|projectId|workspaceId]"
+  Scope: "workspace" | "project" | "flow";
   WorkspaceId?: string; // nullable depending on scope
-  AgentId?: string; // nullable depending on scope
+  ProjectId?: string; // nullable depending on scope
   FlowId?: string; // nullable depending on scope
   ValueEnc: string; // AES-256-GCM encrypted ciphertext
   Nonce: string; // GCM nonce for encryption
@@ -36,7 +36,7 @@ export interface WorkItemEntity {
   PartitionKey: string; // orgId
   RowKey: string; // workItemId
   FlowId: string;
-  AgentId: string;
+  ProjectId: string;
   EnvironmentId: string; // Required field for environment tagging
   Status: string;
   CreatedBy: string;

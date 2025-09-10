@@ -8,6 +8,7 @@ import type {
   EnvVariableEntity,
   WorkItemEntity,
 } from "../interfaces/azure-table.interfaces";
+import { EnvVariableScope } from "../interfaces/variable-resolution.interfaces";
 
 // Encore secrets for table storage configuration
 const azureStorageConnectionString = secret(
@@ -225,9 +226,9 @@ export class AzureTableStorageClient {
       return {
         PartitionKey: entity.partitionKey as string,
         RowKey: entity.rowKey as string,
-        Scope: entity.Scope as "workspace" | "agent" | "flow",
+        Scope: entity.Scope as "workspace" | "project" | "flow",
         WorkspaceId: entity.WorkspaceId as string | undefined,
-        AgentId: entity.AgentId as string | undefined,
+        ProjectId: entity.ProjectId as string | undefined,
         FlowId: entity.FlowId as string | undefined,
         ValueEnc: entity.ValueEnc as string,
         Nonce: entity.Nonce as string,
@@ -270,9 +271,9 @@ export class AzureTableStorageClient {
         variables.push({
           PartitionKey: entity.partitionKey as string,
           RowKey: entity.rowKey as string,
-          Scope: entity.Scope as "workspace" | "agent" | "flow",
+          Scope: entity.Scope as EnvVariableScope,
           WorkspaceId: entity.WorkspaceId as string | undefined,
-          AgentId: entity.AgentId as string | undefined,
+          ProjectId: entity.ProjectId as string | undefined,
           FlowId: entity.FlowId as string | undefined,
           ValueEnc: entity.ValueEnc as string,
           Nonce: entity.Nonce as string,
@@ -378,7 +379,7 @@ export class AzureTableStorageClient {
           PartitionKey: entity.partitionKey as string,
           RowKey: entity.rowKey as string,
           FlowId: entity.FlowId as string,
-          AgentId: entity.AgentId as string,
+          ProjectId: entity.ProjectId as string,
           EnvironmentId: entity.EnvironmentId as string,
           Status: entity.Status as string,
           CreatedBy: entity.CreatedBy as string,
