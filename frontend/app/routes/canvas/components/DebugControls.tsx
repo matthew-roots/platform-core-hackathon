@@ -8,7 +8,7 @@ import { ButtonUtility } from "@/components/base/buttons/button-utility";
 import { useState, useRef, useCallback, useEffect } from "react";
 
 export const DebugControls = () => {
-  const [position, setPosition] = useState({ x: 300, y: 100 }); // top-8 left-8 = 32px
+  const [position, setPosition] = useState({ x: 50, y: 50 }); // top-8 left-8 = 32px
   const [isDragging, setIsDragging] = useState(false);
   const dragRef = useRef<{
     startX: number;
@@ -77,31 +77,31 @@ export const DebugControls = () => {
 
       <ButtonUtility
         size="sm"
-        color="secondary"
         tooltip="Play"
         icon={Play}
         onClick={() => {}}
+        className="bg-white"
       />
       <ButtonUtility
         size="sm"
-        color="secondary"
         tooltip="Pause"
         icon={PauseSquare}
         onClick={() => {}}
+        className="bg-white"
       />
       <ButtonUtility
         size="sm"
-        color="secondary"
         tooltip="Skip step"
         icon={SkipForward}
         onClick={() => {}}
+        className="bg-white"
       />
       <ButtonUtility
         size="sm"
-        color="secondary"
         tooltip="Restart"
         icon={RefreshCcw01}
         onClick={() => {}}
+        className="bg-white"
       />
     </div>
   );
