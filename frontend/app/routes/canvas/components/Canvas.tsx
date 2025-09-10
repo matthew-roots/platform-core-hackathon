@@ -1,7 +1,6 @@
-import { useCallback, useMemo } from "react";
+import { useCallback, useMemo, useState, useEffect } from "react";
 import { DebugControls } from "./DebugControls";
-
-import { useLoaderData, useSearchParams } from "react-router";
+import { useLoaderData, useActionData } from "react-router";
 import {
   ReactFlow,
   Background,
@@ -15,81 +14,102 @@ import {
   type Edge,
 } from "@xyflow/react";
 import { nodeTypes, type CustomNode } from "./nodes";
-import { StepConfigurationModal, type StepConfigurationValues } from "./modals";
+import {
+  StepConfigurationModal,
+  getStepByNodeType,
+  type StepConfigurationValues,
+} from "./modals";
 import "./nodes/nodes.css";
 import "@xyflow/react/dist/style.css";
 
 type LoaderData = {
   nodes: CustomNode[];
   edges: Edge[];
-  configStep: any;
-  configValues: StepConfigurationValues;
-  configNodeId: string | null;
-  isModalOpen: boolean;
+};
+
+type ActionData = {
+  success: boolean;
+  nodeId?: string;
+  configData?: Record<string, any>;
 };
 
 export default function Canvas() {
-  const {
-    nodes: initialNodes,
-    edges: initialEdges,
-    configStep,
-    configValues,
-    configNodeId,
-    isModalOpen,
-  } = useLoaderData<LoaderData>();
+  const { nodes: initialNodes, edges: initialEdges } =
+    useLoaderData<LoaderData>();
+  const actionData = useActionData<ActionData>();
 
-  const [, setSearchParams] = useSearchParams();
   const [nodes, setNodes, onNodesChange] = useNodesState(initialNodes);
   const [edges, setEdges, onEdgesChange] = useEdgesState(initialEdges);
+
+  // Local modal state
+  const [modalState, setModalState] = useState<{
+    isOpen: boolean;
+    nodeId: string | null;
+  }>({
+    isOpen: false,
+    nodeId: null,
+  });
+
+  // Handle action data (save config result)
+  useEffect(() => {
+    if (actionData?.success && actionData.nodeId && actionData.configData) {
+      // Update the node's config data
+      setNodes((nodes) =>
+        nodes.map((node) =>
+          node.id === actionData.nodeId
+            ? { ...node, data: { ...node.data, config: actionData.configData } }
+            : node,
+        ),
+      );
+
+      // Close modal
+      setModalState({ isOpen: false, nodeId: null });
+    }
+  }, [actionData, setNodes]);
 
   const onConnect = useCallback(
     (params: Connection) => setEdges((eds) => addEdge(params, eds)),
     [setEdges],
   );
 
-  // URL-based modal state management
-  const handleNodeDoubleClick = useCallback(
-    (nodeId: string) => {
-      setSearchParams((prev) => {
-        prev.set("configure", nodeId);
-        return prev;
-      });
-    },
-    [setSearchParams],
-  );
+  // Simple modal state management
+  const handleNodeDoubleClick = useCallback((nodeId: string) => {
+    setModalState({ isOpen: true, nodeId });
+  }, []);
 
   const handleModalClose = useCallback(() => {
-    setSearchParams((prev) => {
-      prev.delete("configure");
-      // Remove all config_ parameters
-      Array.from(prev.keys())
-        .filter((key) => key.startsWith("config_"))
-        .forEach((key) => prev.delete(key));
-      return prev;
+    setModalState({ isOpen: false, nodeId: null });
+  }, []);
+
+  // Get current node and step for modal
+  const currentNode = modalState.nodeId
+    ? nodes.find((n) => n.id === modalState.nodeId)
+    : null;
+  const currentStep = currentNode
+    ? getStepByNodeType(currentNode.data.type)
+    : null;
+
+  // Get initial values from node config or step defaults
+  const initialValues = useMemo(() => {
+    if (!currentNode || !currentStep) return {};
+
+    const values: StepConfigurationValues = {};
+    currentStep.inputs.forEach((input) => {
+      const existingValue = currentNode.data.config?.[input.fieldName];
+      if (
+        existingValue !== undefined &&
+        existingValue !== null &&
+        (typeof existingValue === "string" ||
+          typeof existingValue === "number" ||
+          typeof existingValue === "boolean")
+      ) {
+        values[input.fieldName] = existingValue;
+      } else {
+        values[input.fieldName] = input.defaultValue ?? "";
+      }
     });
-  }, [setSearchParams]);
-
-  const handleConfigSave = useCallback(
-    (values: StepConfigurationValues) => {
-      if (!configNodeId) return;
-
-      // Update the node's config data in local state
-      setNodes((nodes) =>
-        nodes.map((node) =>
-          node.id === configNodeId
-            ? { ...node, data: { ...node.data, config: values } }
-            : node,
-        ),
-      );
-
-      // save to server here?
-      // await saveNodeConfiguration(configNodeId, values);
-
-      // Close modal
-      handleModalClose();
-    },
-    [configNodeId, setNodes, handleModalClose],
-  );
+    return values;
+  }, [currentNode, currentStep]);
 
   // Create enhanced nodeTypes with double-click handlers
   const enhancedNodeTypes = useMemo(() => {
@@ -104,7 +124,7 @@ export default function Canvas() {
         ),
       ]),
     );
-  }, []);
+  }, [handleNodeDoubleClick]);
 
   return (
     <div className="w-full h-screen">
@@ -124,13 +144,13 @@ export default function Canvas() {
         <Background variant={BackgroundVariant.Dots} gap={20} size={1} />
       </ReactFlow>
 
-      {/* Configuration Modal - now driven by URL state */}
+      {/* Configuration Modal - now driven by local state */}
       <StepConfigurationModal
-        isOpen={isModalOpen}
+        isOpen={modalState.isOpen}
         onClose={handleModalClose}
-        step={configStep}
-        initialValues={configValues}
-        onSave={handleConfigSave}
+        step={currentStep}
+        initialValues={initialValues}
+        nodeId={modalState.nodeId}
       />
     </div>
   );

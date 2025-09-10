@@ -1,5 +1,5 @@
 import { useCallback, useState, useMemo } from "react";
-import { useSearchParams } from "react-router";
+import { Form } from "react-router";
 import { X } from "@untitledui/icons";
 import {
   ModalOverlay,
@@ -15,7 +15,7 @@ interface StepConfigurationModalProps {
   onClose: () => void;
   step: Step | null;
   initialValues?: StepConfigurationValues;
-  onSave: (values: StepConfigurationValues) => void;
+  nodeId: string | null;
 }
 
 export function StepConfigurationModal({
@@ -23,38 +23,16 @@ export function StepConfigurationModal({
   onClose,
   step,
   initialValues = {},
-  onSave,
+  nodeId,
 }: StepConfigurationModalProps) {
-  const [searchParams, setSearchParams] = useSearchParams();
   const [errors, setErrors] = useState<ValidationError[]>([]);
+  const [values, setValues] = useState<StepConfigurationValues>(initialValues);
 
-  // Build current values from URL params, falling back to initial values
-  const values = useMemo(() => {
-    if (!step) return initialValues;
-
-    const currentValues: StepConfigurationValues = {};
-    step.inputs.forEach((input) => {
-      const urlValue = searchParams.get(`config_${input.fieldName}`);
-      if (urlValue !== null) {
-        // Convert URL value to proper type
-        switch (input.type) {
-          case "number":
-            const numValue = parseFloat(urlValue);
-            currentValues[input.fieldName] = isNaN(numValue) ? "" : numValue;
-            break;
-          case "checkbox":
-            currentValues[input.fieldName] = urlValue === "true";
-            break;
-          default:
-            currentValues[input.fieldName] = urlValue;
-        }
-      } else {
-        currentValues[input.fieldName] =
-          initialValues[input.fieldName] ?? input.defaultValue ?? "";
-      }
-    });
-    return currentValues;
-  }, [step, searchParams, initialValues]);
+  // Update values when initialValues change (when modal opens with different node)
+  useMemo(() => {
+    setValues(initialValues);
+    setErrors([]);
+  }, [initialValues]);
 
   // Derive dirty state from comparing current values with initial values
   const isDirty = useMemo(() => {
@@ -69,18 +47,17 @@ export function StepConfigurationModal({
 
   const handleFieldChange = useCallback(
     (fieldName: string, value: string | number | boolean) => {
-      // Update URL immediately
-      setSearchParams((prev) => {
-        prev.set(`config_${fieldName}`, String(value));
-        return prev;
-      });
+      setValues((prev) => ({
+        ...prev,
+        [fieldName]: value,
+      }));
 
       // Clear errors for this field
       setErrors((prev) =>
         prev.filter((error) => error.fieldName !== fieldName),
       );
     },
-    [setSearchParams],
+    [],
   );
 
   const validateForm = useCallback((): ValidationError[] => {
@@ -132,17 +109,6 @@ export function StepConfigurationModal({
     return validationErrors;
   }, [step, values]);
 
-  const handleSave = useCallback(() => {
-    const validationErrors = validateForm();
-    if (validationErrors.length > 0) {
-      setErrors(validationErrors);
-      return;
-    }
-
-    onSave(values);
-    onClose();
-  }, [validateForm, values, onSave, onClose]);
-
   const handleCancel = useCallback(() => {
     if (isDirty) {
       const shouldDiscard = window.confirm(
@@ -160,7 +126,7 @@ export function StepConfigurationModal({
     [errors],
   );
 
-  if (!isOpen || !step) return null;
+  if (!isOpen || !step || !nodeId) return null;
 
   return (
     <ModalOverlay isOpen={isOpen} onOpenChange={onClose}>
@@ -190,48 +156,71 @@ export function StepConfigurationModal({
               </Button>
             </div>
 
-            {/* Content */}
-            <div className="flex-1 overflow-y-auto p-6 space-y-6">
-              {step.inputs.map((input) => (
-                <DynamicField
-                  key={input.fieldName}
-                  field={input}
-                  value={values[input.fieldName] || ""}
-                  onChange={(value) =>
-                    handleFieldChange(input.fieldName, value)
-                  }
-                  error={getFieldError(input.fieldName)}
-                  copyable={input.copyable}
-                />
-              ))}
-            </div>
+            {/* Form Content */}
+            <Form
+              method="post"
+              onSubmit={(e) => {
+                const validationErrors = validateForm();
+                if (validationErrors.length > 0) {
+                  e.preventDefault();
+                  setErrors(validationErrors);
+                  return;
+                }
+              }}
+            >
+              <input type="hidden" name="intent" value="saveConfig" />
+              <input type="hidden" name="nodeId" value={nodeId} />
 
-            {/* Footer */}
-            <div className="flex items-center justify-between p-6 border-t border-gray-200">
-              <div>
-                {isDirty && (
-                  <span className="text-sm text-amber-600">
-                    You have unsaved changes
-                  </span>
-                )}
+              <div className="flex-1 overflow-y-auto p-6 space-y-6">
+                {step.inputs.map((input) => (
+                  <div key={input.fieldName}>
+                    <DynamicField
+                      field={input}
+                      value={values[input.fieldName] || ""}
+                      onChange={(value) =>
+                        handleFieldChange(input.fieldName, value)
+                      }
+                      error={getFieldError(input.fieldName)}
+                      copyable={input.copyable}
+                    />
+                    {/* Hidden form input for React Router Form */}
+                    <input
+                      type="hidden"
+                      name={`config_${input.fieldName}`}
+                      value={String(values[input.fieldName] || "")}
+                    />
+                  </div>
+                ))}
               </div>
-              <div className="flex items-center gap-3">
-                <Button
-                  color="secondary"
-                  onClick={handleCancel}
-                  className="bg-white hover:bg-gray-50 border border-gray-300"
-                >
-                  Cancel
-                </Button>
-                <Button
-                  color="primary"
-                  onClick={handleSave}
-                  className="bg-blue-600 hover:bg-blue-700 text-white"
-                >
-                  Save
-                </Button>
+
+              {/* Footer */}
+              <div className="flex items-center justify-between p-6 border-t border-gray-200">
+                <div>
+                  {isDirty && (
+                    <span className="text-sm text-amber-600">
+                      You have unsaved changes
+                    </span>
+                  )}
+                </div>
+                <div className="flex items-center gap-3">
+                  <Button
+                    type="button"
+                    color="secondary"
+                    onClick={handleCancel}
+                    className="bg-white hover:bg-gray-50 border border-gray-300"
+                  >
+                    Cancel
+                  </Button>
+                  <Button
+                    type="submit"
+                    color="primary"
+                    className="bg-blue-600 hover:bg-blue-700 text-white"
+                  >
+                    Save
+                  </Button>
+                </div>
               </div>
-            </div>
+            </Form>
           </div>
         </Dialog>
       </Modal>

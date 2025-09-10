@@ -1,56 +1,61 @@
-import { type LoaderFunctionArgs } from "react-router";
+import { type LoaderFunctionArgs, type ActionFunctionArgs } from "react-router";
 import Canvas from "./components/Canvas";
-import { getStepByNodeType } from "./components/modals";
-import { type StepConfigurationValues } from "./components/modals/types";
 import { initialMockEdges, initialMockNodes } from "./utils/mockData";
 
 export async function loader({ request }: LoaderFunctionArgs) {
-  const url = new URL(request.url);
-  const configNodeId = url.searchParams.get("configure");
-  let nodes = [...initialMockNodes];
+  // Only return initial data - no URL param handling
+  return {
+    nodes: initialMockNodes,
+    edges: initialMockEdges,
+  };
+}
 
-  if (configNodeId) {
-    const configNode = nodes.find((node) => node.id === configNodeId);
-    if (configNode) {
-      const step = getStepByNodeType(configNode.data.type);
+export async function action({ request }: ActionFunctionArgs) {
+  const formData = await request.formData();
+  const intent = formData.get("intent");
 
-      if (step) {
-        // Build configuration values from URL params or defaults
-        const configValues: StepConfigurationValues = {};
+  if (intent === "saveConfig") {
+    // Extract form data
+    const nodeId = formData.get("nodeId") as string;
+    const configData: Record<string, any> = {};
 
-        step.inputs.forEach((input) => {
-          const urlValue = url.searchParams.get(`config_${input.fieldName}`);
-          const existingValue = configNode.data.config?.[input.fieldName];
+    // Parse all config fields from form data
+    for (const [key, value] of formData.entries()) {
+      if (key.startsWith("config_")) {
+        const fieldName = key.replace("config_", "");
 
-          configValues[input.fieldName] =
-            urlValue ??
-            (typeof existingValue === "string" ||
-            typeof existingValue === "number" ||
-            typeof existingValue === "boolean"
-              ? existingValue
-              : input.defaultValue ?? "");
-        });
+        // Handle different value types
+        let parsedValue: string | number | boolean = value as string;
 
-        return {
-          nodes,
-          edges: initialMockEdges,
-          configStep: step,
-          configValues,
-          configNodeId,
-          isModalOpen: true,
-        };
+        // Try to parse as number if it looks like a number
+        if (
+          typeof value === "string" &&
+          value !== "" &&
+          !isNaN(Number(value))
+        ) {
+          parsedValue = Number(value);
+        }
+
+        // Parse boolean values
+        if (value === "true") {
+          parsedValue = true;
+        } else if (value === "false") {
+          parsedValue = false;
+        }
+
+        configData[fieldName] = parsedValue;
       }
     }
+
+    // Return the configuration data to be handled by the component
+    return {
+      success: true,
+      nodeId,
+      configData,
+    };
   }
 
-  return {
-    nodes,
-    edges: initialMockEdges,
-    configStep: null,
-    configValues: {},
-    configNodeId: null,
-    isModalOpen: false,
-  };
+  return { success: false };
 }
 
 export default function CanvasRoute() {
