@@ -59,11 +59,14 @@ catalog:
   xstate: ^5.18.1
 
 onlyBuiltDependencies:
-  - '@prisma/client'
-  - '@prisma/engines'
-  - prisma
   - '@node-rs/bcrypt'
   - '@node-rs/jsonwebtoken'
+  - '@prisma/client'
+  - '@prisma/engines'
+  - '@swc/core'
+  - '@tailwindcss/oxide'
+  - msw
+  - prisma
 
 supportedArchitectures:
   cpu: [x64, arm64]
