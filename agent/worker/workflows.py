@@ -401,6 +401,8 @@ class DSLWorkflow:
         # authentications, errors, extensions, functions
         # retries, secrets, timeouts, catalogs
         if use.secrets:
+            # TODO: use secret service to check secrets availability
+            # GET /environments/:environmentId/variables
             for secret in use.secrets:
                 self.state.secrets[secret] = None
 
