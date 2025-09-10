@@ -2,11 +2,6 @@
 
 export type EnvVariableScope = "workspace" | "agent" | "flow";
 
-export type VariablePrecedenceLevel =
-  | "organization"
-  | "environment"
-  | "workitem";
-
 export interface ResolveVariablesRequest {
   environmentId: string;
   workspaceId?: string;
@@ -31,7 +26,6 @@ export interface ResolvedVariable {
   name: string;
   originalValue: string;
   resolvedValue: string; // After resolving ${VAR} references
-  precedenceLevel: VariablePrecedenceLevel;
   scope: EnvVariableScope;
   isSecret: boolean;
 }

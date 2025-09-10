@@ -4,7 +4,6 @@ import type {
   ResolveVariablesRequest,
   ResolveVariablesResponse,
   ResolvedVariable,
-  VariablePrecedenceLevel,
   EnvVariableScope,
 } from "../interfaces/variable-resolution.interfaces";
 import { DEFAULT_VARIABLE_PRECEDENCE } from "../interfaces/variable-resolution.interfaces";
@@ -195,7 +194,6 @@ export class VariablePrecedenceResolver {
           name: variableName,
           originalValue: decryptedValue,
           resolvedValue: decryptedValue, // TODO: Implement reference resolution
-          precedenceLevel: this.mapScopeToLevel(scope),
           scope: scope as EnvVariableScope,
           isSecret: true, // All variables are treated as secrets for now
         });
@@ -210,19 +208,6 @@ export class VariablePrecedenceResolver {
         error: e.message,
       });
       return [];
-    }
-  }
-
-  private mapScopeToLevel(scope: string): VariablePrecedenceLevel {
-    switch (scope) {
-      case "workspace":
-        return "organization";
-      case "agent":
-        return "environment";
-      case "flow":
-        return "workitem";
-      default:
-        return "organization";
     }
   }
 }
