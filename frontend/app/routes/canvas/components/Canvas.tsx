@@ -20,7 +20,7 @@ import {
   getStepByNodeType,
   type StepConfigurationValues,
 } from "./modals";
-import { type NodeTemplate } from "../utils/mockData";
+import { type NodeTemplate } from "../types";
 import "./nodes/nodes.css";
 import "@xyflow/react/dist/style.css";
 

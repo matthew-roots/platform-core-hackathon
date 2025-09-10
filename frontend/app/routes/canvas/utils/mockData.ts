@@ -1,4 +1,5 @@
 import { createNodeData, CustomNode } from "../components/nodes";
+import { type NodeCategory } from "../types";
 
 export const initialMockNodes: CustomNode[] = [
   {
@@ -31,20 +32,6 @@ export const initialMockNodes: CustomNode[] = [
 ];
 
 // Node categories for the sidepanel
-export interface NodeTemplate {
-  id: string;
-  type: string;
-  title: string;
-  description: string;
-  icon: string; // This will now be the icon component name
-}
-
-export interface NodeCategory {
-  id: string;
-  title: string;
-  icon: string; // This will now be the icon component name
-  nodes: NodeTemplate[];
-}
 
 export const nodeCategories: NodeCategory[] = [
   {

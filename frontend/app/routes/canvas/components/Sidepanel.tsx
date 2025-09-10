@@ -20,11 +20,8 @@ import {
   Heart,
   CreditCard01,
 } from "@untitledui/icons";
-import {
-  nodeCategories,
-  type NodeTemplate,
-  type NodeCategory,
-} from "../utils/mockData";
+import { nodeCategories } from "../utils/mockData";
+import type { NodeTemplate, NodeCategory } from "../types";
 
 // Icon mapping function to get the actual icon component
 const getIconComponent = (iconName: string) => {
