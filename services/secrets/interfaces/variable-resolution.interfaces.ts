@@ -5,6 +5,9 @@ export type VariableScope =
   | "environment"
   | "workitem"
   | "runtime"
+  | "workspace"
+  | "agent" 
+  | "flow"
   | "all";
 
 export type EnvVariableScope = "workspace" | "agent" | "flow";
@@ -29,6 +32,18 @@ export interface VariableResolutionResponse {
   totalCount: number;
   missingVariables?: string[];
 }
+
+export interface ResolveVariablesResponse {
+  variables: ResolvedVariable[];
+  precedence?: VariableScope[]; // Defaults to ["flow","agent","workspace"]
+  precedenceApplied: boolean;
+  referencesResolved: boolean;
+  totalCount: number;
+  missingVariables?: string[];
+}
+
+// Default precedence as specified in TDD
+export const DEFAULT_VARIABLE_PRECEDENCE: VariableScope[] = ["flow", "agent", "workspace"];
 
 export interface ResolvedVariable {
   name: string;
