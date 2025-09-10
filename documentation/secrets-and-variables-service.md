@@ -1,41 +1,34 @@
-# Secrets Service
+# Secrets and Environment Variables Service
 
-A comprehensive secrets and environment variables management service built with Encore.ts, providing secure storage, hierarchical precedence resolution, and Kubernetes secrets integration.
+A focused environment variables management service built with Encore.ts, providing secure storage and hierarchical precedence resolution for environment-based variable management.
 
 ## Features
 
-### 🏢 Multi-Organization Support
+### � Environment-Based Architecture
 
-- Organization-level isolation with dedicated encryption keys
-- Environment grouping within organizations
-- Hierarchical data structure using Azure Table Storage
+- Environment-centric variable management
+- Simplified data structure using Azure Table Storage
+- Direct environment access without organization hierarchy
 
 ### 🔐 Security & Encryption
 
 - AES-256-GCM encryption for all variable values
-- Organization-specific encryption keys
+- Consistent encryption across all environments
 - Local development mocking with configurable secrets via `secrets.local.cue`
 
 ### 📊 Variable Precedence & Scoping
 
-- **Workspace-level**: Organization-wide defaults
-- **Agent-level**: Environment-specific overrides
+- **Workspace-level**: Environment-wide defaults
+- **Agent-level**: Agent-specific overrides
 - **Flow-level**: Workflow-specific variables (highest precedence)
 - Server-side variable reference resolution (e.g., `${OTHER_VAR}`)
 - Circular dependency detection
 
-### ☸️ Kubernetes Integration
-
-- Automatic secret injection for workflow execution
-- Database-backed TTL cleanup with CronJob scheduling (every 15 minutes)
-- Persistent cleanup tracking across service restarts
-- Local development with Azurite Table Service emulation
-
 ### 🚀 Local Development
 
-- Complete offline functionality with JSON file storage
+- Complete offline functionality with Azurite Table Storage emulation
 - Mock encryption using local keys
-- Simulated Kubernetes secrets via file system
+- No external dependencies required
 
 ## Architecture
 
@@ -45,34 +38,26 @@ A comprehensive secrets and environment variables management service built with 
 /services/secrets/
 ├── encore.service.ts           # Service definition
 ├── api.ts                     # REST API endpoints
-├── secret-cleanup.cron.ts     # TTL cleanup CronJob
+├── secrets.service.ts         # Domain service
+├── secrets.local.example.cue  # Local secrets configuration template
 ├── interfaces/                # TypeScript interfaces
 │   ├── azure-table.interfaces.ts
-│   ├── k8s-secrets.interfaces.ts
 │   └── variable-resolution.interfaces.ts
 ├── utils/                     # Utility classes
 │   ├── azure-table-client.utils.ts
 │   ├── azure-encryption.utils.ts
-│   ├── k8s-secrets-manager.utils.ts
 │   └── variable-precedence.utils.ts
-├── secrets.service.ts         # Domain service
 └── tests/                     # Unit tests
-    └── secrets.service.test.ts
+    └── variable-encryption.test.ts
 ```
 
 ### Data Models
 
-#### Organizations
-
-- **PartitionKey**: "ORG"
-- **RowKey**: organizationId
-- Stores encryption key references and metadata
-
 #### Environments
 
-- **PartitionKey**: organizationId
+- **PartitionKey**: "ENV"
 - **RowKey**: environmentId
-- Environment-specific configuration
+- Environment-specific configuration and metadata
 
 #### Variables
 
@@ -80,30 +65,26 @@ A comprehensive secrets and environment variables management service built with 
 - **RowKey**: "scope:key[:scopeId]"
 - AES-256-GCM encrypted values with nonce
 
+#### Work Items
+
+- **PartitionKey**: orgId (legacy structure)
+- **RowKey**: workItemId
+- Work item tracking with environment association
+
 ## API Endpoints
 
-### Organization Management
+### Environment Management
 
-- `POST /organizations` - Create organization
-- `POST /organizations/:orgId/environments` - Create environment
+- `POST /environments` - Create environment
 
 ### Variable Management
 
-- `PUT /organizations/:orgId/environments/:envId/variables` - Create/update variable
-- `GET /organizations/:orgId/environments/:envId/variables` - List variables
+- `PUT /environments/:environmentId/variables` - Create/update variable
+- `GET /environments/:environmentId/variables` - List variables with optional scope filtering
 
 ### Variable Resolution
 
-- `POST /organizations/:orgId/resolve` - Resolve variables with precedence
-
-### Kubernetes Secrets
-
-- `POST /workflows/:workItemId/secrets` - Inject secrets
-- `DELETE /workflows/:workItemId/secrets` - Cleanup secrets
-
-### TTL Cleanup
-
-- `POST /secrets/cleanupExpiredSecrets` - Manual TTL cleanup trigger (internal)
+- `POST /environments/:environmentId/resolve` - Resolve variables with precedence rules
 
 ### Health & Status
 
@@ -164,11 +145,9 @@ The service automatically creates and manages the following Azure Tables in Azur
 
 **Azure Tables:**
 
-- **organizations** - Organization entities with metadata
 - **environments** - Environment definitions and configurations  
 - **variables** - Encrypted variable storage with scoping
 - **workitems** - Work item tracking and metadata
-- **secretexpirations** - TTL cleanup tracking for expired secrets
 
 **Connection Details:**
 
@@ -241,16 +220,11 @@ curl http://127.0.0.1:4000/secrets/health
 
 ### 7. Development Workflow
 
-1. **Create Organization & Environment:**
+1. **Create Environment:**
 
    ```bash
-   # Create organization
-   curl -X POST http://127.0.0.1:4000/organizations \
-     -H "Content-Type: application/json" \
-     -d '{"organizationId": "dev-org", "name": "Development Org", "createdBy": "developer"}'
-
    # Create environment
-   curl -X POST http://127.0.0.1:4000/organizations/dev-org/environments \
+   curl -X POST http://127.0.0.1:4000/environments \
      -H "Content-Type: application/json" \
      -d '{"environmentId": "local", "name": "Local Development", "createdBy": "developer"}'
    ```
@@ -259,36 +233,36 @@ curl http://127.0.0.1:4000/secrets/health
 
    ```bash
    # Set a variable
-   curl -X PUT http://127.0.0.1:4000/organizations/dev-org/environments/local/variables \
+   curl -X PUT http://127.0.0.1:4000/environments/local/variables \
      -H "Content-Type: application/json" \
      -d '{"scope": "workspace", "key": "API_URL", "value": "http://localhost:3000", "createdBy": "developer"}'
 
    # List variables
-   curl http://127.0.0.1:4000/organizations/dev-org/environments/local/variables
+   curl http://127.0.0.1:4000/environments/local/variables
+
+   # List variables by scope
+   curl "http://127.0.0.1:4000/environments/local/variables?scope=workspace"
    ```
 
 3. **Test Variable Resolution:**
 
    ```bash
    # Resolve variables with precedence
-   curl -X POST http://127.0.0.1:4000/organizations/dev-org/resolve \
+   curl -X POST http://127.0.0.1:4000/environments/local/resolve \
      -H "Content-Type: application/json" \
-     -d '{"environmentId": "local", "scope": "runtime"}'
+     -d '{"workspaceId": "default", "agentId": "test-agent", "flowId": "test-flow"}'
    ```
 
 ### 8. Debugging Local Development
 
-**Check Local Files:**
+**Check Azurite Storage:**
 
 ```bash
-# View organization data
-cat /tmp/env-vars-table-storage/organizations.json | jq '.'
+# Install Azure Storage Explorer or use Azure CLI to inspect tables
+az storage table list --connection-string "DefaultEndpointsProtocol=http;AccountName=devstoreaccount1;AccountKey=Eby8vdM02xNOcqFlqUwJPLlmEtlCDXJ1OUzFT50uSRZ6IFsuFq2UVErCz4I6tq/K1SZFPTOtr/KBHBeksoGMGw==;TableEndpoint=http://127.0.0.1:10002/devstoreaccount1;"
 
-# View variables (encrypted)
-cat /tmp/env-vars-table-storage/variables.json | jq '.'
-
-# View K8s secrets
-ls -la /tmp/env-vars-k8s-secrets/
+# Or check service logs for table operations
+encore logs --env=local
 ```
 
 **Common Issues:**
@@ -314,10 +288,12 @@ ls -la /tmp/env-vars-k8s-secrets/
 3. **Clear Local Data:**
 
    ```bash
-   # Reset all local storage
-   rm -rf /tmp/env-vars-table-storage /tmp/env-vars-k8s-secrets
+   # Stop Azurite and clear storage
+   pkill azurite
+   rm -rf /tmp/azurite
    
-   # Service will recreate directories on next startup
+   # Restart Azurite - service will recreate tables on next startup
+   azurite-table --location /tmp/azurite --debug /tmp/azurite-debug.log
    ```
 
 ### 9. Development vs Production Differences
@@ -325,10 +301,9 @@ ls -la /tmp/env-vars-k8s-secrets/
 | Feature | Local Development | Production |
 |---------|------------------|------------|
 | **Storage** | Azurite Table Service | Azure Table Storage |
-| **Encryption** | Mock keys (32-byte string) | Azure Key Vault |
-| **K8s Secrets** | File simulation | Real Kubernetes API |
-| **Authentication** | Mocked/bypassed | Full JWT validation |
-| **Persistence** | File system | Cloud storage |
+| **Encryption** | Mock keys (configurable) | Production encryption keys |
+| **Authentication** | Encore dev auth | Full JWT validation |
+| **Persistence** | Azurite storage | Azure cloud storage |
 | **Monitoring** | Local logs only | Full observability stack |
 
 ### 10. Testing API Endpoints
@@ -344,19 +319,11 @@ Or use any HTTP client (curl, Postman, etc.) with the base URL `http://127.0.0.1
 
 ## Usage Examples
 
-### Create Organization & Environment
+### Create Environment
 
 ```typescript
-// Create organization
-const org = await createOrganization({
-  organizationId: "acme-corp",
-  name: "ACME Corporation",
-  createdBy: "admin"
-});
-
 // Create environment
 const env = await createEnvironment({
-  organizationId: "acme-corp",
   environmentId: "production",
   name: "Production",
   createdBy: "admin"
@@ -366,9 +333,8 @@ const env = await createEnvironment({
 ### Manage Variables
 
 ```typescript
-// Create workspace-level variable (organization default)
+// Create workspace-level variable (environment default)
 await upsertVariable({
-  organizationId: "acme-corp",
   environmentId: "production",
   scope: "workspace",
   key: "API_BASE_URL",
@@ -378,7 +344,6 @@ await upsertVariable({
 
 // Create agent-specific override
 await upsertVariable({
-  organizationId: "acme-corp",
   environmentId: "production",
   scope: "agent",
   key: "API_BASE_URL",
@@ -393,9 +358,10 @@ await upsertVariable({
 ```typescript
 // Resolve with precedence (agent overrides workspace)
 const response = await resolveVariables({
-  organizationId: "acme-corp",
   environmentId: "production",
-  scope: "runtime"
+  workspaceId: "default",
+  agentId: "data-processor",
+  flowId: "workflow-123"
 });
 
 // Result: API_BASE_URL = "https://api-v2.acme.com" (agent override)
@@ -406,20 +372,18 @@ const response = await resolveVariables({
 ```typescript
 // Create variables with references
 await upsertVariable({
-  organizationId: "acme-corp",
   environmentId: "production",
   scope: "workspace",
-  key: "DATABASE_URL",
-  value: "postgresql://user:pass@${DB_HOST}:5432/mydb",
+  key: "DATABASE_HOST",
+  value: "db.acme.com",
   createdBy: "admin"
 });
 
 await upsertVariable({
-  organizationId: "acme-corp",
   environmentId: "production",
   scope: "workspace",
-  key: "DB_HOST",
-  value: "db.acme.com",
+  key: "DATABASE_URL",
+  value: "postgresql://user:pass@${DATABASE_HOST}:5432/mydb",
   createdBy: "admin"
 });
 
@@ -427,139 +391,20 @@ await upsertVariable({
 // DATABASE_URL = "postgresql://user:pass@db.acme.com:5432/mydb"
 ```
 
-### Kubernetes Secrets Injection
 
-```typescript
-// Inject secrets for workflow
-const result = await injectWorkflowSecrets({
-  workItemId: "workflow-12345",
-  environmentId: "production",
-  variables: {
-    "API_KEY": "secret-key-value",
-    "DATABASE_URL": "postgresql://..."
-  }
-});
-
-// Secrets available in K8s as: workflow-12345
-// Auto-cleanup after 1 hour TTL
-```
-
-### TTL Cleanup System
-
-The service implements a robust database-backed TTL cleanup system for automatic secret lifecycle management.
-
-#### Architecture Overview
-
-The TTL cleanup system replaces traditional `setTimeout` approaches with a persistent, scalable solution:
-
-- **Database Tracking**: All secret expirations tracked in Azure Table Storage
-- **CronJob Execution**: Automated cleanup runs every 15 minutes via Encore CronJob
-- **Multi-Instance Safe**: Atomic operations prevent race conditions
-- **Restart Resilient**: Cleanup continues across service restarts
-- **Audit Trail**: Complete tracking of cleanup attempts and failures
-
-#### Implementation Details
-
-**Secret Expiration Tracking**:
-
-```typescript
-interface SecretExpirationEntity {
-  PartitionKey: string;    // "SECRET_EXPIRATION"
-  RowKey: string;          // secretName
-  WorkItemId: string;      // Associated workflow
-  OrganizationId?: string; // Organization scope
-  ExpirationTime: Date;    // When to cleanup
-  CleanupCompleted: boolean; // Cleanup status
-  CleanupAttempts: number;   // Retry tracking
-  LastCleanupError?: string; // Error details
-  CreatedAt: Date;         // Audit timestamp
-  UpdatedAt: Date;         // Last modification
-}
-```
-
-**Cleanup Process**:
-
-1. **Expiration Registration**: When secrets are injected, expiration entries are created
-2. **Scheduled Cleanup**: CronJob runs every 15 minutes to query expired secrets
-3. **Atomic Processing**: Each secret processed individually with atomic status updates
-4. **Local & K8s Cleanup**: Handles both JSON file cleanup (dev) and K8s API calls (prod)
-5. **Error Handling**: Failed cleanups logged with retry counters for investigation
-
-**CronJob Configuration**:
-
-```typescript
-export const secretCleanupJob = new CronJob("secret-cleanup", {
-  title: "Clean up expired workflow secrets",
-  every: "15m", // Runs every 15 minutes
-  endpoint: cleanupExpiredSecrets,
-});
-```
-
-#### Local Development TTL Cleanup
-
-In local development mode, TTL cleanup:
-
-- Tracks expiration in Azurite Table Storage
-- Removes expired secret files from filesystem
-- Simulates K8s cleanup operations
-- Provides full audit trail in logs
-
-#### Production Mode TTL Cleanup
-
-In production environments, TTL cleanup:
-
-- Uses Azure Table Storage for expiration tracking
-- Integrates with Kubernetes API for secret deletion
-- Provides metrics and monitoring hooks
-- Handles retry logic for failed K8s operations
-
-#### TTL Cleanup Monitoring
-
-The cleanup system provides comprehensive logging:
-
-```typescript
-// Cleanup job results
-{
-  success: boolean,
-  expiredCount: number,
-  cleanedCount: number,
-  failedCount: number,
-  errors?: string[]
-}
-```
-
-**Key Metrics Tracked**:
-
-- Total expired secrets found per run
-- Successful cleanup operations
-- Failed cleanup attempts with error details
-- Cleanup job execution duration
-- Retry attempt counts per secret
-
-#### Benefits Over setTimeout Approach
-
-**Persistence**: Cleanup operations survive service restarts and deployments
-
-**Scalability**: Multiple service instances can safely coordinate cleanup
-
-**Reliability**: Database-backed tracking with atomic operations prevents race conditions  
-
-**Observability**: Complete audit trail of cleanup operations and failures
-
-**Maintainability**: Centralized cleanup logic with comprehensive error handling
 
 ## Security Considerations
 
 ### Encryption
 
 - All variable values encrypted with AES-256-GCM
-- Organization-specific encryption keys
+- Environment-specific encryption configuration
 - Nonce uniqueness for each encrypted value
 
 ### Access Control
 
 - Service-level authentication required
-- Organization isolation enforced
+- Environment-based isolation
 - Audit logging for all operations
 
 ### Local Development Security
@@ -620,8 +465,7 @@ npm run test:coverage
 ### Prerequisites
 
 - Azure Table Storage account
-- Kubernetes cluster with secret management
-- Organization encryption keys in Azure Key Vault
+- Encryption key configuration
 
 ### Configuration
 
@@ -629,13 +473,11 @@ Production secrets (managed via Encore Cloud):
 
 ```text
 SECRETSVC_AZURE_STORAGE_CONNECTION_STRING
-SECRETSVC_K8S_WORKFLOW_NAMESPACE
-SECRETSVC_AZURE_KEY_VAULT_URL
 ```
 
 ### Scaling Considerations
 
-- Table Storage partitioning by organization
+- Table Storage partitioning by environment
 - Read-heavy workload optimization
 - Variable resolution caching (future enhancement)
 
@@ -659,8 +501,8 @@ SECRETSVC_AZURE_KEY_VAULT_URL
 
 - Hardware Security Module (HSM) integration
 - Role-based access control (RBAC)
-- Variable access policies
-- Compliance reporting
+- Variable access policies and scoping
+- Compliance reporting and audit trails
 
 ### Observability
 
@@ -687,15 +529,10 @@ encore logs --env=local
 
 #### Variable Resolution Issues
 
-- Check variable precedence order
+- Check variable precedence order (workspace → agent → flow)
 - Verify variable key naming conventions
 - Review circular dependency warnings in logs
-
-#### Kubernetes Integration
-
-- Verify namespace permissions
-- Check secret TTL configuration
-- Monitor secret cleanup processes
+- Validate environment exists before creating variables
 
 ---
 
