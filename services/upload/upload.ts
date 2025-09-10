@@ -124,7 +124,7 @@ export const upload = api(
       // const publicUrl = blockBlobClient.url;
       const publicUrl = blockBlobClient.url.replace(
         "localhost:10000",
-        "azurite:10000",
+        "host.docker.internal:10000",
       );
 
       const file = await prisma.file.create({

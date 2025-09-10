@@ -104,14 +104,14 @@ def main():
     parser.add_argument(
         "--blob-url",
         type=str,
-        default="http://azurite:10000/devstoreaccount1/uploads/demands_sample.pdf",
+        default="http://host.docker.internal:10000/devstoreaccount1/uploads/demands_sample.pdf",
         help="URL of the blob/document to process",
     )
 
     parser.add_argument(
         "--base-url",
         type=str,
-        default="http://localhost:4000",
+        default="http://host.docker.internal:4000",
         help="Base URL of the workflow service",
     )
 
