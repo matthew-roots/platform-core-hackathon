@@ -109,6 +109,54 @@ export const createEnvironment = api(
   },
 );
 
+/**
+ * List all environments
+ */
+export const listEnvironments = api(
+  {
+    method: "GET",
+    path: "/environments",
+    auth: true,
+  },
+  async (): Promise<{
+    environments: Array<{
+      environmentId: string;
+      name: string;
+      description?: string;
+      createdBy: string;
+      createdAt: string;
+    }>;
+  }> => {
+    try {
+      log.info("Listing environments");
+
+      const environments = await tableClient.listEnvironments();
+
+      const result = environments.map((env) => ({
+        environmentId: env.RowKey,
+        name: env.Name,
+        description: env.Description,
+        createdBy: env.CreatedBy,
+        createdAt: env.CreatedAt.toISOString(),
+      }));
+
+      log.info("Environments listed successfully", {
+        count: result.length,
+      });
+
+      return {
+        environments: result,
+      };
+    } catch (error) {
+      const e = error as Error;
+      log.error("Failed to list environments", {
+        error: e.message,
+      });
+      throw APIError.internal("Failed to list environments", e);
+    }
+  },
+);
+
 // Variable Management APIs
 
 /**
