@@ -11,12 +11,12 @@ import { randomUUID } from "crypto";
 import { createHash } from "crypto";
 
 // Initialize Azure Blob Storage client for Azurite
-const accountName = "devstoreaccount1";
+const accountName = secret("AZURE_STORAGE_ACCOUNT_NAME");
 const accountKey = secret("AZURE_STORAGE_ACCOUNT_KEY");
 const storageUrl = secret("AZURE_STORAGE_ACCOUNT_URL");
 
 const sharedKeyCredential = new StorageSharedKeyCredential(
-  accountName,
+  accountName(),
   accountKey(),
 );
 const blobServiceClient = new BlobServiceClient(
