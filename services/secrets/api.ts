@@ -10,6 +10,7 @@ import type { EnvVariableEntity } from "./interfaces/azure-table.interfaces";
 import { AzureTableStorageClient } from "./utils/azure-table-client.utils";
 import { VariablePrecedenceResolver } from "./utils/variable-precedence.utils";
 import { VariableEncryption } from "./utils/azure-encryption.utils";
+import { IdGenerator } from "./utils/id-generator.utils";
 
 // Initialize utility classes
 const tableClient = new AzureTableStorageClient();
@@ -38,7 +39,7 @@ function buildScopeSuffix(
 
 // API Types for requests and responses
 interface CreateEnvironmentRequest {
-  environmentId: string;
+  environmentId?: string; // Optional - will auto-generate UUID v7 if not provided
   name: string;
   createdBy: string;
 }
@@ -58,25 +59,29 @@ export const createEnvironment = api(
     req: CreateEnvironmentRequest,
   ): Promise<{ success: boolean; environmentId: string }> => {
     try {
+      // Generate UUID v7 if environmentId not provided
+      const environmentId =
+        req.environmentId || IdGenerator.generateEnvironmentId();
+
       log.info("Creating environment", {
-        environmentId: req.environmentId,
+        environmentId,
       });
 
       await tableClient.createEnvironment({
         PartitionKey: "ENV",
-        RowKey: req.environmentId,
+        RowKey: environmentId,
         Name: req.name,
         CreatedBy: req.createdBy,
         CreatedAt: new Date(),
       });
 
       log.info("Environment created successfully", {
-        environmentId: req.environmentId,
+        environmentId,
       });
 
       return {
         success: true,
-        environmentId: req.environmentId,
+        environmentId,
       };
     } catch (error) {
       const e = error as Error;

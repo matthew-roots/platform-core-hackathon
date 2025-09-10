@@ -9,6 +9,7 @@ import type {
   WorkItemEntity,
 } from "../interfaces/azure-table.interfaces";
 import { EnvVariableScope } from "../interfaces/variable-resolution.interfaces";
+import { IdGenerator } from "./id-generator.utils";
 
 // Encore secrets for table storage configuration
 const azureStorageConnectionString = secret(
@@ -82,6 +83,34 @@ export class AzureTableStorageClient {
         });
       }
     }
+  }
+
+  // ID Generation utilities
+
+  /**
+   * Create environment with auto-generated UUID v7 if no ID provided
+   */
+  async createEnvironmentWithId(
+    entity: Omit<EnvironmentEntity, "RowKey"> & { RowKey?: string },
+  ): Promise<EnvironmentEntity> {
+    const environmentWithId: EnvironmentEntity = {
+      ...entity,
+      RowKey: entity.RowKey || IdGenerator.generateEnvironmentId(),
+    };
+    return this.createEnvironment(environmentWithId);
+  }
+
+  /**
+   * Create work item with auto-generated UUID v7 if no ID provided
+   */
+  async createWorkItemWithId(
+    entity: Omit<WorkItemEntity, "RowKey"> & { RowKey?: string },
+  ): Promise<WorkItemEntity> {
+    const workItemWithId: WorkItemEntity = {
+      ...entity,
+      RowKey: entity.RowKey || IdGenerator.generateWorkItemId(),
+    };
+    return this.createWorkItem(workItemWithId);
   }
 
   // Environment operations

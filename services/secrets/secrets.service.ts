@@ -3,6 +3,7 @@ import { APIError } from "encore.dev/api";
 import { AzureTableStorageClient } from "./utils/azure-table-client.utils";
 import { VariablePrecedenceResolver } from "./utils/variable-precedence.utils";
 import { VariableEncryption } from "./utils/azure-encryption.utils";
+import { IdGenerator } from "./utils/id-generator.utils";
 import type {
   EnvironmentEntity,
   EnvVariableEntity,
@@ -27,26 +28,30 @@ export class SecretsService {
   // Environment Management
 
   async createEnvironment(
-    environmentId: string,
+    environmentId: string | null,
     name: string,
     createdBy: string,
   ): Promise<EnvironmentEntity> {
-    // Validate environment ID format
-    if (!this.isValidEnvironmentId(environmentId)) {
+    // Generate UUID v7 if environmentId not provided
+    const finalEnvironmentId =
+      environmentId || IdGenerator.generateEnvironmentId();
+
+    // Validate environment ID format (skip validation for auto-generated UUIDs)
+    if (environmentId && !this.isValidEnvironmentId(finalEnvironmentId)) {
       throw APIError.invalidArgument("Invalid environment ID format");
     }
 
     // Check if environment already exists
-    const existing = await this.tableClient.getEnvironment(environmentId);
+    const existing = await this.tableClient.getEnvironment(finalEnvironmentId);
     if (existing) {
       throw APIError.alreadyExists(
-        `Environment ${environmentId} already exists`,
+        `Environment ${finalEnvironmentId} already exists`,
       );
     }
 
     const environment: EnvironmentEntity = {
       PartitionKey: "ENV",
-      RowKey: environmentId,
+      RowKey: finalEnvironmentId,
       Name: name,
       CreatedBy: createdBy,
       CreatedAt: new Date(),
