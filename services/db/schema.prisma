@@ -306,15 +306,15 @@ model Org {
 }
 
 model Workspace {
-  id          String   @id @default(uuid(7)) @db.Uuid
-  orgId       String   @map("org_id") @db.Uuid
-  name        String   @db.VarChar(255)
-  description String?  @db.Text
+  id          String  @id @default(uuid(7)) @db.Uuid
+  orgId       String  @map("org_id") @db.Uuid
+  name        String  @db.VarChar(255)
+  description String? @db.Text
   createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
-
+  
   org   Org    @relation(fields: [orgId], references: [id])
   files File[]
-
+  
   @@unique([orgId, name], name: "workspaceNameUnique")
   @@index([orgId])
   @@map("workspaces")
@@ -331,15 +331,15 @@ model File {
   mimeType         String       @map("mime_type") @db.VarChar(255)
   storageUri       String       @map("storage_uri") @db.Text
   checksum         String       @db.VarChar(128)
-  pageCount        Int          @default(0) @map("page_count")
+  pageCount        Int          @map("page_count") @default(0)
   fileSize         BigInt       @map("file_size")
   status           FileStatus
   metadata         Json         @db.JsonB
   uploadedAt       DateTime     @default(now()) @map("uploaded_at") @db.Timestamptz(6)
   processedAt      DateTime?    @map("processed_at") @db.Timestamptz(6)
-
+  
   workspace Workspace @relation(fields: [workspaceId], references: [id])
-
+  
   @@index([workspaceId])
   @@index([category])
   @@index([status])
