@@ -141,7 +141,7 @@ export class AzureTableStorageClient {
 
       return {
         PartitionKey: "ORG",
-        RowKey: entity.RowKey as string,
+        RowKey: entity.rowKey as string,
         Name: entity.Name as string,
         EncryptionKeyRef: entity.EncryptionKeyRef as string,
         CreatedAt: entity.CreatedAt as Date,
@@ -206,8 +206,8 @@ export class AzureTableStorageClient {
       );
 
       return {
-        PartitionKey: entity.PartitionKey as string,
-        RowKey: entity.RowKey as string,
+        PartitionKey: entity.partitionKey as string,
+        RowKey: entity.rowKey as string,
         Name: entity.Name as string,
         Description: entity.Description as string | undefined,
         CreatedBy: entity.CreatedBy as string,
@@ -241,8 +241,8 @@ export class AzureTableStorageClient {
       const environments: EnvironmentEntity[] = [];
       for await (const entity of entities) {
         environments.push({
-          PartitionKey: entity.PartitionKey as string,
-          RowKey: entity.RowKey as string,
+          PartitionKey: entity.partitionKey as string,
+          RowKey: entity.rowKey as string,
           Name: entity.Name as string,
           Description: entity.Description as string | undefined,
           CreatedBy: entity.CreatedBy as string,
@@ -307,8 +307,8 @@ export class AzureTableStorageClient {
       );
 
       return {
-        PartitionKey: entity.PartitionKey as string,
-        RowKey: entity.RowKey as string,
+        PartitionKey: entity.partitionKey as string,
+        RowKey: entity.rowKey as string,
         Scope: entity.Scope as "workspace" | "agent" | "flow",
         WorkspaceId: entity.WorkspaceId as string | undefined,
         AgentId: entity.AgentId as string | undefined,
@@ -352,8 +352,8 @@ export class AzureTableStorageClient {
       const variables: EnvVariableEntity[] = [];
       for await (const entity of entities) {
         variables.push({
-          PartitionKey: entity.PartitionKey as string,
-          RowKey: entity.RowKey as string,
+          PartitionKey: entity.partitionKey as string,
+          RowKey: entity.rowKey as string,
           Scope: entity.Scope as "workspace" | "agent" | "flow",
           WorkspaceId: entity.WorkspaceId as string | undefined,
           AgentId: entity.AgentId as string | undefined,
@@ -459,8 +459,8 @@ export class AzureTableStorageClient {
       const workItems: WorkItemEntity[] = [];
       for await (const entity of entities) {
         workItems.push({
-          PartitionKey: entity.PartitionKey as string,
-          RowKey: entity.RowKey as string,
+          PartitionKey: entity.partitionKey as string,
+          RowKey: entity.rowKey as string,
           FlowId: entity.FlowId as string,
           AgentId: entity.AgentId as string,
           EnvironmentId: entity.EnvironmentId as string,
@@ -531,7 +531,7 @@ export class AzureTableStorageClient {
       for await (const entity of entities) {
         expiredSecrets.push({
           PartitionKey: "SECRET_EXPIRATION",
-          RowKey: entity.RowKey as string,
+          RowKey: entity.rowKey as string,
           ExpiresAt: entity.ExpiresAt as Date,
           WorkItemId: entity.WorkItemId as string,
           SecretPath: entity.SecretPath as string | undefined,
