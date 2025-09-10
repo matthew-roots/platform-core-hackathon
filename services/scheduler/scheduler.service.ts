@@ -8,6 +8,7 @@ import { ListSchedulesDto } from "./dto/list-schedules.dto";
 import { UpdateScheduleDto } from "./dto/update-schedule.dto";
 import { ScheduleResponseDto } from "./dto/schedule-response.dto";
 import { TemporalScheduleService } from "./temporal/service";
+import { getAuthDataOrThrow } from "@/auth/utils/check-access";
 import {
   ScheduleCreateInput,
   ScheduleOrderByWithRelationInput,
@@ -89,14 +90,14 @@ export const scheduleService: ScheduleService<ScheduleResponseDto> = {
   },
 
   create: async (tenantId, data: CreateScheduleDto) => {
-    // const authData = getAuthDataOrThrow();
+    const authData = getAuthDataOrThrow();
 
     const createData: ScheduleCreateInput = {
       tenant: { connect: { id: tenantId } },
       flowId: data.flowId,
       isActive: data.isActive ?? true,
       configuration: data.configuration as any, // Prisma JSON type
-      createdBy: "00000000-0000-0000-0000-000000000002", // authData.userID,
+      createdBy: authData.userID,
     };
 
     // Create schedule in database first
@@ -137,7 +138,7 @@ export const scheduleService: ScheduleService<ScheduleResponseDto> = {
   },
 
   update: async (tenantId, id, data: Omit<UpdateScheduleDto, "id">) => {
-    // const authData = getAuthDataOrThrow();
+    const authData = getAuthDataOrThrow();
 
     const existingSchedule = await prisma.schedule.findFirst({
       where: {
@@ -157,7 +158,7 @@ export const scheduleService: ScheduleService<ScheduleResponseDto> = {
       ...(data.configuration !== undefined && {
         configuration: data.configuration as any,
       }),
-      updatedBy: "00000000-0000-0000-0000-000000000002", // authData.userID,
+      updatedBy: authData.userID,
     };
 
     // Update in database
@@ -255,7 +256,7 @@ export const scheduleService: ScheduleService<ScheduleResponseDto> = {
   },
 
   delete: async (tenantId, id) => {
-    // const authData = getAuthDataOrThrow();
+    const authData = getAuthDataOrThrow();
 
     const existingSchedule = await prisma.schedule.findFirst({
       where: {
@@ -280,7 +281,7 @@ export const scheduleService: ScheduleService<ScheduleResponseDto> = {
       },
       data: {
         deletedAt: new Date(),
-        deletedBy: "00000000-0000-0000-0000-000000000002", // authData.userID,
+        deletedBy: authData.userID,
       },
     });
 
@@ -289,7 +290,7 @@ export const scheduleService: ScheduleService<ScheduleResponseDto> = {
   },
 
   pause: async (tenantId, id) => {
-    // const authData = getAuthDataOrThrow();
+    const authData = getAuthDataOrThrow();
 
     const schedule = await prisma.schedule.findFirst({
       where: {
@@ -310,7 +311,7 @@ export const scheduleService: ScheduleService<ScheduleResponseDto> = {
       },
       data: {
         isActive: false,
-        updatedBy: "00000000-0000-0000-0000-000000000002", // authData.userID,
+        updatedBy: authData.userID,
       },
     });
 
@@ -329,7 +330,7 @@ export const scheduleService: ScheduleService<ScheduleResponseDto> = {
   },
 
   unpause: async (tenantId, id) => {
-    // const authData = getAuthDataOrThrow();
+    const authData = getAuthDataOrThrow();
 
     const schedule = await prisma.schedule.findFirst({
       where: {
@@ -350,7 +351,7 @@ export const scheduleService: ScheduleService<ScheduleResponseDto> = {
       },
       data: {
         isActive: true,
-        updatedBy: "00000000-0000-0000-0000-000000000002", // authData.userID,
+        updatedBy: authData.userID,
       },
     });
 

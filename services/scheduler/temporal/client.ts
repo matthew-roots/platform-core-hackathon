@@ -1,5 +1,10 @@
 import { Client, Connection } from "@temporalio/client";
+import { secret } from "encore.dev/config";
 import log from "encore.dev/log";
+
+// Configuration from secrets
+const TemporalHost = secret("TemporalHost");
+const TemporalNamespace = secret("TemporalNamespace");
 
 let temporalClient: Client | null = null;
 let temporalConnection: Connection | null = null;
@@ -10,9 +15,23 @@ let temporalConnection: Connection | null = null;
 export async function getTemporalClient(): Promise<Client> {
   if (!temporalClient || !temporalConnection) {
     try {
-      // Use hardcoded values for now to match working test
-      const host = "localhost:7233";
-      const namespace = "default";
+      // Load Temporal connection values from secrets with fallbacks
+      let host: string;
+      let namespace: string;
+
+      try {
+        host = TemporalHost();
+        namespace = TemporalNamespace();
+      } catch (secretError) {
+        log.warn("Failed to read Temporal secrets, using defaults", {
+          error:
+            secretError instanceof Error
+              ? secretError.message
+              : "Unknown error",
+        });
+        host = "localhost:7233";
+        namespace = "default";
+      }
 
       log.info("Creating new Temporal connection", { host, namespace });
 

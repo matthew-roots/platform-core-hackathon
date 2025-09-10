@@ -206,8 +206,8 @@ export async function updateTemporalSchedule(
     }
 
     const action: any = {
-      workflowType: configuration.action?.workflowType || "DefaultWorkflow",
-      taskQueue: configuration.action?.taskQueue || "default-task-queue",
+      workflowType: configuration.action?.workflowType || DSLWorkflowType(),
+      taskQueue: configuration.action?.taskQueue || DSLTaskQueue(),
       args: configuration.action?.args || [],
     };
 

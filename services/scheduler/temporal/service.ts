@@ -20,15 +20,15 @@ import {
 export class TemporalScheduleService {
   /**
    * Generate a unique temporal schedule ID based on our database schedule UUID
-   * Format: schedule-{scheduleId}
-   * Since scheduleId is already a unique UUID, this ensures uniqueness
+   * Format: schedule-{tenantId}-{scheduleId}
+   * This ensures uniqueness across tenants and prevents ID collisions
    */
   static generateTemporalScheduleId(
     tenantId: string,
     scheduleId: string,
     flowId?: string,
   ): string {
-    return `schedule-${scheduleId}`;
+    return `schedule-${tenantId}-${scheduleId}`;
   }
 
   /**
