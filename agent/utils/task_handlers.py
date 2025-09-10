@@ -14,7 +14,7 @@ default_logger = logging.getLogger(__name__)
 
 def handle_task_condition(
     ref: str, task: Task, state: State, logger: logging.Logger = default_logger
-) -> None:
+) -> bool:
     """
     Evaluated on Transformed task input and handles the condition of a task.
     [raw input] -> [task.if]
@@ -28,7 +28,11 @@ def handle_task_condition(
         RuntimeExpressionArg.WORKFLOW,
         RuntimeExpressionArg.RUNTIME,
     }
-    pass
+    if task.if_ is None:
+        logger.info("No condition defined to handle for task, defaulting to True.")
+        return True
+    resolved_input = resolve_task_parameters(task.if_, state.variables)
+    return bool(resolved_input)
 
 
 def handle_task_import(
