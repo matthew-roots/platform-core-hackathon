@@ -268,3 +268,92 @@ async def test_dsl_workflow(
                     # verify the path taken
                     path_taken = await handle.query(DSLWorkflow.get_ref_history)
                     assert path_taken == ref_history
+
+
+@pytest.mark.asyncio
+async def test_hitl_workflow(
+    swf_schema: dict,
+):
+    workflow_yaml = """
+    document:
+        dsl: 1.0.0
+        namespace: default
+        name: hitl-example
+        version: 1.0.0
+
+    do:
+    - setColorRed:
+        set:
+            color: red
+    - hitlStep:
+        wait:
+            seconds: 1
+        metadata:
+            hitl: true
+            approval_code: XYZ
+    - setColorGreen:
+        set:
+            color: green
+    """
+    final_state = {
+        "$authorization": {},
+        "$context": {},
+        "$input": {},
+        "$output": {"color": "green"},
+        "$runtime": {},
+        "$secrets": {},
+        "$task": {},
+        "$workflow": {},
+    }
+    ref_history = [
+        "/do/0/setColorRed",
+        "/do/1/hitlStep",
+        "/do/2/setColorGreen",
+    ]
+    approval_code = "XYZ"
+    workflow_json = yaml.safe_load(workflow_yaml)
+    await validate_workflow(workflow_json, schema=swf_schema)
+
+    workflow = Workflow.model_validate(workflow_json)
+    dsl_input = DSLInput(
+        workflow=workflow,
+        variables={},
+    )
+
+    task_queue_name = str(uuid.uuid4())
+    async with aiohttp.ClientSession() as session:
+        async with await WorkflowEnvironment.start_time_skipping() as env:
+            client = env.client
+            dsl_activities = DSLActivities(client=client, session=session)
+            async with Worker(
+                client,
+                task_queue=task_queue_name,
+                workflows=[DSLWorkflow],
+                activities=[
+                    dsl_activities.task,
+                    dsl_activities.runtime_expression,
+                ],
+                workflow_runner=UnsandboxedWorkflowRunner(),
+                debug_mode=True,
+            ):
+                handle = await client.start_workflow(
+                    workflow=DSLWorkflow.run,
+                    arg=dsl_input,
+                    id="test" + str(uuid.uuid4()),
+                    task_queue=task_queue_name,
+                )
+
+                # send the approval signal
+                while True:
+                    ref = await handle.query(DSLWorkflow.get_current_ref)
+                    if ref == "/do/1/hitlStep":
+                        await handle.signal(DSLWorkflow.hitl_approve, approval_code)
+                        break
+
+                # verify the resulting state
+                results = await handle.result()
+                assert results == final_state
+
+                # verify the path taken
+                path_taken = await handle.query(DSLWorkflow.get_ref_history)
+                assert path_taken == ref_history

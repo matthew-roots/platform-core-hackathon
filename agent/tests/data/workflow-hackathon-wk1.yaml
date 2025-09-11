@@ -1,0 +1,267 @@
+document:
+  dsl: 1.0.0
+  namespace: default
+  name: hackathon-wk1-demo
+  version: 0.1.0
+
+use:
+  secrets:
+    - MSGRAPH_CLIENT_SECRET
+
+input:
+  schema:
+    format: json
+    document:
+      type: object
+      required:
+        - msgraph_client_id
+        - msgraph_tenant_id
+        - msgraph_user
+        - msgraph_inbox
+      properties:
+        msgraph_client_id:
+          type: string
+        msgraph_tenant_id:
+          type: string
+        msgraph_user:
+          type: string
+        msgraph_inbox:
+          type: string
+
+do:
+  - setVariables:
+      set:
+        client_id: "${ .msgraph_client_id }"
+        tenant_id: "${ .msgraph_tenant_id }"
+        msgraph_user: "${ .msgraph_user }"
+        msgraph_inbox: "${ .msgraph_inbox }"
+      export:
+        as:
+          client_id: "${ .client_id }"
+          tenant_id: "${ .tenant_id }"
+          msgraph_user: "${ .msgraph_user }"
+          msgraph_inbox: "${ .msgraph_inbox }"
+  - getToken:
+      call: http
+      with:
+        method: post
+        endpoint: ${ "https://login.microsoftonline.com/\($input.tenant_id)/oauth2/v2.0/token" }
+        body:
+          scope: https://graph.microsoft.com/.default
+          grant_type: client_credentials
+          client_id: ${ .client_id }
+          client_secret: ${ $secrets.MSGRAPH_CLIENT_SECRET }
+      export:
+        as:
+          access_token: "${ .access_token }" # this will be available anywhere in the workflow as $context.access_token
+
+  - getEmailIds:
+      call: http
+      input:
+        from:
+          access_token: "${ $context.access_token }"
+          msgraph_user: "${ $context.msgraph_user }"
+          msgraph_inbox: "${ $context.msgraph_inbox }"
+      with:
+        method: get
+        endpoint: ${ "https://graph.microsoft.com/v1.0/users/\($input.msgraph_user)/mailFolders/\($input.msgraph_inbox)/messages?$select=id" }
+        headers:
+          Prefer: IdType="ImmutableId"
+          Authorization: ${ "Bearer \($input.access_token)" }
+      export:
+        as:
+          email_ids: "${  [ .value[].id ] }"
+
+  - triageEmails:
+      switch:
+        - case1:
+            when: ${ $context.email_ids | length > 0 }
+            then: processEmail
+        - default:
+            then: exit
+
+  - processEmail:
+      do:
+        - readEmail:
+            call: http
+            input:
+              from:
+                access_token: "${ $context.access_token }"
+                msgraph_user: "${ $context.msgraph_user }"
+                msgraph_inbox: "${ $context.msgraph_inbox }"
+                email_id: "${ $context.email_ids[-1] }"
+            with:
+              method: get
+              endpoint: ${ "https://graph.microsoft.com/v1.0/users/\($input.msgraph_user)/messages/\($input.email_id)" }
+              headers:
+                Prefer: IdType="ImmutableId"
+                Authorization: ${ "Bearer \($input.access_token)" }
+            output:
+              as:
+                email: "${ . | pick(.id, .subject, .hasAttachments, .conversationId, .sentDateTime) }"
+
+        - formatEmail:
+            input:
+              from:
+                email: "${ .email }"
+            run:
+              script:
+                language: python
+                arguments:
+                  this_email: "${ $input.email }"
+                code: |
+                  import json
+                  this_email['labelName'] = f"{this_email['subject'][:100]} @ {this_email['sentDateTime']}"
+                  print(json.dumps(this_email))
+              return: all
+            export:
+              as:
+                email: "${ .stdout  | fromjson }"
+
+        - downloadEmail:
+            call: http
+            input:
+              from:
+                access_token: "${ $context.access_token }"
+                msgraph_user: "${ $context.msgraph_user }"
+                msgraph_inbox: "${ $context.msgraph_inbox }"
+                email_id: "${ $context.email.id }"
+            with:
+              method: get
+              endpoint: ${ "https://graph.microsoft.com/v1.0/users/\($input.msgraph_user)/messages/\($input.email_id)/$value" }
+              headers:
+                Prefer: IdType="ImmutableId"
+                Authorization: ${ "Bearer \($input.access_token)" }
+              output: raw
+            output:
+              as:
+                email_file: "${ . }"
+
+        - fileUpload:
+            call: http
+            with:
+              method: post
+              endpoint: http://host.docker.internal:4000/files/upload
+              headers:
+                Content-Type: application/json
+              body:
+                filename": "test_email.eml"
+                mimeType": "message/rfc822"
+                filename: "test_email.eml.pdf"
+                mimeType: "application/pdf"
+                organizationId: "00000000-f3d1-4bf6-aacb-fc2a689be561"
+                workspaceId: "00000000-f509-4633-8dbc-ce65c58c60ee"
+                fileData: ${ .email_file }
+            output:
+              as:
+                upload_response: "${ . }"
+
+        - setBlobUrl:
+            set:
+              blob_url: http://host.docker.internal:10000/devstoreaccount1/uploads/67400ee1-39dd-4e68-945e-6d52c4b84597.pdf
+
+        - callDocPrep:
+            call: doc_prep:1.0.0
+            with:
+              file: ${ .blob_url }
+            output:
+              as:
+                ocr_results: ${ . }
+            metadata:
+              type: "module"
+
+        - callLLMExtraction:
+            call: llm_extraction:1.0.0
+            with:
+              json_files: ${ .ocr_results.json_files }
+              prompt: "Extract the following information from this document"
+              fields:
+                - key: "date"
+                  description: "The date of the document"
+                  field_type: "date"
+                - key: "amount"
+                  description: "The total amount or value"
+                  field_type: "number"
+                - key: "vendor"
+                  description: "The vendor or supplier name"
+                  field_type: "string"
+            export:
+              as:
+                extraction_results: ${ . }
+            metadata:
+              type: "module"
+
+        - igptFNOL:
+            run:
+              script:
+                language: python
+                code: |
+                  print("Simulate IGPT FNOL processing")
+              return: all
+            metadata:
+              description: |
+                IGPT: FNOL Data Extraction & Document Classification
+
+        - igptPoliceReports:
+            run:
+              script:
+                language: python
+                code: |
+                  print("Simulate IGPT Police Reports")
+              return: all
+            metadata:
+              description: |
+                IGPT: Police Reports
+
+        - igptMedicalRecords:
+            run:
+              script:
+                language: python
+                code: |
+                  print("Simulate IGPT Medical Records")
+              return: all
+            metadata:
+              description: |
+                IGPT: Medical Records
+
+        - hitlReview1:
+            wait:
+              seconds: 1
+            metadata:
+              description: |
+                Human-in-the-Loop Review 1
+              hitl: true
+              approval_code: "ABCDEF" # Example approval code
+
+        - duplicateClaimCheck:
+            call: http
+            with:
+              method: post
+              endpoint: "https://postman-echo.com/post"
+              headers:
+                step: duplicateClaimCheck
+            metadata:
+              description: |
+                HTTP: Duplicate Claim Check (Guidewire)
+
+        - hitlReview2:
+            wait:
+              seconds: 1
+            metadata:
+              description: |
+                Human-in-the-Loop Review 2
+              hitl: true
+              approval_code: "123456" # Example approval code
+
+        - claimCreation:
+            call: http
+            with:
+              method: post
+              endpoint: "https://postman-echo.com/post"
+              headers:
+                step: claimCreation
+            metadata:
+              description: |
+                HTTP: Claim Creation (Guidewire)
+
+      then: exit

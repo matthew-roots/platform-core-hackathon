@@ -140,6 +140,11 @@ class DSLActivities:
             for key, value in params.items():
                 params[key] = evaluate_runtime_expression(value, state.variables)
         output = task.with_.output or HttpOutput.CONTENT
+        if headers and (
+            "application/json"
+            in headers.get("Content-Type", headers.get("content-type", "")).lower()
+        ):
+            payload = json.dumps(payload)
         async with self.session.request(
             method=method,
             url=url,
@@ -292,6 +297,17 @@ class DSLActivities:
         function = self.__get_task_callable(task)
 
         # Resolve secrets
+        # TODO: replace with real secret service
+        """
+        curl --location '{secret_service_host}/environments/dev/resolve' \
+            --header 'Content-Type: application/json' \
+            --header 'X-API-Key: {api_key}' \
+            --data '{
+                "workspaceId": {namespace},
+                "agentId": {projectId},
+                "flowId": {workflowId}
+            }'
+        """
         original_secrets = copy.deepcopy(state.secrets)
         namespace = activity.info().workflow_namespace
         async with MockSecretService() as secret_service:

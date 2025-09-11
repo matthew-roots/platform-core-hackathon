@@ -29,7 +29,6 @@ class MockSecretService:
 
     async def __aexit__(self, exc_type, exc_value, traceback):
         await self.__table_client.close()
-        self.__table_client = None
 
     def _encrypt(self, value: str) -> str:
         """Encrypt using AES-256"""
