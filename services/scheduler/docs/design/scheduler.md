@@ -8,7 +8,7 @@
 | Author(s) | Igor Mesterovic |
 | Approver | [name] |
 | Created | 2025-08-21 |
-| Status | Draft |
+| Status | Implemented |
 | Related Epics | E-001 (Platform Automation) |
 | Docs / PRs | `/services/scheduler/` |
 
@@ -39,6 +39,7 @@ The Scheduler acts as the central orchestration hub for time-based automation in
 Key architectural decisions:
 
 - **Dual persistence model**: Platform database storage for UI/management + Temporal for execution reliability
+- **Transaction safety**: All operations use Prisma transactions to ensure database/Temporal consistency
 - **JSON configuration storage**: Flexible schema-less approach mirroring Temporal's internal architecture
 - **Environment-driven security**: Workflow types and task queues configured via secrets, preventing API-based security bypasses
 - **Disaster recovery capability**: Schedule restoration from platform database if Temporal becomes unavailable
@@ -61,11 +62,12 @@ sequenceDiagram
     Secrets-->>API: "DSLWorkflow"
     API->>Secrets: DSLTaskQueue()
     Secrets-->>API: "scheduler-task-queue"
+    API->>DB: BEGIN TRANSACTION
     API->>DB: INSERT INTO schedule
     DB-->>API: schedule record created
     API->>Temporal: schedule.create()
     Temporal-->>API: scheduleId
-    API->>DB: UPDATE schedule SET temporal_name
+    API->>DB: COMMIT TRANSACTION
     API-->>UI: { scheduleId, status }
     
     Note over Temporal: Schedule triggers at configured time
@@ -182,13 +184,15 @@ export interface ScheduleDetailsResponse {
 |----------|---------|-------------|
 | `DSLWorkflowType` | `DSLWorkflow` | Temporal workflow type for scheduled executions |
 | `DSLTaskQueue` | `scheduler-task-queue` | Temporal task queue for workflow workers |
-| `TEMPORAL_ADDRESS` | `localhost:7233` | Temporal server connection string |
-| `TEMPORAL_NAMESPACE` | `default` | Temporal namespace |
+| `TemporalEndpoint` | `localhost:7233` | Temporal server connection string |
+| `TemporalNamespace` | `development` | Temporal namespace |
 
 ### 4.4 Failure Modes & Mitigations
 
 | Failure | Detection | Mitigation | Alert |
 |---------|-----------|------------|-------|
+| Temporal Server Down | Connection timeout | Transaction rollback, retry logic | Critical alert |
+| Database Connection Lost | Prisma connection error | Transaction rollback, connection retry | High priority alert |
 
 ### 4.5 Security & Compliance
 
@@ -243,7 +247,16 @@ export interface ScheduleDetailsResponse {
 
 ## 6 · Rollout Plan
 
-1. **Phase 1**:
+1. **Phase 1**: Core CRUD operations with transaction safety ✅ **COMPLETED**
+   - Database schema implementation
+   - Prisma transaction handling for all operations
+   - Basic API endpoints (create, read, update, delete, pause, unpause)
+   - Temporal integration with proper error handling
+
+2. **Phase 2**: Enhanced features and monitoring (In Progress)
+   - Schedule synchronization improvements
+   - Comprehensive error handling and retry logic
+   - Performance monitoring and alerting
 
 ## 7 · High-Level Milestones
 
@@ -260,6 +273,8 @@ export interface ScheduleDetailsResponse {
 
 **Future Work:**
 
+- **Enhanced Testing**: Comprehensive test coverage for transaction scenarios and failure modes
+- **Input Validation**: Advanced validation for schedule configurations and parameters  
 - **Advanced Analytics**: Schedule performance analytics and optimization recommendations
 - **Internal Operations**: Internal operations, like daily emails will use Encore Schedules: <https://encore.dev/docs/ts/primitives/cron-jobs>
 

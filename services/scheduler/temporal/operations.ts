@@ -89,7 +89,7 @@ export async function createTemporalSchedule(
   try {
     const client = await getTemporalClient();
 
-    // Build the schedule spec
+    // Build the schedule spec - using any for Temporal's complex type requirements
     const spec: any = {};
 
     if (configuration.spec.cronExpressions?.length) {
@@ -120,8 +120,9 @@ export async function createTemporalSchedule(
       spec.timezone = configuration.spec.timeZone;
     }
 
-    // Build the action
+    // Build the action - using any due to Temporal's complex type requirements
     const action: any = {
+      type: "startWorkflow", // Required by Temporal
       workflowType: configuration.action?.workflowType || DSLWorkflowType(),
       taskQueue: configuration.action?.taskQueue || DSLTaskQueue(),
       args: configuration.action?.args || [],
@@ -135,7 +136,7 @@ export async function createTemporalSchedule(
       action.searchAttributes = configuration.searchAttributes;
     }
 
-    // Build the policies
+    // Build the policies - using any due to Temporal's Duration type complexity
     const policies: any = {
       overlap: convertOverlapPolicy(configuration.policies?.overlap),
       pauseOnFailure: configuration.policies?.pauseOnFailure || false,
@@ -174,7 +175,7 @@ export async function updateTemporalSchedule(
     const client = await getTemporalClient();
     const scheduleHandle = client.schedule.getHandle(scheduleId);
 
-    // Build the update spec similar to create
+    // Build the update spec - using any due to Temporal's complex type requirements for ScheduleSpec
     const spec: any = {};
 
     if (configuration.spec.cronExpressions?.length) {
@@ -351,6 +352,7 @@ export async function getTemporalScheduleDetails(
     return {
       scheduleId,
       spec: {
+        // Using any for Temporal's complex internal types that aren't fully exported
         intervals: description.spec.intervals?.map((interval: any) => ({
           every: interval.every,
           offset: interval.offset,
@@ -363,6 +365,7 @@ export async function getTemporalScheduleDetails(
           year: cal.year,
           comment: cal.comment,
         })),
+        // Temporal's ScheduleSpec type doesn't expose cronExpressions in TypeScript
         cronExpressions: (description.spec as any).cronExpressions || [],
         startAt: description.spec.startAt?.toISOString(),
         endAt: description.spec.endAt?.toISOString(),
@@ -370,6 +373,7 @@ export async function getTemporalScheduleDetails(
         timezone: description.spec.timezone || "UTC",
       },
       action: {
+        // Temporal's action type is complex and not fully exported
         workflowType: (description.action as any)?.workflowType || "unknown",
         workflowId: (description.action as any)?.workflowId,
         taskQueue: (description.action as any)?.taskQueue || "unknown",

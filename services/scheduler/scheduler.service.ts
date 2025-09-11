@@ -3,7 +3,10 @@ import { APIError } from "encore.dev/api";
 import { getOffset } from "@roots-ai/platform-libraries/utils/utils";
 import { prisma } from "@/db/connection";
 import type { ScheduleService } from "./scheduler.interfaces";
-import { CreateScheduleDto } from "./dto/create-schedule.dto";
+import {
+  CreateScheduleDto,
+  ScheduleConfiguration,
+} from "./dto/create-schedule.dto";
 import { ListSchedulesDto } from "./dto/list-schedules.dto";
 import { UpdateScheduleDto } from "./dto/update-schedule.dto";
 import { ScheduleResponseDto } from "./dto/schedule-response.dto";
@@ -100,41 +103,66 @@ export const scheduleService: ScheduleService<ScheduleResponseDto> = {
       createdBy: authData.userID,
     };
 
-    // Create schedule in database first
-    const schedule = await prisma.schedule.create({
-      data: createData,
+    // Use transaction to ensure atomicity between database and Temporal operations
+    return await prisma.$transaction(async (tx) => {
+      // Create schedule in database first
+      const schedule = await tx.schedule.create({
+        data: createData,
+      });
+
+      // If schedule is active, create it in Temporal - REQUIRED
+      if (schedule.isActive && data.configuration) {
+        try {
+          const temporalScheduleId =
+            await TemporalScheduleService.createSchedule(
+              tenantId,
+              schedule.id,
+              data.configuration,
+            );
+
+          // Update the database record with the generated temporal schedule ID
+          const updatedSchedule = await tx.schedule.update({
+            where: { id: schedule.id },
+            data: { temporalName: temporalScheduleId },
+          });
+
+          log.info("Schedule created in both database and Temporal", {
+            scheduleId: schedule.id,
+            tenantId,
+            temporalScheduleId,
+          });
+
+          return mapToResponseDto(updatedSchedule);
+        } catch (temporalError) {
+          log.error(
+            "Failed to create schedule in Temporal, rolling back database transaction",
+            {
+              scheduleId: schedule.id,
+              tenantId,
+              temporalError:
+                temporalError instanceof Error
+                  ? temporalError.message
+                  : "Unknown error",
+            },
+          );
+
+          // Transaction will automatically rollback when we throw
+          throw APIError.internal(
+            `Failed to create schedule in Temporal: ${temporalError instanceof Error ? temporalError.message : "Unknown error"}`,
+          );
+        }
+      } else {
+        log.info(
+          "Schedule created in database only (inactive or no configuration)",
+          {
+            scheduleId: schedule.id,
+            tenantId,
+          },
+        );
+
+        return mapToResponseDto(schedule);
+      }
     });
-
-    // If schedule is active, create it in Temporal - REQUIRED
-    if (schedule.isActive && data.configuration) {
-      const temporalScheduleId = await TemporalScheduleService.createSchedule(
-        tenantId,
-        schedule.id,
-        data.configuration,
-      );
-
-      // Update the database record with the generated temporal schedule ID
-      await prisma.schedule.update({
-        where: { id: schedule.id },
-        data: { temporalName: temporalScheduleId },
-      });
-
-      log.info("Schedule created in both database and Temporal", {
-        scheduleId: schedule.id,
-        tenantId,
-        temporalScheduleId,
-      });
-    } else {
-      log.info(
-        "Schedule created in database only (inactive or no configuration)",
-        {
-          scheduleId: schedule.id,
-          tenantId,
-        },
-      );
-    }
-
-    return mapToResponseDto(schedule);
   },
 
   update: async (tenantId, id, data: Omit<UpdateScheduleDto, "id">) => {
@@ -161,98 +189,122 @@ export const scheduleService: ScheduleService<ScheduleResponseDto> = {
       updatedBy: authData.userID,
     };
 
-    // Update in database
-    const schedule = await prisma.schedule.update({
-      where: {
-        id,
-      },
-      data: updateData,
-    });
-
-    // Handle Temporal updates - REQUIRED operations
-    const wasActive = existingSchedule.isActive;
-    const isNowActive = schedule.isActive;
-    const newConfiguration = data.configuration;
-
-    if (wasActive && !isNowActive) {
-      // Schedule was deactivated - pause in Temporal
-      await TemporalScheduleService.pauseSchedule(
-        tenantId,
-        id,
-        "Schedule deactivated",
-      );
-      log.info("Schedule paused in Temporal due to deactivation", {
-        scheduleId: id,
-        tenantId,
+    // Use transaction to ensure consistency between database and Temporal
+    return await prisma.$transaction(async (tx) => {
+      // Update in database first
+      const schedule = await tx.schedule.update({
+        where: {
+          id,
+        },
+        data: updateData,
       });
-    } else if (!wasActive && isNowActive && newConfiguration) {
-      // Schedule was activated - try unpause first, create if needed
+
+      // Handle Temporal updates - REQUIRED operations
+      const wasActive = existingSchedule.isActive;
+      const isNowActive = schedule.isActive;
+      const newConfiguration = data.configuration;
+
       try {
-        await TemporalScheduleService.unpauseSchedule(
-          tenantId,
-          id,
-          "Schedule reactivated",
-        );
-        log.info("Schedule unpaused in Temporal due to reactivation", {
-          scheduleId: id,
-          tenantId,
-        });
-      } catch (unpauseError) {
-        // If unpause failed, try to create the schedule
-        const temporalScheduleId = await TemporalScheduleService.createSchedule(
-          tenantId,
-          id,
-          newConfiguration,
+        if (wasActive && !isNowActive) {
+          // Schedule was deactivated - pause in Temporal
+          await TemporalScheduleService.pauseSchedule(
+            tenantId,
+            id,
+            "Schedule deactivated",
+          );
+          log.info("Schedule paused in Temporal due to deactivation", {
+            scheduleId: id,
+            tenantId,
+          });
+        } else if (!wasActive && isNowActive && newConfiguration) {
+          // Schedule was activated - try unpause first, create if needed
+          try {
+            await TemporalScheduleService.unpauseSchedule(
+              tenantId,
+              id,
+              "Schedule reactivated",
+            );
+            log.info("Schedule unpaused in Temporal due to reactivation", {
+              scheduleId: id,
+              tenantId,
+            });
+          } catch (unpauseError) {
+            // If unpause failed, try to create the schedule
+            const temporalScheduleId =
+              await TemporalScheduleService.createSchedule(
+                tenantId,
+                id,
+                newConfiguration,
+              );
+
+            // Update the database with the temporal schedule ID within the same transaction
+            await tx.schedule.update({
+              where: { id },
+              data: { temporalName: temporalScheduleId },
+            });
+
+            log.info("Schedule created in Temporal due to activation", {
+              scheduleId: id,
+              tenantId,
+              temporalScheduleId,
+            });
+          }
+        } else if (isNowActive && newConfiguration) {
+          // Schedule is active and configuration might have changed - try update first, create if needed
+          try {
+            await TemporalScheduleService.updateSchedule(
+              tenantId,
+              id,
+              newConfiguration,
+            );
+            log.info("Schedule updated in Temporal", {
+              scheduleId: id,
+              tenantId,
+            });
+          } catch (updateError) {
+            // If update failed, try to create the schedule
+            const temporalScheduleId =
+              await TemporalScheduleService.createSchedule(
+                tenantId,
+                id,
+                newConfiguration,
+              );
+
+            // Update the database with the temporal schedule ID within the same transaction
+            await tx.schedule.update({
+              where: { id },
+              data: { temporalName: temporalScheduleId },
+            });
+
+            log.info("Schedule created in Temporal (was missing)", {
+              scheduleId: id,
+              tenantId,
+              temporalScheduleId,
+            });
+          }
+        }
+
+        log.info("Schedule updated", { scheduleId: schedule.id, tenantId });
+        return mapToResponseDto(schedule);
+      } catch (temporalError) {
+        log.error(
+          "Failed to sync schedule with Temporal, rolling back database transaction",
+          {
+            scheduleId: id,
+            tenantId,
+            temporalError:
+              temporalError instanceof Error
+                ? temporalError.message
+                : "Unknown error",
+          },
         );
 
-        // Update the database with the temporal schedule ID
-        await prisma.schedule.update({
-          where: { id },
-          data: { temporalName: temporalScheduleId },
-        });
-
-        log.info("Schedule created in Temporal due to activation", {
-          scheduleId: id,
-          tenantId,
-          temporalScheduleId,
-        });
+        // Transaction will automatically rollback when we throw
+        throw APIError.internal(
+          `Failed to sync schedule with Temporal: ${temporalError instanceof Error ? temporalError.message : "Unknown error"}`,
+        );
       }
-    } else if (isNowActive && newConfiguration) {
-      // Schedule is active and configuration might have changed - try update first, create if needed
-      try {
-        await TemporalScheduleService.updateSchedule(
-          tenantId,
-          id,
-          newConfiguration,
-        );
-        log.info("Schedule updated in Temporal", {
-          scheduleId: id,
-          tenantId,
-        });
-      } catch (updateError) {
-        // If update failed, try to create the schedule
-        const temporalScheduleId = await TemporalScheduleService.createSchedule(
-          tenantId,
-          id,
-          newConfiguration,
-        );
-
-        // Update the database with the temporal schedule ID
-        await prisma.schedule.update({
-          where: { id },
-          data: { temporalName: temporalScheduleId },
-        });
-
-        log.info("Schedule created in Temporal (was missing)", {
-          scheduleId: id,
-          tenantId,
-          temporalScheduleId,
-        });
-      }
-    }
-
-    log.info("Schedule updated", { scheduleId: schedule.id, tenantId });
-    return mapToResponseDto(schedule);
+    });
   },
 
   delete: async (tenantId, id) => {
@@ -270,23 +322,47 @@ export const scheduleService: ScheduleService<ScheduleResponseDto> = {
       throw APIError.notFound("Schedule not found");
     }
 
-    // Delete from Temporal first - REQUIRED
-    await TemporalScheduleService.deleteSchedule(tenantId, id);
-    log.info("Schedule deleted from Temporal", { scheduleId: id, tenantId });
+    // Use transaction to ensure consistency between database and Temporal
+    return await prisma.$transaction(async (tx) => {
+      try {
+        // Soft delete in database first
+        const deletedSchedule = await tx.schedule.update({
+          where: {
+            id,
+          },
+          data: {
+            deletedAt: new Date(),
+            deletedBy: authData.userID,
+          },
+        });
 
-    // Soft delete in database
-    const deletedSchedule = await prisma.schedule.update({
-      where: {
-        id,
-      },
-      data: {
-        deletedAt: new Date(),
-        deletedBy: authData.userID,
-      },
+        // Delete from Temporal - REQUIRED
+        await TemporalScheduleService.deleteSchedule(tenantId, id);
+        log.info("Schedule deleted from both database and Temporal", {
+          scheduleId: id,
+          tenantId,
+        });
+
+        return mapToResponseDto(deletedSchedule);
+      } catch (temporalError) {
+        log.error(
+          "Failed to delete schedule from Temporal, rolling back database transaction",
+          {
+            scheduleId: id,
+            tenantId,
+            temporalError:
+              temporalError instanceof Error
+                ? temporalError.message
+                : "Unknown error",
+          },
+        );
+
+        // Transaction will automatically rollback when we throw
+        throw APIError.internal(
+          `Failed to delete schedule from Temporal: ${temporalError instanceof Error ? temporalError.message : "Unknown error"}`,
+        );
+      }
     });
-
-    log.info("Schedule deleted", { scheduleId: id, tenantId });
-    return mapToResponseDto(deletedSchedule);
   },
 
   pause: async (tenantId, id) => {
@@ -304,29 +380,52 @@ export const scheduleService: ScheduleService<ScheduleResponseDto> = {
       throw APIError.notFound("Schedule not found");
     }
 
-    // Update database first
-    await prisma.schedule.update({
-      where: {
-        id,
-      },
-      data: {
-        isActive: false,
-        updatedBy: authData.userID,
-      },
-    });
+    // Use transaction to ensure consistency between database and Temporal
+    return await prisma.$transaction(async (tx) => {
+      try {
+        // Update database first
+        await tx.schedule.update({
+          where: {
+            id,
+          },
+          data: {
+            isActive: false,
+            updatedBy: authData.userID,
+          },
+        });
 
-    // Pause in Temporal - REQUIRED
-    await TemporalScheduleService.pauseSchedule(
-      tenantId,
-      id,
-      "Schedule paused via API",
-    );
-    log.info("Schedule paused in both database and Temporal", {
-      scheduleId: id,
-      tenantId,
-    });
+        // Pause in Temporal - REQUIRED
+        await TemporalScheduleService.pauseSchedule(
+          tenantId,
+          id,
+          "Schedule paused via API",
+        );
 
-    return true;
+        log.info("Schedule paused in both database and Temporal", {
+          scheduleId: id,
+          tenantId,
+        });
+
+        return true;
+      } catch (temporalError) {
+        log.error(
+          "Failed to pause schedule in Temporal, rolling back database transaction",
+          {
+            scheduleId: id,
+            tenantId,
+            temporalError:
+              temporalError instanceof Error
+                ? temporalError.message
+                : "Unknown error",
+          },
+        );
+
+        // Transaction will automatically rollback when we throw
+        throw APIError.internal(
+          `Failed to pause schedule in Temporal: ${temporalError instanceof Error ? temporalError.message : "Unknown error"}`,
+        );
+      }
+    });
   },
 
   unpause: async (tenantId, id) => {
@@ -344,64 +443,90 @@ export const scheduleService: ScheduleService<ScheduleResponseDto> = {
       throw APIError.notFound("Schedule not found");
     }
 
-    // Update database first
-    await prisma.schedule.update({
-      where: {
-        id,
-      },
-      data: {
-        isActive: true,
-        updatedBy: authData.userID,
-      },
-    });
-
-    // Unpause in Temporal - REQUIRED
-    // Try to unpause directly first
-    try {
-      await TemporalScheduleService.unpauseSchedule(
-        tenantId,
-        id,
-        "Schedule unpaused via API",
-      );
-      log.info("Schedule unpaused in both database and Temporal", {
-        scheduleId: id,
-        tenantId,
-      });
-    } catch (error: any) {
-      // If unpause failed, it might be because the schedule doesn't exist
-      // Try to create it if we have configuration
-      if (schedule.configuration) {
-        const temporalScheduleId = await TemporalScheduleService.createSchedule(
-          tenantId,
-          id,
-          schedule.configuration as any,
-        );
-
-        // Update the database with the temporal schedule ID
-        await prisma.schedule.update({
-          where: { id },
-          data: { temporalName: temporalScheduleId },
+    // Use transaction to ensure consistency between database and Temporal
+    return await prisma.$transaction(async (tx) => {
+      try {
+        // Update database first
+        await tx.schedule.update({
+          where: {
+            id,
+          },
+          data: {
+            isActive: true,
+            updatedBy: authData.userID,
+          },
         });
 
-        log.info("Schedule created in Temporal during unpause (was missing)", {
-          scheduleId: id,
-          tenantId,
-          temporalScheduleId,
-        });
-      } else {
+        // Unpause in Temporal - REQUIRED
+        // Try to unpause directly first
+        try {
+          await TemporalScheduleService.unpauseSchedule(
+            tenantId,
+            id,
+            "Schedule unpaused via API",
+          );
+          log.info("Schedule unpaused in both database and Temporal", {
+            scheduleId: id,
+            tenantId,
+          });
+        } catch (unpauseError: any) {
+          // If unpause failed, it might be because the schedule doesn't exist
+          // Try to create it if we have configuration
+          if (schedule.configuration) {
+            const temporalScheduleId =
+              await TemporalScheduleService.createSchedule(
+                tenantId,
+                id,
+                schedule.configuration as unknown as ScheduleConfiguration,
+              );
+
+            // Update the database with the temporal schedule ID within the same transaction
+            await tx.schedule.update({
+              where: { id },
+              data: { temporalName: temporalScheduleId },
+            });
+
+            log.info(
+              "Schedule created in Temporal during unpause (was missing)",
+              {
+                scheduleId: id,
+                tenantId,
+                temporalScheduleId,
+              },
+            );
+          } else {
+            log.error(
+              "Failed to unpause schedule in Temporal and no configuration available for recreation",
+              {
+                scheduleId: id,
+                tenantId,
+                error: unpauseError.message,
+              },
+            );
+            throw unpauseError; // Re-throw the original error
+          }
+        }
+
+        return true;
+      } catch (temporalError) {
         log.error(
-          "Failed to unpause schedule in Temporal and no configuration available for recreation",
+          "Failed to unpause schedule, rolling back database transaction",
           {
             scheduleId: id,
             tenantId,
-            error: error.message,
+            temporalError:
+              temporalError instanceof Error
+                ? temporalError.message
+                : "Unknown error",
           },
         );
-        throw error; // Re-throw the original error
-      }
-    }
 
-    return true;
+        // Transaction will automatically rollback when we throw
+        throw APIError.internal(
+          `Failed to unpause schedule: ${temporalError instanceof Error ? temporalError.message : "Unknown error"}`,
+        );
+      }
+    });
   },
 
   trigger: async (tenantId, id) => {
