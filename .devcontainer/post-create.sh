@@ -1,7 +1,15 @@
-#!/bin/bash
+#!/usr/bin/env zsh
+set -e -o pipefail
+
+# your setup here
+# If you really must source zsh config, do it explicitly:
+# source "$HOME/.zshrc"
+
+
+# #!/bin/bash
 
 # Make script executable
-chmod +x "$0"
+# chmod +x "$0"
 
 echo "🚀 Setting up Platform Core development environment..."
 
