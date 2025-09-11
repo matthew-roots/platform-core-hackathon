@@ -9,6 +9,7 @@ import {
 import { Button } from "../../../../components/base/buttons/button";
 import { DynamicField } from "./DynamicField";
 import type { Step, StepConfigurationValues, ValidationError } from "./types";
+import { FileUploader } from "../FileUploader";
 
 interface StepConfigurationModalProps {
   isOpen: boolean;
@@ -192,7 +193,7 @@ export function StepConfigurationModal({
                   </div>
                 ))}
               </div>
-
+              <FileUploader />
               {/* Footer */}
               <div className="flex items-center justify-between p-6 border-t border-gray-200">
                 <div>
