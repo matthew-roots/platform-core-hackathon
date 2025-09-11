@@ -281,7 +281,9 @@ export class TemporalScheduleService {
 
   /**
    * Sync schedule state between database and Temporal
-   * This can be used for reconciliation or health checks
+   * This method will attempt to reconcile differences by:
+   * - Creating missing Temporal schedules if they exist in DB and configuration is provided
+   * - Syncing pause/unpause states between DB and Temporal
    */
   static async syncScheduleState(
     tenantId: string,
@@ -292,40 +294,81 @@ export class TemporalScheduleService {
     dbState: boolean;
     temporalState: boolean | null;
     inSync: boolean;
+    actions: string[];
   }> {
+    const actions: string[] = [];
+
     try {
-      const temporalDetails = await this.getScheduleDetails(
-        tenantId,
-        scheduleId,
-      );
-      const temporalIsActive = temporalDetails
+      let temporalDetails = await this.getScheduleDetails(tenantId, scheduleId);
+      let temporalIsActive = temporalDetails
         ? !temporalDetails.state.paused
         : null;
 
-      const inSync =
-        temporalIsActive === null || temporalIsActive === dbIsActive;
-
-      // If out of sync and we have temporal details, try to sync
-      if (!inSync && temporalDetails && configuration) {
+      // If schedule doesn't exist in Temporal but exists in DB with configuration, create it
+      if (!temporalDetails && configuration) {
         try {
-          if (dbIsActive && temporalDetails.state.paused) {
-            await this.unpauseSchedule(tenantId, scheduleId);
-          } else if (!dbIsActive && !temporalDetails.state.paused) {
-            await this.pauseSchedule(tenantId, scheduleId);
-          }
+          log.info("Creating missing Temporal schedule", {
+            tenantId,
+            scheduleId,
+          });
+
+          await this.createSchedule(tenantId, scheduleId, configuration);
+          actions.push("created_temporal_schedule");
+
+          // Re-fetch details after creation
+          temporalDetails = await this.getScheduleDetails(tenantId, scheduleId);
+          temporalIsActive = temporalDetails
+            ? !temporalDetails.state.paused
+            : null;
         } catch (error) {
-          log.error("Failed to sync schedule state", {
+          log.error("Failed to create missing Temporal schedule", {
             tenantId,
             scheduleId,
             error: (error as Error).message,
           });
+          actions.push("failed_to_create_temporal_schedule");
         }
       }
+
+      // Now sync the active/pause states if both exist
+      if (temporalDetails && temporalIsActive !== null) {
+        if (dbIsActive && temporalDetails.state.paused) {
+          try {
+            await this.unpauseSchedule(tenantId, scheduleId);
+            temporalIsActive = true;
+            actions.push("unpaused_temporal_schedule");
+          } catch (error) {
+            log.error("Failed to unpause Temporal schedule", {
+              tenantId,
+              scheduleId,
+              error: (error as Error).message,
+            });
+            actions.push("failed_to_unpause_temporal_schedule");
+          }
+        } else if (!dbIsActive && !temporalDetails.state.paused) {
+          try {
+            await this.pauseSchedule(tenantId, scheduleId);
+            temporalIsActive = false;
+            actions.push("paused_temporal_schedule");
+          } catch (error) {
+            log.error("Failed to pause Temporal schedule", {
+              tenantId,
+              scheduleId,
+              error: (error as Error).message,
+            });
+            actions.push("failed_to_pause_temporal_schedule");
+          }
+        }
+      }
+
+      const inSync =
+        temporalIsActive === null || temporalIsActive === dbIsActive;
 
       return {
         dbState: dbIsActive,
         temporalState: temporalIsActive,
         inSync,
+        actions,
       };
     } catch (error: any) {
       log.error("Failed to sync schedule state", {
@@ -338,6 +381,7 @@ export class TemporalScheduleService {
         dbState: dbIsActive,
         temporalState: null,
         inSync: false,
+        actions: ["sync_failed"],
       };
     }
   }

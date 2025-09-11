@@ -116,7 +116,7 @@ export class ScheduleController {
     return singleResponse({ data: details });
   }
 
-  @ApiPermission(scheduleEntity, "read")
+  @ApiPermission(scheduleEntity, "update")
   static async syncScheduleState({ id }: ScheduleByIdDto) {
     const authData = getAuthDataOrThrow();
 
