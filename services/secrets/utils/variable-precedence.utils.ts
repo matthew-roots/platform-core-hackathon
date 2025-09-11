@@ -191,8 +191,7 @@ export class VariablePrecedenceResolver {
 
         resolved.push({
           name: variableName,
-          originalValue: decryptedValue,
-          resolvedValue: decryptedValue, // TODO: Implement reference resolution
+          resolvedValue: decryptedValue,
           scope: scope as VariableScope,
           isSecret: true, // All variables are treated as secrets for now
         });

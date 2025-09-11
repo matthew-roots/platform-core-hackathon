@@ -24,7 +24,6 @@ export const DEFAULT_VARIABLE_PRECEDENCE: string[] = [
 
 export interface ResolvedVariableDto {
   name: string;
-  originalValue: string;
   resolvedValue: string; // After resolving ${VAR} references
   scope: VariableScope;
   isSecret: boolean;
