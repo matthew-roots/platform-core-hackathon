@@ -27,7 +27,7 @@ class UnpackWorkflow(ModuleWorkflow):
     task_queue: str = "docprep-task-queue"
 
     @workflow.run
-    async def run(self, args: Dict[str, Any]) -> List[Dict[str, Any]]:
+    async def run(self, args: dict) -> dict[str, list]:
         """
         Execute file unpacking workflow.
 
@@ -41,10 +41,10 @@ class UnpackWorkflow(ModuleWorkflow):
         if not blob_url:
             raise ValueError("Missing required 'file' parameter in workflow args")
 
-        files = await workflow.execute_activity(
+        unpacked_files = await workflow.execute_activity(
             split_file, blob_url, start_to_close_timeout=timedelta(seconds=60)
         )
-        return files
+        return {"unpacked_files": unpacked_files}
 
 
 @workflow.defn
@@ -54,7 +54,7 @@ class OCRWorkflow(ModuleWorkflow):
     task_queue: str = "docprep-task-queue"
 
     @workflow.run
-    async def run(self, args: Dict[str, Any]) -> List[str]:
+    async def run(self, args: dict) -> dict:
         """
         Execute OCR workflow on a single file.
 
@@ -64,6 +64,7 @@ class OCRWorkflow(ModuleWorkflow):
         Returns:
             List of OCR results for all pages of the file
         """
+
         file_url = args.get("file_url")
         if not file_url:
             raise ValueError("Missing required 'file_url' parameter in workflow args")
@@ -82,4 +83,4 @@ class OCRWorkflow(ModuleWorkflow):
             ocr_tasks.append(task)
 
         ocr_results = await asyncio.gather(*ocr_tasks)
-        return ocr_results
+        return {"ocr_results": ocr_results}
