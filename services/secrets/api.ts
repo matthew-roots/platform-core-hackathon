@@ -54,6 +54,7 @@ export const createEnvironment = api(
     method: "POST",
     path: "/environments",
     auth: true,
+    expose: true,
   },
   async (
     req: CreateEnvironmentRequest,
@@ -117,6 +118,7 @@ export const listEnvironments = api(
     method: "GET",
     path: "/environments",
     auth: true,
+    expose: true,
   },
   async (): Promise<{
     environments: Array<{
@@ -167,6 +169,7 @@ export const upsertVariable = api(
     method: "PUT",
     path: "/environments/:environmentId/variables",
     auth: true,
+    expose: true,
   },
   async (req: {
     environmentId: string;
@@ -242,6 +245,7 @@ export const listVariables = api(
   {
     method: "GET",
     path: "/environments/:environmentId/variables",
+    expose: true,
   },
   async (req: {
     environmentId: string;
@@ -302,6 +306,7 @@ export const resolveVariables = api(
     method: "POST",
     path: "/environments/:environmentId/resolve",
     auth: true,
+    expose: true,
   },
   async (req: {
     environmentId: string;
@@ -349,7 +354,7 @@ export const resolveVariables = api(
  * Health check for the secrets service
  */
 export const healthCheck = api(
-  { method: "GET", path: "/secrets/health" },
+  { method: "GET", path: "/secrets/health", expose: true },
   async (): Promise<{
     status: string;
     timestamp: string;
