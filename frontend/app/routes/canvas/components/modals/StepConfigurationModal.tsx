@@ -146,16 +146,16 @@ export function StepConfigurationModal({
     panelCount === 1
       ? "grid-cols-1"
       : panelCount === 2
-      ? "grid-cols-2"
-      : "grid-cols-3";
+        ? "grid-cols-2"
+        : "grid-cols-3";
 
   // Calculate modal width based on panel count
   const modalWidth =
     panelCount === 1
       ? "max-w-2xl" // ~600px
       : panelCount === 2
-      ? "max-w-5xl" // ~1024px
-      : "max-w-8xl"; // ~1750px
+        ? "max-w-5xl" // ~1024px
+        : "max-w-8xl"; // ~1750px
 
   return (
     <ModalOverlay isOpen={isOpen} onOpenChange={onClose}>
@@ -255,7 +255,12 @@ export function StepConfigurationModal({
                   </div>
                 )}
               </div>
-              <FileUploader />
+
+              {/* File Uploader */}
+              <div className="px-6 pt-3 pb-1 border-t-2 border-gray-200 shadow-sm flex items-center justify-center">
+                <FileUploader />
+              </div>
+
               {/* Footer */}
               <div className="flex items-center justify-between p-6 border-t border-gray-200 flex-shrink-0">
                 <div>
