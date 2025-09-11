@@ -5,7 +5,6 @@ import log from "encore.dev/log";
 import { APIError } from "encore.dev/api";
 
 // Encore secrets for encryption configuration
-const encryptionAlgorithm = secret("SECRETSVC_ENCRYPTION_ALGORITHM"); // AES-256-GCM
 const localMockEncryptionKey = secret("SECRETSVC_LOCAL_MOCK_KEY"); // For local development
 const orgEncryptionKey = secret("SECRETSVC_ORG_ENCRYPTION_KEY"); // Production encryption key
 
@@ -169,17 +168,5 @@ export class VariableEncryption {
    */
   static generateEncryptionKey(): string {
     return crypto.randomBytes(this.KEY_LENGTH).toString("hex");
-  }
-
-  /**
-   * Validate encryption configuration
-   */
-  static validateConfiguration(): boolean {
-    try {
-      const algorithm = encryptionAlgorithm();
-      return algorithm === "AES-256-GCM" || algorithm === "aes-256-gcm";
-    } catch {
-      return false;
-    }
   }
 }

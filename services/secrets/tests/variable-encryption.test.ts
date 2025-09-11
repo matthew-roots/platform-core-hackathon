@@ -224,13 +224,6 @@ describe("VariableEncryption", () => {
     });
   });
 
-  describe("validateConfiguration", () => {
-    it("should validate correct algorithm configuration", () => {
-      const isValid = VariableEncryption.validateConfiguration();
-      expect(isValid).toBe(true);
-    });
-  });
-
   describe("error handling", () => {
     it("should provide meaningful error messages", async () => {
       try {
