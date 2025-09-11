@@ -1,0 +1,50 @@
+document:
+  dsl: 1.0.0
+  namespace: default
+  name: workflow-with-secrets
+  version: 0.1.0
+
+use:
+  secrets:
+    - MSGRAPH_CLIENT_SECRET
+    - TEST_SECRET
+
+input:
+  schema:
+    format: json
+    document:
+      type: object
+      required:
+        - msgraph_client_id
+        - msgraph_tenant_id
+      properties:
+        msgraph_client_id:
+          type: string
+        msgraph_tenant_id:
+          type: string
+        msgraph_user:
+          type: string
+        msgraph_inbox:
+          type: string
+
+do:
+  - retrieveSecret:
+      run:
+        script:
+          language: python
+          code: |
+            print("Secret retrieved successfully")
+          return: all
+      output:
+        as:
+          message: ${ .stdout }
+
+  - processWithSecret:
+      set:
+        processed_data: "Data processed with secret access"
+        client_id: ${ .msgraph_client_id }
+
+output:
+  as:
+    result: ${ .processed_data }
+    message: ${ $output.message }

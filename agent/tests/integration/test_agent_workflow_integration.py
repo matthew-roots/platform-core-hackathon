@@ -6,9 +6,12 @@ Test suite for end-to-end DSL workflow execution with Temporal.
 Based on manual execution of workflow6.yaml -> workflow9.yaml flow.
 """
 
+import sys
 import pytest
 import yaml
 from pathlib import Path
+agent_root = Path(__file__).parent.parent.parent
+sys.path.insert(0, str(agent_root))
 from uuid import uuid4
 from temporalio.testing import WorkflowEnvironment
 from temporalio.worker import Worker
@@ -58,6 +61,7 @@ class TestAgentWorkflowIntegration:
                 dsl_activities.task,
                 dsl_activities.runtime_expression,
                 dsl_activities.get_child_workflow,
+                dsl_activities.query_child_workflow,
             ]
         ):
             dsl_input = DSLInput(
@@ -65,7 +69,6 @@ class TestAgentWorkflowIntegration:
                 variables={
                     "example_variable": "test_value",
                     "numbers": [5, 4, 3, 2],  # Matches our manual test
-                    "$secrets": {"test_secret": "TEST_SECRET_VALUE"}
                 }
             )
             
@@ -80,7 +83,7 @@ class TestAgentWorkflowIntegration:
             
             # Assert - Verify execution results
             assert result is not None
-            # Should have executed sub-workflow
+            # Should have executed subflow
             assert "isOdd" in result or "finalMessage" in result
     
     async def test_script_execution_activity(self, dsl_activities):
@@ -115,33 +118,31 @@ class TestAgentWorkflowIntegration:
     async def test_runtime_expression_evaluation(self, dsl_activities):
         """Test runtime expression evaluation we observed."""
         
-        from dsl.classes import RuntimeExpressionArg
+        from dsl.classes import State
         
-        # Test the expressions we saw: ${ .numbers }, ${ .stdout }
-        state = {
+        # Create a proper State object with DSL runtime structure
+        state = State(variables={
             "numbers": [5, 4, 3, 2],
             "stdout": "beforeSubFlow logic"
-        }
+        })
         
-        # Test array access expression
-        numbers_expr = RuntimeExpressionArg(expression="${ .numbers }")
-        numbers_result = await dsl_activities.runtime_expression(numbers_expr, state)
+        # Test array access expression - direct call to runtime_expression activity
+        numbers_result = await dsl_activities.runtime_expression("/test", "${ .numbers }", state)
         assert numbers_result == [5, 4, 3, 2]
         
         # Test stdout access expression  
-        stdout_expr = RuntimeExpressionArg(expression="${ .stdout }")
-        stdout_result = await dsl_activities.runtime_expression(stdout_expr, state)
+        stdout_result = await dsl_activities.runtime_expression("/test", "${ .stdout }", state)
         assert stdout_result == "beforeSubFlow logic"
     
-    async def test_sub_workflow_execution(self, workflow_env, dsl_activities):
-        """Test sub-workflow execution (workflow6 -> workflow9)."""
+    async def test_subflow_execution(self, workflow_env, dsl_activities):
+        """Test subflow execution (workflow6 -> workflow9)."""
         
-        # Load workflow9 that was called as sub-workflow
+        # Load workflow9 that was called as subflow
         workflow9_path = Path("tests/data/workflow9.yaml")
         workflow9_content = yaml.safe_load(workflow9_path.read_text())
         workflow9 = Workflow.model_validate(workflow9_content)
         
-        # Setup worker for sub-workflow
+        # Setup worker for subflow
         async with Worker(
             workflow_env.client,
             task_queue=TEMPORAL_CLUSTER_TASK_QUEUE,
@@ -152,7 +153,7 @@ class TestAgentWorkflowIntegration:
                 dsl_activities.get_child_workflow,
             ]
         ):
-            # Execute sub-workflow with input we observed
+            # Execute subflow with input we observed
             sub_input = DSLInput(
                 workflow=workflow9,
                 variables={"numbers": [5, 4, 3, 2]}
@@ -165,47 +166,102 @@ class TestAgentWorkflowIntegration:
                 task_queue=TEMPORAL_CLUSTER_TASK_QUEUE
             )
             
-            # Verify sub-workflow produced expected output
+            # Verify subflow produced expected output
             assert result is not None
             assert isinstance(result, dict)
     
-    async def test_error_handling_and_warnings(self, workflow_env, dsl_activities):
-        """Test error scenarios and validate the warnings we observed."""
+    async def test_secrets_handling_with_use_block(self, workflow_env, dsl_activities):
+        """Test proper secrets handling using workflow use.secrets block."""
         
-        # Test workflow with missing input (warning scenario)
-        minimal_workflow = Workflow.model_validate({
+        # Load workflow that properly declares secrets in use.secrets
+        workflow_path = Path("tests/integration/samples/workflow_sample.yaml")
+        workflow_content = yaml.safe_load(workflow_path.read_text())
+        workflow_with_secrets = Workflow.model_validate(workflow_content)
+        
+        async with Worker(
+            workflow_env.client,
+            task_queue=TEMPORAL_CLUSTER_TASK_QUEUE,
+            workflows=[DSLWorkflow],
+            activities=[
+                dsl_activities.task,
+                dsl_activities.runtime_expression,
+                dsl_activities.get_child_workflow,
+            ]
+        ):
+            # Create input with required schema properties but NO $secrets
+            dsl_input = DSLInput(
+                workflow=workflow_with_secrets,
+                variables={
+                    "msgraph_client_id": "test-client-id",
+                    "msgraph_tenant_id": "test-tenant-id",
+                    "msgraph_user": "test@example.com",
+                    "msgraph_inbox": "inbox"
+                }
+            )
+            
+            # Execute workflow - secrets should be handled by DSL engine via use.secrets
+            result = await workflow_env.client.execute_workflow(
+                DSLWorkflow.run,
+                dsl_input,
+                id=str(uuid4()),
+                task_queue=TEMPORAL_CLUSTER_TASK_QUEUE
+            )
+            
+            # Verify workflow executed and processed secrets properly
+            assert result is not None
+            assert "$secrets" in result  # DSL engine creates this from use.secrets
+            assert "MSGRAPH_CLIENT_SECRET" in result["$secrets"]
+            assert "TEST_SECRET" in result["$secrets"]
+            # Secrets should be None initially (retrieved during task execution)
+            assert result["$secrets"]["MSGRAPH_CLIENT_SECRET"] is None
+            assert result["$secrets"]["TEST_SECRET"] is None
+
+    async def test_error_handling_and_warnings(self, workflow_env, dsl_activities):
+        """Test error handling during workflow execution."""
+        
+        # Test with invalid workflow structure
+        from dsl.models import Workflow, DoTask, RunTask, Script
+        
+        invalid_workflow = Workflow.model_validate({
             "document": {
-                "dsl": "1.0.0",
-                "namespace": "default", 
-                "name": "test-minimal",
+                "dsl": "1.0.0", 
+                "namespace": "default",
+                "name": "invalid-workflow",
                 "version": "0.1.0"
             },
-            "do": [
-                {
-                    "test_task": {
-                        "set": {"test_var": "test_value"}
+            "do": [{
+                "invalidTask": {
+                    "run": {
+                        "script": {
+                            "language": "python",
+                            "code": "raise Exception('Test error')"
+                        }
                     }
                 }
-            ]
+            }]
         })
         
         async with Worker(
             workflow_env.client,
             task_queue=TEMPORAL_CLUSTER_TASK_QUEUE,
             workflows=[DSLWorkflow],
-            activities=[dsl_activities.task]
+            activities=[
+                dsl_activities.task,
+                dsl_activities.runtime_expression,
+                dsl_activities.get_child_workflow,
+            ]
         ):
-            # This should trigger the warnings we observed
-            dsl_input = DSLInput(workflow=minimal_workflow, variables={})
+            dsl_input = DSLInput(workflow=invalid_workflow, variables={})
             
+            # Should handle errors gracefully
             result = await workflow_env.client.execute_workflow(
                 DSLWorkflow.run,
                 dsl_input,
-                id=f"test-warnings-{uuid4()}",
+                id=str(uuid4()),
                 task_queue=TEMPORAL_CLUSTER_TASK_QUEUE
             )
             
-            # Should complete despite warnings
+            # Should return state even with errors
             assert result is not None
 
 

@@ -34,6 +34,22 @@ ai = [
 
 [tool.pytest.ini_options]
 pythonpath = ["."]
+testpaths = ["tests"]
+python_files = ["test_*.py", "*_test.py"]
+python_classes = ["Test*"]
+python_functions = ["test_*"]
+addopts = [
+    "-v",
+    "--tb=short",
+    "--strict-markers",
+    "--disable-warnings",
+    "--asyncio-mode=auto"
+]
+markers = [
+    "integration: Integration tests requiring external services",
+    "unit: Fast unit tests",
+    "slow: Slow tests that may take longer to run"
+]
 
 [tool.poe.tasks]
 clean = "find . -type d -name '__pycache__' -exec rm -r {} \\;"
