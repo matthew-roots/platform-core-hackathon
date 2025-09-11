@@ -203,16 +203,19 @@ function validateIdField(id: string, fieldName: string): void {
  */
 function buildScopeSuffix(
   scope: VariableScope,
+  workspaceId?: string,
   projectId?: string,
   flowId?: string,
 ): string {
   switch (scope) {
     case "workspace":
-      return "";
+      return workspaceId ? `:${workspaceId}` : "";
     case "project":
-      return projectId ? `:${projectId}` : "";
+      return workspaceId && projectId ? `:${workspaceId}.${projectId}` : "";
     case "flow":
-      return flowId ? `:${flowId}` : "";
+      return workspaceId && projectId && flowId
+        ? `:${workspaceId}.${projectId}.${flowId}`
+        : "";
     default:
       return "";
   }
@@ -430,6 +433,7 @@ export const upsertVariable = api(
       // Create the variable entity
       const scopeSuffix = buildScopeSuffix(
         req.scope,
+        req.workspaceId,
         req.projectId,
         req.flowId,
       );
@@ -571,6 +575,37 @@ export const resolveVariables = api(
 
       // Validate environment ID format and existence
       await validateEnvironmentId(req.environmentId);
+
+      // Validate hierarchical requirements for IDs
+      if (req.flowId) {
+        if (!req.projectId) {
+          throw APIError.invalidArgument(
+            "projectId is required when flowId is specified",
+          );
+        }
+        if (!req.workspaceId) {
+          throw APIError.invalidArgument(
+            "workspaceId is required when flowId is specified",
+          );
+        }
+      }
+
+      if (req.projectId && !req.workspaceId) {
+        throw APIError.invalidArgument(
+          "workspaceId is required when projectId is specified",
+        );
+      }
+
+      // Validate ID field formats if provided
+      if (req.workspaceId) {
+        validateIdField(req.workspaceId, "workspaceId");
+      }
+      if (req.projectId) {
+        validateIdField(req.projectId, "projectId");
+      }
+      if (req.flowId) {
+        validateIdField(req.flowId, "flowId");
+      }
 
       const request: ResolveVariablesRequestDto = {
         environmentId: req.environmentId,

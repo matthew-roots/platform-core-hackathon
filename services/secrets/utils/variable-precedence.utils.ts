@@ -44,10 +44,24 @@ export class VariablePrecedenceResolver {
 
       // Initialize the resolved variables map
       const resolved: Record<string, string> = {};
+      let scopes = [];
+      if (request.flowId !== "") {
+        scopes.push("flow");
+      }
+      if (request.projectId !== "") {
+        scopes.push("project");
+      }
+      if (request.workspaceId !== "") {
+        scopes.push("workspace");
+      }
+
+      if (scopes.length === 0) {
+        scopes.push(...DEFAULT_VARIABLE_PRECEDENCE);
+      }
 
       // Apply precedence order: flow -> project -> workspace
       // Variables from higher precedence levels override lower ones
-      for (const scope of DEFAULT_VARIABLE_PRECEDENCE) {
+      for (const scope of scopes) {
         const variables = await this.getVariablesForScope(
           request.environmentId,
           scope,
@@ -67,7 +81,7 @@ export class VariablePrecedenceResolver {
       const response: ResolveVariablesResponseDto = {
         envId: request.environmentId,
         resolved,
-        precedence: DEFAULT_VARIABLE_PRECEDENCE,
+        precedence: scopes,
       };
 
       log.info("Variable resolution completed", {
