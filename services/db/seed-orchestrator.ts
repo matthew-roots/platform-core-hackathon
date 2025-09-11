@@ -12,6 +12,8 @@ import {
   ApiKeySeeder,
   UserTenantSeeder,
   CosmosSeeder,
+  OrgSeeder,
+  WorkspaceSeeder,
 } from "./seeders";
 
 export class SeedOrchestrator {
@@ -56,31 +58,42 @@ export class SeedOrchestrator {
       await userSeeder.run();
       const allUsers = userSeeder.getUsers(); // Get all users including base ones
 
-      // 4. Tenants (needed for tenant-specific data)
+      // 4. Organizations (independent entities)
+      const orgSeeder = new OrgSeeder(this.prisma, config);
+      const { base: baseOrgs, test: testOrgs } = await orgSeeder.run();
+      const allOrgs = [...baseOrgs, ...testOrgs];
+
+      // 5. Workspaces (depend on organizations)
+      const workspaceSeeder = new WorkspaceSeeder(this.prisma, config);
+      workspaceSeeder.setOrgs(allOrgs);
+      const { base: baseWorkspaces, test: testWorkspaces } = await workspaceSeeder.run();
+      const allWorkspaces = [...baseWorkspaces, ...testWorkspaces];
+
+      // 6. Tenants (needed for tenant-specific data)
       const tenantSeeder = new TenantSeeder(this.prisma, config);
       const { test: tenants } = await tenantSeeder.run();
 
-      // 5. Roles (needs permissions and tenants)
+      // 7. Roles (needs permissions and tenants)
       const roleSeeder = new RoleSeeder(this.prisma, config);
       roleSeeder.setPermissions(permissions);
       roleSeeder.setTenants(tenants);
       const { base: baseRoles, test: testRoles } = await roleSeeder.run();
       const allRoles = [...baseRoles, ...testRoles];
 
-      // 6. Projects (needs tenants)
+      // 8. Projects (needs tenants)
       const projectSeeder = new ProjectSeeder(this.prisma, config);
       projectSeeder.setTenants(tenants);
       projectSeeder.setUsers(allUsers);
       const { test: projects } = await projectSeeder.run();
 
-      // 7. API Keys (needs tenants, projects, and permissions)
+      // 9. API Keys (needs tenants, projects, and permissions)
       const apiKeySeeder = new ApiKeySeeder(this.prisma, config);
       apiKeySeeder.setTenants(tenants);
       apiKeySeeder.setProjects(projects);
       apiKeySeeder.setPermissions(permissions);
       const { test: apiKeys } = await apiKeySeeder.run();
 
-      // 8. User-Tenant relationships (needs users, tenants, permissions, and roles)
+      // 10. User-Tenant relationships (needs users, tenants, permissions, and roles)
       const userTenantSeeder = new UserTenantSeeder(this.prisma, config);
       userTenantSeeder.setUsers(allUsers);
       userTenantSeeder.setTenants(tenants);
@@ -88,7 +101,7 @@ export class SeedOrchestrator {
       userTenantSeeder.setRoles(allRoles);
       const { test: userTenantRelations } = await userTenantSeeder.run();
 
-      // 9. Cosmos DB work items (needs all PostgreSQL data to be seeded first)
+      // 11. Cosmos DB work items (needs all PostgreSQL data to be seeded first)
       let cosmosWorkItems: any[] = [];
       try {
         const cosmosSeeder = new CosmosSeeder(this.prisma, config);
@@ -110,6 +123,8 @@ export class SeedOrchestrator {
           identityProviders: allProviders.length,
           permissions: permissions.length,
           users: allUsers.length,
+          orgs: allOrgs.length,
+          workspaces: allWorkspaces.length,
           tenants: tenants.length,
           roles: allRoles.length,
           projects: projects.length,
@@ -132,6 +147,9 @@ export class SeedOrchestrator {
 
     try {
       // Delete in reverse dependency order
+      await this.prisma.file.deleteMany({});
+      await this.prisma.workspace.deleteMany({});
+      await this.prisma.org.deleteMany({});
       await this.prisma.userTenantRole.deleteMany({});
       await this.prisma.userTenantPermission.deleteMany({});
       await this.prisma.projectUser.deleteMany({});

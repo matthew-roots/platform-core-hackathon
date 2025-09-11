@@ -1,7 +1,7 @@
 datasource db {
   provider = "postgresql"
   url      = env("CORE_DB_URL_SHADOW")
-  schemas  = ["identity", "permissions", "tenant"]
+  schemas  = ["identity", "permissions", "tenant", "workflow"]
 }
 
 generator client {
@@ -291,4 +291,92 @@ model ProjectUser {
   @@index([userId])
   @@map("project_users")
   @@schema("tenant")
+}
+
+model Org {
+  id         String      @id @default(uuid(7)) @db.Uuid
+  name       String      @db.VarChar(255)
+  slug       String      @unique @db.VarChar(255)
+  createdAt  DateTime    @default(now()) @map("created_at") @db.Timestamptz(6)
+  workspaces Workspace[]
+
+  @@map("orgs")
+  @@schema("tenant")
+}
+
+model Workspace {
+  id          String  @id @default(uuid(7)) @db.Uuid
+  orgId       String  @map("org_id") @db.Uuid
+  name        String  @db.VarChar(255)
+  description String? @db.Text
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  
+  org   Org    @relation(fields: [orgId], references: [id])
+  files File[]
+  
+  @@unique([orgId, name], name: "workspaceNameUnique")
+  @@index([orgId])
+  @@map("workspaces")
+  @@schema("tenant")
+}
+
+model File {
+  id               String       @id @default(uuid(7)) @db.Uuid
+  workspaceId      String       @map("workspace_id") @db.Uuid
+  workflowRunId    String?      @map("workflow_run_id") @db.Uuid
+  filename         String       @db.VarChar(500)
+  originalFilename String       @map("original_filename") @db.VarChar(500)
+  category         FileCategory @map("file_category")
+  mimeType         String       @map("mime_type") @db.VarChar(255)
+  storageUri       String       @map("storage_uri") @db.Text
+  checksum         String       @db.VarChar(128)
+  pageCount        Int          @map("page_count") @default(0)
+  fileSize         BigInt       @map("file_size")
+  status           FileStatus
+  metadata         Json         @db.JsonB
+  uploadedAt       DateTime     @default(now()) @map("uploaded_at") @db.Timestamptz(6)
+  processedAt      DateTime?    @map("processed_at") @db.Timestamptz(6)
+  
+  workspace Workspace @relation(fields: [workspaceId], references: [id])
+  
+  @@index([workspaceId])
+  @@index([category])
+  @@index([status])
+  @@index([uploadedAt])
+  @@map("files")
+  @@schema("tenant")
+}
+
+enum FileStatus {
+  UPLOADING
+  UPLOADED
+  PROCESSING
+  PROCESSED
+  FAILED
+  DELETED
+
+  @@schema("tenant")
+}
+
+enum FileCategory {
+  KNOWLEDGE
+  CONTEXT
+  HELPER
+  DOCUMENT_PROCESSING
+
+  @@schema("tenant")
+}
+
+model Flow {
+  id            String   @id @default(uuid(7)) @db.Uuid
+  name          String   @db.VarChar(255)
+  description   String?  @db.Text
+  category      String?  @db.VarChar(255)
+  configuration Json?
+  isActive      Boolean  @default(true) @map("is_active")
+  createdBy     String   @map("created_by") @db.VarChar(255)
+  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  @@map("flows")
+  @@schema("workflow")
 }
