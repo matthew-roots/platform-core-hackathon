@@ -196,3 +196,137 @@ export const initialMockEdges = [
     animated: true,
   },
 ];
+
+export const mockDSL = {
+  do: [
+    {
+      ocr_step: {
+        call: "ocr:1.0.0",
+        with: {
+          file_url: "${ $file.publicUrl }",
+        },
+        output: {
+          as: {
+            file_ocr_results: "${ . }",
+          },
+        },
+        metadata: {
+          type: "module",
+        },
+      },
+    },
+    {
+      store_ocr_results: {
+        set: {
+          ocr_data: "${ .file_ocr_results }",
+        },
+      },
+    },
+    {
+      classification_step: {
+        call: "llm_extraction:1.0.0",
+        with: {
+          json_files: "${ .ocr_data }",
+          prompt:
+            "Classify whether this document is a police report or a medical invoice",
+          fields: [
+            {
+              key: "category",
+              description:
+                "The category of the document. Randomly choose between 'police_report' and 'medical_invoice'",
+              field_type: "string",
+            },
+          ],
+        },
+        output: {
+          as: {
+            classification_results: "${ . }",
+          },
+        },
+        metadata: {
+          type: "module",
+        },
+      },
+    },
+    {
+      conditional_switch: {
+        switch: [
+          {
+            police_report_case: {
+              when: '${ .classification_results.extracted_data.extracted_fields.category == "police_report" }',
+              then: "police_report_extraction",
+            },
+          },
+          {
+            medical_invoice_case: {
+              when: '${ .classification_results.extracted_data.extracted_fields.category == "medical_invoice" }',
+              then: "medical_invoice_extraction",
+            },
+          },
+          {
+            default: {
+              then: "continue",
+            },
+          },
+        ],
+      },
+    },
+    {
+      police_report_extraction: {
+        call: "llm_extraction:1.0.0",
+        with: {
+          json_files: "${ .ocr_data }",
+          prompt: "Extract the following information from this police report",
+          fields: [
+            {
+              key: "date",
+              description: "The date of the police report",
+              field_type: "string",
+            },
+          ],
+        },
+        output: {
+          as: {
+            extraction_results: "${ . }",
+          },
+        },
+        metadata: {
+          type: "module",
+        },
+      },
+    },
+    {
+      medical_invoice_extraction: {
+        call: "llm_extraction:1.0.0",
+        with: {
+          json_files: "${ .ocr_data }",
+          prompt: "Extract the following information from this medical invoice",
+          fields: [
+            {
+              key: "amount",
+              description: "The amount related to the medical invoice",
+              field_type: "string",
+            },
+          ],
+        },
+        output: {
+          as: {
+            extraction_results: "${ . }",
+          },
+        },
+      },
+    },
+    {
+      duplicateClaimCheck: {
+        call: "http",
+        with: {
+          method: "post",
+          endpoint: "https://postman-echo.com/post",
+          headers: {
+            step: "duplicateClaimCheck",
+          },
+        },
+      },
+    },
+  ],
+};
