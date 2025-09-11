@@ -7,7 +7,9 @@ import {
   Dialog,
 } from "../../../../components/application/modals/modal";
 import { Button } from "../../../../components/base/buttons/button";
-import { DynamicField } from "./DynamicField";
+import { InputsPanel } from "./InputsPanel";
+import { StepSettingsPanel } from "./StepSettingsPanel";
+import { OutputsPanel } from "./OutputsPanel";
 import type { Step, StepConfigurationValues, ValidationError } from "./types";
 import { FileUploader } from "../FileUploader";
 
@@ -129,73 +131,133 @@ export function StepConfigurationModal({
 
   if (!isOpen || !step || !nodeId) return null;
 
+  // Determine which panels to show
+  const showInputsPanel = step.showInputsPanel || false;
+  const showOutputsPanel = step.showOutputsPanel || false;
+  const showStepSettingsPanel = true; // Always show step settings
+
+  // Calculate grid columns based on visible panels
+  const panelCount = [
+    showInputsPanel,
+    showStepSettingsPanel,
+    showOutputsPanel,
+  ].filter(Boolean).length;
+  const gridCols =
+    panelCount === 1
+      ? "grid-cols-1"
+      : panelCount === 2
+      ? "grid-cols-2"
+      : "grid-cols-3";
+
+  // Calculate modal width based on panel count
+  const modalWidth =
+    panelCount === 1
+      ? "max-w-2xl" // ~600px
+      : panelCount === 2
+      ? "max-w-5xl" // ~1024px
+      : "max-w-8xl"; // ~1750px
+
   return (
     <ModalOverlay isOpen={isOpen} onOpenChange={onClose}>
       <Modal className="flex justify-center">
-        <Dialog className="w-full max-w-[560px]">
-          <div className="bg-white rounded-xl shadow-xl max-h-[90vh] flex flex-col w-full">
-            {/* Header */}
-            <div className="flex items-center justify-between p-6 border-b border-gray-200">
-              <div>
-                <h2 className="text-lg font-semibold text-gray-900">
-                  {step.name} Configuration
-                </h2>
-                {step.description && (
-                  <p className="text-sm text-gray-600 mt-1">
-                    {step.description}
-                  </p>
-                )}
+        <Dialog className={`w-full ${modalWidth}`}>
+          <Form
+            method="post"
+            onSubmit={(e) => {
+              const validationErrors = validateForm();
+              if (validationErrors.length > 0) {
+                e.preventDefault();
+                setErrors(validationErrors);
+                return;
+              }
+            }}
+            className="h-full w-full"
+          >
+            <input type="hidden" name="intent" value="saveConfig" />
+            <input type="hidden" name="nodeId" value={nodeId} />
+
+            {/* Hidden form inputs for all step configuration fields */}
+            {step.inputs.map((input) => (
+              <input
+                key={input.fieldName}
+                type="hidden"
+                name={`config_${input.fieldName}`}
+                value={String(values[input.fieldName] || "")}
+              />
+            ))}
+
+            <div className="bg-white rounded-xl shadow-xl h-[850px] flex flex-col w-full overflow-hidden">
+              {/* Header */}
+              <div className="flex items-center justify-between p-6 border-b border-gray-200 flex-shrink-0">
+                <div>
+                  <h2 className="text-lg font-semibold text-gray-900">
+                    {step.name}
+                  </h2>
+                  {step.description && (
+                    <p className="text-sm text-gray-600 mt-1">
+                      {step.description}
+                    </p>
+                  )}
+                </div>
+                <Button
+                  color="secondary"
+                  size="sm"
+                  onClick={handleCancel}
+                  className="p-2 bg-white hover:bg-gray-50 border border-gray-300"
+                  title="Close"
+                >
+                  <X className="w-5 h-5" />
+                </Button>
               </div>
-              <Button
-                color="secondary"
-                size="sm"
-                onClick={handleCancel}
-                className="p-2 bg-white hover:bg-gray-50 border border-gray-300"
-                title="Close"
-              >
-                <X className="w-5 h-5" />
-              </Button>
-            </div>
 
-            {/* Form Content */}
-            <Form
-              method="post"
-              onSubmit={(e) => {
-                const validationErrors = validateForm();
-                if (validationErrors.length > 0) {
-                  e.preventDefault();
-                  setErrors(validationErrors);
-                  return;
-                }
-              }}
-            >
-              <input type="hidden" name="intent" value="saveConfig" />
-              <input type="hidden" name="nodeId" value={nodeId} />
-
-              <div className="flex-1 overflow-y-auto p-6 space-y-6">
-                {step.inputs.map((input) => (
-                  <div key={input.fieldName}>
-                    <DynamicField
-                      field={input}
-                      value={values[input.fieldName] || ""}
-                      onChange={(value) =>
-                        handleFieldChange(input.fieldName, value)
-                      }
-                      error={getFieldError(input.fieldName)}
-                      copyable={input.copyable}
-                    />
-                    {/* Hidden form input for React Router Form */}
-                    <input
-                      type="hidden"
-                      name={`config_${input.fieldName}`}
-                      value={String(values[input.fieldName] || "")}
+              {/* Three Panel Layout */}
+              <div className={`grid ${gridCols} flex-1 min-h-0`}>
+                {/* Inputs Panel */}
+                {showInputsPanel && (
+                  <div className="border-r border-gray-200 overflow-auto">
+                    <InputsPanel
+                      inputs={[]} // This will be populated with available inputs from workflow
+                      values={values}
+                      onFieldChange={handleFieldChange}
+                      getFieldError={getFieldError}
                     />
                   </div>
-                ))}
+                )}
+
+                {/* Step Settings Panel */}
+                <div
+                  className={
+                    showOutputsPanel
+                      ? "border-r border-gray-200 overflow-auto"
+                      : "overflow-auto"
+                  }
+                >
+                  <StepSettingsPanel
+                    stepName={step.name}
+                    stepType={step.type}
+                    stepDescription={step.description}
+                    inputs={step.inputs}
+                    values={values}
+                    onFieldChange={handleFieldChange}
+                    getFieldError={getFieldError}
+                    nodeId={nodeId}
+                    config={step.stepSettingsConfig}
+                  />
+                </div>
+
+                {/* Outputs Panel */}
+                {showOutputsPanel && (
+                  <div className="overflow-auto">
+                    <OutputsPanel
+                      outputs={undefined} // This will be populated with step outputs
+                      stepName={step.name}
+                    />
+                  </div>
+                )}
               </div>
               <FileUploader />
               {/* Footer */}
-              <div className="flex items-center justify-between p-6 border-t border-gray-200">
+              <div className="flex items-center justify-between p-6 border-t border-gray-200 flex-shrink-0">
                 <div>
                   {isDirty && (
                     <span className="text-sm text-amber-600">
@@ -216,13 +278,21 @@ export function StepConfigurationModal({
                     type="submit"
                     color="primary"
                     className="bg-blue-600 hover:bg-blue-700 text-white"
+                    onClick={(e: React.MouseEvent) => {
+                      const validationErrors = validateForm();
+                      if (validationErrors.length > 0) {
+                        e.preventDefault();
+                        setErrors(validationErrors);
+                        return;
+                      }
+                    }}
                   >
                     Save
                   </Button>
                 </div>
               </div>
-            </Form>
-          </div>
+            </div>
+          </Form>
         </Dialog>
       </Modal>
     </ModalOverlay>
