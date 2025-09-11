@@ -13,7 +13,6 @@ export async function loader({ request }: LoaderFunctionArgs) {
 export async function action({ request }: ActionFunctionArgs) {
   const formData = await request.formData();
   const intent = formData.get("intent");
-
   if (intent === "saveConfig") {
     // Extract form data
     const nodeId = formData.get("nodeId") as string;
