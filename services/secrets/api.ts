@@ -18,6 +18,24 @@ const precedenceResolver = new VariablePrecedenceResolver();
 
 // Helper functions
 /**
+ * Validate environment ID format and existence
+ */
+async function validateEnvironmentId(environmentId: string): Promise<void> {
+  // 1. Validate UUID v7 format
+  if (!IdGenerator.isValidUUIDv7(environmentId)) {
+    throw APIError.invalidArgument(
+      "Invalid environmentId format. Must be a valid UUID v7.",
+    );
+  }
+
+  // 2. Validate environment exists
+  const environment = await tableClient.getEnvironment(environmentId);
+  if (!environment) {
+    throw APIError.notFound(`Environment ${environmentId} not found.`);
+  }
+}
+
+/**
  * Build scope suffix for RowKey based on variable scope
  */
 function buildScopeSuffix(
@@ -188,6 +206,9 @@ export const upsertVariable = api(
         key: req.key,
       });
 
+      // Validate environment ID format and existence
+      await validateEnvironmentId(req.environmentId);
+
       // Encrypt the variable value
       const { encryptedValue, nonce } = await VariableEncryption.encryptValue(
         req.value,
@@ -227,6 +248,11 @@ export const upsertVariable = api(
         version: result.Version,
       };
     } catch (error) {
+      // Re-throw APIErrors (like validation errors) as-is
+      if (error instanceof APIError) {
+        throw error;
+      }
+
       const e = error as Error;
       log.error("Failed to upsert variable", {
         environmentId: req.environmentId,
@@ -245,6 +271,7 @@ export const listVariables = api(
   {
     method: "GET",
     path: "/environments/:environmentId/variables",
+    auth: true,
     expose: true,
   },
   async (req: {
@@ -264,6 +291,9 @@ export const listVariables = api(
         environmentId: req.environmentId,
         scope: req.scope,
       });
+
+      // Validate environment ID format and existence
+      await validateEnvironmentId(req.environmentId);
 
       const scope = req.scope || "workspace";
       const variables = await tableClient.listVariablesByScope(
@@ -286,6 +316,11 @@ export const listVariables = api(
 
       return { variables: result };
     } catch (error) {
+      // Re-throw APIErrors (like validation errors) as-is
+      if (error instanceof APIError) {
+        throw error;
+      }
+
       const e = error as Error;
       log.error("Failed to list variables", {
         environmentId: req.environmentId,
@@ -322,6 +357,9 @@ export const resolveVariables = api(
         flowId: req.flowId,
       });
 
+      // Validate environment ID format and existence
+      await validateEnvironmentId(req.environmentId);
+
       const request: ResolveVariablesRequestDto = {
         environmentId: req.environmentId,
         workspaceId: req.workspaceId,
@@ -338,6 +376,11 @@ export const resolveVariables = api(
 
       return response;
     } catch (error) {
+      // Re-throw APIErrors (like validation errors) as-is
+      if (error instanceof APIError) {
+        throw error;
+      }
+
       const e = error as Error;
       log.error("Failed to resolve variables", {
         environmentId: req.environmentId,
