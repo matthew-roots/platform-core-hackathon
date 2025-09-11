@@ -187,7 +187,6 @@ export class VariablePrecedenceResolver {
         // Decrypt the value
         const decryptedValue = await VariableEncryption.decryptValue(
           variable.ValueEnc || "",
-          variable.Nonce || "",
         );
 
         resolved.push({

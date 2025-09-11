@@ -19,7 +19,6 @@ export interface EnvVariableEntity {
   ProjectId?: string; // nullable depending on scope
   FlowId?: string; // nullable depending on scope
   ValueEnc: string; // AES-256-GCM encrypted ciphertext
-  Nonce: string; // GCM nonce for encryption
   Version: number; // for idempotency
   CreatedBy: string; // userId
   CreatedAt: Date;

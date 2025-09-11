@@ -210,9 +210,7 @@ export const upsertVariable = api(
       await validateEnvironmentId(req.environmentId);
 
       // Encrypt the variable value
-      const { encryptedValue, nonce } = await VariableEncryption.encryptValue(
-        req.value,
-      );
+      const encryptedValue = await VariableEncryption.encryptValue(req.value);
 
       // Create the variable entity
       const scopeSuffix = buildScopeSuffix(
@@ -229,7 +227,6 @@ export const upsertVariable = api(
         ProjectId: req.projectId,
         FlowId: req.flowId,
         ValueEnc: encryptedValue,
-        Nonce: nonce,
         Version: 1,
         CreatedBy: req.createdBy,
         CreatedAt: new Date(),

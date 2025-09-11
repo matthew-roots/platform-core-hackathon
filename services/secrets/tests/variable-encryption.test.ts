@@ -61,12 +61,8 @@ describe("VariableEncryption", () => {
       const result = await VariableEncryption.encryptValue(testPlaintext);
 
       expect(result).toBeDefined();
-      expect(result.encryptedValue).toBeDefined();
-      expect(result.nonce).toBeDefined();
-      expect(typeof result.encryptedValue).toBe("string");
-      expect(typeof result.nonce).toBe("string");
-      expect(result.encryptedValue.length).toBeGreaterThan(0);
-      expect(result.nonce.length).toBe(32); // 16 bytes * 2 (hex encoding)
+      expect(typeof result).toBe("string");
+      expect(result.length).toBeGreaterThan(0);
     });
 
     it("should generate different encrypted values for the same plaintext", async () => {
@@ -74,27 +70,23 @@ describe("VariableEncryption", () => {
       const result2 = await VariableEncryption.encryptValue(testPlaintext);
 
       // Should have different nonces (IVs) and therefore different encrypted values
-      expect(result1.nonce).not.toBe(result2.nonce);
-      expect(result1.encryptedValue).not.toBe(result2.encryptedValue);
+      expect(result1.substring(0, VariableEncryption.IV_LENGTH * 2)).not.toBe(
+        result2.substring(0, VariableEncryption.IV_LENGTH * 2),
+      );
+      expect(result1).not.toBe(result2);
     });
 
     it("should handle empty strings", async () => {
       const result = await VariableEncryption.encryptValue(testPlaintextEmpty);
 
       expect(result).toBeDefined();
-      expect(result.encryptedValue).toBeDefined();
-      expect(result.nonce).toBeDefined();
     });
 
     it("should handle long strings", async () => {
       const result = await VariableEncryption.encryptValue(testPlaintextLong);
 
       expect(result).toBeDefined();
-      expect(result.encryptedValue).toBeDefined();
-      expect(result.nonce).toBeDefined();
-      expect(result.encryptedValue.length).toBeGreaterThan(
-        testPlaintextLong.length,
-      );
+      expect(result.length).toBeGreaterThan(testPlaintextLong.length);
     });
 
     it("should handle unicode characters", async () => {
@@ -102,8 +94,6 @@ describe("VariableEncryption", () => {
         await VariableEncryption.encryptValue(testPlaintextUnicode);
 
       expect(result).toBeDefined();
-      expect(result.encryptedValue).toBeDefined();
-      expect(result.nonce).toBeDefined();
     });
   });
 
@@ -113,10 +103,7 @@ describe("VariableEncryption", () => {
       const encrypted = await VariableEncryption.encryptValue(testPlaintext);
 
       // Then decrypt it
-      const decrypted = await VariableEncryption.decryptValue(
-        encrypted.encryptedValue,
-        encrypted.nonce,
-      );
+      const decrypted = await VariableEncryption.decryptValue(encrypted);
 
       expect(decrypted).toBe(testPlaintext);
     });
@@ -124,10 +111,7 @@ describe("VariableEncryption", () => {
     it("should decrypt empty strings correctly", async () => {
       const encrypted =
         await VariableEncryption.encryptValue(testPlaintextEmpty);
-      const decrypted = await VariableEncryption.decryptValue(
-        encrypted.encryptedValue,
-        encrypted.nonce,
-      );
+      const decrypted = await VariableEncryption.decryptValue(encrypted);
 
       expect(decrypted).toBe(testPlaintextEmpty);
     });
@@ -135,10 +119,7 @@ describe("VariableEncryption", () => {
     it("should decrypt long strings correctly", async () => {
       const encrypted =
         await VariableEncryption.encryptValue(testPlaintextLong);
-      const decrypted = await VariableEncryption.decryptValue(
-        encrypted.encryptedValue,
-        encrypted.nonce,
-      );
+      const decrypted = await VariableEncryption.decryptValue(encrypted);
 
       expect(decrypted).toBe(testPlaintextLong);
     });
@@ -146,20 +127,17 @@ describe("VariableEncryption", () => {
     it("should decrypt unicode characters correctly", async () => {
       const encrypted =
         await VariableEncryption.encryptValue(testPlaintextUnicode);
-      const decrypted = await VariableEncryption.decryptValue(
-        encrypted.encryptedValue,
-        encrypted.nonce,
-      );
+      const decrypted = await VariableEncryption.decryptValue(encrypted);
 
       expect(decrypted).toBe(testPlaintextUnicode);
     });
 
     it("should fail to decrypt with corrupted encrypted value", async () => {
       const encrypted = await VariableEncryption.encryptValue(testPlaintext);
-      const corruptedValue = encrypted.encryptedValue.substring(0, -2) + "xx";
+      const corruptedValue = encrypted.substring(0, -2) + "xx";
 
       await expect(
-        VariableEncryption.decryptValue(corruptedValue, encrypted.nonce),
+        VariableEncryption.decryptValue(corruptedValue),
       ).rejects.toThrow();
     });
 
@@ -168,7 +146,7 @@ describe("VariableEncryption", () => {
       const wrongNonce = crypto.randomBytes(16).toString("hex");
 
       await expect(
-        VariableEncryption.decryptValue(encrypted.encryptedValue, wrongNonce),
+        VariableEncryption.decryptValue(wrongNonce + encrypted),
       ).rejects.toThrow();
     });
 
@@ -176,19 +154,13 @@ describe("VariableEncryption", () => {
       const encrypted = await VariableEncryption.encryptValue(testPlaintext);
 
       await expect(
-        VariableEncryption.decryptValue(
-          encrypted.encryptedValue,
-          "invalid-nonce",
-        ),
+        VariableEncryption.decryptValue("invalid-nonce" + encrypted),
       ).rejects.toThrow();
     });
 
     it("should fail to decrypt with invalid encrypted value format", async () => {
       await expect(
-        VariableEncryption.decryptValue(
-          "invalid-encrypted-value",
-          crypto.randomBytes(16).toString("hex"),
-        ),
+        VariableEncryption.decryptValue("invalid-encrypted-value"),
       ).rejects.toThrow();
     });
   });
@@ -213,10 +185,7 @@ describe("VariableEncryption", () => {
     testCases.forEach(({ name, value }) => {
       it(`should maintain data integrity for ${name}`, async () => {
         const encrypted = await VariableEncryption.encryptValue(value);
-        const decrypted = await VariableEncryption.decryptValue(
-          encrypted.encryptedValue,
-          encrypted.nonce,
-        );
+        const decrypted = await VariableEncryption.decryptValue(encrypted);
 
         expect(decrypted).toBe(value);
         expect(decrypted.length).toBe(value.length);
@@ -227,7 +196,7 @@ describe("VariableEncryption", () => {
   describe("error handling", () => {
     it("should provide meaningful error messages", async () => {
       try {
-        await VariableEncryption.decryptValue("invalid", "invalid");
+        await VariableEncryption.decryptValue("invalid");
         expect.fail("Should have thrown an error");
       } catch (error) {
         expect(error).toBeInstanceOf(Error);

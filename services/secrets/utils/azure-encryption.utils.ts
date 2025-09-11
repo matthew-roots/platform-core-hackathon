@@ -9,17 +9,15 @@ const localMockEncryptionKey = secret("SECRETSVC_LOCAL_MOCK_KEY"); // For local 
 const orgEncryptionKey = secret("SECRETSVC_ORG_ENCRYPTION_KEY"); // Production encryption key
 
 export class VariableEncryption {
-  private static readonly ALGORITHM = "aes-256-gcm";
-  private static readonly KEY_LENGTH = 32; // 256 bits
-  private static readonly IV_LENGTH = 16; // 128 bits for GCM
-  private static readonly TAG_LENGTH = 16; // 128 bits for auth tag
+  public static readonly ALGORITHM = "aes-256-gcm";
+  public static readonly KEY_LENGTH = 32; // 256 bits
+  public static readonly IV_LENGTH = 16; // 128 bits for GCM
+  public static readonly TAG_LENGTH = 16; // 128 bits for auth tag
 
   /**
    * Encrypt a variable value using the service encryption key
    */
-  static async encryptValue(
-    value: string,
-  ): Promise<{ encryptedValue: string; nonce: string }> {
+  static async encryptValue(value: string): Promise<string> {
     try {
       const key = await this.getEncryptionKey();
       const iv = crypto.randomBytes(this.IV_LENGTH);
@@ -40,10 +38,7 @@ export class VariableEncryption {
         encryptedLength: encryptedValue.length,
       });
 
-      return {
-        encryptedValue,
-        nonce: iv.toString("hex"),
-      };
+      return encryptedValue;
     } catch (error) {
       const e = error as Error;
       log.error("Failed to encrypt variable", { error: e.message });
@@ -54,12 +49,10 @@ export class VariableEncryption {
   /**
    * Decrypt a variable value using the service encryption key
    */
-  static async decryptValue(
-    encryptedValue: string,
-    nonce: string,
-  ): Promise<string> {
+  static async decryptValue(encryptedValue: string): Promise<string> {
     try {
       const key = await this.getEncryptionKey();
+      const nonce = encryptedValue.substring(0, this.IV_LENGTH * 2);
 
       // Extract IV, AuthTag, and encrypted data
       const iv = Buffer.from(nonce, "hex");
