@@ -261,6 +261,11 @@ export const createEnvironment = api(
         environmentId,
       };
     } catch (error) {
+      // Re-throw APIErrors (like validation errors) as-is
+      if (error instanceof APIError) {
+        throw error;
+      }
+
       const e = error as Error;
       log.error("Failed to create environment", {
         environmentId: req.environmentId,

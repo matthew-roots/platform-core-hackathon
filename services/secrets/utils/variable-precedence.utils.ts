@@ -205,7 +205,7 @@ export class VariablePrecedenceResolver {
           resolvedScope: scope as VariableScope,
           isSecret: true,
           varId: variable.VarId,
-          resolvedScopeId: rowKeyParts[2] || undefined,
+          resolvedScopeId: rowKeyParts[2] || "*",
         });
       }
 

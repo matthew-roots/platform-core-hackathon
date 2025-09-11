@@ -1,6 +1,6 @@
 // Variable resolution and precedence DTOs
 
-export type VariableScope = "workspace" | "project" | "flow";
+export type VariableScope = "environment" | "workspace" | "project" | "flow";
 
 export interface ResolveVariablesRequestDto {
   environmentId: string;
@@ -20,6 +20,7 @@ export const DEFAULT_VARIABLE_PRECEDENCE: string[] = [
   "flow",
   "project",
   "workspace",
+  "environment",
 ];
 
 export interface ResolvedVariableDto {
