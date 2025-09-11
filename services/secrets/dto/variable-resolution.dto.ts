@@ -11,7 +11,7 @@ export interface ResolveVariablesRequestDto {
 
 export interface ResolveVariablesResponseDto {
   envId: string;
-  resolved: Record<string, string>; // { "API_TOKEN": "plain" }
+  resolved: Record<string, ResolvedVariableDto>; // { "API_TOKEN": "plain" }
   precedence: string[]; // ["flow","project","workspace"]
 }
 
@@ -23,8 +23,10 @@ export const DEFAULT_VARIABLE_PRECEDENCE: string[] = [
 ];
 
 export interface ResolvedVariableDto {
+  varId: string;
   name: string;
   resolvedValue: string; // After resolving ${VAR} references
-  scope: VariableScope;
+  resolvedScope: VariableScope;
+  resolvedScopeId?: string; // workspaceId, projectId, or flowId based on scope
   isSecret: boolean;
 }

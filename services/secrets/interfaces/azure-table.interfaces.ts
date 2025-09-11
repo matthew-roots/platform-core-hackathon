@@ -14,6 +14,7 @@ export interface EnvironmentEntity {
 export interface EnvVariableEntity {
   PartitionKey: string; // envId
   RowKey: string; // "scope:key[:flowId|projectId|workspaceId]"
+  VarId: string; // UUIDv7 for the variable
   Scope: VariableScope;
   WorkspaceId?: string; // nullable depending on scope
   ProjectId?: string; // nullable depending on scope

@@ -418,6 +418,7 @@ export const upsertVariable = api(
       const variable: EnvVariableEntity = {
         PartitionKey: req.environmentId,
         RowKey: `${req.scope}:${req.key}${scopeSuffix}`,
+        VarId: IdGenerator.generateId(),
         Scope: req.scope,
         WorkspaceId: req.workspaceId,
         ProjectId: req.projectId,
@@ -475,6 +476,7 @@ export const listVariables = api(
     variables: Array<{
       key: string;
       scope: string;
+      varId: string;
       version: number;
       createdAt: string;
     }>;
@@ -498,6 +500,7 @@ export const listVariables = api(
       const result = variables.map((variable) => ({
         key: variable.RowKey.split(":")[1],
         scope: variable.Scope,
+        varId: variable.VarId,
         version: variable.Version,
         createdAt: variable.CreatedAt.toISOString(),
       }));

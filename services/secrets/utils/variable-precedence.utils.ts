@@ -10,6 +10,7 @@ import { DEFAULT_VARIABLE_PRECEDENCE } from "../dto/variable-resolution.dto";
 
 import { AzureTableStorageClient } from "./azure-table-client.utils";
 import { VariableEncryption } from "./azure-encryption.utils";
+import { logger } from "@azure/identity";
 
 /**
  * Variable Precedence Resolution Utility
@@ -66,7 +67,7 @@ export class VariablePrecedenceResolver {
       });
 
       // Initialize the resolved variables map
-      const resolved: Record<string, string> = {};
+      const resolved: Record<string, ResolvedVariableDto> = {};
       let scopes = [];
       if (request.flowId !== "") {
         scopes.push("flow");
@@ -97,8 +98,8 @@ export class VariablePrecedenceResolver {
 
         // Add variables that haven't been set by higher precedence
         for (const variable of variables) {
-          if (!(variable.name in resolved)) {
-            resolved[variable.name] = variable.resolvedValue;
+          if (!(variable.varId in resolved)) {
+            resolved[variable.varId] = variable;
           }
         }
       }
@@ -125,48 +126,6 @@ export class VariablePrecedenceResolver {
     }
   }
 
-  /**
-   * Resolve a single variable reference (for workflow runtime)
-   */
-  async resolveSingleVariable(
-    environmentId: string,
-    variableName: string,
-    workspaceId?: string,
-    projectId?: string,
-    flowId?: string,
-  ): Promise<string | null> {
-    const request: ResolveVariablesRequestDto = {
-      environmentId,
-      workspaceId,
-      projectId,
-      flowId,
-    };
-
-    const response = await this.resolveVariables(request);
-    return response.resolved[variableName] || null;
-  }
-
-  /**
-   * Get variable precedence information (for debugging)
-   */
-  async getVariablePrecedence(
-    environmentId: string,
-    variableName: string,
-    workspaceId?: string,
-    projectId?: string,
-    flowId?: string,
-  ): Promise<string | null> {
-    const request: ResolveVariablesRequestDto = {
-      environmentId,
-      workspaceId,
-      projectId,
-      flowId,
-    };
-
-    const response = await this.resolveVariables(request);
-    return response.resolved[variableName] || null;
-  }
-
   // Private methods for resolution logic
 
   private async getVariablesForScope(
@@ -181,11 +140,11 @@ export class VariablePrecedenceResolver {
         environmentId,
         scope as VariableScope,
       );
-
+      logger.info("Variables retrieved", { environmentId, scope, variables });
       const resolved: ResolvedVariableDto[] = [];
 
       for (const variable of variables) {
-        // Extract variable name from RowKey (format: "scope:key[:flowId|projectId|workspaceId]")
+        // Extract variable name from RowKey (format: "scope:key[:workspaceId[.:projectId[.flowId]]]")
         const rowKeyParts =
           typeof variable.RowKey === "string" ? variable.RowKey.split(":") : [];
         if (rowKeyParts.length < 2) {
@@ -243,8 +202,10 @@ export class VariablePrecedenceResolver {
         resolved.push({
           name: variableName,
           resolvedValue: decryptedValue,
-          scope: scope as VariableScope,
-          isSecret: true, // All variables are treated as secrets for now
+          resolvedScope: scope as VariableScope,
+          isSecret: true,
+          varId: variable.VarId,
+          resolvedScopeId: rowKeyParts[2] || undefined,
         });
       }
 

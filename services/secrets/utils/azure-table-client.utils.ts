@@ -7,7 +7,6 @@ import type {
   EnvironmentEntity,
   EnvVariableEntity,
 } from "../interfaces/azure-table.interfaces";
-import { VariableScope } from "../dto/variable-resolution.dto";
 import { IdGenerator } from "./id-generator.utils";
 
 // Encore secrets for table storage configuration
@@ -226,6 +225,21 @@ export class AzureTableStorageClient {
         ...entity,
       };
 
+      try {
+        let existingVar =
+          await this.variablesTable.getEntity<EnvVariableEntity>(
+            entity.PartitionKey,
+            entity.RowKey,
+          );
+
+        if (existingVar) {
+          tableEntity.VarId = existingVar.VarId;
+          tableEntity.Version += 1;
+        }
+      } catch (error) {
+        log.debug("No existing variable found. Will insert.");
+      }
+
       await this.variablesTable.upsertEntity(tableEntity);
 
       log.info("Variable upserted successfully", {
@@ -259,19 +273,10 @@ export class AzureTableStorageClient {
         envId,
         rowKey,
       );
-
       return {
+        ...entity,
         PartitionKey: entity.partitionKey as string,
         RowKey: entity.rowKey as string,
-        Scope: entity.Scope as VariableScope,
-        WorkspaceId: entity.WorkspaceId as string | undefined,
-        ProjectId: entity.ProjectId as string | undefined,
-        FlowId: entity.FlowId as string | undefined,
-        ValueEnc: entity.ValueEnc as string,
-        Version: entity.Version as number,
-        CreatedBy: entity.CreatedBy as string,
-        CreatedAt: entity.CreatedAt as Date,
-        UpdatedAt: entity.UpdatedAt as Date | undefined,
       };
     } catch (error: any) {
       if (error?.statusCode === 404) {
@@ -305,17 +310,9 @@ export class AzureTableStorageClient {
       const variables: EnvVariableEntity[] = [];
       for await (const entity of entities) {
         variables.push({
+          ...entity,
           PartitionKey: entity.partitionKey as string,
           RowKey: entity.rowKey as string,
-          Scope: entity.Scope as VariableScope,
-          WorkspaceId: entity.WorkspaceId as string | undefined,
-          ProjectId: entity.ProjectId as string | undefined,
-          FlowId: entity.FlowId as string | undefined,
-          ValueEnc: entity.ValueEnc as string,
-          Version: entity.Version as number,
-          CreatedBy: entity.CreatedBy as string,
-          CreatedAt: entity.CreatedAt as Date,
-          UpdatedAt: entity.UpdatedAt as Date | undefined,
         });
       }
 
