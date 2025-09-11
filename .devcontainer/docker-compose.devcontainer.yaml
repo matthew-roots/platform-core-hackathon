@@ -1,0 +1,105 @@
+services:
+  # Main development container
+  devcontainer:
+    image: mcr.microsoft.com/devcontainers/typescript-node:22-bookworm
+    volumes:
+      - ../..:/workspaces:cached
+    command: sleep infinity
+    networks:
+      - temporal-network
+      - devcontainer-network
+    environment:
+      - NODE_ENV=development
+      - TEMPORAL_ADDRESS=temporal:7233
+      - TEMPORAL_CLI_ADDRESS=temporal:7233
+      - AZURE_STORAGE_CONNECTION_STRING=DefaultEndpointsProtocol=http;AccountKey=Eby8vdM02xNOcqFlqUwJPLlmEtlCDXJ1OUzFT50uSRZ6IFsuFq2UVErCz4I6tq/K1SZFPTOtr/KBHBeksoGMGw==;AccountName=devstoreaccount1;BlobEndpoint=http://platform-azurite:10000/devstoreaccount1;QueueEndpoint=http://platform-azurite:10001/devstoreaccount1;TableEndpoint=http://platform-azurite:10002/devstoreaccount1;
+
+  # PostgreSQL for Temporal
+  temporal-postgresql:
+    container_name: temporal-postgresql
+    image: postgres:16
+    environment:
+      POSTGRES_USER: temporal
+      POSTGRES_PASSWORD: temporal
+    networks:
+      - temporal-network
+    ports:
+      - 5432:5432
+    volumes:
+      - temporal-postgresql-data:/var/lib/postgresql/data
+
+  # Temporal server
+  temporal:
+    container_name: temporal
+    image: temporalio/auto-setup:1.28.1
+    depends_on:
+      - temporal-postgresql
+    environment:
+      - DB=postgres12
+      - DB_PORT=5432
+      - POSTGRES_USER=temporal
+      - POSTGRES_PWD=temporal
+      - POSTGRES_SEEDS=temporal-postgresql
+      - TEMPORAL_ADDRESS=temporal:7233
+      - TEMPORAL_CLI_ADDRESS=temporal:7233
+    networks:
+      - temporal-network
+    ports:
+      - 7233:7233
+
+  # Temporal UI
+  temporal-ui:
+    container_name: temporal-ui
+    image: temporalio/ui:2.34.0
+    depends_on:
+      - temporal
+    environment:
+      - TEMPORAL_ADDRESS=temporal:7233
+      - TEMPORAL_CORS_ORIGINS=http://localhost:8080
+    networks:
+      - temporal-network
+    ports:
+      - 8233:8080
+
+  # Azurite for Azure Storage emulation
+  platform-azurite:
+    image: mcr.microsoft.com/azure-storage/azurite
+    container_name: platform-azurite
+    hostname: platform-azurite
+    healthcheck:
+      test: nc platform-azurite 10000 -z && nc platform-azurite 10001 -z && nc platform-azurite 10002 -z
+      interval: 1s
+      retries: 30
+    networks:
+      - devcontainer-network
+    ports:
+      - 10000:10000  # Azurite blob service port
+      - 10001:10001  # Azurite queue service port
+      - 10002:10002  # Azurite table service port
+
+  # Initialize Azurite with required tables
+  platform-azurite-init:
+    image: mcr.microsoft.com/azure-cli:latest
+    container_name: platform-azurite-init
+    command:
+      - /bin/sh
+      - -c
+      - |
+          az storage table create --name secrets
+    depends_on:
+      platform-azurite:
+        condition: service_healthy
+    networks:
+      - devcontainer-network
+    environment:
+      AZURE_STORAGE_CONNECTION_STRING: DefaultEndpointsProtocol=http;AccountKey=Eby8vdM02xNOcqFlqUwJPLlmEtlCDXJ1OUzFT50uSRZ6IFsuFq2UVErCz4I6tq/K1SZFPTOtr/KBHBeksoGMGw==;AccountName=devstoreaccount1;BlobEndpoint=http://platform-azurite:10000/devstoreaccount1;QueueEndpoint=http://platform-azurite:10001/devstoreaccount1;TableEndpoint=http://platform-azurite:10002/devstoreaccount1;
+
+volumes:
+  temporal-postgresql-data:
+
+networks:
+  temporal-network:
+    driver: bridge
+    name: temporal-network
+  devcontainer-network:
+    driver: bridge
