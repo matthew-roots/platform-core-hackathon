@@ -26,13 +26,6 @@ export class IdGenerator {
   }
 
   /**
-   * Generate a new UUID v7 for organization IDs
-   */
-  static generateOrganizationId(): string {
-    return uuidv7();
-  }
-
-  /**
    * Generate a new UUID v7 for any generic entity
    */
   static generateId(): string {

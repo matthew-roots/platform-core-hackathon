@@ -2,14 +2,6 @@
 
 import { VariableScope } from "../dto/variable-resolution.dto";
 
-export interface OrganizationEntity {
-  PartitionKey: "ORG"; // Fixed value for all organizations
-  RowKey: string; // orgId
-  Name: string;
-  EncryptionKeyRef: string; // K8S Secret reference or local mock key
-  CreatedAt: Date;
-}
-
 export interface EnvironmentEntity {
   PartitionKey: string; // orgId
   RowKey: string; // envId
@@ -32,18 +24,4 @@ export interface EnvVariableEntity {
   CreatedBy: string; // userId
   CreatedAt: Date;
   UpdatedAt?: Date;
-}
-
-// Table Storage Client configuration
-export interface TableStorageConfig {
-  connectionString: string;
-  organizationsTable: string;
-  environmentsTable: string;
-  variablesTable: string;
-}
-
-// Local development configuration for mocking Azure Table Storage
-export interface LocalTableStorageConfig {
-  enabled: boolean;
-  dataPath: string; // Path to local JSON files for mocked data
 }

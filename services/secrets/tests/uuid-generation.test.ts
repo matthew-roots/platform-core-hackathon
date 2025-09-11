@@ -4,18 +4,15 @@ import { IdGenerator } from "../utils/id-generator.utils";
 describe("UUID v7 Generation", () => {
   it("should generate valid UUID v7 format", () => {
     const environmentId = IdGenerator.generateEnvironmentId();
-    const organizationId = IdGenerator.generateOrganizationId();
 
     // UUID v7 format: 8-4-4-4-12 characters
     const uuidRegex =
       /^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
     expect(environmentId).toMatch(uuidRegex);
-    expect(organizationId).toMatch(uuidRegex);
 
     // Verify version 7 (starts with 7 in the version field)
     expect(environmentId.split("-")[2]).toMatch(/^7/);
-    expect(organizationId.split("-")[2]).toMatch(/^7/);
   });
 
   it("should generate unique IDs", () => {
@@ -45,11 +42,9 @@ describe("UUID v7 Generation", () => {
 
   it("should have consistent format across different entity types", () => {
     const environmentId = IdGenerator.generateEnvironmentId();
-    const organizationId = IdGenerator.generateOrganizationId();
 
     // All should have the same UUID format
     expect(environmentId.length).toBe(36);
-    expect(organizationId.length).toBe(36);
 
     // All should have dashes in the right places
     expect(environmentId.charAt(8)).toBe("-");
