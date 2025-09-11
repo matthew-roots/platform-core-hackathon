@@ -1,15 +1,15 @@
-// Variable resolution and precedence interfaces
+// Variable resolution and precedence DTOs
 
-export type EnvVariableScope = "workspace" | "project" | "flow";
+export type VariableScope = "workspace" | "project" | "flow";
 
-export interface ResolveVariablesRequest {
+export interface ResolveVariablesRequestDto {
   environmentId: string;
   workspaceId?: string;
   projectId?: string;
   flowId?: string;
 }
 
-export interface ResolveVariablesResponse {
+export interface ResolveVariablesResponseDto {
   envId: string;
   resolved: Record<string, string>; // { "API_TOKEN": "plain" }
   precedence: string[]; // ["flow","project","workspace"]
@@ -22,10 +22,10 @@ export const DEFAULT_VARIABLE_PRECEDENCE: string[] = [
   "workspace",
 ];
 
-export interface ResolvedVariable {
+export interface ResolvedVariableDto {
   name: string;
   originalValue: string;
   resolvedValue: string; // After resolving ${VAR} references
-  scope: EnvVariableScope;
+  scope: VariableScope;
   isSecret: boolean;
 }

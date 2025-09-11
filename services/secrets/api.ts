@@ -2,10 +2,10 @@ import { api, APIError, Query } from "encore.dev/api";
 import { appMeta } from "encore.dev";
 import log from "encore.dev/log";
 import type {
-  ResolveVariablesRequest,
-  ResolveVariablesResponse,
-  EnvVariableScope,
-} from "./interfaces/variable-resolution.interfaces";
+  ResolveVariablesRequestDto,
+  ResolveVariablesResponseDto,
+  VariableScope,
+} from "./dto/variable-resolution.dto";
 import type { EnvVariableEntity } from "./interfaces/azure-table.interfaces";
 import { AzureTableStorageClient } from "./utils/azure-table-client.utils";
 import { VariablePrecedenceResolver } from "./utils/variable-precedence.utils";
@@ -21,7 +21,7 @@ const precedenceResolver = new VariablePrecedenceResolver();
  * Build scope suffix for RowKey based on variable scope
  */
 function buildScopeSuffix(
-  scope: EnvVariableScope,
+  scope: VariableScope,
   projectId?: string,
   flowId?: string,
 ): string {
@@ -170,7 +170,7 @@ export const upsertVariable = api(
   },
   async (req: {
     environmentId: string;
-    scope: EnvVariableScope;
+    scope: VariableScope;
     key: string;
     value: string;
     workspaceId?: string;
@@ -245,7 +245,7 @@ export const listVariables = api(
   },
   async (req: {
     environmentId: string;
-    scope?: Query<EnvVariableScope>;
+    scope?: Query<VariableScope>;
     includeSecrets?: Query<boolean>;
   }): Promise<{
     variables: Array<{
@@ -308,7 +308,7 @@ export const resolveVariables = api(
     workspaceId?: string;
     projectId?: string;
     flowId?: string;
-  }): Promise<ResolveVariablesResponse> => {
+  }): Promise<ResolveVariablesResponseDto> => {
     try {
       log.info("Resolving variables", {
         environmentId: req.environmentId,
@@ -317,7 +317,7 @@ export const resolveVariables = api(
         flowId: req.flowId,
       });
 
-      const request: ResolveVariablesRequest = {
+      const request: ResolveVariablesRequestDto = {
         environmentId: req.environmentId,
         workspaceId: req.workspaceId,
         projectId: req.projectId,

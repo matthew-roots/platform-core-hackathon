@@ -1,5 +1,7 @@
 // Azure Table Storage Entity interfaces based on TDD specification
 
+import { VariableScope } from "../dto/variable-resolution.dto";
+
 export interface OrganizationEntity {
   PartitionKey: "ORG"; // Fixed value for all organizations
   RowKey: string; // orgId
@@ -20,7 +22,7 @@ export interface EnvironmentEntity {
 export interface EnvVariableEntity {
   PartitionKey: string; // envId
   RowKey: string; // "scope:key[:flowId|projectId|workspaceId]"
-  Scope: "workspace" | "project" | "flow";
+  Scope: VariableScope;
   WorkspaceId?: string; // nullable depending on scope
   ProjectId?: string; // nullable depending on scope
   FlowId?: string; // nullable depending on scope

@@ -8,7 +8,7 @@ import type {
   EnvVariableEntity,
   WorkItemEntity,
 } from "../interfaces/azure-table.interfaces";
-import { EnvVariableScope } from "../interfaces/variable-resolution.interfaces";
+import { VariableScope } from "../dto/variable-resolution.dto";
 import { IdGenerator } from "./id-generator.utils";
 
 // Encore secrets for table storage configuration
@@ -284,7 +284,7 @@ export class AzureTableStorageClient {
       return {
         PartitionKey: entity.partitionKey as string,
         RowKey: entity.rowKey as string,
-        Scope: entity.Scope as "workspace" | "project" | "flow",
+        Scope: entity.Scope as VariableScope,
         WorkspaceId: entity.WorkspaceId as string | undefined,
         ProjectId: entity.ProjectId as string | undefined,
         FlowId: entity.FlowId as string | undefined,
@@ -329,7 +329,7 @@ export class AzureTableStorageClient {
         variables.push({
           PartitionKey: entity.partitionKey as string,
           RowKey: entity.rowKey as string,
-          Scope: entity.Scope as EnvVariableScope,
+          Scope: entity.Scope as VariableScope,
           WorkspaceId: entity.WorkspaceId as string | undefined,
           ProjectId: entity.ProjectId as string | undefined,
           FlowId: entity.FlowId as string | undefined,

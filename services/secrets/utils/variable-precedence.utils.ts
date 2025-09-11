@@ -1,12 +1,12 @@
 import log from "encore.dev/log";
 import { APIError } from "encore.dev/api";
 import type {
-  ResolveVariablesRequest,
-  ResolveVariablesResponse,
-  ResolvedVariable,
-  EnvVariableScope,
-} from "../interfaces/variable-resolution.interfaces";
-import { DEFAULT_VARIABLE_PRECEDENCE } from "../interfaces/variable-resolution.interfaces";
+  ResolveVariablesRequestDto,
+  ResolveVariablesResponseDto,
+  ResolvedVariableDto,
+  VariableScope,
+} from "../dto/variable-resolution.dto";
+import { DEFAULT_VARIABLE_PRECEDENCE } from "../dto/variable-resolution.dto";
 
 import { AzureTableStorageClient } from "./azure-table-client.utils";
 import { VariableEncryption } from "./azure-encryption.utils";
@@ -32,8 +32,8 @@ export class VariablePrecedenceResolver {
    * Resolve variables for a specific scope with precedence rules
    */
   async resolveVariables(
-    request: ResolveVariablesRequest,
-  ): Promise<ResolveVariablesResponse> {
+    request: ResolveVariablesRequestDto,
+  ): Promise<ResolveVariablesResponseDto> {
     try {
       log.info("Starting variable resolution", {
         environmentId: request.environmentId,
@@ -64,7 +64,7 @@ export class VariablePrecedenceResolver {
         }
       }
 
-      const response: ResolveVariablesResponse = {
+      const response: ResolveVariablesResponseDto = {
         envId: request.environmentId,
         resolved,
         precedence: DEFAULT_VARIABLE_PRECEDENCE,
@@ -96,7 +96,7 @@ export class VariablePrecedenceResolver {
     projectId?: string,
     flowId?: string,
   ): Promise<string | null> {
-    const request: ResolveVariablesRequest = {
+    const request: ResolveVariablesRequestDto = {
       environmentId,
       workspaceId,
       projectId,
@@ -117,7 +117,7 @@ export class VariablePrecedenceResolver {
     projectId?: string,
     flowId?: string,
   ): Promise<string | null> {
-    const request: ResolveVariablesRequest = {
+    const request: ResolveVariablesRequestDto = {
       environmentId,
       workspaceId,
       projectId,
@@ -136,14 +136,14 @@ export class VariablePrecedenceResolver {
     workspaceId?: string,
     projectId?: string,
     flowId?: string,
-  ): Promise<ResolvedVariable[]> {
+  ): Promise<ResolvedVariableDto[]> {
     try {
       const variables = await this.tableClient.listVariablesByScope(
         environmentId,
-        scope as EnvVariableScope,
+        scope as VariableScope,
       );
 
-      const resolved: ResolvedVariable[] = [];
+      const resolved: ResolvedVariableDto[] = [];
 
       for (const variable of variables) {
         // Extract variable name from RowKey (format: "scope:key[:flowId|projectId|workspaceId]")
@@ -194,7 +194,7 @@ export class VariablePrecedenceResolver {
           name: variableName,
           originalValue: decryptedValue,
           resolvedValue: decryptedValue, // TODO: Implement reference resolution
-          scope: scope as EnvVariableScope,
+          scope: scope as VariableScope,
           isSecret: true, // All variables are treated as secrets for now
         });
       }

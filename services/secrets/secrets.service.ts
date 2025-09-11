@@ -8,7 +8,10 @@ import type {
   EnvironmentEntity,
   EnvVariableEntity,
 } from "./interfaces/azure-table.interfaces";
-import type { ResolveVariablesRequest } from "./interfaces/variable-resolution.interfaces";
+import type {
+  ResolveVariablesRequestDto,
+  VariableScope,
+} from "./dto/variable-resolution.dto";
 
 /**
  * Secrets Domain Service
@@ -74,7 +77,7 @@ export class SecretsService {
 
   async createOrUpdateVariable(
     environmentId: string,
-    scope: "workspace" | "project" | "flow",
+    scope: VariableScope,
     key: string,
     value: string,
     createdBy: string,
@@ -140,7 +143,7 @@ export class SecretsService {
 
   async getVariable(
     environmentId: string,
-    scope: "workspace" | "project" | "flow",
+    scope: VariableScope,
     key: string,
     options?: {
       workspaceId?: string;
@@ -168,7 +171,7 @@ export class SecretsService {
 
   async deleteVariable(
     environmentId: string,
-    scope: "workspace" | "project" | "flow",
+    scope: VariableScope,
     key: string,
     options?: {
       workspaceId?: string;
@@ -204,7 +207,7 @@ export class SecretsService {
     workItemId?: string,
     requiredVariables?: string[],
   ): Promise<Record<string, string>> {
-    const request: ResolveVariablesRequest = {
+    const request: ResolveVariablesRequestDto = {
       environmentId,
       workspaceId: "ENV", // Use "ENV" as default workspace since we no longer partition by organization
       flowId: workItemId,
@@ -249,7 +252,7 @@ export class SecretsService {
   }
 
   private validateScopeRequirements(
-    scope: "workspace" | "project" | "flow",
+    scope: VariableScope,
     options?: {
       workspaceId?: string;
       projectId?: string;
@@ -278,7 +281,7 @@ export class SecretsService {
   }
 
   private buildScopeSuffix(
-    scope: "workspace" | "project" | "flow",
+    scope: VariableScope,
     options?: {
       workspaceId?: string;
       projectId?: string;
