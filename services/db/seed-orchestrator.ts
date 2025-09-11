@@ -12,6 +12,7 @@ import {
   ApiKeySeeder,
   UserTenantSeeder,
   CosmosSeeder,
+  PersistenceSeeder,
 } from "./seeders";
 
 export class SeedOrchestrator {
@@ -88,7 +89,23 @@ export class SeedOrchestrator {
       userTenantSeeder.setRoles(allRoles);
       const { test: userTenantRelations } = await userTenantSeeder.run();
 
-      // 9. Cosmos DB work items (needs all PostgreSQL data to be seeded first)
+      // 9. Persistence layer data (needs tenants and flow execution structures)
+      let persistenceData: any[] = [];
+      try {
+        const persistenceSeeder = new PersistenceSeeder(this.prisma, config);
+        persistenceSeeder.setTenants(tenants);
+        const { test: persistence } = await persistenceSeeder.run();
+        persistenceData = persistence || [];
+      } catch (error) {
+        this.logger.warn(
+          "Persistence layer seeding failed, continuing without persistence data",
+          {
+            error: error instanceof Error ? error.message : error,
+          },
+        );
+      }
+
+      // 10. Cosmos DB work items (needs all PostgreSQL data to be seeded first)
       let cosmosWorkItems: any[] = [];
       try {
         const cosmosSeeder = new CosmosSeeder(this.prisma, config);
@@ -115,6 +132,7 @@ export class SeedOrchestrator {
           projects: projects.length,
           apiKeys: apiKeys.length,
           userTenantRelations: userTenantRelations.length,
+          persistenceData: persistenceData.length,
           cosmosWorkItems: cosmosWorkItems.length,
         },
       });
@@ -132,6 +150,16 @@ export class SeedOrchestrator {
 
     try {
       // Delete in reverse dependency order
+      // First, clear persistence layer data
+      await this.prisma.checkpoint.deleteMany({});
+      await this.prisma.field.deleteMany({});
+      await this.prisma.artifact.deleteMany({});
+      await this.prisma.document.deleteMany({});
+      await this.prisma.item.deleteMany({});
+      await this.prisma.stepExecution.deleteMany({});
+      await this.prisma.flowExecution.deleteMany({});
+      
+      // Then clear existing data
       await this.prisma.userTenantRole.deleteMany({});
       await this.prisma.userTenantPermission.deleteMany({});
       await this.prisma.projectUser.deleteMany({});

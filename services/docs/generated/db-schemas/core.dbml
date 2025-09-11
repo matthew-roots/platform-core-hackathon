@@ -196,6 +196,12 @@ Table tenants {
   deletedBy String
   projects projects [not null]
   users project_users [not null]
+  flowExecutions flow_executions [not null]
+  stepExecutions step_executions [not null]
+  items items [not null]
+  documents documents [not null]
+  fields fields [not null]
+  artifacts artifacts [not null]
 
   indexes {
     (name, deletedAt) [unique]
@@ -239,6 +245,189 @@ Table project_users {
   }
 }
 
+Table flow_executions {
+  id String [pk]
+  tenantId String [not null]
+  flowId String [not null]
+  status String [not null]
+  startedAt DateTime
+  completedAt DateTime
+  failedAt DateTime
+  duration Int
+  input Json
+  output Json
+  error Json
+  stepCount Int [not null, default: 0]
+  completedSteps Int [not null, default: 0]
+  failedSteps Int [not null, default: 0]
+  retryCount Int [not null, default: 0]
+  createdAt DateTime [default: `now()`, not null]
+  createdBy String [not null]
+  updatedAt DateTime
+  updatedBy String
+  tenant tenants [not null]
+  stepExecutions step_executions [not null]
+  items items [not null]
+  documents documents [not null]
+  artifacts artifacts [not null]
+  checkpoints checkpoints [not null]
+}
+
+Table step_executions {
+  id String [pk]
+  flowExecutionId String [not null]
+  tenantId String [not null]
+  stepId String [not null]
+  status String [not null]
+  startedAt DateTime
+  completedAt DateTime
+  failedAt DateTime
+  duration Int
+  activityType String
+  input Json
+  output Json
+  error Json
+  attempt Int [not null, default: 1]
+  maxAttempts Int
+  retryPolicy Json
+  createdAt DateTime [default: `now()`, not null]
+  createdBy String [not null]
+  updatedAt DateTime
+  updatedBy String
+  flowExecution flow_executions [not null]
+  tenant tenants [not null]
+  items items [not null]
+  documents documents [not null]
+  artifacts artifacts [not null]
+  checkpoints checkpoints [not null]
+}
+
+Table items {
+  id String [pk]
+  tenantId String [not null]
+  flowExecutionId String [not null]
+  stepExecutionId String
+  externalId String
+  type String [not null]
+  status String [not null, default: 'pending']
+  data Json [not null]
+  metadata Json
+  createdAt DateTime [default: `now()`, not null]
+  updatedAt DateTime [not null]
+  processedAt DateTime
+  tenant tenants [not null]
+  flowExecution flow_executions [not null]
+  stepExecution step_executions
+  documents documents [not null]
+  artifacts artifacts [not null]
+
+  indexes {
+    (tenantId, externalId) [unique]
+  }
+}
+
+Table documents {
+  id String [pk]
+  itemId String [not null]
+  tenantId String [not null]
+  flowExecutionId String [not null]
+  stepExecutionId String
+  externalId String
+  type String [not null]
+  name String [not null]
+  mimeType String
+  size BigInt
+  storageUri String
+  content String
+  status String [not null, default: 'pending']
+  pageCount Int
+  language String
+  createdAt DateTime [default: `now()`, not null]
+  updatedAt DateTime [not null]
+  processedAt DateTime
+  item items [not null]
+  tenant tenants [not null]
+  flowExecution flow_executions [not null]
+  stepExecution step_executions
+  fields fields [not null]
+  artifacts artifacts [not null]
+
+  indexes {
+    (itemId, externalId) [unique]
+  }
+}
+
+Table fields {
+  id String [pk]
+  documentId String [not null]
+  itemId String [not null]
+  tenantId String [not null]
+  key String [not null]
+  type String [not null]
+  value Json [not null]
+  confidence Float
+  boundingBox Json
+  pageNumber Int
+  isValid Boolean [not null, default: true]
+  validationError String
+  createdAt DateTime [default: `now()`, not null]
+  updatedAt DateTime [not null]
+  extractedAt DateTime
+  validatedAt DateTime
+  document documents [not null]
+  tenant tenants [not null]
+
+  indexes {
+    (documentId, key) [unique]
+  }
+}
+
+Table artifacts {
+  id String [pk]
+  tenantId String [not null]
+  itemId String
+  documentId String
+  flowExecutionId String
+  stepExecutionId String
+  type String [not null]
+  storageType String [not null]
+  uri String [not null]
+  size BigInt [not null]
+  checksum String [not null]
+  metadata Json
+  mimeType String
+  encoding String
+  createdAt DateTime [default: `now()`, not null]
+  expiresAt DateTime
+  accessedAt DateTime
+  accessCount Int [not null, default: 0]
+  tenant tenants [not null]
+  item items
+  document documents
+  flowExecution flow_executions
+  stepExecution step_executions
+}
+
+Table checkpoints {
+  id String [pk]
+  flowExecutionId String [not null]
+  stepExecutionId String
+  runId String [not null]
+  sequenceNumber Int [not null]
+  state Json [not null]
+  artifactIds String[] [not null]
+  metadata Json
+  isRestorePoint Boolean [not null, default: false]
+  createdAt DateTime [default: `now()`, not null]
+  restoredAt DateTime
+  flowExecution flow_executions [not null]
+  stepExecution step_executions
+
+  indexes {
+    (flowExecutionId, sequenceNumber) [unique]
+  }
+}
+
 Enum UserStatus {
   INVITED
   ACTIVE
@@ -274,3 +463,41 @@ Ref: projects.tenantId > tenants.id
 Ref: project_users.tenantId > tenants.id
 
 Ref: project_users.(tenantId, projectId) > projects.(tenantId, id) [delete: Cascade]
+
+Ref: flow_executions.tenantId > tenants.id
+
+Ref: step_executions.flowExecutionId > flow_executions.id [delete: Cascade]
+
+Ref: step_executions.tenantId > tenants.id
+
+Ref: items.tenantId > tenants.id
+
+Ref: items.flowExecutionId > flow_executions.id [delete: Cascade]
+
+Ref: items.stepExecutionId > step_executions.id
+
+Ref: documents.itemId > items.id [delete: Cascade]
+
+Ref: documents.tenantId > tenants.id
+
+Ref: documents.flowExecutionId > flow_executions.id [delete: Cascade]
+
+Ref: documents.stepExecutionId > step_executions.id
+
+Ref: fields.documentId > documents.id [delete: Cascade]
+
+Ref: fields.tenantId > tenants.id
+
+Ref: artifacts.tenantId > tenants.id
+
+Ref: artifacts.itemId > items.id [delete: Cascade]
+
+Ref: artifacts.documentId > documents.id [delete: Cascade]
+
+Ref: artifacts.flowExecutionId > flow_executions.id
+
+Ref: artifacts.stepExecutionId > step_executions.id
+
+Ref: checkpoints.flowExecutionId > flow_executions.id [delete: Cascade]
+
+Ref: checkpoints.stepExecutionId > step_executions.id

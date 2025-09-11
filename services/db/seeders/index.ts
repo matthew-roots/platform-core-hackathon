@@ -12,3 +12,4 @@ export { ProjectSeeder } from "./project-seeder";
 export { ApiKeySeeder } from "./api-key-seeder";
 export { UserTenantSeeder } from "./user-tenant-seeder";
 export { CosmosSeeder } from "./cosmos-seeder";
+export { PersistenceSeeder } from "./persistence-seeder";
