@@ -48,9 +48,6 @@ interface WaitTask extends BaseTask {
   // ... Wait-specific properties
 }
 
-/**
- * A union of all supported task types. This is what we'll store in our machine's context.
- */
 export type DslTask =
   | CallTask
   | DoTask

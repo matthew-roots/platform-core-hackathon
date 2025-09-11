@@ -1,3 +1,4 @@
+import { workflowBuilder, Specification } from "@serverlessworkflow/sdk";
 import type { RawDsl, DslTask } from "./types";
 
 /**
@@ -40,23 +41,11 @@ export async function parseAndValidate(source: RawDsl): Promise<DslTask[]> {
 }
 
 /**
- * Serializes an array of DslTask objects back into the custom JSON format
- * that the backend expects.
+ * Serializes an array of DslTask objects into a Serverless Workflow definition object.
  *
  * @param tasks The array of DslTask objects from our state machine.
- * @returns A pretty-printed JSON string of the complete custom workflow definition.
+ * @returns A Serverless Workflow definition object.
  */
-export async function serialize(tasks: DslTask[]): Promise<string> {
-  // This function will need to be implemented to transform DslTask[]
-  // back into the original `configuration.do` structure.
-  // We can tackle this when we build the editor's save functionality.
-  console.log(
-    "Serialize function needs implementation for custom format.",
-    tasks,
-  );
-  return JSON.stringify(
-    { message: "Serialization not yet implemented for this format." },
-    null,
-    2,
-  );
-}
+export function serializeTasks(
+  tasks: DslTask[],
+): RawDsl["configuration"]["do"] {}

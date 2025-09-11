@@ -1,18 +1,18 @@
 import { useCallback, useMemo, useState, useEffect } from "react";
+import { useActor } from "@xstate/react";
+import { dslMachine } from "../store/tasksStore";
 import { DebugControls } from "./DebugControls";
 import { Sidepanel } from "./Sidepanel";
-import { useLoaderData, useActionData } from "react-router";
+import { useActionData } from "react-router";
 import {
   ReactFlow,
   Background,
   Controls,
   MiniMap,
-  useNodesState,
-  useEdgesState,
-  addEdge,
   BackgroundVariant,
   type Connection,
-  type Edge,
+  type OnNodesChange,
+  type OnEdgesChange,
 } from "@xyflow/react";
 import { nodeTypes, type CustomNode, createNodeData } from "./nodes";
 import {
@@ -20,14 +20,10 @@ import {
   getStepByNodeType,
   type StepConfigurationValues,
 } from "./modals";
+import { mockDSL } from "../utils/mockData";
 import { type NodeTemplate } from "../types";
 import "./nodes/nodes.css";
 import "@xyflow/react/dist/style.css";
-
-type LoaderData = {
-  nodes: CustomNode[];
-  edges: Edge[];
-};
 
 type ActionData = {
   success: boolean;
@@ -36,12 +32,15 @@ type ActionData = {
 };
 
 export default function Canvas() {
-  const { nodes: initialNodes, edges: initialEdges } =
-    useLoaderData<LoaderData>();
   const actionData = useActionData<ActionData>();
+  const [state, send] = useActor(dslMachine);
+  const { nodes, edges } = state.context;
 
-  const [nodes, setNodes, onNodesChange] = useNodesState(initialNodes);
-  const [edges, setEdges, onEdgesChange] = useEdgesState(initialEdges);
+  useEffect(() => {
+    if (state.matches("empty")) {
+      send({ type: "INITIALIZE_FROM_DSL", dsl: mockDSL.do });
+    }
+  }, [send, state]);
 
   // Sidepanel state
   const [sidepanelOpen, setSidepanelOpen] = useState(false);
@@ -58,23 +57,28 @@ export default function Canvas() {
   // Handle action data (save config result)
   useEffect(() => {
     if (actionData?.success && actionData.nodeId && actionData.configData) {
-      // Update the node's config data
-      setNodes((nodes) =>
-        nodes.map((node) =>
-          node.id === actionData.nodeId
-            ? { ...node, data: { ...node.data, config: actionData.configData } }
-            : node,
-        ),
-      );
-
-      // Close modal
+      send({
+        type: "UPDATE_NODE_PARAMS",
+        nodeId: actionData.nodeId,
+        params: actionData.configData,
+      });
       setModalState({ isOpen: false, nodeId: null });
     }
-  }, [actionData, setNodes]);
+  }, [actionData, send]);
+
+  const onNodesChange: OnNodesChange = useCallback(
+    (changes) => send({ type: "NODES_CHANGED", changes }),
+    [send],
+  );
+
+  const onEdgesChange: OnEdgesChange = useCallback(
+    (changes) => send({ type: "EDGES_CHANGED", changes }),
+    [send],
+  );
 
   const onConnect = useCallback(
-    (params: Connection) => setEdges((eds) => addEdge(params, eds)),
-    [setEdges],
+    (connection: Connection) => send({ type: "CONNECTION_MADE", connection }),
+    [send],
   );
 
   // Simple modal state management
@@ -96,21 +100,16 @@ export default function Canvas() {
       const newNodeId = `${template.type}-${Date.now()}`;
       const newNode: CustomNode = {
         id: newNodeId,
-        type: template.type as CustomNode["type"],
+        type: template.type,
         position: {
-          x: Math.random() * 400 + 100,
-          y: Math.random() * 400 + 100,
+          x: Math.random() * 400 + 200,
+          y: Math.random() * 200 + 100,
         },
-        data: createNodeData(
-          template.type as CustomNode["data"]["type"],
-          template.title,
-          { id: newNodeId },
-        ),
+        data: createNodeData(template.type, template.title, { id: newNodeId }),
       };
-
-      setNodes((nodes) => [...nodes, newNode]);
+      send({ type: "ADD_NODE", node: newNode });
     },
-    [setNodes],
+    [send],
   );
 
   // Get current node and step for modal
@@ -124,21 +123,12 @@ export default function Canvas() {
   // Get initial values from node config or step defaults
   const initialValues = useMemo(() => {
     if (!currentNode || !currentStep) return {};
-
+    const nodeParams =
+      (currentNode.data.parameters as Record<string, any>) || {};
     const values: StepConfigurationValues = {};
     currentStep.inputs.forEach((input) => {
-      const existingValue = currentNode.data.config?.[input.fieldName];
-      if (
-        existingValue !== undefined &&
-        existingValue !== null &&
-        (typeof existingValue === "string" ||
-          typeof existingValue === "number" ||
-          typeof existingValue === "boolean")
-      ) {
-        values[input.fieldName] = existingValue;
-      } else {
-        values[input.fieldName] = input.defaultValue ?? "";
-      }
+      values[input.fieldName] =
+        nodeParams[input.fieldName] ?? input.defaultValue ?? "";
     });
     return values;
   }, [currentNode, currentStep]);
@@ -160,14 +150,11 @@ export default function Canvas() {
 
   return (
     <div className="w-full h-screen relative">
-      {/* Sidepanel */}
       <Sidepanel
         isOpen={sidepanelOpen}
         onToggle={handleSidepanelToggle}
         onNodeAdd={handleNodeAdd}
       />
-
-      {/* Main Canvas */}
       <div
         className={`w-full h-full transition-all duration-300 ${
           sidepanelOpen ? "ml-80" : "ml-0"
@@ -189,8 +176,6 @@ export default function Canvas() {
           <Background variant={BackgroundVariant.Dots} gap={20} size={1} />
         </ReactFlow>
       </div>
-
-      {/* Configuration Modal - now driven by local state */}
       <StepConfigurationModal
         isOpen={modalState.isOpen}
         onClose={handleModalClose}
