@@ -534,7 +534,7 @@ export const listVariables = api(
  */
 export const resolveVariables = api(
   {
-    method: "POST",
+    method: "GET",
     path: "/environments/:environmentId/resolve",
     auth: true,
     expose: true,
