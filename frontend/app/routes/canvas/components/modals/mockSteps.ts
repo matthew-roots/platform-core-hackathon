@@ -5,7 +5,14 @@ export const mockSteps: Record<string, Step> = {
   'trigger': {
     id: 'outlook-trigger',
     name: 'Outlook Trigger',
+    type: 'trigger',
     description: 'Configure Outlook email trigger settings',
+    showInputsPanel: false,
+    showOutputsPanel: false,
+    stepSettingsConfig: {
+      showExecuteButton: false,
+      showAddParameterButton: false,
+    },
     inputs: [
       {
         fieldName: 'redirectUrl',
@@ -57,7 +64,14 @@ export const mockSteps: Record<string, Step> = {
   'igpt': {
     id: 'igpt-extraction',
     name: 'IGPT Data Extraction',
+    type: 'igpt',
     description: 'Configure AI-powered data extraction',
+    showInputsPanel: true,
+    showOutputsPanel: true,
+    stepSettingsConfig: {
+      showExecuteButton: true,
+      showAddParameterButton: false,
+    },
     inputs: [
       {
         fieldName: 'model',
@@ -95,7 +109,14 @@ export const mockSteps: Record<string, Step> = {
   'human': {
     id: 'human-review',
     name: 'Human Review',
+    type: 'human',
     description: 'Configure human review settings',
+    showInputsPanel: true,
+    showOutputsPanel: false,
+    stepSettingsConfig: {
+      showExecuteButton: false,
+      showAddParameterButton: false,
+    },
     inputs: [
       {
         fieldName: 'reviewerEmail',
@@ -131,7 +152,14 @@ export const mockSteps: Record<string, Step> = {
   'http': {
     id: 'http-request',
     name: 'HTTP Request',
+    type: 'http',
     description: 'Configure HTTP request settings',
+    showInputsPanel: true,
+    showOutputsPanel: true,
+    stepSettingsConfig: {
+      showExecuteButton: true,
+      showAddParameterButton: true,
+    },
     inputs: [
       {
         fieldName: 'url',
