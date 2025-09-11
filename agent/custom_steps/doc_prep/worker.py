@@ -5,8 +5,8 @@ from concurrent.futures import ThreadPoolExecutor
 from temporalio.worker import Worker
 
 from worker.client import get_temporal_client
-from .activities import split_pdf, run_ocr
-from .workflows import DocPrepWorkflow
+from .activities import split_file, split_pdf, run_ocr
+from .workflows import UnpackWorkflow, OCRWorkflow
 from config import (
     TEMPORAL_MAX_CONCURRENT_WORKER_ACTIVITIES,
 )
@@ -22,9 +22,9 @@ async def main() -> None:
     with ThreadPoolExecutor(max_workers=max_concurrent_activities) as executor:
         async with Worker(
             client,
-            task_queue=DocPrepWorkflow.task_queue,
-            workflows=[DocPrepWorkflow],
-            activities=[split_pdf, run_ocr],
+            task_queue=UnpackWorkflow.task_queue,
+            workflows=[UnpackWorkflow, OCRWorkflow],
+            activities=[split_file, split_pdf, run_ocr],
             activity_executor=executor,
             max_concurrent_activities=max_concurrent_activities,
         ):

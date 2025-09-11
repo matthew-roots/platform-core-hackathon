@@ -1,5 +1,5 @@
 from temporalio import activity
-from typing import Any
+from typing import Any, Dict, List
 import os
 import json
 from azure.core.credentials import AzureNamedKeyCredential
@@ -12,7 +12,7 @@ import asyncio
 
 
 @activity.defn
-async def download_ocr_json(json_blob_urls: list[str]) -> str:
+async def download_ocr_json(json_blob_urls: List[str]) -> str:
     """Download all OCR JSON blobs, parse them, convert to text, and concatenate"""
     if not json_blob_urls:
         return ""
@@ -43,23 +43,21 @@ async def download_ocr_json(json_blob_urls: list[str]) -> str:
 
 
 @activity.defn
-async def extract_with_llm(extraction_input: dict[str, Any]) -> dict[str, Any]:
+async def extract_with_llm(extraction_input: Dict[str, Any]) -> Dict[str, Any]:
     """Use LLM to extract specific fields from document text based on prompt"""
     document_text = extraction_input["json_data"]
     prompt = extraction_input["prompt"]
     fields = extraction_input["fields"]
 
-    # TODO: Model name should be loaded from the node inputs.
-
     messages = prepare_messages(document_text, prompt, fields)
+    client = get_openai_client()
     deployment = "gpt-5-2025-08-07"
 
-    async with get_openai_client() as client:
-        response = await client.chat.completions.create(
-            messages=messages,
-            max_completion_tokens=16384,
-            model=deployment,
-        )
+    response = client.chat.completions.create(
+        messages=messages,
+        max_completion_tokens=16384,
+        model=deployment,
+    )
 
     try:
         extracted_fields = json.loads(response.choices[0].message.content)
