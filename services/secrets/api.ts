@@ -198,29 +198,6 @@ function validateIdField(id: string, fieldName: string): void {
   }
 }
 
-/**
- * Build scope suffix for RowKey based on variable scope
- */
-function buildScopeSuffix(
-  scope: VariableScope,
-  workspaceId?: string,
-  projectId?: string,
-  flowId?: string,
-): string {
-  switch (scope) {
-    case "workspace":
-      return workspaceId ? `:${workspaceId}` : "";
-    case "project":
-      return workspaceId && projectId ? `:${workspaceId}.${projectId}` : "";
-    case "flow":
-      return workspaceId && projectId && flowId
-        ? `:${workspaceId}.${projectId}.${flowId}`
-        : "";
-    default:
-      return "";
-  }
-}
-
 // API Types for requests and responses
 interface CreateEnvironmentRequest {
   environmentId?: string; // Optional - will auto-generate UUID v7 if not provided
@@ -431,7 +408,7 @@ export const upsertVariable = api(
       const encryptedValue = await VariableEncryption.encryptValue(req.value);
 
       // Create the variable entity
-      const scopeSuffix = buildScopeSuffix(
+      const scopeSuffix = precedenceResolver.buildScopeSuffix(
         req.scope,
         req.workspaceId,
         req.projectId,

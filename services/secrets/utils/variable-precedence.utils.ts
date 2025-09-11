@@ -29,6 +29,29 @@ export class VariablePrecedenceResolver {
   }
 
   /**
+   * Build scope suffix for RowKey based on variable scope
+   */
+  buildScopeSuffix(
+    scope: VariableScope,
+    workspaceId?: string,
+    projectId?: string,
+    flowId?: string,
+  ): string {
+    switch (scope) {
+      case "workspace":
+        return workspaceId ? `:${workspaceId}` : "";
+      case "project":
+        return workspaceId && projectId ? `:${workspaceId}.${projectId}` : "";
+      case "flow":
+        return workspaceId && projectId && flowId
+          ? `:${workspaceId}.${projectId}.${flowId}`
+          : "";
+      default:
+        return "";
+    }
+  }
+
+  /**
    * Resolve variables for a specific scope with precedence rules
    */
   async resolveVariables(
@@ -59,12 +82,14 @@ export class VariablePrecedenceResolver {
         scopes.push(...DEFAULT_VARIABLE_PRECEDENCE);
       }
 
+      log.debug("Resolving against scopes", { scopes });
+
       // Apply precedence order: flow -> project -> workspace
       // Variables from higher precedence levels override lower ones
       for (const scope of scopes) {
         const variables = await this.getVariablesForScope(
           request.environmentId,
-          scope,
+          scope as VariableScope,
           request.workspaceId,
           request.projectId,
           request.flowId,
@@ -146,7 +171,7 @@ export class VariablePrecedenceResolver {
 
   private async getVariablesForScope(
     environmentId: string,
-    scope: string,
+    scope: VariableScope,
     workspaceId?: string,
     projectId?: string,
     flowId?: string,
@@ -171,13 +196,25 @@ export class VariablePrecedenceResolver {
         }
 
         const variableName = rowKeyParts[1];
+        const scopeSuffix = this.buildScopeSuffix(
+          scope,
+          workspaceId,
+          projectId,
+          flowId,
+        ).substring(1);
+        log.info("Checking variable against scope", {
+          variableName,
+          scope,
+          scopeSuffix,
+          rowKeyParts,
+        });
 
         // Check if this variable matches the current scope context
         if (
           scope === "flow" &&
           flowId &&
           rowKeyParts.length >= 3 &&
-          rowKeyParts[2] !== flowId
+          rowKeyParts[2] !== scopeSuffix
         ) {
           continue; // Skip if flow-scoped but doesn't match flowId
         }
@@ -185,7 +222,7 @@ export class VariablePrecedenceResolver {
           scope === "project" &&
           projectId &&
           rowKeyParts.length >= 3 &&
-          rowKeyParts[2] !== projectId
+          rowKeyParts[2] !== scopeSuffix
         ) {
           continue; // Skip if project-scoped but doesn't match projectId
         }
@@ -193,7 +230,7 @@ export class VariablePrecedenceResolver {
           scope === "workspace" &&
           workspaceId &&
           rowKeyParts.length >= 3 &&
-          rowKeyParts[2] !== workspaceId
+          rowKeyParts[2] !== scopeSuffix
         ) {
           continue; // Skip if workspace-scoped but doesn't match workspaceId
         }
