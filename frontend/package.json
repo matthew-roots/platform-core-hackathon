@@ -26,6 +26,7 @@
     "idb-keyval": "catalog:",
     "isbot": "^5",
     "launchdarkly-react-client-sdk": "catalog:",
+    "motion": "^12.23.12",
     "react": "catalog:",
     "react-aria": "catalog:",
     "react-aria-components": "catalog:",
