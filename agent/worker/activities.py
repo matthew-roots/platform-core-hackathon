@@ -277,6 +277,18 @@ class DSLActivities:
             RuntimeExpressionArg.RUNTIME,
             RuntimeExpressionArg.AUTHORIZATION,
         }
+        run_task = handle_task_condition(ref, task, state, self.logger)
+
+        if not run_task:
+            self.logger.info(
+                f"Skipping task {ref} due to condition evaluating to False."
+            )
+            # The task is considered skipped if not run, and the raw task input becomes the task's output.
+            # https://github.com/serverlessworkflow/specification/blob/main/dsl-reference.md#properties-1
+            state.output = state.raw_input
+            state.clear_raw_values()
+            return state
+
         function = self.__get_task_callable(task)
 
         # Resolve secrets
@@ -291,7 +303,6 @@ class DSLActivities:
             # Pre-task actions
             handle_task_import(ref, task, state, self.logger)
             handle_task_input(ref, task, state, self.logger)
-            handle_task_condition(ref, task, state, self.logger)
 
             # Perform task action
             result = await function(ref, task, state)
