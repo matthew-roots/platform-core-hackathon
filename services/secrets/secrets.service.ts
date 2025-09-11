@@ -204,13 +204,11 @@ export class SecretsService {
 
   async resolveVariablesForRuntime(
     environmentId: string,
-    workItemId?: string,
     requiredVariables?: string[],
   ): Promise<Record<string, string>> {
     const request: ResolveVariablesRequestDto = {
       environmentId,
       workspaceId: "ENV", // Use "ENV" as default workspace since we no longer partition by organization
-      flowId: workItemId,
     };
 
     const response = await this.precedenceResolver.resolveVariables(request);

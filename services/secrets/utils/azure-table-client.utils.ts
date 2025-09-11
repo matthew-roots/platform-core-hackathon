@@ -6,7 +6,6 @@ import { TableClient, TableEntity, odata } from "@azure/data-tables";
 import type {
   EnvironmentEntity,
   EnvVariableEntity,
-  WorkItemEntity,
 } from "../interfaces/azure-table.interfaces";
 import { VariableScope } from "../dto/variable-resolution.dto";
 import { IdGenerator } from "./id-generator.utils";
@@ -26,7 +25,6 @@ const azureStorageConnectionString = secret(
 export class AzureTableStorageClient {
   private environmentsTable: TableClient;
   private variablesTable: TableClient;
-  private workItemsTable: TableClient;
 
   constructor() {
     // Use connection string from secrets configuration
@@ -52,11 +50,6 @@ export class AzureTableStorageClient {
       "variables",
       clientOptions,
     );
-    this.workItemsTable = TableClient.fromConnectionString(
-      connectionString,
-      "workitems",
-      clientOptions,
-    );
 
     // Initialize tables (create if they don't exist)
     this.initializeTables();
@@ -71,7 +64,6 @@ export class AzureTableStorageClient {
       await Promise.all([
         this.environmentsTable.createTable(),
         this.variablesTable.createTable(),
-        this.workItemsTable.createTable(),
       ]);
 
       log.info("Azure Table Storage tables initialized successfully");
@@ -98,19 +90,6 @@ export class AzureTableStorageClient {
       RowKey: entity.RowKey || IdGenerator.generateEnvironmentId(),
     };
     return this.createEnvironment(environmentWithId);
-  }
-
-  /**
-   * Create work item with auto-generated UUID v7 if no ID provided
-   */
-  async createWorkItemWithId(
-    entity: Omit<WorkItemEntity, "RowKey"> & { RowKey?: string },
-  ): Promise<WorkItemEntity> {
-    const workItemWithId: WorkItemEntity = {
-      ...entity,
-      RowKey: entity.RowKey || IdGenerator.generateWorkItemId(),
-    };
-    return this.createWorkItem(workItemWithId);
   }
 
   // Environment operations
@@ -385,76 +364,6 @@ export class AzureTableStorageClient {
       throw new APIError(
         ErrCode.Internal,
         `Failed to delete variable: ${error.message}`,
-      );
-    }
-  }
-
-  // Work item operations
-  async createWorkItem(entity: WorkItemEntity): Promise<WorkItemEntity> {
-    try {
-      const tableEntity: TableEntity<WorkItemEntity> = {
-        partitionKey: entity.PartitionKey,
-        rowKey: entity.RowKey,
-        ...entity,
-      };
-
-      await this.workItemsTable.createEntity(tableEntity);
-
-      log.info("Work item created successfully", {
-        orgId: entity.PartitionKey,
-        workItemId: entity.RowKey,
-        flowId: entity.FlowId,
-      });
-
-      return entity;
-    } catch (error: any) {
-      log.error("Error creating work item", {
-        orgId: entity.PartitionKey,
-        workItemId: entity.RowKey,
-        error: error.message,
-      });
-      throw new APIError(
-        ErrCode.Internal,
-        `Failed to create work item: ${error.message}`,
-      );
-    }
-  }
-
-  async listWorkItemsByEnvironment(
-    orgId: string,
-    environmentId: string,
-  ): Promise<WorkItemEntity[]> {
-    try {
-      const entities = this.workItemsTable.listEntities<WorkItemEntity>({
-        queryOptions: {
-          filter: odata`PartitionKey eq ${orgId} and EnvironmentId eq ${environmentId}`,
-        },
-      });
-
-      const workItems: WorkItemEntity[] = [];
-      for await (const entity of entities) {
-        workItems.push({
-          PartitionKey: entity.partitionKey as string,
-          RowKey: entity.rowKey as string,
-          FlowId: entity.FlowId as string,
-          ProjectId: entity.ProjectId as string,
-          EnvironmentId: entity.EnvironmentId as string,
-          Status: entity.Status as string,
-          CreatedBy: entity.CreatedBy as string,
-          CreatedAt: entity.CreatedAt as Date,
-        });
-      }
-
-      return workItems;
-    } catch (error: any) {
-      log.error("Error listing work items by environment", {
-        orgId,
-        environmentId,
-        error: error.message,
-      });
-      throw new APIError(
-        ErrCode.Internal,
-        `Failed to list work items: ${error.message}`,
       );
     }
   }

@@ -34,24 +34,12 @@ export interface EnvVariableEntity {
   UpdatedAt?: Date;
 }
 
-export interface WorkItemEntity {
-  PartitionKey: string; // orgId
-  RowKey: string; // workItemId
-  FlowId: string;
-  ProjectId: string;
-  EnvironmentId: string; // Required field for environment tagging
-  Status: string;
-  CreatedBy: string;
-  CreatedAt: Date;
-}
-
 // Table Storage Client configuration
 export interface TableStorageConfig {
   connectionString: string;
   organizationsTable: string;
   environmentsTable: string;
   variablesTable: string;
-  workItemsTable: string;
 }
 
 // Local development configuration for mocking Azure Table Storage
