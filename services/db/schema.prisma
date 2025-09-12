@@ -243,9 +243,8 @@ model Tenant {
   deletedAt DateTime? @map("deleted_at") @db.Timestamptz(6)
   deletedBy String?   @map("deleted_by") @db.Uuid
 
-  projects  Project[]
-  users     ProjectUser[]
-  schedules Schedule[]
+  projects Project[]
+  users    ProjectUser[]
 
   @@unique(name: "tenantNameUnique", [name, deletedAt], map: "tenants_name_unique")
   @@map("tenants")
@@ -383,7 +382,7 @@ model Flow {
 }
 
 model Schedule {
-  id           String  @id @default(uuid(7)) @db.Uuid
+  id           String  @default(uuid(7)) @db.Uuid
   tenantId     String  @map("tenant_id") @db.Uuid
   flowId       String? @map("flow_id") @db.Uuid // Foreign key to flow table (when it exists)
   isActive     Boolean @default(true) @map("is_active")
@@ -399,13 +398,18 @@ model Schedule {
   deletedAt DateTime? @map("deleted_at") @db.Timestamptz(6)
   deletedBy String?   @map("deleted_by") @db.Uuid
 
-  tenant Tenant @relation(fields: [tenantId], references: [id])
+  // Cross-schema relationship: tenantId references tenant.tenants(id)
+  // Cannot use @relation due to Prisma cross-schema limitation
+  // FK constraint will be added manually in migration
 
-  @@index([tenantId])
+  // Note: flowId is kept as a simple String field for now while Flow model is being developed
+  // Will add @relation later when Flow implementation is complete
+
+  @@id(name: "scheduleId", [tenantId, id])
   @@index([flowId])
   @@index([isActive])
   @@index([temporalName])
   @@index([deletedAt])
   @@map("schedules")
-  @@schema("tenant")
+  @@schema("workflow")
 }

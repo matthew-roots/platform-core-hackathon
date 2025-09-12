@@ -13,7 +13,6 @@ import { ScheduleResponseDto } from "./dto/schedule-response.dto";
 import { TemporalScheduleService } from "./temporal/service";
 import { getAuthDataOrThrow } from "@/auth/utils/check-access";
 import {
-  ScheduleCreateInput,
   ScheduleOrderByWithRelationInput,
   ScheduleUpdateInput,
   ScheduleWhereInput,
@@ -95,8 +94,9 @@ export const scheduleService: ScheduleService<ScheduleResponseDto> = {
   create: async (tenantId, data: CreateScheduleDto) => {
     const authData = getAuthDataOrThrow();
 
-    const createData: ScheduleCreateInput = {
-      tenant: { connect: { id: tenantId } },
+    // Note: Types will be updated after Prisma client regeneration
+    const createData = {
+      tenantId: tenantId, // Direct field assignment (no relation due to cross-schema limitation)
       flowId: data.flowId,
       isActive: data.isActive ?? true,
       configuration: data.configuration as any, // Prisma JSON type
@@ -122,7 +122,12 @@ export const scheduleService: ScheduleService<ScheduleResponseDto> = {
 
           // Update the database record with the generated temporal schedule ID
           const updatedSchedule = await tx.schedule.update({
-            where: { id: schedule.id },
+            where: {
+              scheduleId: {
+                tenantId: tenantId,
+                id: schedule.id,
+              },
+            },
             data: { temporalName: temporalScheduleId },
           });
 
@@ -194,7 +199,10 @@ export const scheduleService: ScheduleService<ScheduleResponseDto> = {
       // Update in database first
       const schedule = await tx.schedule.update({
         where: {
-          id,
+          scheduleId: {
+            tenantId: tenantId,
+            id: id,
+          },
         },
         data: updateData,
       });
@@ -237,11 +245,18 @@ export const scheduleService: ScheduleService<ScheduleResponseDto> = {
                 newConfiguration,
               );
 
-            // Update the database with the temporal schedule ID within the same transaction
-            await tx.schedule.update({
-              where: { id },
-              data: { temporalName: temporalScheduleId },
-            });
+            // Only update temporalName if it's not already set
+            if (!schedule.temporalName) {
+              await tx.schedule.update({
+                where: {
+                  scheduleId: {
+                    tenantId: tenantId,
+                    id: id,
+                  },
+                },
+                data: { temporalName: temporalScheduleId },
+              });
+            }
 
             log.info("Schedule created in Temporal due to activation", {
               scheduleId: id,
@@ -270,11 +285,18 @@ export const scheduleService: ScheduleService<ScheduleResponseDto> = {
                 newConfiguration,
               );
 
-            // Update the database with the temporal schedule ID within the same transaction
-            await tx.schedule.update({
-              where: { id },
-              data: { temporalName: temporalScheduleId },
-            });
+            // Only update temporalName if it's not already set
+            if (!schedule.temporalName) {
+              await tx.schedule.update({
+                where: {
+                  scheduleId: {
+                    tenantId: tenantId,
+                    id: id,
+                  },
+                },
+                data: { temporalName: temporalScheduleId },
+              });
+            }
 
             log.info("Schedule created in Temporal (was missing)", {
               scheduleId: id,
@@ -328,7 +350,10 @@ export const scheduleService: ScheduleService<ScheduleResponseDto> = {
         // Soft delete in database first
         const deletedSchedule = await tx.schedule.update({
           where: {
-            id,
+            scheduleId: {
+              tenantId: tenantId,
+              id: id,
+            },
           },
           data: {
             deletedAt: new Date(),
@@ -386,7 +411,10 @@ export const scheduleService: ScheduleService<ScheduleResponseDto> = {
         // Update database first
         await tx.schedule.update({
           where: {
-            id,
+            scheduleId: {
+              tenantId: tenantId,
+              id: id,
+            },
           },
           data: {
             isActive: false,
@@ -449,7 +477,10 @@ export const scheduleService: ScheduleService<ScheduleResponseDto> = {
         // Update database first
         await tx.schedule.update({
           where: {
-            id,
+            scheduleId: {
+              tenantId: tenantId,
+              id: id,
+            },
           },
           data: {
             isActive: true,
@@ -480,11 +511,18 @@ export const scheduleService: ScheduleService<ScheduleResponseDto> = {
                 schedule.configuration as unknown as ScheduleConfiguration,
               );
 
-            // Update the database with the temporal schedule ID within the same transaction
-            await tx.schedule.update({
-              where: { id },
-              data: { temporalName: temporalScheduleId },
-            });
+            // Only update temporalName if it's not already set
+            if (!schedule.temporalName) {
+              await tx.schedule.update({
+                where: {
+                  scheduleId: {
+                    tenantId: tenantId,
+                    id: id,
+                  },
+                },
+                data: { temporalName: temporalScheduleId },
+              });
+            }
 
             log.info(
               "Schedule created in Temporal during unpause (was missing)",

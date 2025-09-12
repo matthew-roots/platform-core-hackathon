@@ -196,7 +196,6 @@ Table tenants {
   deletedBy String
   projects projects [not null]
   users project_users [not null]
-  schedules schedules [not null]
 
   indexes {
     (name, deletedAt) [unique]
@@ -293,7 +292,7 @@ Table flows {
 }
 
 Table schedules {
-  id String [pk]
+  id String [not null]
   tenantId String [not null]
   flowId String
   isActive Boolean [not null, default: true]
@@ -305,7 +304,10 @@ Table schedules {
   updatedBy String
   deletedAt DateTime
   deletedBy String
-  tenant tenants [not null]
+
+  indexes {
+    (tenantId, id) [pk]
+  }
 }
 
 Enum UserStatus {
@@ -363,5 +365,3 @@ Ref: project_users.(tenantId, projectId) > projects.(tenantId, id) [delete: Casc
 Ref: workspaces.orgId > orgs.id
 
 Ref: files.workspaceId > workspaces.id
-
-Ref: schedules.tenantId > tenants.id
