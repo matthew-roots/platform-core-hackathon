@@ -16,14 +16,21 @@
   },
   "chat.mcp.enabled": true,
   "coverage-gutters.coverageBaseDir": "coverage/**",
-  "coverage-gutters.coverageFileNames": ["cobertura-coverage.xml"],
+  "coverage-gutters.coverageFileNames": [
+    "cobertura-coverage.xml"
+  ],
   "coverage-gutters.showGutterCoverage": false,
   "coverage-gutters.showLineCoverage": true,
+  "editor.codeActionsOnSave": {
+    "source.fixAll.biome": "explicit"
+  },
   "editor.defaultFormatter": "biomejs.biome",
   "editor.formatOnSave": true,
   "makefile.configureOnOpen": false,
   "python.testing.cwd": "${workspaceFolder}/agent",
-  "python.testing.pytestArgs": ["."],
+  "python.testing.pytestArgs": [
+    "."
+  ],
   "python.testing.pytestEnabled": true,
   "python.testing.unittestEnabled": false,
   "typescript.tsdk": "node_modules\\typescript\\lib",
