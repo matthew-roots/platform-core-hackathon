@@ -45,7 +45,9 @@ class TestAgentWorkflowIntegration:
     @pytest.fixture
     def sample_workflow_data(self):
         """Load the test workflow data we manually executed."""
-        workflow_path = Path("tests/data/workflow6.yaml")
+        workflow_path = Path(__file__).parent.parent / "data" / "workflow6.yaml"
+        if not workflow_path.exists():
+            raise FileNotFoundError(f"Test workflow file not found: {workflow_path}")
         workflow_content = yaml.safe_load(workflow_path.read_text())
         return Workflow.model_validate(workflow_content)
     
