@@ -15,4 +15,5 @@ export interface ScheduleService<T> extends StandardServiceWithTenantId<T> {
   pause(tenantId: tenantId, id: string): Promise<boolean>;
   unpause(tenantId: tenantId, id: string): Promise<boolean>;
   trigger(tenantId: tenantId, id: string): Promise<boolean>;
+  sync(tenantId: tenantId, id: string): Promise<any>;
 }

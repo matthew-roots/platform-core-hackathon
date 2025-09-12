@@ -586,6 +586,36 @@ export const scheduleService: ScheduleService<ScheduleResponseDto> = {
 
     return true;
   },
+
+  sync: async (tenantId, id) => {
+    const schedule = await prisma.schedule.findFirst({
+      where: {
+        id,
+        tenantId,
+        ...notDeleted,
+      },
+    });
+
+    if (!schedule) {
+      throw APIError.notFound("Schedule not found");
+    }
+
+    // Sync state between DB and Temporal
+    const syncResult = await TemporalScheduleService.syncScheduleState(
+      tenantId,
+      id,
+      schedule.isActive,
+      schedule.configuration as unknown as ScheduleConfiguration,
+    );
+
+    log.info("Schedule state synchronized", {
+      scheduleId: id,
+      tenantId,
+      syncResult,
+    });
+
+    return syncResult;
+  },
 };
 
 function mapToResponseDto(schedule: any): ScheduleResponseDto {
