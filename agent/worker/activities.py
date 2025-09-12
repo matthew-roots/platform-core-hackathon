@@ -7,7 +7,6 @@ import yaml
 from http import HTTPMethod
 from pathlib import Path
 from typing import Any, Callable
-from uuid import UUID
 from urllib.parse import urljoin
 
 from temporalio import activity, workflow
@@ -433,9 +432,7 @@ class EncoreActivities:
         return content
 
     @activity.defn
-    async def secrets_list_variables(
-        self, environment: UUID, token: str = None
-    ) -> dict:
+    async def secrets_list_variables(self, token: str = None) -> dict:
         """GET /environments/:environmentId/variables"""
         params = {
             "scope": "environment",
@@ -443,7 +440,7 @@ class EncoreActivities:
         }
         variables = await self.encore_request(
             method=HTTPMethod.GET,
-            endpoint=f"/environments/{environment}/variables",
+            endpoint=f"/environments/{self.environment}/variables",
             api_key=self.api_key,
             token=token,
             params=params,
@@ -451,17 +448,15 @@ class EncoreActivities:
         return variables
 
     @activity.defn
-    async def secrets_resolve_variables(
-        self, environment: UUID, token: str = None
-    ) -> dict:
+    async def secrets_resolve_variables(self, token: str = None) -> dict:
         """GET /environments/:environmentId/resolve"""
         results = await self.encore_request(
             method=HTTPMethod.GET,
-            endpoint=f"/environments/{environment}/resolve",
+            endpoint=f"/environments/{self.environment}/resolve",
             api_key=self.api_key,
             token=token,
         )
-        assert results.get("envId") == str(environment)
+        assert results.get("envId") == str(self.environment)
         # unpack results and return as key-value pairs {"name": "resolvedValue"}
         secrets = {}
         for _, var in results.get("resolved", {}).items():
