@@ -1,6 +1,11 @@
 import { api } from "encore.dev/api";
 import { EnvironmentController } from "../controllers/environment.controller";
-import type { CreateEnvironmentRequestDto } from "../dto/api-types.dto";
+import type {
+  CreateEnvironmentRequestDto,
+  ListEnvironmentsRequestDto,
+  EnvironmentResponseDto,
+} from "../dto/api-types.dto";
+import type { PaginatedListResponse } from "@roots-ai/platform-types/responses";
 
 export const createEnvironment = api(
   {
@@ -23,15 +28,9 @@ export const listEnvironments = api(
     auth: true,
     expose: true,
   },
-  async (): Promise<{
-    environments: Array<{
-      environmentId: string;
-      name: string;
-      description?: string;
-      createdBy: string;
-      createdAt: string;
-    }>;
-  }> => {
-    return await EnvironmentController.listEnvironments();
+  async (
+    req: ListEnvironmentsRequestDto,
+  ): Promise<PaginatedListResponse<EnvironmentResponseDto>> => {
+    return await EnvironmentController.listEnvironmentsPaginated(req);
   },
 );

@@ -37,8 +37,10 @@ export class AzureTableStorageClient {
       environment.type === "development" && environment.cloud === "local";
 
     // Get table names with fallback defaults for local development
-    const envTableName = environmentsTableName() || (isLocalDevelopment ? "environments" : "");
-    const varTableName = variablesTableName() || (isLocalDevelopment ? "variables" : "");
+    const envTableName =
+      environmentsTableName() || (isLocalDevelopment ? "environments" : "");
+    const varTableName =
+      variablesTableName() || (isLocalDevelopment ? "variables" : "");
 
     if (!envTableName) {
       throw new Error("SECRETSVC_ENVIRONMENTS_TABLE_NAME secret is required");
@@ -191,6 +193,80 @@ export class AzureTableStorageClient {
       return environments;
     } catch (error: any) {
       log.error("Error listing environments", {
+        error: error.message,
+      });
+      throw new APIError(
+        ErrCode.Internal,
+        `Failed to list environments: ${error.message}`,
+      );
+    }
+  }
+
+  async listEnvironmentsPaginated(
+    page: number = 1,
+    perPage: number = 10,
+  ): Promise<{
+    environments: EnvironmentEntity[];
+    total: number;
+  }> {
+    try {
+      // First, get the total count
+      const countEntities =
+        this.environmentsTable.listEntities<EnvironmentEntity>({
+          queryOptions: {
+            filter: odata`PartitionKey eq ${"ENV"}`,
+          },
+        });
+
+      let total = 0;
+      for await (const _ of countEntities) {
+        total++;
+      }
+
+      // Calculate skip value for pagination
+      const skip = (page - 1) * perPage;
+
+      // Get the actual page of data
+      const entities = this.environmentsTable.listEntities<EnvironmentEntity>({
+        queryOptions: {
+          filter: odata`PartitionKey eq ${"ENV"}`,
+        },
+      });
+
+      const environments: EnvironmentEntity[] = [];
+      let currentIndex = 0;
+
+      for await (const entity of entities) {
+        // Skip items before our page
+        if (currentIndex < skip) {
+          currentIndex++;
+          continue;
+        }
+
+        // Stop collecting once we have enough items for this page
+        if (environments.length >= perPage) {
+          break;
+        }
+
+        environments.push({
+          PartitionKey: entity.partitionKey as string,
+          RowKey: entity.rowKey as string,
+          Name: entity.Name as string,
+          Description: entity.Description as string | undefined,
+          CreatedBy: entity.CreatedBy as string,
+          CreatedAt: entity.CreatedAt as Date,
+        });
+        currentIndex++;
+      }
+
+      return {
+        environments,
+        total,
+      };
+    } catch (error: any) {
+      log.error("Error listing environments with pagination", {
+        page,
+        perPage,
         error: error.message,
       });
       throw new APIError(
