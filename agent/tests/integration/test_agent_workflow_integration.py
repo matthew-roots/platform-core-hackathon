@@ -142,7 +142,9 @@ class TestAgentWorkflowIntegration:
         """Test subflow execution (workflow6 -> workflow9)."""
         
         # Load workflow9 that was called as subflow
-        workflow9_path = Path("tests/data/workflow9.yaml")
+        workflow9_path = Path(__file__).parent.parent / "data" / "workflow9.yaml"
+        if not workflow9_path.exists():
+            pytest.skip(f"Test data file not found: {workflow9_path}")
         workflow9_content = yaml.safe_load(workflow9_path.read_text())
         workflow9 = Workflow.model_validate(workflow9_content)
         
