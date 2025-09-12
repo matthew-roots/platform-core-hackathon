@@ -11,6 +11,9 @@ set -e -o pipefail
 # Make script executable
 # chmod +x "$0"
 
+# DevContainers Theme
+git config devcontainers-theme.show-dirty 1
+
 echo "🚀 Setting up Platform Core development environment..."
 
 # CD into the workspace directory
@@ -29,11 +32,18 @@ bash tools/scripts/install-encore.sh
 # export PATH="$ENCORE_INSTALL/bin:$PATH"
 echo 'export ENCORE_INSTALL="$HOME/.encore"' >> ~/.zshrc
 echo 'export PATH="$HOME/.encore/bin:$PATH"' >> ~/.zshrc
-source ~/.zshrc
+. ~/.zshrc # sourcing in sh
 echo "✅ Installed Encore version: $ENCORE_VERSION"
 
-# Install root dependencies
+# Install Node dependencies
 echo "Installing node dependencies..."
+node --version
+npm --version
+pnpm --version
+echo 'export PNPM_HOME="$HOME/.local/share/pnpm"' >> ~/.zshrc
+echo 'export PATH="$PNPM_HOME:$PATH"' >> ~/.zshrc
+. ~/.zshrc # sourcing in sh
+pnpm install -g typescript
 pnpm install
 
 # Setup Prisma if needed
