@@ -36,6 +36,17 @@ export class AzureTableStorageClient {
     const isLocalDevelopment =
       environment.type === "development" && environment.cloud === "local";
 
+    // Get table names with fallback defaults for local development
+    const envTableName = environmentsTableName() || (isLocalDevelopment ? "environments" : "");
+    const varTableName = variablesTableName() || (isLocalDevelopment ? "variables" : "");
+
+    if (!envTableName) {
+      throw new Error("SECRETSVC_ENVIRONMENTS_TABLE_NAME secret is required");
+    }
+    if (!varTableName) {
+      throw new Error("SECRETSVC_VARIABLES_TABLE_NAME secret is required");
+    }
+
     // Client options - only allow insecure connections for local development (Azurite)
     const clientOptions = {
       allowInsecureConnection: isLocalDevelopment, // Required for HTTP connections to Azurite in local dev
@@ -43,12 +54,12 @@ export class AzureTableStorageClient {
 
     this.environmentsTable = TableClient.fromConnectionString(
       connectionString,
-      environmentsTableName(),
+      envTableName,
       clientOptions,
     );
     this.variablesTable = TableClient.fromConnectionString(
       connectionString,
-      variablesTableName(),
+      varTableName,
       clientOptions,
     );
 
