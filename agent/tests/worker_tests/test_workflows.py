@@ -1,6 +1,6 @@
 import uuid
 from pathlib import Path
-from unittest.mock import patch
+from unittest.mock import MagicMock, AsyncMock, patch
 
 import aiohttp
 import pytest
@@ -9,29 +9,11 @@ from temporalio.worker import Worker, UnsandboxedWorkflowRunner
 from temporalio.testing import WorkflowEnvironment
 
 
-from agent.worker.activities import DSLActivities
+from agent.worker.activities import DSLActivities, EncoreActivities
 from agent.worker.workflows import DSLWorkflow
 from agent.dsl.classes import DSLInput
 from agent.dsl.models import Workflow
 from utils.schema_validation import validate_workflow
-
-
-class FakeMockSecretService:
-    """A fake mock secret service for testing purposes."""
-
-    secrets: dict = {}
-
-    async def __aenter__(self):
-        return self
-
-    async def __aexit__(self, exc_type, exc_value, traceback):
-        pass
-
-    async def get_secret(self, namespace: str, key: str) -> str:
-        try:
-            return self.secrets[namespace][key]
-        except KeyError:
-            return
 
 
 @pytest.mark.parametrize(
@@ -166,9 +148,7 @@ class FakeMockSecretService:
             Path("tests/data/workflow14.yaml"),
             {"$secrets": {"MY_INJECTED_SECRET": None}},
             {
-                "default": {
-                    "MY_SECRET": "secret",
-                }
+                "MY_SECRET": "secret",
             },
             {
                 "$authorization": {},
@@ -189,9 +169,7 @@ class FakeMockSecretService:
             Path("tests/data/workflow14.yaml"),
             {"$secrets": {"MY_INJECTED_SECRET": None}},
             {
-                "default": {
-                    "MY_SECRET": "wrong secret",
-                }
+                "MY_SECRET": "wrong secret",
             },
             {
                 "$authorization": {},
@@ -231,16 +209,18 @@ async def test_dsl_workflow(
         variables=initial_state,
     )
 
-    with patch(
-        "agent.worker.activities.MockSecretService",
-        FakeMockSecretService,
+    # mock EncoreActivities instance and its async method
+    encore_mock = MagicMock(name="EncoreActivities")
+    encore_mock.secrets_resolve_variables = AsyncMock(return_value=secrets)
+
+    with (
+        patch("agent.worker.activities.EncoreActivities", return_value=encore_mock),
     ):
-        # change the secrets to be used in the fake service
-        FakeMockSecretService.secrets = secrets
         async with aiohttp.ClientSession() as session:
             async with await WorkflowEnvironment.start_time_skipping() as env:
                 client = env.client
                 dsl_activities = DSLActivities(client=client, session=session)
+                encore_activities = EncoreActivities(session=session)
                 async with Worker(
                     client,
                     task_queue=task_queue_name,
@@ -250,6 +230,8 @@ async def test_dsl_workflow(
                         dsl_activities.runtime_expression,
                         dsl_activities.get_child_workflow,
                         dsl_activities.query_child_workflow,
+                        encore_activities.secrets_list_variables,
+                        encore_activities.secrets_resolve_variables,
                     ],
                     workflow_runner=UnsandboxedWorkflowRunner(),
                     debug_mode=True,
