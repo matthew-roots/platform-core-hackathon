@@ -21,7 +21,7 @@ import {
   type StepConfigurationValues,
 } from "./modals";
 import { mockDSL } from "../utils/mockData";
-import { type NodeTemplate } from "../types";
+import { NodeType, type NodeTemplate } from "../types";
 import "./nodes/nodes.css";
 import "@xyflow/react/dist/style.css";
 
@@ -105,7 +105,9 @@ export default function Canvas() {
           x: Math.random() * 400 + 200,
           y: Math.random() * 200 + 100,
         },
-        data: createNodeData(template.type, template.title, { id: newNodeId }),
+        data: createNodeData(template.type as NodeType, template.title, {
+          id: newNodeId,
+        }),
       };
       send({ type: "ADD_NODE", node: newNode });
     },
@@ -182,6 +184,7 @@ export default function Canvas() {
         step={currentStep}
         initialValues={initialValues}
         nodeId={modalState.nodeId}
+        currentNode={currentNode}
       />
     </div>
   );

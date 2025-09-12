@@ -1,6 +1,6 @@
 import { memo } from "react";
 import { BaseNode } from "./BaseNode";
-import type { IGPTNodeData } from "./types";
+import type { IGPTNodeData } from "../../types";
 
 export interface IGPTNodeProps {
   data: IGPTNodeData;

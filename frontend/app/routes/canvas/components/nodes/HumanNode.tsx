@@ -1,6 +1,6 @@
 import { memo } from "react";
 import { BaseNode } from "./BaseNode";
-import type { HumanNodeData } from "./types";
+import type { HumanNodeData } from "../../types";
 
 export interface HumanNodeProps {
   data: HumanNodeData;

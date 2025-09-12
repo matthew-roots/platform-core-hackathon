@@ -1,8 +1,8 @@
-import { memo, useState, useCallback } from "react";
+import { memo, useState, useCallback, JSX } from "react";
 import { Handle, Position } from "@xyflow/react";
 import { cx } from "../../../../utils/cx";
-import type { BaseNodeProps, NodeType } from "./types";
-
+import type { BaseNodeProps, NodeType } from "../../types";
+import { GitBranch01 } from "@untitledui/icons";
 const nodeColors: Record<
   NodeType,
   { bg: string; border: string; text: string }
@@ -27,13 +27,19 @@ const nodeColors: Record<
     border: "border-green-200",
     text: "text-green-900",
   },
+  case: {
+    bg: "bg-yellow-50",
+    border: "border-yellow-200",
+    text: "text-yellow-900",
+  },
 };
 
-const nodeIcons: Record<NodeType, string> = {
+const nodeIcons: Record<NodeType, string | JSX.Element> = {
   trigger: "⚡",
   igpt: "🤖",
   human: "👤",
   http: "🌐",
+  case: <GitBranch01 />,
 };
 
 export const BaseNode = memo<BaseNodeProps>(

@@ -104,7 +104,7 @@ export const nodeCategories: NodeCategory[] = [
       },
       {
         id: "case",
-        type: "igpt",
+        type: "case",
         title: "Case",
         description: "Multiple condition branches",
         icon: "Shuffle01",

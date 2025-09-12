@@ -66,29 +66,6 @@ export function IgptStepSettings({
                 <option value="claude-3-sonnet">Claude 3 Sonnet</option>
               </select>
             </div>
-
-            {/* Temperature */}
-            <div className="mb-4">
-              <label className="block text-sm font-medium text-gray-700 mb-1">
-                Temperature: {Number(values.temperature) || 0.1}
-              </label>
-              <input
-                type="range"
-                min="0"
-                max="2"
-                step="0.1"
-                value={Number(values.temperature) || 0.1}
-                onChange={(e) =>
-                  onFieldChange("temperature", parseFloat(e.target.value))
-                }
-                className="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer"
-              />
-              <div className="flex justify-between text-xs text-gray-500 mt-1">
-                <span>Focused (0)</span>
-                <span>Balanced (1)</span>
-                <span>Creative (2)</span>
-              </div>
-            </div>
           </div>
 
           {/* Extraction Configuration */}
