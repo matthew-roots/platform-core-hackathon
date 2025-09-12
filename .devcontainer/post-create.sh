@@ -26,7 +26,7 @@ export TEMPORAL_CLI_ADDRESS=temporal:7233
 export AZURE_STORAGE_CONNECTION_STRING="DefaultEndpointsProtocol=http;AccountKey=Eby8vdM02xNOcqFlqUwJPLlmEtlCDXJ1OUzFT50uSRZ6IFsuFq2UVErCz4I6tq/K1SZFPTOtr/KBHBeksoGMGw==;AccountName=devstoreaccount1;BlobEndpoint=http://platform-azurite:10000/devstoreaccount1;QueueEndpoint=http://platform-azurite:10001/devstoreaccount1;TableEndpoint=http://platform-azurite:10002/devstoreaccount1;"
 
 # Install Encore CLI if not already installed
-export ENCORE_VERSION=$(cat services/package.json| jq -r '.dependencies.["encore.dev"]' | sed 's/\^//')
+export ENCORE_VERSION=$(cat services/package.json | jq -r '.dependencies.["encore.dev"]' | sed 's/\^//')
 bash tools/scripts/install-encore.sh
 # export ENCORE_INSTALL="/home/roots/.encore"
 # export PATH="$ENCORE_INSTALL/bin:$PATH"
