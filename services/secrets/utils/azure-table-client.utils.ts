@@ -13,6 +13,8 @@ import { IdGenerator } from "./id-generator.utils";
 const azureStorageConnectionString = secret(
   "SECRETSVC_AZURE_STORAGE_CONNECTION_STRING",
 );
+const environmentsTableName = secret("SECRETSVC_ENVIRONMENTS_TABLE_NAME");
+const variablesTableName = secret("SECRETSVC_VARIABLES_TABLE_NAME");
 
 /**
  * Azure Table Storage client using @azure/data-tables SDK
@@ -41,12 +43,12 @@ export class AzureTableStorageClient {
 
     this.environmentsTable = TableClient.fromConnectionString(
       connectionString,
-      "environments",
+      environmentsTableName(),
       clientOptions,
     );
     this.variablesTable = TableClient.fromConnectionString(
       connectionString,
-      "variables",
+      variablesTableName(),
       clientOptions,
     );
 
