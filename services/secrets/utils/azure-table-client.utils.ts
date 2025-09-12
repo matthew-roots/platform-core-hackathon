@@ -250,6 +250,73 @@ export class AzureTableStorageClient {
     }
   }
 
+  /**
+   * Update an existing environment
+   */
+  async updateEnvironment(
+    entity: EnvironmentEntity,
+  ): Promise<EnvironmentEntity> {
+    try {
+      const tableEntity: TableEntity<EnvironmentEntity> = {
+        partitionKey: entity.PartitionKey,
+        rowKey: entity.RowKey,
+        Name: entity.Name,
+        Description: entity.Description,
+        CreatedBy: entity.CreatedBy as string,
+        CreatedAt: entity.CreatedAt,
+        PartitionKey: entity.PartitionKey,
+        RowKey: entity.RowKey,
+      };
+
+      await this.environmentsTable.updateEntity(tableEntity, "Replace");
+
+      log.info("Environment updated successfully", {
+        environmentId: entity.RowKey,
+        name: entity.Name,
+      });
+
+      return {
+        PartitionKey: entity.PartitionKey,
+        RowKey: entity.RowKey,
+        Name: entity.Name,
+        Description: entity.Description,
+        CreatedBy: entity.CreatedBy as string,
+        CreatedAt: entity.CreatedAt,
+      };
+    } catch (error: any) {
+      log.error("Error updating environment", {
+        environmentId: entity.RowKey,
+        error: error.message,
+      });
+      throw new APIError(
+        ErrCode.Internal,
+        `Failed to update environment: ${error.message}`,
+      );
+    }
+  }
+
+  /**
+   * Delete an environment
+   */
+  async deleteEnvironment(envId: string): Promise<void> {
+    try {
+      await this.environmentsTable.deleteEntity("ENV", envId);
+
+      log.info("Environment deleted successfully", {
+        environmentId: envId,
+      });
+    } catch (error: any) {
+      log.error("Error deleting environment", {
+        environmentId: envId,
+        error: error.message,
+      });
+      throw new APIError(
+        ErrCode.Internal,
+        `Failed to delete environment: ${error.message}`,
+      );
+    }
+  }
+
   // Variable operations
   async upsertVariable(entity: EnvVariableEntity): Promise<EnvVariableEntity> {
     try {

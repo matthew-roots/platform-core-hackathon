@@ -1,7 +1,8 @@
-import { APIError } from "encore.dev/api";
+import { APIError, ErrCode } from "encore.dev/api";
 import log from "encore.dev/log";
 import type {
   CreateEnvironmentRequestDto,
+  UpdateEnvironmentRequestDto,
   ListEnvironmentsRequestDto,
   EnvironmentResponseDto,
 } from "../dto/api-types.dto";
@@ -9,6 +10,7 @@ import type { PaginatedListResponse } from "@roots-ai/platform-types/responses";
 import { paginatedResponse } from "@roots-ai/platform-libraries/utils/utils";
 import { PER_PAGE } from "@roots-ai/platform-libraries/constants/constants";
 import { AzureTableStorageClient } from "../utils/azure-table-client.utils";
+import type { EnvironmentEntity } from "../interfaces/azure-table.interfaces";
 import { IdGenerator } from "../utils/id-generator.utils";
 
 export class EnvironmentController {
@@ -125,5 +127,113 @@ export class EnvironmentController {
       });
       throw APIError.internal("Failed to list environments", e);
     }
+  }
+
+  /**
+   * Get a single environment
+   */
+  static async getEnvironment(
+    environmentId: string,
+  ): Promise<EnvironmentResponseDto> {
+    // Validate environment ID format
+    if (!environmentId || environmentId.trim() === "") {
+      throw new APIError(ErrCode.InvalidArgument, "Environment ID is required");
+    }
+
+    const tableClient = new AzureTableStorageClient();
+    const environment = await tableClient.getEnvironment(environmentId);
+
+    if (!environment) {
+      throw new APIError(ErrCode.NotFound, "Environment not found");
+    }
+
+    // Convert to response DTO
+    const response: EnvironmentResponseDto = {
+      environmentId: environment.RowKey,
+      name: environment.Name,
+      description: environment.Description,
+      createdBy: environment.CreatedBy,
+      createdAt: environment.CreatedAt.toISOString(),
+    };
+
+    return response;
+  }
+
+  /**
+   * Update an environment
+   */
+  static async updateEnvironment(
+    environmentId: string,
+    dto: UpdateEnvironmentRequestDto,
+  ): Promise<EnvironmentResponseDto> {
+    // Validate environment ID format
+    if (!environmentId || environmentId.trim() === "") {
+      throw new APIError(ErrCode.InvalidArgument, "Environment ID is required");
+    }
+
+    const tableClient = new AzureTableStorageClient();
+
+    // Check if environment exists
+    const existingEnvironment = await tableClient.getEnvironment(environmentId);
+    if (!existingEnvironment) {
+      throw new APIError(ErrCode.NotFound, "Environment not found");
+    }
+
+    // Check name uniqueness if name is being updated
+    if (dto.name && dto.name !== existingEnvironment.Name) {
+      const nameExists = await tableClient.isEnvironmentNameUnique(dto.name);
+      if (!nameExists) {
+        throw new APIError(
+          ErrCode.AlreadyExists,
+          "An environment with this name already exists",
+        );
+      }
+    }
+
+    // Create updated entity
+    const updatedEntity: EnvironmentEntity = {
+      PartitionKey: existingEnvironment.PartitionKey,
+      RowKey: existingEnvironment.RowKey,
+      Name: dto.name || existingEnvironment.Name,
+      Description:
+        dto.description !== undefined
+          ? dto.description
+          : existingEnvironment.Description,
+      CreatedBy: existingEnvironment.CreatedBy,
+      CreatedAt: existingEnvironment.CreatedAt,
+    };
+
+    const result = await tableClient.updateEnvironment(updatedEntity);
+
+    // Convert to response DTO
+    const response: EnvironmentResponseDto = {
+      environmentId: result.RowKey,
+      name: result.Name,
+      description: result.Description,
+      createdBy: result.CreatedBy,
+      createdAt: result.CreatedAt.toISOString(),
+    };
+
+    return response;
+  }
+
+  /**
+   * Delete an environment
+   */
+  static async deleteEnvironment(environmentId: string): Promise<void> {
+    // Validate environment ID format
+    if (!environmentId || environmentId.trim() === "") {
+      throw new APIError(ErrCode.InvalidArgument, "Environment ID is required");
+    }
+
+    const tableClient = new AzureTableStorageClient();
+
+    // Check if environment exists
+    const existingEnvironment = await tableClient.getEnvironment(environmentId);
+    if (!existingEnvironment) {
+      throw new APIError(ErrCode.NotFound, "Environment not found");
+    }
+
+    await tableClient.deleteEnvironment(environmentId);
   }
 }

@@ -23,6 +23,11 @@ export interface ListEnvironmentsRequestDto {
   page?: Query<number & (Min<1> & Max<100>)>; // Standard page parameter following platform conventions
 }
 
+export interface UpdateEnvironmentRequestDto {
+  name?: string;
+  description?: string;
+}
+
 export interface EnvironmentResponseDto {
   environmentId: string;
   name: string;
