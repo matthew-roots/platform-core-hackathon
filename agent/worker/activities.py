@@ -441,11 +441,17 @@ class EncoreActivities:
     @activity.defn
     async def secrets_resolve_variables(self, token: str = None) -> dict:
         """GET /environments/:environmentId/resolve"""
+        params = {
+            "workspaceId": "",
+            "projectId": "",
+            "flowId": "",
+        }
         results = await self.encore_request(
             method=HTTPMethod.GET,
             endpoint=f"/environments/{self.environment}/resolve",
             api_key=self.api_key,
             token=token,
+            params=params,
         )
         assert results.get("envId") == str(self.environment)
         # unpack results and return as key-value pairs {"name": "resolvedValue"}
