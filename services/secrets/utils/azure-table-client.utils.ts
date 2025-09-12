@@ -171,23 +171,10 @@ export class AzureTableStorageClient {
     total: number;
   }> {
     try {
-      // First, get the total count
-      const countEntities =
-        this.environmentsTable.listEntities<EnvironmentEntity>({
-          queryOptions: {
-            filter: odata`PartitionKey eq ${"ENV"}`,
-          },
-        });
-
-      let total = 0;
-      for await (const _ of countEntities) {
-        total++;
-      }
-
       // Calculate skip value for pagination
       const skip = (page - 1) * perPage;
 
-      // Get the actual page of data
+      // Single-pass approach: stream through all entities once
       const entities = this.environmentsTable.listEntities<EnvironmentEntity>({
         queryOptions: {
           filter: odata`PartitionKey eq ${"ENV"}`,
@@ -195,29 +182,26 @@ export class AzureTableStorageClient {
       });
 
       const environments: EnvironmentEntity[] = [];
-      let currentIndex = 0;
+      let total = 0;
 
       for await (const entity of entities) {
-        // Skip items before our page
-        if (currentIndex < skip) {
-          currentIndex++;
-          continue;
+        total++;
+
+        // Only collect entities within our page range
+        if (total > skip && environments.length < perPage) {
+          environments.push({
+            PartitionKey: entity.partitionKey as string,
+            RowKey: entity.rowKey as string,
+            Name: entity.Name as string,
+            Description: entity.Description as string | undefined,
+            CreatedBy: entity.CreatedBy as string,
+            CreatedAt: entity.CreatedAt as Date,
+          });
         }
 
-        // Stop collecting once we have enough items for this page
-        if (environments.length >= perPage) {
-          break;
-        }
-
-        environments.push({
-          PartitionKey: entity.partitionKey as string,
-          RowKey: entity.rowKey as string,
-          Name: entity.Name as string,
-          Description: entity.Description as string | undefined,
-          CreatedBy: entity.CreatedBy as string,
-          CreatedAt: entity.CreatedAt as Date,
-        });
-        currentIndex++;
+        // Early termination optimization: if we have our page and we're past the page range,
+        // we still need to continue counting for the total, but we can stop if we only need the page
+        // However, since we need the total count, we must continue through all entities
       }
 
       return {
@@ -397,24 +381,10 @@ export class AzureTableStorageClient {
           ? `${baseFilter} and Scope eq '${scope}'`
           : baseFilter;
 
-      // First, get the total count
-      const countEntities = this.variablesTable.listEntities<EnvVariableEntity>(
-        {
-          queryOptions: {
-            filter: filter,
-          },
-        },
-      );
-
-      let total = 0;
-      for await (const _ of countEntities) {
-        total++;
-      }
-
       // Calculate skip value for pagination
       const skip = (page - 1) * perPage;
 
-      // Get the actual page of data
+      // Single-pass approach: stream through all entities once
       const entities = this.variablesTable.listEntities<EnvVariableEntity>({
         queryOptions: {
           filter: filter,
@@ -422,27 +392,23 @@ export class AzureTableStorageClient {
       });
 
       const variables: EnvVariableEntity[] = [];
-      let currentIndex = 0;
+      let total = 0;
 
       for await (const entity of entities) {
-        // Skip items before our page
-        if (currentIndex < skip) {
-          currentIndex++;
-          continue;
+        total++;
+
+        // Only collect entities within our page range
+        if (total > skip && variables.length < perPage) {
+          variables.push({
+            ...entity,
+            PartitionKey: entity.partitionKey as string,
+            RowKey: entity.rowKey as string,
+          });
         }
 
-        // Stop collecting once we have enough items for this page
-        if (variables.length >= perPage) {
-          break;
-        }
-
-        variables.push({
-          ...entity,
-          PartitionKey: entity.partitionKey as string,
-          RowKey: entity.rowKey as string,
-        });
-
-        currentIndex++;
+        // Early termination optimization: if we have our page and we're past the page range,
+        // we still need to continue counting for the total, but we can stop if we only need the page
+        // However, since we need the total count, we must continue through all entities
       }
 
       return { variables, total };
