@@ -85,6 +85,10 @@ db-status: db-env
 db-studio: db-env
 	npx prisma studio
 
+.PHONY: db-url
+db-url:
+	echo "PostgreSQL URL: $$CORE_DB_URL"
+
 .PHONY: local-secrets
 local-secrets:
 	cp -n .secrets.local.cue.sample .secrets.local.cue 2>/dev/null || echo ".secrets.local.cue already exists, skipping copy"
