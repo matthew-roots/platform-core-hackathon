@@ -49,6 +49,7 @@ pnpm install
 # Setup Prisma if needed
 echo "🗄️  Setting up Prisma..."
 cd services
+make local-secrets
 make db-generate
 make db-migrate
 echo "✅ Prisma setup complete"
@@ -64,6 +65,8 @@ echo "  - Azurite Blob: http://localhost:10000"
 echo "  - Azurite Queue: http://localhost:10001"  
 echo "  - Azurite Table: http://localhost:10002"
 echo "  - Encore Dashboard: http://localhost:9400 (when running)"
+echo "  - Encore Database: http://localhost:5432 (when running)"
+echo "  - Prisma Studio: http://localhost::9500/core?sslmode=disable (run `make db-url`)"
 echo "  - Frontend Dev Server: http://localhost:5173 (when running)"
 echo ""
 echo "To start the application:"
