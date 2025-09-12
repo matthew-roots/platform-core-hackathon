@@ -7,7 +7,7 @@ import { v7 as uuidv7 } from "uuid";
 export const next = api(
   {
     method: "GET",
-    path: "/next",
+    path: "/uuidgen/next",
     expose: true,
   },
   async (req: { count?: Query<number> }): Promise<{ uuids: string[] }> => {
