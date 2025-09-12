@@ -341,12 +341,12 @@ export class AzureTableStorageClient {
       await this.variablesTable.upsertEntity(tableEntity);
 
       log.info("Variable upserted successfully", {
-        envId: entity.PartitionKey,
-        rowKey: entity.RowKey,
-        scope: entity.Scope,
+        envId: tableEntity.PartitionKey,
+        rowKey: tableEntity.RowKey,
+        scope: tableEntity.Scope,
       });
 
-      return entity;
+      return tableEntity;
     } catch (error: any) {
       log.error("Error upserting variable", {
         envId: entity.PartitionKey,

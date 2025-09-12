@@ -15,6 +15,7 @@ import {
   validateVariableKey,
   validateIdField,
 } from "../utils/validation.utils";
+import { UpsertVariableResponseDto } from "../dto/api-types.dto";
 
 export class VariableController {
   /**
@@ -29,7 +30,7 @@ export class VariableController {
     projectId?: string;
     flowId?: string;
     createdBy: string;
-  }): Promise<{ success: boolean; version: number }> {
+  }): Promise<UpsertVariableResponseDto> {
     try {
       // Initialize dependencies
       const tableClient = new AzureTableStorageClient();
@@ -130,6 +131,13 @@ export class VariableController {
       });
 
       return {
+        varId: result.VarId,
+        scope: result.Scope,
+        key: req.key,
+        workspaceId: result.WorkspaceId,
+        projectId: result.ProjectId,
+        flowId: result.FlowId,
+        createdBy: result.CreatedBy,
         success: true,
         version: result.Version,
       };

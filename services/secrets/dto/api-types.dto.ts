@@ -8,6 +8,9 @@
 import { Query } from "encore.dev/api";
 import { Min, Max } from "encore.dev/validate";
 
+// Import VariableScope from variable-resolution.dto.ts
+import type { VariableScope } from "./variable-resolution.dto";
+
 // Environment Types
 export interface CreateEnvironmentRequestDto {
   name: string;
@@ -26,7 +29,33 @@ export interface EnvironmentResponseDto {
   description?: string;
   createdBy: string;
   createdAt: string;
-} // Health Check Types
+}
+
+// Variable Types
+export interface UpsertVariableRequestDto {
+  environmentId: string;
+  scope: VariableScope;
+  key: string;
+  value: string;
+  workspaceId?: string;
+  projectId?: string;
+  flowId?: string;
+  createdBy: string;
+}
+
+export interface UpsertVariableResponseDto {
+  varId: string;
+  scope: VariableScope;
+  key: string;
+  workspaceId?: string;
+  projectId?: string;
+  flowId?: string;
+  createdBy: string;
+  success: boolean;
+  version: number;
+}
+
+// Health Check Types
 export interface HealthCheckResponseDto {
   status: string;
   timestamp: string; // ISO date string

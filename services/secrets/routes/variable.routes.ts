@@ -4,6 +4,10 @@ import type {
   ResolveVariablesResponseDto,
   VariableScope,
 } from "../dto/variable-resolution.dto";
+import type {
+  UpsertVariableRequestDto,
+  UpsertVariableResponseDto,
+} from "../dto/api-types.dto";
 
 export const upsertVariable = api(
   {
@@ -12,16 +16,7 @@ export const upsertVariable = api(
     auth: true,
     expose: true,
   },
-  async (req: {
-    environmentId: string;
-    scope: VariableScope;
-    key: string;
-    value: string;
-    workspaceId?: string;
-    projectId?: string;
-    flowId?: string;
-    createdBy: string;
-  }): Promise<{ success: boolean; version: number }> => {
+  async (req: UpsertVariableRequestDto): Promise<UpsertVariableResponseDto> => {
     return await VariableController.upsertVariable(req);
   },
 );
