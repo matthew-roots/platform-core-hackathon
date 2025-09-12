@@ -76,8 +76,8 @@ catalogs:
       specifier: ^3.8.4
       version: 3.9.2
     encore.dev:
-      specifier: ^1.49.1
-      version: 1.49.3
+      specifier: ^1.50.0
+      version: 1.50.0
     idb-keyval:
       specifier: ^6.2.2
       version: 6.2.2
@@ -209,6 +209,9 @@ importers:
       idb-keyval:
         specifier: 'catalog:'
         version: 6.2.2
+      isbot:
+        specifier: ^5
+        version: 5.1.30
       launchdarkly-react-client-sdk:
         specifier: 'catalog:'
         version: 3.8.1(react-dom@19.1.1(react@19.1.1))(react@19.1.1)
@@ -301,7 +304,7 @@ importers:
         version: link:../../types
       encore.dev:
         specifier: 'catalog:'
-        version: 1.49.3
+        version: 1.50.0
 
   libraries:
     dependencies:
@@ -313,7 +316,7 @@ importers:
         version: link:../types
       encore.dev:
         specifier: 'catalog:'
-        version: 1.49.3
+        version: 1.50.0
 
   services:
     dependencies:
@@ -342,8 +345,8 @@ importers:
         specifier: link:db/client
         version: link:db/client
       encore.dev:
-        specifier: ^1.49.3
-        version: 1.49.3
+        specifier: ^1.50.0
+        version: 1.50.0
       graphql:
         specifier: ^16.11.0
         version: 16.11.0
@@ -2964,8 +2967,8 @@ packages:
     resolution: {integrity: sha512-Q0n9HRi4m6JuGIV1eFlmvJB7ZEVxu93IrMyiMsGC0lrMJMWzRgx6WGquyfQgZVb31vhGgXnfmPNNXmxnOkRBrg==}
     engines: {node: '>= 0.8'}
 
-  encore.dev@1.49.3:
-    resolution: {integrity: sha512-7014blH0NESWGBQ0iSEjK1uDb3Yd3fT1XA/miFkPWTBGTmj26MI78f6NUEw/HfGcU5LtoA6MhwCl0icCrLB62A==}
+  encore.dev@1.50.0:
+    resolution: {integrity: sha512-ruPe2xEWOt6LXn5bGK7HArPyjcjgIyKenoXE6dVoOGMnzFfykiZ8/5r2Rc9dn01WhrvgSn2sfDIhooKdxZ+dkA==}
     engines: {node: '>=18.0.0'}
 
   end-of-stream@1.4.5:
@@ -8202,7 +8205,7 @@ snapshots:
 
   encodeurl@2.0.0: {}
 
-  encore.dev@1.49.3: {}
+  encore.dev@1.50.0: {}
 
   end-of-stream@1.4.5:
     dependencies:
