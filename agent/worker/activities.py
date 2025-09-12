@@ -49,7 +49,6 @@ with workflow.unsafe.imports_passed_through():
         handle_task_output,
         handle_task_export,
     )
-    from mocks.secretservice import MockSecretService
 
 
 class DSLActivities:
@@ -300,23 +299,15 @@ class DSLActivities:
         function = self.__get_task_callable(task)
 
         # Resolve secrets
-        # TODO: replace with real secret service
-        """
-        curl --location '{secret_service_host}/environments/dev/resolve' \
-            --header 'Content-Type: application/json' \
-            --header 'X-API-Key: {api_key}' \
-            --data '{
-                "workspaceId": {namespace},
-                "agentId": {projectId},
-                "flowId": {workflowId}
-            }'
-        """
+        # Use EncoreActivities as normal python class, not temporal activity
+        # which is fine since it is a single http call, and you can't call an activity inside another
+        # if there are any request failures, the calling DSLActivities.task activity will be retried
+        async with aiohttp.ClientSession() as session:
+            encore = EncoreActivities(session)
+            resolved_secrets = await encore.secrets_resolve_variables()
         original_secrets = copy.deepcopy(state.secrets)
-        namespace = activity.info().workflow_namespace
-        async with MockSecretService() as secret_service:
-            for key, _ in original_secrets.items():
-                resolved_secret = await secret_service.get_secret(namespace, key)
-                state.secrets[key] = resolved_secret
+        for key, _ in original_secrets.items():
+            state.secrets[key] = resolved_secrets.get(key)
 
         try:
             # Pre-task actions
