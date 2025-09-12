@@ -47,8 +47,8 @@ The schedule service has been successfully integrated with Temporal to provide b
 
 - **File**: `schedule.controller.ts` (updated)
   - Added new endpoints:
-  - `GET /schedule/schedules/:id/temporal` - Get Temporal schedule details
-  - `POST /schedule/schedules/:id/sync` - Sync state between DB and Temporal### 6. Enhanced Routes
+  - `GET /schedule/:id/temporal` - Get Temporal schedule details
+  - `POST /schedule/:id/sync` - Sync state between DB and Temporal### 6. Enhanced Routes
 
 - **File**: `schedule.routes.ts` (updated)
 - **Added**: Routes for the new temporal-specific endpoints

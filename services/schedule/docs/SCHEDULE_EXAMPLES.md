@@ -510,7 +510,7 @@ Use the main schedule API endpoints to create and manage schedules:
 
 ```bash
 # Create a schedule
-curl -X POST http://localhost:4000/schedule/schedules \
+curl -X POST http://localhost:4000/schedule \
   -H "Content-Type: application/json" \
   -H "Authorization: Bearer YOUR_API_KEY" \
   -d '{
@@ -552,15 +552,15 @@ curl -X POST http://localhost:4000/schedule/schedules \
   }'
 
 # List schedules
-curl -X GET http://localhost:4000/schedule/schedules \
+curl -X GET http://localhost:4000/schedule \
   -H "Authorization: Bearer YOUR_API_KEY"
 
 # Get specific schedule
-curl -X GET http://localhost:4000/schedule/schedules/SCHEDULE_ID \
+curl -X GET http://localhost:4000/schedule/SCHEDULE_ID \
   -H "Authorization: Bearer YOUR_API_KEY"
 
 # Delete schedule
-curl -X DELETE http://localhost:4000/schedule/schedules/SCHEDULE_ID \
+curl -X DELETE http://localhost:4000/schedule/SCHEDULE_ID \
   -H "Authorization: Bearer YOUR_API_KEY"
 ```
 
@@ -568,14 +568,14 @@ curl -X DELETE http://localhost:4000/schedule/schedules/SCHEDULE_ID \
 
 The schedule service provides these endpoints:
 
-- `GET /schedule/schedules` - List all schedules
-- `POST /schedule/schedules` - Create a new schedule  
-- `GET /schedule/schedules/:id` - Get a specific schedule
-- `PUT /schedule/schedules/:id` - Update a schedule
-- `DELETE /schedule/schedules/:id` - Delete a schedule
-- `POST /schedule/schedules/:id/pause` - Pause a schedule
-- `POST /schedule/schedules/:id/unpause` - Unpause a schedule
-- `POST /schedule/schedules/:id/sync` - Sync schedule state with Temporal
+- `GET /schedule` - List all schedules
+- `POST /schedule` - Create a new schedule  
+- `GET /schedule/:id` - Get a specific schedule
+- `PUT /schedule/:id` - Update a schedule
+- `DELETE /schedule/:id` - Delete a schedule
+- `POST /schedule/:id/pause` - Pause a schedule
+- `POST /schedule/:id/unpause` - Unpause a schedule
+- `POST /schedule/:id/sync` - Sync schedule state with Temporal
 
 All endpoints require authentication with an API key.
 

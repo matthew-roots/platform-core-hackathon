@@ -64,22 +64,22 @@ The `configuration` field in the database contains the full Temporal schedule sp
 
 ### Standard CRUD Operations
 
-- `GET /schedule/schedules` - List schedules
-- `POST /schedule/schedules` - Create schedule (creates in both DB and Temporal)
-- `GET /schedule/schedules/:id` - Get schedule details
-- `PUT /schedule/schedules/:id` - Update schedule (updates both DB and Temporal)
-- `DELETE /schedule/schedules/:id` - Delete schedule (removes from both)
+- `GET /schedule` - List schedules
+- `POST /schedule` - Create schedule (creates in both DB and Temporal)
+- `GET /schedule/:id` - Get schedule details
+- `PUT /schedule/:id` - Update schedule (updates both DB and Temporal)
+- `DELETE /schedule/:id` - Delete schedule (removes from both)
 
 ### Schedule Control
 
-- `POST /schedule/schedules/:id/pause` - Pause schedule (DB + Temporal)
-- `POST /schedule/schedules/:id/unpause` - Unpause schedule (DB + Temporal)
-- `POST /schedule/schedules/:id/trigger` - Manually trigger execution
+- `POST /schedule/:id/pause` - Pause schedule (DB + Temporal)
+- `POST /schedule/:id/unpause` - Unpause schedule (DB + Temporal)
+- `POST /schedule/:id/trigger` - Manually trigger execution
 
 ### Temporal Integration
 
-- `GET /schedule/schedules/:id/temporal` - Get detailed Temporal schedule info
-- `POST /schedule/schedules/:id/sync` - Sync state between DB and Temporal
+- `GET /schedule/:id/temporal` - Get detailed Temporal schedule info
+- `POST /schedule/:id/sync` - Sync state between DB and Temporal
 
 ## Example Usage
 
@@ -108,7 +108,7 @@ const schedule = {
 };
 
 // This will create the schedule in both database and Temporal
-const response = await fetch('/schedule/schedules', {
+const response = await fetch('/schedule', {
   method: 'POST',
   headers: { 'Content-Type': 'application/json' },
   body: JSON.stringify(schedule)
@@ -118,13 +118,13 @@ const response = await fetch('/schedule/schedules', {
 ### Monitoring Schedule Status
 
 ```typescript
-const dbSchedule = await fetch('/schedule/schedules/123').then(r => r.json());
+const dbSchedule = await fetch('/schedule/123').then(r => r.json());
 
 // Get Temporal-specific info
-const temporalInfo = await fetch('/schedule/schedules/123/temporal').then(r => r.json());
+const temporalInfo = await fetch('/schedule/123/temporal').then(r => r.json());
 
 // Sync state
-const syncStatus = await fetch('/schedule/schedules/123/sync', {
+const syncStatus = await fetch('/schedule/123/sync', {
 ```
 
 ## Schedule Types Supported
@@ -175,9 +175,9 @@ const syncStatus = await fetch('/schedule/schedules/123/sync', {
 
 ### Schedule Not Executing
 
-1. Check if schedule is active: `GET /schedule/schedules/:id`
-2. Check Temporal schedule exists: `GET /schedule/schedules/:id/temporal`
-3. Sync state if needed: `POST /schedule/schedules/:id/sync`
+1. Check if schedule is active: `GET /schedule/:id`
+2. Check Temporal schedule exists: `GET /schedule/:id/temporal`
+3. Sync state if needed: `POST /schedule/:id/sync`
 
 ### Temporal Connection Issues
 

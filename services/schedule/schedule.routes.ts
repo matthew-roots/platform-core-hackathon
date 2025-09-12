@@ -22,7 +22,7 @@ export const listSchedules = api<
     auth: true,
     expose: true,
     method: "GET",
-    path: "/schedule/schedules",
+    path: "/schedule",
   },
   ScheduleController.listSchedules,
 ); /**
@@ -36,7 +36,7 @@ export const getSchedule = api<
     auth: true,
     expose: true,
     method: "GET",
-    path: "/schedule/schedules/:id",
+    path: "/schedule/:id",
   },
   ScheduleController.getSchedule,
 );
@@ -52,13 +52,13 @@ export const createSchedule = api<
     auth: true,
     expose: true,
     method: "POST",
-    path: "/schedule/schedules",
+    path: "/schedule",
   },
   ScheduleController.createSchedule,
 );
 
 /**
- * Update existing schedule
+ * Update schedule by ID
  */
 export const updateSchedule = api<
   UpdateScheduleDto,
@@ -68,20 +68,20 @@ export const updateSchedule = api<
     auth: true,
     expose: true,
     method: "PUT",
-    path: "/schedule/schedules/:id",
+    path: "/schedule/:id",
   },
   ScheduleController.updateSchedule,
 );
 
 /**
- * Delete a schedule
+ * Delete schedule by ID
  */
 export const deleteSchedule = api<ScheduleByIdDto, NoContentResponse>(
   {
     auth: true,
     expose: true,
     method: "DELETE",
-    path: "/schedule/schedules/:id",
+    path: "/schedule/:id",
   },
   ScheduleController.deleteSchedule,
 );
@@ -94,7 +94,7 @@ export const pauseSchedule = api<ScheduleByIdDto, NoContentResponse>(
     auth: true,
     expose: true,
     method: "POST",
-    path: "/schedule/schedules/:id/pause",
+    path: "/schedule/:id/pause",
   },
   ScheduleController.pauseSchedule,
 );
@@ -107,7 +107,7 @@ export const unpauseSchedule = api<ScheduleByIdDto, NoContentResponse>(
     auth: true,
     expose: true,
     method: "POST",
-    path: "/schedule/schedules/:id/unpause",
+    path: "/schedule/:id/unpause",
   },
   ScheduleController.unpauseSchedule,
 );
@@ -120,7 +120,7 @@ export const triggerSchedule = api<ScheduleByIdDto, NoContentResponse>(
     auth: true,
     expose: true,
     method: "POST",
-    path: "/schedule/schedules/:id/trigger",
+    path: "/schedule/:id/trigger",
   },
   ScheduleController.triggerSchedule,
 );
@@ -136,7 +136,7 @@ export const getScheduleTemporalDetails = api<
     auth: true,
     expose: true,
     method: "GET",
-    path: "/schedule/schedules/:id/temporal",
+    path: "/schedule/:id/temporal",
   },
   ScheduleController.getScheduleTemporalDetails,
 );
@@ -149,7 +149,7 @@ export const syncScheduleState = api<ScheduleByIdDto, SingleResponse<any>>(
     auth: true,
     expose: true,
     method: "POST",
-    path: "/schedule/schedules/:id/sync",
+    path: "/schedule/:id/sync",
   },
   ScheduleController.syncScheduleState,
 );
