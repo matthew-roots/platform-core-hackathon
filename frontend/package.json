@@ -22,6 +22,7 @@
     "@xstate/react": "catalog:",
     "@xstate/store": "catalog:",
     "idb-keyval": "catalog:",
+    "isbot": "^5",
     "launchdarkly-react-client-sdk": "catalog:",
     "react": "catalog:",
     "react-aria": "catalog:",

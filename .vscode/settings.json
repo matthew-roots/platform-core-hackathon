@@ -14,7 +14,6 @@
   "[toml]": {
     "editor.defaultFormatter": "tamasfe.even-better-toml"
   },
-  "chat.mcp.enabled": true,
   "coverage-gutters.coverageBaseDir": "coverage/**",
   "coverage-gutters.coverageFileNames": [
     "cobertura-coverage.xml"
@@ -36,7 +35,7 @@
   "typescript.tsdk": "node_modules\\typescript\\lib",
   "vitest.filesWatcherInclude": "**/*.{ts,tsx,js,jsx,json,vue}",
   "vitest.nodeEnv": {
-    "ENCORE_RUNTIME_LIB": "/opt/homebrew/Cellar/encore/1.49.3/libexec/runtimes/js/encore-runtime.node"
+    "ENCORE_RUNTIME_LIB": "/opt/homebrew/Cellar/encore/1.50.0/libexec/runtimes/js/encore-runtime.node"
   },
   "workbench.colorCustomizations": {
     "activityBar.activeBackground": "#8b37ff",
@@ -59,5 +58,6 @@
   },
   "[jsonc]": {
     "editor.defaultFormatter": "vscode.json-language-features"
-  }
+  },
+  "chat.mcp.access": "all"
 }
