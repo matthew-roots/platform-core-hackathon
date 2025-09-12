@@ -1,0 +1,300 @@
+import { APIError, Query } from "encore.dev/api";
+import log from "encore.dev/log";
+import type {
+  ResolveVariablesRequestDto,
+  ResolveVariablesResponseDto,
+  VariableScope,
+} from "../dto/variable-resolution.dto";
+import type { EnvVariableEntity } from "../interfaces/azure-table.interfaces";
+import { AzureTableStorageClient } from "../utils/azure-table-client.utils";
+import { VariablePrecedenceResolver } from "../utils/variable-precedence.utils";
+import { VariableEncryption } from "../utils/azure-encryption.utils";
+import { IdGenerator } from "../utils/id-generator.utils";
+import {
+  validateEnvironmentId,
+  validateVariableKey,
+  validateIdField,
+} from "../utils/validation.utils";
+
+export class VariableController {
+  /**
+   * Create or update an environment variable
+   */
+  static async upsertVariable(req: {
+    environmentId: string;
+    scope: VariableScope;
+    key: string;
+    value: string;
+    workspaceId?: string;
+    projectId?: string;
+    flowId?: string;
+    createdBy: string;
+  }): Promise<{ success: boolean; version: number }> {
+    try {
+      // Initialize dependencies
+      const tableClient = new AzureTableStorageClient();
+      const precedenceResolver = new VariablePrecedenceResolver();
+
+      log.info("Upserting variable", {
+        environmentId: req.environmentId,
+        scope: req.scope,
+        key: req.key,
+      });
+
+      // Validate environment ID format and existence
+      await validateEnvironmentId(req.environmentId, tableClient);
+
+      // Validate variable key format
+      validateVariableKey(req.key);
+
+      // Validate scope-specific required fields
+      if (req.scope === "workspace" && !req.workspaceId) {
+        throw APIError.invalidArgument(
+          "workspaceId is required when scope is 'workspace'",
+        );
+      }
+
+      if (req.scope === "project") {
+        if (!req.workspaceId) {
+          throw APIError.invalidArgument(
+            "workspaceId is required when scope is 'project'",
+          );
+        }
+        if (!req.projectId) {
+          throw APIError.invalidArgument(
+            "projectId is required when scope is 'project'",
+          );
+        }
+      }
+
+      if (req.scope === "flow") {
+        if (!req.workspaceId) {
+          throw APIError.invalidArgument(
+            "workspaceId is required when scope is 'flow'",
+          );
+        }
+        if (!req.projectId) {
+          throw APIError.invalidArgument(
+            "projectId is required when scope is 'flow'",
+          );
+        }
+        if (!req.flowId) {
+          throw APIError.invalidArgument(
+            "flowId is required when scope is 'flow'",
+          );
+        }
+      }
+
+      // Validate ID field formats
+      if (req.workspaceId) {
+        validateIdField(req.workspaceId, "workspaceId");
+      }
+      if (req.projectId) {
+        validateIdField(req.projectId, "projectId");
+      }
+      if (req.flowId) {
+        validateIdField(req.flowId, "flowId");
+      }
+
+      // Encrypt the variable value
+      const encryptedValue = await VariableEncryption.encryptValue(req.value);
+
+      // Create the variable entity
+      const scopeSuffix = precedenceResolver.buildScopeSuffix(
+        req.scope,
+        req.workspaceId,
+        req.projectId,
+        req.flowId,
+      );
+
+      const variable: EnvVariableEntity = {
+        PartitionKey: req.environmentId,
+        RowKey: `${req.scope}:${req.key}${scopeSuffix}`,
+        VarId: IdGenerator.generateId(),
+        Scope: req.scope,
+        WorkspaceId: req.workspaceId,
+        ProjectId: req.projectId,
+        FlowId: req.flowId,
+        ValueEnc: encryptedValue,
+        Version: 1,
+        CreatedBy: req.createdBy,
+        CreatedAt: new Date(),
+      };
+
+      const result = await tableClient.upsertVariable(variable);
+
+      log.info("Variable upserted successfully", {
+        environmentId: req.environmentId,
+        key: req.key,
+        version: result.Version,
+      });
+
+      return {
+        success: true,
+        version: result.Version,
+      };
+    } catch (error) {
+      // Re-throw APIErrors (like validation errors) as-is
+      if (error instanceof APIError) {
+        throw error;
+      }
+
+      const e = error as Error;
+      log.error("Failed to upsert variable", {
+        environmentId: req.environmentId,
+        key: req.key,
+        error: e.message,
+      });
+      throw APIError.internal("Failed to upsert variable", e);
+    }
+  }
+
+  /**
+   * List variables for an environment
+   */
+  static async listVariables(req: {
+    environmentId: string;
+    scope?: Query<VariableScope>;
+    includeSecrets?: Query<boolean>;
+  }): Promise<{
+    variables: Array<{
+      key: string;
+      scope: string;
+      varId: string;
+      version: number;
+      createdAt: string;
+    }>;
+  }> {
+    try {
+      // Initialize table client
+      const tableClient = new AzureTableStorageClient();
+
+      log.info("Listing variables", {
+        environmentId: req.environmentId,
+        scope: req.scope,
+      });
+
+      // Validate environment ID format and existence
+      await validateEnvironmentId(req.environmentId, tableClient);
+
+      const scope = req.scope || "workspace";
+      const variables = await tableClient.listVariablesByScope(
+        req.environmentId,
+        scope,
+      );
+
+      // Transform and filter results (don't include encrypted values in list)
+      const result = variables.map((variable) => ({
+        key: variable.RowKey.split(":")[1],
+        scope: variable.Scope,
+        varId: variable.VarId,
+        version: variable.Version,
+        createdAt: variable.CreatedAt.toISOString(),
+      }));
+
+      log.info("Variables listed successfully", {
+        environmentId: req.environmentId,
+        count: result.length,
+      });
+
+      return { variables: result };
+    } catch (error) {
+      // Re-throw APIErrors (like validation errors) as-is
+      if (error instanceof APIError) {
+        throw error;
+      }
+
+      const e = error as Error;
+      log.error("Failed to list variables", {
+        environmentId: req.environmentId,
+        error: e.message,
+      });
+      throw APIError.internal("Failed to list variables", e);
+    }
+  }
+
+  /**
+   * Resolve variables with precedence rules and reference substitution
+   */
+  static async resolveVariables(req: {
+    environmentId: string;
+    workspaceId?: string;
+    projectId?: string;
+    flowId?: string;
+  }): Promise<ResolveVariablesResponseDto> {
+    try {
+      // Initialize dependencies
+      const tableClient = new AzureTableStorageClient();
+      const precedenceResolver = new VariablePrecedenceResolver();
+
+      log.info("Resolving variables", {
+        environmentId: req.environmentId,
+        workspaceId: req.workspaceId,
+        projectId: req.projectId,
+        flowId: req.flowId,
+      });
+
+      // Validate environment ID format and existence
+      await validateEnvironmentId(req.environmentId, tableClient);
+
+      // Validate hierarchical requirements for IDs
+      if (req.flowId) {
+        if (!req.projectId) {
+          throw APIError.invalidArgument(
+            "projectId is required when flowId is specified",
+          );
+        }
+        if (!req.workspaceId) {
+          throw APIError.invalidArgument(
+            "workspaceId is required when flowId is specified",
+          );
+        }
+      }
+
+      if (req.projectId && !req.workspaceId) {
+        throw APIError.invalidArgument(
+          "workspaceId is required when projectId is specified",
+        );
+      }
+
+      // Validate ID field formats if provided
+      if (req.workspaceId) {
+        validateIdField(req.workspaceId, "workspaceId");
+      }
+      if (req.projectId) {
+        validateIdField(req.projectId, "projectId");
+      }
+      if (req.flowId) {
+        validateIdField(req.flowId, "flowId");
+      }
+
+      const request: ResolveVariablesRequestDto = {
+        environmentId: req.environmentId,
+        workspaceId: req.workspaceId,
+        projectId: req.projectId,
+        flowId: req.flowId,
+      };
+
+      const response = await precedenceResolver.resolveVariables(request);
+
+      log.info("Variables resolved successfully", {
+        environmentId: req.environmentId,
+        envId: response.envId,
+      });
+
+      return response;
+    } catch (error) {
+      // Re-throw APIErrors (like validation errors) as-is
+      if (error instanceof APIError) {
+        throw error;
+      }
+
+      const e = error as Error;
+      log.error("Failed to resolve variables", {
+        environmentId: req.environmentId,
+        error: e.message,
+      });
+      throw APIError.internal("Failed to resolve variables", e);
+    }
+  }
+}
