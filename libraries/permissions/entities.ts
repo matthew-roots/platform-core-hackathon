@@ -48,6 +48,12 @@ export const roleEntity: Entity = {
   public: true,
 } as const;
 
+export const scheduleEntity: Entity = {
+  scope: "schedule",
+  actions: ["list", "create", "read", "update", "delete"],
+  public: true,
+} as const;
+
 export const userEntity: Entity = {
   scope: "user",
   actions: ["list", "create", "read", "update", "delete"],
