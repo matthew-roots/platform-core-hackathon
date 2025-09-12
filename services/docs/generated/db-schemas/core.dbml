@@ -196,6 +196,7 @@ Table tenants {
   deletedBy String
   projects projects [not null]
   users project_users [not null]
+  configurations configurations [not null]
 
   indexes {
     (name, deletedAt) [unique]
@@ -214,6 +215,7 @@ Table projects {
   deletedBy String
   tenant tenants [not null]
   users project_users [not null]
+  configurations configurations [not null]
 
   indexes {
     (tenantId, id) [pk]
@@ -236,6 +238,28 @@ Table project_users {
 
   indexes {
     (tenantId, projectId, userId) [pk]
+  }
+}
+
+Table configurations {
+  id String [not null]
+  tenantId String [not null]
+  projectId String [not null]
+  name String [not null]
+  description String
+  value Json [not null]
+  createdAt DateTime [default: `now()`, not null]
+  createdBy String [not null]
+  updatedAt DateTime
+  updatedBy String
+  deletedAt DateTime
+  deletedBy String
+  tenant tenants [not null]
+  project projects [not null]
+
+  indexes {
+    (tenantId, id) [pk]
+    (tenantId, projectId, name, deletedAt) [unique]
   }
 }
 
@@ -342,6 +366,10 @@ Ref: projects.tenantId > tenants.id
 Ref: project_users.tenantId > tenants.id
 
 Ref: project_users.(tenantId, projectId) > projects.(tenantId, id) [delete: Cascade]
+
+Ref: configurations.tenantId > tenants.id
+
+Ref: configurations.(tenantId, projectId) > projects.(tenantId, id) [delete: Cascade]
 
 Ref: workspaces.orgId > orgs.id
 

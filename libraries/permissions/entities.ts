@@ -6,6 +6,12 @@ export const apiKeyEntity: Entity = {
   public: true,
 } as const;
 
+export const configurationEntity: Entity = {
+  scope: "configuration",
+  actions: ["list", "create", "read", "update", "delete"],
+  public: true,
+} as const;
+
 export const decisionTreeEntity: Entity = {
   scope: "decision-tree",
   actions: ["list", "create", "read", "update", "delete"],
