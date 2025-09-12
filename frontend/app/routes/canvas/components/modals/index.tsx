@@ -6,6 +6,7 @@ export { OutputsPanel } from "./OutputsPanel";
 export { HttpStepSettings } from "./HttpStepSettings";
 export { ScheduleStepSettings } from "./ScheduleStepSettings";
 export { IgptStepSettings } from "./IgptStepSettings";
+export { CaseStepSettings } from "./CaseStepSettings";
 export { DefaultStepSettings } from "./DefaultStepSettings";
 export { getStepByNodeType, mockSteps } from "./mockSteps";
 export type {

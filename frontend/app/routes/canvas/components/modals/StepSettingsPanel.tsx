@@ -7,9 +7,13 @@ import type {
   StepConfigurationValues,
   ValidationError,
   StepSettingsConfig,
+  Step,
 } from "./types";
+import { CaseStepSettings } from "./CaseStepSettings";
+import { CustomNode } from "../nodes";
 
 interface StepSettingsPanelProps {
+  step: Step;
   stepName: string;
   stepType: string; // e.g., 'http', 'schedule', 'igpt', etc.
   stepDescription?: string;
@@ -19,9 +23,11 @@ interface StepSettingsPanelProps {
   getFieldError: (fieldName: string) => ValidationError | undefined;
   nodeId: string;
   config?: StepSettingsConfig;
+  currentNode?: CustomNode | null | undefined;
 }
 
 export function StepSettingsPanel({
+  step,
   stepName,
   stepType,
   stepDescription,
@@ -31,6 +37,7 @@ export function StepSettingsPanel({
   getFieldError,
   nodeId,
   config,
+  currentNode,
 }: StepSettingsPanelProps) {
   // Render the appropriate component based on step type
   switch (stepType) {
@@ -67,6 +74,18 @@ export function StepSettingsPanel({
           onFieldChange={onFieldChange}
           getFieldError={getFieldError}
           nodeId={nodeId}
+        />
+      );
+    case "case":
+      return (
+        <CaseStepSettings
+          step={step}
+          inputs={inputs}
+          values={values}
+          onFieldChange={onFieldChange}
+          getFieldError={getFieldError}
+          nodeId={nodeId}
+          currentNode={currentNode}
         />
       );
 

@@ -3,7 +3,8 @@ import { TriggerNode } from "./TriggerNode";
 import { IGPTNode } from "./IGPTNode";
 import { HumanNode } from "./HumanNode";
 import { HTTPNode } from "./HTTPNode";
-import type { CustomNodeData, NodeType } from "./types";
+import { CaseNode } from "./CaseNode";
+import type { CustomNodeData, NodeType } from "../../types";
 
 interface NodeFactoryProps {
   data: CustomNodeData;
@@ -23,6 +24,8 @@ export const NodeFactory = memo<NodeFactoryProps>((props) => {
       return <HumanNode {...props} data={data} />;
     case "http":
       return <HTTPNode {...props} data={data} />;
+    case "case":
+      return <CaseNode {...props} data={data} />;
     default:
       // TypeScript exhaustiveness check
       return null;
@@ -37,6 +40,7 @@ export const nodeTypes = {
   igpt: IGPTNode,
   human: HumanNode,
   http: HTTPNode,
+  case: CaseNode,
 };
 
 // Utility function to create node data
@@ -62,6 +66,12 @@ export const createNodeData = (
       return { ...baseData, type: "human" } as CustomNodeData;
     case "http":
       return { ...baseData, type: "http" } as CustomNodeData;
+    case "case":
+      return {
+        ...baseData,
+        type: "case",
+        logicType: "case",
+      } as CustomNodeData;
     default:
       throw new Error(`Unknown node type: ${type}`);
   }
@@ -78,7 +88,7 @@ export type {
   CustomNodeData,
   CustomNode,
   BaseNodeProps,
-} from "./types";
+} from "../../types";
 
 export { BaseNode } from "./BaseNode";
 export { TriggerNode } from "./TriggerNode";

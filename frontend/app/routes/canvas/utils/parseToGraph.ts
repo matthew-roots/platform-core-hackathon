@@ -49,29 +49,58 @@ export function parseDslToGraph(dslDoArray: DslStep[]): {
       };
       i += 3;
     } else if (stepDetails.switch) {
-      currentNode = {
-        id: stepName,
-        type: "igpt", // Using 'igpt' for logic nodes as per mockData
-        position: { x: 100 + nodes.length * 300, y: 100 },
-        data: createNodeData("igpt", "Conditional: Case", { id: stepName }),
-      };
+      const cases: Array<{
+        caseName: string;
+        condition: string;
+        nextNodeId: string;
+      }> = [];
 
       stepDetails.switch.forEach(
-        (condition: { [key: string]: { then: string } }, index: number) => {
-          const { then: targetStepName } = Object.values(condition)[0];
+        (
+          condition: { [key: string]: { then: string; when: string } },
+          index: number,
+        ) => {
+          const { then: targetStepName, when: conditionDetail } =
+            Object.values(condition)[0];
+          const switchLength = stepDetails.switch.length;
+          const meetingTask = dslDoArray[i + switchLength];
+
           if (stepMap.has(targetStepName)) {
             edges.push({
               id: `e-${stepName}-${targetStepName}`,
               source: stepName,
               target: targetStepName,
-              // In a real implementation, you might use sourceHandle to link to specific cases
-              sourceHandle: `case-${index}`,
+              // sourceHandle: `case-${index}`,
               label: Object.keys(condition)[0],
               animated: true,
+            });
+
+            if (meetingTask) {
+              edges.push({
+                id: `e-${targetStepName}-${Object.keys(meetingTask)[0]}`,
+                source: targetStepName,
+                target: Object.keys(meetingTask)[0],
+                animated: true,
+              });
+            }
+
+            cases.push({
+              caseName: Object.keys(condition)[0],
+              condition: conditionDetail,
+              nextNodeId: targetStepName,
             });
           }
         },
       );
+      currentNode = {
+        id: stepName,
+        type: "case",
+        position: { x: 100 + nodes.length * 300, y: 100 },
+        data: createNodeData("case", "Conditional: Case", {
+          id: stepName,
+          cases,
+        }),
+      };
       i++;
     } else if (stepDetails.call === "http") {
       currentNode = {
