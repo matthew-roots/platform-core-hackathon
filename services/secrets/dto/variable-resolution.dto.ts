@@ -24,7 +24,6 @@ export const DEFAULT_VARIABLE_PRECEDENCE: string[] = [
 ];
 
 export interface ResolvedVariableDto {
-  varId: string;
   name: string;
   resolvedValue: string; // After resolving ${VAR} references
   resolvedScope: VariableScope;

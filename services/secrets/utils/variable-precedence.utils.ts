@@ -12,6 +12,11 @@ import { AzureTableStorageClient } from "./azure-table-client.utils";
 import { VariableEncryption } from "./azure-encryption.utils";
 import { logger } from "@azure/identity";
 
+// Internal type that includes varId for tracking
+interface ResolvedVariableWithId extends ResolvedVariableDto {
+  varId: string;
+}
+
 /**
  * Variable Precedence Resolution Utility
  *
@@ -99,7 +104,9 @@ export class VariablePrecedenceResolver {
         // Add variables that haven't been set by higher precedence
         for (const variable of variables) {
           if (!(variable.varId in resolved)) {
-            resolved[variable.varId] = variable;
+            // Extract the DTO without varId for the response
+            const { varId, ...dto } = variable;
+            resolved[variable.varId] = dto;
           }
         }
       }
@@ -134,14 +141,14 @@ export class VariablePrecedenceResolver {
     workspaceId?: string,
     projectId?: string,
     flowId?: string,
-  ): Promise<ResolvedVariableDto[]> {
+  ): Promise<ResolvedVariableWithId[]> {
     try {
       const variables = await this.tableClient.listVariablesByScope(
         environmentId,
         scope as VariableScope,
       );
       logger.info("Variables retrieved", { environmentId, scope, variables });
-      const resolved: ResolvedVariableDto[] = [];
+      const resolved: ResolvedVariableWithId[] = [];
 
       for (const variable of variables) {
         // Extract variable name from RowKey (format: "scope:key[:workspaceId[.:projectId[.flowId]]]")
@@ -200,11 +207,11 @@ export class VariablePrecedenceResolver {
         );
 
         resolved.push({
+          varId: variable.VarId,
           name: variableName,
           resolvedValue: decryptedValue,
           resolvedScope: scope as VariableScope,
           isSecret: true,
-          varId: variable.VarId,
           resolvedScopeId: rowKeyParts[2] || "*",
         });
       }
