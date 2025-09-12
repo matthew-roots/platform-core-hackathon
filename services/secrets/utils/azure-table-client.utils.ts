@@ -7,7 +7,6 @@ import type {
   EnvironmentEntity,
   EnvVariableEntity,
 } from "../interfaces/azure-table.interfaces";
-import { IdGenerator } from "./id-generator.utils";
 
 // Encore secrets for table storage configuration
 const azureStorageConnectionString = secret(
@@ -100,21 +99,6 @@ export class AzureTableStorageClient {
     }
   }
 
-  // ID Generation utilities
-
-  /**
-   * Create environment with auto-generated UUID v7 if no ID provided
-   */
-  async createEnvironmentWithId(
-    entity: Omit<EnvironmentEntity, "RowKey"> & { RowKey?: string },
-  ): Promise<EnvironmentEntity> {
-    const environmentWithId: EnvironmentEntity = {
-      ...entity,
-      RowKey: entity.RowKey || IdGenerator.generateEnvironmentId(),
-    };
-    return this.createEnvironment(environmentWithId);
-  }
-
   // Environment operations
   async createEnvironment(
     entity: EnvironmentEntity,
@@ -175,38 +159,6 @@ export class AzureTableStorageClient {
       throw new APIError(
         ErrCode.Internal,
         `Failed to get environment: ${error.message}`,
-      );
-    }
-  }
-
-  async listEnvironments(): Promise<EnvironmentEntity[]> {
-    try {
-      const entities = this.environmentsTable.listEntities<EnvironmentEntity>({
-        queryOptions: {
-          filter: odata`PartitionKey eq ${"ENV"}`, // Use "ENV" as partition key since we no longer partition by organization
-        },
-      });
-
-      const environments: EnvironmentEntity[] = [];
-      for await (const entity of entities) {
-        environments.push({
-          PartitionKey: entity.partitionKey as string,
-          RowKey: entity.rowKey as string,
-          Name: entity.Name as string,
-          Description: entity.Description as string | undefined,
-          CreatedBy: entity.CreatedBy as string,
-          CreatedAt: entity.CreatedAt as Date,
-        });
-      }
-
-      return environments;
-    } catch (error: any) {
-      log.error("Error listing environments", {
-        error: error.message,
-      });
-      throw new APIError(
-        ErrCode.Internal,
-        `Failed to list environments: ${error.message}`,
       );
     }
   }
@@ -424,6 +376,87 @@ export class AzureTableStorageClient {
       throw new APIError(
         ErrCode.Internal,
         `Failed to list variables: ${error.message}`,
+      );
+    }
+  }
+
+  async listVariablesPaginated(
+    envId: string,
+    scope?: string,
+    page: number = 1,
+    perPage: number = 10,
+  ): Promise<{
+    variables: EnvVariableEntity[];
+    total: number;
+  }> {
+    try {
+      // Build filter - include scope filter only if scope is provided and not empty
+      const baseFilter = `PartitionKey eq '${envId}'`;
+      const filter =
+        scope && scope.trim() !== ""
+          ? `${baseFilter} and Scope eq '${scope}'`
+          : baseFilter;
+
+      // First, get the total count
+      const countEntities = this.variablesTable.listEntities<EnvVariableEntity>(
+        {
+          queryOptions: {
+            filter: filter,
+          },
+        },
+      );
+
+      let total = 0;
+      for await (const _ of countEntities) {
+        total++;
+      }
+
+      // Calculate skip value for pagination
+      const skip = (page - 1) * perPage;
+
+      // Get the actual page of data
+      const entities = this.variablesTable.listEntities<EnvVariableEntity>({
+        queryOptions: {
+          filter: filter,
+        },
+      });
+
+      const variables: EnvVariableEntity[] = [];
+      let currentIndex = 0;
+
+      for await (const entity of entities) {
+        // Skip items before our page
+        if (currentIndex < skip) {
+          currentIndex++;
+          continue;
+        }
+
+        // Stop collecting once we have enough items for this page
+        if (variables.length >= perPage) {
+          break;
+        }
+
+        variables.push({
+          ...entity,
+          PartitionKey: entity.partitionKey as string,
+          RowKey: entity.rowKey as string,
+        });
+
+        currentIndex++;
+      }
+
+      return { variables, total };
+    } catch (error: any) {
+      log.error("Error listing variables paginated", {
+        envId,
+        scope,
+        page,
+        perPage,
+        error: error.message,
+      });
+      throw new APIError(
+        ErrCode.Internal,
+        `Failed to list variables with pagination: ${error.message}`,
       );
     }
   }
