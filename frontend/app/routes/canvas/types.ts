@@ -32,16 +32,19 @@ export interface BaseNodeData extends Record<string, unknown> {
 //   conditions?: Record<string, unknown>;
 // }
 
-export type CaseNodeCases = Array<{
+export type CaseNodeCases = {
   caseName: string;
   condition: string;
   nextNodeId: string;
-}>;
+  operand1?: string;
+  operator?: string;
+  operand2?: string;
+};
 
 export interface CaseNodeData extends BaseNodeData {
   type: "case";
   logicType: "case";
-  cases: CaseNodeCases;
+  cases: CaseNodeCases[];
 }
 
 export interface TriggerNodeData extends BaseNodeData {

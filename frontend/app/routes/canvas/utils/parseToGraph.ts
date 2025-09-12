@@ -1,5 +1,7 @@
 import { type Edge } from "@xyflow/react";
 import { createNodeData, type CustomNode } from "../components/nodes";
+import { splitConditionNameIntoParts } from ".";
+import { CaseNodeCases } from "../types";
 
 type DslStep = { [key: string]: any };
 
@@ -49,11 +51,7 @@ export function parseDslToGraph(dslDoArray: DslStep[]): {
       };
       i += 3;
     } else if (stepDetails.switch) {
-      const cases: Array<{
-        caseName: string;
-        condition: string;
-        nextNodeId: string;
-      }> = [];
+      const cases: CaseNodeCases[] = [];
 
       stepDetails.switch.forEach(
         (
@@ -83,11 +81,14 @@ export function parseDslToGraph(dslDoArray: DslStep[]): {
                 animated: true,
               });
             }
-
+            const { operand1, operator, operand2 } = splitConditionNameIntoParts(conditionDetail);
             cases.push({
               caseName: Object.keys(condition)[0],
               condition: conditionDetail,
               nextNodeId: targetStepName,
+              operand1,
+              operator,
+              operand2,
             });
           }
         },

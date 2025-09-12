@@ -27,39 +27,18 @@ export function CaseStepSettings({
   getFieldError,
   currentNode,
 }: CaseStepSettingsProps) {
-  const cases = (currentNode?.data.cases || []) as CaseNodeCases;
+  const cases = (currentNode?.data.cases || []) as CaseNodeCases[];
 
-  const splitConditionNameIntoParts = (condition: string) => {
-    let updateStr = condition;
-    updateStr = updateStr.replace("${ ", "");
-    updateStr = updateStr.replace(" }", "");
-    const conditionParts = updateStr.split(" ");
-    const { 0: operand1, 1: operator, 2: operand2 } = conditionParts;
-    return {
-      operand1: operand1.trim() || "",
-      operator: operator.trim() || "",
-      operand2: JSON.parse(operand2.trim()) || "",
-    };
-  };
-
-  const ConditionDisplay = ({
-    name,
-    condition,
-  }: {
-    name: string;
-    condition: string;
-  }) => {
-    const { operand1, operator, operand2 } =
-      splitConditionNameIntoParts(condition);
+  const ConditionDisplay = ({ caseItem }: { caseItem: CaseNodeCases }) => {
+    const { operand1, operator, operand2 } = caseItem;
     return (
       <div className="border border-gray-200 p-4 rounded">
-        <h5 className="font-medium">{name}</h5>
+        <h5 className="font-medium">{caseItem.caseName}</h5>
         <div className="mt-2 flex items-center justify-between gap-2">
           <span className="text-sm text-gray-500">{operand1}</span>
           <span className="text-sm text-gray-500">{operator}</span>
           <span className="text-sm text-gray-500">{operand2}</span>
         </div>
-        <div></div>
       </div>
     );
   };
@@ -76,11 +55,7 @@ export function CaseStepSettings({
           <h4>Rules</h4>
           <div className="space-y-4">
             {cases.map((caseItem, index) => (
-              <ConditionDisplay
-                key={index}
-                name={caseItem.caseName}
-                condition={caseItem.condition}
-              />
+              <ConditionDisplay key={index} caseItem={caseItem} />
             ))}
           </div>
         </div>
