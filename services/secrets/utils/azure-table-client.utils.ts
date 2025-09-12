@@ -37,10 +37,19 @@ export class AzureTableStorageClient {
       environment.type === "development" && environment.cloud === "local";
 
     // Get table names with fallback defaults for local development
-    const envTableName =
-      environmentsTableName() || (isLocalDevelopment ? "environments" : "");
-    const varTableName =
-      variablesTableName() || (isLocalDevelopment ? "variables" : "");
+    let envTableName;
+    try {
+      envTableName = environmentsTableName();
+    } catch {
+      envTableName = isLocalDevelopment ? "environments" : "";
+    }
+
+    let varTableName;
+    try {
+      varTableName = variablesTableName();
+    } catch {
+      varTableName = isLocalDevelopment ? "variables" : "";
+    }
 
     if (!envTableName) {
       throw new Error("SECRETSVC_ENVIRONMENTS_TABLE_NAME secret is required");
