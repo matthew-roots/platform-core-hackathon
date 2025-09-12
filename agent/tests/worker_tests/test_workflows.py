@@ -5,15 +5,29 @@ from unittest.mock import MagicMock, AsyncMock, patch
 import aiohttp
 import pytest
 import yaml
+from temporalio import activity
 from temporalio.worker import Worker, UnsandboxedWorkflowRunner
 from temporalio.testing import WorkflowEnvironment
 
 
-from agent.worker.activities import DSLActivities, EncoreActivities
+from agent.worker.activities import DSLActivities
 from agent.worker.workflows import DSLWorkflow
 from agent.dsl.classes import DSLInput
 from agent.dsl.models import Workflow
 from utils.schema_validation import validate_workflow
+
+
+class MockEncoreActivities:
+    def __init__(self, session, secrets):
+        self.secrets = secrets
+
+    @activity.defn(name="secrets_list_variables")
+    async def secrets_list_variables(self, token: str = None) -> dict:
+        return {"variables": [{"key": k} for k in self.secrets.keys()]}
+
+    @activity.defn(name="secrets_resolve_variables")
+    async def secrets_resolve_variables(self, token: str = None) -> dict:
+        return self.secrets
 
 
 @pytest.mark.parametrize(
@@ -210,9 +224,9 @@ async def test_dsl_workflow(
     )
 
     # mock EncoreActivities instance and its async method
+    # this mocks the use use EncoreActivities as a normal python class
     encore_mock = MagicMock(name="EncoreActivities")
     encore_mock.secrets_resolve_variables = AsyncMock(return_value=secrets)
-
     with (
         patch("agent.worker.activities.EncoreActivities", return_value=encore_mock),
     ):
@@ -220,7 +234,10 @@ async def test_dsl_workflow(
             async with await WorkflowEnvironment.start_time_skipping() as env:
                 client = env.client
                 dsl_activities = DSLActivities(client=client, session=session)
-                encore_activities = EncoreActivities(session=session)
+                # this mocks the EncoreActivities as an activity
+                encore_activities = MockEncoreActivities(
+                    session=session, secrets=secrets
+                )
                 async with Worker(
                     client,
                     task_queue=task_queue_name,
