@@ -1,13 +1,12 @@
-import { api, Query } from "encore.dev/api";
+import { api } from "encore.dev/api";
 import { VariableController } from "../controllers/variable.controller";
-import type {
-  ResolveVariablesResponseDto,
-  VariableScope,
-} from "../dto/variable-resolution.dto";
+import type { ResolveVariablesResponseDto } from "../dto/variable-resolution.dto";
 import type {
   UpsertVariableRequestDto,
-  UpsertVariableResponseDto,
+  ListVariablesRequestDto,
+  VariableResponseDto,
 } from "../dto/api-types.dto";
+import type { PaginatedListResponse } from "@roots-ai/platform-types/responses";
 
 export const upsertVariable = api(
   {
@@ -16,7 +15,7 @@ export const upsertVariable = api(
     auth: true,
     expose: true,
   },
-  async (req: UpsertVariableRequestDto): Promise<UpsertVariableResponseDto> => {
+  async (req: UpsertVariableRequestDto): Promise<VariableResponseDto> => {
     return await VariableController.upsertVariable(req);
   },
 );
@@ -28,19 +27,9 @@ export const listVariables = api(
     auth: true,
     expose: true,
   },
-  async (req: {
-    environmentId: string;
-    scope?: Query<VariableScope>;
-    includeSecrets?: Query<boolean>;
-  }): Promise<{
-    variables: Array<{
-      key: string;
-      scope: string;
-      varId: string;
-      version: number;
-      createdAt: string;
-    }>;
-  }> => {
+  async (
+    req: ListVariablesRequestDto,
+  ): Promise<PaginatedListResponse<VariableResponseDto>> => {
     return await VariableController.listVariables(req);
   },
 );

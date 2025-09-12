@@ -43,7 +43,14 @@ export interface UpsertVariableRequestDto {
   createdBy: string;
 }
 
-export interface UpsertVariableResponseDto {
+export interface ListVariablesRequestDto {
+  environmentId: string;
+  scope?: Query<VariableScope>;
+  includeSecrets?: Query<boolean>;
+  page?: Query<number & (Min<1> & Max<100>)>; // Standard page parameter following platform conventions
+}
+
+export interface VariableResponseDto {
   varId: string;
   scope: VariableScope;
   key: string;

@@ -1,10 +1,17 @@
-import { APIError, Query } from "encore.dev/api";
+import { APIError } from "encore.dev/api";
 import log from "encore.dev/log";
 import type {
   ResolveVariablesRequestDto,
   ResolveVariablesResponseDto,
   VariableScope,
 } from "../dto/variable-resolution.dto";
+import type {
+  ListVariablesRequestDto,
+  VariableResponseDto,
+} from "../dto/api-types.dto";
+import type { PaginatedListResponse } from "@roots-ai/platform-types/responses";
+import { paginatedResponse } from "@roots-ai/platform-libraries/utils/utils";
+import { PER_PAGE } from "@roots-ai/platform-libraries/constants/constants";
 import type { EnvVariableEntity } from "../interfaces/azure-table.interfaces";
 import { AzureTableStorageClient } from "../utils/azure-table-client.utils";
 import { VariablePrecedenceResolver } from "../utils/variable-precedence.utils";
@@ -15,7 +22,6 @@ import {
   validateVariableKey,
   validateIdField,
 } from "../utils/validation.utils";
-import { UpsertVariableResponseDto } from "../dto/api-types.dto";
 
 export class VariableController {
   /**
@@ -30,7 +36,7 @@ export class VariableController {
     projectId?: string;
     flowId?: string;
     createdBy: string;
-  }): Promise<UpsertVariableResponseDto> {
+  }): Promise<VariableResponseDto> {
     try {
       // Initialize dependencies
       const tableClient = new AzureTableStorageClient();
@@ -158,54 +164,65 @@ export class VariableController {
   }
 
   /**
-   * List variables for an environment
+   * List variables for an environment with pagination
    */
-  static async listVariables(req: {
-    environmentId: string;
-    scope?: Query<VariableScope>;
-    includeSecrets?: Query<boolean>;
-  }): Promise<{
-    variables: Array<{
-      key: string;
-      scope: string;
-      varId: string;
-      version: number;
-      createdAt: string;
-    }>;
-  }> {
+  static async listVariables(
+    req: ListVariablesRequestDto,
+  ): Promise<PaginatedListResponse<VariableResponseDto>> {
     try {
       // Initialize table client
       const tableClient = new AzureTableStorageClient();
 
-      log.info("Listing variables", {
+      // Set default page and validate
+      const page = req.page || 1;
+
+      log.info("Listing variables with pagination", {
         environmentId: req.environmentId,
         scope: req.scope,
+        page,
+        perPage: PER_PAGE,
       });
 
       // Validate environment ID format and existence
       await validateEnvironmentId(req.environmentId, tableClient);
 
-      const scope = req.scope || "workspace";
-      const variables = await tableClient.listVariablesByScope(
+      const result = await tableClient.listVariablesPaginated(
         req.environmentId,
-        scope,
+        req.scope,
+        page,
+        PER_PAGE,
       );
 
-      // Transform and filter results (don't include encrypted values in list)
-      const result = variables.map((variable) => ({
-        key: variable.RowKey.split(":")[1],
-        scope: variable.Scope,
-        varId: variable.VarId,
-        version: variable.Version,
-        createdAt: variable.CreatedAt.toISOString(),
-      }));
+      // Transform to VariableResponseDto objects
+      const variables = result.variables.map(
+        (variable): VariableResponseDto => {
+          const key = variable.RowKey.split(":")[1];
+          return {
+            varId: variable.VarId,
+            scope: variable.Scope,
+            key,
+            workspaceId: variable.WorkspaceId,
+            projectId: variable.ProjectId,
+            flowId: variable.FlowId,
+            createdBy: variable.CreatedBy,
+            success: true,
+            version: variable.Version,
+          };
+        },
+      );
 
-      log.info("Variables listed successfully", {
+      log.info("Variables listed successfully with pagination", {
         environmentId: req.environmentId,
-        count: result.length,
+        count: variables.length,
+        total: result.total,
+        page,
       });
 
-      return { variables: result };
+      return paginatedResponse<VariableResponseDto>({
+        data: variables,
+        total: result.total,
+        page,
+      });
     } catch (error) {
       // Re-throw APIErrors (like validation errors) as-is
       if (error instanceof APIError) {
@@ -213,7 +230,7 @@ export class VariableController {
       }
 
       const e = error as Error;
-      log.error("Failed to list variables", {
+      log.error("Failed to list variables with pagination", {
         environmentId: req.environmentId,
         error: e.message,
       });
