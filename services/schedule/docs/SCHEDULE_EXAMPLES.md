@@ -1,6 +1,6 @@
 # Schedule Examples
 
-This document provides comprehensive examples of different schedule types supported by the scheduler service, including working configurations with DSL workflow integration.
+This document provides comprehensive examples of different schedule types supported by the schedule service, including working configurations with DSL workflow integration.
 
 ## Table of Contents
 
@@ -327,7 +327,7 @@ Cron schedules use traditional cron expressions for flexible scheduling.
 
 ## 4. DSL Workflow Integration
 
-The scheduler integrates with DSL (Domain Specific Language) workflows that allow you to define complex business logic using a declarative syntax. The DSL structure is passed in the `args` array without specifying a `workflowType`.
+The schedule service integrates with DSL (Domain Specific Language) workflows that allow you to define complex business logic using a declarative syntax. The DSL structure is passed in the `args` array without specifying a `workflowType`.
 
 ### DSL Structure Format
 
@@ -506,11 +506,11 @@ The DSL follows this structure:
 
 ### 5.1 Testing via API
 
-Use the main scheduler API endpoints to create and manage schedules:
+Use the main schedule API endpoints to create and manage schedules:
 
 ```bash
 # Create a schedule
-curl -X POST http://localhost:4000/scheduler/schedules \
+curl -X POST http://localhost:4000/schedule/schedules \
   -H "Content-Type: application/json" \
   -H "Authorization: Bearer YOUR_API_KEY" \
   -d '{
@@ -552,30 +552,30 @@ curl -X POST http://localhost:4000/scheduler/schedules \
   }'
 
 # List schedules
-curl -X GET http://localhost:4000/scheduler/schedules \
+curl -X GET http://localhost:4000/schedule/schedules \
   -H "Authorization: Bearer YOUR_API_KEY"
 
 # Get specific schedule
-curl -X GET http://localhost:4000/scheduler/schedules/SCHEDULE_ID \
+curl -X GET http://localhost:4000/schedule/schedules/SCHEDULE_ID \
   -H "Authorization: Bearer YOUR_API_KEY"
 
 # Delete schedule
-curl -X DELETE http://localhost:4000/scheduler/schedules/SCHEDULE_ID \
+curl -X DELETE http://localhost:4000/schedule/schedules/SCHEDULE_ID \
   -H "Authorization: Bearer YOUR_API_KEY"
 ```
 
 ### 5.2 Available Endpoints
 
-The scheduler service provides these endpoints:
+The schedule service provides these endpoints:
 
-- `GET /scheduler/schedules` - List all schedules
-- `POST /scheduler/schedules` - Create a new schedule  
-- `GET /scheduler/schedules/:id` - Get a specific schedule
-- `PUT /scheduler/schedules/:id` - Update a schedule
-- `DELETE /scheduler/schedules/:id` - Delete a schedule
-- `POST /scheduler/schedules/:id/pause` - Pause a schedule
-- `POST /scheduler/schedules/:id/unpause` - Unpause a schedule
-- `POST /scheduler/schedules/:id/sync` - Sync schedule state with Temporal
+- `GET /schedule/schedules` - List all schedules
+- `POST /schedule/schedules` - Create a new schedule  
+- `GET /schedule/schedules/:id` - Get a specific schedule
+- `PUT /schedule/schedules/:id` - Update a schedule
+- `DELETE /schedule/schedules/:id` - Delete a schedule
+- `POST /schedule/schedules/:id/pause` - Pause a schedule
+- `POST /schedule/schedules/:id/unpause` - Unpause a schedule
+- `POST /schedule/schedules/:id/sync` - Sync schedule state with Temporal
 
 All endpoints require authentication with an API key.
 
@@ -614,4 +614,4 @@ All endpoints require authentication with an API key.
 - Use `Authorization: Bearer YOUR_API_KEY` header
 - API keys are managed through the api-key service
 
-This documentation provides working examples that have been tested with the current scheduler implementation. The DSL workflow integration allows for complex business logic execution within scheduled tasks.
+This documentation provides working examples that have been tested with the current schedule implementation. The DSL workflow integration allows for complex business logic execution within scheduled tasks.

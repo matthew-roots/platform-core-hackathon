@@ -1,5 +1,5 @@
 import { api } from "encore.dev/api";
-import { ScheduleController } from "./scheduler.controller";
+import { ScheduleController } from "./schedule.controller";
 import { CreateScheduleDto } from "./dto/create-schedule.dto";
 import { ListSchedulesDto } from "./dto/list-schedules.dto";
 import { UpdateScheduleDto } from "./dto/update-schedule.dto";
@@ -22,7 +22,7 @@ export const listSchedules = api<
     auth: true,
     expose: true,
     method: "GET",
-    path: "/scheduler/schedules",
+    path: "/schedule/schedules",
   },
   ScheduleController.listSchedules,
 ); /**
@@ -36,7 +36,7 @@ export const getSchedule = api<
     auth: true,
     expose: true,
     method: "GET",
-    path: "/scheduler/schedules/:id",
+    path: "/schedule/schedules/:id",
   },
   ScheduleController.getSchedule,
 );
@@ -52,7 +52,7 @@ export const createSchedule = api<
     auth: true,
     expose: true,
     method: "POST",
-    path: "/scheduler/schedules",
+    path: "/schedule/schedules",
   },
   ScheduleController.createSchedule,
 );
@@ -68,7 +68,7 @@ export const updateSchedule = api<
     auth: true,
     expose: true,
     method: "PUT",
-    path: "/scheduler/schedules/:id",
+    path: "/schedule/schedules/:id",
   },
   ScheduleController.updateSchedule,
 );
@@ -81,7 +81,7 @@ export const deleteSchedule = api<ScheduleByIdDto, NoContentResponse>(
     auth: true,
     expose: true,
     method: "DELETE",
-    path: "/scheduler/schedules/:id",
+    path: "/schedule/schedules/:id",
   },
   ScheduleController.deleteSchedule,
 );
@@ -94,7 +94,7 @@ export const pauseSchedule = api<ScheduleByIdDto, NoContentResponse>(
     auth: true,
     expose: true,
     method: "POST",
-    path: "/scheduler/schedules/:id/pause",
+    path: "/schedule/schedules/:id/pause",
   },
   ScheduleController.pauseSchedule,
 );
@@ -107,7 +107,7 @@ export const unpauseSchedule = api<ScheduleByIdDto, NoContentResponse>(
     auth: true,
     expose: true,
     method: "POST",
-    path: "/scheduler/schedules/:id/unpause",
+    path: "/schedule/schedules/:id/unpause",
   },
   ScheduleController.unpauseSchedule,
 );
@@ -120,7 +120,7 @@ export const triggerSchedule = api<ScheduleByIdDto, NoContentResponse>(
     auth: true,
     expose: true,
     method: "POST",
-    path: "/scheduler/schedules/:id/trigger",
+    path: "/schedule/schedules/:id/trigger",
   },
   ScheduleController.triggerSchedule,
 );
@@ -136,7 +136,7 @@ export const getScheduleTemporalDetails = api<
     auth: true,
     expose: true,
     method: "GET",
-    path: "/scheduler/schedules/:id/temporal",
+    path: "/schedule/schedules/:id/temporal",
   },
   ScheduleController.getScheduleTemporalDetails,
 );
@@ -149,7 +149,7 @@ export const syncScheduleState = api<ScheduleByIdDto, SingleResponse<any>>(
     auth: true,
     expose: true,
     method: "POST",
-    path: "/scheduler/schedules/:id/sync",
+    path: "/schedule/schedules/:id/sync",
   },
   ScheduleController.syncScheduleState,
 );
@@ -174,20 +174,3 @@ export const testTemporalConnection = api(
     };
   },
 );
-
-interface TestResponse {
-  success: boolean;
-  data?: {
-    id: string;
-    tenantId: string;
-    flowId?: string;
-    isActive: boolean;
-    temporalName?: string;
-    configuration: any;
-    createdAt: Date;
-    createdBy: string;
-    updatedAt?: Date;
-    updatedBy?: string;
-  };
-  error?: string;
-}

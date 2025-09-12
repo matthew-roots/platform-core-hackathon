@@ -1,10 +1,10 @@
 # Temporal Integration Guide
 
-This document explains how the scheduler service integrates with Temporal for actual schedule execution.
+This document explains how the schedule service integrates with Temporal for actual schedule execution.
 
 ## Overview
 
-The scheduler service now operates on two levels:
+The schedule service now operates on two levels:
 
 1. **Database Layer**: Stores schedule metadata, configuration, and state
 2. **Temporal Layer**: Handles actual schedule execution and workflow orchestration
@@ -64,22 +64,22 @@ The `configuration` field in the database contains the full Temporal schedule sp
 
 ### Standard CRUD Operations
 
-- `GET /scheduler/schedules` - List schedules
-- `POST /scheduler/schedules` - Create schedule (creates in both DB and Temporal)
-- `GET /scheduler/schedules/:id` - Get schedule details
-- `PUT /scheduler/schedules/:id` - Update schedule (updates both DB and Temporal)
-- `DELETE /scheduler/schedules/:id` - Delete schedule (removes from both)
+- `GET /schedule/schedules` - List schedules
+- `POST /schedule/schedules` - Create schedule (creates in both DB and Temporal)
+- `GET /schedule/schedules/:id` - Get schedule details
+- `PUT /schedule/schedules/:id` - Update schedule (updates both DB and Temporal)
+- `DELETE /schedule/schedules/:id` - Delete schedule (removes from both)
 
 ### Schedule Control
 
-- `POST /scheduler/schedules/:id/pause` - Pause schedule (DB + Temporal)
-- `POST /scheduler/schedules/:id/unpause` - Unpause schedule (DB + Temporal)
-- `POST /scheduler/schedules/:id/trigger` - Manually trigger execution
+- `POST /schedule/schedules/:id/pause` - Pause schedule (DB + Temporal)
+- `POST /schedule/schedules/:id/unpause` - Unpause schedule (DB + Temporal)
+- `POST /schedule/schedules/:id/trigger` - Manually trigger execution
 
 ### Temporal Integration
 
-- `GET /scheduler/schedules/:id/temporal` - Get detailed Temporal schedule info
-- `POST /scheduler/schedules/:id/sync` - Sync state between DB and Temporal
+- `GET /schedule/schedules/:id/temporal` - Get detailed Temporal schedule info
+- `POST /schedule/schedules/:id/sync` - Sync state between DB and Temporal
 
 ## Example Usage
 
@@ -108,7 +108,7 @@ const schedule = {
 };
 
 // This will create the schedule in both database and Temporal
-const response = await fetch('/scheduler/schedules', {
+const response = await fetch('/schedule/schedules', {
   method: 'POST',
   headers: { 'Content-Type': 'application/json' },
   body: JSON.stringify(schedule)
@@ -118,16 +118,13 @@ const response = await fetch('/scheduler/schedules', {
 ### Monitoring Schedule Status
 
 ```typescript
-// Get database schedule info
-const dbSchedule = await fetch('/scheduler/schedules/123').then(r => r.json());
+const dbSchedule = await fetch('/schedule/schedules/123').then(r => r.json());
 
-// Get detailed Temporal execution info
-const temporalInfo = await fetch('/scheduler/schedules/123/temporal').then(r => r.json());
+// Get Temporal-specific info
+const temporalInfo = await fetch('/schedule/schedules/123/temporal').then(r => r.json());
 
-// Check if DB and Temporal are in sync
-const syncStatus = await fetch('/scheduler/schedules/123/sync', {
-  method: 'POST'
-}).then(r => r.json());
+// Sync state
+const syncStatus = await fetch('/schedule/schedules/123/sync', {
 ```
 
 ## Schedule Types Supported
@@ -178,9 +175,9 @@ const syncStatus = await fetch('/scheduler/schedules/123/sync', {
 
 ### Schedule Not Executing
 
-1. Check if schedule is active: `GET /scheduler/schedules/:id`
-2. Check Temporal schedule exists: `GET /scheduler/schedules/:id/temporal`
-3. Sync state if needed: `POST /scheduler/schedules/:id/sync`
+1. Check if schedule is active: `GET /schedule/schedules/:id`
+2. Check Temporal schedule exists: `GET /schedule/schedules/:id/temporal`
+3. Sync state if needed: `POST /schedule/schedules/:id/sync`
 
 ### Temporal Connection Issues
 

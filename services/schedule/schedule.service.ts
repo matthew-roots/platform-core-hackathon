@@ -2,7 +2,7 @@ import log from "encore.dev/log";
 import { APIError } from "encore.dev/api";
 import { getOffset } from "@roots-ai/platform-libraries/utils/utils";
 import { prisma } from "@/db/connection";
-import type { ScheduleService } from "./scheduler.interfaces";
+import type { ScheduleService } from "./schedule.interfaces";
 import {
   CreateScheduleDto,
   ScheduleConfiguration,

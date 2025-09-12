@@ -8,7 +8,7 @@ import {
 import { getAuthDataOrThrow } from "@/auth/utils/check-access";
 import { APIError } from "encore.dev/api";
 import log from "encore.dev/log";
-import { scheduleService } from "./scheduler.service";
+import { scheduleService } from "./schedule.service";
 import { TemporalScheduleService } from "./temporal/service";
 import { CreateScheduleDto } from "./dto/create-schedule.dto";
 import { ListSchedulesDto } from "./dto/list-schedules.dto";

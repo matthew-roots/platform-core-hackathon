@@ -1,3 +1,3 @@
 import { Service } from "encore.dev/service";
 
-export default new Service("scheduler");
+export default new Service("schedule");

@@ -1,20 +1,20 @@
-# Request for Comment / Technical Design Document (TDD) – Scheduler
+# Request for Comment / Technical Design Document (TDD) – Schedule Service
 
 ## 0 · Meta
 
 | Field | Value |
 |-------|-------|
-| Component | Scheduler |
+| Component | Schedule Service |
 | Author(s) | Igor Mesterovic |
 | Approver | [name] |
 | Created | 2025-08-21 |
 | Status | Implemented |
 | Related Epics | E-001 (Platform Automation) |
-| Docs / PRs | `/services/scheduler/` |
+| Docs / PRs | `/services/schedule/` |
 
 ## 1 · Purpose
 
-The Scheduler component provides a robust, enterprise-grade scheduling system for the Roots Platform, enabling:
+The Schedule Service provides a robust, enterprise-grade scheduling system for the Roots Platform, enabling:
 
 - **External API Scheduling**: Platform UI can create, manage, and monitor scheduled workflows through REST APIs
 - **Workflow Orchestration**: Integration with Temporal for reliable, distributed workflow execution with proper error handling and observability
@@ -34,7 +34,7 @@ This solves the critical need for reliable automation across the platform, suppo
 
 ## 3 · High-Level Overview
 
-The Scheduler acts as the central orchestration hub for time-based automation in the Roots Platform. It exposes REST APIs for external schedule management while internally leveraging Temporal's robust scheduling engine. The component bridges the gap between user-friendly APIs and enterprise-grade workflow execution, providing a unified interface for both UI-driven and system-driven scheduling needs.
+The Schedule Service acts as the central orchestration hub for time-based automation in the Roots Platform. It exposes REST APIs for external schedule management while internally leveraging Temporal's robust scheduling engine. The component bridges the gap between user-friendly APIs and enterprise-grade workflow execution, providing a unified interface for both UI-driven and system-driven scheduling needs.
 
 Key architectural decisions:
 
@@ -51,7 +51,7 @@ Key architectural decisions:
 ```mermaid
 sequenceDiagram
     participant UI as Platform UI
-    participant API as Scheduler API
+    participant API as Schedule API
     participant DB as Platform Database
     participant Temporal as Temporal Server
     participant Worker as Workflow Worker
@@ -61,7 +61,7 @@ sequenceDiagram
     API->>Secrets: DSLWorkflowType()
     Secrets-->>API: "DSLWorkflow"
     API->>Secrets: DSLTaskQueue()
-    Secrets-->>API: "scheduler-task-queue"
+    Secrets-->>API: "schedule-task-queue"
     API->>DB: BEGIN TRANSACTION
     API->>DB: INSERT INTO schedule
     DB-->>API: schedule record created
@@ -183,7 +183,7 @@ export interface ScheduleDetailsResponse {
 | Variable | Default | Description |
 |----------|---------|-------------|
 | `DSLWorkflowType` | `DSLWorkflow` | Temporal workflow type for scheduled executions |
-| `DSLTaskQueue` | `scheduler-task-queue` | Temporal task queue for workflow workers |
+| `DSLTaskQueue` | `schedule-task-queue` | Temporal task queue for workflow workers |
 | `TemporalEndpoint` | `localhost:7233` | Temporal server connection string |
 | `TemporalNamespace` | `development` | Temporal namespace |
 
@@ -225,7 +225,7 @@ export interface ScheduleDetailsResponse {
   "message": "schedule created successfully",
   "scheduleId": "tenant-123-daily-report",
   "workflowType": "DSLWorkflow",
-  "taskQueue": "scheduler-task-queue",
+  "taskQueue": "schedule-task-queue",
   "trace_id": "abc123def456",
   "span_id": "xyz789",
   "timestamp": "2025-08-21T14:30:00Z"
@@ -234,16 +234,16 @@ export interface ScheduleDetailsResponse {
 
 **Key Metrics:**
 
-- `scheduler_api_requests_total` (counter) - Total API requests by endpoint
-- `scheduler_schedules_active` (gauge) - Number of active schedules in database
-- `scheduler_workflow_executions_total` (counter) - Workflow execution counts by status
-- `scheduler_api_response_duration_seconds` (histogram) - API response times
+- `schedule_api_requests_total` (counter) - Total API requests by endpoint
+- `schedule_schedules_active` (gauge) - Number of active schedules in database
+- `schedule_workflow_executions_total` (counter) - Workflow execution counts by status
+- `schedule_api_response_duration_seconds` (histogram) - API response times
 
 ## 5 · Alternatives Considered
 
 | Option | Pros | Cons |
 |--------|------|------|
-| Scheduler Django App | Separate app, already almost finished | Separated from whole monorepo |
+| Schedule Django App | Separate app, already almost finished | Separated from whole monorepo |
 
 ## 6 · Rollout Plan
 

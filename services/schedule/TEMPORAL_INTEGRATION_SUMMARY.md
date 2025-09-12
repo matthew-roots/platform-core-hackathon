@@ -2,7 +2,7 @@
 
 ## What Was Implemented
 
-The scheduler service has been successfully integrated with Temporal to provide both database persistence and actual workflow execution. Here's what was added:
+The schedule service has been successfully integrated with Temporal to provide both database persistence and actual workflow execution. Here's what was added:
 
 ### 1. Temporal Client Integration
 
@@ -36,7 +36,7 @@ The scheduler service has been successfully integrated with Temporal to provide 
 
 ### 4. Enhanced Main Service
 
-- **File**: `scheduler.service.ts` (updated)
+- **File**: `schedule.service.ts` (updated)
 - **Features**:
   - Automatic Temporal schedule creation when DB schedule is created
   - Bidirectional state synchronization (pause/unpause)
@@ -45,14 +45,12 @@ The scheduler service has been successfully integrated with Temporal to provide 
 
 ### 5. New Controller Methods
 
-- **File**: `scheduler.controller.ts` (updated)
-- **New Endpoints**:
-  - `GET /scheduler/schedules/:id/temporal` - Get Temporal schedule details
-  - `POST /scheduler/schedules/:id/sync` - Sync state between DB and Temporal
+- **File**: `schedule.controller.ts` (updated)
+  - Added new endpoints:
+  - `GET /schedule/schedules/:id/temporal` - Get Temporal schedule details
+  - `POST /schedule/schedules/:id/sync` - Sync state between DB and Temporal### 6. Enhanced Routes
 
-### 6. Enhanced Routes
-
-- **File**: `scheduler.routes.ts` (updated)
+- **File**: `schedule.routes.ts` (updated)
 - **Added**: Routes for the new temporal-specific endpoints
 
 ## Key Features
@@ -161,8 +159,8 @@ Supports all Temporal schedule types:
 
 ### Updated Files
 
-- `scheduler.service.ts` - Added Temporal integration calls
-- `scheduler.controller.ts` - Added new endpoints
-- `scheduler.routes.ts` - Added new route definitions
+- `schedule.service.ts` - Added Temporal integration calls
+- `schedule.controller.ts` - Added new endpoints
+- `schedule.routes.ts` - Added new route definitions
 
 The integration is now complete and ready for testing with a running Temporal server!
