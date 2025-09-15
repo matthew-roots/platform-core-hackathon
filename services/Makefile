@@ -77,7 +77,16 @@ db-status: db-env ## Check migration status
 db-studio: db-env ## Open Prisma Studio
 	npx prisma studio
 
-openapi-identity: ## Generate Identity service OpenAPI
+.PHONY: db-url
+db-url:
+	echo "PostgreSQL URL: $$CORE_DB_URL"
+
+.PHONY: local-secrets
+local-secrets:
+	cp -n .secrets.local.cue.sample .secrets.local.cue 2>/dev/null || echo ".secrets.local.cue already exists, skipping copy"
+
+.PHONY: openapi-identity
+openapi-identity:
 	encore gen client --lang=openapi --services=Identity -o ./docs/generated/api-catalog/identity.json && npx json2yaml ./docs/generated/api-catalog/identity.json > ./docs/generated/api-catalog/identity.yaml
 
 openapi-permissions: ## Generate Permissions service OpenAPI
