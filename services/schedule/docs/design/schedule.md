@@ -185,7 +185,7 @@ export interface ScheduleDetailsResponse {
 | `DSLWorkflowType` | `DSLWorkflow` | Temporal workflow type for scheduled executions |
 | `DSLTaskQueue` | `schedule-task-queue` | Temporal task queue for workflow workers |
 | `TemporalEndpoint` | `localhost:7233` | Temporal server connection string |
-| `TemporalNamespace` | `development` | Temporal namespace |
+| Temporal Namespace | `default` (hardcoded) | Currently uses default namespace; will be tenant-specific in future |
 
 ### 4.4 Failure Modes & Mitigations
 
