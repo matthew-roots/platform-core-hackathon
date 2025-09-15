@@ -146,5 +146,8 @@
     "TEMPORAL_ADDRESS": "temporal:7233",
     "TEMPORAL_CLI_ADDRESS": "temporal:7233",
     "AZURE_STORAGE_CONNECTION_STRING": "DefaultEndpointsProtocol=http;AccountKey=Eby8vdM02xNOcqFlqUwJPLlmEtlCDXJ1OUzFT50uSRZ6IFsuFq2UVErCz4I6tq/K1SZFPTOtr/KBHBeksoGMGw==;AccountName=devstoreaccount1;BlobEndpoint=http://platform-azurite:10000/devstoreaccount1;QueueEndpoint=http://platform-azurite:10001/devstoreaccount1;TableEndpoint=http://platform-azurite:10002/devstoreaccount1;"
-  }
+  },
+  "mounts": [
+    "source=${localEnv:HOME}/.ssh,target=/home/roots/.ssh,type=bind,consistency=cached"
+  ]
 }
