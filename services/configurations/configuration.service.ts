@@ -19,11 +19,25 @@ function validateJsonString(value: string): Record<string, any> {
   }
 }
 
+// Helper function to validate and trim environment string
+function validateEnvironment(environment: string): string {
+  const trimmed = environment.trim();
+  if (!trimmed) {
+    throw APIError.invalidArgument(
+      "environment cannot be empty or whitespace only",
+    );
+  }
+  if (trimmed.length > 50) {
+    throw APIError.invalidArgument("environment cannot exceed 50 characters");
+  }
+  return trimmed;
+}
+
 export const configurationService: ConfigurationService<ConfigurationResponseDto> =
   {
     findMany: async (
       tenantId,
-      { page = 1, projectId }: ListConfigurationsDto,
+      { page = 1, projectId, environment }: ListConfigurationsDto,
     ) => {
       const where: Prisma.ConfigurationWhereInput = {
         tenantId,
@@ -32,6 +46,10 @@ export const configurationService: ConfigurationService<ConfigurationResponseDto
 
       if (projectId) {
         where.projectId = projectId;
+      }
+
+      if (environment) {
+        where.environment = validateEnvironment(environment);
       }
 
       const [data, total] = await Promise.all([
@@ -51,6 +69,7 @@ export const configurationService: ConfigurationService<ConfigurationResponseDto
         tenantId: config.tenantId,
         projectId: config.projectId,
         name: config.name,
+        environment: config.environment,
         description: config.description,
         value: config.value as Record<string, any>,
         createdAt: config.createdAt,
@@ -81,6 +100,7 @@ export const configurationService: ConfigurationService<ConfigurationResponseDto
         tenantId: configuration.tenantId,
         projectId: configuration.projectId,
         name: configuration.name,
+        environment: configuration.environment,
         description: configuration.description,
         value: configuration.value as Record<string, any>,
         createdAt: configuration.createdAt,
@@ -91,10 +111,13 @@ export const configurationService: ConfigurationService<ConfigurationResponseDto
     create: async (tenantId, userId, data) => {
       // Validate JSON first
       const parsedValue = validateJsonString(data.value);
+      // Validate and trim environment
+      const validatedEnvironment = validateEnvironment(data.environment);
 
       const createData: Prisma.ConfigurationCreateInput = {
         id: undefined, // Let Prisma generate UUID
         name: data.name,
+        environment: validatedEnvironment,
         description: data.description,
         value: parsedValue,
         createdBy: userId,
@@ -121,6 +144,7 @@ export const configurationService: ConfigurationService<ConfigurationResponseDto
           tenantId: configuration.tenantId,
           projectId: configuration.projectId,
           name: configuration.name,
+          environment: configuration.environment,
           description: configuration.description,
           value: configuration.value as Record<string, any>,
           createdAt: configuration.createdAt,
@@ -130,7 +154,7 @@ export const configurationService: ConfigurationService<ConfigurationResponseDto
         if (error instanceof Prisma.PrismaClientKnownRequestError) {
           if (error.code === "P2002") {
             throw APIError.alreadyExists(
-              "Configuration with this name already exists for this project",
+              "Configuration with this name and environment already exists for this project",
             );
           }
           if (error.code === "P2003") {
@@ -144,9 +168,12 @@ export const configurationService: ConfigurationService<ConfigurationResponseDto
     update: async (tenantId, userId, data) => {
       // Validate JSON first
       const parsedValue = validateJsonString(data.value);
+      // Validate and trim environment
+      const validatedEnvironment = validateEnvironment(data.environment);
 
       const updateData: Prisma.ConfigurationUpdateInput = {
         name: data.name,
+        environment: validatedEnvironment,
         description: data.description,
         value: parsedValue,
         updatedBy: userId,
@@ -169,6 +196,7 @@ export const configurationService: ConfigurationService<ConfigurationResponseDto
           tenantId: configuration.tenantId,
           projectId: configuration.projectId,
           name: configuration.name,
+          environment: configuration.environment,
           description: configuration.description,
           value: configuration.value as Record<string, any>,
           createdAt: configuration.createdAt,
@@ -181,7 +209,7 @@ export const configurationService: ConfigurationService<ConfigurationResponseDto
           }
           if (error.code === "P2002") {
             throw APIError.alreadyExists(
-              "Configuration with this name already exists for this project",
+              "Configuration with this name and environment already exists for this project",
             );
           }
         }

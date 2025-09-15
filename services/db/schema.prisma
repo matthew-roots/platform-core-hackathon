@@ -300,6 +300,7 @@ model Configuration {
   tenantId    String  @map("tenant_id") @db.Uuid
   projectId   String  @map("project_id") @db.Uuid
   name        String  @db.VarChar(255)
+  environment String  @db.VarChar(50)
   description String? @db.VarChar(1000)
   value       Json    @db.JsonB
 
@@ -314,8 +315,9 @@ model Configuration {
   project Project @relation(fields: [tenantId, projectId], references: [tenantId, id], onDelete: Cascade)
 
   @@id(name: "configurationId", [tenantId, id])
-  @@unique([tenantId, projectId, name, deletedAt], name: "configurationNameUnique", map: "configurations_name_unique")
+  @@unique([tenantId, projectId, name, environment, deletedAt], name: "configurationNameUnique", map: "configurations_name_unique")
   @@index([tenantId, projectId])
+  @@index([tenantId, projectId, environment])
   @@map("configurations")
   @@schema("tenant")
 }

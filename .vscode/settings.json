@@ -17,7 +17,6 @@
   "[yaml]": {
     "editor.defaultFormatter": "esbenp.prettier-vscode"
   },
-  "chat.mcp.enabled": true,
   "coverage-gutters.coverageBaseDir": "coverage/**",
   "coverage-gutters.coverageFileNames": ["cobertura-coverage.xml"],
   "coverage-gutters.showGutterCoverage": false,
@@ -33,5 +32,6 @@
   "vitest.filesWatcherInclude": "**/*.{ts,tsx,js,jsx,json,vue}",
   "vitest.nodeEnv": {
     "ENCORE_RUNTIME_LIB": "/opt/homebrew/Cellar/encore/1.49.3/libexec/runtimes/js/encore-runtime.node"
-  }
+  },
+  "chat.mcp.access": "all"
 }

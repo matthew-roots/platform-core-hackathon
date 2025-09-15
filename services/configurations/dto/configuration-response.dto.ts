@@ -5,6 +5,7 @@ export interface ConfigurationResponseDto {
   tenantId: tenantId;
   projectId: string;
   name: string;
+  environment: string;
   description: string | null; // Match Prisma type
   value: Record<string, any>; // Parsed JSON object
   createdAt: Date;
