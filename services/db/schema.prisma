@@ -299,21 +299,22 @@ model Org {
   slug       String      @unique @db.VarChar(255)
   createdAt  DateTime    @default(now()) @map("created_at") @db.Timestamptz(6)
   workspaces Workspace[]
+  files      File[]
 
   @@map("orgs")
   @@schema("tenant")
 }
 
 model Workspace {
-  id          String  @id @default(uuid(7)) @db.Uuid
-  orgId       String  @map("org_id") @db.Uuid
-  name        String  @db.VarChar(255)
-  description String? @db.Text
+  id          String   @id @default(uuid(7)) @db.Uuid
+  orgId       String   @map("org_id") @db.Uuid
+  name        String   @db.VarChar(255)
+  description String?  @db.Text
   createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
-  
+
   org   Org    @relation(fields: [orgId], references: [id])
   files File[]
-  
+
   @@unique([orgId, name], name: "workspaceNameUnique")
   @@index([orgId])
   @@map("workspaces")
@@ -321,28 +322,32 @@ model Workspace {
 }
 
 model File {
-  id               String       @id @default(uuid(7)) @db.Uuid
-  workspaceId      String       @map("workspace_id") @db.Uuid
-  workflowRunId    String?      @map("workflow_run_id") @db.Uuid
-  filename         String       @db.VarChar(500)
-  originalFilename String       @map("original_filename") @db.VarChar(500)
-  category         FileCategory @map("file_category")
-  mimeType         String       @map("mime_type") @db.VarChar(255)
-  storageUri       String       @map("storage_uri") @db.Text
-  checksum         String       @db.VarChar(128)
-  pageCount        Int          @map("page_count") @default(0)
-  fileSize         BigInt       @map("file_size")
-  status           FileStatus
-  metadata         Json         @db.JsonB
-  uploadedAt       DateTime     @default(now()) @map("uploaded_at") @db.Timestamptz(6)
-  processedAt      DateTime?    @map("processed_at") @db.Timestamptz(6)
-  
+  id          String @id @default(uuid(7)) @db.Uuid
+  orgId       String @map("org_id") @db.Uuid
+  workspaceId String @map("workspace_id") @db.Uuid
+
+  filename String       @db.VarChar(255)
+  mimeType String       @map("mime_type") @db.VarChar(255)
+  fileSize BigInt       @map("file_size")
+  category FileCategory @map("file_category")
+
+  storageId String @map("storage_id") @db.Text
+
+  metadata Json @db.JsonB
+
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy String    @map("created_by") @db.Uuid
+  deletedAt DateTime? @map("deleted_at") @db.Timestamptz(6)
+  deletedBy String?   @map("deleted_by") @db.Uuid
+
+  org       Org       @relation(fields: [orgId], references: [id])
   workspace Workspace @relation(fields: [workspaceId], references: [id])
-  
+
   @@index([workspaceId])
+  @@index([orgId])
   @@index([category])
-  @@index([status])
-  @@index([uploadedAt])
+  @@index([createdAt])
+  @@index([deletedAt])
   @@map("files")
   @@schema("tenant")
 }

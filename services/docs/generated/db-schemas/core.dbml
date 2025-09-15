@@ -245,6 +245,7 @@ Table orgs {
   slug String [unique, not null]
   createdAt DateTime [default: `now()`, not null]
   workspaces workspaces [not null]
+  files files [not null]
 }
 
 Table workspaces {
@@ -263,20 +264,19 @@ Table workspaces {
 
 Table files {
   id String [pk]
+  orgId String [not null]
   workspaceId String [not null]
-  workflowRunId String
   filename String [not null]
-  originalFilename String [not null]
-  category FileCategory [not null]
   mimeType String [not null]
-  storageUri String [not null]
-  checksum String [not null]
-  pageCount Int [not null, default: 0]
   fileSize BigInt [not null]
-  status FileStatus [not null]
+  category FileCategory [not null]
+  storageId String [not null]
   metadata Json [not null]
-  uploadedAt DateTime [default: `now()`, not null]
-  processedAt DateTime
+  createdAt DateTime [default: `now()`, not null]
+  createdBy String [not null]
+  deletedAt DateTime
+  deletedBy String
+  org orgs [not null]
   workspace workspaces [not null]
 }
 
@@ -363,5 +363,7 @@ Ref: project_users.tenantId > tenants.id
 Ref: project_users.(tenantId, projectId) > projects.(tenantId, id) [delete: Cascade]
 
 Ref: workspaces.orgId > orgs.id
+
+Ref: files.orgId > orgs.id
 
 Ref: files.workspaceId > workspaces.id
