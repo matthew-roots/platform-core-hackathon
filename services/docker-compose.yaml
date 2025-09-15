@@ -3,13 +3,13 @@ services:
     image: mcr.microsoft.com/cosmosdb/linux/azure-cosmos-emulator:vnext-preview
     container_name: cosmos-emulator
     environment:
-      - ENABLE_EXPLORER=true            # Enable the data explorer
-      - EXPLORER_PORT=1234              # Port for data explorer
-      - DATA_PATH=/data                 # Persistence path
-      - LOG_LEVEL=debug                 # Increased logging for troubleshooting
+      - ENABLE_EXPLORER=true # Enable the data explorer
+      - EXPLORER_PORT=1234 # Port for data explorer
+      - DATA_PATH=/data # Persistence path
+      - LOG_LEVEL=debug # Increased logging for troubleshooting
     ports:
-      - "8081:8081"                     # Cosmos DB endpoint
-      - "1234:1234"                     # Data explorer
+      - "8081:8081" # Cosmos DB endpoint
+      - "1234:1234" # Data explorer
     volumes:
       - cosmos-data:/data
     healthcheck:
@@ -71,7 +71,7 @@ services:
       - temporal
     environment:
       - TEMPORAL_ADDRESS=temporal:7233
-      - TEMPORAL_CORS_ORIGINS=http://localhost:8080
+      - TEMPORAL_CORS_ORIGINS=http://temporal:8080
     networks:
       - temporal-network
     ports:
@@ -90,9 +90,11 @@ services:
       - 10001
       - 10002
     ports:
-      - 10000:10000  # Azurite blob service port
-      - 10001:10001  # Azurite queue service port
-      - 10002:10002  # Azurite table service port
+      - 10000:10000 # Azurite blob service port
+      - 10001:10001 # Azurite queue service port
+      - 10002:10002 # Azurite table service port
+    networks:
+      - platform-network
 
   platform-azurite-init:
     image: mcr.microsoft.com/azure-cli:latest
@@ -101,12 +103,81 @@ services:
       - /bin/sh
       - -c
       - |
-          az storage table create --name secrets
+        az storage table create --name secrets
     depends_on:
       platform-azurite:
         condition: service_healthy
     environment:
-      AZURE_STORAGE_CONNECTION_STRING: ${AZURE_STORAGE_CONNECTION_STRING:-DefaultEndpointsProtocol=http;AccountKey=Eby8vdM02xNOcqFlqUwJPLlmEtlCDXJ1OUzFT50uSRZ6IFsuFq2UVErCz4I6tq/K1SZFPTOtr/KBHBeksoGMGw==;AccountName=devstoreaccount1;BlobEndpoint=http://host.docker.internal:10000/devstoreaccount1;QueueEndpoint=http://host.docker.internal:10001/devstoreaccount1;TableEndpoint=http://host.docker.internal:10002/devstoreaccount1;}
+      AZURE_STORAGE_CONNECTION_STRING: DefaultEndpointsProtocol=http;AccountKey=Eby8vdM02xNOcqFlqUwJPLlmEtlCDXJ1OUzFT50uSRZ6IFsuFq2UVErCz4I6tq/K1SZFPTOtr/KBHBeksoGMGw==;AccountName=devstoreaccount1;BlobEndpoint=http://platform-azurite:10000/devstoreaccount1;QueueEndpoint=http://platform-azurite:10001/devstoreaccount1;TableEndpoint=http://platform-azurite:10002/devstoreaccount1
+    networks:
+      - platform-network
+
+  # Workers
+  worker-main:
+    build:
+      context: ../agent
+      dockerfile: Dockerfile
+      target: worker-main
+    image: local/worker-main:latest
+    container_name: worker-main
+    deploy:
+      mode: replicated
+      replicas: 1
+    env_file:
+      - .env
+    environment:
+      TEMPORAL_CLUSTER_URL: http://temporal:7233
+      TEMPORAL_CLUSTER_TASK_QUEUE: local-task-queue
+    depends_on:
+      - temporal
+    networks:
+      - temporal-network
+
+  worker-docprep:
+    build:
+      context: ../agent
+      dockerfile: Dockerfile
+      target: worker-docprep
+    image: local/worker-docprep:latest
+    container_name: worker-docprep
+    deploy:
+      mode: replicated
+      replicas: 1
+    env_file:
+      - .env
+    environment:
+      TEMPORAL_CLUSTER_URL: http://temporal:7233
+      TEMPORAL_CLUSTER_TASK_QUEUE: docprep-task-queue
+      AZURE_STORAGE_ACCOUNT_URL: http://platform-azurite:10000/devstoreaccount1
+    depends_on:
+      - temporal
+      - platform-azurite
+    networks:
+      - temporal-network
+      - platform-network
+
+  worker-extraction:
+    build:
+      context: ../agent
+      dockerfile: Dockerfile
+      target: worker-extraction
+    image: local/worker-extraction:latest
+    container_name: worker-extraction
+    deploy:
+      mode: replicated
+      replicas: 1
+    env_file:
+      - .env
+    environment:
+      TEMPORAL_CLUSTER_URL: http://temporal:7233
+      TEMPORAL_CLUSTER_TASK_QUEUE: extraction-task-queue
+      AZURE_STORAGE_ACCOUNT_URL: http://platform-azurite:10000/devstoreaccount1
+    depends_on:
+      - temporal
+      - platform-azurite
+    networks:
+      - temporal-network
+      - platform-network
 
 volumes:
   cosmos-data:
@@ -116,3 +187,6 @@ networks:
   temporal-network:
     driver: bridge
     name: temporal-network
+  platform-network:
+    driver: bridge
+    name: platform-network
