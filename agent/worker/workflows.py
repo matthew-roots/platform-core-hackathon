@@ -303,18 +303,19 @@ class DSLWorkflow:
             workflow.logger.info(f"Task metadata: {task.model_dump()}")
             workflow.logger.info(f"Ref: {ref}")
 
-            module_workflow = MODULE_MANIFEST.get(task.call)
+            manifest_item = MODULE_MANIFEST.get(task.call)
 
-            if module_workflow:
+            if manifest_item:
                 # Pre-task actions
                 handle_task_import(ref, task, self.state, self.logger)
                 handle_task_input(ref, task, self.state, self.logger)
                 args = resolve_task_parameters(task.with_, self.state.variables)
                 child_handle = await workflow.start_child_workflow(
-                    workflow=module_workflow.run,
+                    # ref workflow by class name to avoid import overhead of dependencies
+                    workflow=manifest_item.workflow,
                     arg=args,
                     id=this_id,
-                    task_queue=module_workflow.task_queue,
+                    task_queue=manifest_item.task_queue,
                 )
                 self.child_workflow_ids[child_handle.id] = {
                     "name": ref.split("/").pop(),
