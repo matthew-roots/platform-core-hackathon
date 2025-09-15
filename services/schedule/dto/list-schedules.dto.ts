@@ -1,6 +1,6 @@
 import { Query } from "encore.dev/api";
 import { ListDto } from "@roots-ai/platform-types/service-interfaces";
-import { IsUUID } from "@roots-ai/platform-types/validations";
+import { IsUUID } from "@/types/validations";
 
 export interface ListSchedulesDto extends ListDto {
   flowId?: Query<string & IsUUID>;

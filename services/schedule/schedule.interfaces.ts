@@ -3,7 +3,7 @@ import {
   List,
   StandardServiceWithTenantId,
 } from "@roots-ai/platform-types/service-interfaces";
-import { IsUUID } from "@roots-ai/platform-types/validations";
+import { IsUUID } from "@/types/validations";
 import { ListSchedulesDto } from "./dto/list-schedules.dto";
 
 export interface ScheduleByIdDto {
