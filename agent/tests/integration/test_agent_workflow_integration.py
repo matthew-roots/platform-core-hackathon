@@ -45,7 +45,9 @@ class TestAgentWorkflowIntegration:
     @pytest.fixture
     def sample_workflow_data(self):
         """Load the test workflow data we manually executed."""
-        workflow_path = Path("tests/data/workflow6.yaml")
+        workflow_path = Path(__file__).parent.parent / "data" / "workflow6.yaml"
+        if not workflow_path.exists():
+            raise FileNotFoundError(f"Test workflow file not found: {workflow_path}")
         workflow_content = yaml.safe_load(workflow_path.read_text())
         return Workflow.model_validate(workflow_content)
     
@@ -140,7 +142,9 @@ class TestAgentWorkflowIntegration:
         """Test subflow execution (workflow6 -> workflow9)."""
         
         # Load workflow9 that was called as subflow
-        workflow9_path = Path("tests/data/workflow9.yaml")
+        workflow9_path = Path(__file__).parent.parent / "data" / "workflow9.yaml"
+        if not workflow9_path.exists():
+            pytest.skip(f"Test data file not found: {workflow9_path}")
         workflow9_content = yaml.safe_load(workflow9_path.read_text())
         workflow9 = Workflow.model_validate(workflow9_content)
         
