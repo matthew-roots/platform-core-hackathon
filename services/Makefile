@@ -7,7 +7,7 @@ export CORE_DB_URL_SHADOW := $(shell encore db conn-uri core --shadow)
 help: ## Show this help message
 	@sed -n 's/^\([a-z-]*\):.*## \(.*\)/\1	\2/p' $(MAKEFILE_LIST) | expand -t 24
 
-setup: pnpm-install local-secrets db-generate db-env db-migrate docker-compose cosmos-init ## Set up development environment
+setup: pnpm-install local-secrets db-generate db-env db-migrate docker-compose
 
 dev: ## Start development server
 	encore run
@@ -31,6 +31,8 @@ temporal: ## Start Temporal server
 client: ## Generate TypeScript client
 	encore gen client --lang=typescript --ts:shared-types --excluded-services=db,docs,health -o ../frontend/service-client/index.ts
 
+.PHONY: db-deploy
+db-deploy: db-env
 cosmos-init: docker-compose ## Initialize Cosmos DB
 	encore exec -- npx tsx ../tools/scripts/initCosmos.ts
 

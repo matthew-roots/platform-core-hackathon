@@ -1,24 +1,4 @@
 services:
-  cosmos:
-    image: mcr.microsoft.com/cosmosdb/linux/azure-cosmos-emulator:vnext-preview
-    container_name: cosmos-emulator
-    environment:
-      - ENABLE_EXPLORER=true            # Enable the data explorer
-      - EXPLORER_PORT=1234              # Port for data explorer
-      - DATA_PATH=/data                 # Persistence path
-      - LOG_LEVEL=debug                 # Increased logging for troubleshooting
-    ports:
-      - "8081:8081"                     # Cosmos DB endpoint
-      - "1234:1234"                     # Data explorer
-    volumes:
-      - cosmos-data:/data
-    healthcheck:
-      test: ["CMD", "curl", "-f", "-k", "https://localhost:8081/"]
-      interval: 30s
-      timeout: 10s
-      retries: 5
-      start_period: 60s
-
   temporal-postgresql:
     container_name: temporal-postgresql
     image: postgres:${POSTGRESQL_VERSION:-16}

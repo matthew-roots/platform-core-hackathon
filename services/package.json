@@ -33,7 +33,6 @@
     "vitest": "catalog:"
   },
   "dependencies": {
-    "@azure/cosmos": "^4.5.0",
     "@azure/identity": "^4.11.1",
     "@azure/logger": "catalog:",
     "@azure/storage-blob": "catalog:",

@@ -24,8 +24,8 @@ import { randomUUID } from "crypto";
 import busboy from "busboy";
 
 // Internal modules
-import { 
-  validateUploadRequest, 
+import {
+  validateUploadRequest,
   validateFileCount,
   validateFileUpload,
   validateAndRetrieveFile,
@@ -52,9 +52,9 @@ const blobServiceClient = new BlobServiceClient(
   sharedKeyCredential,
 );
 import { azureBlobService } from "./azure-service";
-import type { 
-  UploadResponse, 
-  StreamingUploadResult, 
+import type {
+  UploadResponse,
+  StreamingUploadResult,
   UploadFormFields as FormFields,
   FileResponse,
 } from "./types";
@@ -74,18 +74,18 @@ import type {
  * @ratelimit Inherits from global API rate limits
  */
 export const upload = api.raw(
-  { 
-    expose: true, 
-    path: "/files", 
+  {
+    expose: true,
+    path: "/files",
     method: "POST",
-    bodyLimit: UPLOAD_LIMITS.MAX_TOTAL_BODY_SIZE, // 100MB total request limit
+    bodyLimit: 104857600, // 100MB total request limit
   },
   async (req, res) => {
     const startTime = Date.now();
     const requestId = randomUUID().slice(0, 8); // Short ID for request correlation
-    
+
     try {
-      log.info("File upload request initiated", { 
+      log.info("File upload request initiated", {
         requestId,
         userAgent: req.headers['user-agent'],
         contentLength: req.headers['content-length'],
@@ -95,7 +95,7 @@ export const upload = api.raw(
       const activeUploads: Promise<StreamingUploadResult>[] = [];
 
       // Configure multipart parser with security-focused limits
-      const bb = busboy({ 
+      const bb = busboy({
         headers: req.headers,
         limits: {
           fileSize: UPLOAD_LIMITS.MAX_FILE_SIZE, // 100MB per file
@@ -109,12 +109,12 @@ export const upload = api.raw(
        * Fields must arrive before files for proper validation
        */
       bb.on("field", (fieldname, val) => {
-        log.info("Processing form field", { 
-          requestId, 
-          fieldname, 
-          valueLength: val.length 
+        log.info("Processing form field", {
+          requestId,
+          fieldname,
+          valueLength: val.length
         });
-        
+
         switch (fieldname) {
           case "organizationId":
             fields.organizationId = val.trim();
@@ -129,9 +129,9 @@ export const upload = api.raw(
             fields.createdBy = val.trim();
             break;
           default:
-            log.warn("Unknown form field received", { 
-              requestId, 
-              fieldname, 
+            log.warn("Unknown form field received", {
+              requestId,
+              fieldname,
               value: val.slice(0, 100) // Log first 100 chars only
             });
         }
@@ -145,7 +145,7 @@ export const upload = api.raw(
         const { filename, mimeType } = info;
         const fileId = randomUUID();
         const safeFilename = filename?.trim() || `upload-${fileId}`;
-        
+
         log.info("File stream initiated", {
           requestId,
           fieldname,
@@ -171,7 +171,7 @@ export const upload = api.raw(
             filename: safeFilename,
             error: (fileValidationError as any).message,
           });
-          
+
           // Create immediate failure result
           const failedUpload = Promise.resolve({
             fileId,
@@ -182,9 +182,9 @@ export const upload = api.raw(
             success: false,
             error: (fileValidationError as any).message || "File validation failed",
           } as StreamingUploadResult);
-          
+
           activeUploads.push(failedUpload);
-          
+
           // Consume stream to prevent hanging
           stream.resume();
           return;
@@ -216,11 +216,11 @@ export const upload = api.raw(
         });
 
         stream.on('error', (error) => {
-          log.error("File stream error", { 
+          log.error("File stream error", {
             requestId,
-            fileId, 
+            fileId,
             filename: safeFilename,
-            error: error.message 
+            error: error.message
           });
         });
 
@@ -261,24 +261,24 @@ export const upload = api.raw(
 
             // Create buffer from chunks and validate magic number
             const fileBuffer = Buffer.concat(chunks);
-            
+
             // Validate magic number if we have patterns for this MIME type
             const magicPattern = MAGIC_NUMBERS[validatedMimeType];
             if (magicPattern && magicPattern.length > 0) {
               const fileStart = Array.from(fileBuffer.slice(0, magicPattern.length));
               const patternMatches = magicPattern.every((byte: number, index: number) => fileStart[index] === byte);
-              
+
               if (!patternMatches) {
                 throw new Error(`File content does not match expected type ${validatedMimeType}. This may indicate a security risk.`);
               }
-              
+
               log.info("Magic number validation passed", {
                 fileId,
                 filename: safeFilename,
                 mimeType: validatedMimeType,
               });
             }
-            
+
             await blockBlobClient.uploadData(fileBuffer, {
               blobHTTPHeaders: {
                 blobContentType: validatedMimeType,
@@ -359,7 +359,7 @@ export const upload = api.raw(
           try {
             validationResult = await validateUploadRequest(fields);
             validateFileCount(activeUploads.length);
-            
+
             log.info("Upload request validation passed", {
               requestId,
               organizationName: validationResult.organization?.name,
@@ -367,7 +367,7 @@ export const upload = api.raw(
               fileCount: activeUploads.length,
             });
           } catch (validationError: any) {
-            log.warn("Upload request validation failed", { 
+            log.warn("Upload request validation failed", {
               requestId,
               error: validationError.message,
               code: validationError.code,
@@ -454,13 +454,13 @@ export const upload = api.raw(
                 });
 
               } catch (dbErr: any) {
-                log.error("Database save error for successful upload", { 
+                log.error("Database save error for successful upload", {
                   error: dbErr.message,
                   stack: dbErr.stack,
                   filename: uploadResult.filename,
                   fileId: uploadResult.fileId,
                 });
-                
+
                 // Provide user-friendly error message while logging technical details
                 let userMessage = "Failed to save file record to database";
                 if (dbErr.message?.includes("foreign key constraint")) {
@@ -468,13 +468,13 @@ export const upload = api.raw(
                 } else if (dbErr.message?.includes("unique constraint")) {
                   userMessage = "File with this ID already exists";
                 }
-                
+
                 results.push({
                   filename: uploadResult.filename,
                   error: userMessage,
                   success: false,
                 });
-                
+
                 hasErrors = true;
               }
             } else {
@@ -484,7 +484,7 @@ export const upload = api.raw(
                 error: uploadResult.error || "Upload failed",
                 success: false,
               });
-              
+
               hasErrors = true;
             }
           }
@@ -492,10 +492,10 @@ export const upload = api.raw(
           // Determine response status
           const allSuccessful = results.every(r => r.success);
           const allFailed = results.every(r => !r.success);
-          
+
           let statusCode: number;
           let message: string;
-          
+
           if (allSuccessful) {
             statusCode = 200;
             message = `All ${results.length} file(s) uploaded successfully`;
@@ -529,7 +529,7 @@ export const upload = api.raw(
           }));
 
         } catch (err: any) {
-          log.error("Upload processing error", { 
+          log.error("Upload processing error", {
             error: err.message,
             stack: err.stack,
             activeUploadsCount: activeUploads?.length || 0,
@@ -581,9 +581,9 @@ export const upload = api.raw(
       req.pipe(bb);
 
     } catch (err: any) {
-      log.error("Upload endpoint initialization error", { 
+      log.error("Upload endpoint initialization error", {
         error: err.message,
-        stack: err.stack 
+        stack: err.stack
       });
 
       if (!res.headersSent) {
@@ -623,7 +623,7 @@ export const getFile = api(
     const requestId = randomUUID().slice(0, 8);
 
     try {
-      log.info("File retrieval request initiated", { 
+      log.info("File retrieval request initiated", {
         requestId,
         fileId,
       });
@@ -685,7 +685,7 @@ export const getFile = api(
 
       // Handle APIErrors (our validation errors) with appropriate status codes
       if (err.code) {
-        log.warn("File retrieval validation failed", { 
+        log.warn("File retrieval validation failed", {
           requestId,
           fileId,
           error: err.message,
@@ -697,7 +697,7 @@ export const getFile = api(
       }
 
       // Handle unexpected errors
-      log.error("File retrieval processing error", { 
+      log.error("File retrieval processing error", {
         requestId,
         fileId,
         error: err.message,

@@ -3,6 +3,7 @@ import {
   CreateItemInput,
   UpdateItemInput,
 } from "@/work-item/domain/entities/item.entity";
+import { ItemStatus } from "@/db/client/enums";
 
 /**
  * Repository interface for Item entity
@@ -26,43 +27,20 @@ export interface ItemRepository {
     projectId: string,
     filters?: ItemFilters,
   ): Promise<ItemPaginated>;
-  findByAutomationId(
-    automationId: string,
-    tenantId: string,
-  ): Promise<Item | null>;
-  findNextItem(filters: NextItemFilters): Promise<Item | null>;
   assignItem(
     id: string,
     assignedTo: string,
     assignedBy: string,
     tenantId?: string,
   ): Promise<Item>;
-  lockItem(id: string, lockedBy: string, tenantId: string): Promise<Item>;
-  unlockItem(id: string, tenantId?: string): Promise<Item>;
-
-  // Repository capabilities
-  getCapabilities(): ItemRepositoryCapabilities;
-
-  // Alternative method for when repository doesn't support advanced filtering
-  findCandidateItems(
-    filters: Omit<NextItemFilters, "tagsInclude" | "tagsExclude">,
-  ): Promise<Item[]>;
-
-  // Atomic locking method for use by domain service
-  atomicLockItem(
-    itemId: string,
-    tenantId: string,
-    lockedBy: string,
-  ): Promise<Item | null>;
 }
 
 // Pagination and filtering interfaces
 export interface ItemFilters {
   tenantId?: string;
   projectId?: string;
-  statusId?: number;
+  status?: ItemStatus;
   assignedTo?: string;
-  locked?: boolean;
   page?: number;
   limit?: number;
 }
@@ -79,16 +57,8 @@ export interface NextItemFilters {
   tenantId: string;
   projectId: string;
   itemId?: string; // Optional specific item ID
-  clientId?: string; // Optional client ID filter
   tagsInclude?: string[];
   tagsExclude?: string[];
-  statusIds: number[]; // Array of allowed status IDs (queued, deferred, retrying)
-  lastUpdatedBy?: string; // User ID for locking the item
-}
-
-export interface ItemRepositoryCapabilities {
-  supportsAdvancedTagFiltering: boolean;
-  supportsArrayContains: boolean;
-  supportsSubqueries: boolean;
-  supportsHierarchicalPartitionKeys: boolean;
+  statuses: ItemStatus[]; // Array of allowed statuses
+  lastUpdatedBy?: string; // User ID for updating the item
 }
