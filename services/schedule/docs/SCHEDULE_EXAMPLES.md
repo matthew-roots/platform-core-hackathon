@@ -589,12 +589,159 @@ All endpoints require authentication with an API key.
 
 ### Overlap Policies
 
-- `SKIP`: Skip execution if previous one is still running
-- `BUFFER_ONE`: Buffer one execution if previous is running
-- `BUFFER_ALL`: Buffer all executions
-- `CANCEL_OTHER`: Cancel running execution and start new one
-- `TERMINATE_OTHER`: Terminate running execution and start new one
-- `ALLOW_ALL`: Allow all executions to run concurrently
+Overlap policies control what happens when a new scheduled execution would start while a previous one is still running:
+
+#### Policy Types
+
+| Policy | Behavior | Best For |
+|--------|----------|----------|
+| `SKIP` | Skip new execution if previous is running | Data processing that shouldn't run concurrently |
+| `BUFFER_ONE` | Queue one execution, skip further ones | Ensure at most one execution is queued |
+| `BUFFER_ALL` | Queue all executions to run sequentially | All executions must eventually run |
+| `CANCEL_OTHER` | Cancel running execution, start new one | Always run latest version |
+| `TERMINATE_OTHER` | Terminate running execution, start new one | Forcefully ensure latest execution |
+| `ALLOW_ALL` | Allow unlimited concurrent executions | Independent parallel processing |
+
+#### Examples with Scenarios
+
+**SKIP Policy** - Data Processing:
+
+```json
+{
+  "policies": {
+    "overlap": "SKIP",
+    "catchupWindow": "1h",
+    "pauseOnFailure": false
+  }
+}
+```
+
+Use case: ETL jobs that shouldn't overlap
+
+**BUFFER_ONE Policy** - Report Generation:
+
+```json
+{
+  "policies": {
+    "overlap": "BUFFER_ONE",
+    "catchupWindow": "4h",
+    "pauseOnFailure": true
+  }
+}
+```
+
+Use case: Critical reports that must run but shouldn't queue up
+
+### Policy Configuration Details
+
+#### Catchup Window (`catchupWindow`)
+
+Defines how far back to catch up on missed executions:
+
+- **`"0s"`**: No catchup, skip missed executions
+- **`"1h"`**: Catch up on executions missed in the last hour
+- **`"24h"`**: Catch up on executions missed in the last day
+- **`"PT2H30M"`**: ISO 8601 duration format (2 hours 30 minutes)
+
+#### Pause on Failure (`pauseOnFailure`)
+
+Controls whether the schedule pauses when a workflow fails:
+
+- **`true`**: Schedule pauses on first failure, requires manual intervention
+- **`false`**: Schedule continues despite failures (default)
+
+### Advanced Metadata Options
+
+#### Memo Fields
+
+User-defined metadata for business context:
+
+```json
+{
+  "configuration": {
+    "spec": { "cronExpressions": ["0 9 * * *"] },
+    "action": { "args": ["daily-report"] },
+    "memo": {
+      "department": "finance",
+      "owner": "john.doe@company.com",
+      "project": "quarterly-reports",
+      "costCenter": "CC-1234",
+      "businessCriticality": "high",
+      "description": "Daily financial summary report"
+    }
+  }
+}
+```
+
+#### Search Attributes
+
+Temporal-indexed fields for querying workflows:
+
+**Important**: Custom search attributes must be created in Temporal before use:
+
+```bash
+temporal operator search-attribute create --name department --type Keyword
+temporal operator search-attribute create --name priority --type Int
+temporal operator search-attribute create --name environment --type Keyword
+```
+
+**Built-in Generic Search Attributes** (work immediately):
+
+- `CustomKeywordField`: For exact string matches
+- `CustomIntField`: For numeric values  
+- `CustomBoolField`: For boolean values
+- `CustomStringField`: For text search
+- `CustomDatetimeField`: For date/time values
+
+**Example with Custom Attributes**:
+
+```json
+{
+  "configuration": {
+    "spec": { "cronExpressions": ["0 */6 * * *"] },
+    "action": { "args": ["data-sync"] },
+    "searchAttributes": {
+      "environment": "production",
+      "priority": 3,
+      "isUrgent": false,
+      "tenantId": "tenant-123",
+      "region": "us-east-1"
+    }
+  }
+}
+```
+
+**Example with Generic Attributes** (works immediately):
+
+```json
+{
+  "configuration": {
+    "spec": { "cronExpressions": ["0 2 * * *"] },
+    "action": { "args": ["backup"] },
+    "searchAttributes": {
+      "CustomKeywordField": ["production"],
+      "CustomIntField": [1],
+      "CustomBoolField": [true]
+    }
+  }
+}
+```
+
+**Querying Schedules by Search Attributes**:
+
+```bash
+# Find all production schedules
+temporal workflow list --query 'environment = "production"'
+
+# Find high-priority schedules  
+temporal workflow list --query 'priority >= 3'
+
+# Find schedules by tenant
+temporal workflow list --query 'tenantId = "tenant-123"'
+
+# Complex queries
+temporal workflow list --query 'environment = "production" AND priority >= 2'
+```
 
 ### Time Formats
 

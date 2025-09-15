@@ -157,6 +157,101 @@ Supports all Temporal schedule types:
 - `docs/temporal-integration.md` - Integration documentation
 - `examples/temporal-integration-example.ts` - Usage examples
 
+## Complete Configuration Options
+
+### All Supported Fields
+
+The schedule service now supports the full range of Temporal schedule configuration options:
+
+#### 1. Core Schedule Fields
+
+- **`spec`**: Timing configuration (cron, intervals, calendars)
+- **`action`**: Workflow execution configuration  
+- **`policies`**: Execution behavior policies
+
+#### 2. Advanced Metadata Fields
+
+- **`memo`**: User-defined business metadata
+- **`searchAttributes`**: Temporal-indexed queryable fields
+
+#### 3. Policy Configuration Details
+
+**Overlap Policies** - Handle concurrent executions:
+
+- `SKIP`: Skip if previous running (default for data processing)
+- `BUFFER_ONE`: Queue one execution maximum
+- `BUFFER_ALL`: Queue all executions sequentially  
+- `CANCEL_OTHER`: Cancel running, start new
+- `TERMINATE_OTHER`: Terminate running, start new
+- `ALLOW_ALL`: Allow unlimited concurrent executions
+
+**Catchup Window** - Missed execution handling:
+
+- `"1h"`: Catch up on executions missed in last hour
+- `"24h"`: Catch up on executions missed in last day
+- `"0s"`: No catchup, skip missed executions
+
+**Pause on Failure** - Error handling:
+
+- `true`: Pause schedule on first workflow failure
+- `false`: Continue despite failures (default)
+
+#### 4. Search Attributes Setup
+
+**Built-in Attributes** (work immediately):
+
+- `CustomKeywordField`: Exact string matches
+- `CustomIntField`: Numeric values
+- `CustomBoolField`: Boolean values  
+- `CustomStringField`: Text search
+- `CustomDatetimeField`: Date/time values
+
+**Custom Attributes** (require setup):
+
+```bash
+temporal operator search-attribute create --name department --type Keyword
+temporal operator search-attribute create --name priority --type Int
+```
+
+#### 5. Complete Example
+
+```json
+{
+  "flowId": "flow-uuid-here",
+  "isActive": true,
+  "configuration": {
+    "spec": {
+      "cronExpressions": ["0 9 * * MON-FRI"],
+      "timeZone": "America/New_York",
+      "startAt": "2024-01-01T00:00:00Z",
+      "jitter": "5m"
+    },
+    "action": {
+      "workflowType": "CustomWorkflow",
+      "taskQueue": "custom-queue", 
+      "args": ["param1", "param2"]
+    },
+    "policies": {
+      "overlap": "SKIP",
+      "catchupWindow": "2h",
+      "pauseOnFailure": true
+    },
+    "memo": {
+      "department": "finance",
+      "owner": "john.doe@company.com",
+      "project": "quarterly-reports",
+      "businessCriticality": "high"
+    },
+    "searchAttributes": {
+      "environment": "production",
+      "priority": 3,
+      "tenantId": "tenant-123",
+      "isUrgent": false
+    }
+  }
+}
+```
+
 ### Updated Files
 
 - `schedule.service.ts` - Added Temporal integration calls
