@@ -16,7 +16,7 @@ use:
 do:
   - set_inputs:
       set:
-        blob_url: http://azurite:10000/devstoreaccount1/uploads/attachment_sample.eml
+        blob_url: http://platform-azurite:10000/devstoreaccount1/uploads/attachment_sample.eml
   - file_unpacker:
       call: unpack:1.0.0
       with:
