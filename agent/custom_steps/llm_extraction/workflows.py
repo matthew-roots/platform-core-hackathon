@@ -16,7 +16,7 @@ class LLMExtractionWorkflow(ModuleWorkflow):
     task_queue: str = "extraction-task-queue"
 
     @workflow.run
-    async def run(self, args: dict[str, Any]) -> dict:
+    async def run(self, args: dict) -> dict:
         json_files = args.get("json_files", [])
         prompt = args.get("prompt", "")
         fields = args.get("fields", [])

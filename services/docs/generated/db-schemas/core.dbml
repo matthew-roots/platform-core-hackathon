@@ -291,6 +291,25 @@ Table flows {
   createdAt DateTime [default: `now()`, not null]
 }
 
+Table schedules {
+  id String [not null]
+  tenantId String [not null]
+  flowId String
+  isActive Boolean [not null, default: true]
+  temporalName String
+  configuration Json [not null]
+  createdAt DateTime [default: `now()`, not null]
+  createdBy String [not null]
+  updatedAt DateTime
+  updatedBy String
+  deletedAt DateTime
+  deletedBy String
+
+  indexes {
+    (tenantId, id) [pk]
+  }
+}
+
 Enum UserStatus {
   INVITED
   ACTIVE

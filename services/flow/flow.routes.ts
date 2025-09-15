@@ -14,3 +14,17 @@ export const createFlow = api<CreateFlowDto, SingleResponse<FlowResponseDto>>(
   },
   FlowController.createFlow,
 );
+
+// Get flow by ID endpoint
+export const getFlowById = api<
+  { flowId: string },
+  SingleResponse<FlowResponseDto>
+>(
+  {
+    method: "GET",
+    path: "/flow/:flowId",
+    auth: false,
+    expose: true,
+  },
+  async (req) => FlowController.getFlowById(req.flowId),
+);

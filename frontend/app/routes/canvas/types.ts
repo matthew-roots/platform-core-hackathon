@@ -1,6 +1,6 @@
 import type { Node } from "@xyflow/react";
 
-export type NodeType = "trigger" | "igpt" | "human" | "http";
+export type NodeType = "trigger" | "igpt" | "human" | "http" | "case";
 
 export interface NodeTemplate {
   id: string;
@@ -24,6 +24,27 @@ export interface BaseNodeData extends Record<string, unknown> {
   isDraft?: boolean;
   // Configuration data will be added here later
   config?: Record<string, unknown>;
+}
+
+// export interface LogicNodeData extends BaseNodeData {
+//   type: "logic";
+//   logicType?: "if" | "case" | "for-each-loop" | "sleep" | "try-catch";
+//   conditions?: Record<string, unknown>;
+// }
+
+export type CaseNodeCases = {
+  caseName: string;
+  condition: string;
+  nextNodeId: string;
+  operand1?: string;
+  operator?: string;
+  operand2?: string;
+};
+
+export interface CaseNodeData extends BaseNodeData {
+  type: "case";
+  logicType: "case";
+  cases: CaseNodeCases[];
 }
 
 export interface TriggerNodeData extends BaseNodeData {
@@ -51,7 +72,8 @@ export type CustomNodeData =
   | TriggerNodeData
   | IGPTNodeData
   | HumanNodeData
-  | HTTPNodeData;
+  | HTTPNodeData
+  | CaseNodeData;
 
 export type CustomNode = Node<CustomNodeData>;
 

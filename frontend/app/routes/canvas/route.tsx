@@ -1,19 +1,21 @@
-import { type LoaderFunctionArgs, type ActionFunctionArgs } from "react-router";
+import {
+  // type LoaderFunctionArgs,
+  type ActionFunctionArgs,
+} from "react-router";
 import Canvas from "./components/Canvas";
-import { initialMockEdges, initialMockNodes } from "./utils/mockData";
+// import { initialMockEdges, initialMockNodes } from "./utils/mockData";
 
-export async function loader({ request }: LoaderFunctionArgs) {
-  // Only return initial data - no URL param handling
-  return {
-    nodes: initialMockNodes,
-    edges: initialMockEdges,
-  };
-}
+// export async function loader({ request }: LoaderFunctionArgs) {
+//   // Only return initial data - no URL param handling
+//   return {
+//     nodes: initialMockNodes,
+//     edges: initialMockEdges,
+//   };
+// }
 
 export async function action({ request }: ActionFunctionArgs) {
   const formData = await request.formData();
   const intent = formData.get("intent");
-
   if (intent === "saveConfig") {
     // Extract form data
     const nodeId = formData.get("nodeId") as string;

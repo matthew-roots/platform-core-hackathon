@@ -153,10 +153,9 @@ export function DynamicField({
               color="secondary"
               size="sm"
               onClick={handleCopy}
-              className="h-6 px-2 text-xs bg-white border-gray-300 text-gray-700 hover:bg-gray-50"
+              className="flex justify-between px-2 text-xs bg-white border-gray-300 text-gray-700 hover:bg-gray-50"
             >
-              <Copy01 className="w-3 h-3 mr-1" />
-              {copied === field.fieldName ? "Copied!" : "Copy"}
+              <Copy01 className="w-4 h-4" />
             </Button>
           )}
         </div>
