@@ -126,7 +126,7 @@ Supports all Temporal schedule types:
     "args": ["daily", { "format": "pdf" }]
   },
   "policies": {
-    "overlap": "skip",
+    "overlap": "SKIP",
     "pauseOnFailure": false,
     "catchupWindow": "PT1H"
   },

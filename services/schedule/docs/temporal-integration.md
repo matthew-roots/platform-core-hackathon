@@ -46,7 +46,7 @@ The `configuration` field in the database contains the full Temporal schedule sp
     "args": ["daily-report"]
   },
   "policies": {
-    "overlap": "skip",
+    "overlap": "SKIP",
     "pauseOnFailure": false
   },
   "memo": {
@@ -101,7 +101,7 @@ const schedule = {
       args: ["daily", { format: "pdf" }]
     },
     policies: {
-      overlap: "skip",
+      overlap: "SKIP",
       pauseOnFailure: false
     }
   }

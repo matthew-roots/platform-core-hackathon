@@ -1,5 +1,14 @@
 import { IsUUID } from "@roots-ai/platform-types/validations";
 
+// Overlap policy options for schedule execution (matches Temporal ScheduleOverlapPolicy)
+export type OverlapPolicy =
+  | "SKIP"
+  | "BUFFER_ONE"
+  | "BUFFER_ALL"
+  | "CANCEL_OTHER"
+  | "TERMINATE_OTHER"
+  | "ALLOW_ALL";
+
 export interface CreateScheduleDto {
   flowId?: string & IsUUID;
   isActive?: boolean;
@@ -43,19 +52,7 @@ export interface ScheduleAction {
 }
 
 export interface SchedulePolicies {
-  overlap?:
-    | "skip"
-    | "SKIP"
-    | "buffer_one"
-    | "BUFFER_ONE"
-    | "buffer_all"
-    | "BUFFER_ALL"
-    | "cancel_other"
-    | "CANCEL_OTHER"
-    | "terminate_other"
-    | "TERMINATE_OTHER"
-    | "allow_all"
-    | "ALLOW_ALL";
+  overlap?: OverlapPolicy;
   catchupWindow?: string;
   pauseOnFailure?: boolean;
 }

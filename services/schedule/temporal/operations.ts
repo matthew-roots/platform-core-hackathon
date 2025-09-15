@@ -61,22 +61,13 @@ export interface TemporalScheduleDetails {
 export function convertOverlapPolicy(policy?: string): ScheduleOverlapPolicy {
   if (!policy) return ScheduleOverlapPolicy.SKIP;
 
-  switch (policy.toLowerCase()) {
-    case "skip":
-      return ScheduleOverlapPolicy.SKIP;
-    case "buffer_one":
-      return ScheduleOverlapPolicy.BUFFER_ONE;
-    case "buffer_all":
-      return ScheduleOverlapPolicy.BUFFER_ALL;
-    case "cancel_other":
-      return ScheduleOverlapPolicy.CANCEL_OTHER;
-    case "terminate_other":
-      return ScheduleOverlapPolicy.TERMINATE_OTHER;
-    case "allow_all":
-      return ScheduleOverlapPolicy.ALLOW_ALL;
-    default:
-      return ScheduleOverlapPolicy.SKIP;
+  // Direct mapping to Temporal enum
+  if (policy in ScheduleOverlapPolicy) {
+    return ScheduleOverlapPolicy[policy as keyof typeof ScheduleOverlapPolicy];
   }
+
+  // Default fallback
+  return ScheduleOverlapPolicy.SKIP;
 }
 
 /**
