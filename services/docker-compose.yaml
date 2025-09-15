@@ -128,10 +128,15 @@ services:
     environment:
       TEMPORAL_CLUSTER_URL: http://temporal:7233
       TEMPORAL_CLUSTER_TASK_QUEUE: local-task-queue
+      AZURE_STORAGE_CONNECTION_STRING: DefaultEndpointsProtocol=http;AccountKey=Eby8vdM02xNOcqFlqUwJPLlmEtlCDXJ1OUzFT50uSRZ6IFsuFq2UVErCz4I6tq/K1SZFPTOtr/KBHBeksoGMGw==;AccountName=devstoreaccount1;BlobEndpoint=http://platform-azurite:10000/devstoreaccount1;QueueEndpoint=http://platform-azurite:10001/devstoreaccount1;TableEndpoint=http://platform-azurite:10002/devstoreaccount1
+      ENCORE_API_KEY: ${ENCORE_API_KEY}
+      PLATFORM_ENVIRONMENT_ID: ${PLATFORM_ENVIRONMENT_ID}
     depends_on:
       - temporal
+      - platform-azurite-init
     networks:
       - temporal-network
+      - platform-network
 
   worker-docprep:
     build:
@@ -149,9 +154,13 @@ services:
       TEMPORAL_CLUSTER_URL: http://temporal:7233
       TEMPORAL_CLUSTER_TASK_QUEUE: docprep-task-queue
       AZURE_STORAGE_ACCOUNT_URL: http://platform-azurite:10000/devstoreaccount1
+      AZURE_STORAGE_ACCOUNT_KEY: Eby8vdM02xNOcqFlqUwJPLlmEtlCDXJ1OUzFT50uSRZ6IFsuFq2UVErCz4I6tq/K1SZFPTOtr/KBHBeksoGMGw==
+      TEXTRACT_ACCESS_KEY: ${TEXTRACT_ACCESS_KEY}
+      TEXTRACT_SECRET_KEY: ${TEXTRACT_SECRET_KEY}
+      TEXTRACT_REGION: ${TEXTRACT_REGION}
     depends_on:
       - temporal
-      - platform-azurite
+      - platform-azurite-init
     networks:
       - temporal-network
       - platform-network
@@ -172,9 +181,12 @@ services:
       TEMPORAL_CLUSTER_URL: http://temporal:7233
       TEMPORAL_CLUSTER_TASK_QUEUE: extraction-task-queue
       AZURE_STORAGE_ACCOUNT_URL: http://platform-azurite:10000/devstoreaccount1
+      AZURE_STORAGE_ACCOUNT_KEY: Eby8vdM02xNOcqFlqUwJPLlmEtlCDXJ1OUzFT50uSRZ6IFsuFq2UVErCz4I6tq/K1SZFPTOtr/KBHBeksoGMGw==
+      AZURE_OPENAI_API_BASE: ${AZURE_OPENAI_API_BASE}
+      AZURE_OPENAI_API_KEY: ${AZURE_OPENAI_API_KEY}
     depends_on:
       - temporal
-      - platform-azurite
+      - platform-azurite-init
     networks:
       - temporal-network
       - platform-network
