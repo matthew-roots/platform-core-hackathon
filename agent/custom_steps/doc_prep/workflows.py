@@ -10,7 +10,6 @@ This workflow handles the complete document processing pipeline:
 
 import asyncio
 from datetime import timedelta
-from typing import Any, Dict, List
 
 from temporalio import workflow
 
