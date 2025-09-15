@@ -246,7 +246,7 @@ Table configurations {
   tenantId String [not null]
   projectId String [not null]
   name String [not null]
-  environment String [not null]
+  environmentId String [not null]
   description String
   value Json [not null]
   createdAt DateTime [default: `now()`, not null]
@@ -260,7 +260,7 @@ Table configurations {
 
   indexes {
     (tenantId, id) [pk]
-    (tenantId, projectId, name, environment, deletedAt) [unique]
+    (tenantId, projectId, name, environmentId, deletedAt) [unique]
   }
 }
 

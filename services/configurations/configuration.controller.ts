@@ -22,7 +22,7 @@ export class ConfigurationController {
   static async listConfigurations({
     page = 1,
     projectId,
-    environment,
+    environmentId,
   }: ListConfigurationsDto) {
     const authData = getAuthDataOrThrow();
     checkTenantAccess(authData.tenantId);
@@ -34,7 +34,7 @@ export class ConfigurationController {
     const result = await configurationService.findMany(authData.tenantId, {
       page,
       projectId,
-      environment,
+      environmentId,
     });
 
     const response = { data: result.data, total: result.total, page };

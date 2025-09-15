@@ -1,4 +1,4 @@
-import { APIError } from "encore.dev/api";
+import { APIError, ErrCode } from "encore.dev/api";
 import { getOffset } from "@roots-ai/platform-libraries/utils/utils";
 import { prisma, Prisma } from "@/db/connection";
 import type { ConfigurationService } from "./configuration.interfaces";
@@ -19,25 +19,11 @@ function validateJsonString(value: string): Record<string, any> {
   }
 }
 
-// Helper function to validate and trim environment string
-function validateEnvironment(environment: string): string {
-  const trimmed = environment.trim();
-  if (!trimmed) {
-    throw APIError.invalidArgument(
-      "environment cannot be empty or whitespace only",
-    );
-  }
-  if (trimmed.length > 50) {
-    throw APIError.invalidArgument("environment cannot exceed 50 characters");
-  }
-  return trimmed;
-}
-
 export const configurationService: ConfigurationService<ConfigurationResponseDto> =
   {
     findMany: async (
       tenantId,
-      { page = 1, projectId, environment }: ListConfigurationsDto,
+      { page = 1, projectId, environmentId }: ListConfigurationsDto,
     ) => {
       const where: Prisma.ConfigurationWhereInput = {
         tenantId,
@@ -48,8 +34,8 @@ export const configurationService: ConfigurationService<ConfigurationResponseDto
         where.projectId = projectId;
       }
 
-      if (environment) {
-        where.environment = validateEnvironment(environment);
+      if (environmentId) {
+        where.environmentId = environmentId;
       }
 
       const [data, total] = await Promise.all([
@@ -69,7 +55,7 @@ export const configurationService: ConfigurationService<ConfigurationResponseDto
         tenantId: config.tenantId,
         projectId: config.projectId,
         name: config.name,
-        environment: config.environment,
+        environmentId: config.environmentId,
         description: config.description,
         value: config.value as Record<string, any>,
         createdAt: config.createdAt,
@@ -100,7 +86,7 @@ export const configurationService: ConfigurationService<ConfigurationResponseDto
         tenantId: configuration.tenantId,
         projectId: configuration.projectId,
         name: configuration.name,
-        environment: configuration.environment,
+        environmentId: configuration.environmentId,
         description: configuration.description,
         value: configuration.value as Record<string, any>,
         createdAt: configuration.createdAt,
@@ -111,13 +97,11 @@ export const configurationService: ConfigurationService<ConfigurationResponseDto
     create: async (tenantId, userId, data) => {
       // Validate JSON first
       const parsedValue = validateJsonString(data.value);
-      // Validate and trim environment
-      const validatedEnvironment = validateEnvironment(data.environment);
 
       const createData: Prisma.ConfigurationCreateInput = {
         id: undefined, // Let Prisma generate UUID
         name: data.name,
-        environment: validatedEnvironment,
+        environmentId: data.environmentId,
         description: data.description,
         value: parsedValue,
         createdBy: userId,
@@ -144,7 +128,7 @@ export const configurationService: ConfigurationService<ConfigurationResponseDto
           tenantId: configuration.tenantId,
           projectId: configuration.projectId,
           name: configuration.name,
-          environment: configuration.environment,
+          environmentId: configuration.environmentId,
           description: configuration.description,
           value: configuration.value as Record<string, any>,
           createdAt: configuration.createdAt,
@@ -168,12 +152,10 @@ export const configurationService: ConfigurationService<ConfigurationResponseDto
     update: async (tenantId, userId, data) => {
       // Validate JSON first
       const parsedValue = validateJsonString(data.value);
-      // Validate and trim environment
-      const validatedEnvironment = validateEnvironment(data.environment);
 
       const updateData: Prisma.ConfigurationUpdateInput = {
         name: data.name,
-        environment: validatedEnvironment,
+        environmentId: data.environmentId,
         description: data.description,
         value: parsedValue,
         updatedBy: userId,
@@ -196,7 +178,7 @@ export const configurationService: ConfigurationService<ConfigurationResponseDto
           tenantId: configuration.tenantId,
           projectId: configuration.projectId,
           name: configuration.name,
-          environment: configuration.environment,
+          environmentId: configuration.environmentId,
           description: configuration.description,
           value: configuration.value as Record<string, any>,
           createdAt: configuration.createdAt,
@@ -217,28 +199,33 @@ export const configurationService: ConfigurationService<ConfigurationResponseDto
       }
     },
 
-    delete: async (tenantId, userId, id) => {
-      try {
-        await prisma.configuration.update({
-          where: {
-            configurationId: {
-              tenantId,
-              id,
-            },
-            ...notDeleted,
-          },
-          data: {
-            deletedAt: new Date(),
-            deletedBy: userId,
-          },
-        });
-      } catch (error) {
-        if (error instanceof Prisma.PrismaClientKnownRequestError) {
-          if (error.code === "P2025") {
-            throw APIError.notFound("Configuration not found");
-          }
-        }
-        throw error;
+    delete: async (tenantId: string, userId: string, id: string) => {
+      const configuration = await prisma.configuration.findFirst({
+        where: {
+          id,
+          tenantId,
+          deletedAt: null,
+        },
+      });
+
+      if (!configuration) {
+        throw new APIError(
+          ErrCode.NotFound,
+          `Configuration with id: ${id} not found`,
+        );
       }
+
+      await prisma.configuration.update({
+        where: {
+          configurationId: {
+            id,
+            tenantId,
+          },
+        },
+        data: {
+          deletedAt: new Date(),
+          deletedBy: userId,
+        },
+      });
     },
   };
