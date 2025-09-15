@@ -6,5 +6,5 @@ export interface CreateConfigurationDto {
   name: string & (MinLen<1> & MaxLen<255>);
   environmentId: string & IsUUID;
   description?: string & MaxLen<1000>;
-  value: string; // JSON string that will be parsed and validated
+  value: Record<string, any>; // JSON object directly
 }

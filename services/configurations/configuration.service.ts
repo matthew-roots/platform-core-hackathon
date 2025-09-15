@@ -9,16 +9,6 @@ const notDeleted = {
   deletedAt: null,
 };
 
-// Helper function to validate JSON string
-function validateJsonString(value: string): Record<string, any> {
-  try {
-    const parsed = JSON.parse(value);
-    return parsed;
-  } catch (error) {
-    throw APIError.invalidArgument("value must be valid JSON");
-  }
-}
-
 export const configurationService: ConfigurationService<ConfigurationResponseDto> =
   {
     findMany: async (
@@ -95,15 +85,12 @@ export const configurationService: ConfigurationService<ConfigurationResponseDto
     },
 
     create: async (tenantId, userId, data) => {
-      // Validate JSON first
-      const parsedValue = validateJsonString(data.value);
-
       const createData: Prisma.ConfigurationCreateInput = {
         id: undefined, // Let Prisma generate UUID
         name: data.name,
         environmentId: data.environmentId,
         description: data.description,
-        value: parsedValue,
+        value: data.value,
         createdBy: userId,
         tenant: {
           connect: { id: tenantId },
@@ -150,14 +137,11 @@ export const configurationService: ConfigurationService<ConfigurationResponseDto
     },
 
     update: async (tenantId, userId, data) => {
-      // Validate JSON first
-      const parsedValue = validateJsonString(data.value);
-
       const updateData: Prisma.ConfigurationUpdateInput = {
         name: data.name,
         environmentId: data.environmentId,
         description: data.description,
-        value: parsedValue,
+        value: data.value,
         updatedBy: userId,
       };
 

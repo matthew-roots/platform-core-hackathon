@@ -18,25 +18,22 @@ The Configuration service allows you to store and manage configuration data as J
 
 ## API Endpoints
 
-### 1. List Configurations
+### List Configurations
 
-Get a paginated list of configurations, optionally filtered by project and environment.
+Retrieve all configurations with optional filtering.
 
-```http
-GET /configurations?page=1&projectId=project-uuid&environment=prod
-```
+**Endpoint:** `GET /configurations`
 
 **Query Parameters:**
 
-- `page` (optional): Page number for pagination (default: 1)
-- `projectId` (optional): Filter configurations by project ID
-- `environment` (optional): Filter configurations by environment (e.g., "dev", "staging", "prod")
+- `environmentId` (optional): Filter by environment ID (UUID)
+- `application` (optional): Filter by application
+- `key` (optional): Filter by configuration key
 
 **Example Request:**
 
-```bash
-curl -X GET "https://your-api.com/configurations?page=1&projectId=01234567-89ab-cdef-0123-456789abcdef&environment=prod" \
-  -H "Authorization: Bearer YOUR_JWT_TOKEN"
+```http
+GET /configurations?environmentId=550e8400-e29b-41d4-a716-446655440000&application=api
 ```
 
 **Example Response:**
@@ -49,7 +46,7 @@ curl -X GET "https://your-api.com/configurations?page=1&projectId=01234567-89ab-
       "tenantId": "01234567-89ab-cdef-0123-456789abcdef",
       "projectId": "01234567-89ab-cdef-0123-456789abcdef",
       "name": "api-settings",
-      "environment": "prod",
+      "environmentId": "550e8400-e29b-41d4-a716-446655440000",
       "description": "API configuration settings",
       "value": {
         "baseUrl": "https://api.example.com",
@@ -79,9 +76,14 @@ POST /configurations
 {
   "projectId": "01234567-89ab-cdef-0123-456789abcdef",
   "name": "database-config",
-  "environment": "prod",
+  "environmentId": "550e8400-e29b-41d4-a716-446655440000",
   "description": "Database connection settings",
-  "value": "{\"host\": \"localhost\", \"port\": 5432, \"database\": \"myapp\", \"ssl\": true}"
+  "value": {
+    "host": "localhost",
+    "port": 5432,
+    "database": "myapp",
+    "ssl": true
+  }
 }
 ```
 
@@ -94,7 +96,7 @@ curl -X POST "https://your-api.com/configurations" \
   -d '{
     "projectId": "01234567-89ab-cdef-0123-456789abcdef",
     "name": "database-config",
-    "environment": "prod",
+    "environmentId": "550e8400-e29b-41d4-a716-446655440000",
     "description": "Database connection settings",
     "value": "{\"host\": \"localhost\", \"port\": 5432, \"database\": \"myapp\", \"ssl\": true}"
   }'
@@ -109,7 +111,7 @@ curl -X POST "https://your-api.com/configurations" \
     "tenantId": "01234567-89ab-cdef-0123-456789abcdef",
     "projectId": "01234567-89ab-cdef-0123-456789abcdef",
     "name": "database-config",
-    "environment": "prod",
+    "environmentId": "550e8400-e29b-41d4-a716-446655440000",
     "description": "Database connection settings",
     "value": {
       "host": "localhost",
@@ -147,7 +149,7 @@ curl -X GET "https://your-api.com/configurations/01234567-89ab-cdef-0123-456789a
     "tenantId": "01234567-89ab-cdef-0123-456789abcdef",
     "projectId": "01234567-89ab-cdef-0123-456789abcdef",
     "name": "database-config",
-    "environment": "prod",
+    "environmentId": "550e8400-e29b-41d4-a716-446655440000",
     "description": "Database connection settings",
     "value": {
       "host": "localhost",
@@ -175,9 +177,15 @@ PATCH /configurations/:id
 {
   "id": "01234567-89ab-cdef-0123-456789abcdef",
   "name": "database-config",
-  "environment": "prod",
+  "environmentId": "550e8400-e29b-41d4-a716-446655440000",
   "description": "Updated database connection settings",
-  "value": "{\"host\": \"production-db.example.com\", \"port\": 5432, \"database\": \"myapp_prod\", \"ssl\": true, \"connectionLimit\": 10}"
+  "value": {
+    "host": "production-db.example.com",
+    "port": 5432,
+    "database": "myapp_prod",
+    "ssl": true,
+    "connectionLimit": 10
+  }
 }
 ```
 
@@ -190,9 +198,15 @@ curl -X PATCH "https://your-api.com/configurations/01234567-89ab-cdef-0123-45678
   -d '{
     "id": "01234567-89ab-cdef-0123-456789abcdef",
     "name": "database-config",
-    "environment": "prod",
+    "environmentId": "550e8400-e29b-41d4-a716-446655440000",
     "description": "Updated database connection settings",
-    "value": "{\"host\": \"production-db.example.com\", \"port\": 5432, \"database\": \"myapp_prod\", \"ssl\": true, \"connectionLimit\": 10}"
+    "value": {
+      "host": "production-db.example.com",
+      "port": 5432,
+      "database": "myapp_prod",
+      "ssl": true,
+      "connectionLimit": 10
+    }
   }'
       "ssl": true,
       "connectionLimit": 10
@@ -209,7 +223,7 @@ curl -X PATCH "https://your-api.com/configurations/01234567-89ab-cdef-0123-45678
     "tenantId": "01234567-89ab-cdef-0123-456789abcdef",
     "projectId": "01234567-89ab-cdef-0123-456789abcdef",
     "name": "database-config",
-    "environment": "prod",
+    "environmentId": "550e8400-e29b-41d4-a716-446655440000",
     "description": "Updated database connection settings",
     "value": {
       "host": "production-db.example.com",
@@ -255,7 +269,7 @@ interface ConfigurationResponseDto {
   tenantId: string;             // UUID of the tenant
   projectId: string;            // UUID of the project
   name: string;                 // Configuration name (max 255 chars)
-  environment: string;          // Environment name (max 50 chars, trimmed, non-empty)
+  environmentId: string;        // Environment UUID
   description: string | null;   // Optional description (max 1000 chars)
   value: Record<string, any>;   // JSON configuration data
   createdAt: string;            // ISO timestamp
@@ -289,23 +303,22 @@ The service uses role-based permissions with the following scopes:
 - Maximum 255 characters
 - Must be unique per project and environment (case-sensitive)
 
-### Environment
+### Environment ID
 
 - Required for creation and updates
-- Maximum 50 characters
-- Leading and trailing whitespace is automatically trimmed
-- Cannot be empty or whitespace-only after trimming
-- Common values: "dev", "staging", "prod", "test"
+- Must be a valid UUID
+- References the environment record
+- Used to enforce tenant isolation and access control
 
 ### Configuration Value
 
-- Must be valid JSON string
+- Must be a valid JSON object
 - Automatically validated on create/update operations
 - Stored as JSONB for efficient querying
 
 ### Unique Constraint
 
-- Configurations are unique by the combination of: tenant + project + name + environment
+- Configurations are unique by the combination of: tenant + project + name + environmentId
 - This allows the same configuration name to exist in different environments within the same project
 
 ### Project Access
@@ -385,7 +398,7 @@ The service uses role-based permissions with the following scopes:
 const devConfig = {
   "projectId": "my-project-id",
   "name": "env-development",
-  "environment": "dev",
+  "environmentId": "123e4567-e89b-12d3-a456-426614174000",
   "description": "Development environment settings",
   "value": {
     "apiUrl": "http://localhost:3000",
@@ -398,7 +411,7 @@ const devConfig = {
 const prodConfig = {
   "projectId": "my-project-id", 
   "name": "env-production",
-  "environment": "prod",
+  "environmentId": "550e8400-e29b-41d4-a716-446655440000",
   "description": "Production environment settings",
   "value": {
     "apiUrl": "https://api.myapp.com",
@@ -414,7 +427,7 @@ const prodConfig = {
 const featureFlags = {
   "projectId": "my-project-id",
   "name": "feature-flags",
-  "environment": "staging",
+  "environmentId": "456e7890-e12f-34g5-h678-901234567890",
   "description": "Feature toggle configuration",
   "value": {
     "newUserInterface": true,
@@ -431,7 +444,7 @@ const featureFlags = {
 const integrationConfig = {
   "projectId": "my-project-id",
   "name": "external-services",
-  "environment": "prod",
+  "environmentId": "550e8400-e29b-41d4-a716-446655440000",
   "description": "Third-party service configurations",
   "value": {
     "emailService": {
@@ -460,7 +473,7 @@ CREATE TABLE "tenant"."configurations" (
     "tenant_id" UUID NOT NULL,
     "project_id" UUID NOT NULL,
     "name" VARCHAR(255) NOT NULL,
-    "environment" VARCHAR(50) NOT NULL,
+    "environmentId" UUID NOT NULL,
     "description" VARCHAR(1000),
     "value" JSONB NOT NULL,
     "created_at" TIMESTAMPTZ(6) NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -477,9 +490,9 @@ CREATE TABLE "tenant"."configurations" (
 **Indexes:**
 
 - Primary key: `(tenant_id, id)`
-- Unique constraint: `(tenant_id, project_id, name, environment, deleted_at)`
+- Unique constraint: `(tenant_id, project_id, name, environmentId, deleted_at)`
 - Performance index: `(tenant_id, project_id)`
-- Environment filter index: `(tenant_id, project_id, environment)`
+- Environment filter index: `(tenant_id, project_id, environmentId)`
 
 ## Development
 
