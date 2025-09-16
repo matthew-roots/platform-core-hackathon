@@ -2,6 +2,9 @@
 export {
   createEnvironment,
   listEnvironments,
+  getEnvironment,
+  updateEnvironment,
+  deleteEnvironment,
 } from "./routes/environment.routes";
 
 export {

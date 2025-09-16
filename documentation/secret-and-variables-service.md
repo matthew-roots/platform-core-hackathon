@@ -1,4 +1,4 @@
-# Secrets and Environment Variables Service
+# Secret and Environment Variables Service
 
 A focused environment variables management service built with Encore.ts, providing secure storage and hierarchical precedence resolution for environment-based variable management.
 
@@ -35,19 +35,38 @@ A focused environment variables management service built with Encore.ts, providi
 ### Service Structure
 
 ```text
-/services/secrets/
+/services/secret/
 ├── encore.service.ts           # Service definition
 ├── api.ts                     # REST API endpoints
-├── secrets.service.ts         # Domain service
-├── secrets.local.example.cue  # Local secrets configuration template
+├── controllers/               # Business logic controllers
+│   ├── environment.controller.ts
+│   └── variable.controller.ts
+├── dto/                       # Data Transfer Objects
+│   ├── create-environment.dto.ts
+│   ├── environment-response.dto.ts
+│   ├── list-environments.dto.ts
+│   ├── list-variables.dto.ts
+│   ├── resolve-variables-response.dto.ts
+│   ├── resolve-variables.dto.ts
+│   ├── resolved-variable.dto.ts
+│   ├── update-environment.dto.ts
+│   ├── upsert-variable.dto.ts
+│   ├── variable-response.dto.ts
+│   └── variable-scope.dto.ts
 ├── interfaces/                # TypeScript interfaces
-│   ├── azure-table.interfaces.ts
-│   └── variable-resolution.interfaces.ts
+│   └── azure-table.interfaces.ts
+├── routes/                    # API route definitions
+│   ├── environment.routes.ts
+│   └── variable.routes.ts
 ├── utils/                     # Utility classes
-│   ├── azure-table-client.utils.ts
 │   ├── azure-encryption.utils.ts
+│   ├── azure-table-client.utils.ts
+│   ├── id-generator.utils.ts
+│   ├── validation.utils.ts
 │   └── variable-precedence.utils.ts
 └── tests/                     # Unit tests
+    ├── uuid-generation.test.ts
+    ├── uuid-validation.test.ts
     └── variable-encryption.test.ts
 ```
 
@@ -75,20 +94,21 @@ A focused environment variables management service built with Encore.ts, providi
 
 ### Environment Management
 
-- `POST /environments` - Create environment
+- `POST /environment` - Create environment
+- `GET /environments` - List environments
 
 ### Variable Management
 
-- `PUT /environments/:environmentId/variables` - Create/update variable
-- `GET /environments/:environmentId/variables` - List variables with optional scope filtering
+- `PUT /environment/:environmentId/variable` - Create/update variable
+- `GET /environment/:environmentId/variables` - List variables with optional scope filtering
 
 ### Variable Resolution
 
-- `POST /environments/:environmentId/resolve` - Resolve variables with precedence rules
+- `GET /environment/:environmentId/resolve` - Resolve variables with precedence rules
 
 ## Local Development Setup
 
-The Secrets Service is designed for complete offline development with realistic cloud emulation. All data is persisted locally using Azurite Table Service, providing full Azure Table Storage compatibility, while encryption uses mock keys for development.
+The Secret Service is designed for complete offline development with realistic cloud emulation. All data is persisted locally using Azurite Table Service, providing full Azure Table Storage compatibility, while encryption uses mock keys for development.
 
 ### 1. Prerequisites
 
@@ -117,14 +137,14 @@ Azurite will start on default ports:
 - **Blob Service**: `http://127.0.0.1:10000`
 - **Queue Service**: `http://127.0.0.1:10001`
 
-The Secrets Service automatically connects to the Table Service at `http://127.0.0.1:10002` for local development.
+The Secret Service automatically connects to the Table Service at `http://127.0.0.1:10002` for local development.
 
 ### 3. Configure Local Secrets
 
 The service requires local secrets configuration. Create or update `.secrets.local.cue` in the `/services` directory:
 
 ```cue
-// Secrets Service Configuration
+// Secret Service Configuration
 AESKey: "your-32-byte-base64-encoded-encryption-key-here"
 KubernetesConfig: "your-k8s-config-as-base64-string"
 ```

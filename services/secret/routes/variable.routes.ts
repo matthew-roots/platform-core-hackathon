@@ -9,7 +9,7 @@ import type { PaginatedListResponse } from "@roots-ai/platform-types/responses";
 export const upsertVariable = api(
   {
     method: "PUT",
-    path: "/environments/:environmentId/variables",
+    path: "/environment/:environmentId/variable",
     auth: true,
     expose: true,
   },
@@ -21,7 +21,7 @@ export const upsertVariable = api(
 export const listVariables = api(
   {
     method: "GET",
-    path: "/environments/:environmentId/variables",
+    path: "/environment/:environmentId/variables",
     auth: true,
     expose: true,
   },
@@ -35,7 +35,7 @@ export const listVariables = api(
 export const resolveVariables = api(
   {
     method: "GET",
-    path: "/environments/:environmentId/resolve",
+    path: "/environment/:environmentId/resolve",
     auth: true,
     expose: true,
   },

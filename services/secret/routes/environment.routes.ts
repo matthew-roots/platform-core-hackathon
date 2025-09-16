@@ -9,7 +9,7 @@ import type { PaginatedListResponse } from "@roots-ai/platform-types/responses";
 export const createEnvironment = api(
   {
     method: "POST",
-    path: "/environments",
+    path: "/environment",
     auth: true,
     expose: true,
   },
@@ -23,7 +23,7 @@ export const createEnvironment = api(
 export const listEnvironments = api(
   {
     method: "GET",
-    path: "/environments",
+    path: "/environment",
     auth: true,
     expose: true,
   },
@@ -42,7 +42,7 @@ export const getEnvironment = api(
     expose: true,
     auth: true,
     method: "GET",
-    path: "/environments/:environmentId",
+    path: "/environment/:environmentId",
   },
   async ({
     environmentId,
@@ -61,7 +61,7 @@ export const updateEnvironment = api(
     expose: true,
     auth: true,
     method: "PUT",
-    path: "/environments/:environmentId",
+    path: "/environment/:environmentId",
   },
   async (
     req: UpdateEnvironmentRequestDto & { environmentId: string },
@@ -82,7 +82,7 @@ export const deleteEnvironment = api(
     expose: true,
     auth: true,
     method: "DELETE",
-    path: "/environments/:environmentId",
+    path: "/environment/:environmentId",
   },
   async ({ environmentId }: { environmentId: string }): Promise<void> => {
     await EnvironmentController.deleteEnvironment(environmentId);
