@@ -53,6 +53,23 @@ export interface TemporalScheduleDetails {
     note?: string;
     remainingActions?: number;
   };
+  info: {
+    nextActionTimes: string[]; // ISO date strings for next 5 scheduled runs
+    recentActions: Array<{
+      scheduledAt: string;
+      takenAt: string;
+      action: {
+        type: string;
+        workflowId?: string;
+        runId?: string;
+      };
+    }>;
+    numActionsTaken: number;
+    numActionsMissedCatchupWindow: number;
+    numActionsSkippedOverlap: number;
+    createdAt: string;
+    lastUpdatedAt?: string;
+  };
 }
 
 /**
@@ -116,7 +133,28 @@ export async function createTemporalSchedule(
       type: "startWorkflow", // Required by Temporal
       workflowType: configuration.action?.workflowType || DSLWorkflowType(),
       taskQueue: configuration.action?.taskQueue || DSLTaskQueue(),
-      args: configuration.action?.args || [],
+      args: configuration.action?.args || [
+        {
+          variables: {},
+          workflow: {
+            do: [
+              {
+                wait: {
+                  wait: {
+                    seconds: 1,
+                  },
+                },
+              },
+            ],
+            document: {
+              dsl: "1.0.0",
+              name: "default-schedule-workflow",
+              namespace: "default",
+              version: "1.0.0",
+            },
+          },
+        },
+      ],
     };
 
     if (configuration.memo) {
@@ -137,12 +175,32 @@ export async function createTemporalSchedule(
       policies.catchupWindow = configuration.policies.catchupWindow;
     }
 
+    // Build the state - includes remainingActions and other state settings
+    const state: any = {};
+
+    if (configuration.state?.paused !== undefined) {
+      state.paused = configuration.state.paused;
+    }
+
+    if (configuration.state?.note) {
+      state.note = configuration.state.note;
+    }
+
+    if (configuration.state?.remainingActions !== undefined) {
+      state.remainingActions = configuration.state.remainingActions;
+    }
+
+    if (configuration.state?.triggerImmediately !== undefined) {
+      state.triggerImmediately = configuration.state.triggerImmediately;
+    }
+
     // Create the schedule
     await client.schedule.create({
       scheduleId,
       spec,
       action,
       policies,
+      ...(Object.keys(state).length > 0 && { state }),
     });
 
     log.info("Temporal schedule created", { scheduleId });
@@ -200,7 +258,28 @@ export async function updateTemporalSchedule(
     const action: any = {
       workflowType: configuration.action?.workflowType || DSLWorkflowType(),
       taskQueue: configuration.action?.taskQueue || DSLTaskQueue(),
-      args: configuration.action?.args || [],
+      args: configuration.action?.args || [
+        {
+          variables: {},
+          workflow: {
+            do: [
+              {
+                wait: {
+                  wait: {
+                    seconds: 1,
+                  },
+                },
+              },
+            ],
+            document: {
+              dsl: "1.0.0",
+              name: "default-schedule-workflow",
+              namespace: "default",
+              version: "1.0.0",
+            },
+          },
+        },
+      ],
     };
 
     if (configuration.memo) {
@@ -383,6 +462,31 @@ export async function getTemporalScheduleDetails(
         remainingActions: description.state.remainingActions
           ? Number(description.state.remainingActions)
           : undefined,
+      },
+      info: {
+        nextActionTimes: (description.info?.nextActionTimes || []).map(
+          (date: Date) => date.toISOString(),
+        ),
+        recentActions: (description.info?.recentActions || []).map(
+          (action: any) => ({
+            scheduledAt: action.scheduledAt?.toISOString(),
+            takenAt: action.takenAt?.toISOString(),
+            action: {
+              type: action.action?.type || "unknown",
+              workflowId: action.action?.workflowId,
+              runId: action.action?.runId,
+            },
+          }),
+        ),
+        numActionsTaken: description.info?.numActionsTaken || 0,
+        numActionsMissedCatchupWindow:
+          description.info?.numActionsMissedCatchupWindow || 0,
+        numActionsSkippedOverlap:
+          description.info?.numActionsSkippedOverlap || 0,
+        createdAt:
+          description.info?.createdAt?.toISOString() ||
+          new Date().toISOString(),
+        lastUpdatedAt: description.info?.lastUpdatedAt?.toISOString(),
       },
     };
   } catch (error: any) {

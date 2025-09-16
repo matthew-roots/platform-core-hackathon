@@ -43,15 +43,22 @@ The schedule service has been successfully integrated with Temporal to provide b
   - Graceful error handling (DB operations succeed even if Temporal fails)
   - Smart update logic (create/update/pause based on state changes)
 
-### 5. New Controller Methods
+### 5. Enhanced Controller Methods
 
 - **File**: `schedule.controller.ts` (updated)
-  - Added new endpoints:
-  - `GET /schedule/:id/temporal` - Get Temporal schedule details
-  - `POST /schedule/:id/sync` - Sync state between DB and Temporal### 6. Enhanced Routes
+  - Enhanced existing endpoint:
+  - `GET /schedule/:id?includeTemporal=true` - Get schedule with optional comprehensive Temporal details including:
+    - Next upcoming execution times (similar to Temporal UI)
+    - Recent execution history with scheduled vs actual times
+    - Execution statistics (total runs, skipped, missed)
+    - Complete schedule specification and policies
+    - Current state and configuration
+  - `POST /schedule/:id/sync` - Sync state between DB and Temporal
+
+### 6. Enhanced Routes
 
 - **File**: `schedule.routes.ts` (updated)
-- **Added**: Routes for the new temporal-specific endpoints
+- **Enhanced**: Main schedule endpoint with optional Temporal data inclusion
 
 ## Key Features
 
@@ -83,6 +90,9 @@ Supports all Temporal schedule types:
 - **Pause/Unpause**: Control schedule execution without deletion
 - **Manual triggering**: Immediate execution outside normal schedule
 - **State monitoring**: Real-time status and execution history
+- **Next execution times**: View upcoming scheduled runs (same as Temporal UI)
+- **Execution statistics**: Track total runs, skipped executions, and missed windows
+- **Recent history**: See last 10 executions with timing details
 - **Health checks**: Verify DB and Temporal are in sync
 
 ## Integration Workflow
@@ -111,6 +121,7 @@ Supports all Temporal schedule types:
 - Pause/unpause operations affect both database and Temporal
 - Manual trigger only affects Temporal (immediate execution)
 - Sync endpoint reconciles any state differences
+- Enhanced details include next execution times and execution history for monitoring
 
 ## Configuration Example
 
@@ -129,6 +140,11 @@ Supports all Temporal schedule types:
     "overlap": "SKIP",
     "pauseOnFailure": false,
     "catchupWindow": "PT1H"
+  },
+  "state": {
+    "remainingActions": 10,
+    "note": "Limited to 10 executions",
+    "paused": false
   },
   "memo": {
     "department": "finance"
@@ -196,7 +212,20 @@ The schedule service now supports the full range of Temporal schedule configurat
 - `true`: Pause schedule on first workflow failure
 - `false`: Continue despite failures (default)
 
-#### 4. Search Attributes Setup
+#### 4. State Configuration
+
+**Execution Limits** - Control total number of runs:
+
+- `remainingActions: 5`: Schedule stops after 5 executions
+- `remainingActions: undefined`: Unlimited executions (default)
+
+**Initial State** - Configure schedule startup:
+
+- `paused: true`: Start in paused state
+- `note: "Maintenance mode"`: Descriptive note
+- `triggerImmediately: true`: Run once immediately on creation
+
+#### 5. Search Attributes Setup
 
 **Built-in Attributes** (work immediately):
 
@@ -213,7 +242,7 @@ temporal operator search-attribute create --name department --type Keyword
 temporal operator search-attribute create --name priority --type Int
 ```
 
-#### 5. Complete Example
+#### 6. Complete Example
 
 ```json
 {
@@ -235,6 +264,12 @@ temporal operator search-attribute create --name priority --type Int
       "overlap": "SKIP",
       "catchupWindow": "2h",
       "pauseOnFailure": true
+    },
+    "state": {
+      "remainingActions": 50,
+      "note": "Limited campaign - 50 total executions",
+      "paused": false,
+      "triggerImmediately": false
     },
     "memo": {
       "department": "finance",

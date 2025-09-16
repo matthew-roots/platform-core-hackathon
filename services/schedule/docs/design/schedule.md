@@ -210,6 +210,15 @@ Defines **how** the schedule behaves:
 - **`catchupWindow`**: Time window for catching up missed executions
 - **`pauseOnFailure`**: Whether to pause schedule on workflow failure
 
+##### Schedule State (`state`)
+
+Defines **initial state** and **execution limits**:
+
+- **`remainingActions`**: Maximum number of executions (e.g., `10` for limited campaigns, `undefined` for unlimited)
+- **`paused`**: Whether to start the schedule in paused state
+- **`note`**: Descriptive note about the schedule state or purpose
+- **`triggerImmediately`**: Execute once immediately when schedule is created
+
 #### 4.3.2 Overlap Policy Options
 
 Controls what happens when a new scheduled execution would start while a previous one is still running:
@@ -330,6 +339,71 @@ temporal workflow list --query 'tenantId = "tenant-123"'
 
 - **Critical processes**: `true` - stop on errors to prevent data corruption
 - **Best-effort processes**: `false` - continue trying despite occasional failures
+
+#### 4.3.4 Practical Configuration Examples
+
+##### Unlimited Recurring Schedule (Default)
+
+```json
+{
+  "spec": {
+    "cronExpressions": ["0 9 * * MON-FRI"],
+    "timeZone": "America/New_York"
+  },
+  "policies": {
+    "overlap": "SKIP",
+    "pauseOnFailure": false
+  }
+}
+```
+
+**Use Case**: Daily reports that run indefinitely
+
+##### Limited Marketing Campaign
+
+```json
+{
+  "spec": {
+    "intervals": [{"every": "2h"}],
+    "timeZone": "UTC"
+  },
+  "state": {
+    "remainingActions": 12,
+    "note": "24-hour marketing campaign - 12 emails total"
+  },
+  "policies": {
+    "overlap": "SKIP",
+    "pauseOnFailure": true
+  },
+  "memo": {
+    "campaign_id": "summer_2025",
+    "department": "marketing"
+  }
+}
+```
+
+**Use Case**: Limited email campaign that automatically stops after 12 sends
+
+##### One-Time Data Migration
+
+```json
+{
+  "spec": {
+    "intervals": [{"every": "1h"}]
+  },
+  "state": {
+    "remainingActions": 1,
+    "triggerImmediately": true,
+    "note": "One-time data migration - execute immediately"
+  },
+  "policies": {
+    "overlap": "SKIP",
+    "pauseOnFailure": true
+  }
+}
+```
+
+**Use Case**: Execute once immediately, then stop (one-time task)
 
 ### 4.3.5 Environment Variables
 

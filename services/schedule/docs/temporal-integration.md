@@ -76,9 +76,10 @@ The `configuration` field in the database contains the full Temporal schedule sp
 - `POST /schedule/:id/unpause` - Unpause schedule (DB + Temporal)
 - `POST /schedule/:id/trigger` - Manually trigger execution
 
-### Temporal Integration
+### Enhanced Schedule Retrieval
 
-- `GET /schedule/:id/temporal` - Get detailed Temporal schedule info
+- `GET /schedule/:id` - Get schedule details (database only)
+- `GET /schedule/:id?includeTemporal=true` - Get schedule with Temporal runtime state
 - `POST /schedule/:id/sync` - Sync state between DB and Temporal
 
 ## Example Usage
@@ -118,12 +119,17 @@ const response = await fetch('/schedule', {
 ### Monitoring Schedule Status
 
 ```typescript
+// Get basic schedule info
 const dbSchedule = await fetch('/schedule/123').then(r => r.json());
 
-// Get Temporal-specific info
-const temporalInfo = await fetch('/schedule/123/temporal').then(r => r.json());
+// Get schedule with Temporal runtime state
+const fullSchedule = await fetch('/schedule/123?includeTemporal=true').then(r => r.json());
 
-// Sync state
+// Access temporal details
+console.log('Is paused in Temporal:', fullSchedule.data.temporal?.state.paused);
+console.log('Temporal schedule ID:', fullSchedule.data.temporal?.scheduleId);
+
+// Sync state if needed
 const syncStatus = await fetch('/schedule/123/sync', {
 ```
 
@@ -176,7 +182,7 @@ const syncStatus = await fetch('/schedule/123/sync', {
 ### Schedule Not Executing
 
 1. Check if schedule is active: `GET /schedule/:id`
-2. Check Temporal schedule exists: `GET /schedule/:id/temporal`
+2. Check Temporal schedule state: `GET /schedule/:id?includeTemporal=true`
 3. Sync state if needed: `POST /schedule/:id/sync`
 
 ### Temporal Connection Issues

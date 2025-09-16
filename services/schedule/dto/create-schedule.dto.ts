@@ -19,6 +19,7 @@ export interface ScheduleConfiguration {
   spec: ScheduleSpec;
   action?: ScheduleAction;
   policies?: SchedulePolicies;
+  state?: ScheduleState;
   memo?: Record<string, any>;
   searchAttributes?: Record<string, string | number | boolean>;
 }
@@ -55,4 +56,32 @@ export interface SchedulePolicies {
   overlap?: OverlapPolicy;
   catchupWindow?: string;
   pauseOnFailure?: boolean;
+}
+
+export interface ScheduleState {
+  /**
+   * Start the schedule in paused state
+   * @default false
+   */
+  paused?: boolean;
+
+  /**
+   * Informative note about the schedule state
+   */
+  note?: string;
+
+  /**
+   * Limit the total number of executions for this schedule.
+   * The schedule will stop executing when this number reaches 0.
+   * If undefined, the schedule will run indefinitely.
+   * @example 5 // Schedule will execute exactly 5 times then stop
+   * @example undefined // Schedule runs forever (default)
+   */
+  remainingActions?: number;
+
+  /**
+   * Trigger one execution immediately when the schedule is created
+   * @default false
+   */
+  triggerImmediately?: boolean;
 }

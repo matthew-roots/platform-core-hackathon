@@ -7,8 +7,9 @@ This document provides comprehensive examples of different schedule types suppor
 1. [Interval Schedules](#1-interval-schedules)
 2. [Calendar Schedules](#2-calendar-schedules)
 3. [Cron Schedules](#3-cron-schedules)
-4. [DSL Workflow Integration](#4-dsl-workflow-integration)
-5. [Testing](#5-testing)
+4. [Limited Execution Schedules](#4-limited-execution-schedules)
+5. [DSL Workflow Integration](#5-dsl-workflow-integration)
+6. [Testing](#6-testing)
 
 ## 1. Interval Schedules
 
@@ -325,7 +326,93 @@ Cron schedules use traditional cron expressions for flexible scheduling.
 }
 ```
 
-## 4. DSL Workflow Integration
+## 4. Limited Execution Schedules
+
+Schedules can be configured to run only a specific number of times using `remainingActions`.
+
+### 4.1 One-Time Execution
+
+```json
+{
+  "flowId": "550e8400-e29b-41d4-a716-446655440008",
+  "isActive": true,
+  "configuration": {
+    "spec": {
+      "intervals": [{"every": "1h"}],
+      "timeZone": "UTC"
+    },
+    "state": {
+      "remainingActions": 1,
+      "note": "One-time data migration",
+      "triggerImmediately": true
+    },
+    "memo": {
+      "description": "Execute once immediately and stop",
+      "purpose": "data_migration"
+    }
+  }
+}
+```
+
+### 4.2 Limited Campaign (Email Blast)
+
+```json
+{
+  "flowId": "550e8400-e29b-41d4-a716-446655440009",
+  "isActive": true,
+  "configuration": {
+    "spec": {
+      "intervals": [{"every": "2h"}],
+      "timeZone": "America/New_York"
+    },
+    "state": {
+      "remainingActions": 10,
+      "note": "Marketing campaign - 10 email blasts over 20 hours"
+    },
+    "policies": {
+      "overlap": "SKIP",
+      "pauseOnFailure": true
+    },
+    "memo": {
+      "description": "Limited email campaign",
+      "campaign_id": "summer_2025",
+      "max_sends": 10
+    }
+  }
+}
+```
+
+### 4.3 Testing Schedule
+
+```json
+{
+  "flowId": "550e8400-e29b-41d4-a716-446655440010",
+  "isActive": true,
+  "configuration": {
+    "spec": {
+      "intervals": [{"every": "30s"}],
+      "timeZone": "UTC"
+    },
+    "state": {
+      "remainingActions": 5,
+      "note": "Test schedule - limited to 5 runs for safety"
+    },
+    "memo": {
+      "description": "Development testing schedule",
+      "environment": "dev"
+    }
+  }
+}
+```
+
+**Key Points:**
+
+- When `remainingActions` reaches 0, the schedule stops automatically
+- You can still manually trigger executions even after the limit is reached
+- Set to `undefined` or omit for unlimited executions (default behavior)
+- Useful for campaigns, testing, one-time tasks, and batch processing
+
+## 5. DSL Workflow Integration
 
 The schedule service integrates with DSL (Domain Specific Language) workflows that allow you to define complex business logic using a declarative syntax. The DSL structure is passed in the `args` array without specifying a `workflowType`.
 
@@ -347,7 +434,7 @@ The DSL follows this structure:
 - Parallel structures use `"branches"` not `"activities"`
 - Sequence structures use `"activities"`
 
-### 4.1 Basic DSL Workflow
+### 5.1 Basic DSL Workflow
 
 ```json
 {
@@ -409,7 +496,7 @@ The DSL follows this structure:
 }
 ```
 
-### 4.2 Complex DSL with Parallel Activities
+### 5.2 Complex DSL with Parallel Activities
 
 ```json
 {
@@ -502,9 +589,9 @@ The DSL follows this structure:
 }
 ```
 
-## 5. Testing
+## 6. Testing
 
-### 5.1 Testing via API
+### 6.1 Testing via API
 
 Use the main schedule API endpoints to create and manage schedules:
 
@@ -512,7 +599,7 @@ Use the main schedule API endpoints to create and manage schedules:
 # Create a schedule
 curl -X POST http://localhost:4000/schedule \
   -H "Content-Type: application/json" \
-  -H "Authorization: Bearer YOUR_API_KEY" \
+  -H "X-API-Key: YOUR_API_KEY" \
   -d '{
     "flowId": "550e8400-e29b-41d4-a716-446655440000",
     "isActive": true,
@@ -553,18 +640,18 @@ curl -X POST http://localhost:4000/schedule \
 
 # List schedules
 curl -X GET http://localhost:4000/schedule \
-  -H "Authorization: Bearer YOUR_API_KEY"
+  -H "X-API-Key: YOUR_API_KEY"
 
 # Get specific schedule
 curl -X GET http://localhost:4000/schedule/SCHEDULE_ID \
-  -H "Authorization: Bearer YOUR_API_KEY"
+  -H "X-API-Key: YOUR_API_KEY"
 
 # Delete schedule
 curl -X DELETE http://localhost:4000/schedule/SCHEDULE_ID \
-  -H "Authorization: Bearer YOUR_API_KEY"
+  -H "X-API-Key: YOUR_API_KEY"
 ```
 
-### 5.2 Available Endpoints
+### 6.2 Available Endpoints
 
 The schedule service provides these endpoints:
 
@@ -755,10 +842,32 @@ temporal workflow list --query 'environment = "production" AND priority >= 2'
 - Defaults to UTC if not specified
 - Important for calendar schedules to ensure correct execution times
 
+### Getting Schedule Details with Temporal State
+
+```bash
+# Get basic schedule information
+curl -H "X-API-Key: YOUR_API_KEY" \
+  "http://localhost:4000/schedule/01994d58-bc0b-71b8-9e5a-53b00e88a40d"
+
+# Get schedule with Temporal runtime state included
+curl -H "X-API-Key: YOUR_API_KEY" \
+  "http://localhost:4000/schedule/01994d58-bc0b-71b8-9e5a-53b00e88a40d?includeTemporal=true"
+```
+
+The enhanced response includes:
+
+- Database metadata (id, tenantId, createdAt, etc.)
+- Original configuration as stored
+- **Temporal runtime state** (when `includeTemporal=true`):
+  - Current paused/active state
+  - Runtime policies and specs
+  - Workflow execution details
+  - Temporal schedule ID
+
 ### Authentication
 
 - All API calls require valid authentication
-- Use `Authorization: Bearer YOUR_API_KEY` header
+- Use `X-API-Key: YOUR_API_KEY` header
 - API keys are managed through the api-key service
 
 This documentation provides working examples that have been tested with the current schedule implementation. The DSL workflow integration allows for complex business logic execution within scheduled tasks.
