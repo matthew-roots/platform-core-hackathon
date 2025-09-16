@@ -134,6 +134,9 @@ Table users {
   identities user_identities [not null]
   permissions user_tenant_permissions [not null]
   roles user_tenant_roles [not null]
+  itemsAssignedTo items [not null]
+  itemsAssignedBy items [not null]
+  itemsLastUpdatedBy items [not null]
 
   indexes {
     (email, status, deletedAt) [unique]
@@ -196,6 +199,9 @@ Table tenants {
   deletedBy String
   projects projects [not null]
   users project_users [not null]
+  items items [not null]
+  itemTags item_tags [not null]
+  projectCounters project_counters [not null]
 
   indexes {
     (name, deletedAt) [unique]
@@ -214,6 +220,8 @@ Table projects {
   deletedBy String
   tenant tenants [not null]
   users project_users [not null]
+  items items [not null]
+  projectCounters project_counters [not null]
 
   indexes {
     (tenantId, id) [pk]
@@ -239,12 +247,69 @@ Table project_users {
   }
 }
 
+Table items {
+  id String [not null]
+  tenantId String [not null]
+  orgId String [not null]
+  displayId Int [not null]
+  projectId String [not null]
+  assignedTo String [not null]
+  assignedBy String [not null]
+  lastUpdatedBy String [not null]
+  status ItemStatus [not null]
+  createdAt DateTime [default: `now()`, not null]
+  updatedAt DateTime [not null]
+  deletedAt DateTime
+  tenant tenants [not null]
+  project projects [not null]
+  assignedToUser users [not null]
+  assignedByUser users [not null]
+  lastUpdatedByUser users [not null]
+  Organization orgs [not null]
+  tags item_tags [not null]
+  files files [not null]
+
+  indexes {
+    (tenantId, id) [pk]
+  }
+}
+
+Table item_tags {
+  id String [not null]
+  tenantId String [not null]
+  itemId String [not null]
+  value String [not null]
+  createdAt DateTime [default: `now()`, not null]
+  updatedAt DateTime [not null]
+  tenant tenants [not null]
+  item items [not null]
+
+  indexes {
+    (tenantId, id) [pk]
+  }
+}
+
+Table project_counters {
+  tenantId String [not null]
+  projectId String [not null]
+  lastValue Int [not null, default: 0]
+  updatedAt DateTime [not null]
+  tenant tenants [not null]
+  project projects [not null]
+
+  indexes {
+    (tenantId, projectId) [pk]
+  }
+}
+
 Table orgs {
   id String [pk]
   name String [not null]
   slug String [unique, not null]
   createdAt DateTime [default: `now()`, not null]
   workspaces workspaces [not null]
+  Item items [not null]
+  files files [not null]
 }
 
 Table workspaces {
@@ -263,21 +328,23 @@ Table workspaces {
 
 Table files {
   id String [pk]
+  orgId String [not null]
   workspaceId String [not null]
-  workflowRunId String
   filename String [not null]
-  originalFilename String [not null]
-  category FileCategory [not null]
   mimeType String [not null]
-  storageUri String [not null]
-  checksum String [not null]
-  pageCount Int [not null, default: 0]
   fileSize BigInt [not null]
-  status FileStatus [not null]
+  category FileCategory [not null]
+  storageId String [not null]
   metadata Json [not null]
-  uploadedAt DateTime [default: `now()`, not null]
-  processedAt DateTime
+  createdAt DateTime [default: `now()`, not null]
+  createdBy String [not null]
+  deletedAt DateTime
+  deletedBy String
+  org orgs [not null]
   workspace workspaces [not null]
+  itemTenantId String
+  itemId String
+  Item items
 }
 
 Table flows {
@@ -314,6 +381,16 @@ Enum UserStatus {
   INVITED
   ACTIVE
   DEACTIVATED
+}
+
+Enum ItemStatus {
+  QUEUED
+  IN_PROGRESS
+  DEFERRED
+  REVIEW
+  COMPLETE
+  CLOSED
+  FAILED
 }
 
 Enum FileStatus {
@@ -362,6 +439,30 @@ Ref: project_users.tenantId > tenants.id
 
 Ref: project_users.(tenantId, projectId) > projects.(tenantId, id) [delete: Cascade]
 
+Ref: items.tenantId > tenants.id
+
+Ref: items.(tenantId, projectId) > projects.(tenantId, id)
+
+Ref: items.assignedTo > users.id
+
+Ref: items.assignedBy > users.id
+
+Ref: items.lastUpdatedBy > users.id
+
+Ref: items.orgId > orgs.id
+
+Ref: item_tags.tenantId > tenants.id
+
+Ref: item_tags.(tenantId, itemId) > items.(tenantId, id) [delete: Cascade]
+
+Ref: project_counters.tenantId > tenants.id
+
+Ref: project_counters.(tenantId, projectId) > projects.(tenantId, id)
+
 Ref: workspaces.orgId > orgs.id
 
+Ref: files.orgId > orgs.id
+
 Ref: files.workspaceId > workspaces.id
+
+Ref: files.(itemTenantId, itemId) > items.(tenantId, id)
