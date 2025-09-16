@@ -29,7 +29,6 @@ export interface Item {
   updatedAt: Date;
   deletedAt?: Date | null;
   tags: EmbeddedTag[];
-  files?: ItemFile[];
 }
 
 /**
@@ -39,10 +38,10 @@ export interface CreateItemInput {
   tenantId: string & IsUUID;
   orgId: string & IsUUID;
   projectId: string & IsUUID;
+  flowExecutionId: string & IsUUID;
   assignedTo?: string & IsUUID;
   assignedBy?: string & IsUUID;
   status: ItemStatus;
-  deletedAt?: Date | null;
 }
 
 /**

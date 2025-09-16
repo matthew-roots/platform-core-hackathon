@@ -136,7 +136,7 @@ export class PostgresTagRepository implements TagRepository {
 
       return tagGroups.map((group) => ({
         tag: group.value,
-        count: group._count,
+        count: typeof group._count === 'number' ? group._count : 0,
         lastUsed: group._max?.createdAt || new Date(),
       }));
     } catch (error) {

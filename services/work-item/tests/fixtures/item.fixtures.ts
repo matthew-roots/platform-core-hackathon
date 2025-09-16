@@ -96,6 +96,7 @@ export const createTestItemInput = (
   tenantId: TEST_UUIDS.TENANT_1 as string & IsUUID,
   orgId: TEST_UUIDS.ORG_1 as string & IsUUID,
   projectId: TEST_UUIDS.PROJECT_1 as string & IsUUID,
+  flowExecutionId: TEST_UUIDS.generateTestId("flow", 1) as string & IsUUID,
   assignedTo: TEST_UUIDS.USER_1 as string & IsUUID,
   assignedBy: TEST_UUIDS.USER_1 as string & IsUUID,
   status: ItemStatus.QUEUED,

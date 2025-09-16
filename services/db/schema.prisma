@@ -205,6 +205,34 @@ model UserTenantRole {
   @@schema("permissions")
 }
 
+model Org {
+  id         String      @id @default(uuid(7)) @db.Uuid
+  name       String      @db.VarChar(255)
+  slug       String      @unique @db.VarChar(255)
+  createdAt  DateTime    @default(now()) @map("created_at") @db.Timestamptz(6)
+  workspaces Workspace[]
+  files      File[]
+
+  @@map("orgs")
+  @@schema("tenant")
+}
+
+model Workspace {
+  id          String   @id @default(uuid(7)) @db.Uuid
+  orgId       String   @map("org_id") @db.Uuid
+  name        String   @db.VarChar(255)
+  description String?  @db.Text
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  org   Org    @relation(fields: [orgId], references: [id])
+  files File[]
+
+  @@unique([orgId, name], name: "workspaceNameUnique")
+  @@index([orgId])
+  @@map("workspaces")
+  @@schema("tenant")
+}
+
 model Tenant {
   id              String           @id @default(uuid(7)) @db.Uuid
   name            String           @db.VarChar(255)
@@ -422,6 +450,60 @@ model log_metrics {
   @@schema("tenant")
 }
 
+model File {
+  id          String @id @default(uuid(7)) @db.Uuid
+  orgId       String @map("org_id") @db.Uuid
+  workspaceId String @map("workspace_id") @db.Uuid
+
+  filename String       @db.VarChar(255)
+  mimeType String       @map("mime_type") @db.VarChar(255)
+  fileSize BigInt       @map("file_size")
+  category FileCategory @map("file_category")
+
+  storageId String @map("storage_id") @db.Text
+
+  metadata Json @db.JsonB
+
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy String    @map("created_by") @db.Uuid
+  deletedAt DateTime? @map("deleted_at") @db.Timestamptz(6)
+  deletedBy String?   @map("deleted_by") @db.Uuid
+
+  org          Org       @relation(fields: [orgId], references: [id])
+  workspace    Workspace @relation(fields: [workspaceId], references: [id])
+  itemTenantId String?   @db.Uuid
+  itemId       String?   @db.Uuid
+  Item         Item?     @relation(fields: [itemTenantId, itemId], references: [tenantId, id])
+
+  @@index([workspaceId])
+  @@index([orgId])
+  @@index([category])
+  @@index([createdAt])
+  @@index([deletedAt])
+  @@map("files")
+  @@schema("tenant")
+}
+
+enum FileStatus {
+  UPLOADING
+  UPLOADED
+  PROCESSING
+  PROCESSED
+  FAILED
+  DELETED
+
+  @@schema("tenant")
+}
+
+enum FileCategory {
+  KNOWLEDGE
+  CONTEXT
+  HELPER
+  DOCUMENT_PROCESSING
+
+  @@schema("tenant")
+}
+
 model log_sessions {
   id               String    @id @db.Uuid
   tenant_id        String    @db.Uuid
@@ -466,6 +548,7 @@ enum LogLevel {
 model Item {
   id              String  @id @default(uuid(7)) @db.Uuid
   tenantId        String  @map("tenant_id") @db.Uuid
+  orgId           String  @map("org_id") @db.Uuid
   flowExecutionId String  @map("flow_execution_id") @db.Uuid
   stepExecutionId String? @map("step_execution_id") @db.Uuid
   displayId       Int     @map("display_id")
@@ -483,6 +566,7 @@ model Item {
   createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt   DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
   processedAt DateTime? @map("processed_at") @db.Timestamptz(6)
+  deletedAt   DateTime? @map("deleted_at") @db.Timestamptz(6)
 
   // Relations
   tenant        Tenant         @relation(fields: [tenantId], references: [id])
@@ -497,6 +581,7 @@ model Item {
   lastUpdatedByUser User    @relation("ItemLastUpdatedBy", fields: [lastUpdatedBy], references: [id])
 
   tags ItemTag[]
+  File File[]
 
   @@unique([tenantId, id], name: "itemId")
   @@unique([tenantId, externalId], name: "item_tenant_external_unique")
@@ -530,6 +615,7 @@ model ItemTag {
   value     String   @db.VarChar(255)
   createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+  deletedAt DateTime? @map("deleted_at") @db.Timestamptz(6)
 
   tenant Tenant @relation(fields: [tenantId], references: [id])
   item   Item   @relation(fields: [tenantId, itemId], references: [tenantId, id], onDelete: Cascade)

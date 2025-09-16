@@ -9,10 +9,10 @@ import { ItemStatus } from "@/db/client/enums";
 export interface CreateItemRequestDto {
   projectId: string & IsUUID;
   orgId: string & IsUUID;
+  flowExecutionId: string & IsUUID;
   assignedTo?: string & IsUUID;
   assignedBy?: string & IsUUID;
   status: ItemStatus;
-  deletedAt?: Date;
 }
 
 export interface UpdateItemRequestDto {

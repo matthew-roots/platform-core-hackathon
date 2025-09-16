@@ -6,7 +6,6 @@ import {
   CreateItemInput,
   UpdateItemInput,
   EmbeddedTag,
-  ItemFile,
 } from "@/work-item/domain/entities/item.entity";
 import {
   ItemRepository,
@@ -16,6 +15,11 @@ import {
 } from "@/work-item/domain/ports/repositories/item.repository";
 import { IsUUID } from "@roots-ai/platform-types/validations";
 import { PostgresCounterService } from "@/work-item/infrastructure/adapters/services/postgres-counter.service";
+
+// Type for Item with included relations
+type ItemWithTags = Prisma.ItemGetPayload<{
+  include: { tags: true }
+}>;
 
 // System user UUID for operations not performed by a specific user
 const SYSTEM_USER_ID = "00000000-0000-7000-8000-000000000000";
@@ -55,15 +59,15 @@ export class PostgresItemRepository implements ItemRepository {
           assignedBy: data.assignedBy || (SYSTEM_USER_ID as string & IsUUID),
           lastUpdatedBy: data.assignedBy || (SYSTEM_USER_ID as string & IsUUID),
           status: data.status,
-          deletedAt: data.deletedAt,
+          flowExecutionId: data.flowExecutionId,
+          deletedAt: null,
         },
         include: {
           tags: true,
-          files: true,
         },
       });
 
-      return this.mapToItem(workItem);
+      return this.mapToItem(workItem as ItemWithTags);
     } catch (error) {
       log.error("Failed to create work item", { error, data });
       throw new Error(`Failed to create work item: ${error}`);
@@ -84,10 +88,9 @@ export class PostgresItemRepository implements ItemRepository {
         },
         include: {
           tags: true,
-          files: true,
         },
       });
-      return item ? this.mapToItem(item) : null;
+      return item ? this.mapToItem(item as ItemWithTags) : null;
     } catch (error) {
       log.error("Failed to find work item by ID", { error, id, tenantId });
       throw new Error(`Failed to find work item: ${error}`);
@@ -111,11 +114,10 @@ export class PostgresItemRepository implements ItemRepository {
         },
         include: {
           tags: true,
-          files: true,
         },
       });
 
-      return item ? this.mapToItem(item) : null;
+      return item ? this.mapToItem(item as ItemWithTags) : null;
     } catch (error) {
       log.error("Failed to find work item by display ID", {
         error,
@@ -158,7 +160,6 @@ export class PostgresItemRepository implements ItemRepository {
           where,
           include: {
             tags: true,
-            files: true,
           },
           orderBy: {
             createdAt: "desc",
@@ -169,7 +170,7 @@ export class PostgresItemRepository implements ItemRepository {
         prisma.item.count({ where }),
       ]);
 
-      const items = workItems.map((item) => this.mapToItem(item));
+      const items = workItems.map((item) => this.mapToItem(item as ItemWithTags));
 
       return {
         items,
@@ -213,7 +214,9 @@ export class PostgresItemRepository implements ItemRepository {
       if (data.status !== undefined) {
         updateData.status = data.status;
       }
-      if (data.deletedAt !== undefined) updateData.deletedAt = data.deletedAt;
+      if (data.deletedAt !== undefined) {
+        updateData.deletedAt = data.deletedAt;
+      }
 
       const item = await prisma.item.update({
         where: {
@@ -225,11 +228,10 @@ export class PostgresItemRepository implements ItemRepository {
         data: updateData,
         include: {
           tags: true,
-          files: true,
         },
       });
 
-      return this.mapToItem(item);
+      return this.mapToItem(item as ItemWithTags);
     } catch (error) {
       log.error("Failed to update work item", { error, id, data, tenantId });
       throw new Error(`Failed to update work item: ${error}`);
@@ -319,13 +321,12 @@ export class PostgresItemRepository implements ItemRepository {
         where,
         include: {
           tags: true,
-          files: true,
         },
         orderBy: [{ createdAt: "asc" }], // Remove priority ordering since priority field doesn't exist
         take: 100, // Reasonable limit for candidate selection
       });
 
-      return items.map((item) => this.mapToItem(item));
+      return items.map((item) => this.mapToItem(item as ItemWithTags));
     } catch (error) {
       log.error("Failed to find candidate items", { error, filters });
       throw new Error(`Failed to find candidate items: ${error}`);
@@ -337,9 +338,7 @@ export class PostgresItemRepository implements ItemRepository {
    * Map Prisma Item to domain Item entity
    */
   private mapToItem(
-    item: Prisma.ItemGetPayload<{
-      include: { tags: true; files: true }
-    }>
+    item: ItemWithTags
   ): Item {
     const tags: EmbeddedTag[] = item.tags.map((tag) => ({
       id: tag.id,
@@ -348,30 +347,20 @@ export class PostgresItemRepository implements ItemRepository {
       updatedAt: tag.updatedAt,
     }));
 
-    const files: ItemFile[] | undefined = item.files?.map((file) => ({
-      id: file.id,
-      workspaceId: file.workspaceId,
-      filename: file.filename,
-      originalFilename: file.filename,
-      mimeType: file.mimeType,
-      fileSize: file.fileSize,
-    }));
-
     return {
-      id: item.id,
-      tenantId: item.tenantId,
-      orgId: item.orgId,
+      id: item.id as string & IsUUID,
+      tenantId: item.tenantId as string & IsUUID,
+      orgId: item.orgId as string & IsUUID,
       displayId: item.displayId,
-      projectId: item.projectId,
-      assignedTo: item.assignedTo,
-      assignedBy: item.assignedBy,
-      lastUpdatedBy: item.lastUpdatedBy,
+      projectId: item.projectId as string & IsUUID,
+      assignedTo: item.assignedTo as string & IsUUID,
+      assignedBy: item.assignedBy as string & IsUUID,
+      lastUpdatedBy: item.lastUpdatedBy as string & IsUUID,
       status: item.status,
       createdAt: item.createdAt,
       updatedAt: item.updatedAt,
       deletedAt: item.deletedAt,
       tags,
-      files,
     };
   }
 }

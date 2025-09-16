@@ -260,6 +260,7 @@ export class WorkItemSeeder extends BaseSeeder {
           orgId: this.orgs[0].id, // Use first available organization
           displayId: counter.lastValue,
           projectId: project.id,
+          flowExecutionId: faker.string.uuid(), // Generate a fake flow execution ID for seeding
           assignedTo: assignedTo.id,
           assignedBy: assignedBy.id,
           lastUpdatedBy: lastUpdatedBy.id,

@@ -25,10 +25,10 @@ export class ItemRequestMapper {
       tenantId: tenantId,
       orgId: dto.orgId,
       projectId: dto.projectId,
+      flowExecutionId: dto.flowExecutionId,
       assignedTo: dto.assignedTo,
       assignedBy: dto.assignedBy,
       status: dto.status,
-      deletedAt: dto.deletedAt,
     };
   }
 
