@@ -1,8 +1,10 @@
 import { type RouteConfig, route } from "@react-router/dev/routes";
 import { flatRoutes } from "@react-router/fs-routes";
 
-export default [
+const getRoutes = async (): Promise<RouteConfig> => [
   route("/", "./routes/dashboard/route.tsx"),
 
   ...(await flatRoutes()),
-] satisfies RouteConfig;
+];
+
+export default getRoutes;
