@@ -24,6 +24,11 @@ from temporalio.worker import (
 from temporalio.common import RetryPolicy
 from temporalio.exceptions import TemporalError
 
+# Forward declaration to avoid circular imports
+from typing import TYPE_CHECKING
+if TYPE_CHECKING:
+    from .persistence import PersistenceConfig
+
 
 @dataclass
 class EntityDetectionResult:
@@ -390,10 +395,16 @@ class PersistenceWorkflowInterceptor(WorkflowInboundInterceptor):
     - Sends signals to persistence workflow for processing
     """
     
-    def __init__(self, next_interceptor: WorkflowInboundInterceptor):
+    def __init__(self, next_interceptor: WorkflowInboundInterceptor, config: Optional["PersistenceConfig"] = None):
         super().__init__(next_interceptor)
         self.logger = workflow.logger
         self.entity_detector = EntityDetector(self.logger)
+        # Import at runtime to avoid circular import
+        if config is None:
+            from .persistence import PersistenceConfig
+            self.config = PersistenceConfig()
+        else:
+            self.config = config
     
     async def execute_workflow(self, input: ExecuteWorkflowInput) -> Any:
         """
@@ -586,16 +597,14 @@ class PersistenceWorkflowInterceptor(WorkflowInboundInterceptor):
                 else:
                     # Production environment - use standard external workflow handle
                     collector_handle = workflow.get_external_workflow_handle(persistence_workflow_id)
-                    # Pass arguments using the args parameter for multiple arguments
+                    # Pass arguments directly, not wrapped in args
                     await collector_handle.signal(
                         "track_lifecycle",
-                        args=[
-                            signal_data["event_type"],
-                            signal_data["workflow_id"],
-                            None,  # step_id
-                            "active",  # status
-                            signal_data  # metadata contains all the data
-                        ]
+                        signal_data["event_type"],
+                        signal_data["workflow_id"],
+                        None,  # step_id
+                        "active",  # status
+                        signal_data  # metadata contains all the data
                     )
                     self.logger.debug(f"Successfully sent lifecycle signal to {persistence_workflow_id}")
                     
@@ -673,14 +682,12 @@ class PersistenceWorkflowInterceptor(WorkflowInboundInterceptor):
                 else:
                     # Production environment - use standard external workflow handle
                     collector_handle = workflow.get_external_workflow_handle(persistence_workflow_id)
-                    # Pass operation and entities as separate arguments
+                    # Pass arguments directly, not wrapped in args
                     await collector_handle.signal(
                         "persist_entities",
-                        args=[
-                            "persist_items",  # operation type
-                            signal_data["entities"],  # entities
-                            signal_data.get("context")  # metadata
-                        ]
+                        "persist_items",  # operation type
+                        signal_data["entities"],  # entities
+                        signal_data.get("context")  # metadata
                     )
                     self.logger.debug(f"Successfully sent entities signal to {persistence_workflow_id}")
                     
@@ -894,13 +901,11 @@ class PersistenceActivityInterceptor(ActivityInboundInterceptor):
                     handle = _worker_client.get_workflow_handle(persistence_workflow_id)
                     await handle.signal(
                         "track_lifecycle",
-                        args=[
-                            signal_data["event_type"],
-                            signal_data["workflow_id"],
-                            signal_data.get("activity_id"),  # step_id (activity_id for activities)
-                            "active",  # status
-                            signal_data  # metadata
-                        ]
+                        signal_data["event_type"],
+                        signal_data["workflow_id"],
+                        signal_data.get("activity_id"),  # step_id (activity_id for activities)
+                        "active",  # status
+                        signal_data  # metadata
                     )
                     self.logger.debug(f"Successfully sent lifecycle signal via worker client to {persistence_workflow_id}")
                 except Exception as signal_error:
@@ -917,13 +922,11 @@ class PersistenceActivityInterceptor(ActivityInboundInterceptor):
                     handle = client.get_workflow_handle(persistence_workflow_id)
                     await handle.signal(
                         "track_lifecycle",
-                        args=[
-                            signal_data["event_type"],
-                            signal_data["workflow_id"],
-                            signal_data.get("activity_id"),  # step_id (activity_id for activities)
-                            "active",  # status
-                            signal_data  # metadata
-                        ]
+                        signal_data["event_type"],
+                        signal_data["workflow_id"],
+                        signal_data.get("activity_id"),  # step_id (activity_id for activities)
+                        "active",  # status
+                        signal_data  # metadata
                     )
                     self.logger.debug(f"Successfully sent lifecycle signal to {persistence_workflow_id}")
                 except Exception as signal_error:
@@ -983,11 +986,9 @@ class PersistenceActivityInterceptor(ActivityInboundInterceptor):
                     handle = _worker_client.get_workflow_handle(persistence_workflow_id)
                     await handle.signal(
                         "persist_entities",
-                        args=[
-                            "persist_items",  # operation type
-                            signal_data["entities"],  # entities
-                            signal_data.get("context")  # metadata
-                        ]
+                        "persist_items",  # operation type
+                        signal_data["entities"],  # entities
+                        signal_data.get("context")  # metadata
                     )
                     self.logger.debug(f"Successfully sent entities signal via worker client to {persistence_workflow_id}")
                 except Exception as signal_error:
@@ -1004,11 +1005,9 @@ class PersistenceActivityInterceptor(ActivityInboundInterceptor):
                     handle = client.get_workflow_handle(persistence_workflow_id)
                     await handle.signal(
                         "persist_entities",
-                        args=[
-                            "persist_items",  # operation type
-                            signal_data["entities"],  # entities
-                            signal_data.get("context")  # metadata
-                        ]
+                        "persist_items",  # operation type
+                        signal_data["entities"],  # entities
+                        signal_data.get("context")  # metadata
                     )
                     self.logger.debug(f"Successfully sent entities signal to {persistence_workflow_id}")
                 except Exception as signal_error:
@@ -1071,7 +1070,29 @@ async def _signal_persistence_workflow(params: Dict[str, Any]) -> str:
             # Try using the worker client first (for time-skipping environments)
             try:
                 handle = _worker_client.get_workflow_handle(persistence_workflow_id)
-                await handle.signal(signal_type, signal_data)
+                # Extract the arguments from signal_data for track_lifecycle
+                if signal_type == "track_lifecycle":
+                    await handle.signal(
+                        signal_type,
+                        args=[
+                            signal_data["event_type"],
+                            signal_data["workflow_id"],
+                            signal_data.get("step_id"),
+                            signal_data.get("status", "active"),
+                            signal_data  # metadata
+                        ]
+                    )
+                elif signal_type == "persist_entities":
+                    await handle.signal(
+                        signal_type,
+                        args=[
+                            "persist_items",
+                            signal_data["entities"],
+                            signal_data.get("context")
+                        ]
+                    )
+                else:
+                    await handle.signal(signal_type, signal_data)
                 return f"SUCCESS: Signaled {persistence_workflow_id} with {signal_type} using worker client"
             except Exception as e:
                 # If worker client fails, fall back to connecting to the server
@@ -1082,7 +1103,31 @@ async def _signal_persistence_workflow(params: Dict[str, Any]) -> str:
         try:
             client = await Client.connect(test_host)
             handle = client.get_workflow_handle(persistence_workflow_id)
-            await handle.signal(signal_type, signal_data)
+            # Extract the arguments from signal_data and pass using args parameter
+            if signal_type == "track_lifecycle":
+                # Use args parameter for multiple arguments
+                await handle.signal(
+                    signal_type,
+                    args=[
+                        signal_data["event_type"],
+                        signal_data["workflow_id"],
+                        signal_data.get("step_id"),
+                        signal_data.get("status", "active"),
+                        signal_data  # metadata
+                    ]
+                )
+            elif signal_type == "persist_entities":
+                # Use args parameter for multiple arguments
+                await handle.signal(
+                    signal_type,
+                    args=[
+                        "persist_items",
+                        signal_data["entities"],
+                        signal_data.get("context")
+                    ]
+                )
+            else:
+                await handle.signal(signal_type, signal_data)
             await client.close()
             return f"SUCCESS: Signaled {persistence_workflow_id} with {signal_type} via test server"
         except Exception as e:
@@ -1101,7 +1146,31 @@ async def _signal_persistence_workflow(params: Dict[str, Any]) -> str:
             # For production, we also can't easily use signal_with_start without the actual workflow class.
             # Just try to get the handle and signal. If the workflow doesn't exist, it will fail.
             handle = client.get_workflow_handle(persistence_workflow_id)
-            await handle.signal(signal_type, signal_data)
+            # Extract the arguments from signal_data and pass using args parameter
+            if signal_type == "track_lifecycle":
+                # Use args parameter for multiple arguments
+                await handle.signal(
+                    signal_type,
+                    args=[
+                        signal_data["event_type"],
+                        signal_data["workflow_id"],
+                        signal_data.get("step_id"),
+                        signal_data.get("status", "active"),
+                        signal_data  # metadata
+                    ]
+                )
+            elif signal_type == "persist_entities":
+                # Use args parameter for multiple arguments
+                await handle.signal(
+                    signal_type,
+                    args=[
+                        "persist_items",
+                        signal_data["entities"],
+                        signal_data.get("context")
+                    ]
+                )
+            else:
+                await handle.signal(signal_type, signal_data)
             return f"SUCCESS: Signaled {persistence_workflow_id} with {signal_type} in production"
         finally:
             try:
