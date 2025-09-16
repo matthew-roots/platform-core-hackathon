@@ -137,24 +137,26 @@ do:
               as:
                 email_file: "${ . }"
 
-        - fileUpload:
-            call: http
-            with:
-              method: post
-              endpoint: http://host.docker.internal:4000/files/upload
-              headers:
-                Content-Type: application/json
-              body:
-                filename": "test_email.eml"
-                mimeType": "message/rfc822"
-                filename: "test_email.eml.pdf"
-                mimeType: "application/pdf"
-                organizationId: "00000000-f3d1-4bf6-aacb-fc2a689be561"
-                workspaceId: "00000000-f509-4633-8dbc-ce65c58c60ee"
-                fileData: ${ .email_file }
-            output:
-              as:
-                upload_response: "${ . }"
+        # TODO: update step to match file upload service refactor
+        # https://github.com/Roots-Automation/platform-core/pull/99
+        # - fileUpload:
+        #     call: http
+        #     with:
+        #       method: post
+        #       endpoint: http://host.docker.internal:4000/files/upload
+        #       headers:
+        #         Content-Type: application/json
+        #       body:
+        #         filename": "test_email.eml"
+        #         mimeType": "message/rfc822"
+        #         filename: "test_email.eml.pdf"
+        #         mimeType: "application/pdf"
+        #         organizationId: "00000000-f3d1-4bf6-aacb-fc2a689be561"
+        #         workspaceId: "00000000-f509-4633-8dbc-ce65c58c60ee"
+        #         fileData: ${ .email_file }
+        #     output:
+        #       as:
+        #         upload_response: "${ . }"
 
         - setBlobUrl:
             set:
