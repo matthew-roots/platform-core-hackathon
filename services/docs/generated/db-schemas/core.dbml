@@ -134,9 +134,9 @@ Table users {
   identities user_identities [not null]
   permissions user_tenant_permissions [not null]
   roles user_tenant_roles [not null]
-  itemsAssignedTo work_items [not null]
-  itemsAssignedBy work_items [not null]
-  itemsLastUpdatedBy work_items [not null]
+  itemsAssignedTo items [not null]
+  itemsAssignedBy items [not null]
+  itemsLastUpdatedBy items [not null]
 
   indexes {
     (email, status, deletedAt) [unique]
@@ -194,6 +194,7 @@ Table orgs {
   slug String [unique, not null]
   createdAt DateTime [default: `now()`, not null]
   workspaces workspaces [not null]
+  Item items [not null]
   files files [not null]
 }
 
@@ -226,7 +227,7 @@ Table tenants {
   projectCounters project_counters [not null]
   flowExecutions flow_executions [not null]
   stepExecutions step_executions [not null]
-  items work_items [not null]
+  items items [not null]
   documents documents [not null]
   fields fields [not null]
   artifacts artifacts [not null]
@@ -251,7 +252,7 @@ Table projects {
   flows flows [not null]
   users project_users [not null]
   tenant tenants [not null]
-  items work_items [not null]
+  items items [not null]
   projectCounters project_counters [not null]
   configurations configurations [not null]
 
@@ -300,7 +301,7 @@ Table flow_executions {
   flow_logs flow_logs [not null]
   log_metrics log_metrics [not null]
   stepExecutions step_executions [not null]
-  items work_items [not null]
+  items items [not null]
   documents documents [not null]
   artifacts artifacts [not null]
   checkpoints checkpoints [not null]
@@ -324,7 +325,7 @@ Table step_executions {
   flow_logs flow_logs [not null]
   tenant tenants [not null]
   flowExecution flow_executions [not null]
-  items work_items [not null]
+  items items [not null]
   documents documents [not null]
   artifacts artifacts [not null]
   checkpoints checkpoints [not null]
@@ -415,7 +416,7 @@ Table files {
   workspace workspaces [not null]
   itemTenantId String
   itemId String
-  Item work_items
+  Item items
 }
 
 Table log_sessions {
@@ -435,8 +436,8 @@ Table log_sessions {
   updated_at DateTime
 }
 
-Table work_items {
-  id String [pk]
+Table items {
+  id String [unique, not null]
   tenantId String [not null]
   orgId String [not null]
   flowExecutionId String [not null]
@@ -462,12 +463,12 @@ Table work_items {
   assignedToUser users [not null]
   assignedByUser users [not null]
   lastUpdatedByUser users [not null]
+  Organization orgs [not null]
   tags item_tags [not null]
   File files [not null]
 
   indexes {
-    (tenantId, id) [unique]
-    (tenantId, externalId) [unique]
+    (tenantId, id) [pk]
   }
 }
 
@@ -480,7 +481,7 @@ Table item_tags {
   updatedAt DateTime [not null]
   deletedAt DateTime
   tenant tenants [not null]
-  item work_items [not null]
+  item items [not null]
 
   indexes {
     (tenantId, id) [pk]
@@ -542,7 +543,7 @@ Table documents {
   createdAt DateTime [default: `now()`, not null]
   updatedAt DateTime [not null]
   processedAt DateTime
-  item work_items [not null]
+  item items [not null]
   tenant tenants [not null]
   flowExecution flow_executions [not null]
   stepExecution step_executions
@@ -599,7 +600,7 @@ Table artifacts {
   accessedAt DateTime
   accessCount Int [not null, default: 0]
   tenant tenants [not null]
-  item work_items
+  item items
   document documents
   flowExecution flow_executions
   stepExecution step_executions
@@ -622,6 +623,36 @@ Table checkpoints {
 
   indexes {
     (flowExecutionId, sequenceNumber) [unique]
+  }
+}
+
+Table flows {
+  id String [pk]
+  name String [not null]
+  description String
+  category String
+  configuration Json
+  isActive Boolean [not null, default: true]
+  createdBy String [not null]
+  createdAt DateTime [default: `now()`, not null]
+}
+
+Table schedules {
+  id String [not null]
+  tenantId String [not null]
+  flowId String
+  isActive Boolean [not null, default: true]
+  temporalName String
+  configuration Json [not null]
+  createdAt DateTime [default: `now()`, not null]
+  createdBy String [not null]
+  updatedAt DateTime
+  updatedBy String
+  deletedAt DateTime
+  deletedBy String
+
+  indexes {
+    (tenantId, id) [pk]
   }
 }
 
@@ -723,25 +754,27 @@ Ref: files.orgId > orgs.id
 
 Ref: files.workspaceId > workspaces.id
 
-Ref: files.(itemTenantId, itemId) > work_items.(tenantId, id)
+Ref: files.(itemTenantId, itemId) > items.(tenantId, id)
 
-Ref: work_items.tenantId > tenants.id
+Ref: items.tenantId > tenants.id
 
-Ref: work_items.flowExecutionId > flow_executions.id [delete: Cascade]
+Ref: items.flowExecutionId > flow_executions.id [delete: Cascade]
 
-Ref: work_items.stepExecutionId > step_executions.id
+Ref: items.stepExecutionId > step_executions.id
 
-Ref: work_items.(tenantId, projectId) > projects.(tenantId, id)
+Ref: items.(tenantId, projectId) > projects.(tenantId, id)
 
-Ref: work_items.assignedTo > users.id
+Ref: items.assignedTo > users.id
 
-Ref: work_items.assignedBy > users.id
+Ref: items.assignedBy > users.id
 
-Ref: work_items.lastUpdatedBy > users.id
+Ref: items.lastUpdatedBy > users.id
+
+Ref: items.orgId > orgs.id
 
 Ref: item_tags.tenantId > tenants.id
 
-Ref: item_tags.(tenantId, itemId) > work_items.(tenantId, id) [delete: Cascade]
+Ref: item_tags.(tenantId, itemId) > items.(tenantId, id) [delete: Cascade]
 
 Ref: project_counters.tenantId > tenants.id
 
@@ -751,7 +784,7 @@ Ref: configurations.tenantId > tenants.id
 
 Ref: configurations.(tenantId, projectId) > projects.(tenantId, id) [delete: Cascade]
 
-Ref: documents.itemId > work_items.id [delete: Cascade]
+Ref: documents.itemId > items.id [delete: Cascade]
 
 Ref: documents.tenantId > tenants.id
 
@@ -765,7 +798,7 @@ Ref: fields.tenantId > tenants.id
 
 Ref: artifacts.tenantId > tenants.id
 
-Ref: artifacts.itemId > work_items.id [delete: Cascade]
+Ref: artifacts.itemId > items.id [delete: Cascade]
 
 Ref: artifacts.documentId > documents.id [delete: Cascade]
 

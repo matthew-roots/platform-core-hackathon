@@ -13,7 +13,7 @@ generator dbml {
 datasource db {
   provider = "postgresql"
   url      = env("CORE_DB_URL_SHADOW")
-  schemas  = ["identity", "permissions", "tenant", "workflows", "item"]
+  schemas  = ["identity", "permissions", "tenant", "item", "workflow"]
 }
 
 model ApiKey {
@@ -211,6 +211,7 @@ model Org {
   slug       String      @unique @db.VarChar(255)
   createdAt  DateTime    @default(now()) @map("created_at") @db.Timestamptz(6)
   workspaces Workspace[]
+  Item       Item[]
   files      File[]
 
   @@map("orgs")
@@ -546,7 +547,7 @@ enum LogLevel {
 // ============= ENTITY MODELS =============
 
 model Item {
-  id              String  @id @default(uuid(7)) @db.Uuid
+  id              String  @unique @default(uuid(7)) @db.Uuid
   tenantId        String  @map("tenant_id") @db.Uuid
   orgId           String  @map("org_id") @db.Uuid
   flowExecutionId String  @map("flow_execution_id") @db.Uuid
@@ -579,21 +580,24 @@ model Item {
   assignedToUser    User    @relation("ItemAssignedTo", fields: [assignedTo], references: [id])
   assignedByUser    User    @relation("ItemAssignedBy", fields: [assignedBy], references: [id])
   lastUpdatedByUser User    @relation("ItemLastUpdatedBy", fields: [lastUpdatedBy], references: [id])
+  Organization      Org     @relation(fields: [orgId], references: [id])
 
   tags ItemTag[]
   File File[]
 
-  @@unique([tenantId, id], name: "itemId")
-  @@unique([tenantId, externalId], name: "item_tenant_external_unique")
-  @@index([tenantId, type, status])
+  @@id(name: "itemId", [tenantId, id])
+  @@index([tenantId, projectId])
+  @@index([tenantId, status])
+  @@index([tenantId, assignedTo])
+  @@index([deletedAt])
   @@index([flowExecutionId])
   @@index([stepExecutionId])
   @@index([createdAt])
   @@index([status, processedAt])
   @@index([tenantId, type, status, createdAt])
   @@index([flowExecutionId, stepExecutionId, createdAt])
-  @@map("work_items")
-  @@schema("workflows")
+  @@map("items")
+  @@schema("item")
 }
 
 enum ItemStatus {
@@ -609,12 +613,12 @@ enum ItemStatus {
 }
 
 model ItemTag {
-  id        String   @default(uuid(7)) @db.Uuid
-  tenantId  String   @map("tenant_id") @db.Uuid
-  itemId    String   @map("item_id") @db.Uuid
-  value     String   @db.VarChar(255)
-  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+  id        String    @default(uuid(7)) @db.Uuid
+  tenantId  String    @map("tenant_id") @db.Uuid
+  itemId    String    @map("item_id") @db.Uuid
+  value     String    @db.VarChar(255)
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
   deletedAt DateTime? @map("deleted_at") @db.Timestamptz(6)
 
   tenant Tenant @relation(fields: [tenantId], references: [id])
@@ -712,7 +716,7 @@ model Document {
   @@index([tenantId, status, processedAt])
   @@index([flowExecutionId, stepExecutionId, createdAt])
   @@map("documents")
-  @@schema("workflows")
+  @@schema("workflow")
 }
 
 model Field {
@@ -751,7 +755,7 @@ model Field {
   @@index([tenantId, key])
   @@index([tenantId, key, type])
   @@map("fields")
-  @@schema("workflows")
+  @@schema("workflow")
 }
 
 // ============= ARTIFACT STORAGE =============
@@ -798,7 +802,7 @@ model Artifact {
   @@index([expiresAt])
   @@index([checksum])
   @@map("artifacts")
-  @@schema("workflows")
+  @@schema("workflow")
 }
 
 // ============= CHECKPOINT MANAGEMENT =============
@@ -833,5 +837,53 @@ model Checkpoint {
   @@index([flowExecutionId, createdAt])
   @@index([isRestorePoint, createdAt])
   @@map("checkpoints")
-  @@schema("workflows")
+  @@schema("workflow")
+}
+
+// Missing models from hackathon branch
+model Flow {
+  id            String   @id @default(uuid(7)) @db.Uuid
+  name          String   @db.VarChar(255)
+  description   String?  @db.Text
+  category      String?  @db.VarChar(255)
+  configuration Json?
+  isActive      Boolean  @default(true) @map("is_active")
+  createdBy     String   @map("created_by") @db.VarChar(255)
+  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  @@map("flows")
+  @@schema("workflow")
+}
+
+model Schedule {
+  id           String  @default(uuid(7)) @db.Uuid
+  tenantId     String  @map("tenant_id") @db.Uuid
+  flowId       String? @map("flow_id") @db.Uuid // Foreign key to flow table (when it exists)
+  isActive     Boolean @default(true) @map("is_active")
+  temporalName String? @map("temporal_name") @db.VarChar(255) // Name of the schedule in Temporal
+
+  // JSONB configuration stores: spec, action, policies, memo, searchAttributes
+  configuration Json @db.JsonB
+
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy String    @map("created_by") @db.Uuid
+  updatedAt DateTime? @updatedAt @map("updated_at") @db.Timestamptz(6)
+  updatedBy String?   @map("updated_by") @db.Uuid
+  deletedAt DateTime? @map("deleted_at") @db.Timestamptz(6)
+  deletedBy String?   @map("deleted_by") @db.Uuid
+
+  // Cross-schema relationship: tenantId references tenant.tenants(id)
+  // Cannot use @relation due to Prisma cross-schema limitation
+  // FK constraint will be added manually in migration
+
+  // Note: flowId is kept as a simple String field for now while Flow model is being developed
+  // Will add @relation later when Flow implementation is complete
+
+  @@id(name: "scheduleId", [tenantId, id])
+  @@index([flowId])
+  @@index([isActive])
+  @@index([temporalName])
+  @@index([deletedAt])
+  @@map("schedules")
+  @@schema("workflow")
 }
