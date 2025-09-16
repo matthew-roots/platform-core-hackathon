@@ -1,7 +1,8 @@
 import { MaxLen, MinLen } from "encore.dev/validate";
 import { IsUUID } from "@/types/validations";
+import { CreateDto } from "@/types/service-interfaces";
 
-export interface CreateConfigurationDto {
+export interface CreateConfigurationDto extends CreateDto {
   projectId: string & IsUUID;
   name: string & (MinLen<1> & MaxLen<255>);
   environmentId: string & IsUUID;

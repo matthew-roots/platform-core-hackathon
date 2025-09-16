@@ -1,9 +1,8 @@
 import { Query } from "encore.dev/api";
-import { Max, Min } from "encore.dev/validate";
 import { IsUUID } from "@/types/validations";
+import { ListDto } from "@/types/service-interfaces";
 
-export interface ListConfigurationsDto {
-  page?: Query<number & (Min<1> & Max<100>)>;
+export interface ListConfigurationsDto extends ListDto {
   projectId?: Query<string & IsUUID>;
   environmentId?: Query<string & IsUUID>;
 }

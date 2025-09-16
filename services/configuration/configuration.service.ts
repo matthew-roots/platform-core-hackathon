@@ -52,6 +52,7 @@ export const configurationService: ConfigurationService<ConfigurationResponseDto
         updatedAt: config.updatedAt,
       }));
 
+      // Return List<T> format as expected by StandardServiceWithTenantId
       return {
         data: mappedData,
         total,
@@ -72,15 +73,8 @@ export const configurationService: ConfigurationService<ConfigurationResponseDto
       }
 
       return {
-        id: configuration.id,
-        tenantId: configuration.tenantId,
-        projectId: configuration.projectId,
-        name: configuration.name,
-        environmentId: configuration.environmentId,
-        description: configuration.description,
+        ...configuration,
         value: configuration.value as Record<string, any>,
-        createdAt: configuration.createdAt,
-        updatedAt: configuration.updatedAt,
       };
     },
 
@@ -183,7 +177,7 @@ export const configurationService: ConfigurationService<ConfigurationResponseDto
       }
     },
 
-    delete: async (tenantId: string, userId: string, id: string) => {
+    delete: async (tenantId, userId, id) => {
       const configuration = await prisma.configuration.findFirst({
         where: {
           id,

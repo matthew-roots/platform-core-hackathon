@@ -15,7 +15,7 @@ export const listConfigurations = api<
   ListConfigurationsDto,
   PaginatedListResponse<ConfigurationResponseDto>
 >(
-  { auth: true, expose: true, method: "GET", path: "/configurations" },
+  { auth: true, expose: true, method: "GET", path: "/configuration" },
   ConfigurationController.listConfigurations,
 );
 
@@ -23,7 +23,7 @@ export const createConfiguration = api<
   CreateConfigurationDto,
   SingleResponse<ConfigurationResponseDto>
 >(
-  { auth: true, expose: true, method: "POST", path: "/configurations" },
+  { auth: true, expose: true, method: "POST", path: "/configuration" },
   ConfigurationController.createConfiguration,
 );
 
@@ -31,7 +31,7 @@ export const getConfiguration = api<
   ConfigurationByIdDto,
   SingleResponse<ConfigurationResponseDto>
 >(
-  { auth: true, expose: true, method: "GET", path: "/configurations/:id" },
+  { auth: true, expose: true, method: "GET", path: "/configuration/:id" },
   ConfigurationController.getConfiguration,
 );
 
@@ -39,11 +39,11 @@ export const updateConfiguration = api<
   UpdateConfigurationDto,
   SingleResponse<ConfigurationResponseDto>
 >(
-  { auth: true, expose: true, method: "PATCH", path: "/configurations/:id" },
+  { auth: true, expose: true, method: "PATCH", path: "/configuration/:id" },
   ConfigurationController.updateConfiguration,
 );
 
 export const deleteConfiguration = api<ConfigurationByIdDto, NoContentResponse>(
-  { auth: true, expose: true, method: "DELETE", path: "/configurations/:id" },
+  { auth: true, expose: true, method: "DELETE", path: "/configuration/:id" },
   ConfigurationController.deleteConfiguration,
 );

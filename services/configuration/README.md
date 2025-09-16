@@ -22,18 +22,18 @@ The Configuration service allows you to store and manage configuration data as J
 
 Retrieve all configurations with optional filtering.
 
-**Endpoint:** `GET /configurations`
+**Endpoint:** `GET /configuration`
 
 **Query Parameters:**
 
+- `page` (optional): Page number for pagination (default: 1, min: 1, max: 100)
+- `projectId` (optional): Filter by project ID (UUID)
 - `environmentId` (optional): Filter by environment ID (UUID)
-- `application` (optional): Filter by application
-- `key` (optional): Filter by configuration key
 
 **Example Request:**
 
 ```http
-GET /configurations?environmentId=550e8400-e29b-41d4-a716-446655440000&application=api
+GET /configuration?page=1&projectId=01234567-89ab-cdef-0123-456789abcdef&environmentId=550e8400-e29b-41d4-a716-446655440000
 ```
 
 **Example Response:**
@@ -62,13 +62,11 @@ GET /configurations?environmentId=550e8400-e29b-41d4-a716-446655440000&applicati
 }
 ```
 
-### 2. Create Configuration
+### Create Configuration
 
 Create a new configuration with JSON validation.
 
-```http
-POST /configurations
-```
+**Endpoint:** `POST /configuration`
 
 **Request Body:**
 
@@ -90,7 +88,7 @@ POST /configurations
 **Example Request:**
 
 ```bash
-curl -X POST "https://your-api.com/configurations" \
+curl -X POST "https://your-api.com/configuration" \
   -H "Authorization: Bearer YOUR_JWT_TOKEN" \
   -H "Content-Type: application/json" \
   -d '{
@@ -98,7 +96,12 @@ curl -X POST "https://your-api.com/configurations" \
     "name": "database-config",
     "environmentId": "550e8400-e29b-41d4-a716-446655440000",
     "description": "Database connection settings",
-    "value": "{\"host\": \"localhost\", \"port\": 5432, \"database\": \"myapp\", \"ssl\": true}"
+    "value": {
+      "host": "localhost",
+      "port": 5432,
+      "database": "myapp",
+      "ssl": true
+    }
   }'
 ```
 
@@ -125,18 +128,16 @@ curl -X POST "https://your-api.com/configurations" \
 }
 ```
 
-### 3. Get Configuration
+### Get Configuration
 
 Retrieve a specific configuration by ID.
 
-```http
-GET /configurations/:id
-```
+**Endpoint:** `GET /configuration/:id`
 
 **Example Request:**
 
 ```bash
-curl -X GET "https://your-api.com/configurations/01234567-89ab-cdef-0123-456789abcdef" \
+curl -X GET "https://your-api.com/configuration/01234567-89ab-cdef-0123-456789abcdef" \
   -H "Authorization: Bearer YOUR_JWT_TOKEN"
 ```
 
@@ -163,13 +164,11 @@ curl -X GET "https://your-api.com/configurations/01234567-89ab-cdef-0123-456789a
 }
 ```
 
-### 4. Update Configuration
+### Update Configuration
 
 Update an existing configuration. Only provided fields will be updated.
 
-```http
-PATCH /configurations/:id
-```
+**Endpoint:** `PATCH /configuration/:id`
 
 **Request Body:**
 
@@ -192,7 +191,7 @@ PATCH /configurations/:id
 **Example Request:**
 
 ```bash
-curl -X PATCH "https://your-api.com/configurations/01234567-89ab-cdef-0123-456789abcdef" \
+curl -X PATCH "https://your-api.com/configuration/01234567-89ab-cdef-0123-456789abcdef" \
   -H "Authorization: Bearer YOUR_JWT_TOKEN" \
   -H "Content-Type: application/json" \
   -d '{
@@ -204,10 +203,6 @@ curl -X PATCH "https://your-api.com/configurations/01234567-89ab-cdef-0123-45678
       "host": "production-db.example.com",
       "port": 5432,
       "database": "myapp_prod",
-      "ssl": true,
-      "connectionLimit": 10
-    }
-  }'
       "ssl": true,
       "connectionLimit": 10
     }
@@ -238,18 +233,16 @@ curl -X PATCH "https://your-api.com/configurations/01234567-89ab-cdef-0123-45678
 }
 ```
 
-### 5. Delete Configuration
+### Delete Configuration
 
 Soft delete a configuration (maintains audit trail).
 
-```http
-DELETE /configurations/:id
-```
+**Endpoint:** `DELETE /configuration/:id`
 
 **Example Request:**
 
 ```bash
-curl -X DELETE "https://your-api.com/configurations/01234567-89ab-cdef-0123-456789abcdef" \
+curl -X DELETE "https://your-api.com/configuration/01234567-89ab-cdef-0123-456789abcdef" \
   -H "Authorization: Bearer YOUR_JWT_TOKEN"
 ```
 
@@ -265,15 +258,51 @@ HTTP/1.1 204 No Content
 
 ```typescript
 interface ConfigurationResponseDto {
-  id: string;                    // UUID v7
-  tenantId: string;             // UUID of the tenant
-  projectId: string;            // UUID of the project
-  name: string;                 // Configuration name (max 255 chars)
-  environmentId: string;        // Environment UUID
-  description: string | null;   // Optional description (max 1000 chars)
-  value: Record<string, any>;   // JSON configuration data
-  createdAt: string;            // ISO timestamp
-  updatedAt: string | null;     // ISO timestamp of last update
+  id: string & IsUUID;                    // UUID v7
+  tenantId: tenantId & IsUUID;           // UUID of the tenant
+  projectId: string & IsUUID;            // UUID of the project
+  name: string;                          // Configuration name (max 255 chars)
+  environmentId: string & IsUUID;        // Environment UUID
+  description: string | null;           // Optional description (max 1000 chars)
+  value: Record<string, any>;           // JSON configuration data
+  createdAt: Date;                      // ISO timestamp
+  updatedAt: Date | null;               // ISO timestamp of last update
+}
+```
+
+### Request DTOs
+
+#### CreateConfigurationDto
+
+```typescript
+interface CreateConfigurationDto {
+  projectId: string & IsUUID;           // Required: Project UUID
+  name: string & (MinLen<1> & MaxLen<255>); // Required: Configuration name
+  environmentId: string & IsUUID;       // Required: Environment UUID
+  description?: string & MaxLen<1000>;  // Optional: Description
+  value: Record<string, any>;           // Required: JSON configuration data
+}
+```
+
+#### ListConfigurationsDto
+
+```typescript
+interface ListConfigurationsDto {
+  page?: Query<number & (Min<1> & Max<100>)>; // Optional: Page number
+  projectId?: Query<string & IsUUID>;         // Optional: Filter by project
+  environmentId?: Query<string & IsUUID>;     // Optional: Filter by environment
+}
+```
+
+#### UpdateConfigurationDto
+
+```typescript
+interface UpdateConfigurationDto {
+  id: string & IsUUID;                  // Required: Configuration ID
+  name: string & (MinLen<1> & MaxLen<255>); // Required: Configuration name
+  environmentId: string & IsUUID;       // Required: Environment UUID
+  description?: string & MaxLen<1000>;  // Optional: Description
+  value: Record<string, any>;           // Required: JSON configuration data
 }
 ```
 
@@ -297,10 +326,18 @@ The service uses role-based permissions with the following scopes:
 
 ## Validation Rules
 
+### UUID Validation
+
+All ID fields use `IsUUID` validation with the pattern:
+
+```regex
+^[0-9a-f]{8}-[0-9a-f]{4}-[0-7][0-9a-f]{3}-[089ab][0-9a-f]{3}-[0-9a-f]{12}$
+```
+
 ### Configuration Name
 
-- Required for creation
-- Maximum 255 characters
+- Required for creation and updates
+- Minimum 1 character, maximum 255 characters
 - Must be unique per project and environment (case-sensitive)
 
 ### Environment ID
@@ -310,11 +347,21 @@ The service uses role-based permissions with the following scopes:
 - References the environment record
 - Used to enforce tenant isolation and access control
 
+### Description
+
+- Optional field
+- Maximum 1000 characters when provided
+
 ### Configuration Value
 
 - Must be a valid JSON object
 - Automatically validated on create/update operations
 - Stored as JSONB for efficient querying
+
+### Pagination
+
+- Page parameter must be between 1 and 100
+- Defaults to page 1 if not specified
 
 ### Unique Constraint
 
@@ -334,6 +381,13 @@ The service uses role-based permissions with the following scopes:
 {
   "code": "invalid_argument",
   "message": "Invalid JSON in configuration value"
+}
+```
+
+```json
+{
+  "code": "invalid_argument", 
+  "message": "Invalid UUID format"
 }
 ```
 
@@ -370,22 +424,6 @@ The service uses role-based permissions with the following scopes:
 {
   "code": "already_exists",
   "message": "Configuration with this name and environment already exists for this project"
-}
-```
-
-### Environment Validation Errors
-
-```json
-{
-  "code": "invalid_argument",
-  "message": "environment cannot be empty or whitespace only"
-}
-```
-
-```json
-{
-  "code": "invalid_argument",
-  "message": "environment cannot exceed 50 characters"
 }
 ```
 
