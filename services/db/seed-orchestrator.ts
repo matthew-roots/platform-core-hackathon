@@ -9,6 +9,7 @@ import {
   UserSeeder,
   TenantSeeder,
   ProjectSeeder,
+  FlowSeeder,
   ApiKeySeeder,
   UserTenantSeeder,
   PersistenceSeeder,
@@ -88,6 +89,14 @@ export class SeedOrchestrator {
       const { test: projects } = await projectSeeder.run();
 
       // 9. API Keys (needs tenants, projects, and permissions)
+      // 7. Flows (needs tenants and projects)
+      const flowSeeder = new FlowSeeder(this.prisma, config);
+      flowSeeder.setTenants(tenants);
+      flowSeeder.setProjects(projects);
+      const { base: flows, test: testFlows } = await flowSeeder.run();
+      const allFlows = [...flows, ...testFlows];
+
+      // 8. API Keys (needs tenants, projects, and permissions)
       const apiKeySeeder = new ApiKeySeeder(this.prisma, config);
       apiKeySeeder.setTenants(tenants);
       apiKeySeeder.setProjects(projects);
@@ -95,6 +104,7 @@ export class SeedOrchestrator {
       const { test: apiKeys } = await apiKeySeeder.run();
 
       // 10. User-Tenant relationships (needs users, tenants, permissions, and roles)
+      // 9. User-Tenant relationships (needs users, tenants, permissions, and roles)
       const userTenantSeeder = new UserTenantSeeder(this.prisma, config);
       userTenantSeeder.setUsers(allUsers);
       userTenantSeeder.setTenants(tenants);
@@ -102,7 +112,7 @@ export class SeedOrchestrator {
       userTenantSeeder.setRoles(allRoles);
       const { test: userTenantRelations } = await userTenantSeeder.run();
 
-      // 9. Persistence layer data (needs tenants and flow execution structures)
+      // 10. Persistence layer data (needs tenants and flow execution structures)
       let persistenceData: any[] = [];
       try {
         const persistenceSeeder = new PersistenceSeeder(this.prisma, config);
@@ -147,6 +157,7 @@ export class SeedOrchestrator {
           tenants: tenants.length,
           roles: allRoles.length,
           projects: projects.length,
+          flows: allFlows.length,
           apiKeys: apiKeys.length,
           userTenantRelations: userTenantRelations.length,
           persistenceData: persistenceData.length,
@@ -178,6 +189,8 @@ export class SeedOrchestrator {
       await this.prisma.item.deleteMany({});
       await this.prisma.stepExecution.deleteMany({});
       await this.prisma.flowExecution.deleteMany({});
+
+      await this.prisma.flow.deleteMany({});
 
       // Then clear existing data
       // Work item related tables first

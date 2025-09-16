@@ -18,8 +18,13 @@ ADD COLUMN     "processed_at" TIMESTAMPTZ(6),
 ADD COLUMN     "step_execution_id" UUID,
 ADD COLUMN     "type" VARCHAR(100);
 
+-- AlterTable
+ALTER TABLE "workflow"."flows" ADD COLUMN     "projectId" UUID,
+ADD COLUMN     "projectTenantId" UUID,
+ADD COLUMN     "tenantId" UUID;
+
 -- CreateTable
-CREATE TABLE "tenant"."flow_executions" (
+CREATE TABLE "workflow"."flow_executions" (
     "id" UUID NOT NULL,
     "tenant_id" UUID NOT NULL,
     "flow_id" UUID NOT NULL,
@@ -40,7 +45,7 @@ CREATE TABLE "tenant"."flow_executions" (
 );
 
 -- CreateTable
-CREATE TABLE "tenant"."step_executions" (
+CREATE TABLE "workflow"."step_executions" (
     "id" UUID NOT NULL,
     "tenant_id" UUID NOT NULL,
     "flow_execution_id" UUID NOT NULL,
@@ -82,26 +87,6 @@ CREATE TABLE "tenant"."flow_logs" (
     "created_at" TIMESTAMPTZ(6) NOT NULL DEFAULT CURRENT_TIMESTAMP,
 
     CONSTRAINT "flow_logs_pkey" PRIMARY KEY ("id")
-);
-
--- CreateTable
-CREATE TABLE "tenant"."flows" (
-    "id" UUID NOT NULL,
-    "tenant_id" UUID NOT NULL,
-    "project_id" UUID NOT NULL,
-    "name" VARCHAR(255) NOT NULL,
-    "description" TEXT,
-    "version" VARCHAR(50) NOT NULL,
-    "status" VARCHAR(50) NOT NULL,
-    "definition" JSONB NOT NULL,
-    "created_at" TIMESTAMPTZ(6) NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    "created_by" UUID NOT NULL,
-    "updated_at" TIMESTAMPTZ(6),
-    "updated_by" UUID,
-    "deleted_at" TIMESTAMPTZ(6),
-    "deleted_by" UUID,
-
-    CONSTRAINT "flows_pkey" PRIMARY KEY ("id")
 );
 
 -- CreateTable
@@ -229,22 +214,22 @@ CREATE TABLE "workflow"."checkpoints" (
 );
 
 -- CreateIndex
-CREATE INDEX "flow_executions_status_started_at_idx" ON "tenant"."flow_executions"("status", "started_at");
+CREATE INDEX "flow_executions_status_started_at_idx" ON "workflow"."flow_executions"("status", "started_at");
 
 -- CreateIndex
-CREATE INDEX "flow_executions_temporal_workflow_id_idx" ON "tenant"."flow_executions"("temporal_workflow_id");
+CREATE INDEX "flow_executions_temporal_workflow_id_idx" ON "workflow"."flow_executions"("temporal_workflow_id");
 
 -- CreateIndex
-CREATE INDEX "flow_executions_tenant_id_flow_id_idx" ON "tenant"."flow_executions"("tenant_id", "flow_id");
+CREATE INDEX "flow_executions_tenant_id_flow_id_idx" ON "workflow"."flow_executions"("tenant_id", "flow_id");
 
 -- CreateIndex
-CREATE INDEX "step_executions_flow_execution_id_idx" ON "tenant"."step_executions"("flow_execution_id");
+CREATE INDEX "step_executions_flow_execution_id_idx" ON "workflow"."step_executions"("flow_execution_id");
 
 -- CreateIndex
-CREATE INDEX "step_executions_step_name_status_idx" ON "tenant"."step_executions"("step_name", "status");
+CREATE INDEX "step_executions_step_name_status_idx" ON "workflow"."step_executions"("step_name", "status");
 
 -- CreateIndex
-CREATE INDEX "step_executions_tenant_id_idx" ON "tenant"."step_executions"("tenant_id");
+CREATE INDEX "step_executions_tenant_id_idx" ON "workflow"."step_executions"("tenant_id");
 
 -- CreateIndex
 CREATE INDEX "flow_logs_category_timestamp_idx" ON "tenant"."flow_logs"("category", "timestamp");
@@ -269,12 +254,6 @@ CREATE INDEX "flow_logs_tenant_id_timestamp_idx" ON "tenant"."flow_logs"("tenant
 
 -- CreateIndex
 CREATE INDEX "flow_logs_trace_id_span_id_idx" ON "tenant"."flow_logs"("trace_id", "span_id");
-
--- CreateIndex
-CREATE INDEX "flows_tenant_id_project_id_idx" ON "tenant"."flows"("tenant_id", "project_id");
-
--- CreateIndex
-CREATE UNIQUE INDEX "flows_tenant_id_name_version_deleted_at_key" ON "tenant"."flows"("tenant_id", "name", "version", "deleted_at");
 
 -- CreateIndex
 CREATE INDEX "log_metrics_flow_execution_id_metric_type_timestamp_idx" ON "tenant"."log_metrics"("flow_execution_id", "metric_type", "timestamp");
@@ -382,43 +361,37 @@ CREATE INDEX "items_tenant_id_type_status_created_at_idx" ON "item"."items"("ten
 CREATE INDEX "items_flow_execution_id_step_execution_id_created_at_idx" ON "item"."items"("flow_execution_id", "step_execution_id", "created_at");
 
 -- AddForeignKey
-ALTER TABLE "tenant"."flow_executions" ADD CONSTRAINT "flow_executions_tenant_id_fkey" FOREIGN KEY ("tenant_id") REFERENCES "tenant"."tenants"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE "workflow"."flow_executions" ADD CONSTRAINT "flow_executions_tenant_id_fkey" FOREIGN KEY ("tenant_id") REFERENCES "tenant"."tenants"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
 
 -- AddForeignKey
-ALTER TABLE "tenant"."flow_executions" ADD CONSTRAINT "flow_executions_flow_id_fkey" FOREIGN KEY ("flow_id") REFERENCES "tenant"."flows"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE "workflow"."flow_executions" ADD CONSTRAINT "flow_executions_flow_id_fkey" FOREIGN KEY ("flow_id") REFERENCES "workflow"."flows"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
 
 -- AddForeignKey
-ALTER TABLE "tenant"."step_executions" ADD CONSTRAINT "step_executions_tenant_id_fkey" FOREIGN KEY ("tenant_id") REFERENCES "tenant"."tenants"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE "workflow"."step_executions" ADD CONSTRAINT "step_executions_tenant_id_fkey" FOREIGN KEY ("tenant_id") REFERENCES "tenant"."tenants"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
 
 -- AddForeignKey
-ALTER TABLE "tenant"."step_executions" ADD CONSTRAINT "step_executions_flow_execution_id_fkey" FOREIGN KEY ("flow_execution_id") REFERENCES "tenant"."flow_executions"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE "workflow"."step_executions" ADD CONSTRAINT "step_executions_flow_execution_id_fkey" FOREIGN KEY ("flow_execution_id") REFERENCES "workflow"."flow_executions"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
 
 -- AddForeignKey
-ALTER TABLE "tenant"."flow_logs" ADD CONSTRAINT "flow_logs_flow_execution_id_fkey" FOREIGN KEY ("flow_execution_id") REFERENCES "tenant"."flow_executions"("id") ON DELETE SET NULL ON UPDATE CASCADE;
+ALTER TABLE "tenant"."flow_logs" ADD CONSTRAINT "flow_logs_flow_execution_id_fkey" FOREIGN KEY ("flow_execution_id") REFERENCES "workflow"."flow_executions"("id") ON DELETE SET NULL ON UPDATE CASCADE;
 
 -- AddForeignKey
-ALTER TABLE "tenant"."flow_logs" ADD CONSTRAINT "flow_logs_flow_id_fkey" FOREIGN KEY ("flow_id") REFERENCES "tenant"."flows"("id") ON DELETE SET NULL ON UPDATE CASCADE;
+ALTER TABLE "tenant"."flow_logs" ADD CONSTRAINT "flow_logs_flow_id_fkey" FOREIGN KEY ("flow_id") REFERENCES "workflow"."flows"("id") ON DELETE SET NULL ON UPDATE CASCADE;
 
 -- AddForeignKey
-ALTER TABLE "tenant"."flow_logs" ADD CONSTRAINT "flow_logs_step_execution_id_fkey" FOREIGN KEY ("step_execution_id") REFERENCES "tenant"."step_executions"("id") ON DELETE SET NULL ON UPDATE CASCADE;
+ALTER TABLE "tenant"."flow_logs" ADD CONSTRAINT "flow_logs_step_execution_id_fkey" FOREIGN KEY ("step_execution_id") REFERENCES "workflow"."step_executions"("id") ON DELETE SET NULL ON UPDATE CASCADE;
 
 -- AddForeignKey
-ALTER TABLE "tenant"."flows" ADD CONSTRAINT "flows_tenant_id_fkey" FOREIGN KEY ("tenant_id") REFERENCES "tenant"."tenants"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE "tenant"."log_metrics" ADD CONSTRAINT "log_metrics_flow_execution_id_fkey" FOREIGN KEY ("flow_execution_id") REFERENCES "workflow"."flow_executions"("id") ON DELETE SET NULL ON UPDATE CASCADE;
 
 -- AddForeignKey
-ALTER TABLE "tenant"."flows" ADD CONSTRAINT "flows_tenant_id_project_id_fkey" FOREIGN KEY ("tenant_id", "project_id") REFERENCES "tenant"."projects"("tenant_id", "id") ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE "tenant"."log_metrics" ADD CONSTRAINT "log_metrics_flow_id_fkey" FOREIGN KEY ("flow_id") REFERENCES "workflow"."flows"("id") ON DELETE SET NULL ON UPDATE CASCADE;
 
 -- AddForeignKey
-ALTER TABLE "tenant"."log_metrics" ADD CONSTRAINT "log_metrics_flow_execution_id_fkey" FOREIGN KEY ("flow_execution_id") REFERENCES "tenant"."flow_executions"("id") ON DELETE SET NULL ON UPDATE CASCADE;
+ALTER TABLE "item"."items" ADD CONSTRAINT "items_flow_execution_id_fkey" FOREIGN KEY ("flow_execution_id") REFERENCES "workflow"."flow_executions"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 
 -- AddForeignKey
-ALTER TABLE "tenant"."log_metrics" ADD CONSTRAINT "log_metrics_flow_id_fkey" FOREIGN KEY ("flow_id") REFERENCES "tenant"."flows"("id") ON DELETE SET NULL ON UPDATE CASCADE;
-
--- AddForeignKey
-ALTER TABLE "item"."items" ADD CONSTRAINT "items_flow_execution_id_fkey" FOREIGN KEY ("flow_execution_id") REFERENCES "tenant"."flow_executions"("id") ON DELETE CASCADE ON UPDATE CASCADE;
-
--- AddForeignKey
-ALTER TABLE "item"."items" ADD CONSTRAINT "items_step_execution_id_fkey" FOREIGN KEY ("step_execution_id") REFERENCES "tenant"."step_executions"("id") ON DELETE SET NULL ON UPDATE CASCADE;
+ALTER TABLE "item"."items" ADD CONSTRAINT "items_step_execution_id_fkey" FOREIGN KEY ("step_execution_id") REFERENCES "workflow"."step_executions"("id") ON DELETE SET NULL ON UPDATE CASCADE;
 
 -- AddForeignKey
 ALTER TABLE "workflow"."documents" ADD CONSTRAINT "documents_item_id_fkey" FOREIGN KEY ("item_id") REFERENCES "item"."items"("id") ON DELETE CASCADE ON UPDATE CASCADE;
@@ -427,10 +400,10 @@ ALTER TABLE "workflow"."documents" ADD CONSTRAINT "documents_item_id_fkey" FOREI
 ALTER TABLE "workflow"."documents" ADD CONSTRAINT "documents_tenant_id_fkey" FOREIGN KEY ("tenant_id") REFERENCES "tenant"."tenants"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
 
 -- AddForeignKey
-ALTER TABLE "workflow"."documents" ADD CONSTRAINT "documents_flow_execution_id_fkey" FOREIGN KEY ("flow_execution_id") REFERENCES "tenant"."flow_executions"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+ALTER TABLE "workflow"."documents" ADD CONSTRAINT "documents_flow_execution_id_fkey" FOREIGN KEY ("flow_execution_id") REFERENCES "workflow"."flow_executions"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 
 -- AddForeignKey
-ALTER TABLE "workflow"."documents" ADD CONSTRAINT "documents_step_execution_id_fkey" FOREIGN KEY ("step_execution_id") REFERENCES "tenant"."step_executions"("id") ON DELETE SET NULL ON UPDATE CASCADE;
+ALTER TABLE "workflow"."documents" ADD CONSTRAINT "documents_step_execution_id_fkey" FOREIGN KEY ("step_execution_id") REFERENCES "workflow"."step_executions"("id") ON DELETE SET NULL ON UPDATE CASCADE;
 
 -- AddForeignKey
 ALTER TABLE "workflow"."fields" ADD CONSTRAINT "fields_document_id_fkey" FOREIGN KEY ("document_id") REFERENCES "workflow"."documents"("id") ON DELETE CASCADE ON UPDATE CASCADE;
@@ -448,13 +421,19 @@ ALTER TABLE "workflow"."artifacts" ADD CONSTRAINT "artifacts_item_id_fkey" FOREI
 ALTER TABLE "workflow"."artifacts" ADD CONSTRAINT "artifacts_document_id_fkey" FOREIGN KEY ("document_id") REFERENCES "workflow"."documents"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 
 -- AddForeignKey
-ALTER TABLE "workflow"."artifacts" ADD CONSTRAINT "artifacts_flow_execution_id_fkey" FOREIGN KEY ("flow_execution_id") REFERENCES "tenant"."flow_executions"("id") ON DELETE SET NULL ON UPDATE CASCADE;
+ALTER TABLE "workflow"."artifacts" ADD CONSTRAINT "artifacts_flow_execution_id_fkey" FOREIGN KEY ("flow_execution_id") REFERENCES "workflow"."flow_executions"("id") ON DELETE SET NULL ON UPDATE CASCADE;
 
 -- AddForeignKey
-ALTER TABLE "workflow"."artifacts" ADD CONSTRAINT "artifacts_step_execution_id_fkey" FOREIGN KEY ("step_execution_id") REFERENCES "tenant"."step_executions"("id") ON DELETE SET NULL ON UPDATE CASCADE;
+ALTER TABLE "workflow"."artifacts" ADD CONSTRAINT "artifacts_step_execution_id_fkey" FOREIGN KEY ("step_execution_id") REFERENCES "workflow"."step_executions"("id") ON DELETE SET NULL ON UPDATE CASCADE;
 
 -- AddForeignKey
-ALTER TABLE "workflow"."checkpoints" ADD CONSTRAINT "checkpoints_flow_execution_id_fkey" FOREIGN KEY ("flow_execution_id") REFERENCES "tenant"."flow_executions"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+ALTER TABLE "workflow"."checkpoints" ADD CONSTRAINT "checkpoints_flow_execution_id_fkey" FOREIGN KEY ("flow_execution_id") REFERENCES "workflow"."flow_executions"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 
 -- AddForeignKey
-ALTER TABLE "workflow"."checkpoints" ADD CONSTRAINT "checkpoints_step_execution_id_fkey" FOREIGN KEY ("step_execution_id") REFERENCES "tenant"."step_executions"("id") ON DELETE SET NULL ON UPDATE CASCADE;
+ALTER TABLE "workflow"."checkpoints" ADD CONSTRAINT "checkpoints_step_execution_id_fkey" FOREIGN KEY ("step_execution_id") REFERENCES "workflow"."step_executions"("id") ON DELETE SET NULL ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "workflow"."flows" ADD CONSTRAINT "flows_tenantId_fkey" FOREIGN KEY ("tenantId") REFERENCES "tenant"."tenants"("id") ON DELETE SET NULL ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "workflow"."flows" ADD CONSTRAINT "flows_projectTenantId_projectId_fkey" FOREIGN KEY ("projectTenantId", "projectId") REFERENCES "tenant"."projects"("tenant_id", "id") ON DELETE SET NULL ON UPDATE CASCADE;

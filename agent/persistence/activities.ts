@@ -1,4 +1,10 @@
-import { PrismaClient } from '@prisma/client';
+import { PrismaClient } from './client/client';
+import * as dotenv from 'dotenv';
+import * as crypto from 'crypto';
+
+// Load environment variables from .env file
+dotenv.config();
+
 // Using console.log instead of Encore logger since this is now in agent/
 const log = {
   info: (message: string, data?: any) => console.log(`[INFO] ${message}`, data || ''),
@@ -25,7 +31,17 @@ let persistenceService: PersistenceService;
 function getPersistenceService(): PersistenceService {
   if (!persistenceService) {
     if (!prismaClient) {
-      prismaClient = new PrismaClient();
+      prismaClient = new PrismaClient({
+        datasources: {
+          db: {
+            url: process.env.DATABASE_URL
+          }
+        }
+      });
+      
+      log.info('Prisma client initialized', { 
+        databaseUrl: process.env.DATABASE_URL?.replace(/:[^@]+@/, ':***@') 
+      });
     }
     
     const config: PersistenceConfig = {
@@ -46,6 +62,139 @@ export async function recordFlowExecutionStart(data: FlowExecutionData): Promise
   const service = getPersistenceService();
   await service.recordFlowExecutionStart(data);
   log.info('Activity: recordFlowExecutionStart completed', { flowExecutionId: data.id });
+}
+
+// Activities expected by PersistenceWorkflow - map to existing flow/step execution functions
+export async function persistWorkflowLifecycle(events: any[]): Promise<void> {
+  log.info('Activity: persistWorkflowLifecycle', { eventCount: events.length });
+  
+  const service = getPersistenceService();
+  
+  for (const event of events) {
+    try {
+      // Map workflow lifecycle events to flow execution records
+      if (event.event_type === 'workflow_start') {
+        // Read tenant_id and flow_id from event level
+        const tenant_id = event.tenant_id;
+        const flow_id = event.flow_id;
+        
+        if (!tenant_id) {
+          throw new Error(`Missing required tenant_id in workflow lifecycle event for workflow ${event.workflow_id}`);
+        }
+        if (!flow_id) {
+          throw new Error(`Missing required flow_id in workflow lifecycle event for workflow ${event.workflow_id}`);
+        }
+        
+        // Check if flow_execution_id is provided in metadata, otherwise generate a new UUID
+        let flow_execution_id = event.metadata?.flow_execution_id;
+        if (!flow_execution_id) {
+          // Generate a proper UUID for flow execution
+          flow_execution_id = crypto.randomUUID();
+          log.info('Generated flow_execution_id', { 
+            workflow_id: event.workflow_id,
+            flow_execution_id: flow_execution_id 
+          });
+        }
+        
+        const flowData: FlowExecutionData = {
+          id: flow_execution_id,  // Use the UUID, not the workflow_id
+          tenantId: tenant_id,
+          flowId: flow_id,
+          status: 'running',
+          input: event.data?.input_args || {},
+          runId: event.data?.run_id
+        };
+        await service.recordFlowExecutionStart(flowData);
+      } else if (event.event_type === 'workflow_complete') {
+        // Try to get flow_execution_id from metadata, otherwise we can't process this event properly
+        const flow_execution_id = event.metadata?.flow_execution_id;
+        if (flow_execution_id) {
+          await service.recordFlowExecutionComplete(
+            flow_execution_id, 
+            event.data?.result
+          );
+        } else {
+          log.warn('No flow_execution_id for workflow_complete event, skipping', { 
+            workflow_id: event.workflow_id 
+          });
+        }
+      } else if (event.event_type === 'workflow_error') {
+        // Try to get flow_execution_id from metadata, otherwise we can't process this event properly
+        const flow_execution_id = event.metadata?.flow_execution_id;
+        if (flow_execution_id) {
+          await service.recordFlowExecutionError(
+            flow_execution_id,
+            event.data?.error
+          );
+        } else {
+          log.warn('No flow_execution_id for workflow_error event, skipping', { 
+            workflow_id: event.workflow_id 
+          });
+        }
+      }
+    } catch (error) {
+      log.error('Failed to persist workflow lifecycle event', { event, error });
+    }
+  }
+}
+
+export async function persistStepLifecycle(events: any[]): Promise<void> {
+  log.info('Activity: persistStepLifecycle', { eventCount: events.length });
+  
+  const service = getPersistenceService();
+  
+  for (const event of events) {
+    try {
+      // Map step lifecycle events to step execution records
+      const stepData: StepExecutionData = {
+        id: event.step_id || `${event.workflow_id}-${event.event_type}-${Date.now()}`,
+        flowExecutionId: event.workflow_id,
+        stepName: event.step_id || event.event_type,
+        status: event.status || 'active',
+        startTime: new Date(event.timestamp || Date.now()),
+        input: event.metadata?.data?.input_args || {},
+        output: event.metadata?.data?.result,
+        error: event.metadata?.data?.error,
+        metadata: event.metadata
+      };
+      
+      await service.recordStepExecution(stepData);
+    } catch (error) {
+      log.error('Failed to persist step lifecycle event', { event, error });
+    }
+  }
+}
+
+export async function createRelationships(relationships: any[]): Promise<any> {
+  log.info('Activity: createRelationships', { count: relationships.length });
+  
+  // Relationships are already established through foreign keys when entities are created
+  // This activity processes the relationship metadata to ensure proper linking
+  const processed = [];
+  const errors = [];
+  
+  for (const rel of relationships) {
+    try {
+      // Log the relationship for tracking
+      log.info('Processing relationship', {
+        parent_id: rel.parent_id,
+        parent_type: rel.parent_type,
+        child_id: rel.child_id,
+        child_type: rel.child_type
+      });
+      
+      // The actual foreign key relationships are set when persisting the entities
+      // For example:
+      // - Fields have documentId when linked to documents
+      // - Documents have itemId when linked to items
+      // - StepExecutions have flowExecutionId
+      processed.push(rel);
+    } catch (error) {
+      errors.push({ item: rel, error: String(error) });
+    }
+  }
+  
+  return { processed, errors };
 }
 
 export async function recordFlowExecutionComplete(id: string, output?: any): Promise<void> {
@@ -242,6 +391,9 @@ export const persistenceActivities = {
   recordFlowExecutionComplete,
   recordFlowExecutionError,
   recordStepExecution,
+  persistWorkflowLifecycle,
+  persistStepLifecycle,
+  createRelationships,
   
   // Entity persistence
   persistItems,

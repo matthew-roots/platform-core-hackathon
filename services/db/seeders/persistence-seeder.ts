@@ -137,7 +137,7 @@ export class PersistenceSeeder extends BaseSeeder {
       data: {
         id: this.generateUUID(),
         tenantId: tenant.id,
-        flowId: this.generateUUID(),
+        flowId: "2f96fac5-b95b-43dd-883a-339cb4311eb9", // Use seeded flow ID (valid UUID)
         status: isCompleted ? 'completed' : isFailed ? 'failed' : faker.helpers.arrayElement(['running', 'paused', 'waiting']),
         startedAt,
         completedAt,
