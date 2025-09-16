@@ -11,9 +11,9 @@ import { VariableEncryption } from "./azure-encryption.utils";
 import { logger } from "@azure/identity";
 import { IsUUID } from "@/types/validations";
 
-// Internal type that includes varId for tracking
+// Internal type that includes id for tracking
 interface ResolvedVariableWithId extends ResolvedVariableDto {
-  varId: string & IsUUID;
+  id: string & IsUUID;
 }
 
 /**
@@ -125,16 +125,16 @@ export class VariablePrecedenceResolver {
         log.debug("Resolving against scope", { scope, variables });
         // Add variables that haven't been set by higher precedence
         for (const variable of variables) {
-          if (!(variable.varId in resolved)) {
-            // Extract the DTO without varId for the response
-            const { varId, ...dto } = variable;
-            resolved[variable.varId] = dto;
+          if (!(variable.id in resolved)) {
+            // Extract the DTO without id for the response
+            const { id, ...dto } = variable;
+            resolved[variable.id] = dto;
           }
         }
       }
 
       const response: ResolveVariablesResponseDto = {
-        envId: request.environmentId,
+        environmentId: request.environmentId,
         resolved,
         precedence: scopes,
       };
@@ -231,7 +231,7 @@ export class VariablePrecedenceResolver {
         );
 
         resolved.push({
-          varId: variable.VarId,
+          id: variable.VarId,
           name: variableName,
           resolvedValue: decryptedValue,
           resolvedScope: scope as VariableScope,

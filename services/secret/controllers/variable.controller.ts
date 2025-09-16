@@ -1,8 +1,8 @@
 import { APIError } from "encore.dev/api";
 import log from "encore.dev/log";
+import type { UpsertVariableRequestDto } from "../dto/upsert-variable.dto";
 import type { ResolveVariablesRequestDto } from "../dto/resolve-variables.dto";
 import type { ResolveVariablesResponseDto } from "../dto/resolve-variables-response.dto";
-import type { VariableScope } from "../dto/variable-scope.dto";
 import type { ListVariablesRequestDto } from "../dto/list-variables.dto";
 import type { VariableResponseDto } from "../dto/variable-response.dto";
 import type { PaginatedListResponse } from "@roots-ai/platform-types/responses";
@@ -24,16 +24,9 @@ export class VariableController {
   /**
    * Create or update an environment variable
    */
-  static async upsertVariable(req: {
-    environmentId: string;
-    scope: VariableScope;
-    key: string;
-    value: string;
-    workspaceId?: string;
-    projectId?: string;
-    flowId?: string;
-    createdBy: string;
-  }): Promise<VariableResponseDto> {
+  static async upsertVariable(
+    req: UpsertVariableRequestDto,
+  ): Promise<VariableResponseDto> {
     try {
       // Extract auth data for tenantId
       const authData = getAuthDataOrThrow();
@@ -128,7 +121,7 @@ export class VariableController {
         FlowId: req.flowId,
         ValueEnc: encryptedValue,
         Version: 1,
-        CreatedBy: req.createdBy,
+        CreatedBy: authData.userID,
         CreatedAt: new Date(),
       };
 
@@ -141,13 +134,16 @@ export class VariableController {
       });
 
       return {
-        varId: result.VarId,
+        id: result.VarId,
         scope: result.Scope,
         key: req.key,
         workspaceId: result.WorkspaceId,
         projectId: result.ProjectId,
         flowId: result.FlowId,
         createdBy: result.CreatedBy,
+        createdAt: result.CreatedAt,
+        updatedAt: null,
+        updatedBy: null,
         success: true,
         version: result.Version,
       };
@@ -207,13 +203,16 @@ export class VariableController {
         (variable): VariableResponseDto => {
           const key = variable.RowKey.split(":")[1];
           return {
-            varId: variable.VarId,
+            id: variable.VarId,
             scope: variable.Scope,
             key,
             workspaceId: variable.WorkspaceId,
             projectId: variable.ProjectId,
             flowId: variable.FlowId,
             createdBy: variable.CreatedBy,
+            createdAt: variable.CreatedAt,
+            updatedAt: null,
+            updatedBy: null,
             success: true,
             version: variable.Version,
           };
@@ -318,7 +317,7 @@ export class VariableController {
 
       log.info("Variables resolved successfully", {
         environmentId: req.environmentId,
-        envId: response.envId,
+        responseEnvironmentId: response.environmentId,
       });
 
       return response;

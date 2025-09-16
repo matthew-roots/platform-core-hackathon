@@ -1,14 +1,13 @@
-import { IsUUID } from "@/types/validations";
+import { BaseModel } from "@roots-ai/platform-types/base-models";
 import type { VariableScope } from "./variable-scope.dto";
 
-export interface VariableResponseDto {
-  varId: string & IsUUID;
+export interface VariableResponseDto extends BaseModel {
+  id: string;
   scope: VariableScope;
   key: string;
-  workspaceId?: string & IsUUID;
-  projectId?: string & IsUUID;
-  flowId?: string & IsUUID;
-  createdBy: string & IsUUID;
+  workspaceId?: string;
+  projectId?: string;
+  flowId?: string;
   success: boolean;
   version: number;
 }

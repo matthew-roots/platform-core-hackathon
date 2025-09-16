@@ -1,9 +1,7 @@
-import { IsUUID } from "@/types/validations";
+import { BaseModel } from "@roots-ai/platform-types/base-models";
 
-export interface EnvironmentResponseDto {
-  environmentId: string & IsUUID;
+export interface EnvironmentResponseDto extends BaseModel {
+  id: string;
   name: string;
   description?: string;
-  createdBy: string & IsUUID;
-  createdAt: string;
 }

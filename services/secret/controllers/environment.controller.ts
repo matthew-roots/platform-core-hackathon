@@ -20,9 +20,10 @@ export class EnvironmentController {
     req: CreateEnvironmentRequestDto,
   ): Promise<{ success: boolean; environmentId: string }> {
     try {
-      // Extract auth data for tenantId
+      // Extract auth data for tenantId and createdBy
       const authData = getAuthDataOrThrow();
       const tenantId = authData.tenantId;
+      const createdBy = authData.userID;
 
       // Initialize table client
       const tableClient = new AzureTableStorageClient();
@@ -59,7 +60,7 @@ export class EnvironmentController {
         TenantId: tenantId,
         EnvironmentId: environmentId,
         Name: req.name,
-        CreatedBy: req.createdBy,
+        CreatedBy: createdBy,
         CreatedAt: new Date(),
       });
 
@@ -116,11 +117,13 @@ export class EnvironmentController {
 
       const environments = result.environments.map(
         (env): EnvironmentResponseDto => ({
-          environmentId: env.EnvironmentId,
+          id: env.EnvironmentId,
           name: env.Name,
           description: env.Description,
           createdBy: env.CreatedBy,
-          createdAt: env.CreatedAt.toISOString(),
+          createdAt: env.CreatedAt,
+          updatedAt: null,
+          updatedBy: null,
         }),
       );
 
@@ -171,11 +174,13 @@ export class EnvironmentController {
 
     // Convert to response DTO
     const response: EnvironmentResponseDto = {
-      environmentId: environment.RowKey,
+      id: environment.EnvironmentId,
       name: environment.Name,
       description: environment.Description,
       createdBy: environment.CreatedBy,
-      createdAt: environment.CreatedAt.toISOString(),
+      createdAt: environment.CreatedAt,
+      updatedAt: null,
+      updatedBy: null,
     };
 
     return response;
@@ -241,11 +246,13 @@ export class EnvironmentController {
 
     // Convert to response DTO
     const response: EnvironmentResponseDto = {
-      environmentId: result.RowKey,
+      id: result.EnvironmentId,
       name: result.Name,
       description: result.Description,
       createdBy: result.CreatedBy,
-      createdAt: result.CreatedAt.toISOString(),
+      createdAt: result.CreatedAt,
+      updatedAt: null,
+      updatedBy: null,
     };
 
     return response;
