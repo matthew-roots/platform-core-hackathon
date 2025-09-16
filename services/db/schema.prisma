@@ -1,13 +1,7 @@
-datasource db {
-  provider = "postgresql"
-  url      = env("CORE_DB_URL_SHADOW")
-  schemas  = ["identity", "permissions", "tenant", "workflows"]
-}
-
 generator client {
   provider        = "prisma-client"
   output          = "./client"
-  previewFeatures = ["relationJoins", "queryCompiler", "driverAdapters", "typedSql"]
+  previewFeatures = ["driverAdapters", "queryCompiler", "relationJoins", "typedSql"]
 }
 
 generator dbml {
@@ -16,39 +10,41 @@ generator dbml {
   outputName = "core.dbml"
 }
 
+datasource db {
+  provider = "postgresql"
+  url      = env("CORE_DB_URL_SHADOW")
+  schemas  = ["identity", "permissions", "tenant", "workflows"]
+}
+
 model ApiKey {
-  id           String    @default(uuid(7)) @db.Uuid
-  tenantId     String    @map("tenant_id") @db.Uuid
-  apiKeyPrefix String    @map("api_key_prefix") @db.VarChar(8)
-  apiKeyHash   String    @map("api_key_hash") @db.VarChar(60)
-  projectIds   String[]  @map("project_ids")
-  expiresAt    DateTime? @map("expires_at") @db.Timestamptz(6)
+  id           String             @default(uuid(7)) @db.Uuid
+  tenantId     String             @map("tenant_id") @db.Uuid
+  apiKeyPrefix String             @map("api_key_prefix") @db.VarChar(8)
+  apiKeyHash   String             @map("api_key_hash") @db.VarChar(60)
+  projectIds   String[]           @map("project_ids")
+  expiresAt    DateTime?          @map("expires_at") @db.Timestamptz(6)
+  createdAt    DateTime           @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy    String             @map("created_by") @db.Uuid
+  deletedAt    DateTime?          @map("deleted_at") @db.Timestamptz(6)
+  deletedBy    String?            @map("deleted_by") @db.Uuid
+  permissions  ApiKeyPermission[]
+  roles        ApiKeyRole[]
 
-  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
-  createdBy String    @map("created_by") @db.Uuid
-  deletedAt DateTime? @map("deleted_at") @db.Timestamptz(6)
-  deletedBy String?   @map("deleted_by") @db.Uuid
-
-  permissions ApiKeyPermission[]
-  roles       ApiKeyRole[]
-
-  @@id(name: "apiKeyId", [tenantId, id])
-  @@index([deletedAt, apiKeyPrefix, apiKeyHash], name: "IX_api_key_Lookup")
-  @@index([tenantId], name: "IX_api_keys_tenant")
+  @@id([tenantId, id], name: "apiKeyId")
+  @@index([deletedAt, apiKeyPrefix, apiKeyHash], map: "IX_api_key_Lookup")
+  @@index([tenantId], map: "IX_api_keys_tenant")
   @@map("api_keys")
   @@schema("identity")
 }
 
 model ApiKeyPermission {
-  apiKeyId     String @map("api_key_id") @db.Uuid
-  permissionId String @map("permission_id") @db.Uuid
-  tenantId     String @map("tenant_id") @db.Uuid
-
-  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
-  createdBy String   @map("created_by") @db.Uuid
-
-  apiKey     ApiKey     @relation(fields: [tenantId, apiKeyId], references: [tenantId, id], onDelete: Cascade)
-  permission Permission @relation(fields: [permissionId], references: [id], onDelete: Cascade)
+  apiKeyId     String     @map("api_key_id") @db.Uuid
+  permissionId String     @map("permission_id") @db.Uuid
+  tenantId     String     @map("tenant_id") @db.Uuid
+  createdAt    DateTime   @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy    String     @map("created_by") @db.Uuid
+  permission   Permission @relation(fields: [permissionId], references: [id], onDelete: Cascade)
+  apiKey       ApiKey     @relation(fields: [tenantId, apiKeyId], references: [tenantId, id], onDelete: Cascade)
 
   @@id([apiKeyId, tenantId, permissionId])
   @@map("api_key_permissions")
@@ -56,15 +52,13 @@ model ApiKeyPermission {
 }
 
 model ApiKeyRole {
-  apiKeyId String @map("api_key_id") @db.Uuid
-  tenantId String @map("tenant_id") @db.Uuid
-  roleId   String @map("role_id") @db.Uuid
-
+  apiKeyId  String   @map("api_key_id") @db.Uuid
+  tenantId  String   @map("tenant_id") @db.Uuid
+  roleId    String   @map("role_id") @db.Uuid
   createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
   createdBy String   @map("created_by") @db.Uuid
-
-  apiKey ApiKey @relation(fields: [tenantId, apiKeyId], references: [tenantId, id], onDelete: Cascade)
-  role   Role   @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  role      Role     @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  apiKey    ApiKey   @relation(fields: [tenantId, apiKeyId], references: [tenantId, id], onDelete: Cascade)
 
   @@id([apiKeyId, tenantId, roleId])
   @@map("api_key_roles")
@@ -72,18 +66,16 @@ model ApiKeyRole {
 }
 
 model IdentityProvider {
-  id         String   @id @default(uuid(7)) @db.Uuid
-  name       String   @db.VarChar(255)
-  domainHint String   @map("domain_hint") @db.VarChar(255)
-  hostnames  String[]
-
-  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
-  createdBy String    @map("created_by") @db.Uuid
-  updatedAt DateTime? @updatedAt @map("updated_at") @db.Timestamptz(6)
-  updatedBy String?   @map("updated_by") @db.Uuid
-  deletedAt DateTime? @map("deleted_at") @db.Timestamptz(6)
-  deletedBy String?   @map("deleted_by") @db.Uuid
-
+  id             String         @id @default(uuid(7)) @db.Uuid
+  name           String         @db.VarChar(255)
+  domainHint     String         @map("domain_hint") @db.VarChar(255)
+  hostnames      String[]
+  createdAt      DateTime       @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy      String         @map("created_by") @db.Uuid
+  updatedAt      DateTime?      @updatedAt @map("updated_at") @db.Timestamptz(6)
+  updatedBy      String?        @map("updated_by") @db.Uuid
+  deletedAt      DateTime?      @map("deleted_at") @db.Timestamptz(6)
+  deletedBy      String?        @map("deleted_by") @db.Uuid
   userIdentities UserIdentity[]
 
   @@unique([domainHint, deletedAt], name: "identityProviderDomainHintUnique", map: "identity_providers_domain_hint_unique")
@@ -93,16 +85,14 @@ model IdentityProvider {
 }
 
 model Permission {
-  id     String @id @default(uuid(7)) @db.Uuid
-  scope  String @db.VarChar(255)
-  action String @db.VarChar(255)
-
-  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
-  createdBy String   @map("created_by") @db.Uuid
-
+  id                String                 @id @default(uuid(7)) @db.Uuid
+  scope             String                 @db.VarChar(255)
+  action            String                 @db.VarChar(255)
+  createdAt         DateTime               @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy         String                 @map("created_by") @db.Uuid
+  apiKeyPermissions ApiKeyPermission[]
   roles             RolePermissions[]
   userPermissions   UserTenantPermission[]
-  apiKeyPermissions ApiKeyPermission[]
 
   @@unique([scope, action])
   @@map("permissions")
@@ -110,37 +100,33 @@ model Permission {
 }
 
 model Role {
-  id       String  @id @default(uuid(7)) @db.Uuid
-  tenantId String? @map("tenant_id") @db.Uuid
-  name     String  @db.VarChar(255)
-
-  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
-  createdBy String    @map("created_by") @db.Uuid
-  updatedAt DateTime? @updatedAt @map("updated_at") @db.Timestamptz(6)
-  updatedBy String?   @map("updated_by") @db.Uuid
-  deletedAt DateTime? @map("deleted_at") @db.Timestamptz(6)
-  deletedBy String?   @map("deleted_by") @db.Uuid
-
+  id          String            @id @default(uuid(7)) @db.Uuid
+  tenantId    String?           @map("tenant_id") @db.Uuid
+  name        String            @db.VarChar(255)
+  createdAt   DateTime          @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy   String            @map("created_by") @db.Uuid
+  updatedAt   DateTime?         @updatedAt @map("updated_at") @db.Timestamptz(6)
+  updatedBy   String?           @map("updated_by") @db.Uuid
+  deletedAt   DateTime?         @map("deleted_at") @db.Timestamptz(6)
+  deletedBy   String?           @map("deleted_by") @db.Uuid
+  apiKeyRoles ApiKeyRole[]
   permissions RolePermissions[]
   userRoles   UserTenantRole[]
-  apiKeyRoles ApiKeyRole[]
 
-  @@unique(name: "roleId", [tenantId, id])
+  @@unique([tenantId, id], name: "roleId")
   @@map("roles")
   @@schema("permissions")
 }
 
 model RolePermissions {
-  id           String  @default(uuid(7)) @db.Uuid
-  roleId       String  @map("role_id") @db.Uuid
-  tenantId     String? @map("tenant_id") @db.Uuid
-  permissionId String  @map("permission_id") @db.Uuid
-
-  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
-  createdBy String   @map("created_by") @db.Uuid
-
-  role       Role       @relation(fields: [roleId], references: [id], onDelete: Cascade)
-  permission Permission @relation(fields: [permissionId], references: [id], onDelete: Cascade)
+  id           String     @default(uuid(7)) @db.Uuid
+  roleId       String     @map("role_id") @db.Uuid
+  tenantId     String?    @map("tenant_id") @db.Uuid
+  permissionId String     @map("permission_id") @db.Uuid
+  createdAt    DateTime   @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy    String     @map("created_by") @db.Uuid
+  permission   Permission @relation(fields: [permissionId], references: [id], onDelete: Cascade)
+  role         Role       @relation(fields: [roleId], references: [id], onDelete: Cascade)
 
   @@id([id, roleId, permissionId])
   @@unique([tenantId, roleId, permissionId])
@@ -149,20 +135,18 @@ model RolePermissions {
 }
 
 model User {
-  id          String     @id @default(uuid(7)) @db.Uuid
-  firstName   String?    @map("first_name") @db.VarChar(255)
-  lastName    String?    @map("last_name") @db.VarChar(255)
-  email       String     @db.VarChar(255)
-  status      UserStatus @default(INVITED)
-  activatedAt DateTime?  @map("activated_at") @db.Timestamptz(6)
-
-  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
-  createdBy String    @map("created_by") @db.Uuid // Default to a system user
-  updatedAt DateTime? @updatedAt @map("updated_at") @db.Timestamptz(6)
-  updatedBy String?   @map("updated_by") @db.Uuid
-  deletedAt DateTime? @map("deleted_at") @db.Timestamptz(6)
-  deletedBy String?   @map("deleted_by") @db.Uuid
-
+  id          String                 @id @default(uuid(7)) @db.Uuid
+  firstName   String?                @map("first_name") @db.VarChar(255)
+  lastName    String?                @map("last_name") @db.VarChar(255)
+  email       String                 @db.VarChar(255)
+  status      UserStatus             @default(INVITED)
+  activatedAt DateTime?              @map("activated_at") @db.Timestamptz(6)
+  createdAt   DateTime               @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy   String                 @map("created_by") @db.Uuid
+  updatedAt   DateTime?              @updatedAt @map("updated_at") @db.Timestamptz(6)
+  updatedBy   String?                @map("updated_by") @db.Uuid
+  deletedAt   DateTime?              @map("deleted_at") @db.Timestamptz(6)
+  deletedBy   String?                @map("deleted_by") @db.Uuid
   identities  UserIdentity[]
   permissions UserTenantPermission[]
   roles       UserTenantRole[]
@@ -170,6 +154,282 @@ model User {
   @@unique([email, status, deletedAt], name: "userEmailUnique")
   @@map("users")
   @@schema("identity")
+}
+
+model UserIdentity {
+  id                     String           @id @default(uuid(7)) @db.Uuid
+  userId                 String           @map("user_id") @db.Uuid
+  identityProviderId     String           @map("identity_provider_id") @db.Uuid
+  identityProviderUserId String           @unique @map("identity_provider_user_id") @db.VarChar(255)
+  createdAt              DateTime         @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy              String           @map("created_by") @db.Uuid
+  deletedAt              DateTime?        @map("deleted_at") @db.Timestamptz(6)
+  deletedBy              String?          @map("deleted_by") @db.Uuid
+  identityProvider       IdentityProvider @relation(fields: [identityProviderId], references: [id])
+  user                   User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([identityProviderId, identityProviderUserId])
+  @@map("user_identities")
+  @@schema("identity")
+}
+
+model UserTenantPermission {
+  userId       String     @map("user_id") @db.Uuid
+  tenantId     String     @map("tenant_id") @db.Uuid
+  permissionId String     @map("permission_id") @db.Uuid
+  createdAt    DateTime   @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy    String     @map("created_by") @db.Uuid
+  permission   Permission @relation(fields: [permissionId], references: [id])
+  user         User       @relation(fields: [userId], references: [id])
+
+  @@id([userId, tenantId, permissionId])
+  @@map("user_tenant_permissions")
+  @@schema("permissions")
+}
+
+model UserTenantRole {
+  userId    String   @map("user_id") @db.Uuid
+  tenantId  String   @map("tenant_id") @db.Uuid
+  roleId    String   @map("role_id") @db.Uuid
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy String   @map("created_by") @db.Uuid
+  role      Role     @relation(fields: [roleId], references: [id])
+  user      User     @relation(fields: [userId], references: [id])
+
+  @@id([userId, tenantId, roleId])
+  @@map("user_tenant_roles")
+  @@schema("permissions")
+}
+
+model Tenant {
+  id        String        @id @default(uuid(7)) @db.Uuid
+  name      String        @db.VarChar(255)
+  createdAt DateTime      @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy String        @map("created_by") @db.Uuid
+  updatedAt DateTime?     @updatedAt @map("updated_at") @db.Timestamptz(6)
+  updatedBy String?       @map("updated_by") @db.Uuid
+  deletedAt DateTime?     @map("deleted_at") @db.Timestamptz(6)
+  deletedBy String?       @map("deleted_by") @db.Uuid
+  flows           flows[]
+  users           ProjectUser[]
+  projects        Project[]
+  flowExecutions  FlowExecution[]
+  stepExecutions  StepExecution[]
+  items           Item[]
+  documents       Document[]
+  fields          Field[]
+  artifacts       Artifact[]
+
+  @@unique([name, deletedAt], name: "tenantNameUnique", map: "tenants_name_unique")
+  @@map("tenants")
+  @@schema("tenant")
+}
+
+model Project {
+  id        String        @default(uuid(7)) @db.Uuid
+  tenantId  String        @map("tenant_id") @db.Uuid
+  name      String        @db.VarChar(255)
+  createdAt DateTime      @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy String        @map("created_by") @db.Uuid
+  updatedAt DateTime?     @updatedAt @map("updated_at") @db.Timestamptz(6)
+  updatedBy String?       @map("updated_by") @db.Uuid
+  deletedAt DateTime?     @map("deleted_at") @db.Timestamptz(6)
+  deletedBy String?       @map("deleted_by") @db.Uuid
+  flows     flows[]
+  users     ProjectUser[]
+  tenant    Tenant        @relation(fields: [tenantId], references: [id])
+
+  @@id([tenantId, id], name: "projectId")
+  @@unique([tenantId, name, deletedAt], name: "projectNameUnique", map: "projects_name_unique")
+  @@map("projects")
+  @@schema("tenant")
+}
+
+model ProjectUser {
+  tenantId  String    @map("tenant_id") @db.Uuid
+  projectId String    @map("project_ids") @db.Uuid
+  userId    String    @map("user_id") @db.Uuid
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy String    @map("created_by") @db.Uuid
+  updatedAt DateTime? @updatedAt @map("updated_at") @db.Timestamptz(6)
+  updatedBy String?   @map("updated_by") @db.Uuid
+  deletedAt DateTime? @map("deleted_at") @db.Timestamptz(6)
+  deletedBy String?   @map("deleted_by") @db.Uuid
+  tenant    Tenant    @relation(fields: [tenantId], references: [id])
+  project   Project   @relation(fields: [tenantId, projectId], references: [tenantId, id], onDelete: Cascade)
+
+  @@id([tenantId, projectId, userId], name: "projectUserId")
+  @@index([tenantId, projectId])
+  @@index([userId])
+  @@map("project_users")
+  @@schema("tenant")
+}
+
+model FlowExecution {
+  id                   String          @id @default(uuid(7)) @db.Uuid
+  tenantId             String          @map("tenant_id") @db.Uuid
+  flowId               String          @map("flow_id") @db.Uuid
+  status               String          @db.VarChar(50)
+  input                Json?
+  output               Json?
+  error                Json?
+  temporal_workflow_id String?         @db.VarChar(255)
+  temporal_run_id      String?         @db.VarChar(255)
+  startedAt            DateTime        @default(now()) @map("started_at") @db.Timestamptz(6)
+  completedAt          DateTime?       @map("completed_at") @db.Timestamptz(6)
+  createdAt            DateTime        @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy            String          @map("created_by") @db.Uuid
+  updatedAt            DateTime?       @updatedAt @map("updated_at") @db.Timestamptz(6)
+  updatedBy            String?         @map("updated_by") @db.Uuid
+  tenant               Tenant          @relation(fields: [tenantId], references: [id])
+  flows                flows           @relation(fields: [flowId], references: [id])
+  flow_logs            flow_logs[]
+  log_metrics          log_metrics[]
+  stepExecutions       StepExecution[]
+  items                Item[]
+  documents            Document[]
+  artifacts            Artifact[]
+  checkpoints          Checkpoint[]
+
+  @@index([status, startedAt])
+  @@index([temporal_workflow_id])
+  @@index([tenantId, flowId])
+  @@map("flow_executions")
+  @@schema("tenant")
+}
+
+model StepExecution {
+  id              String        @id @default(uuid(7)) @db.Uuid
+  tenantId        String        @map("tenant_id") @db.Uuid
+  flowExecutionId String        @map("flow_execution_id") @db.Uuid
+  step_name       String        @db.VarChar(255)
+  step_type       String        @db.VarChar(100)
+  status          String        @db.VarChar(50)
+  input           Json?
+  output          Json?
+  error           Json?
+  retry_count     Int           @default(0)
+  startedAt       DateTime      @default(now()) @map("started_at") @db.Timestamptz(6)
+  completedAt     DateTime?     @map("completed_at") @db.Timestamptz(6)
+  createdAt       DateTime      @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt       DateTime?     @updatedAt @map("updated_at") @db.Timestamptz(6)
+  flow_logs       flow_logs[]
+  tenant          Tenant        @relation(fields: [tenantId], references: [id])
+  flowExecution   FlowExecution @relation(fields: [flowExecutionId], references: [id])
+  items           Item[]
+  documents       Document[]
+  artifacts       Artifact[]
+  checkpoints     Checkpoint[]
+
+  @@index([flowExecutionId])
+  @@index([step_name, status])
+  @@index([tenantId])
+  @@map("step_executions")
+  @@schema("tenant")
+}
+
+model flow_logs {
+  id                String         @id @db.Uuid
+  tenant_id         String         @db.Uuid
+  flow_id           String?        @db.Uuid
+  flow_execution_id String?        @db.Uuid
+  step_execution_id String?        @db.Uuid
+  timestamp         DateTime       @default(now()) @db.Timestamptz(6)
+  level             LogLevel
+  category          String         @db.VarChar(100)
+  source            String         @db.VarChar(255)
+  message           String
+  context           Json?
+  error             Json?
+  duration          Int?
+  memoryUsage       Int?
+  cpuUsage          Float?
+  correlation_id    String?        @db.VarChar(255)
+  span_id           String?        @db.VarChar(255)
+  trace_id          String?        @db.VarChar(255)
+  created_at        DateTime       @default(now()) @db.Timestamptz(6)
+  flow_executions   FlowExecution? @relation(fields: [flow_execution_id], references: [id])
+  flows             flows?         @relation(fields: [flow_id], references: [id])
+  step_executions   StepExecution? @relation(fields: [step_execution_id], references: [id])
+
+  @@index([category, timestamp])
+  @@index([correlation_id])
+  @@index([flow_execution_id, timestamp])
+  @@index([flow_id, timestamp])
+  @@index([level, timestamp])
+  @@index([step_execution_id, timestamp])
+  @@index([tenant_id, timestamp])
+  @@index([trace_id, span_id])
+  @@schema("tenant")
+}
+
+model flows {
+  id              String          @id @db.Uuid
+  tenant_id       String          @db.Uuid
+  project_id      String          @db.Uuid
+  name            String          @db.VarChar(255)
+  description     String?
+  version         String          @db.VarChar(50)
+  status          String          @db.VarChar(50)
+  definition      Json
+  created_at      DateTime        @default(now()) @db.Timestamptz(6)
+  created_by      String          @db.Uuid
+  updated_at      DateTime?       @db.Timestamptz(6)
+  updated_by      String?         @db.Uuid
+  deleted_at      DateTime?       @db.Timestamptz(6)
+  deleted_by      String?         @db.Uuid
+  flow_executions FlowExecution[]
+  flow_logs       flow_logs[]
+  tenants         Tenant          @relation(fields: [tenant_id], references: [id])
+  projects        Project         @relation(fields: [tenant_id, project_id], references: [tenantId, id])
+  log_metrics     log_metrics[]
+
+  @@unique([tenant_id, name, version, deleted_at])
+  @@index([tenant_id, project_id])
+  @@schema("tenant")
+}
+
+model log_metrics {
+  id                String         @id @db.Uuid
+  tenant_id         String         @db.Uuid
+  flow_id           String?        @db.Uuid
+  flow_execution_id String?        @db.Uuid
+  timestamp         DateTime       @default(now()) @db.Timestamptz(6)
+  metric_type       String         @db.VarChar(100)
+  name              String         @db.VarChar(255)
+  value             Float
+  unit              String?        @db.VarChar(50)
+  tags              Json?
+  created_at        DateTime       @default(now()) @db.Timestamptz(6)
+  flow_executions   FlowExecution? @relation(fields: [flow_execution_id], references: [id])
+  flows             flows?         @relation(fields: [flow_id], references: [id])
+
+  @@index([flow_execution_id, metric_type, timestamp])
+  @@index([flow_id, metric_type, timestamp])
+  @@index([metric_type, name, timestamp])
+  @@index([tenant_id, timestamp])
+  @@schema("tenant")
+}
+
+model log_sessions {
+  id               String    @id @db.Uuid
+  tenant_id        String    @db.Uuid
+  user_id          String    @db.Uuid
+  session_name     String?   @db.VarChar(255)
+  is_active        Boolean   @default(true)
+  started_at       DateTime  @default(now()) @db.Timestamptz(6)
+  ended_at         DateTime? @db.Timestamptz(6)
+  subscribed_flows String[]
+  filters          Json?
+  log_level        LogLevel  @default(INFO)
+  auto_scroll      Boolean   @default(true)
+  show_timestamp   Boolean   @default(true)
+  created_at       DateTime  @default(now()) @db.Timestamptz(6)
+  updated_at       DateTime? @db.Timestamptz(6)
+
+  @@index([is_active, started_at])
+  @@index([tenant_id, user_id])
+  @@schema("tenant")
 }
 
 enum UserStatus {
@@ -180,216 +440,14 @@ enum UserStatus {
   @@schema("identity")
 }
 
-model UserIdentity {
-  id                     String @id @default(uuid(7)) @db.Uuid
-  userId                 String @map("user_id") @db.Uuid
-  identityProviderId     String @map("identity_provider_id") @db.Uuid
-  identityProviderUserId String @unique @map("identity_provider_user_id") @db.VarChar(255) // immutable identifier for the user in the identity provider
+enum LogLevel {
+  DEBUG
+  INFO
+  WARNING
+  ERROR
+  CRITICAL
 
-  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
-  createdBy String    @map("created_by") @db.Uuid
-  deletedAt DateTime? @map("deleted_at") @db.Timestamptz(6)
-  deletedBy String?   @map("deleted_by") @db.Uuid
-
-  user             User             @relation(fields: [userId], references: [id], onDelete: Cascade)
-  identityProvider IdentityProvider @relation(fields: [identityProviderId], references: [id])
-
-  @@unique([identityProviderId, identityProviderUserId])
-  @@map("user_identities")
-  @@schema("identity")
-}
-
-model UserTenantPermission {
-  userId       String @map("user_id") @db.Uuid
-  tenantId     String @map("tenant_id") @db.Uuid
-  permissionId String @map("permission_id") @db.Uuid
-
-  user       User       @relation(fields: [userId], references: [id])
-  permission Permission @relation(fields: [permissionId], references: [id])
-  // tenant     UserTenant @relation(fields: [userId, tenantId], references: [userId, tenantId])
-
-  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
-  createdBy String   @map("created_by") @db.Uuid
-
-  @@id([userId, tenantId, permissionId])
-  @@map("user_tenant_permissions")
-  @@schema("permissions")
-}
-
-model UserTenantRole {
-  userId   String @map("user_id") @db.Uuid
-  tenantId String @map("tenant_id") @db.Uuid
-  roleId   String @map("role_id") @db.Uuid
-
-  user User @relation(fields: [userId], references: [id])
-  role Role @relation(fields: [roleId], references: [id])
-  // tenant UserTenant @relation(fields: [userId, tenantId], references: [userId, tenantId])
-
-  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
-  createdBy String   @map("created_by") @db.Uuid
-
-  @@id([userId, tenantId, roleId])
-  @@map("user_tenant_roles")
-  @@schema("permissions")
-}
-
-model Tenant {
-  id        String    @id @default(uuid(7)) @db.Uuid
-  name      String    @db.VarChar(255)
-  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
-  createdBy String    @map("created_by") @db.Uuid
-  updatedAt DateTime? @updatedAt @map("updated_at") @db.Timestamptz(6)
-  updatedBy String?   @map("updated_by") @db.Uuid
-  deletedAt DateTime? @map("deleted_at") @db.Timestamptz(6)
-  deletedBy String?   @map("deleted_by") @db.Uuid
-
-  projects       Project[]
-  users          ProjectUser[]
-  flowExecutions FlowExecution[]
-  stepExecutions StepExecution[]
-  items          Item[]
-  documents      Document[]
-  fields         Field[]
-  artifacts      Artifact[]
-
-  @@unique(name: "tenantNameUnique", [name, deletedAt], map: "tenants_name_unique")
-  @@map("tenants")
   @@schema("tenant")
-}
-
-model Project {
-  id        String    @default(uuid(7)) @db.Uuid
-  tenantId  String    @map("tenant_id") @db.Uuid
-  name      String    @db.VarChar(255)
-  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
-  createdBy String    @map("created_by") @db.Uuid
-  updatedAt DateTime? @updatedAt @map("updated_at") @db.Timestamptz(6)
-  updatedBy String?   @map("updated_by") @db.Uuid
-  deletedAt DateTime? @map("deleted_at") @db.Timestamptz(6)
-  deletedBy String?   @map("deleted_by") @db.Uuid
-
-  tenant Tenant        @relation(fields: [tenantId], references: [id])
-  users  ProjectUser[]
-
-  @@id(name: "projectId", [tenantId, id])
-  @@unique([tenantId, name, deletedAt], name: "projectNameUnique", map: "projects_name_unique")
-  @@map("projects")
-  @@schema("tenant")
-}
-
-model ProjectUser {
-  tenantId  String @map("tenant_id") @db.Uuid
-  projectId String @map("project_ids") @db.Uuid
-  userId    String @map("user_id") @db.Uuid
-
-  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
-  createdBy String    @map("created_by") @db.Uuid
-  updatedAt DateTime? @updatedAt @map("updated_at") @db.Timestamptz(6)
-  updatedBy String?   @map("updated_by") @db.Uuid
-  deletedAt DateTime? @map("deleted_at") @db.Timestamptz(6)
-  deletedBy String?   @map("deleted_by") @db.Uuid
-
-  tenant  Tenant  @relation(fields: [tenantId], references: [id])
-  project Project @relation(fields: [tenantId, projectId], references: [tenantId, id], onDelete: Cascade)
-
-  @@id([tenantId, projectId, userId], name: "projectUserId")
-  @@index([tenantId, projectId])
-  @@index([userId])
-  @@map("project_users")
-  @@schema("tenant")
-}
-
-// ============= WORKFLOW EXECUTION MODELS =============
-
-model FlowExecution {
-  id       String @id @default(uuid(7)) @db.Uuid
-  tenantId String @map("tenant_id") @db.Uuid
-  flowId   String @map("flow_id") @db.Uuid
-  status   String @db.VarChar(50)
-
-  // Lifecycle tracking
-  startedAt   DateTime? @map("started_at") @db.Timestamptz(6)
-  completedAt DateTime? @map("completed_at") @db.Timestamptz(6)
-  failedAt    DateTime? @map("failed_at") @db.Timestamptz(6)
-  duration    Int? // Duration in milliseconds
-
-  // Execution metadata
-  input  Json?
-  output Json?
-  error  Json?
-
-  // Metrics
-  stepCount      Int @default(0) @map("step_count")
-  completedSteps Int @default(0) @map("completed_steps")
-  failedSteps    Int @default(0) @map("failed_steps")
-  retryCount     Int @default(0) @map("retry_count")
-
-  // Standard audit fields
-  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
-  createdBy String    @map("created_by") @db.Uuid
-  updatedAt DateTime? @updatedAt @map("updated_at") @db.Timestamptz(6)
-  updatedBy String?   @map("updated_by") @db.Uuid
-
-  // Relations
-  tenant         Tenant          @relation(fields: [tenantId], references: [id])
-  stepExecutions StepExecution[]
-  items          Item[]
-  documents      Document[]
-  artifacts      Artifact[]
-  checkpoints    Checkpoint[]
-
-  @@index([tenantId, status])
-  @@index([flowId, status])
-  @@index([startedAt])
-  @@index([completedAt])
-  @@map("flow_executions")
-  @@schema("workflows")
-}
-
-model StepExecution {
-  id              String @id @default(uuid(7)) @db.Uuid
-  flowExecutionId String @map("flow_execution_id") @db.Uuid
-  tenantId        String @map("tenant_id") @db.Uuid
-  stepId          String @map("step_id") @db.Uuid
-  status          String @db.VarChar(50)
-
-  // Lifecycle tracking
-  startedAt   DateTime? @map("started_at") @db.Timestamptz(6)
-  completedAt DateTime? @map("completed_at") @db.Timestamptz(6)
-  failedAt    DateTime? @map("failed_at") @db.Timestamptz(6)
-  duration    Int? // Duration in milliseconds
-
-  // Execution metadata
-  activityType String? @map("activity_type") @db.VarChar(100)
-  input        Json?
-  output       Json?
-  error        Json?
-
-  // Retry tracking
-  attempt     Int   @default(1)
-  maxAttempts Int?  @map("max_attempts")
-  retryPolicy Json? @map("retry_policy")
-
-  // Standard audit fields
-  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
-  createdBy String    @map("created_by") @db.Uuid
-  updatedAt DateTime? @updatedAt @map("updated_at") @db.Timestamptz(6)
-  updatedBy String?   @map("updated_by") @db.Uuid
-
-  // Relations
-  flowExecution FlowExecution @relation(fields: [flowExecutionId], references: [id], onDelete: Cascade)
-  tenant        Tenant        @relation(fields: [tenantId], references: [id])
-  items         Item[]
-  documents     Document[]
-  artifacts     Artifact[]
-  checkpoints   Checkpoint[]
-
-  @@index([flowExecutionId, status])
-  @@index([tenantId, status])
-  @@index([stepId])
-  @@index([startedAt])
-  @@map("step_executions")
-  @@schema("workflows")
 }
 
 // ============= ENTITY MODELS =============
@@ -429,7 +487,7 @@ model Item {
   @@index([status, processedAt])
   @@index([tenantId, type, status, createdAt])
   @@index([flowExecutionId, stepExecutionId, createdAt])
-  @@map("items")
+  @@map("work_items")
   @@schema("workflows")
 }
 

@@ -33,6 +33,24 @@ from .register import (
     register_persistence_interceptor,
     setup_persistence,
 )
+from .utils import (
+    create_artifact,
+    fetch_artifact,
+    fetch_artifact_json,
+    checkpoint,
+    bulk_create_artifacts,
+    delete_artifact,
+    create_json_artifact,
+    create_text_artifact,
+    create_binary_artifact,
+    ArtifactMetadata,
+)
+from .worker_utils import (
+    PersistenceHelper,
+    configure_persistence,
+    get_persistence_helper,
+    with_persistence,
+)
 
 __all__ = [
     # Detection utilities
@@ -50,6 +68,24 @@ __all__ = [
     "PersistenceConfig",
     "register_persistence_interceptor",
     "setup_persistence",
+    
+    # Artifact management utilities
+    "create_artifact",
+    "fetch_artifact",
+    "fetch_artifact_json",
+    "checkpoint",
+    "bulk_create_artifacts",
+    "delete_artifact",
+    "create_json_artifact",
+    "create_text_artifact",
+    "create_binary_artifact",
+    "ArtifactMetadata",
+    
+    # Worker integration utilities
+    "PersistenceHelper",
+    "configure_persistence",
+    "get_persistence_helper",
+    "with_persistence",
 ]
 
 __version__ = "1.0.0"

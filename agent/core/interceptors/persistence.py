@@ -14,6 +14,7 @@ from temporalio.worker import (
     ActivityInboundInterceptor,
     WorkflowInboundInterceptor,
     WorkflowOutboundInterceptor,
+    WorkflowInterceptorClassInput,
     Interceptor,
 )
 
@@ -38,6 +39,8 @@ class PersistenceConfig:
         entity_detection_enabled: bool = True,
         lifecycle_tracking_enabled: bool = True,
         persistence_workflow_id: str = "persistence-workflow",
+        persistence_workflow_class: str = "PersistenceCollectorWorkflow",
+        persistence_workflow_task_queue: str = "persistence-queue",
         batch_size: int = 100,
         batch_timeout_seconds: int = 30,
         max_entity_size_bytes: int = 50000,
@@ -54,6 +57,8 @@ class PersistenceConfig:
             entity_detection_enabled: Whether to detect entities in outputs
             lifecycle_tracking_enabled: Whether to track lifecycle events
             persistence_workflow_id: ID of the persistence workflow to signal
+            persistence_workflow_class: Name of the collector workflow class
+            persistence_workflow_task_queue: Task queue for the collector workflow
             batch_size: Batch size for entity persistence
             batch_timeout_seconds: Timeout for batching entities
             max_entity_size_bytes: Maximum size for individual entities
@@ -66,6 +71,8 @@ class PersistenceConfig:
         self.entity_detection_enabled = entity_detection_enabled
         self.lifecycle_tracking_enabled = lifecycle_tracking_enabled
         self.persistence_workflow_id = persistence_workflow_id
+        self.persistence_workflow_class = persistence_workflow_class
+        self.persistence_workflow_task_queue = persistence_workflow_task_queue
         self.batch_size = batch_size
         self.batch_timeout_seconds = batch_timeout_seconds
         self.max_entity_size_bytes = max_entity_size_bytes
@@ -115,6 +122,8 @@ class PersistenceConfig:
             entity_detection_enabled=get_env_bool("PERSISTENCE_ENTITY_DETECTION_ENABLED", True),
             lifecycle_tracking_enabled=get_env_bool("PERSISTENCE_LIFECYCLE_TRACKING_ENABLED", True),
             persistence_workflow_id=os.getenv("PERSISTENCE_WORKFLOW_ID", "persistence-workflow"),
+            persistence_workflow_class=os.getenv("PERSISTENCE_WORKFLOW_CLASS", "PersistenceCollectorWorkflow"),
+            persistence_workflow_task_queue=os.getenv("PERSISTENCE_WORKFLOW_TASK_QUEUE", "persistence-queue"),
             batch_size=get_env_int("PERSISTENCE_BATCH_SIZE", 100),
             batch_timeout_seconds=get_env_int("PERSISTENCE_BATCH_TIMEOUT", 30),
             max_entity_size_bytes=get_env_int("PERSISTENCE_MAX_ENTITY_SIZE", 50000),
@@ -136,6 +145,8 @@ class PersistenceConfig:
             "entity_detection_enabled": self.entity_detection_enabled,
             "lifecycle_tracking_enabled": self.lifecycle_tracking_enabled,
             "persistence_workflow_id": self.persistence_workflow_id,
+            "persistence_workflow_class": self.persistence_workflow_class,
+            "persistence_workflow_task_queue": self.persistence_workflow_task_queue,
             "batch_size": self.batch_size,
             "batch_timeout_seconds": self.batch_timeout_seconds,
             "max_entity_size_bytes": self.max_entity_size_bytes,
@@ -245,27 +256,26 @@ class PersistenceInterceptor(Interceptor):
         
         return interceptor
     
-    def workflow_interceptor_class(self, input_type, next_interceptor_class):
+    def workflow_interceptor_class(self, input: WorkflowInterceptorClassInput):
         """
         Configure workflow interception for persistence.
         
         Args:
-            input_type: The workflow input type
-            next_interceptor_class: The next interceptor class
+            input: The workflow interceptor class input
             
         Returns:
             Workflow interceptor class or pass-through if disabled
         """
         if not self.config.enabled:
             self.logger.debug("Persistence disabled, passing through workflow interceptor")
-            return next_interceptor_class
+            return None
         
         self.logger.debug("Creating persistence workflow interceptor class")
         
         config = self.config
         logger = self.logger
         
-        class ConfiguredPersistenceWorkflowInterceptorWrapper(next_interceptor_class):
+        class ConfiguredPersistenceWorkflowInterceptorWrapper(WorkflowInboundInterceptor):
             """Wrapper that configures persistence workflow interceptor."""
             
             def __init__(self, next_interceptor: WorkflowInboundInterceptor):
@@ -273,7 +283,7 @@ class PersistenceInterceptor(Interceptor):
                 super().__init__(next_interceptor)
                 # Wrap with configured persistence interceptor
                 self._persistence_interceptor = ConfiguredPersistenceWorkflowInterceptor(
-                    self, config, logger
+                    next_interceptor, config, logger
                 )
             
             async def execute_workflow(self, input):
@@ -297,6 +307,7 @@ class ConfiguredPersistenceWorkflowInterceptor(PersistenceWorkflowInterceptor):
         super().__init__(next_interceptor)
         self.config = config
         self.logger = logger
+        self.persistence_workflow_id = config.persistence_workflow_id
         
         # Configure entity detector with settings
         if hasattr(self.entity_detector, 'MAX_SERIALIZATION_SIZE'):

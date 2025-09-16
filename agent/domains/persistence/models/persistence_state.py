@@ -32,7 +32,7 @@ class EntityBatch:
     operation: PersistenceOperation
     entities: List[Dict[str, Any]]
     metadata: Optional[Dict[str, Any]] = None
-    created_at: datetime = field(default_factory=datetime.utcnow)
+    created_at: Optional[datetime] = None
     
     def __len__(self) -> int:
         """Return the number of entities in the batch."""
@@ -52,7 +52,7 @@ class LifecycleEvent:
     step_id: Optional[str] = None
     status: str = "active"
     metadata: Optional[Dict[str, Any]] = None
-    timestamp: datetime = field(default_factory=datetime.utcnow)
+    timestamp: Optional[datetime] = None
 
 
 @dataclass
@@ -64,7 +64,7 @@ class PersistenceMetrics:
     total_batches_processed: int = 0
     operations_by_type: Dict[PersistenceOperation, int] = field(default_factory=dict)
     last_flush_time: Optional[datetime] = None
-    workflow_start_time: datetime = field(default_factory=datetime.utcnow)
+    workflow_start_time: Optional[datetime] = None
     
     def increment_operation(self, operation: PersistenceOperation, entity_count: int = 1):
         """Increment operation counters."""
@@ -75,7 +75,7 @@ class PersistenceMetrics:
     def increment_batch(self):
         """Increment batch counter."""
         self.total_batches_processed += 1
-        self.last_flush_time = datetime.utcnow()
+        self.last_flush_time = None  # Will be set by workflow using workflow.now()
 
 
 @dataclass
@@ -99,7 +99,7 @@ class PersistenceState:
     
     # Workflow status
     is_shutting_down: bool = False
-    workflow_start_time: datetime = field(default_factory=datetime.utcnow)
+    workflow_start_time: Optional[datetime] = None
     
     # Performance metrics
     metrics: PersistenceMetrics = field(default_factory=PersistenceMetrics)
@@ -122,7 +122,8 @@ class PersistenceState:
         return EntityBatch(
             operation=operation,
             entities=entities,
-            metadata={"created_in_state": True}
+            metadata={"created_in_state": True},
+            created_at=None  # Will be set by workflow if needed
         )
     
     def add_entity_to_batch(self, operation: PersistenceOperation, entity: Dict[str, Any]) -> bool:
@@ -146,7 +147,8 @@ class PersistenceState:
         return EntityBatch(
             operation=operation,
             entities=entities,
-            metadata={"batch_size": len(entities)}
+            metadata={"batch_size": len(entities)},
+            created_at=None  # Will be set by workflow if needed
         )
     
     def has_pending_entities(self) -> bool:

@@ -47,6 +47,9 @@ class PersistenceWorkflow:
             max_operations_per_run=self.MAX_OPERATIONS_PER_RUN,
             batch_size=self.BATCH_SIZE
         )
+        # Set timestamps using workflow.now() after state creation
+        self.state.workflow_start_time = workflow.now()
+        self.state.metrics.workflow_start_time = workflow.now()
         self.logger = workflow.logger
         self.last_flush_time = workflow.now()
     
@@ -158,7 +161,8 @@ class PersistenceWorkflow:
                 workflow_id=workflow_id,
                 step_id=step_id,
                 status=status,
-                metadata=metadata or {}
+                metadata=metadata or {},
+                timestamp=workflow.now()
             )
             
             self.state.add_lifecycle_event(event)
@@ -448,6 +452,7 @@ class PersistenceWorkflow:
         await workflow.execute_activity(
             "persistItems",
             items,
+            task_queue="persistence-activities",
             start_to_close_timeout=timedelta(minutes=5),
             retry_policy=RetryPolicy(
                 maximum_attempts=3,
@@ -462,6 +467,7 @@ class PersistenceWorkflow:
         await workflow.execute_activity(
             "persistDocuments",
             documents,
+            task_queue="persistence-activities",
             start_to_close_timeout=timedelta(minutes=5),
             retry_policy=RetryPolicy(
                 maximum_attempts=3,
@@ -476,6 +482,7 @@ class PersistenceWorkflow:
         await workflow.execute_activity(
             "persistFields",
             fields,
+            task_queue="persistence-activities",
             start_to_close_timeout=timedelta(minutes=5),
             retry_policy=RetryPolicy(
                 maximum_attempts=3,
@@ -490,6 +497,7 @@ class PersistenceWorkflow:
         await workflow.execute_activity(
             "createRelationships",
             relationships,
+            task_queue="persistence-activities",
             start_to_close_timeout=timedelta(minutes=5),
             retry_policy=RetryPolicy(
                 maximum_attempts=3,
@@ -504,6 +512,7 @@ class PersistenceWorkflow:
         await workflow.execute_activity(
             "persistWorkflowLifecycle",
             events,
+            task_queue="persistence-activities",
             start_to_close_timeout=timedelta(minutes=5),
             retry_policy=RetryPolicy(
                 maximum_attempts=3,
@@ -518,6 +527,7 @@ class PersistenceWorkflow:
         await workflow.execute_activity(
             "persistStepLifecycle",
             events,
+            task_queue="persistence-activities",
             start_to_close_timeout=timedelta(minutes=5),
             retry_policy=RetryPolicy(
                 maximum_attempts=3,
@@ -532,6 +542,7 @@ class PersistenceWorkflow:
         await workflow.execute_activity(
             "createArtifact",
             artifacts,
+            task_queue="persistence-activities",
             start_to_close_timeout=timedelta(minutes=5),
             retry_policy=RetryPolicy(
                 maximum_attempts=3,
@@ -546,6 +557,7 @@ class PersistenceWorkflow:
         await workflow.execute_activity(
             "createCheckpoint",
             checkpoints,
+            task_queue="persistence-activities",
             start_to_close_timeout=timedelta(minutes=5),
             retry_policy=RetryPolicy(
                 maximum_attempts=3,
