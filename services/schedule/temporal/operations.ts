@@ -78,13 +78,41 @@ export interface TemporalScheduleDetails {
 export function convertOverlapPolicy(policy?: string): ScheduleOverlapPolicy {
   if (!policy) return ScheduleOverlapPolicy.SKIP;
 
-  // Direct mapping to Temporal enum
-  if (policy in ScheduleOverlapPolicy) {
+  // Check if policy matches any ScheduleOverlapPolicy key
+  if (Object.keys(ScheduleOverlapPolicy).includes(policy)) {
     return ScheduleOverlapPolicy[policy as keyof typeof ScheduleOverlapPolicy];
   }
 
   // Default fallback
   return ScheduleOverlapPolicy.SKIP;
+}
+
+/**
+ * Get default workflow arguments for schedules
+ */
+function getDefaultWorkflowArgs(): any[] {
+  return [
+    {
+      variables: {},
+      workflow: {
+        do: [
+          {
+            wait: {
+              wait: {
+                seconds: 1,
+              },
+            },
+          },
+        ],
+        document: {
+          dsl: "1.0.0",
+          name: "default-schedule-workflow",
+          namespace: "default",
+          version: "1.0.0",
+        },
+      },
+    },
+  ];
 }
 
 /**
@@ -138,28 +166,7 @@ export async function createTemporalSchedule(
       type: "startWorkflow", // Required by Temporal
       workflowType: configuration.action?.workflowType || DSLWorkflowType(),
       taskQueue: configuration.action?.taskQueue || DSLTaskQueue(),
-      args: configuration.action?.args || [
-        {
-          variables: {},
-          workflow: {
-            do: [
-              {
-                wait: {
-                  wait: {
-                    seconds: 1,
-                  },
-                },
-              },
-            ],
-            document: {
-              dsl: "1.0.0",
-              name: "default-schedule-workflow",
-              namespace: "default",
-              version: "1.0.0",
-            },
-          },
-        },
-      ],
+      args: configuration.action?.args || getDefaultWorkflowArgs(),
     };
 
     if (configuration.memo) {
@@ -268,28 +275,7 @@ export async function updateTemporalSchedule(
     const action: any = {
       workflowType: configuration.action?.workflowType || DSLWorkflowType(),
       taskQueue: configuration.action?.taskQueue || DSLTaskQueue(),
-      args: configuration.action?.args || [
-        {
-          variables: {},
-          workflow: {
-            do: [
-              {
-                wait: {
-                  wait: {
-                    seconds: 1,
-                  },
-                },
-              },
-            ],
-            document: {
-              dsl: "1.0.0",
-              name: "default-schedule-workflow",
-              namespace: "default",
-              version: "1.0.0",
-            },
-          },
-        },
-      ],
+      args: configuration.action?.args || getDefaultWorkflowArgs(),
     };
 
     if (configuration.memo) {
