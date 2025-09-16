@@ -1,12 +1,10 @@
 import log from "encore.dev/log";
 import { APIError } from "encore.dev/api";
-import type {
-  ResolveVariablesRequestDto,
-  ResolveVariablesResponseDto,
-  ResolvedVariableDto,
-  VariableScope,
-} from "../dto/variable-resolution.dto";
-import { DEFAULT_VARIABLE_PRECEDENCE } from "../dto/variable-resolution.dto";
+import type { ResolveVariablesRequestDto } from "../dto/resolve-variables.dto";
+import type { ResolveVariablesResponseDto } from "../dto/resolve-variables-response.dto";
+import type { ResolvedVariableDto } from "../dto/resolved-variable.dto";
+import type { VariableScope } from "../dto/variable-scope.dto";
+import { DEFAULT_VARIABLE_PRECEDENCE } from "../dto/variable-scope.dto";
 
 import { AzureTableStorageClient } from "./azure-table-client.utils";
 import { VariableEncryption } from "./azure-encryption.utils";

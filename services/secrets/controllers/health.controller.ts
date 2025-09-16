@@ -1,7 +1,7 @@
 import { APIError } from "encore.dev/api";
 import { appMeta } from "encore.dev";
 import log from "encore.dev/log";
-import type { HealthCheckResponseDto } from "../dto/api-types.dto";
+import type { HealthCheckResponseDto } from "../dto/health-check-response.dto";
 
 export class HealthController {
   /**

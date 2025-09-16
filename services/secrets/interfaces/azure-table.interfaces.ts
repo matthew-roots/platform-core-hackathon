@@ -1,6 +1,6 @@
 // Azure Table Storage Entity interfaces based on TDD specification
 
-import { VariableScope } from "../dto/variable-resolution.dto";
+import { VariableScope } from "../dto/variable-scope.dto";
 
 export interface EnvironmentEntity {
   PartitionKey: string; // orgId

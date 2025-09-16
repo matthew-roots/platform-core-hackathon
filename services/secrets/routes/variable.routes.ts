@@ -1,11 +1,9 @@
 import { api } from "encore.dev/api";
 import { VariableController } from "../controllers/variable.controller";
-import type { ResolveVariablesResponseDto } from "../dto/variable-resolution.dto";
-import type {
-  UpsertVariableRequestDto,
-  ListVariablesRequestDto,
-  VariableResponseDto,
-} from "../dto/api-types.dto";
+import type { ResolveVariablesResponseDto } from "../dto/resolve-variables-response.dto";
+import type { UpsertVariableRequestDto } from "../dto/upsert-variable.dto";
+import type { ListVariablesRequestDto } from "../dto/list-variables.dto";
+import type { VariableResponseDto } from "../dto/variable-response.dto";
 import type { PaginatedListResponse } from "@roots-ai/platform-types/responses";
 
 export const upsertVariable = api(

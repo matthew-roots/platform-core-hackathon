@@ -1,14 +1,10 @@
 import { APIError } from "encore.dev/api";
 import log from "encore.dev/log";
-import type {
-  ResolveVariablesRequestDto,
-  ResolveVariablesResponseDto,
-  VariableScope,
-} from "../dto/variable-resolution.dto";
-import type {
-  ListVariablesRequestDto,
-  VariableResponseDto,
-} from "../dto/api-types.dto";
+import type { ResolveVariablesRequestDto } from "../dto/resolve-variables.dto";
+import type { ResolveVariablesResponseDto } from "../dto/resolve-variables-response.dto";
+import type { VariableScope } from "../dto/variable-scope.dto";
+import type { ListVariablesRequestDto } from "../dto/list-variables.dto";
+import type { VariableResponseDto } from "../dto/variable-response.dto";
 import type { PaginatedListResponse } from "@roots-ai/platform-types/responses";
 import { paginatedResponse } from "@roots-ai/platform-libraries/utils/utils";
 import { PER_PAGE } from "@roots-ai/platform-libraries/constants/constants";

@@ -1,11 +1,9 @@
 import { api } from "encore.dev/api";
 import { EnvironmentController } from "../controllers/environment.controller";
-import type {
-  CreateEnvironmentRequestDto,
-  UpdateEnvironmentRequestDto,
-  ListEnvironmentsRequestDto,
-  EnvironmentResponseDto,
-} from "../dto/api-types.dto";
+import type { CreateEnvironmentRequestDto } from "../dto/create-environment.dto";
+import type { UpdateEnvironmentRequestDto } from "../dto/update-environment.dto";
+import type { ListEnvironmentsRequestDto } from "../dto/list-environments.dto";
+import type { EnvironmentResponseDto } from "../dto/environment-response.dto";
 import type { PaginatedListResponse } from "@roots-ai/platform-types/responses";
 
 export const createEnvironment = api(
