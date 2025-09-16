@@ -9,6 +9,7 @@ export { RoleSeeder } from "./role-seeder";
 export { UserSeeder } from "./user-seeder";
 export { TenantSeeder } from "./tenant-seeder";
 export { ProjectSeeder } from "./project-seeder";
+export { FlowSeeder } from "./flow-seeder";
 export { ApiKeySeeder } from "./api-key-seeder";
 export { UserTenantSeeder } from "./user-tenant-seeder";
 export { CosmosSeeder } from "./cosmos-seeder";

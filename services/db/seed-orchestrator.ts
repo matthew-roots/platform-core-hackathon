@@ -9,6 +9,7 @@ import {
   UserSeeder,
   TenantSeeder,
   ProjectSeeder,
+  FlowSeeder,
   ApiKeySeeder,
   UserTenantSeeder,
   CosmosSeeder,
@@ -74,14 +75,21 @@ export class SeedOrchestrator {
       projectSeeder.setUsers(allUsers);
       const { test: projects } = await projectSeeder.run();
 
-      // 7. API Keys (needs tenants, projects, and permissions)
+      // 7. Flows (needs tenants and projects)
+      const flowSeeder = new FlowSeeder(this.prisma, config);
+      flowSeeder.setTenants(tenants);
+      flowSeeder.setProjects(projects);
+      const { base: flows, test: testFlows } = await flowSeeder.run();
+      const allFlows = [...flows, ...testFlows];
+
+      // 8. API Keys (needs tenants, projects, and permissions)
       const apiKeySeeder = new ApiKeySeeder(this.prisma, config);
       apiKeySeeder.setTenants(tenants);
       apiKeySeeder.setProjects(projects);
       apiKeySeeder.setPermissions(permissions);
       const { test: apiKeys } = await apiKeySeeder.run();
 
-      // 8. User-Tenant relationships (needs users, tenants, permissions, and roles)
+      // 9. User-Tenant relationships (needs users, tenants, permissions, and roles)
       const userTenantSeeder = new UserTenantSeeder(this.prisma, config);
       userTenantSeeder.setUsers(allUsers);
       userTenantSeeder.setTenants(tenants);
@@ -89,7 +97,7 @@ export class SeedOrchestrator {
       userTenantSeeder.setRoles(allRoles);
       const { test: userTenantRelations } = await userTenantSeeder.run();
 
-      // 9. Persistence layer data (needs tenants and flow execution structures)
+      // 10. Persistence layer data (needs tenants and flow execution structures)
       let persistenceData: any[] = [];
       try {
         const persistenceSeeder = new PersistenceSeeder(this.prisma, config);
@@ -105,7 +113,7 @@ export class SeedOrchestrator {
         );
       }
 
-      // 10. Cosmos DB work items (needs all PostgreSQL data to be seeded first)
+      // 11. Cosmos DB work items (needs all PostgreSQL data to be seeded first)
       let cosmosWorkItems: any[] = [];
       try {
         const cosmosSeeder = new CosmosSeeder(this.prisma, config);
@@ -130,6 +138,7 @@ export class SeedOrchestrator {
           tenants: tenants.length,
           roles: allRoles.length,
           projects: projects.length,
+          flows: allFlows.length,
           apiKeys: apiKeys.length,
           userTenantRelations: userTenantRelations.length,
           persistenceData: persistenceData.length,
@@ -158,6 +167,7 @@ export class SeedOrchestrator {
       await this.prisma.item.deleteMany({});
       await this.prisma.stepExecution.deleteMany({});
       await this.prisma.flowExecution.deleteMany({});
+      await this.prisma.flow.deleteMany({});
       
       // Then clear existing data
       await this.prisma.userTenantRole.deleteMany({});

@@ -264,7 +264,7 @@ Table flow_executions {
   updatedAt DateTime
   updatedBy String
   tenant tenants [not null]
-  flows flows [not null]
+  flow flows [not null]
   flow_logs flow_logs [not null]
   log_metrics log_metrics [not null]
   stepExecutions step_executions [not null]
@@ -321,32 +321,6 @@ Table flow_logs {
   flow_executions flow_executions
   flows flows
   step_executions step_executions
-}
-
-Table flows {
-  id String [pk]
-  tenant_id String [not null]
-  project_id String [not null]
-  name String [not null]
-  description String
-  version String [not null]
-  status String [not null]
-  definition Json [not null]
-  created_at DateTime [default: `now()`, not null]
-  created_by String [not null]
-  updated_at DateTime
-  updated_by String
-  deleted_at DateTime
-  deleted_by String
-  flow_executions flow_executions [not null]
-  flow_logs flow_logs [not null]
-  tenants tenants [not null]
-  projects projects [not null]
-  log_metrics log_metrics [not null]
-
-  indexes {
-    (tenant_id, name, version, deleted_at) [unique]
-  }
 }
 
 Table log_metrics {
@@ -508,6 +482,32 @@ Table checkpoints {
   }
 }
 
+Table flows {
+  id String [pk]
+  tenantId String [not null]
+  projectId String [not null]
+  name String [not null]
+  description String
+  version String [not null]
+  status String [not null]
+  specification Json [not null]
+  createdAt DateTime [default: `now()`, not null]
+  createdBy String [not null]
+  updatedAt DateTime
+  updatedBy String
+  deletedAt DateTime
+  deletedBy String
+  flowExecutions flow_executions [not null]
+  flowLogs flow_logs [not null]
+  logMetrics log_metrics [not null]
+  tenant tenants [not null]
+  project projects [not null]
+
+  indexes {
+    (tenantId, name, version, deletedAt) [unique]
+  }
+}
+
 Enum UserStatus {
   INVITED
   ACTIVE
@@ -566,10 +566,6 @@ Ref: flow_logs.flow_id > flows.id
 
 Ref: flow_logs.step_execution_id > step_executions.id
 
-Ref: flows.tenant_id > tenants.id
-
-Ref: flows.(tenant_id, project_id) > projects.(tenantId, id)
-
 Ref: log_metrics.flow_execution_id > flow_executions.id
 
 Ref: log_metrics.flow_id > flows.id
@@ -605,3 +601,7 @@ Ref: artifacts.stepExecutionId > step_executions.id
 Ref: checkpoints.flowExecutionId > flow_executions.id [delete: Cascade]
 
 Ref: checkpoints.stepExecutionId > step_executions.id
+
+Ref: flows.tenantId > tenants.id
+
+Ref: flows.(tenantId, projectId) > projects.(tenantId, id)

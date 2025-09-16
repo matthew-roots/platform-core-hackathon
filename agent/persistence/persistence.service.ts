@@ -1,4 +1,5 @@
-import { PrismaClient } from '@prisma/client';
+import { PrismaClient } from './client/client';
+import * as crypto from 'crypto';
 // Using console.log instead of Encore logger since this is now in agent/
 const log = {
   info: (message: string, data?: any) => console.log(`[INFO] ${message}`, data || ''),
@@ -141,23 +142,45 @@ export class PersistenceService {
 
   async recordFlowExecutionStart(data: FlowExecutionData): Promise<void> {
     try {
-      await this.prisma.flowExecution.create({
-        data: {
-          id: data.id,
-          tenantId: data.tenantId,
-          flowId: data.flowId,
-          status: 'running',
-          input: data.input,
-          startedAt: new Date(),
-          createdBy: 'system', // Default system user ID
-          createdAt: new Date(),
-        },
+      // Check if record already exists
+      const existing = await this.prisma.flowExecution.findFirst({
+        where: { temporal_workflow_id: data.id },
       });
+
+      if (existing) {
+        // Update existing record
+        await this.prisma.flowExecution.update({
+          where: { id: existing.id },
+          data: {
+            status: 'running',
+            input: data.input,
+            startedAt: new Date(),
+            updatedAt: new Date(),
+            updatedBy: crypto.randomUUID(),
+          },
+        });
+      } else {
+        // Create new record
+        await this.prisma.flowExecution.create({
+          data: {
+            id: data.id, // The flow execution ID (UUID)
+            tenantId: data.tenantId,
+            flowId: data.flowId,
+            status: data.status || 'running',
+            temporal_workflow_id: data.id, // Store workflow ID in temporal_workflow_id field
+            input: data.input,
+            startedAt: new Date(),
+            createdBy: crypto.randomUUID(), // Generate a system user UUID  
+            createdAt: new Date(),
+          },
+        });
+      }
 
       log.info('Flow execution started', { 
         flowExecutionId: data.id, 
         tenantId: data.tenantId,
-        flowId: data.flowId 
+        flowId: data.flowId,
+        isUpdate: !!existing
       });
     } catch (error) {
       log.error('Failed to record flow execution start', { 
@@ -170,31 +193,27 @@ export class PersistenceService {
 
   async recordFlowExecutionComplete(id: string, output?: any): Promise<void> {
     try {
-      const startedExecution = await this.prisma.flowExecution.findUnique({
-        where: { id },
-        select: { startedAt: true },
-      });
-
       const completedAt = new Date();
-      const duration = startedExecution?.startedAt 
-        ? completedAt.getTime() - startedExecution.startedAt.getTime()
-        : null;
-
-      await this.prisma.flowExecution.update({
-        where: { id },
+      
+      const result = await this.prisma.flowExecution.updateMany({
+        where: { temporal_workflow_id: id },
         data: {
           status: 'completed',
           output,
           completedAt,
-          duration,
           updatedAt: new Date(),
           updatedBy: 'system',
         },
       });
 
+      if (result.count === 0) {
+        log.warn('Flow execution not found for completion', { temporal_workflow_id: id });
+        return;
+      }
+
       log.info('Flow execution completed', { 
-        flowExecutionId: id, 
-        duration: duration ? `${duration}ms` : 'unknown'
+        flowExecutionId: id,
+        recordsUpdated: result.count
       });
     } catch (error) {
       log.error('Failed to record flow execution completion', { 
@@ -207,31 +226,27 @@ export class PersistenceService {
 
   async recordFlowExecutionError(id: string, error: any): Promise<void> {
     try {
-      const startedExecution = await this.prisma.flowExecution.findUnique({
-        where: { id },
-        select: { startedAt: true },
-      });
-
       const failedAt = new Date();
-      const duration = startedExecution?.startedAt 
-        ? failedAt.getTime() - startedExecution.startedAt.getTime()
-        : null;
-
-      await this.prisma.flowExecution.update({
-        where: { id },
+      
+      const result = await this.prisma.flowExecution.updateMany({
+        where: { temporal_workflow_id: id },
         data: {
           status: 'failed',
           error,
           failedAt,
-          duration,
           updatedAt: new Date(),
           updatedBy: 'system',
         },
       });
 
+      if (result.count === 0) {
+        log.warn('Flow execution not found for error', { temporal_workflow_id: id });
+        return;
+      }
+
       log.error('Flow execution failed', { 
-        flowExecutionId: id, 
-        duration: duration ? `${duration}ms` : 'unknown',
+        flowExecutionId: id,
+        recordsUpdated: result.count,
         error: error instanceof Error ? error.message : String(error)
       });
     } catch (dbError) {

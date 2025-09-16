@@ -9,6 +9,7 @@ import sys
 import os
 import json
 import sqlite3
+import uuid
 from datetime import datetime, timedelta
 from typing import List, Dict, Any
 sys.path.insert(0, "/Users/peteraleksa/repos/platform-core/agent")
@@ -123,8 +124,8 @@ async def persist_items(items: List[Dict[str, Any]]) -> Dict[str, Any]:
                     VALUES (?, ?, ?, ?, ?, ?, ?)
                 """, (
                     item.get("id", f"item-{datetime.now().timestamp()}"),
-                    item.get("tenantId", "test-tenant"),
-                    item.get("flowExecutionId", "test-flow"),
+                    item.get("tenantId", str(uuid.uuid4())),  # Use UUID for test
+                    item.get("flowExecutionId", str(uuid.uuid4())),  # Use UUID for test
                     item.get("type", "unknown"),
                     json.dumps(item),
                     datetime.now(),
@@ -314,7 +315,7 @@ class DataGeneratorWorkflow:
     """Workflow that generates entities to be persisted."""
     
     @workflow.run
-    async def run(self, dataset_name: str) -> dict:
+    async def run(self, tenant_id: str, flow_id: str, dataset_name: str) -> dict:
         """Generate test data with entities."""
         
         # Execute an activity
@@ -347,7 +348,7 @@ class DataGeneratorWorkflow:
             # Top-level fields
             "fields": [
                 {"id": f"field-status-{dataset_name}", "key": "status", "value": "complete"},
-                {"id": f"field-timestamp-{dataset_name}", "key": "timestamp", "value": datetime.now().isoformat()}
+                {"id": f"field-timestamp-{dataset_name}", "key": "timestamp", "value": workflow.now().isoformat()}
             ]
         }
 
@@ -374,12 +375,19 @@ def check_database_contents():
     return results
 
 
-async def test_e2e_persistence():
-    """Test the complete end-to-end persistence pipeline."""
+async def test_e2e_persistence(persistence_handle=None):
+    """Test the complete end-to-end persistence pipeline.
+    
+    Args:
+        persistence_handle: Optional existing PersistenceWorkflow handle.
+                          If not provided, will create and cleanup its own.
+    """
     
     print("\n" + "="*70)
     print("🔬 E2E TEST: Complete Persistence Pipeline")
     print("="*70)
+    
+    should_cleanup_persistence = False  # Track if we should cleanup
     
     # Initialize database
     init_database()
@@ -435,14 +443,27 @@ async def test_e2e_persistence():
     async with activities_worker, persistence_worker, data_worker:
         print("   ✓ All workers running")
         
-        # Start the persistence workflow
-        print("\n6. Starting PersistenceWorkflow...")
-        persistence_handle = await client.start_workflow(
-            PersistenceWorkflow.run,
-            id="persistence-workflow",
-            task_queue="persistence-queue"
-        )
-        print("   ✓ PersistenceWorkflow started")
+        # Use provided persistence workflow or create our own
+        if persistence_handle is None:
+            print("\n6. Starting PersistenceWorkflow...")
+            try:
+                # Try to terminate any existing workflow
+                existing = client.get_workflow_handle("persistence-workflow")
+                await existing.terminate()
+                print("   Terminated existing persistence workflow")
+            except:
+                pass  # No existing workflow, that's fine
+            
+            persistence_handle = await client.start_workflow(
+                PersistenceWorkflow.run,
+                id="persistence-workflow",
+                task_queue="persistence-queue"
+            )
+            print("   ✓ PersistenceWorkflow started (local)")
+            should_cleanup_persistence = True
+        else:
+            print("\n6. Using provided PersistenceWorkflow...")
+            print("   ✓ Using shared PersistenceWorkflow")
         
         # Wait for it to initialize
         await asyncio.sleep(1)
@@ -450,15 +471,28 @@ async def test_e2e_persistence():
         # Run data generator workflows
         print("\n7. Running data generator workflows...")
         handles = []
+        
+        # Use real seeded IDs from the database
+        test_tenant_id = "019938d1-004a-732e-be86-8cd23b01aa32"
+        test_flow_id = "2f96fac5-b95b-43dd-883a-339cb4311eb9"  # Fixed valid UUID for seeded flow
+        
         for i in range(3):
+            workflow_id = f"data-workflow-{i+1}"
+            try:
+                # Try to terminate any existing workflow
+                existing = client.get_workflow_handle(workflow_id)
+                await existing.terminate()
+            except:
+                pass  # No existing workflow, that's fine
+            
             handle = await client.start_workflow(
                 DataGeneratorWorkflow.run,
-                f"dataset-{i+1}",
-                id=f"data-workflow-{i+1}",
+                args=[test_tenant_id, test_flow_id, f"dataset-{i+1}"],  # Pass args as a list
+                id=workflow_id,
                 task_queue="data-queue"
             )
             handles.append(handle)
-            print(f"   ✓ Started data workflow {i+1}")
+            print(f"   ✓ Started data workflow {i+1} (tenant: {test_tenant_id[:8]}..., flow: {test_flow_id[:8]}...)")
         
         # Wait for completion
         print("\n8. Waiting for workflows to complete...")
@@ -504,6 +538,18 @@ async def test_e2e_persistence():
             db_contents.get("workflow_lifecycle", 0) > 0
         )
         
+        # Shutdown persistence workflow only if we created it
+        if should_cleanup_persistence:
+            print("\n12. Shutting down local PersistenceWorkflow...")
+            try:
+                await persistence_handle.signal("shutdown")
+                await persistence_handle.terminate()
+                print("   ✓ Local PersistenceWorkflow terminated")
+            except Exception as e:
+                print(f"   ⚠ Could not terminate workflow: {e}")
+        else:
+            print("\n12. Keeping shared PersistenceWorkflow running...")
+        
         if success:
             print("\n✅ E2E TEST SUCCESS!")
             print("   - Entity detection ✓")
@@ -515,23 +561,73 @@ async def test_e2e_persistence():
         else:
             print("\n❌ E2E TEST FAILED: No data persisted to database")
             return False
+
+
+async def run_all_tests():
+    """Run all tests with a shared PersistenceWorkflow."""
+    print("\n" + "="*80)
+    print("🚀 STARTING E2E PERSISTENCE TEST SUITE")
+    print("="*80)
+    
+    # Connect to Temporal
+    print("\nConnecting to Temporal server...")
+    client = await Client.connect("localhost:7233")
+    print("✓ Connected")
+    
+    persistence_handle = None
+    
+    try:
+        # Start shared PersistenceWorkflow
+        print("\nStarting shared PersistenceWorkflow...")
+        try:
+            # Try to terminate any existing workflow
+            existing = client.get_workflow_handle("persistence-workflow")
+            await existing.terminate()
+            print("  Terminated existing persistence workflow")
+        except:
+            pass  # No existing workflow, that's fine
         
-        # Shutdown persistence workflow
-        print("\n12. Shutting down PersistenceWorkflow...")
-        await persistence_handle.signal("shutdown")
+        # Start new persistence workflow  
+        persistence_handle = await client.start_workflow(
+            PersistenceWorkflow.run,
+            id="persistence-workflow",
+            task_queue="persistence-queue"
+        )
+        print("✓ Shared PersistenceWorkflow started")
+        
+        # Run all tests with the shared persistence workflow
+        result = await test_e2e_persistence(persistence_handle)
+        
+        # Future: Add more test functions here
+        # result = result and await test_other_scenario(persistence_handle)
+        
+        return result
+        
+    finally:
+        # Cleanup shared persistence workflow on shutdown
+        if persistence_handle:
+            print("\n" + "="*80)
+            print("🧹 CLEANUP: Shutting down shared PersistenceWorkflow...")
+            try:
+                await persistence_handle.signal("shutdown")
+                await persistence_handle.terminate()
+                print("✓ Shared PersistenceWorkflow terminated")
+            except Exception as e:
+                print(f"⚠ Could not terminate workflow: {e}")
+            print("="*80)
 
 
 if __name__ == "__main__":
     try:
-        result = asyncio.run(test_e2e_persistence())
+        result = asyncio.run(run_all_tests())
         if result:
-            print("\n🎉 END-TO-END PERSISTENCE TEST PASSED!")
+            print("\n🎉 ALL E2E PERSISTENCE TESTS PASSED!")
             sys.exit(0)
         else:
-            print("\n❌ END-TO-END TEST FAILED")
+            print("\n❌ E2E TEST SUITE FAILED")
             sys.exit(1)
     except Exception as e:
-        print(f"\n❌ TEST FAILED WITH ERROR: {e}")
+        print(f"\n❌ TEST SUITE FAILED WITH ERROR: {e}")
         import traceback
         traceback.print_exc()
         sys.exit(1)

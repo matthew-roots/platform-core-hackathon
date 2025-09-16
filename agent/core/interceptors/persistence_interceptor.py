@@ -412,6 +412,7 @@ class PersistenceWorkflowInterceptor(WorkflowInboundInterceptor):
         """
         workflow_info = workflow.info()
         tenant_id = self._extract_tenant_id(input.args)
+        flow_id = self._extract_flow_id(input.args)
         start_time = datetime.utcnow()
         
         # Log workflow start
@@ -426,6 +427,7 @@ class PersistenceWorkflowInterceptor(WorkflowInboundInterceptor):
             workflow_id=workflow_info.workflow_id,
             run_id=workflow_info.run_id,
             tenant_id=tenant_id,
+            flow_id=flow_id,
             timestamp=start_time,
             data={
                 "workflow_type": workflow_info.workflow_type,
@@ -463,6 +465,7 @@ class PersistenceWorkflowInterceptor(WorkflowInboundInterceptor):
                 workflow_id=workflow_info.workflow_id,
                 run_id=workflow_info.run_id,
                 tenant_id=tenant_id,
+                flow_id=flow_id,
                 timestamp=end_time,
                 data={
                     "result": self._safe_serialize_result(result),
@@ -485,6 +488,7 @@ class PersistenceWorkflowInterceptor(WorkflowInboundInterceptor):
                 workflow_id=workflow_info.workflow_id,
                 run_id=workflow_info.run_id,
                 tenant_id=tenant_id,
+                flow_id=flow_id,
                 timestamp=end_time,
                 data={
                     "error": str(error),
@@ -505,6 +509,24 @@ class PersistenceWorkflowInterceptor(WorkflowInboundInterceptor):
             return self.entity_detector.extract_tenant_id(args[0].__dict__)
         elif args and isinstance(args[0], dict):
             return self.entity_detector.extract_tenant_id(args[0])
+        elif args and isinstance(args[0], str):
+            # If first arg is a string, it might be the tenant_id itself
+            return args[0]
+        
+        return None
+    
+    def _extract_flow_id(self, args: tuple) -> Optional[str]:
+        """Extract flow ID from workflow arguments."""
+        if not args or len(args) < 2:
+            return None
+        
+        # Check second argument for flow ID
+        if isinstance(args[1], str):
+            return args[1]
+        elif hasattr(args[1], '__dict__') and 'flow_id' in args[1].__dict__:
+            return args[1].__dict__.get('flow_id')
+        elif isinstance(args[1], dict) and 'flow_id' in args[1]:
+            return args[1].get('flow_id')
         
         return None
     
@@ -539,6 +561,7 @@ class PersistenceWorkflowInterceptor(WorkflowInboundInterceptor):
         workflow_id: str,
         run_id: str,
         tenant_id: Optional[str],
+        flow_id: Optional[str],
         timestamp: datetime,
         data: Dict[str, Any]
     ) -> None:
@@ -552,6 +575,7 @@ class PersistenceWorkflowInterceptor(WorkflowInboundInterceptor):
                 "workflow_id": workflow_id,
                 "run_id": run_id,
                 "tenant_id": tenant_id,
+                "flow_id": flow_id,
                 "timestamp": timestamp.isoformat(),
                 "data": data,
             }

@@ -4,6 +4,7 @@ import asyncio
 import sys
 import os
 import time
+import uuid
 sys.path.insert(0, "/Users/peteraleksa/repos/platform-core/agent")
 
 from temporalio.client import Client
@@ -18,17 +19,23 @@ class SimpleTestWorkflow:
     """Simple workflow that returns entities for persistence."""
     
     @workflow.run
-    async def run(self) -> dict:
+    async def run(self, tenant_id: str, flow_id: str) -> dict:
         """Return test data with entities matching production schema."""
         workflow_info = workflow.info()
+        
+        # Generate deterministic UUIDs for all IDs using workflow utilities
+        item_id = workflow.uuid4()
+        doc_id = workflow.uuid4()
+        field_id = workflow.uuid4()
+        flow_execution_id = workflow.uuid4()
         
         return {
             "status": "success",
             "items": [
                 {
-                    "id": f"test-item-{workflow_info.workflow_id}",
-                    "tenantId": "test-tenant",
-                    "flowExecutionId": f"flow-{workflow_info.workflow_id}",
+                    "id": item_id,
+                    "tenantId": tenant_id,
+                    "flowExecutionId": flow_execution_id,
                     "externalId": f"ext-{workflow_info.workflow_id}",
                     "type": "test-item",
                     "status": "pending",
@@ -37,10 +44,10 @@ class SimpleTestWorkflow:
             ],
             "documents": [
                 {
-                    "id": f"test-doc-{workflow_info.workflow_id}",
-                    "itemId": f"test-item-{workflow_info.workflow_id}",
-                    "tenantId": "test-tenant",
-                    "flowExecutionId": f"flow-{workflow_info.workflow_id}",
+                    "id": doc_id,
+                    "itemId": item_id,
+                    "tenantId": tenant_id,
+                    "flowExecutionId": flow_execution_id,
                     "type": "pdf",
                     "name": f"document-{workflow_info.workflow_id}.pdf",
                     "status": "uploaded"
@@ -48,9 +55,9 @@ class SimpleTestWorkflow:
             ],
             "fields": [
                 {
-                    "id": f"test-field-{workflow_info.workflow_id}",
-                    "documentId": f"test-doc-{workflow_info.workflow_id}",
-                    "tenantId": "test-tenant",
+                    "id": field_id,
+                    "documentId": doc_id,
+                    "tenantId": tenant_id,
                     "key": "test_field",
                     "value": {"data": "test value"},
                     "type": "text"
@@ -66,10 +73,11 @@ async def run_test():
     
     client = await Client.connect("localhost:7233")
     
-    # Unique workflow IDs
-    timestamp = int(time.time())
-    persistence_id = f"final-persistence-{timestamp}"
-    test_id = f"final-test-{timestamp}"
+    # Use UUID workflow IDs to match database requirements
+    persistence_id = str(uuid.uuid4())
+    test_id = str(uuid.uuid4())
+    tenant_id = str(uuid.uuid4())
+    flow_id = str(uuid.uuid4())
     
     print(f"\n1. Starting PersistenceWorkflow: {persistence_id}")
     
@@ -108,10 +116,11 @@ async def run_test():
         
         await asyncio.sleep(2)
         
-        # Run test workflow
+        # Run test workflow  
         print(f"\n3. Running test workflow: {test_id}")
         test_handle = await client.start_workflow(
             SimpleTestWorkflow.run,
+            args=[tenant_id, flow_id],
             id=test_id,
             task_queue="final-test-queue"
         )
@@ -158,6 +167,15 @@ async def run_test():
         print(f"documents table: {documents} records")
         print(f"fields table: {fields} records")
         
+        # Clean up the persistence workflow
+        print("\n6. Cleaning up PersistenceWorkflow...")
+        try:
+            await persistence_handle.signal("shutdown")
+            await persistence_handle.terminate()
+            print("   ✓ PersistenceWorkflow terminated")
+        except Exception as e:
+            print(f"   ⚠ Could not terminate workflow: {e}")
+        
         if work_items > 0 or documents > 0 or fields > 0:
             print("\n✅ SUCCESS - Data persisted to production tables!")
             return True
@@ -165,9 +183,6 @@ async def run_test():
             print("\n❌ FAILED - No data in production tables")
             print("\nChecking TypeScript worker logs...")
             return False
-        
-        # Shutdown
-        await persistence_handle.signal('shutdown')
 
 
 if __name__ == "__main__":

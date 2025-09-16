@@ -335,6 +335,8 @@ class PersistenceWorkflow:
                         "event_type": e.event_type,
                         "workflow_id": e.workflow_id,
                         "status": e.status,
+                        "tenant_id": e.metadata.get("tenant_id") if e.metadata else None,
+                        "flow_id": e.metadata.get("flow_id") if e.metadata else None,
                         "metadata": e.metadata,
                         "timestamp": e.timestamp.isoformat()
                     }

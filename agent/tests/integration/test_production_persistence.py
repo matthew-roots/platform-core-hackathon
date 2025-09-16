@@ -31,7 +31,7 @@ class TestDataWorkflow:
     """Workflow that generates entities for persistence."""
     
     @workflow.run
-    async def run(self, dataset_name: str) -> dict:
+    async def run(self, tenant_id: str, flow_id: str, dataset_name: str) -> dict:
         """Generate test data with entities matching production schema."""
         
         # Execute an activity
@@ -41,10 +41,8 @@ class TestDataWorkflow:
             start_to_close_timeout=timedelta(seconds=10)
         )
         
-        # Generate test IDs using workflow ID for determinism
-        workflow_info = workflow.info()
-        tenant_id = f"tenant-{workflow_info.workflow_id}"
-        flow_execution_id = f"flow-{workflow_info.workflow_id}"
+        # Generate a proper UUID for flow_execution_id
+        flow_execution_id = str(workflow.uuid4())
         
         # Return data structured for production tables
         return {
@@ -202,8 +200,15 @@ async def check_database_contents():
     return results
 
 
-async def run_production_persistence_test():
-    """Run the production persistence test."""
+async def run_production_persistence_test(persistence_handle=None):
+    """Run the production persistence test.
+    
+    Args:
+        persistence_handle: Optional existing PersistenceWorkflow handle.
+                          If not provided, will create and cleanup its own.
+    """
+    
+    should_cleanup_persistence = False  # Track if we should cleanup
     
     print("\n" + "="*70)
     print("🏭 PRODUCTION PERSISTENCE TEST")
@@ -217,10 +222,16 @@ async def run_production_persistence_test():
     client = await Client.connect("localhost:7233")
     print("   ✓ Connected")
     
-    # Create unique IDs
+    # Create unique IDs for workflows
     import time
     timestamp = int(time.time())
-    persistence_workflow_id = f"production-persistence-{timestamp}"
+    
+    # Determine persistence workflow ID based on whether one was provided
+    if persistence_handle is None:
+        persistence_workflow_id = f"production-persistence-{timestamp}"
+    else:
+        # Use the existing workflow's ID
+        persistence_workflow_id = "shared-persistence-workflow"
     
     # Create persistence workflow worker
     print("\n2. Creating PersistenceWorkflow worker...")
@@ -239,7 +250,7 @@ async def run_production_persistence_test():
         workflows=[TestDataWorkflow],
         activities=[generate_test_data],
         service_domain="production-test",
-        persistence_workflow_id=persistence_workflow_id,
+        persistence_workflow_id=persistence_workflow_id if persistence_handle is None else "shared-persistence-workflow",
         persistence_workflow_class="PersistenceWorkflow",
         persistence_workflow_task_queue="persistence-queue",
         enable_entity_detection=True,
@@ -255,23 +266,31 @@ async def run_production_persistence_test():
     async with persistence_worker, data_worker:
         print("   ✓ All workers running")
         
-        # Start persistence workflow
-        print("\n5. Starting PersistenceWorkflow...")
-        persistence_handle = await client.start_workflow(
-            PersistenceWorkflow.run,
-            id=persistence_workflow_id,
-            task_queue="persistence-queue"
-        )
-        print(f"   ✓ PersistenceWorkflow started: {persistence_workflow_id}")
+        # Use provided persistence workflow or create our own
+        if persistence_handle is None:
+            print("\n5. Starting PersistenceWorkflow...")
+            persistence_handle = await client.start_workflow(
+                PersistenceWorkflow.run,
+                id=persistence_workflow_id,
+                task_queue="persistence-queue"
+            )
+            print(f"   ✓ PersistenceWorkflow started (local): {persistence_workflow_id}")
+            should_cleanup_persistence = True
+        else:
+            print("\n5. Using provided PersistenceWorkflow...")
+            print("   ✓ Using shared PersistenceWorkflow")
         
         await asyncio.sleep(2)
         
         # Run data workflows
         print("\n6. Running test data workflows...")
+        # Use a real seeded tenant ID from the database
+        test_tenant_id = "019938d1-004a-732e-be86-8cd23b01aa32"
         for i in range(3):
+            test_flow_id = str(uuid.uuid4())
             handle = await client.start_workflow(
                 TestDataWorkflow.run,
-                f"dataset-{i+1}",
+                args=[test_tenant_id, test_flow_id, f"dataset-{i+1}"],
                 id=f"test-workflow-{timestamp}-{i+1}",
                 task_queue="production-data-queue"
             )
@@ -316,6 +335,20 @@ async def run_production_persistence_test():
             db_results['fields_count'] > 0
         )
         
+        # Shutdown persistence workflow only if we created it
+        if should_cleanup_persistence:
+            print("\n9. Shutting down local PersistenceWorkflow...")
+            await persistence_handle.signal("shutdown")
+            
+            # Also terminate the workflow to clean it up completely
+            try:
+                await client.get_workflow_handle(persistence_workflow_id).terminate()
+                print("   ✓ Local PersistenceWorkflow terminated")
+            except Exception as e:
+                print(f"   ⚠ Could not terminate workflow: {e}")
+        else:
+            print("\n9. Keeping shared PersistenceWorkflow running...")
+        
         if success:
             print("\n✅ PRODUCTION PERSISTENCE TEST SUCCESS!")
             print("   - Entity detection ✓")
@@ -327,10 +360,72 @@ async def run_production_persistence_test():
             print("\n❌ PRODUCTION PERSISTENCE TEST FAILED")
             print("   No data found in production tables")
             return False
+
+
+async def run_all_tests():
+    """Run all tests with a shared PersistenceWorkflow."""
+    print("\n" + "="*80)
+    print("🚀 STARTING PRODUCTION PERSISTENCE TEST SUITE")
+    print("="*80)
+    
+    # Connect to Temporal
+    print("\nConnecting to Temporal server...")
+    client = await Client.connect("localhost:7233")
+    print("✓ Connected")
+    
+    persistence_handle = None
+    persistence_worker = None
+    
+    try:
+        # Create persistence workflow worker
+        print("\nCreating PersistenceWorkflow worker...")
+        persistence_worker = Worker(
+            client=client,
+            task_queue="persistence-queue",
+            workflows=[PersistenceWorkflow]
+        )
         
-        # Shutdown persistence workflow
-        print("\n9. Shutting down PersistenceWorkflow...")
-        await persistence_handle.signal("shutdown")
+        # Start the worker
+        print("Starting persistence worker...")
+        async with persistence_worker:
+            # Start shared PersistenceWorkflow
+            print("\nStarting shared PersistenceWorkflow...")
+            try:
+                # Try to terminate any existing workflow
+                existing = client.get_workflow_handle("shared-persistence-workflow")
+                await existing.terminate()
+                print("  Terminated existing persistence workflow")
+            except:
+                pass  # No existing workflow, that's fine
+            
+            # Start new persistence workflow  
+            persistence_handle = await client.start_workflow(
+                PersistenceWorkflow.run,
+                id="shared-persistence-workflow",
+                task_queue="persistence-queue"
+            )
+            print("✓ Shared PersistenceWorkflow started")
+            
+            # Run all tests with the shared persistence workflow
+            result = await run_production_persistence_test(persistence_handle)
+            
+            # Future: Add more test functions here
+            # result = result and await test_other_scenario(persistence_handle)
+            
+            return result
+        
+    finally:
+        # Cleanup shared persistence workflow on shutdown
+        if persistence_handle:
+            print("\n" + "="*80)
+            print("🧹 CLEANUP: Shutting down shared PersistenceWorkflow...")
+            try:
+                await persistence_handle.signal("shutdown")
+                await persistence_handle.terminate()
+                print("✓ Shared PersistenceWorkflow terminated")
+            except Exception as e:
+                print(f"⚠ Could not terminate workflow: {e}")
+            print("="*80)
 
 
 if __name__ == "__main__":
@@ -343,15 +438,15 @@ if __name__ == "__main__":
         import psycopg2
     
     try:
-        result = asyncio.run(run_production_persistence_test())
+        result = asyncio.run(run_all_tests())
         if result:
-            print("\n🎉 PRODUCTION PERSISTENCE TEST PASSED!")
+            print("\n🎉 ALL PRODUCTION PERSISTENCE TESTS PASSED!")
             sys.exit(0)
         else:
-            print("\n❌ TEST FAILED")
+            print("\n❌ PRODUCTION TEST SUITE FAILED")
             sys.exit(1)
     except Exception as e:
-        print(f"\n❌ TEST ERROR: {e}")
+        print(f"\n❌ TEST SUITE ERROR: {e}")
         import traceback
         traceback.print_exc()
         sys.exit(1)

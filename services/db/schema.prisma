@@ -210,7 +210,7 @@ model Tenant {
   updatedBy String?       @map("updated_by") @db.Uuid
   deletedAt DateTime?     @map("deleted_at") @db.Timestamptz(6)
   deletedBy String?       @map("deleted_by") @db.Uuid
-  flows           flows[]
+  flows           Flow[]
   users           ProjectUser[]
   projects        Project[]
   flowExecutions  FlowExecution[]
@@ -235,7 +235,7 @@ model Project {
   updatedBy String?       @map("updated_by") @db.Uuid
   deletedAt DateTime?     @map("deleted_at") @db.Timestamptz(6)
   deletedBy String?       @map("deleted_by") @db.Uuid
-  flows     flows[]
+  flows     Flow[]
   users     ProjectUser[]
   tenant    Tenant        @relation(fields: [tenantId], references: [id])
 
@@ -282,7 +282,7 @@ model FlowExecution {
   updatedAt            DateTime?       @updatedAt @map("updated_at") @db.Timestamptz(6)
   updatedBy            String?         @map("updated_by") @db.Uuid
   tenant               Tenant          @relation(fields: [tenantId], references: [id])
-  flows                flows           @relation(fields: [flowId], references: [id])
+  flow                 Flow            @relation(fields: [flowId], references: [id])
   flow_logs            flow_logs[]
   log_metrics          log_metrics[]
   stepExecutions       StepExecution[]
@@ -295,7 +295,7 @@ model FlowExecution {
   @@index([temporal_workflow_id])
   @@index([tenantId, flowId])
   @@map("flow_executions")
-  @@schema("tenant")
+  @@schema("workflows")
 }
 
 model StepExecution {
@@ -325,7 +325,7 @@ model StepExecution {
   @@index([step_name, status])
   @@index([tenantId])
   @@map("step_executions")
-  @@schema("tenant")
+  @@schema("workflows")
 }
 
 model flow_logs {
@@ -349,7 +349,7 @@ model flow_logs {
   trace_id          String?        @db.VarChar(255)
   created_at        DateTime       @default(now()) @db.Timestamptz(6)
   flow_executions   FlowExecution? @relation(fields: [flow_execution_id], references: [id])
-  flows             flows?         @relation(fields: [flow_id], references: [id])
+  flows             Flow?          @relation(fields: [flow_id], references: [id])
   step_executions   StepExecution? @relation(fields: [step_execution_id], references: [id])
 
   @@index([category, timestamp])
@@ -363,31 +363,7 @@ model flow_logs {
   @@schema("tenant")
 }
 
-model flows {
-  id              String          @id @db.Uuid
-  tenant_id       String          @db.Uuid
-  project_id      String          @db.Uuid
-  name            String          @db.VarChar(255)
-  description     String?
-  version         String          @db.VarChar(50)
-  status          String          @db.VarChar(50)
-  definition      Json
-  created_at      DateTime        @default(now()) @db.Timestamptz(6)
-  created_by      String          @db.Uuid
-  updated_at      DateTime?       @db.Timestamptz(6)
-  updated_by      String?         @db.Uuid
-  deleted_at      DateTime?       @db.Timestamptz(6)
-  deleted_by      String?         @db.Uuid
-  flow_executions FlowExecution[]
-  flow_logs       flow_logs[]
-  tenants         Tenant          @relation(fields: [tenant_id], references: [id])
-  projects        Project         @relation(fields: [tenant_id, project_id], references: [tenantId, id])
-  log_metrics     log_metrics[]
-
-  @@unique([tenant_id, name, version, deleted_at])
-  @@index([tenant_id, project_id])
-  @@schema("tenant")
-}
+// Removed flows model - moved to workflows schema as Flow
 
 model log_metrics {
   id                String         @id @db.Uuid
@@ -402,7 +378,7 @@ model log_metrics {
   tags              Json?
   created_at        DateTime       @default(now()) @db.Timestamptz(6)
   flow_executions   FlowExecution? @relation(fields: [flow_execution_id], references: [id])
-  flows             flows?         @relation(fields: [flow_id], references: [id])
+  flows             Flow?          @relation(fields: [flow_id], references: [id])
 
   @@index([flow_execution_id, metric_type, timestamp])
   @@index([flow_id, metric_type, timestamp])
@@ -656,5 +632,34 @@ model Checkpoint {
   @@index([flowExecutionId, createdAt])
   @@index([isRestorePoint, createdAt])
   @@map("checkpoints")
+  @@schema("workflows")
+}
+
+model Flow {
+  id              String          @id @db.Uuid
+  tenantId        String          @map("tenant_id") @db.Uuid
+  projectId       String          @map("project_id") @db.Uuid
+  name            String          @db.VarChar(255)
+  description     String?
+  version         String          @db.VarChar(50)
+  status          String          @db.VarChar(50)
+  specification   Json
+  createdAt       DateTime        @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy       String          @map("created_by") @db.Uuid
+  updatedAt       DateTime?       @map("updated_at") @db.Timestamptz(6)
+  updatedBy       String?         @map("updated_by") @db.Uuid
+  deletedAt       DateTime?       @map("deleted_at") @db.Timestamptz(6)
+  deletedBy       String?         @map("deleted_by") @db.Uuid
+
+  // Relations
+  flowExecutions  FlowExecution[]
+  flowLogs        flow_logs[]
+  logMetrics      log_metrics[]
+  tenant          Tenant          @relation(fields: [tenantId], references: [id])
+  project         Project         @relation(fields: [tenantId, projectId], references: [tenantId, id])
+
+  @@unique([tenantId, name, version, deletedAt])
+  @@index([tenantId, projectId])
+  @@map("flows")
   @@schema("workflows")
 }
