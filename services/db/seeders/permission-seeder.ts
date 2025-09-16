@@ -1,4 +1,3 @@
-import { faker } from "@faker-js/faker";
 import { PermissionModel } from "@/db/client/models";
 import { BaseSeeder } from "./base-seeder";
 import * as entities from "@roots-ai/platform-libraries/permissions/entities";

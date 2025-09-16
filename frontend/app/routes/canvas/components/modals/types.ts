@@ -1,4 +1,4 @@
-export type InputFieldType = 'string' | 'number' | 'select' | 'checkbox' | 'radio' | 'range' | 'textarea';
+export type InputFieldType = 'string' | 'number' | 'select' | 'checkbox' | 'radio' | 'range' | 'textarea' | 'datetime' | 'timezone' | 'cronExpression';
 
 export interface InputField {
   fieldName: string;
@@ -14,11 +14,43 @@ export interface InputField {
   copyable?: boolean; // UI-only property for copy functionality
 }
 
+// Configuration for step settings panel rendering
+export interface StepSettingsConfig {
+  showExecuteButton?: boolean;
+  showAddParameterButton?: boolean;
+  customTabs?: Array<{
+    id: string;
+    label: string;
+    fields?: string[]; // Field names that belong to this tab
+  }>;
+  customLayout?: 'default' | 'schedule' | 'http' | 'form'; // Predefined layouts
+}
+
+// Configuration for different panel types
+export interface PanelConfig {
+  inputs?: {
+    showSearch?: boolean;
+    categories?: Array<{
+      name: string;
+      items: Array<{ name: string; type: string }>;
+    }>;
+  };
+  outputs?: {
+    defaultTab?: 'schema' | 'json';
+    showExecuteResults?: boolean;
+  };
+}
+
 export interface Step {
   id: string;
   name: string;
+  type: string; // e.g., 'trigger', 'http', 'igpt', 'human', 'schedule'
   description?: string;
   inputs: InputField[];
+  showInputsPanel?: boolean;
+  showOutputsPanel?: boolean;
+  stepSettingsConfig?: StepSettingsConfig;
+  panelConfig?: PanelConfig;
 }
 
 export interface StepConfigurationValues {

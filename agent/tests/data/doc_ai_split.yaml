@@ -1,0 +1,106 @@
+document:
+  dsl: 1.0.0
+  namespace: default
+  name: doc-prep-workflow
+  version: 1.0.0
+
+output:
+  as:
+    medical: ${ $context.medical_invoice_extraction_results }
+    police: ${ $context.police_report_extraction_results }
+
+use:
+  secrets:
+    - GUIDEWIRE_MOCK
+
+do:
+  - set_inputs:
+      set:
+        blob_url: http://azurite:10000/devstoreaccount1/uploads/attachment_sample.eml
+  - file_unpacker:
+      call: unpack:1.0.0
+      with:
+        file: ${ .blob_url }
+      output:
+        as:
+          unpacked_files: ${ .unpacked_files }
+      metadata:
+        type: "module"
+  - process_each_file:
+      for:
+        each: file
+        in: ${ .unpacked_files }
+      do:
+        - ocr_step:
+            call: ocr:1.0.0
+            with:
+              file_url: ${ $file.publicUrl }
+            export:
+              as:
+                ocr_results: ${ .ocr_results }
+            metadata:
+              type: "module"
+        - classification_step:
+            call: llm_extraction:1.0.0
+            with:
+              json_files: ${ $context.ocr_results }
+              prompt: "Classify whether this document is a police report or a medical invoice"
+              fields:
+                - key: "category"
+                  description: "The category of the document. Randomly choose between 'police_report' and 'medical_invoice'"
+                  field_type: "string"
+            output:
+              as:
+                classification_results: ${ . }
+            metadata:
+              type: "module"
+        - conditional_switch:
+            switch:
+              - police_report_case:
+                  when: ${ .classification_results.extracted_data.extracted_fields.category == "police_report" }
+                  then: police_report_extraction
+              - medical_invoice_case:
+                  when: ${ .classification_results.extracted_data.extracted_fields.category == "medical_invoice" }
+                  then: medical_invoice_extraction
+              - default:
+                  then: continue
+        - police_report_extraction:
+            call: llm_extraction:1.0.0
+            with:
+              json_files: ${ $context.ocr_results }
+              prompt: "Extract the following information from this police report"
+              fields:
+                - key: "date"
+                  description: "The date of the police report"
+                  field_type: "string"
+            export:
+              as:
+                police_report_extraction_results: ${ $context.police_report_extraction_results + [.extracted_data] }
+            metadata:
+              type: "module"
+            then: upload_to_guidewire
+        - medical_invoice_extraction:
+            call: llm_extraction:1.0.0
+            with:
+              json_files: ${ $context.ocr_results }
+              prompt: "Extract the following information from this medical invoice"
+              fields:
+                - key: "amount"
+                  description: "The amount related to the medical invoice"
+                  field_type: "string"
+            export:
+              as:
+                medical_invoice_extraction_results: ${ $context.medical_invoice_extraction_results + [.extracted_data] }
+            metadata:
+              type: "module"
+            then: upload_to_guidewire
+        - upload_to_guidewire:
+            call: http
+            with:
+              method: post
+              endpoint: https://postman-echo.com/post
+              headers:
+                API_KEY: ${ $secrets.GUIDEWIRE_MOCK }
+            output:
+              as:
+                body: ${ .content }

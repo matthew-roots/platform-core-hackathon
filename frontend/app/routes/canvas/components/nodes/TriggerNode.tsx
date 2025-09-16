@@ -1,6 +1,6 @@
 import { memo } from "react";
 import { BaseNode } from "./BaseNode";
-import type { TriggerNodeData } from "./types";
+import type { TriggerNodeData } from "../../types";
 
 export interface TriggerNodeProps {
   data: TriggerNodeData;

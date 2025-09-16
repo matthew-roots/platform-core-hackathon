@@ -78,85 +78,88 @@ To get started with local development, follow these steps:
    cd platform-core
    ```
 
-2. **Install Encore:**
+2. **Ensure Prerequisites are Met:**
+   - Install Visual Studio Code.
+   - Install Docker Desktop (or Docker Engine for Linux).
+   - Install the "Dev Containers" extension in VS Code.
+   - Open Your Project Folder:
+   - Open the local folder containing your project files in VS Code.
 
-   Follow the instructions on the [Encore website](https://encore.dev/docs/install) to install the Encore CLI.
+3. **Launch DevContainer from VS Code or your IDE of choice:**
+   Once the Dev Containers extension is installed, you can launch the DevContainer by reopening the project folder in a Dev Container. This can usually be done by clicking on the green or blue "Open a Remote Window" button in the bottom-left corner of the VS Code window and selecting "Reopen in Container".
 
-3. **Set up the environment:**
+   Once the DevContainer is running, you can open a terminal in VS Code and it will be automatically configured to use the development environment.
 
-   This command handles the initial one-time setup. It will:
-   - Install Node modules
-   - Create a local secrets file (`.secrets.local.cue`) from the sample if it doesn't exist.
-   - Start the Cosmos DB emulator using Docker.
-   - Initialize the Cosmos DB containers.
-   - Generate the Prisma client.
-   - Run database migrations for PostgreSQL.
+4. **Install Recommended Extensions in VS Code:**
+  Once you open VS Code in Dev Container, it will offer to install the recommended extensions automatically. You can also manually install any additional extensions you find useful.
+
+5. **Set up the environment:**
+
+   - For `services`, update a local secrets file `services/.secrets.local.cue`
+
+6. **Seed the databases:**
+
+   Populate the PostgreSQL databases with test data.
 
    ```bash
-   make setup
-   ```
-
-4. **Seed the databases:**
-
-   Populate the PostgreSQL and Cosmos DB databases with test data.
-
-   ```bash
+   cd services
    make db-seed
+   cd ..
    ```
 
-5. **Start the development server:**
+7. **Start the development server:**
 
-   This starts the Encore development server, which also makes Prisma Studio available.
+   - Start the Encore development server
 
    ```bash
+   cd services
    make dev
    ```
 
-6. **Lint code:**
+   - Start Prisma Studio
 
    ```bash
+   cd services
+   make db-studio
+   cd ..
+   ```
+
+   - Start Frontend Development Server
+
+   ```bash
+   cd frontend
+   make dev
+   cd ..
+   ```
+
+8. **Lint code:**
+
+   ```bash
+   cd services
    make lint
+   cd ..
    ```
 
-7. **Run tests:**
+9. **Run tests:**
 
    ```bash
+   cd services
    make test
+   cd ..
    ```
 
-8. **Explore the services:**
+10. **Explore the services:**
 
-- **Encore Dashboard**: [http://localhost:9400](http://localhost:9400)
-- **Prisma Studio**: [http://localhost:5555](http://localhost:5555)
-- **Cosmos Explorer**: [http://localhost:8081/_explorer/index.html](http://localhost:8081/_explorer/index.html)
+    - Temporal UI: [http://localhost:8233](http://localhost:8233)
+    - Temporal Server: [http://localhost:7233](http://localhost:7233)
+    - PostgreSQL (Temporal): [http://localhost:5432](http://localhost:5432)
+    - Azurite Blob: [http://localhost:10000](http://localhost:10000)
+    - Azurite Queue: [http://localhost:10001](http://localhost:10001)
+    - Azurite Table: [http://localhost:10002](http://localhost:10002)
+    - Encore Dashboard: [http://localhost:9400](http://localhost:9400) (when running)
+    - Prisma Studio: [http://localhost:5555](http://localhost:5555) (when running)
+    - Frontend Dev Server: [http://localhost:5173](http://localhost:5173) (when running)
 
-9. **[Optional] Run Temporal in memory**
-
-   Download the Temporal CLI, follow the instructions for your respective OS [Setup Temporal CLI](https://learn.temporal.io/getting_started/python/dev_environment/?os=linux#set-up-a-local-temporal-service-for-development-with-temporal-cli)
-
-   If running on Linux/WSL, you could also run any of the following commands
-   ```bash
-   # using install script
-   curl -sSf https://temporal.download/cli.sh | sh
-
-   # using snap
-   sudo snap install temporal
-   ```
-
-   Once you've installed Temporal CLI and added it to your `PATH`, open a new Terminal window and run the following command
-   ```bash
-   # run directly
-   temporal server start-dev
-   
-   # use makefile
-   make temporal
-   ```
-
-   This command starts a local Temporal Service. It starts the Web UI, creates the default Namespace, and uses an in-memory database.
-   - The Temporal Service will be available on `localhost:7233`.
-   - The Temporal Web UI will be available at [`http://localhost:8233`](http://localhost:8233).
-   
-   Leave the local Temporal Service running as you work (as data won't be persisted). You can stop the Temporal Service at any time by pressing `CTRL+C`.
 ## Authentication
 
 Most API requests require authentication. See [Authentication Flow](documentation/authentication-flow.md) and [the Anatomy of Access Token](documentation/anatomy-of-access-token.md) for details.

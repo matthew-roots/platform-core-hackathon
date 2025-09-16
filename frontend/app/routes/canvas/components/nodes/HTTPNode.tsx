@@ -1,6 +1,6 @@
 import { memo } from "react";
 import { BaseNode } from "./BaseNode";
-import type { HTTPNodeData } from "./types";
+import type { HTTPNodeData } from "../../types";
 
 export interface HTTPNodeProps {
   data: HTTPNodeData;

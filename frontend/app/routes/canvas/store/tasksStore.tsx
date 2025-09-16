@@ -1,16 +1,32 @@
 import { setup, assign } from "xstate";
-import { DslTask } from "@/lib/dsl/types";
+import {
+  type Edge,
+  type NodeChange,
+  type EdgeChange,
+  applyNodeChanges,
+  applyEdgeChanges,
+  addEdge,
+  type Connection,
+} from "@xyflow/react";
+import { type CustomNode } from "../components/nodes";
+import { parseDslToGraph } from "../utils/parseToGraph";
+
+// A more detailed type for a step from the mockDSL for parsing
+type DslStep = { [key: string]: any };
 
 interface DslMachineContext {
-  tasks: DslTask[];
+  nodes: CustomNode[];
+  edges: Edge[];
 }
 
 type DslMachineEvent =
-  | { type: "SET_TASKS"; tasks: DslTask[] }
-  | { type: "RESET" }
-  | { type: "ADD_TASK"; task: DslTask; index?: number }
-  | { type: "UPDATE_TASK"; taskId: string; updates: Partial<DslTask> }
-  | { type: "DELETE_TASK"; taskId: string };
+  | { type: "INITIALIZE_FROM_DSL"; dsl: DslStep[] }
+  | { type: "INITIALIZE_EMPTY" }
+  | { type: "NODES_CHANGED"; changes: NodeChange[] }
+  | { type: "EDGES_CHANGED"; changes: EdgeChange[] }
+  | { type: "CONNECTION_MADE"; connection: Connection }
+  | { type: "ADD_NODE"; node: CustomNode }
+  | { type: "UPDATE_NODE_PARAMS"; nodeId: string; params: Record<string, any> };
 
 export const dslMachine = setup({
   types: {} as {
@@ -19,61 +35,65 @@ export const dslMachine = setup({
   },
 }).createMachine({
   id: "dslStore",
-  initial: "idle",
+  initial: "empty",
   context: {
-    tasks: [],
+    nodes: [],
+    edges: [],
   },
   states: {
-    idle: {
+    empty: {
       on: {
-        SET_TASKS: {
+        INITIALIZE_FROM_DSL: {
+          target: "ready",
+          actions: assign(({ event }) => {
+            return parseDslToGraph(event.dsl);
+          }),
+        },
+        INITIALIZE_EMPTY: {
           target: "ready",
           actions: assign({
-            tasks: ({ event }) => event.tasks,
+            nodes: [],
+            edges: [],
           }),
         },
       },
     },
     ready: {
       on: {
-        SET_TASKS: {
+        NODES_CHANGED: {
           actions: assign({
-            tasks: ({ event }) => event.tasks,
+            nodes: ({ context, event }) =>
+              applyNodeChanges(event.changes, context.nodes),
           }),
         },
-        RESET: {
-          target: "idle",
+        EDGES_CHANGED: {
           actions: assign({
-            tasks: [],
+            edges: ({ context, event }) =>
+              applyEdgeChanges(event.changes, context.edges),
           }),
         },
-        ADD_TASK: {
+        CONNECTION_MADE: {
           actions: assign({
-            tasks: ({ context, event }) => {
-              const newTasks = [...context.tasks];
-              if (event.index !== undefined) {
-                newTasks.splice(event.index, 0, event.task);
-              } else {
-                newTasks.push(event.task);
-              }
-              return newTasks;
-            },
+            edges: ({ context, event }) =>
+              addEdge(event.connection, context.edges),
           }),
         },
-        UPDATE_TASK: {
+        ADD_NODE: {
           actions: assign({
-            tasks: ({ context, event }) =>
-              context.tasks.map((task) =>
-                task.name === event.taskId
-                  ? { ...task, ...event.updates }
-                  : task,
+            nodes: ({ context, event }) => [...context.nodes, event.node],
+          }),
+        },
+        UPDATE_NODE_PARAMS: {
+          actions: assign({
+            nodes: ({ context, event }) =>
+              context.nodes.map((node) =>
+                node.id === event.nodeId
+                  ? {
+                      ...node,
+                      data: { ...node.data, parameters: event.params },
+                    }
+                  : node,
               ),
-          }),
-        },
-        DELETE_TASK: {
-          actions: assign({
-            tasks: ({ context, event }) =>
-              context.tasks.filter((task) => task.name !== event.taskId),
           }),
         },
       },

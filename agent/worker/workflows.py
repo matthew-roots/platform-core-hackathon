@@ -369,6 +369,7 @@ class DSLWorkflow:
 
                 # flush raw_input
                 self.state.clear_raw_values()
+                # NOTE: Child workflow output should always be a dict
                 if module_output is None or isinstance(module_output, dict):
                     self.state.raw_output = module_output or {}
 

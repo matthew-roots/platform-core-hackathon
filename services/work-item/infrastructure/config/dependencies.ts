@@ -3,13 +3,11 @@
  * This provides a simple factory pattern for creating dependencies
  */
 
-import { getCosmosConfig } from "./cosmos.config";
-
 // Repositories
 import { ItemRepository } from "@/work-item/domain/ports/repositories/item.repository";
 import { TagRepository } from "@/work-item/domain/ports/repositories/tag.repository";
-import { CosmosItemRepository } from "@/work-item/infrastructure/adapters/repositories/cosmos-item.repository";
-import { CosmosTagRepository } from "@/work-item/infrastructure/adapters/repositories/cosmos-tag.repository";
+import { PostgresItemRepository } from "@/work-item/infrastructure/adapters/repositories/postgres-item.repository";
+import { PostgresTagRepository } from "@/work-item/infrastructure/adapters/repositories/postgres-tag.repository";
 
 // Services
 import { ItemService } from "@/work-item/domain/services/item.service";
@@ -20,8 +18,6 @@ import { GetItemUseCase } from "@/work-item/application/use-cases/items/get-item
 import { UpdateItemUseCase } from "@/work-item/application/use-cases/items/update-item.usecase";
 import { DeleteItemUseCase } from "@/work-item/application/use-cases/items/delete-item.usecase";
 import { ListItemsUseCase } from "@/work-item/application/use-cases/items/list-items.usecase";
-import { GetNextItemUseCase } from "@/work-item/application/use-cases/items/get-next-item.usecase";
-import { RequeueItemUseCase } from "@/work-item/application/use-cases/items/requeue-item.usecase";
 
 // Use Cases - Tags
 import { AddTagToItemUseCase } from "@/work-item/application/use-cases/tags/add-tag-to-item.usecase";
@@ -47,8 +43,6 @@ export interface DependencyContainer {
   updateItemUseCase: UpdateItemUseCase;
   deleteItemUseCase: DeleteItemUseCase;
   listItemsUseCase: ListItemsUseCase;
-  getNextItemUseCase: GetNextItemUseCase;
-  requeueItemUseCase: RequeueItemUseCase;
 
   // Use Cases - Tags
   addTagToItemUseCase: AddTagToItemUseCase;
@@ -63,12 +57,9 @@ export interface DependencyContainer {
  * This is a simple factory pattern that could be replaced with a more sophisticated DI container
  */
 export function createDependencyContainer(): DependencyContainer {
-  // Get Cosmos configuration
-  const { client, databaseId } = getCosmosConfig();
-
-  // Create repositories
-  const itemRepository = new CosmosItemRepository(client, databaseId);
-  const tagRepository = new CosmosTagRepository(client, databaseId);
+  // Create repositories - using Postgres instead of Cosmos
+  const itemRepository = new PostgresItemRepository();
+  const tagRepository = new PostgresTagRepository();
 
   // Create domain services
   const itemService = new ItemService(itemRepository);
@@ -79,8 +70,6 @@ export function createDependencyContainer(): DependencyContainer {
   const updateItemUseCase = new UpdateItemUseCase(itemService);
   const deleteItemUseCase = new DeleteItemUseCase(itemService);
   const listItemsUseCase = new ListItemsUseCase(itemService);
-  const getNextItemUseCase = new GetNextItemUseCase(itemService);
-  const requeueItemUseCase = new RequeueItemUseCase(itemService);
 
   // Create use cases - Tags
   const addTagToItemUseCase = new AddTagToItemUseCase(
@@ -112,8 +101,6 @@ export function createDependencyContainer(): DependencyContainer {
     updateItemUseCase,
     deleteItemUseCase,
     listItemsUseCase,
-    getNextItemUseCase,
-    requeueItemUseCase,
 
     // Use Cases - Tags
     addTagToItemUseCase,

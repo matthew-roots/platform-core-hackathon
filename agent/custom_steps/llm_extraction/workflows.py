@@ -16,7 +16,7 @@ class LLMExtractionWorkflow(ModuleWorkflow):
     task_queue: str = "extraction-task-queue"
 
     @workflow.run
-    async def run(self, args: dict[str, Any]) -> dict:
+    async def run(self, args: dict) -> dict:
         json_files = args.get("json_files", [])
         prompt = args.get("prompt", "")
         fields = args.get("fields", [])
@@ -30,12 +30,14 @@ class LLMExtractionWorkflow(ModuleWorkflow):
         # if not fields:
         #     raise ValueError("No fields provided")
 
-        # Download and concatenate all JSON files
+        # Download and concatenate all JSON files into a single document
         document_text = await workflow.execute_activity(
-            download_ocr_json, json_files, start_to_close_timeout=timedelta(seconds=60)
+            download_ocr_json,
+            json_files,
+            start_to_close_timeout=timedelta(seconds=60),
         )
 
-        # Extract data using LLM with document text
+        # Extract data using LLM with the combined document text
         extracted_data = await workflow.execute_activity(
             extract_with_llm,
             {"json_data": document_text, "prompt": prompt, "fields": fields},

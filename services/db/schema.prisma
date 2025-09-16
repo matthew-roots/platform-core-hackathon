@@ -1,13 +1,13 @@
 datasource db {
   provider = "postgresql"
   url      = env("CORE_DB_URL_SHADOW")
-  schemas  = ["identity", "permissions", "tenant", "workflow"]
+  schemas  = ["identity", "permissions", "tenant", "item", "workflow"]
 }
 
 generator client {
   provider        = "prisma-client"
   output          = "./client"
-  previewFeatures = ["relationJoins", "queryCompiler", "driverAdapters", "typedSql"]
+  previewFeatures = ["relationJoins", "typedSql"]
 }
 
 generator dbml {
@@ -163,9 +163,12 @@ model User {
   deletedAt DateTime? @map("deleted_at") @db.Timestamptz(6)
   deletedBy String?   @map("deleted_by") @db.Uuid
 
-  identities  UserIdentity[]
-  permissions UserTenantPermission[]
-  roles       UserTenantRole[]
+  identities         UserIdentity[]
+  permissions        UserTenantPermission[]
+  roles              UserTenantRole[]
+  itemsAssignedTo    Item[]                 @relation("ItemAssignedTo")
+  itemsAssignedBy    Item[]                 @relation("ItemAssignedBy")
+  itemsLastUpdatedBy Item[]                 @relation("ItemLastUpdatedBy")
 
   @@unique([email, status, deletedAt], name: "userEmailUnique")
   @@map("users")
@@ -243,9 +246,12 @@ model Tenant {
   deletedAt DateTime? @map("deleted_at") @db.Timestamptz(6)
   deletedBy String?   @map("deleted_by") @db.Uuid
 
-  projects       Project[]
-  users          ProjectUser[]
-  configurations Configuration[]
+  projects        Project[]
+  users           ProjectUser[]
+  items           Item[]
+  itemTags        ItemTag[]
+  projectCounters ProjectCounter[]
+  configurations  Configuration[]
 
   @@unique(name: "tenantNameUnique", [name, deletedAt], map: "tenants_name_unique")
   @@map("tenants")
@@ -263,9 +269,11 @@ model Project {
   deletedAt DateTime? @map("deleted_at") @db.Timestamptz(6)
   deletedBy String?   @map("deleted_by") @db.Uuid
 
-  tenant         Tenant          @relation(fields: [tenantId], references: [id])
-  users          ProjectUser[]
-  configurations Configuration[]
+  tenant          Tenant           @relation(fields: [tenantId], references: [id])
+  users           ProjectUser[]
+  items           Item[]
+  projectCounters ProjectCounter[]
+  configurations  Configuration[]
 
   @@id(name: "projectId", [tenantId, id])
   @@unique([tenantId, name, deletedAt], name: "projectNameUnique", map: "projects_name_unique")
@@ -293,6 +301,141 @@ model ProjectUser {
   @@index([userId])
   @@map("project_users")
   @@schema("tenant")
+}
+
+// Work Item Models
+
+// model WorkItem {
+//   id             String    @default(uuid(7)) @db.Uuid
+//   tenantId       String    @map("tenant_id") @db.Uuid
+//   displayId      Int       @map("display_id")
+//   projectId      String    @map("project_id") @db.Uuid
+//   automationId   String    @map("automation_id") @db.Uuid
+//   clientId       String?   @map("client_id") @db.VarChar(255)
+//   data           Json      @default("{}")
+//   assignedTo     String    @map("assigned_to") @db.Uuid
+//   assignedBy     String    @map("assigned_by") @db.Uuid
+//   locked         Boolean   @default(false)
+//   lockedBy       String    @map("locked_by") @db.Uuid
+//   priority       Int       @default(0)
+//   lastUpdatedBy  String    @map("last_updated_by") @db.Uuid
+//   statusId       Int       @map("status_id")
+//   attempts       Int       @default(0)
+//   nextReviewDate DateTime? @map("next_review_date") @db.Timestamptz(6)
+//   createdAt      DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+//   updatedAt      DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+//   deletedAt      DateTime? @map("deleted_at") @db.Timestamptz(6)
+
+//   status    WorkItemStatus     @relation(fields: [statusId], references: [id])
+//   tags      WorkItemTag[]
+//   documents WorkItemDocument[]
+
+//   @@id(name: "workItemId", [tenantId, id])
+//   @@unique([tenantId, projectId, displayId])
+//   @@index([tenantId, projectId])
+//   @@index([tenantId, statusId])
+//   @@index([tenantId, assignedTo])
+//   @@index([deletedAt])
+//   @@map("work_items")
+//   @@schema("work_item")
+// }
+
+model Item {
+  id            String     @default(uuid(7)) @db.Uuid
+  tenantId      String     @map("tenant_id") @db.Uuid
+  orgId         String     @map("org_id") @db.Uuid
+  displayId     Int        @map("display_id")
+  projectId     String     @map("project_id") @db.Uuid
+  assignedTo    String     @map("assigned_to") @db.Uuid
+  assignedBy    String     @map("assigned_by") @db.Uuid
+  lastUpdatedBy String     @map("last_updated_by") @db.Uuid
+  status        ItemStatus
+  createdAt     DateTime   @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt     DateTime   @updatedAt @map("updated_at") @db.Timestamptz(6)
+  deletedAt     DateTime?  @map("deleted_at") @db.Timestamptz(6)
+
+  tenant            Tenant  @relation(fields: [tenantId], references: [id])
+  project           Project @relation(fields: [tenantId, projectId], references: [tenantId, id])
+  assignedToUser    User    @relation("ItemAssignedTo", fields: [assignedTo], references: [id])
+  assignedByUser    User    @relation("ItemAssignedBy", fields: [assignedBy], references: [id])
+  lastUpdatedByUser User    @relation("ItemLastUpdatedBy", fields: [lastUpdatedBy], references: [id])
+  Organization      Org     @relation(fields: [orgId], references: [id])
+
+  tags  ItemTag[]
+  files File[]
+
+  @@id(name: "itemId", [tenantId, id])
+  @@index([tenantId, projectId])
+  @@index([tenantId, status])
+  @@index([tenantId, assignedTo])
+  @@index([deletedAt])
+  @@map("items")
+  @@schema("item")
+}
+
+enum ItemStatus {
+  QUEUED
+  IN_PROGRESS
+  DEFERRED
+  REVIEW
+  COMPLETE
+  CLOSED
+  FAILED
+
+  @@schema("item")
+}
+
+model ItemTag {
+  id        String   @default(uuid(7)) @db.Uuid
+  tenantId  String   @map("tenant_id") @db.Uuid
+  itemId    String   @map("item_id") @db.Uuid
+  value     String   @db.VarChar(255)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  tenant Tenant @relation(fields: [tenantId], references: [id])
+  item   Item   @relation(fields: [tenantId, itemId], references: [tenantId, id], onDelete: Cascade)
+
+  @@id(name: "itemTagId", [tenantId, id])
+  @@index([tenantId, itemId])
+  @@index([value])
+  @@map("item_tags")
+  @@schema("item")
+}
+
+// model WorkItemDocument {
+//   id          String    @default(uuid(7)) @db.Uuid
+//   tenantId    String    @map("tenant_id") @db.Uuid
+//   workItemId  String    @map("work_item_id") @db.Uuid
+//   name        String    @db.VarChar(255)
+//   contentType String    @map("content_type") @db.VarChar(255)
+//   size        Int
+//   url         String    @db.Text
+//   createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+//   updatedAt   DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+//   deletedAt   DateTime? @map("deleted_at") @db.Timestamptz(6)
+
+//   workItem WorkItem @relation(fields: [tenantId, workItemId], references: [tenantId, id], onDelete: Cascade)
+
+//   @@id(name: "workItemDocumentId", [tenantId, id])
+//   @@index([tenantId, workItemId])
+//   @@map("work_item_documents")
+//   @@schema("work_item")
+// }
+
+// Counter table to track display IDs per project
+model ProjectCounter {
+  tenantId  String   @map("tenant_id") @db.Uuid
+  projectId String   @map("project_id") @db.Uuid
+  lastValue Int      @default(0) @map("last_value")
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  tenant  Tenant  @relation(fields: [tenantId], references: [id])
+  project Project @relation(fields: [tenantId, projectId], references: [tenantId, id])
+
+  @@id([tenantId, projectId])
+  @@map("project_counters")
+  @@schema("item")
 }
 
 model Configuration {
@@ -328,6 +471,8 @@ model Org {
   slug       String      @unique @db.VarChar(255)
   createdAt  DateTime    @default(now()) @map("created_at") @db.Timestamptz(6)
   workspaces Workspace[]
+  Item       Item[]
+  files      File[]
 
   @@map("orgs")
   @@schema("tenant")
@@ -350,28 +495,35 @@ model Workspace {
 }
 
 model File {
-  id               String       @id @default(uuid(7)) @db.Uuid
-  workspaceId      String       @map("workspace_id") @db.Uuid
-  workflowRunId    String?      @map("workflow_run_id") @db.Uuid
-  filename         String       @db.VarChar(500)
-  originalFilename String       @map("original_filename") @db.VarChar(500)
-  category         FileCategory @map("file_category")
-  mimeType         String       @map("mime_type") @db.VarChar(255)
-  storageUri       String       @map("storage_uri") @db.Text
-  checksum         String       @db.VarChar(128)
-  pageCount        Int          @default(0) @map("page_count")
-  fileSize         BigInt       @map("file_size")
-  status           FileStatus
-  metadata         Json         @db.JsonB
-  uploadedAt       DateTime     @default(now()) @map("uploaded_at") @db.Timestamptz(6)
-  processedAt      DateTime?    @map("processed_at") @db.Timestamptz(6)
+  id          String @id @default(uuid(7)) @db.Uuid
+  orgId       String @map("org_id") @db.Uuid
+  workspaceId String @map("workspace_id") @db.Uuid
 
-  workspace Workspace @relation(fields: [workspaceId], references: [id])
+  filename String       @db.VarChar(255)
+  mimeType String       @map("mime_type") @db.VarChar(255)
+  fileSize BigInt       @map("file_size")
+  category FileCategory @map("file_category")
+
+  storageId String @map("storage_id") @db.Text
+
+  metadata Json @db.JsonB
+
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy String    @map("created_by") @db.Uuid
+  deletedAt DateTime? @map("deleted_at") @db.Timestamptz(6)
+  deletedBy String?   @map("deleted_by") @db.Uuid
+
+  org          Org       @relation(fields: [orgId], references: [id])
+  workspace    Workspace @relation(fields: [workspaceId], references: [id])
+  itemTenantId String?   @db.Uuid
+  itemId       String?   @db.Uuid
+  Item         Item?     @relation(fields: [itemTenantId, itemId], references: [tenantId, id])
 
   @@index([workspaceId])
+  @@index([orgId])
   @@index([category])
-  @@index([status])
-  @@index([uploadedAt])
+  @@index([createdAt])
+  @@index([deletedAt])
   @@map("files")
   @@schema("tenant")
 }
@@ -407,5 +559,38 @@ model Flow {
   createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
 
   @@map("flows")
+  @@schema("workflow")
+}
+
+model Schedule {
+  id           String  @default(uuid(7)) @db.Uuid
+  tenantId     String  @map("tenant_id") @db.Uuid
+  flowId       String? @map("flow_id") @db.Uuid // Foreign key to flow table (when it exists)
+  isActive     Boolean @default(true) @map("is_active")
+  temporalName String? @map("temporal_name") @db.VarChar(255) // Name of the schedule in Temporal
+
+  // JSONB configuration stores: spec, action, policies, memo, searchAttributes
+  configuration Json @db.JsonB
+
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy String    @map("created_by") @db.Uuid
+  updatedAt DateTime? @updatedAt @map("updated_at") @db.Timestamptz(6)
+  updatedBy String?   @map("updated_by") @db.Uuid
+  deletedAt DateTime? @map("deleted_at") @db.Timestamptz(6)
+  deletedBy String?   @map("deleted_by") @db.Uuid
+
+  // Cross-schema relationship: tenantId references tenant.tenants(id)
+  // Cannot use @relation due to Prisma cross-schema limitation
+  // FK constraint will be added manually in migration
+
+  // Note: flowId is kept as a simple String field for now while Flow model is being developed
+  // Will add @relation later when Flow implementation is complete
+
+  @@id(name: "scheduleId", [tenantId, id])
+  @@index([flowId])
+  @@index([isActive])
+  @@index([temporalName])
+  @@index([deletedAt])
+  @@map("schedules")
   @@schema("workflow")
 }

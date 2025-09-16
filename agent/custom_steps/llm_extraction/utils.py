@@ -1,9 +1,9 @@
 import os
 import json
 import textwrap
-from typing import Any
-from openai import AsyncAzureOpenAI
-from azure.storage.blob.aio import BlobClient
+from typing import Any, Dict, List
+from openai import AzureOpenAI
+from azure.storage.blob import BlobClient
 
 
 def get_openai_client():
@@ -11,7 +11,7 @@ def get_openai_client():
     subscription_key = os.environ["AZURE_OPENAI_API_KEY"]
     api_version = "2024-12-01-preview"
 
-    return AsyncAzureOpenAI(
+    return AzureOpenAI(
         api_version=api_version,
         azure_endpoint=endpoint,
         api_key=subscription_key,
@@ -19,8 +19,8 @@ def get_openai_client():
 
 
 def prepare_messages(
-    document_text: str, prompt: str, fields: list[dict[str, str]]
-) -> list[dict[str, str]]:
+    document_text: str, prompt: str, fields: List[Dict[str, str]]
+) -> List[Dict[str, str]]:
     """Prepare messages for LLM field extraction.
 
     Args:
@@ -61,7 +61,7 @@ def prepare_messages(
     ]
 
 
-def ocr_json_to_text(ocr_data: dict[str, Any]) -> str:
+def ocr_json_to_text(ocr_data: Dict[str, Any]) -> str:
     """Convert OCR JSON data to readable text for LLM processing"""
     lines = ocr_data.get("lines", [])
     words = ocr_data.get("words", [])
@@ -91,9 +91,8 @@ async def download_and_process_page(
     url: str, credential, page_num: int
 ) -> tuple[int, str]:
     """Download and process a single OCR JSON page"""
-    async with BlobClient.from_blob_url(url, credential=credential) as blob_client:
-        download_stream = await blob_client.download_blob()
-        json_bytes = await download_stream.readall()
+    blob_client = BlobClient.from_blob_url(url, credential=credential)
+    json_bytes = blob_client.download_blob().readall()
     ocr_data = json.loads(json_bytes)
     page_text = ocr_json_to_text(ocr_data)
     return (page_num, page_text)
