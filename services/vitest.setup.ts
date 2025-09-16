@@ -1,5 +1,5 @@
 // Global test setup for unit tests
-import { vi, beforeAll, afterEach, afterAll } from "vitest";
+import { vi, afterEach, afterAll } from "vitest";
 import { startMockServer } from "!tests/utils/mock-server";
 import { authData } from "!tests/mocks/authData";
 import { getConfig } from "@/config";

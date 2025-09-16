@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from typing import Any, List, Optional
 
-from pydantic import Field
+from pydantic import Field, ConfigDict
 
 from .base import ServerlessWorkflowModel, RuntimeExpression, UriTemplate
 
@@ -32,8 +32,7 @@ class EventProperties(ServerlessWorkflowModel):
         None, description="The event's payload data"
     )
 
-    class Config:
-        extra = "allow"  # Allow additional properties for events
+    model_config = ConfigDict(extra="allow")
 
 
 class EventFilterCorrelate(ServerlessWorkflowModel):

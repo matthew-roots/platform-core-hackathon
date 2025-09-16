@@ -1,0 +1,617 @@
+# Schedule Examples
+
+This document provides comprehensive examples of different schedule types supported by the schedule service, including working configurations with DSL workflow integration.
+
+## Table of Contents
+
+1. [Interval Schedules](#1-interval-schedules)
+2. [Calendar Schedules](#2-calendar-schedules)
+3. [Cron Schedules](#3-cron-schedules)
+4. [DSL Workflow Integration](#4-dsl-workflow-integration)
+5. [Testing](#5-testing)
+
+## 1. Interval Schedules
+
+Interval schedules run at regular time intervals.
+
+### 1.1 Simple 20-Second Interval (Correct API Format)
+
+```json
+{
+  "flowId": "550e8400-e29b-41d4-a716-446655440000",
+  "isActive": true,
+  "configuration": {
+    "spec": {
+      "intervals": [
+        {
+          "every": "20s"
+        }
+      ]
+    },
+    "action": {
+      "args": [
+        {
+          "dsl": {
+            "root": {
+              "type": "sequence",
+              "sequence": {
+                "activities": [
+                  {
+                    "type": "activity",
+                    "activity": {
+                      "name": "activity1",
+                      "arguments": [
+                        "Interval schedule executed every 20 seconds"
+                      ],
+                      "result": "start_result"
+                    }
+                  }
+                ]
+              }
+            },
+            "variables": {
+              "workflow_type": "every_20s"
+            }
+          }
+        }
+      ]
+    },
+    "policies": {
+      "overlap": "SKIP",
+      "catchupWindow": "60s",
+      "pauseOnFailure": false
+    },
+    "memo": {
+      "description": "DSL workflow running every 20s",
+      "schedule_type": "dsl_interval"
+    }
+  }
+}
+```
+
+### 1.2 Hourly Interval
+
+```json
+{
+  "flowId": "550e8400-e29b-41d4-a716-446655440001",
+  "isActive": true,
+  "configuration": {
+    "spec": {
+      "intervals": [
+        {
+          "every": "1h"
+        }
+      ]
+    },
+    "action": {
+      "args": ["hourly-check"]
+    },
+    "policies": {
+      "overlap": "SKIP"
+    }
+  }
+}
+```
+
+## 2. Calendar Schedules
+
+Calendar schedules run at specific times based on calendar specifications.
+
+### 2.1 Business Hours Schedule (Correct API Format)
+
+```json
+{
+  "flowId": "550e8400-e29b-41d4-a716-446655440002",
+  "isActive": true,
+  "configuration": {
+    "spec": {
+      "calendars": [
+        {
+          "comment": "Every 30 minutes during business hours on weekdays",
+          "dayOfWeek": ["MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY"],
+          "hour": [9, 10, 11, 12, 13, 14, 15, 16, 17],
+          "minute": [0, 30],
+          "second": [0]
+        }
+      ],
+      "timeZone": "America/New_York"
+    },
+    "action": {
+      "args": [
+        {
+          "dsl": {
+            "root": {
+              "type": "sequence",
+              "sequence": {
+                "activities": [
+                  {
+                    "type": "activity",
+                    "activity": {
+                      "name": "activity1",
+                      "arguments": [
+                        "Business hours task started"
+                      ],
+                      "result": "start_result"
+                    }
+                  },
+                  {
+                    "type": "activity",
+                    "activity": {
+                      "name": "activity2",
+                      "arguments": [
+                        "Processing: {{start_result}}"
+                      ],
+                      "result": "process_result"
+                    }
+                  },
+                  {
+                    "type": "activity",
+                    "activity": {
+                      "name": "activity3",
+                      "arguments": [
+                        "Final step: {{process_result}}"
+                      ],
+                      "result": "final_result"
+                    }
+                  }
+                ]
+              }
+            },
+            "variables": {
+              "workflow_type": "business_hours"
+            }
+          }
+        }
+      ]
+    },
+    "policies": {
+      "overlap": "SKIP",
+      "catchupWindow": "1h",
+      "pauseOnFailure": false
+    },
+    "memo": {
+      "description": "DSL workflow for business hours",
+      "schedule_type": "dsl_calendar"
+    }
+  }
+}
+```
+
+### 2.2 Daily at Specific Time
+
+```json
+{
+  "flowId": "550e8400-e29b-41d4-a716-446655440004",
+  "isActive": true,
+  "configuration": {
+    "spec": {
+      "calendars": [
+        {
+          "comment": "Daily at 9:00 AM EST",
+          "hour": [9],
+          "minute": [0],
+          "second": [0]
+        }
+      ],
+      "timeZone": "America/New_York"
+    },
+    "action": {
+      "args": [
+        {
+          "dsl": {
+            "root": {
+              "type": "sequence",
+              "sequence": {
+                "activities": [
+                  {
+                    "type": "activity",
+                    "activity": {
+                      "name": "activity1",
+                      "arguments": [
+                        "Generating morning report"
+                      ],
+                      "result": "report_result"
+                    }
+                  }
+                ]
+              }
+            },
+            "variables": {
+              "workflow_type": "daily_morning"
+            }
+          }
+        }
+      ]
+    }
+  }
+}
+```
+
+### 2.2 Weekly on Multiple Days
+
+```json
+{
+  "flowId": "550e8400-e29b-41d4-a716-446655440005",
+  "isActive": true,
+  "configuration": {
+    "spec": {
+      "calendars": [
+        {
+          "comment": "Mondays and Fridays at 2:30 PM",
+          "dayOfWeek": ["MONDAY", "FRIDAY"],
+          "hour": [14],
+          "minute": [30],
+          "second": [0]
+        }
+      ],
+      "timeZone": "UTC"
+    },
+    "action": {
+      "args": [
+        {
+          "dsl": {
+            "root": {
+              "type": "sequence",
+              "sequence": {
+                "activities": [
+                  {
+                    "type": "activity",
+                    "activity": {
+                      "name": "activity1",
+                      "arguments": [
+                        "Running weekly check"
+                      ],
+                      "result": "weekly_result"
+                    }
+                  }
+                ]
+              }
+            },
+            "variables": {
+              "workflow_type": "weekly_check"
+            }
+          }
+        }
+      ]
+    }
+  }
+}
+```
+
+## 3. Cron Schedules
+
+Cron schedules use traditional cron expressions for flexible scheduling.
+
+### 3.1 Weekday Mornings
+
+```json
+{
+  "flowId": "550e8400-e29b-41d4-a716-446655440007",
+  "isActive": true,
+  "configuration": {
+    "spec": {
+      "cronExpressions": ["0 9 * * MON-FRI"],
+      "timeZone": "America/New_York"
+    },
+    "action": {
+      "args": [
+        {
+          "dsl": {
+            "root": {
+              "type": "sequence",
+              "sequence": {
+                "activities": [
+                  {
+                    "type": "activity",
+                    "activity": {
+                      "name": "activity1",
+                      "arguments": [
+                        "Starting daily morning routine"
+                      ],
+                      "result": "morning_result"
+                    }
+                  }
+                ]
+              }
+            },
+            "variables": {
+              "workflow_type": "daily_morning_cron"
+            }
+          }
+        }
+      ]
+    }
+  }
+}
+```
+
+## 4. DSL Workflow Integration
+
+The schedule service integrates with DSL (Domain Specific Language) workflows that allow you to define complex business logic using a declarative syntax. The DSL structure is passed in the `args` array without specifying a `workflowType`.
+
+### DSL Structure Format
+
+The DSL follows this structure:
+
+- `dsl.root`: The main workflow definition
+- `dsl.root.type`: Can be "sequence", "parallel", or "activity"
+- `dsl.root.sequence.activities`: Array of activities for sequence type
+- `dsl.root.parallel.branches`: Array of branches for parallel type (not "activities")
+- `dsl.variables`: Workflow variables and metadata
+- Activity types include "activity", "sequence", and "parallel"
+- Activities can reference results from previous activities using `{{variable_name}}` syntax
+
+**Important:**
+
+- Activity names must match those registered on the worker. Available activities are: `activity1`, `activity2`, `activity3`, `activity4`, `activity5`, `activity6`, `http_request`.
+- Parallel structures use `"branches"` not `"activities"`
+- Sequence structures use `"activities"`
+
+### 4.1 Basic DSL Workflow
+
+```json
+{
+  "flowId": "550e8400-e29b-41d4-a716-446655440009",
+  "isActive": true,
+  "configuration": {
+    "spec": {
+      "intervals": [{"every": "10s"}]
+    },
+    "action": {
+      "args": [
+        {
+          "dsl": {
+            "root": {
+              "type": "sequence",
+              "sequence": {
+                "activities": [
+                  {
+                    "type": "activity",
+                    "activity": {
+                      "name": "activity1",
+                      "arguments": [
+                        "Starting scheduled task"
+                      ],
+                      "result": "start_result"
+                    }
+                  },
+                  {
+                    "type": "activity",
+                    "activity": {
+                      "name": "activity2",
+                      "arguments": [
+                        "Step 1: Processing data"
+                      ],
+                      "result": "process_result"
+                    }
+                  },
+                  {
+                    "type": "activity",
+                    "activity": {
+                      "name": "activity3",
+                      "arguments": [
+                        "Step 2: Completing task"
+                      ],
+                      "result": "complete_result"
+                    }
+                  }
+                ]
+              }
+            },
+            "variables": {
+              "workflow_type": "basic_dsl"
+            }
+          }
+        }
+      ]
+    }
+  }
+}
+```
+
+### 4.2 Complex DSL with Parallel Activities
+
+```json
+{
+  "flowId": "550e8400-e29b-41d4-a716-446655440010",
+  "isActive": true,
+  "configuration": {
+    "spec": {
+      "intervals": [{"every": "10s"}]
+    },
+    "action": {
+      "args": [
+        {
+          "dsl": {
+            "root": {
+              "type": "sequence",
+              "sequence": {
+                "activities": [
+                  {
+                    "type": "activity",
+                    "activity": {
+                      "name": "activity1",
+                      "arguments": [
+                        "Weekly Monday workflow starting"
+                      ],
+                      "result": "start_result"
+                    }
+                  },
+                  {
+                    "type": "parallel",
+                    "parallel": {
+                      "branches": [
+                        {
+                          "type": "sequence",
+                          "sequence": {
+                            "activities": [
+                              {
+                                "type": "activity",
+                                "activity": {
+                                  "name": "activity2",
+                                  "arguments": [
+                                    "Parallel task 1"
+                                  ],
+                                  "result": "task1_result"
+                                }
+                              }
+                            ]
+                          }
+                        },
+                        {
+                          "type": "sequence",
+                          "sequence": {
+                            "activities": [
+                              {
+                                "type": "activity",
+                                "activity": {
+                                  "name": "activity3",
+                                  "arguments": [
+                                    "Parallel task 2"
+                                  ],
+                                  "result": "task2_result"
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "type": "activity",
+                    "activity": {
+                      "name": "activity4",
+                      "arguments": [
+                        "Weekly workflow completed"
+                      ],
+                      "result": "complete_result"
+                    }
+                  }
+                ]
+              }
+            },
+            "variables": {
+              "workflow_type": "complex_monday"
+            }
+          }
+        }
+      ]
+    }
+  }
+}
+```
+
+## 5. Testing
+
+### 5.1 Testing via API
+
+Use the main schedule API endpoints to create and manage schedules:
+
+```bash
+# Create a schedule
+curl -X POST http://localhost:4000/schedule \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer YOUR_API_KEY" \
+  -d '{
+    "flowId": "550e8400-e29b-41d4-a716-446655440000",
+    "isActive": true,
+    "configuration": {
+      "spec": {
+        "intervals": [{"every": "30s"}]
+      },
+      "action": {
+        "args": [
+          {
+            "dsl": {
+              "root": {
+                "type": "sequence",
+                "sequence": {
+                  "activities": [
+                    {
+                      "type": "activity",
+                      "activity": {
+                        "name": "activity1",
+                        "arguments": [
+                          "Test execution"
+                        ],
+                        "result": "test_result"
+                      }
+                    }
+                  ]
+                }
+              },
+              "variables": {
+                "workflow_type": "test"
+              }
+            }
+          }
+        ]
+      }
+    }
+  }'
+
+# List schedules
+curl -X GET http://localhost:4000/schedule \
+  -H "Authorization: Bearer YOUR_API_KEY"
+
+# Get specific schedule
+curl -X GET http://localhost:4000/schedule/SCHEDULE_ID \
+  -H "Authorization: Bearer YOUR_API_KEY"
+
+# Delete schedule
+curl -X DELETE http://localhost:4000/schedule/SCHEDULE_ID \
+  -H "Authorization: Bearer YOUR_API_KEY"
+```
+
+### 5.2 Available Endpoints
+
+The schedule service provides these endpoints:
+
+- `GET /schedule` - List all schedules
+- `POST /schedule` - Create a new schedule  
+- `GET /schedule/:id` - Get a specific schedule
+- `PUT /schedule/:id` - Update a schedule
+- `DELETE /schedule/:id` - Delete a schedule
+- `POST /schedule/:id/pause` - Pause a schedule
+- `POST /schedule/:id/unpause` - Unpause a schedule
+- `POST /schedule/:id/sync` - Sync schedule state with Temporal
+
+All endpoints require authentication with an API key.
+
+## Important Notes
+
+### Day of Week Format
+
+- **Always use string day names**: `"MONDAY"`, `"TUESDAY"`, etc.
+- **Numbers are not supported**: Do not use `[1, 2, 3]` for days
+- **Valid values**: `MONDAY`, `TUESDAY`, `WEDNESDAY`, `THURSDAY`, `FRIDAY`, `SATURDAY`, `SUNDAY`
+
+### Overlap Policies
+
+- `SKIP`: Skip execution if previous one is still running
+- `BUFFER_ONE`: Buffer one execution if previous is running
+- `BUFFER_ALL`: Buffer all executions
+- `CANCEL_OTHER`: Cancel running execution and start new one
+- `TERMINATE_OTHER`: Terminate running execution and start new one
+- `ALLOW_ALL`: Allow all executions to run concurrently
+
+### Time Formats
+
+- **Intervals**: Use duration strings like `"30s"`, `"5m"`, `"1h"`, `"24h"`
+- **Offsets**: Use same duration format for interval offsets
+- **Catchup Window**: Time window for catching up missed executions
+
+### Timezone Support
+
+- Use standard timezone identifiers: `"America/New_York"`, `"UTC"`, `"Europe/London"`
+- Defaults to UTC if not specified
+- Important for calendar schedules to ensure correct execution times
+
+### Authentication
+
+- All API calls require valid authentication
+- Use `Authorization: Bearer YOUR_API_KEY` header
+- API keys are managed through the api-key service
+
+This documentation provides working examples that have been tested with the current schedule implementation. The DSL workflow integration allows for complex business logic execution within scheduled tasks.

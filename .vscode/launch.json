@@ -12,6 +12,16 @@
       "console": "integratedTerminal",
       "justMyCode": false,
       "envFile": "${workspaceFolder}/.env"
+    },
+    {
+      "name": "Temporal: Debug Worker",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "worker.run",
+      "cwd": "${workspaceFolder}/agent/runtime",
+      "console": "integratedTerminal",
+      "justMyCode": false,
+      "envFile": "${workspaceFolder}/.env"
     }
   ]
 }

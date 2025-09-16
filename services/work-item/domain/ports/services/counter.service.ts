@@ -6,8 +6,9 @@ export interface CounterService {
   /**
    * Atomically allocates the next display ID for a project
    * @param projectId The project to allocate an ID for
+   * @param tenantId The tenant ID for multi-tenancy
    * @returns The newly allocated display ID
    * @throws {RepositoryError} if the operation fails
    */
-  allocateDisplayId(projectId: string): Promise<number>;
+  allocateDisplayId(projectId: string, tenantId: string): Promise<number>;
 }

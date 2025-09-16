@@ -3,6 +3,7 @@
  */
 
 import { IsUUID } from "@/types/validations";
+import { ItemStatus } from "@/db/client/enums";
 
 /**
  * Embedded tag structure
@@ -17,25 +18,18 @@ export interface EmbeddedTag {
 export interface Item {
   id: string & IsUUID;
   tenantId: string & IsUUID;
-  displayId?: number;
+  orgId: string & IsUUID;
+  displayId: number;
   projectId: string & IsUUID;
-  automationId: string & IsUUID;
-  clientId: string;
-  data: Record<string, any>;
   assignedTo: string & IsUUID;
   assignedBy: string & IsUUID;
-  locked: boolean;
-  lockedBy: string & IsUUID;
-  priority: number;
   lastUpdatedBy: string & IsUUID;
-  statusId: number;
-  statusName: string;
-  attempts: number;
-  nextReviewDate?: Date | null;
+  status: ItemStatus;
   createdAt: Date;
   updatedAt: Date;
   deletedAt?: Date | null;
   tags: EmbeddedTag[];
+  files?: ItemFile[];
 }
 
 /**
@@ -43,15 +37,11 @@ export interface Item {
  */
 export interface CreateItemInput {
   tenantId: string & IsUUID;
+  orgId: string & IsUUID;
   projectId: string & IsUUID;
-  automationId?: string & IsUUID;
-  clientId?: string;
-  data?: Record<string, any>;
   assignedTo?: string & IsUUID;
   assignedBy?: string & IsUUID;
-  priority?: number;
-  statusId: number;
-  nextReviewDate?: Date | null;
+  status: ItemStatus;
   deletedAt?: Date | null;
 }
 
@@ -59,16 +49,22 @@ export interface CreateItemInput {
  * Input for updating an existing Item
  */
 export interface UpdateItemInput {
-  data?: Record<string, any>;
   assignedTo?: string & IsUUID;
   assignedBy?: string & IsUUID;
-  locked?: boolean;
-  lockedBy?: string & IsUUID;
-  priority?: number;
   lastUpdatedBy?: string & IsUUID;
-  statusId?: number;
-  statusName?: string;
-  attempts?: number;
-  nextReviewDate?: Date | null;
+  status?: ItemStatus;
   deletedAt?: Date | null;
+}
+
+/**
+ * Embedded file structure for items
+ */
+export interface ItemFile {
+  id: string & IsUUID;
+  workspaceId: string & IsUUID;
+  filename: string;
+  originalFilename: string;
+  mimeType: string;
+  fileSize: bigint;
+  processedAt?: Date | null;
 }

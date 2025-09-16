@@ -134,6 +134,9 @@ Table users {
   identities user_identities [not null]
   permissions user_tenant_permissions [not null]
   roles user_tenant_roles [not null]
+  itemsAssignedTo items [not null]
+  itemsAssignedBy items [not null]
+  itemsLastUpdatedBy items [not null]
 
   indexes {
     (email, status, deletedAt) [unique]
@@ -196,13 +199,10 @@ Table tenants {
   deletedBy String
   flows flows [not null]
   users project_users [not null]
-  projects projects [not null]
-  flowExecutions flow_executions [not null]
-  stepExecutions step_executions [not null]
-  items work_items [not null]
-  documents documents [not null]
-  fields fields [not null]
-  artifacts artifacts [not null]
+  items items [not null]
+  itemTags item_tags [not null]
+  projectCounters project_counters [not null]
+  configurations configurations [not null]
 
   indexes {
     (name, deletedAt) [unique]
@@ -221,7 +221,9 @@ Table projects {
   deletedBy String
   flows flows [not null]
   users project_users [not null]
-  tenant tenants [not null]
+  items items [not null]
+  projectCounters project_counters [not null]
+  configurations configurations [not null]
 
   indexes {
     (tenantId, id) [pk]
@@ -247,264 +249,156 @@ Table project_users {
   }
 }
 
-Table flow_executions {
-  id String [pk]
+Table items {
+  id String [not null]
   tenantId String [not null]
-  flowId String [not null]
-  status String [not null]
-  input Json
-  output Json
-  error Json
-  temporal_workflow_id String
-  temporal_run_id String
-  startedAt DateTime [default: `now()`, not null]
-  completedAt DateTime
+  orgId String [not null]
+  displayId Int [not null]
+  projectId String [not null]
+  assignedTo String [not null]
+  assignedBy String [not null]
+  lastUpdatedBy String [not null]
+  status ItemStatus [not null]
+  createdAt DateTime [default: `now()`, not null]
+  updatedAt DateTime [not null]
+  deletedAt DateTime
+  tenant tenants [not null]
+  project projects [not null]
+  assignedToUser users [not null]
+  assignedByUser users [not null]
+  lastUpdatedByUser users [not null]
+  Organization orgs [not null]
+  tags item_tags [not null]
+  files files [not null]
+
+  indexes {
+    (tenantId, id) [pk]
+  }
+}
+
+Table item_tags {
+  id String [not null]
+  tenantId String [not null]
+  itemId String [not null]
+  value String [not null]
+  createdAt DateTime [default: `now()`, not null]
+  updatedAt DateTime [not null]
+  tenant tenants [not null]
+  item items [not null]
+
+  indexes {
+    (tenantId, id) [pk]
+  }
+}
+
+Table project_counters {
+  tenantId String [not null]
+  projectId String [not null]
+  lastValue Int [not null, default: 0]
+  updatedAt DateTime [not null]
+  tenant tenants [not null]
+  project projects [not null]
+
+  indexes {
+    (tenantId, projectId) [pk]
+  }
+}
+
+Table configurations {
+  id String [not null]
+  tenantId String [not null]
+  projectId String [not null]
+  name String [not null]
+  environmentId String [not null]
+  description String
+  value Json [not null]
   createdAt DateTime [default: `now()`, not null]
   createdBy String [not null]
   updatedAt DateTime
   updatedBy String
+  deletedAt DateTime
+  deletedBy String
   tenant tenants [not null]
-  flows flows [not null]
-  flow_logs flow_logs [not null]
-  log_metrics log_metrics [not null]
-  stepExecutions step_executions [not null]
-  items work_items [not null]
-  documents documents [not null]
-  artifacts artifacts [not null]
-  checkpoints checkpoints [not null]
+  project projects [not null]
+
+  indexes {
+    (tenantId, id) [pk]
+    (tenantId, projectId, name, environmentId, deletedAt) [unique]
+  }
 }
 
-Table step_executions {
+Table orgs {
   id String [pk]
-  tenantId String [not null]
-  flowExecutionId String [not null]
-  step_name String [not null]
-  step_type String [not null]
-  status String [not null]
-  input Json
-  output Json
-  error Json
-  retry_count Int [not null, default: 0]
-  startedAt DateTime [default: `now()`, not null]
-  completedAt DateTime
+  name String [not null]
+  slug String [unique, not null]
   createdAt DateTime [default: `now()`, not null]
-  updatedAt DateTime
-  flow_logs flow_logs [not null]
-  tenant tenants [not null]
-  flowExecution flow_executions [not null]
-  items work_items [not null]
-  documents documents [not null]
-  artifacts artifacts [not null]
-  checkpoints checkpoints [not null]
+  workspaces workspaces [not null]
+  Item items [not null]
+  files files [not null]
 }
 
-Table flow_logs {
+Table workspaces {
   id String [pk]
-  tenant_id String [not null]
-  flow_id String
-  flow_execution_id String
-  step_execution_id String
-  timestamp DateTime [default: `now()`, not null]
-  level LogLevel [not null]
-  category String [not null]
-  source String [not null]
-  message String [not null]
-  context Json
-  error Json
-  duration Int
-  memoryUsage Int
-  cpuUsage Float
-  correlation_id String
-  span_id String
-  trace_id String
-  created_at DateTime [default: `now()`, not null]
-  flow_executions flow_executions
-  flows flows
-  step_executions step_executions
+  orgId String [not null]
+  name String [not null]
+  description String
+  createdAt DateTime [default: `now()`, not null]
+  org orgs [not null]
+  files files [not null]
+
+  indexes {
+    (orgId, name) [unique]
+  }
+}
+
+Table files {
+  id String [pk]
+  orgId String [not null]
+  workspaceId String [not null]
+  filename String [not null]
+  mimeType String [not null]
+  fileSize BigInt [not null]
+  category FileCategory [not null]
+  storageId String [not null]
+  metadata Json [not null]
+  createdAt DateTime [default: `now()`, not null]
+  createdBy String [not null]
+  deletedAt DateTime
+  deletedBy String
+  org orgs [not null]
+  workspace workspaces [not null]
+  itemTenantId String
+  itemId String
+  Item items
 }
 
 Table flows {
   id String [pk]
-  tenant_id String [not null]
-  project_id String [not null]
   name String [not null]
   description String
-  version String [not null]
-  status String [not null]
-  definition Json [not null]
-  created_at DateTime [default: `now()`, not null]
-  created_by String [not null]
-  updated_at DateTime
-  updated_by String
-  deleted_at DateTime
-  deleted_by String
-  flow_executions flow_executions [not null]
-  flow_logs flow_logs [not null]
-  tenants tenants [not null]
-  projects projects [not null]
-  log_metrics log_metrics [not null]
-
-  indexes {
-    (tenant_id, name, version, deleted_at) [unique]
-  }
+  category String
+  configuration Json
+  isActive Boolean [not null, default: true]
+  createdBy String [not null]
+  createdAt DateTime [default: `now()`, not null]
 }
 
-Table log_metrics {
-  id String [pk]
-  tenant_id String [not null]
-  flow_id String
-  flow_execution_id String
-  timestamp DateTime [default: `now()`, not null]
-  metric_type String [not null]
-  name String [not null]
-  value Float [not null]
-  unit String
-  tags Json
-  created_at DateTime [default: `now()`, not null]
-  flow_executions flow_executions
-  flows flows
-}
-
-Table log_sessions {
-  id String [pk]
-  tenant_id String [not null]
-  user_id String [not null]
-  session_name String
-  is_active Boolean [not null, default: true]
-  started_at DateTime [default: `now()`, not null]
-  ended_at DateTime
-  subscribed_flows String[] [not null]
-  filters Json
-  log_level LogLevel [not null, default: 'INFO']
-  auto_scroll Boolean [not null, default: true]
-  show_timestamp Boolean [not null, default: true]
-  created_at DateTime [default: `now()`, not null]
-  updated_at DateTime
-}
-
-Table work_items {
-  id String [pk]
+Table schedules {
+  id String [not null]
   tenantId String [not null]
-  flowExecutionId String [not null]
-  stepExecutionId String
-  externalId String
-  type String [not null]
-  status String [not null, default: 'pending']
-  data Json [not null]
-  metadata Json
+  flowId String
+  isActive Boolean [not null, default: true]
+  temporalName String
+  configuration Json [not null]
   createdAt DateTime [default: `now()`, not null]
-  updatedAt DateTime [not null]
-  processedAt DateTime
-  tenant tenants [not null]
-  flowExecution flow_executions [not null]
-  stepExecution step_executions
-  documents documents [not null]
-  artifacts artifacts [not null]
+  createdBy String [not null]
+  updatedAt DateTime
+  updatedBy String
+  deletedAt DateTime
+  deletedBy String
 
   indexes {
-    (tenantId, externalId) [unique]
-  }
-}
-
-Table documents {
-  id String [pk]
-  itemId String [not null]
-  tenantId String [not null]
-  flowExecutionId String [not null]
-  stepExecutionId String
-  externalId String
-  type String [not null]
-  name String [not null]
-  mimeType String
-  size BigInt
-  storageUri String
-  content String
-  status String [not null, default: 'pending']
-  pageCount Int
-  language String
-  createdAt DateTime [default: `now()`, not null]
-  updatedAt DateTime [not null]
-  processedAt DateTime
-  item work_items [not null]
-  tenant tenants [not null]
-  flowExecution flow_executions [not null]
-  stepExecution step_executions
-  fields fields [not null]
-  artifacts artifacts [not null]
-
-  indexes {
-    (itemId, externalId) [unique]
-  }
-}
-
-Table fields {
-  id String [pk]
-  documentId String [not null]
-  itemId String [not null]
-  tenantId String [not null]
-  key String [not null]
-  type String [not null]
-  value Json [not null]
-  confidence Float
-  boundingBox Json
-  pageNumber Int
-  isValid Boolean [not null, default: true]
-  validationError String
-  createdAt DateTime [default: `now()`, not null]
-  updatedAt DateTime [not null]
-  extractedAt DateTime
-  validatedAt DateTime
-  document documents [not null]
-  tenant tenants [not null]
-
-  indexes {
-    (documentId, key) [unique]
-  }
-}
-
-Table artifacts {
-  id String [pk]
-  tenantId String [not null]
-  itemId String
-  documentId String
-  flowExecutionId String
-  stepExecutionId String
-  type String [not null]
-  storageType String [not null]
-  uri String [not null]
-  size BigInt [not null]
-  checksum String [not null]
-  metadata Json
-  mimeType String
-  encoding String
-  createdAt DateTime [default: `now()`, not null]
-  expiresAt DateTime
-  accessedAt DateTime
-  accessCount Int [not null, default: 0]
-  tenant tenants [not null]
-  item work_items
-  document documents
-  flowExecution flow_executions
-  stepExecution step_executions
-}
-
-Table checkpoints {
-  id String [pk]
-  flowExecutionId String [not null]
-  stepExecutionId String
-  runId String [not null]
-  sequenceNumber Int [not null]
-  state Json [not null]
-  artifactIds String[] [not null]
-  metadata Json
-  isRestorePoint Boolean [not null, default: false]
-  createdAt DateTime [default: `now()`, not null]
-  restoredAt DateTime
-  flowExecution flow_executions [not null]
-  stepExecution step_executions
-
-  indexes {
-    (flowExecutionId, sequenceNumber) [unique]
+    (tenantId, id) [pk]
   }
 }
 
@@ -514,13 +408,33 @@ Enum UserStatus {
   DEACTIVATED
 }
 
-Enum LogLevel {
-  DEBUG
-  INFO
-  WARNING
-  ERROR
-  CRITICAL
+Enum ItemStatus {
+  QUEUED
+  IN_PROGRESS
+  DEFERRED
+  REVIEW
+  COMPLETE
+  CLOSED
+  FAILED
 }
+
+Enum FileStatus {
+  UPLOADING
+  UPLOADED
+  PROCESSING
+  PROCESSED
+  FAILED
+  DELETED
+}
+
+Enum FileCategory {
+  KNOWLEDGE
+  CONTEXT
+  HELPER
+  DOCUMENT_PROCESSING
+}
+
+Ref: api_key_permissions.(tenantId, apiKeyId) > api_keys.(tenantId, id) [delete: Cascade]
 
 Ref: api_key_permissions.permissionId > permissions.id [delete: Cascade]
 
@@ -552,56 +466,34 @@ Ref: project_users.tenantId > tenants.id
 
 Ref: project_users.(tenantId, projectId) > projects.(tenantId, id) [delete: Cascade]
 
-Ref: flow_executions.tenantId > tenants.id
+Ref: items.tenantId > tenants.id
 
-Ref: flow_executions.flowId > flows.id
+Ref: items.(tenantId, projectId) > projects.(tenantId, id)
 
-Ref: step_executions.tenantId > tenants.id
+Ref: items.assignedTo > users.id
 
-Ref: step_executions.flowExecutionId > flow_executions.id
+Ref: items.assignedBy > users.id
 
-Ref: flow_logs.flow_execution_id > flow_executions.id
+Ref: items.lastUpdatedBy > users.id
 
-Ref: flow_logs.flow_id > flows.id
+Ref: items.orgId > orgs.id
 
-Ref: flow_logs.step_execution_id > step_executions.id
+Ref: item_tags.tenantId > tenants.id
 
-Ref: flows.tenant_id > tenants.id
+Ref: item_tags.(tenantId, itemId) > items.(tenantId, id) [delete: Cascade]
 
-Ref: flows.(tenant_id, project_id) > projects.(tenantId, id)
+Ref: project_counters.tenantId > tenants.id
 
-Ref: log_metrics.flow_execution_id > flow_executions.id
+Ref: project_counters.(tenantId, projectId) > projects.(tenantId, id)
 
-Ref: log_metrics.flow_id > flows.id
+Ref: configurations.tenantId > tenants.id
 
-Ref: work_items.tenantId > tenants.id
+Ref: configurations.(tenantId, projectId) > projects.(tenantId, id) [delete: Cascade]
 
-Ref: work_items.flowExecutionId > flow_executions.id [delete: Cascade]
+Ref: workspaces.orgId > orgs.id
 
-Ref: work_items.stepExecutionId > step_executions.id
+Ref: files.orgId > orgs.id
 
-Ref: documents.itemId > work_items.id [delete: Cascade]
+Ref: files.workspaceId > workspaces.id
 
-Ref: documents.tenantId > tenants.id
-
-Ref: documents.flowExecutionId > flow_executions.id [delete: Cascade]
-
-Ref: documents.stepExecutionId > step_executions.id
-
-Ref: fields.documentId > documents.id [delete: Cascade]
-
-Ref: fields.tenantId > tenants.id
-
-Ref: artifacts.tenantId > tenants.id
-
-Ref: artifacts.itemId > work_items.id [delete: Cascade]
-
-Ref: artifacts.documentId > documents.id [delete: Cascade]
-
-Ref: artifacts.flowExecutionId > flow_executions.id
-
-Ref: artifacts.stepExecutionId > step_executions.id
-
-Ref: checkpoints.flowExecutionId > flow_executions.id [delete: Cascade]
-
-Ref: checkpoints.stepExecutionId > step_executions.id
+Ref: files.(itemTenantId, itemId) > items.(tenantId, id)

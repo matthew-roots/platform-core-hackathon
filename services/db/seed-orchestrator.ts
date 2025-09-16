@@ -11,8 +11,10 @@ import {
   ProjectSeeder,
   ApiKeySeeder,
   UserTenantSeeder,
-  CosmosSeeder,
   PersistenceSeeder,
+  WorkItemSeeder,
+  OrgSeeder,
+  WorkspaceSeeder,
 } from "./seeders";
 
 export class SeedOrchestrator {
@@ -57,31 +59,42 @@ export class SeedOrchestrator {
       await userSeeder.run();
       const allUsers = userSeeder.getUsers(); // Get all users including base ones
 
-      // 4. Tenants (needed for tenant-specific data)
+      // 4. Organizations (independent entities)
+      const orgSeeder = new OrgSeeder(this.prisma, config);
+      const { base: baseOrgs, test: testOrgs } = await orgSeeder.run();
+      const allOrgs = [...baseOrgs, ...testOrgs];
+
+      // 5. Workspaces (depend on organizations)
+      const workspaceSeeder = new WorkspaceSeeder(this.prisma, config);
+      workspaceSeeder.setOrgs(allOrgs);
+      const { base: baseWorkspaces, test: testWorkspaces } = await workspaceSeeder.run();
+      const allWorkspaces = [...baseWorkspaces, ...testWorkspaces];
+
+      // 6. Tenants (needed for tenant-specific data)
       const tenantSeeder = new TenantSeeder(this.prisma, config);
       const { test: tenants } = await tenantSeeder.run();
 
-      // 5. Roles (needs permissions and tenants)
+      // 7. Roles (needs permissions and tenants)
       const roleSeeder = new RoleSeeder(this.prisma, config);
       roleSeeder.setPermissions(permissions);
       roleSeeder.setTenants(tenants);
       const { base: baseRoles, test: testRoles } = await roleSeeder.run();
       const allRoles = [...baseRoles, ...testRoles];
 
-      // 6. Projects (needs tenants)
+      // 8. Projects (needs tenants)
       const projectSeeder = new ProjectSeeder(this.prisma, config);
       projectSeeder.setTenants(tenants);
       projectSeeder.setUsers(allUsers);
       const { test: projects } = await projectSeeder.run();
 
-      // 7. API Keys (needs tenants, projects, and permissions)
+      // 9. API Keys (needs tenants, projects, and permissions)
       const apiKeySeeder = new ApiKeySeeder(this.prisma, config);
       apiKeySeeder.setTenants(tenants);
       apiKeySeeder.setProjects(projects);
       apiKeySeeder.setPermissions(permissions);
       const { test: apiKeys } = await apiKeySeeder.run();
 
-      // 8. User-Tenant relationships (needs users, tenants, permissions, and roles)
+      // 10. User-Tenant relationships (needs users, tenants, permissions, and roles)
       const userTenantSeeder = new UserTenantSeeder(this.prisma, config);
       userTenantSeeder.setUsers(allUsers);
       userTenantSeeder.setTenants(tenants);
@@ -105,19 +118,21 @@ export class SeedOrchestrator {
         );
       }
 
-      // 10. Cosmos DB work items (needs all PostgreSQL data to be seeded first)
-      let cosmosWorkItems: any[] = [];
-      try {
-        const cosmosSeeder = new CosmosSeeder(this.prisma, config);
-        const { test: workItems } = await cosmosSeeder.run();
-        cosmosWorkItems = workItems || [];
-      } catch (error) {
-        this.logger.warn(
-          "Cosmos DB seeding failed, continuing with PostgreSQL only",
-          {
-            error: error instanceof Error ? error.message : error,
-          },
-        );
+
+      // 9. Work Items (needs all PostgreSQL data to be seeded first)
+      const workItemSeeder = new WorkItemSeeder(this.prisma, config);
+      workItemSeeder.setTenants(tenants);
+      workItemSeeder.setProjects(projects);
+      workItemSeeder.setUsers(allUsers);
+      workItemSeeder.setOrgs(allOrgs);
+      workItemSeeder.setWorkspaces(allWorkspaces);
+      const { base: baseWorkItemData, test: testWorkItems } =
+        await workItemSeeder.run();
+      const workItemData = [...baseWorkItemData, ...testWorkItems];
+
+      // Log test data for API testing
+      if (tenants.length > 0 && projects.length > 0 && allUsers.length > 0 && allOrgs.length > 0) {
+        await this.logTestDataTable(tenants, projects, allUsers, allOrgs, apiKeys);
       }
 
       // Summary
@@ -127,15 +142,20 @@ export class SeedOrchestrator {
           identityProviders: allProviders.length,
           permissions: permissions.length,
           users: allUsers.length,
+          orgs: allOrgs.length,
+          workspaces: allWorkspaces.length,
           tenants: tenants.length,
           roles: allRoles.length,
           projects: projects.length,
           apiKeys: apiKeys.length,
           userTenantRelations: userTenantRelations.length,
           persistenceData: persistenceData.length,
-          cosmosWorkItems: cosmosWorkItems.length,
+          workItems: workItemData.length,
         },
       });
+      if (apiKeys.length > 0) {
+        await this.logApiKeysTable(apiKeys, projects, apiKeySeeder);
+      }
     } catch (error) {
       this.logger.error("Database seeding failed", { error });
       throw error;
@@ -158,8 +178,17 @@ export class SeedOrchestrator {
       await this.prisma.item.deleteMany({});
       await this.prisma.stepExecution.deleteMany({});
       await this.prisma.flowExecution.deleteMany({});
-      
+
       // Then clear existing data
+      // Work item related tables first
+      await this.prisma.itemTag.deleteMany({});
+      await this.prisma.item.deleteMany({});
+      await this.prisma.projectCounter.deleteMany({});
+
+      // Then core tables
+      await this.prisma.file.deleteMany({});
+      await this.prisma.workspace.deleteMany({});
+      await this.prisma.org.deleteMany({});
       await this.prisma.userTenantRole.deleteMany({});
       await this.prisma.userTenantPermission.deleteMany({});
       await this.prisma.projectUser.deleteMany({});
@@ -186,5 +215,156 @@ export class SeedOrchestrator {
   async reset(environment?: string): Promise<void> {
     await this.clear();
     await this.seed(environment);
+  }
+
+  /**
+   * Log test data table for easy API testing
+   */
+  private async logTestDataTable(
+    tenants: any[],
+    projects: any[],
+    users: any[],
+    orgs: any[],
+    apiKeys: any[]
+  ): Promise<void> {
+    console.log("\n╔═══════════════════════════════════════════════════════╗");
+    console.log("║           TEST DATA FOR API TESTING                 ║");
+    console.log("╚═══════════════════════════════════════════════════════╝");
+    console.log("═".repeat(80));
+
+    console.log(`\nSample Tenant:`);
+    console.log(`  ID:   ${tenants[0].id}`);
+    console.log(`  Name: ${tenants[0].name}`);
+
+    console.log(`\nSample Organization:`);
+    console.log(`  ID:   ${orgs[0].id}`);
+    console.log(`  Name: ${orgs[0].name}`);
+
+    console.log(`\nSample User:`);
+    console.log(`  ID:   ${users[0].id}`);
+    console.log(`  Name: ${users[0].firstName} ${users[0].lastName || ''}`);
+
+    console.log(`\nSample Project:`);
+    console.log(`  ID:        ${projects[0].id}`);
+    console.log(`  Name:      ${projects[0].name}`);
+    console.log(`  Tenant ID: ${projects[0].tenantId}`);
+
+    console.log("\n" + "═".repeat(80));
+    console.log("Copy these values for your API test script:\n");
+    console.log(`TENANT_ID="${tenants[0].id}"`);
+    console.log(`ORG_ID="${orgs[0].id}"`);
+    console.log(`USER_ID="${users[0].id}"`);
+    console.log(`PROJECT_ID="${projects[0].id}"`);
+    console.log("# API Key will be shown in the detailed API keys table below");
+    console.log("\n" + "═".repeat(80) + "\n");
+  }
+
+  /**
+   * Log a formatted table of API keys with their permissions and projects
+   */
+  private async logApiKeysTable(
+    apiKeys: any[],
+    projects: any[],
+    apiKeySeeder: any,
+  ): Promise<void> {
+    // Prepare table data
+    const tableData = [];
+
+    for (const apiKey of apiKeys) {
+      // Get permissions for this API key
+      const apiKeyPermissions = await this.prisma.apiKeyPermission.findMany({
+        where: { apiKeyId: apiKey.id },
+        include: { permission: true },
+      });
+
+      // Get project IDs
+      const projectIds = apiKey.projectIds;
+
+      // Format permissions as scope:action
+      const permissionNames = apiKeyPermissions.map(
+        (ap: any) => `${ap.permission.scope}:${ap.permission.action}`,
+      );
+
+      // Get the full API key from the seeder
+      const fullApiKey =
+        apiKeySeeder.getFullApiKey(apiKey.id) || apiKey.apiKeyPrefix;
+
+      tableData.push({
+        apiKey: fullApiKey,
+        permissionCount: apiKeyPermissions.length,
+        projectCount: apiKey.projectIds.length,
+        projects: projectIds.join(", ") || "None",
+        permissions: permissionNames.join(", ") || "None",
+      });
+    }
+
+    // Print pretty table
+    this.printPrettyTable(tableData);
+
+    // Also log as structured data for better log parsing
+    this.logger.info("API Keys Details", {
+      apiKeysCount: apiKeys.length,
+      details: tableData,
+    });
+  }
+
+  /**
+   * Print a pretty ASCII table to the console
+   */
+  private printPrettyTable(data: any[]): void {
+    if (data.length === 0) return;
+
+    // Print table header
+    console.log("\n╔═══════════════════════════════════════════════════════╗");
+    console.log("║           API KEYS SUMMARY TABLE                     ║");
+    console.log("╚═══════════════════════════════════════════════════════╝");
+    console.log("═".repeat(80));
+
+    // Print each API key as a formatted block
+    data.forEach((row, index) => {
+      console.log(`\nAPI Key #${index + 1}:`);
+      console.log("─".repeat(80));
+      console.log(`Key:         ${row.apiKey}`);
+      console.log(`Permissions: ${row.permissionCount}`);
+      console.log(`Projects:    ${row.projectCount}`);
+
+      // Print project IDs, one per line
+      if (row.projects !== "None") {
+        const projectIds = row.projects.split(", ");
+        console.log("Project IDs:");
+        projectIds.forEach((id: string) => {
+          console.log(`  - ${id}`);
+        });
+      } else {
+        console.log("Project IDs: None");
+      }
+
+      // Print permissions in a more readable format
+      if (row.permissions !== "None") {
+        const perms = row.permissions.split(", ");
+        console.log("Permissions:");
+        // Group permissions by scope for better readability
+        const permsByScope: { [key: string]: string[] } = {};
+        perms.forEach((perm: string) => {
+          const [scope, action] = perm.split(":");
+          if (!permsByScope[scope]) {
+            permsByScope[scope] = [];
+          }
+          permsByScope[scope].push(action);
+        });
+
+        Object.entries(permsByScope).forEach(([scope, actions]) => {
+          console.log(`  ${scope}:`);
+          actions.forEach((action) => {
+            console.log(`    - ${action}`);
+          });
+        });
+      } else {
+        console.log("Permissions: None");
+      }
+    });
+
+    console.log("\n" + "═".repeat(80));
+    console.log(`Total API Keys: ${data.length}\n`);
   }
 }
