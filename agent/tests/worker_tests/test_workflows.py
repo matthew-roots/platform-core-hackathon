@@ -1,10 +1,11 @@
 import uuid
 from pathlib import Path
-from unittest.mock import patch
+from unittest.mock import MagicMock, AsyncMock, patch
 
 import aiohttp
 import pytest
 import yaml
+from temporalio import activity
 from temporalio.worker import Worker, UnsandboxedWorkflowRunner
 from temporalio.testing import WorkflowEnvironment
 
@@ -16,22 +17,17 @@ from agent.dsl.models import Workflow
 from utils.schema_validation import validate_workflow
 
 
-class FakeMockSecretService:
-    """A fake mock secret service for testing purposes."""
+class MockEncoreActivities:
+    def __init__(self, session, secrets):
+        self.secrets = secrets
 
-    secrets: dict = {}
+    @activity.defn(name="secrets_list_variables")
+    async def secrets_list_variables(self, token: str = None) -> dict:
+        return {"variables": [{"key": k} for k in self.secrets.keys()]}
 
-    async def __aenter__(self):
-        return self
-
-    async def __aexit__(self, exc_type, exc_value, traceback):
-        pass
-
-    async def get_secret(self, namespace: str, key: str) -> str:
-        try:
-            return self.secrets[namespace][key]
-        except KeyError:
-            return
+    @activity.defn(name="secrets_resolve_variables")
+    async def secrets_resolve_variables(self, token: str = None) -> dict:
+        return self.secrets
 
 
 @pytest.mark.parametrize(
@@ -166,9 +162,7 @@ class FakeMockSecretService:
             Path("tests/data/workflow14.yaml"),
             {"$secrets": {"MY_INJECTED_SECRET": None}},
             {
-                "default": {
-                    "MY_SECRET": "secret",
-                }
+                "MY_SECRET": "secret",
             },
             {
                 "$authorization": {},
@@ -189,9 +183,7 @@ class FakeMockSecretService:
             Path("tests/data/workflow14.yaml"),
             {"$secrets": {"MY_INJECTED_SECRET": None}},
             {
-                "default": {
-                    "MY_SECRET": "wrong secret",
-                }
+                "MY_SECRET": "wrong secret",
             },
             {
                 "$authorization": {},
@@ -231,16 +223,21 @@ async def test_dsl_workflow(
         variables=initial_state,
     )
 
-    with patch(
-        "agent.worker.activities.MockSecretService",
-        FakeMockSecretService,
+    # mock EncoreActivities instance and its async method
+    # this mocks the use use EncoreActivities as a normal python class
+    encore_mock = MagicMock(name="EncoreActivities")
+    encore_mock.secrets_resolve_variables = AsyncMock(return_value=secrets)
+    with (
+        patch("agent.worker.activities.EncoreActivities", return_value=encore_mock),
     ):
-        # change the secrets to be used in the fake service
-        FakeMockSecretService.secrets = secrets
         async with aiohttp.ClientSession() as session:
             async with await WorkflowEnvironment.start_time_skipping() as env:
                 client = env.client
                 dsl_activities = DSLActivities(client=client, session=session)
+                # this mocks the EncoreActivities as an activity
+                encore_activities = MockEncoreActivities(
+                    session=session, secrets=secrets
+                )
                 async with Worker(
                     client,
                     task_queue=task_queue_name,
@@ -250,6 +247,8 @@ async def test_dsl_workflow(
                         dsl_activities.runtime_expression,
                         dsl_activities.get_child_workflow,
                         dsl_activities.query_child_workflow,
+                        encore_activities.secrets_list_variables,
+                        encore_activities.secrets_resolve_variables,
                     ],
                     workflow_runner=UnsandboxedWorkflowRunner(),
                     debug_mode=True,
@@ -268,3 +267,92 @@ async def test_dsl_workflow(
                     # verify the path taken
                     path_taken = await handle.query(DSLWorkflow.get_ref_history)
                     assert path_taken == ref_history
+
+
+@pytest.mark.asyncio
+async def test_hitl_workflow(
+    swf_schema: dict,
+):
+    workflow_yaml = """
+    document:
+        dsl: 1.0.0
+        namespace: default
+        name: hitl-example
+        version: 1.0.0
+
+    do:
+    - setColorRed:
+        set:
+            color: red
+    - hitlStep:
+        wait:
+            seconds: 1
+        metadata:
+            hitl: true
+            approval_code: XYZ
+    - setColorGreen:
+        set:
+            color: green
+    """
+    final_state = {
+        "$authorization": {},
+        "$context": {},
+        "$input": {},
+        "$output": {"color": "green"},
+        "$runtime": {},
+        "$secrets": {},
+        "$task": {},
+        "$workflow": {},
+    }
+    ref_history = [
+        "/do/0/setColorRed",
+        "/do/1/hitlStep",
+        "/do/2/setColorGreen",
+    ]
+    approval_code = "XYZ"
+    workflow_json = yaml.safe_load(workflow_yaml)
+    await validate_workflow(workflow_json, schema=swf_schema)
+
+    workflow = Workflow.model_validate(workflow_json)
+    dsl_input = DSLInput(
+        workflow=workflow,
+        variables={},
+    )
+
+    task_queue_name = str(uuid.uuid4())
+    async with aiohttp.ClientSession() as session:
+        async with await WorkflowEnvironment.start_time_skipping() as env:
+            client = env.client
+            dsl_activities = DSLActivities(client=client, session=session)
+            async with Worker(
+                client,
+                task_queue=task_queue_name,
+                workflows=[DSLWorkflow],
+                activities=[
+                    dsl_activities.task,
+                    dsl_activities.runtime_expression,
+                ],
+                workflow_runner=UnsandboxedWorkflowRunner(),
+                debug_mode=True,
+            ):
+                handle = await client.start_workflow(
+                    workflow=DSLWorkflow.run,
+                    arg=dsl_input,
+                    id="test" + str(uuid.uuid4()),
+                    task_queue=task_queue_name,
+                )
+
+                # send the approval signal
+                while True:
+                    ref = await handle.query(DSLWorkflow.get_current_ref)
+                    if ref == "/do/1/hitlStep":
+                        await handle.signal(DSLWorkflow.hitl_approve, approval_code)
+                        break
+
+                # verify the resulting state
+                results = await handle.result()
+                assert results == final_state
+
+                # verify the path taken
+                path_taken = await handle.query(DSLWorkflow.get_ref_history)
+                assert path_taken == ref_history
