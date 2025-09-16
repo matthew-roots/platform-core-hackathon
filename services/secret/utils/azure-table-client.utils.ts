@@ -113,16 +113,16 @@ export class AzureTableStorageClient {
       await this.environmentsTable.createEntity(tableEntity);
 
       log.info("Environment created successfully", {
-        orgId: entity.PartitionKey,
-        envId: entity.RowKey,
+        tenantId: entity.TenantId,
+        environmentId: entity.EnvironmentId,
         name: entity.Name,
       });
 
       return entity;
     } catch (error: any) {
       log.error("Error creating environment", {
-        orgId: entity.PartitionKey,
-        envId: entity.RowKey,
+        tenantId: entity.TenantId,
+        environmentId: entity.EnvironmentId,
         error: error.message,
       });
       throw new APIError(
@@ -132,16 +132,22 @@ export class AzureTableStorageClient {
     }
   }
 
-  async getEnvironment(envId: string): Promise<EnvironmentEntity | null> {
+  async getEnvironment(
+    tenantId: string,
+    environmentId: string,
+  ): Promise<EnvironmentEntity | null> {
     try {
+      const rowKey = `${tenantId}:${environmentId}`;
       const entity = await this.environmentsTable.getEntity<EnvironmentEntity>(
-        "ENV", // Use "ENV" as partition key since we no longer partition by organization
-        envId,
+        tenantId, // Use tenantId as partition key
+        rowKey,
       );
 
       return {
         PartitionKey: entity.partitionKey as string,
         RowKey: entity.rowKey as string,
+        EnvironmentId: entity.EnvironmentId as string,
+        TenantId: entity.TenantId as string,
         Name: entity.Name as string,
         Description: entity.Description as string | undefined,
         CreatedBy: entity.CreatedBy as string,
@@ -153,7 +159,8 @@ export class AzureTableStorageClient {
       }
 
       log.error("Error getting environment", {
-        envId,
+        tenantId,
+        environmentId,
         error: error.message,
       });
       throw new APIError(
@@ -164,6 +171,7 @@ export class AzureTableStorageClient {
   }
 
   async listEnvironmentsPaginated(
+    tenantId: string,
     page: number = 1,
     perPage: number = 10,
   ): Promise<{
@@ -177,7 +185,7 @@ export class AzureTableStorageClient {
       // Single-pass approach: stream through all entities once
       const entities = this.environmentsTable.listEntities<EnvironmentEntity>({
         queryOptions: {
-          filter: odata`PartitionKey eq ${"ENV"}`,
+          filter: odata`PartitionKey eq ${tenantId}`,
         },
       });
 
@@ -192,6 +200,8 @@ export class AzureTableStorageClient {
           environments.push({
             PartitionKey: entity.partitionKey as string,
             RowKey: entity.rowKey as string,
+            EnvironmentId: entity.EnvironmentId as string,
+            TenantId: entity.TenantId as string,
             Name: entity.Name as string,
             Description: entity.Description as string | undefined,
             CreatedBy: entity.CreatedBy as string,
@@ -210,6 +220,7 @@ export class AzureTableStorageClient {
       };
     } catch (error: any) {
       log.error("Error listing environments with pagination", {
+        tenantId,
         page,
         perPage,
         error: error.message,
@@ -222,13 +233,16 @@ export class AzureTableStorageClient {
   }
 
   /**
-   * Check if an environment with the given name already exists
+   * Check if an environment with the given name already exists within a tenant
    */
-  async isEnvironmentNameUnique(name: string): Promise<boolean> {
+  async isEnvironmentNameUnique(
+    tenantId: string,
+    name: string,
+  ): Promise<boolean> {
     try {
       const entities = this.environmentsTable.listEntities<EnvironmentEntity>({
         queryOptions: {
-          filter: odata`PartitionKey eq ${"ENV"} and Name eq ${name}`,
+          filter: odata`PartitionKey eq ${tenantId} and Name eq ${name}`,
         },
       });
 
@@ -240,6 +254,7 @@ export class AzureTableStorageClient {
       return true; // Name is unique if no entities found
     } catch (error: any) {
       log.error("Error checking environment name uniqueness", {
+        tenantId,
         name,
         error: error.message,
       });
@@ -260,9 +275,11 @@ export class AzureTableStorageClient {
       const tableEntity: TableEntity<EnvironmentEntity> = {
         partitionKey: entity.PartitionKey,
         rowKey: entity.RowKey,
+        EnvironmentId: entity.EnvironmentId,
+        TenantId: entity.TenantId,
         Name: entity.Name,
         Description: entity.Description,
-        CreatedBy: entity.CreatedBy as string,
+        CreatedBy: entity.CreatedBy,
         CreatedAt: entity.CreatedAt,
         PartitionKey: entity.PartitionKey,
         RowKey: entity.RowKey,
@@ -271,21 +288,25 @@ export class AzureTableStorageClient {
       await this.environmentsTable.updateEntity(tableEntity, "Replace");
 
       log.info("Environment updated successfully", {
-        environmentId: entity.RowKey,
+        tenantId: entity.TenantId,
+        environmentId: entity.EnvironmentId,
         name: entity.Name,
       });
 
       return {
         PartitionKey: entity.PartitionKey,
         RowKey: entity.RowKey,
+        EnvironmentId: entity.EnvironmentId,
+        TenantId: entity.TenantId,
         Name: entity.Name,
         Description: entity.Description,
-        CreatedBy: entity.CreatedBy as string,
+        CreatedBy: entity.CreatedBy,
         CreatedAt: entity.CreatedAt,
       };
     } catch (error: any) {
       log.error("Error updating environment", {
-        environmentId: entity.RowKey,
+        tenantId: entity.TenantId,
+        environmentId: entity.EnvironmentId,
         error: error.message,
       });
       throw new APIError(
@@ -298,16 +319,22 @@ export class AzureTableStorageClient {
   /**
    * Delete an environment
    */
-  async deleteEnvironment(envId: string): Promise<void> {
+  async deleteEnvironment(
+    tenantId: string,
+    environmentId: string,
+  ): Promise<void> {
     try {
-      await this.environmentsTable.deleteEntity("ENV", envId);
+      const rowKey = `${tenantId}:${environmentId}`;
+      await this.environmentsTable.deleteEntity(tenantId, rowKey);
 
       log.info("Environment deleted successfully", {
-        environmentId: envId,
+        tenantId,
+        environmentId,
       });
     } catch (error: any) {
       log.error("Error deleting environment", {
-        environmentId: envId,
+        tenantId,
+        environmentId,
         error: error.message,
       });
       throw new APIError(
@@ -344,7 +371,8 @@ export class AzureTableStorageClient {
       await this.variablesTable.upsertEntity(tableEntity);
 
       log.info("Variable upserted successfully", {
-        envId: tableEntity.PartitionKey,
+        tenantId: tableEntity.TenantId,
+        environmentId: tableEntity.EnvironmentId,
         rowKey: tableEntity.RowKey,
         scope: tableEntity.Scope,
       });
@@ -352,7 +380,8 @@ export class AzureTableStorageClient {
       return tableEntity;
     } catch (error: any) {
       log.error("Error upserting variable", {
-        envId: entity.PartitionKey,
+        tenantId: entity.TenantId,
+        environmentId: entity.EnvironmentId,
         rowKey: entity.RowKey,
         error: error.message,
       });
@@ -364,20 +393,25 @@ export class AzureTableStorageClient {
   }
 
   async getVariable(
-    envId: string,
+    tenantId: string,
+    environmentId: string,
     scope: string,
     key: string,
+    scopeSuffix: string = "",
   ): Promise<EnvVariableEntity | null> {
     try {
-      const rowKey = `${scope}:${key}`;
+      const rowKey = `${tenantId}:${environmentId}:${scope}:${key}:${scopeSuffix}`;
       const entity = await this.variablesTable.getEntity<EnvVariableEntity>(
-        envId,
+        tenantId,
         rowKey,
       );
       return {
         ...entity,
         PartitionKey: entity.partitionKey as string,
         RowKey: entity.rowKey as string,
+        TenantId: entity.TenantId as string,
+        EnvironmentId: entity.EnvironmentId as string,
+        Key: entity.Key as string,
       };
     } catch (error: any) {
       if (error?.statusCode === 404) {
@@ -385,7 +419,8 @@ export class AzureTableStorageClient {
       }
 
       log.error("Error getting variable", {
-        envId,
+        tenantId,
+        environmentId,
         scope,
         key,
         error: error.message,
@@ -398,13 +433,14 @@ export class AzureTableStorageClient {
   }
 
   async listVariablesByScope(
-    envId: string,
+    tenantId: string,
+    environmentId: string,
     scope: string,
   ): Promise<EnvVariableEntity[]> {
     try {
       const entities = this.variablesTable.listEntities<EnvVariableEntity>({
         queryOptions: {
-          filter: odata`PartitionKey eq ${envId} and Scope eq ${scope}`,
+          filter: odata`PartitionKey eq ${tenantId} and EnvironmentId eq ${environmentId} and Scope eq ${scope}`,
         },
       });
 
@@ -414,13 +450,17 @@ export class AzureTableStorageClient {
           ...entity,
           PartitionKey: entity.partitionKey as string,
           RowKey: entity.rowKey as string,
+          TenantId: entity.TenantId as string,
+          EnvironmentId: entity.EnvironmentId as string,
+          Key: entity.Key as string,
         });
       }
 
       return variables;
     } catch (error: any) {
       log.error("Error listing variables by scope", {
-        envId,
+        tenantId,
+        environmentId,
         scope,
         error: error.message,
       });
@@ -432,7 +472,8 @@ export class AzureTableStorageClient {
   }
 
   async listVariablesPaginated(
-    envId: string,
+    tenantId: string,
+    environmentId: string,
     scope?: string,
     page: number = 1,
     perPage: number = 10,
@@ -442,7 +483,7 @@ export class AzureTableStorageClient {
   }> {
     try {
       // Build filter - include scope filter only if scope is provided and not empty
-      const baseFilter = `PartitionKey eq '${envId}'`;
+      const baseFilter = `PartitionKey eq '${tenantId}' and EnvironmentId eq '${environmentId}'`;
       const filter =
         scope && scope.trim() !== ""
           ? `${baseFilter} and Scope eq '${scope}'`
@@ -470,6 +511,9 @@ export class AzureTableStorageClient {
             ...entity,
             PartitionKey: entity.partitionKey as string,
             RowKey: entity.rowKey as string,
+            TenantId: entity.TenantId as string,
+            EnvironmentId: entity.EnvironmentId as string,
+            Key: entity.Key as string,
           });
         }
 
@@ -481,7 +525,8 @@ export class AzureTableStorageClient {
       return { variables, total };
     } catch (error: any) {
       log.error("Error listing variables paginated", {
-        envId,
+        tenantId,
+        environmentId,
         scope,
         page,
         perPage,
@@ -495,16 +540,19 @@ export class AzureTableStorageClient {
   }
 
   async deleteVariable(
-    envId: string,
+    tenantId: string,
+    environmentId: string,
     scope: string,
     key: string,
+    scopeSuffix: string = "",
   ): Promise<void> {
     try {
-      const rowKey = `${scope}:${key}`;
-      await this.variablesTable.deleteEntity(envId, rowKey);
+      const rowKey = `${tenantId}:${environmentId}:${scope}:${key}:${scopeSuffix}`;
+      await this.variablesTable.deleteEntity(tenantId, rowKey);
 
       log.info("Variable deleted successfully", {
-        envId,
+        tenantId,
+        environmentId,
         scope,
         key,
       });
@@ -515,7 +563,8 @@ export class AzureTableStorageClient {
       }
 
       log.error("Error deleting variable", {
-        envId,
+        tenantId,
+        environmentId,
         scope,
         key,
         error: error.message,

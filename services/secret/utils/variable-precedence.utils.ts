@@ -9,10 +9,11 @@ import { DEFAULT_VARIABLE_PRECEDENCE } from "../dto/variable-scope.dto";
 import { AzureTableStorageClient } from "./azure-table-client.utils";
 import { VariableEncryption } from "./azure-encryption.utils";
 import { logger } from "@azure/identity";
+import { IsUUID } from "@/types/validations";
 
 // Internal type that includes varId for tracking
 interface ResolvedVariableWithId extends ResolvedVariableDto {
-  varId: string;
+  varId: string & IsUUID;
 }
 
 /**
@@ -43,16 +44,37 @@ export class VariablePrecedenceResolver {
   ): string {
     switch (scope) {
       case "workspace":
-        return workspaceId ? `:${workspaceId}` : "";
+        return workspaceId ? workspaceId : "";
       case "project":
-        return workspaceId && projectId ? `:${workspaceId}.${projectId}` : "";
+        return workspaceId && projectId ? `${workspaceId}.${projectId}` : "";
       case "flow":
         return workspaceId && projectId && flowId
-          ? `:${workspaceId}.${projectId}.${flowId}`
+          ? `${workspaceId}.${projectId}.${flowId}`
           : "";
       default:
         return "";
     }
+  }
+
+  /**
+   * Build complete RowKey for variables table
+   */
+  buildVariableRowKey(
+    tenantId: string,
+    environmentId: string,
+    scope: VariableScope,
+    key: string,
+    workspaceId?: string,
+    projectId?: string,
+    flowId?: string,
+  ): string {
+    const scopeSuffix = this.buildScopeSuffix(
+      scope,
+      workspaceId,
+      projectId,
+      flowId,
+    );
+    return `${tenantId}:${environmentId}:${scope}:${key}:${scopeSuffix}`;
   }
 
   /**
@@ -72,13 +94,13 @@ export class VariablePrecedenceResolver {
       // Initialize the resolved variables map
       const resolved: Record<string, ResolvedVariableDto> = {};
       let scopes = [];
-      if (request.flowId !== "") {
+      if (request?.flowId !== "" && request?.flowId != null) {
         scopes.push("flow");
       }
-      if (request.projectId !== "") {
+      if (request?.projectId !== "" && request?.projectId != null) {
         scopes.push("project");
       }
-      if (request.workspaceId !== "") {
+      if (request?.workspaceId !== "" && request?.workspaceId != null) {
         scopes.push("workspace");
       }
 
@@ -92,6 +114,7 @@ export class VariablePrecedenceResolver {
       // Variables from higher precedence levels override lower ones
       for (const scope of scopes) {
         const variables = await this.getVariablesForScope(
+          request.tenantId, // Add tenantId parameter
           request.environmentId,
           scope as VariableScope,
           request.workspaceId,
@@ -99,6 +122,7 @@ export class VariablePrecedenceResolver {
           request.flowId,
         );
 
+        log.debug("Resolving against scope", { scope, variables });
         // Add variables that haven't been set by higher precedence
         for (const variable of variables) {
           if (!(variable.varId in resolved)) {
@@ -134,6 +158,7 @@ export class VariablePrecedenceResolver {
   // Private methods for resolution logic
 
   private async getVariablesForScope(
+    tenantId: string,
     environmentId: string,
     scope: VariableScope,
     workspaceId?: string,
@@ -142,6 +167,7 @@ export class VariablePrecedenceResolver {
   ): Promise<ResolvedVariableWithId[]> {
     try {
       const variables = await this.tableClient.listVariablesByScope(
+        tenantId,
         environmentId,
         scope as VariableScope,
       );
@@ -159,7 +185,7 @@ export class VariablePrecedenceResolver {
           continue;
         }
 
-        const variableName = rowKeyParts[1];
+        const variableName = variable.Key;
         const scopeSuffix = this.buildScopeSuffix(
           scope,
           workspaceId,
@@ -178,7 +204,7 @@ export class VariablePrecedenceResolver {
           scope === "flow" &&
           flowId &&
           rowKeyParts.length >= 3 &&
-          rowKeyParts[2] !== scopeSuffix
+          rowKeyParts[4] !== scopeSuffix
         ) {
           continue; // Skip if flow-scoped but doesn't match flowId
         }
@@ -186,7 +212,7 @@ export class VariablePrecedenceResolver {
           scope === "project" &&
           projectId &&
           rowKeyParts.length >= 3 &&
-          rowKeyParts[2] !== scopeSuffix
+          rowKeyParts[4] !== scopeSuffix
         ) {
           continue; // Skip if project-scoped but doesn't match projectId
         }
@@ -194,7 +220,7 @@ export class VariablePrecedenceResolver {
           scope === "workspace" &&
           workspaceId &&
           rowKeyParts.length >= 3 &&
-          rowKeyParts[2] !== scopeSuffix
+          rowKeyParts[4] !== scopeSuffix
         ) {
           continue; // Skip if workspace-scoped but doesn't match workspaceId
         }
@@ -210,7 +236,7 @@ export class VariablePrecedenceResolver {
           resolvedValue: decryptedValue,
           resolvedScope: scope as VariableScope,
           isSecret: true,
-          resolvedScopeId: rowKeyParts[2] || "*",
+          resolvedScopeId: rowKeyParts[4] || variable.EnvironmentId,
         });
       }
 

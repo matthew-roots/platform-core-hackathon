@@ -13,6 +13,7 @@ import { AzureTableStorageClient } from "../utils/azure-table-client.utils";
 import { VariablePrecedenceResolver } from "../utils/variable-precedence.utils";
 import { VariableEncryption } from "../utils/azure-encryption.utils";
 import { IdGenerator } from "../utils/id-generator.utils";
+import { getAuthDataOrThrow } from "@/auth/utils/check-access";
 import {
   validateEnvironmentId,
   validateVariableKey,
@@ -34,6 +35,10 @@ export class VariableController {
     createdBy: string;
   }): Promise<VariableResponseDto> {
     try {
+      // Extract auth data for tenantId
+      const authData = getAuthDataOrThrow();
+      const tenantId = authData.tenantId;
+
       // Initialize dependencies
       const tableClient = new AzureTableStorageClient();
       const precedenceResolver = new VariablePrecedenceResolver();
@@ -45,7 +50,7 @@ export class VariableController {
       });
 
       // Validate environment ID format and existence
-      await validateEnvironmentId(req.environmentId, tableClient);
+      await validateEnvironmentId(tenantId, req.environmentId, tableClient);
 
       // Validate variable key format
       validateVariableKey(req.key);
@@ -111,10 +116,13 @@ export class VariableController {
       );
 
       const variable: EnvVariableEntity = {
-        PartitionKey: req.environmentId,
-        RowKey: `${req.scope}:${req.key}${scopeSuffix}`,
+        PartitionKey: tenantId,
+        RowKey: `${tenantId}:${req.environmentId}:${req.scope}:${req.key}${scopeSuffix}`,
+        TenantId: tenantId,
+        EnvironmentId: req.environmentId,
         VarId: IdGenerator.generateId(),
         Scope: req.scope,
+        Key: req.key,
         WorkspaceId: req.workspaceId,
         ProjectId: req.projectId,
         FlowId: req.flowId,
@@ -166,6 +174,10 @@ export class VariableController {
     req: ListVariablesRequestDto,
   ): Promise<PaginatedListResponse<VariableResponseDto>> {
     try {
+      // Extract auth data for tenantId
+      const authData = getAuthDataOrThrow();
+      const tenantId = authData.tenantId;
+
       // Initialize table client
       const tableClient = new AzureTableStorageClient();
 
@@ -180,9 +192,10 @@ export class VariableController {
       });
 
       // Validate environment ID format and existence
-      await validateEnvironmentId(req.environmentId, tableClient);
+      await validateEnvironmentId(tenantId, req.environmentId, tableClient);
 
       const result = await tableClient.listVariablesPaginated(
+        tenantId,
         req.environmentId,
         req.scope,
         page,
@@ -244,6 +257,10 @@ export class VariableController {
     flowId?: string;
   }): Promise<ResolveVariablesResponseDto> {
     try {
+      // Extract auth data for tenantId
+      const authData = getAuthDataOrThrow();
+      const tenantId = authData.tenantId;
+
       // Initialize dependencies
       const tableClient = new AzureTableStorageClient();
       const precedenceResolver = new VariablePrecedenceResolver();
@@ -256,7 +273,7 @@ export class VariableController {
       });
 
       // Validate environment ID format and existence
-      await validateEnvironmentId(req.environmentId, tableClient);
+      await validateEnvironmentId(tenantId, req.environmentId, tableClient);
 
       // Validate hierarchical requirements for IDs
       if (req.flowId) {
@@ -290,6 +307,7 @@ export class VariableController {
       }
 
       const request: ResolveVariablesRequestDto = {
+        tenantId,
         environmentId: req.environmentId,
         workspaceId: req.workspaceId,
         projectId: req.projectId,
