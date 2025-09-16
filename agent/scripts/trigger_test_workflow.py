@@ -104,7 +104,7 @@ def main():
     parser.add_argument(
         "--blob-url",
         type=str,
-        default="http://host.docker.internal:10000/devstoreaccount1/uploads/demands_sample.pdf",
+        default="http://platform-azurite:10000/devstoreaccount1/uploads/demands_sample.pdf",
         help="URL of the blob/document to process",
     )
 
