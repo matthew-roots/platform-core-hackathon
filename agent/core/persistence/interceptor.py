@@ -6,6 +6,7 @@ workflow and activity outputs and track lifecycle events for persistence.
 """
 
 import logging
+import uuid
 from datetime import datetime
 from typing import Any, Optional
 
@@ -33,13 +34,21 @@ class PersistenceWorkflowInterceptor(WorkflowInboundInterceptor):
         super().__init__(next_interceptor)
         self.logger = workflow.logger
         self.entity_detector = EntityDetector(self.logger)
+        self.flow_execution_id: Optional[str] = None
+        self.tenant_id: Optional[str] = None
     
     async def execute_workflow(self, input: ExecuteWorkflowInput) -> Any:
         """
         Intercept workflow execution to track lifecycle and detect entities.
         """
         workflow_info = workflow.info()
-        tenant_id = self._extract_tenant_id(input.args)
+        
+        # Generate flow_execution_id and extract tenant_id for this workflow execution
+        self.flow_execution_id = str(uuid.uuid4())
+        self.tenant_id = self._extract_tenant_id(input.args)
+        
+        # Also get the extracted tenant_id for backward compatibility
+        tenant_id = self.tenant_id
         
         # Log workflow start
         self.logger.info(
@@ -53,6 +62,7 @@ class PersistenceWorkflowInterceptor(WorkflowInboundInterceptor):
             workflow_id=workflow_info.workflow_id,
             run_id=workflow_info.run_id,
             tenant_id=tenant_id,
+            flow_execution_id=self.flow_execution_id,
             data={
                 "workflow_type": workflow_info.workflow_type,
                 "task_queue": workflow_info.task_queue,
@@ -73,6 +83,7 @@ class PersistenceWorkflowInterceptor(WorkflowInboundInterceptor):
                     workflow_id=workflow_info.workflow_id,
                     run_id=workflow_info.run_id,
                     tenant_id=tenant_id,
+                    flow_execution_id=self.flow_execution_id,
                     timestamp=datetime.utcnow()
                 )
                 prepared_entities = self.entity_detector.prepare_for_persistence(
@@ -88,6 +99,7 @@ class PersistenceWorkflowInterceptor(WorkflowInboundInterceptor):
                 workflow_id=workflow_info.workflow_id,
                 run_id=workflow_info.run_id,
                 tenant_id=tenant_id,
+                flow_execution_id=self.flow_execution_id,
                 data={
                     "result": result,
                     "entities_count": len(entities) if entities else 0,
@@ -103,6 +115,7 @@ class PersistenceWorkflowInterceptor(WorkflowInboundInterceptor):
                 workflow_id=workflow_info.workflow_id,
                 run_id=workflow_info.run_id,
                 tenant_id=tenant_id,
+                flow_execution_id=self.flow_execution_id,
                 data={
                     "error": str(error),
                     "error_type": type(error).__name__,
@@ -129,6 +142,7 @@ class PersistenceWorkflowInterceptor(WorkflowInboundInterceptor):
         workflow_id: str,
         run_id: str,
         tenant_id: Optional[str],
+        flow_execution_id: Optional[str],
         data: dict
     ) -> None:
         """Send lifecycle event signal to persistence workflow."""
@@ -138,6 +152,7 @@ class PersistenceWorkflowInterceptor(WorkflowInboundInterceptor):
                 "workflow_id": workflow_id,
                 "run_id": run_id,
                 "tenant_id": tenant_id,
+                "flow_execution_id": flow_execution_id,
                 "timestamp": datetime.utcnow().isoformat(),
                 "data": data,
             }
@@ -175,6 +190,7 @@ class PersistenceWorkflowInterceptor(WorkflowInboundInterceptor):
                     "workflow_id": context.workflow_id,
                     "run_id": context.run_id,
                     "tenant_id": context.tenant_id,
+                    "flow_execution_id": context.flow_execution_id,
                     "timestamp": context.timestamp.isoformat() if context.timestamp else None,
                 }
             }
@@ -216,6 +232,7 @@ class PersistenceActivityInterceptor(ActivityInboundInterceptor):
         
         activity_info = activity.info()
         tenant_id = self._extract_tenant_id(input.args)
+        flow_execution_id = self._extract_flow_execution_id(input.args)
         
         # Log activity start
         self.logger.info(
@@ -231,6 +248,7 @@ class PersistenceActivityInterceptor(ActivityInboundInterceptor):
             activity_id=activity_info.activity_id,
             activity_type=activity_info.activity_type,
             tenant_id=tenant_id,
+            flow_execution_id=flow_execution_id,
             data={
                 "task_queue": activity_info.task_queue,
                 "input_args": input.args if input.args else [],
@@ -252,6 +270,7 @@ class PersistenceActivityInterceptor(ActivityInboundInterceptor):
                     activity_id=activity_info.activity_id,
                     activity_type=activity_info.activity_type,
                     tenant_id=tenant_id,
+                    flow_execution_id=flow_execution_id,
                     timestamp=datetime.utcnow()
                 )
                 prepared_entities = self.entity_detector.prepare_for_persistence(
@@ -269,6 +288,7 @@ class PersistenceActivityInterceptor(ActivityInboundInterceptor):
                 activity_id=activity_info.activity_id,
                 activity_type=activity_info.activity_type,
                 tenant_id=tenant_id,
+                flow_execution_id=flow_execution_id,
                 data={
                     "result": result,
                     "entities_count": len(entities) if entities else 0,
@@ -286,6 +306,7 @@ class PersistenceActivityInterceptor(ActivityInboundInterceptor):
                 activity_id=activity_info.activity_id,
                 activity_type=activity_info.activity_type,
                 tenant_id=tenant_id,
+                flow_execution_id=flow_execution_id,
                 data={
                     "error": str(error),
                     "error_type": type(error).__name__,
@@ -298,11 +319,34 @@ class PersistenceActivityInterceptor(ActivityInboundInterceptor):
         if not args:
             return None
         
-        # Check first argument for tenant ID
+        # First check for injected tenant_id in dict args
+        if args and isinstance(args[0], dict) and "_tenant_id" in args[0]:
+            return args[0]["_tenant_id"]
+        
+        # Check if appended as separate arguments (last two args should be flow_execution_id, tenant_id)
+        if len(args) >= 2 and isinstance(args[-1], str):
+            return args[-1]
+        
+        # Fallback to original extraction logic
         if args and hasattr(args[0], '__dict__'):
             return self.entity_detector.extract_tenant_id(args[0].__dict__)
         elif args and isinstance(args[0], dict):
             return self.entity_detector.extract_tenant_id(args[0])
+        
+        return None
+    
+    def _extract_flow_execution_id(self, args: tuple) -> Optional[str]:
+        """Extract flow_execution_id from activity arguments."""
+        if not args:
+            return None
+        
+        # First check for injected flow_execution_id in dict args
+        if args and isinstance(args[0], dict) and "_flow_execution_id" in args[0]:
+            return args[0]["_flow_execution_id"]
+        
+        # Check if appended as separate arguments (second to last arg should be flow_execution_id)
+        if len(args) >= 2 and isinstance(args[-2], str):
+            return args[-2]
         
         return None
     
@@ -314,6 +358,7 @@ class PersistenceActivityInterceptor(ActivityInboundInterceptor):
         activity_id: str,
         activity_type: str,
         tenant_id: Optional[str],
+        flow_execution_id: Optional[str],
         data: dict
     ) -> None:
         """Send lifecycle event signal to persistence workflow."""
@@ -334,6 +379,7 @@ class PersistenceActivityInterceptor(ActivityInboundInterceptor):
                 "activity_id": activity_id,
                 "activity_type": activity_type,
                 "tenant_id": tenant_id,
+                "flow_execution_id": flow_execution_id,
                 "timestamp": datetime.utcnow().isoformat(),
                 "data": data,
             }
@@ -387,6 +433,7 @@ class PersistenceActivityInterceptor(ActivityInboundInterceptor):
                     "activity_id": context.activity_id,
                     "activity_type": context.activity_type,
                     "tenant_id": context.tenant_id,
+                    "flow_execution_id": context.flow_execution_id,
                     "timestamp": context.timestamp.isoformat() if context.timestamp else None,
                 }
             }
@@ -414,24 +461,49 @@ class PersistenceWorkflowOutboundInterceptor(WorkflowOutboundInterceptor):
     Workflow outbound interceptor for activity calls to detect entities in activity results.
     """
     
-    def __init__(self, next_interceptor: WorkflowOutboundInterceptor):
+    def __init__(self, next_interceptor: WorkflowOutboundInterceptor, inbound_interceptor: 'PersistenceWorkflowInterceptor'):
         super().__init__(next_interceptor)
         self.logger = workflow.logger
         self.entity_detector = EntityDetector(self.logger)
+        self.inbound_interceptor = inbound_interceptor
     
     async def start_activity(self, input: StartActivityInput) -> Any:
         """
-        Intercept activity start to potentially detect entities in the result.
+        Intercept activity start to inject flow_execution_id and tenant_id into inputs.
         """
         workflow_info = workflow.info()
         
         try:
-            # Execute the activity
-            result = await super().start_activity(input)
-            
-            # Note: We can't directly detect entities here since this is just starting
-            # the activity. Entity detection will happen in the activity interceptor
-            # when the activity completes.
+            # Inject flow_execution_id and tenant_id into activity input
+            if self.inbound_interceptor.flow_execution_id or self.inbound_interceptor.tenant_id:
+                # Get the original args and inject the IDs
+                original_args = input.args or []
+                
+                # Create enhanced args with injected IDs
+                enhanced_args = list(original_args)
+                
+                # Add flow_execution_id and tenant_id as additional parameters
+                # If the first arg is a dict, merge them in; otherwise append as new args
+                if enhanced_args and isinstance(enhanced_args[0], dict):
+                    # Merge into existing dict argument
+                    enhanced_args[0] = {
+                        **enhanced_args[0],
+                        "_flow_execution_id": self.inbound_interceptor.flow_execution_id,
+                        "_tenant_id": self.inbound_interceptor.tenant_id,
+                    }
+                else:
+                    # Append as separate arguments
+                    enhanced_args.extend([
+                        self.inbound_interceptor.flow_execution_id,
+                        self.inbound_interceptor.tenant_id,
+                    ])
+                
+                # Create new input with enhanced args
+                enhanced_input = input._replace(args=enhanced_args)
+                result = await super().start_activity(enhanced_input)
+            else:
+                # No IDs to inject, proceed normally
+                result = await super().start_activity(input)
             
             return result
             

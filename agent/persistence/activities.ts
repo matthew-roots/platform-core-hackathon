@@ -28,6 +28,9 @@ import {
 let prismaClient: PrismaClient;
 let persistenceService: PersistenceService;
 
+// In-memory mapping of workflow_id to flow_execution_id for completion event processing
+const workflowExecutionMappings = new Map<string, string>();
+
 function getPersistenceService(): PersistenceService {
   if (!persistenceService) {
     if (!prismaClient) {
@@ -85,8 +88,8 @@ export async function persistWorkflowLifecycle(events: any[]): Promise<void> {
           throw new Error(`Missing required flow_id in workflow lifecycle event for workflow ${event.workflow_id}`);
         }
         
-        // Check if flow_execution_id is provided in metadata, otherwise generate a new UUID
-        let flow_execution_id = event.metadata?.flow_execution_id;
+        // Check if flow_execution_id is provided directly in event, then metadata, otherwise generate a new UUID
+        let flow_execution_id = event.flow_execution_id || event.metadata?.flow_execution_id;
         if (!flow_execution_id) {
           // Generate a proper UUID for flow execution
           flow_execution_id = crypto.randomUUID();
@@ -95,6 +98,9 @@ export async function persistWorkflowLifecycle(events: any[]): Promise<void> {
             flow_execution_id: flow_execution_id 
           });
         }
+        
+        // Store the mapping for completion event processing
+        workflowExecutionMappings.set(event.workflow_id, flow_execution_id);
         
         const flowData: FlowExecutionData = {
           id: flow_execution_id,  // Use the UUID, not the workflow_id
@@ -106,26 +112,38 @@ export async function persistWorkflowLifecycle(events: any[]): Promise<void> {
         };
         await service.recordFlowExecutionStart(flowData);
       } else if (event.event_type === 'workflow_complete') {
-        // Try to get flow_execution_id from metadata, otherwise we can't process this event properly
-        const flow_execution_id = event.metadata?.flow_execution_id;
+        // Try to get flow_execution_id from event directly, then metadata, then stored mapping
+        let flow_execution_id = event.flow_execution_id || event.metadata?.flow_execution_id;
+        if (!flow_execution_id) {
+          flow_execution_id = workflowExecutionMappings.get(event.workflow_id);
+        }
+        
         if (flow_execution_id) {
           await service.recordFlowExecutionComplete(
             flow_execution_id, 
             event.data?.result
           );
+          // Clean up the mapping after successful completion
+          workflowExecutionMappings.delete(event.workflow_id);
         } else {
           log.warn('No flow_execution_id for workflow_complete event, skipping', { 
             workflow_id: event.workflow_id 
           });
         }
       } else if (event.event_type === 'workflow_error') {
-        // Try to get flow_execution_id from metadata, otherwise we can't process this event properly
-        const flow_execution_id = event.metadata?.flow_execution_id;
+        // Try to get flow_execution_id from event directly, then metadata, then stored mapping
+        let flow_execution_id = event.flow_execution_id || event.metadata?.flow_execution_id;
+        if (!flow_execution_id) {
+          flow_execution_id = workflowExecutionMappings.get(event.workflow_id);
+        }
+        
         if (flow_execution_id) {
           await service.recordFlowExecutionError(
             flow_execution_id,
             event.data?.error
           );
+          // Clean up the mapping after processing error
+          workflowExecutionMappings.delete(event.workflow_id);
         } else {
           log.warn('No flow_execution_id for workflow_error event, skipping', { 
             workflow_id: event.workflow_id 

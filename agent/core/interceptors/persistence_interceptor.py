@@ -405,14 +405,24 @@ class PersistenceWorkflowInterceptor(WorkflowInboundInterceptor):
             self.config = PersistenceConfig()
         else:
             self.config = config
+        
+        # Workflow-specific instance variables - safe for concurrent workflows
+        self.flow_execution_id: Optional[str] = None
+        self.tenant_id: Optional[str] = None
     
     async def execute_workflow(self, input: ExecuteWorkflowInput) -> Any:
         """
         Intercept workflow execution to track lifecycle and detect entities.
         """
         workflow_info = workflow.info()
-        tenant_id = self._extract_tenant_id(input.args)
-        flow_id = self._extract_flow_id(input.args)
+        
+        # Set workflow-specific instance variables (safe for concurrent executions)
+        self.tenant_id = self._extract_tenant_id(input.args)
+        self.flow_execution_id = self._extract_flow_id(input.args) or str(uuid.uuid4())
+        
+        # Keep local variables for backward compatibility
+        tenant_id = self.tenant_id
+        flow_id = self.flow_execution_id
         start_time = datetime.utcnow()
         
         # Log workflow start

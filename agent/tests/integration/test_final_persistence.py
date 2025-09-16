@@ -76,8 +76,29 @@ async def run_test():
     # Use UUID workflow IDs to match database requirements
     persistence_id = str(uuid.uuid4())
     test_id = str(uuid.uuid4())
-    tenant_id = str(uuid.uuid4())
-    flow_id = str(uuid.uuid4())
+    
+    # Get seeded tenant and flow data from database
+    import psycopg2
+    conn = psycopg2.connect(
+        host="127.0.0.1",
+        port=9500,
+        database="core",
+        user="2w9a6",
+        password="local"
+    )
+    cursor = conn.cursor()
+    
+    # Get the specific test flow created by the seeder (which has valid foreign keys)
+    cursor.execute("SELECT id, tenant_id FROM workflows.flows WHERE name = 'test-persistence-flow' LIMIT 1")
+    flow_result = cursor.fetchone()
+    if not flow_result:
+        raise Exception("No flows found in database. Run database seeding first.")
+    flow_id, tenant_id = flow_result
+    
+    cursor.close()
+    conn.close()
+    
+    print(f"📋 Using seeded test data: tenant={tenant_id}, flow={flow_id}")
     
     print(f"\n1. Starting PersistenceWorkflow: {persistence_id}")
     

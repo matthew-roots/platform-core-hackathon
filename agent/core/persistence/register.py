@@ -94,11 +94,18 @@ class PersistenceInterceptor(Interceptor):
             def __init__(self, next_interceptor: WorkflowInboundInterceptor):
                 # Initialize the next interceptor
                 super().__init__(next_interceptor)
-                # Wrap with persistence interceptor
-                self._persistence_interceptor = PersistenceWorkflowInterceptor(self)
+                # Create the inbound persistence interceptor
+                self._persistence_inbound_interceptor = PersistenceWorkflowInterceptor(self)
+                # Create the outbound persistence interceptor and wire it to the inbound
+                self._persistence_outbound_interceptor = PersistenceWorkflowOutboundInterceptor(
+                    self, self._persistence_inbound_interceptor
+                )
             
             async def execute_workflow(self, input):
-                return await self._persistence_interceptor.execute_workflow(input)
+                return await self._persistence_inbound_interceptor.execute_workflow(input)
+            
+            async def start_activity(self, input):
+                return await self._persistence_outbound_interceptor.start_activity(input)
         
         return PersistenceWorkflowInterceptorWrapper
 

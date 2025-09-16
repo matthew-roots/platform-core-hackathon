@@ -8,8 +8,9 @@ import sys
 import os
 import uuid
 import json
+import psycopg2
 from datetime import datetime, timedelta
-from typing import List, Dict, Any
+from typing import List, Dict, Any, Tuple
 sys.path.insert(0, "/Users/peteraleksa/repos/platform-core/agent")
 
 from temporalio.client import Client
@@ -17,6 +18,31 @@ from temporalio import workflow, activity
 from temporalio.worker import Worker
 from core.base_worker import create_persistence_enabled_worker
 from domains.persistence.workflows.persistence_workflow import PersistenceWorkflow
+
+
+async def get_seeded_test_data() -> Tuple[str, str]:
+    """Fetch the first available flow and its tenant ID from the seeded database."""
+    conn = psycopg2.connect(
+        host="127.0.0.1",
+        port=9500,
+        database="core",
+        user="2w9a6",
+        password="local"
+    )
+    cursor = conn.cursor()
+    
+    # Get the specific test flow created by the seeder (which has valid foreign keys)
+    cursor.execute("SELECT id, tenant_id FROM workflows.flows WHERE name = 'test-persistence-flow' LIMIT 1")
+    flow_result = cursor.fetchone()
+    if not flow_result:
+        raise Exception("No flows found in database. Run database seeding first.")
+    flow_id, tenant_id = flow_result
+    
+    cursor.close()
+    conn.close()
+    
+    print(f"📋 Using seeded test data: tenant={tenant_id[:8]}..., flow={flow_id[:8]}...")
+    return tenant_id, flow_id
 
 
 @activity.defn
@@ -284,10 +310,9 @@ async def run_production_persistence_test(persistence_handle=None):
         
         # Run data workflows
         print("\n6. Running test data workflows...")
-        # Use a real seeded tenant ID from the database
-        test_tenant_id = "019938d1-004a-732e-be86-8cd23b01aa32"
+        # Get dynamic seeded IDs from the database
+        test_tenant_id, test_flow_id = await get_seeded_test_data()
         for i in range(3):
-            test_flow_id = str(uuid.uuid4())
             handle = await client.start_workflow(
                 TestDataWorkflow.run,
                 args=[test_tenant_id, test_flow_id, f"dataset-{i+1}"],

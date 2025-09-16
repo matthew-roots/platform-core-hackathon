@@ -107,6 +107,9 @@ class PersistenceState:
     # Lifecycle events buffer
     lifecycle_events: List[LifecycleEvent] = field(default_factory=list)
     
+    # Workflow ID to flow execution ID mapping
+    workflow_execution_mappings: Dict[str, str] = field(default_factory=dict)
+    
     def should_continue_as_new(self) -> bool:
         """
         Determine if the workflow should continue as new based on operation count.
