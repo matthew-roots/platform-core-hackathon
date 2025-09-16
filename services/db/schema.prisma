@@ -251,6 +251,7 @@ model Tenant {
   items           Item[]
   itemTags        ItemTag[]
   projectCounters ProjectCounter[]
+  configurations  Configuration[]
 
   @@unique(name: "tenantNameUnique", [name, deletedAt], map: "tenants_name_unique")
   @@map("tenants")
@@ -272,6 +273,7 @@ model Project {
   users           ProjectUser[]
   items           Item[]
   projectCounters ProjectCounter[]
+  configurations  Configuration[]
 
   @@id(name: "projectId", [tenantId, id])
   @@unique([tenantId, name, deletedAt], name: "projectNameUnique", map: "projects_name_unique")
@@ -434,6 +436,33 @@ model ProjectCounter {
   @@id([tenantId, projectId])
   @@map("project_counters")
   @@schema("item")
+}
+
+model Configuration {
+  id            String  @default(uuid(7)) @db.Uuid
+  tenantId      String  @map("tenant_id") @db.Uuid
+  projectId     String  @map("project_id") @db.Uuid
+  name          String  @db.VarChar(255)
+  environmentId String  @map("environment_id") @db.Uuid
+  description   String? @db.VarChar(1000)
+  value         Json    @db.JsonB
+
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy String    @map("created_by") @db.Uuid
+  updatedAt DateTime? @updatedAt @map("updated_at") @db.Timestamptz(6)
+  updatedBy String?   @map("updated_by") @db.Uuid
+  deletedAt DateTime? @map("deleted_at") @db.Timestamptz(6)
+  deletedBy String?   @map("deleted_by") @db.Uuid
+
+  tenant  Tenant  @relation(fields: [tenantId], references: [id])
+  project Project @relation(fields: [tenantId, projectId], references: [tenantId, id], onDelete: Cascade)
+
+  @@id(name: "configurationId", [tenantId, id])
+  @@unique([tenantId, projectId, name, environmentId, deletedAt], name: "configurationNameUnique", map: "configurations_name_unique")
+  @@index([tenantId, projectId])
+  @@index([tenantId, projectId, environmentId])
+  @@map("configurations")
+  @@schema("tenant")
 }
 
 model Org {

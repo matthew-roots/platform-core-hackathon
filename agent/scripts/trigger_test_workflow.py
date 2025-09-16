@@ -111,7 +111,7 @@ def main():
     parser.add_argument(
         "--base-url",
         type=str,
-        default="http://localhost:4000",
+        default="http://host.docker.internal:4000",
         help="Base URL of the workflow service",
     )
 

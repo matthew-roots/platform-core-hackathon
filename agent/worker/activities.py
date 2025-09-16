@@ -2,9 +2,12 @@ import asyncio
 import base64
 import copy
 import json
+import os
 import yaml
+from http import HTTPMethod
 from pathlib import Path
 from typing import Any, Callable
+from urllib.parse import urljoin
 
 from temporalio import activity, workflow
 from temporalio.client import Client
@@ -46,7 +49,6 @@ with workflow.unsafe.imports_passed_through():
         handle_task_output,
         handle_task_export,
     )
-    from mocks.secretservice import MockSecretService
 
 
 class DSLActivities:
@@ -140,6 +142,11 @@ class DSLActivities:
             for key, value in params.items():
                 params[key] = evaluate_runtime_expression(value, state.variables)
         output = task.with_.output or HttpOutput.CONTENT
+        if headers and (
+            "application/json"
+            in headers.get("Content-Type", headers.get("content-type", "")).lower()
+        ):
+            payload = json.dumps(payload)
         async with self.session.request(
             method=method,
             url=url,
@@ -292,12 +299,15 @@ class DSLActivities:
         function = self.__get_task_callable(task)
 
         # Resolve secrets
+        # Use EncoreActivities as normal python class, not temporal activity
+        # which is fine since it is a single http call, and you can't call an activity inside another
+        # if there are any request failures, the calling DSLActivities.task activity will be retried
+        async with aiohttp.ClientSession() as session:
+            encore = EncoreActivities(session)
+            resolved_secrets = await encore.secrets_resolve_variables()
         original_secrets = copy.deepcopy(state.secrets)
-        namespace = activity.info().workflow_namespace
-        async with MockSecretService() as secret_service:
-            for key, _ in original_secrets.items():
-                resolved_secret = await secret_service.get_secret(namespace, key)
-                state.secrets[key] = resolved_secret
+        for key, _ in original_secrets.items():
+            state.secrets[key] = resolved_secrets.get(key)
 
         try:
             # Pre-task actions
@@ -359,3 +369,93 @@ class DSLActivities:
             workflow_id=child_workflow_id
         )
         return await child_workflow_handle.query(query)
+
+
+class EncoreActivities:
+    """
+    Activities for Encore integration.
+    """
+
+    def __init__(self, session: aiohttp.ClientSession):
+        self.session = session
+        self.logger = activity.logger
+        from dotenv import load_dotenv
+
+        load_dotenv()
+        self.api_key = os.getenv("ENCORE_API_KEY")
+
+        # TODO: pass environment from workflow invocation along with dsl and variables
+        self.environment = os.getenv("PLATFORM_ENVIRONMENT_ID")
+
+    async def encore_request(
+        self,
+        method: str,
+        endpoint: str,
+        api_key: str = None,
+        token: str = None,
+        payload: dict = None,
+        params: dict = None,
+    ) -> dict:
+        # prepare url
+        base_url = os.getenv("ENCORE_API_URL", "http://localhost:4000")
+        url = urljoin(base_url, endpoint)
+
+        # prepare headers
+        headers = {}
+        if api_key:
+            headers["X-API-Key"] = api_key
+        if token:
+            headers["Authorization"] = f"Bearer {token}"
+        # send request
+        async with self.session.request(
+            method=str(method), url=url, headers=headers, data=payload, params=params
+        ) as response:
+            try:
+                response.raise_for_status()  # Raise an error for bad response
+            except client_exceptions.ClientResponseError as e:
+                if 400 <= response.status < 500:
+                    raise ApplicationError(
+                        message=str(e),
+                        non_retryable=True,
+                    )
+                raise
+            content = await response.json()
+        return content
+
+    @activity.defn
+    async def secrets_list_variables(self, token: str = None) -> dict:
+        """GET /environments/:environmentId/variables"""
+        params = {
+            "scope": "environment",
+            "includeSecrets": "true",
+        }
+        variables = await self.encore_request(
+            method=HTTPMethod.GET,
+            endpoint=f"/environments/{self.environment}/variables",
+            api_key=self.api_key,
+            token=token,
+            params=params,
+        )
+        return variables
+
+    @activity.defn
+    async def secrets_resolve_variables(self, token: str = None) -> dict:
+        """GET /environments/:environmentId/resolve"""
+        params = {
+            "workspaceId": "",
+            "projectId": "",
+            "flowId": "",
+        }
+        results = await self.encore_request(
+            method=HTTPMethod.GET,
+            endpoint=f"/environments/{self.environment}/resolve",
+            api_key=self.api_key,
+            token=token,
+            params=params,
+        )
+        assert results.get("envId") == str(self.environment)
+        # unpack results and return as key-value pairs {"name": "resolvedValue"}
+        secrets = {}
+        for _, var in results.get("resolved", {}).items():
+            secrets[var.get("name")] = var.get("resolvedValue")
+        return secrets

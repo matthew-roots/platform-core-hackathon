@@ -1,8 +1,9 @@
 from datetime import timedelta
-from typing import Any
+from typing import Any, Sequence
 
 from temporalio import workflow
 from temporalio.client import WorkflowExecutionStatus
+from temporalio.common import RawValue
 
 with workflow.unsafe.sandbox_unrestricted():
     from custom_steps import MODULE_MANIFEST
@@ -25,10 +26,11 @@ with workflow.unsafe.sandbox_unrestricted():
         FlowDirectiveExit,
         FlowDirectiveEnd,
         FlowDirectiveGoto,
+        DSLAuthorizationError,
         DSLValidationError,
     )
     from .actions import raise_directive
-    from .activities import DSLActivities
+    from .activities import DSLActivities, EncoreActivities
     from utils.io_transformations import resolve_task_parameters
     from utils.runtime_expression import evaluate_runtime_expression
     from utils.schema_validation import validate_schema
@@ -55,6 +57,25 @@ class DSLWorkflow:
         self.current_ref = None
         self.ref_history = []
         self.logger = workflow.logger
+        self.__hitl_approved = False
+        self.__hitl_approval_code = None
+
+    @workflow.signal(dynamic=True)
+    def dynamic_signal(self, name: str, args: Sequence[RawValue]) -> None:
+        self.logger.warning(f"Received unhandled signal: {name} with args: {args}")
+
+    @workflow.signal
+    def hitl_approve(self, approval_code: str = None) -> None:
+        # Called by your app/service when the human approves
+        if self.__hitl_approval_code is None:
+            self.logger.warning("HITL approval code not set, ignoring approval signal.")
+            return
+        if self.__hitl_approval_code != approval_code:
+            self.logger.warning(
+                "HITL approval code does not match, ignoring approval signal."
+            )
+            return
+        self.__hitl_approved = True
 
     @workflow.query
     def get_current_ref(self) -> str:
@@ -78,14 +99,14 @@ class DSLWorkflow:
                 }
             }
             self.logger.info("Running DSL workflow")
-            self.handle_workflow_use()
+            await self.handle_workflow_use()
             self.handle_workflow_input()
             await self.execute_dsl()
             self.handle_workflow_output()
             # clear raw workflow output (from last task)
             self.state.clear_raw_values()
             self.logger.info("DSL workflow completed")
-        except DSLValidationError as e:
+        except (DSLAuthorizationError, DSLValidationError) as e:
             self.state.error = str(e)
         finally:
             self.child_workflow_ids[workflow.info().workflow_id]["status"] = (
@@ -164,6 +185,18 @@ class DSLWorkflow:
         if ref:
             self.current_ref = ref
             self.ref_history.append(ref)
+
+        # TODO: move to own custom dsl task type handler
+        if (
+            task.metadata
+            and task.metadata.get("hitl")
+            and task.metadata.get("approval_code")
+        ):
+            self.__hitl_approval_code = task.metadata.get("approval_code")
+            await workflow.wait_condition(lambda: self.__hitl_approved)
+            # re-arm HITL state
+            self.__hitl_approved = False
+            self.__hitl_approval_code = None
 
         if isinstance(task, DoTask):
             this_ref = f"{ref}/do" if ref else "/do"
@@ -360,7 +393,7 @@ class DSLWorkflow:
         self.state.raw_input = self.state.pop_arg(RuntimeExpressionArg.OUTPUT.value)
         self.handle_task_directive(task)
 
-    def handle_workflow_use(self) -> None:
+    async def handle_workflow_use(self) -> None:
         """Evaluates the defined workflow's reusable components"""
         # https://github.com/serverlessworkflow/specification/blob/main/dsl-reference.md#use
         use = self.dsl.use
@@ -371,8 +404,24 @@ class DSLWorkflow:
         # authentications, errors, extensions, functions
         # retries, secrets, timeouts, catalogs
         if use.secrets:
-            for secret in use.secrets:
-                self.state.secrets[secret] = None
+            await self.handle_workflow_secrets()
+
+    async def handle_workflow_secrets(self) -> None:
+        """Evaluates the defined workflow's secrets and populates state.secrets with allowed keys"""
+        use = self.dsl.use
+        results = await workflow.execute_local_activity_method(
+            EncoreActivities.secrets_list_variables,
+            args=[],
+            start_to_close_timeout=timedelta(minutes=1),
+        )
+        available_secrets = {var["key"] for var in results.get("data")}
+        not_allowed_secrets = set(use.secrets) - available_secrets
+        if not_allowed_secrets:
+            raise DSLAuthorizationError(
+                f"Secrets not available in target environment: {not_allowed_secrets}"
+            )
+        for secret in use.secrets:
+            self.state.secrets[secret] = None
 
     def handle_workflow_input(self):
         """Evaluated on Raw workflow input and produces Transformed workflow input"""
