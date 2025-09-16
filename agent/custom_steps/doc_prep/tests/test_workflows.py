@@ -5,7 +5,7 @@ from temporalio.worker import Worker
 from temporalio.testing import WorkflowEnvironment
 
 from custom_steps.doc_prep.activities import run_ocr
-from custom_steps.doc_prep.workflows import DocPrepWorkflow
+from custom_steps.doc_prep.workflows import OCRWorkflow, UnpackWorkflow
 
 
 @pytest.mark.asyncio
@@ -15,7 +15,7 @@ async def test_workflow1():
         async with Worker(
             env.client,
             task_queue=task_queue_name,
-            workflows=[DocPrepWorkflow],
+            workflows=[OCRWorkflow, UnpackWorkflow],
             activities=[run_ocr],
         ):
             # TODO: add unit tests

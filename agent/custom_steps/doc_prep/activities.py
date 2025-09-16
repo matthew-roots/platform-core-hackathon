@@ -29,9 +29,10 @@ from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer
 from temporalio import activity
 
 # Configuration constants
-ORGANIZATION_ID = "00000000-f3d1-4bf6-aacb-fc2a689be561"
-WORKSPACE_ID = "00000000-f509-4633-8dbc-ce65c58c60ee"
-UPLOAD_SERVICE_BASE_URL = "http://host.docker.internal:4000"
+ORGANIZATION_ID = os.environ["ORGANIZATION_ID"]
+WORKSPACE_ID = os.environ["WORKSPACE_ID"]
+UPLOAD_SERVICE_BASE_URL = os.environ["UPLOAD_SERVICE_BASE_URL"]
+CREATED_BY = os.environ["CREATED_BY"]
 
 
 def _get_azure_credentials() -> tuple[str, AzureNamedKeyCredential]:
@@ -188,11 +189,13 @@ async def split_file(blob_url: str) -> List[Dict]:
     file_name = blob_client.blob_name
 
     # Check file extension
-    file_extension = file_name.lower().split('.')[-1] if '.' in file_name else ''
-    
+    file_extension = file_name.lower().split(".")[-1] if "." in file_name else ""
+
     # Handle files that are not .eml, .msg, or .zip
-    if file_extension not in ['eml', 'msg', 'zip']:
-        activity.logger.info(f"File type .{file_extension} not supported for splitting, returning original URL")
+    if file_extension not in ["eml", "msg", "zip"]:
+        activity.logger.info(
+            f"File type .{file_extension} not supported for splitting, returning original URL"
+        )
         return [{"publicUrl": blob_url}]
 
     # Handle non-email files (for now, only .eml is implemented)
