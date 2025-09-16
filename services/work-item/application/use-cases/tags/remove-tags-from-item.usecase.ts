@@ -10,7 +10,7 @@ export class RemoveTagsFromItemUseCase {
   constructor(
     private tagRepository: TagRepository,
     private itemRepository: ItemRepository,
-  ) {}
+  ) { }
 
   /**
    * Remove tags from an item by tag IDs

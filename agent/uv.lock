@@ -1,5 +1,5 @@
 version = 1
-revision = 3
+revision = 2
 requires-python = ">=3.13"
 
 [[package]]
@@ -891,17 +891,11 @@ dependencies = [
     { name = "aiohttp" },
     { name = "azure-data-tables" },
     { name = "azure-storage-blob" },
-    { name = "boto3" },
-    { name = "html2text" },
     { name = "jq" },
     { name = "jsonschema" },
-    { name = "openai" },
-    { name = "pycryptodome" },
     { name = "pydantic" },
-    { name = "pypdf" },
     { name = "python-dotenv" },
     { name = "pyyaml" },
-    { name = "reportlab" },
     { name = "temporalio" },
 ]
 
@@ -922,27 +916,24 @@ dev = [
     { name = "responses" },
     { name = "ruff" },
 ]
+docprep = [
+    { name = "boto3" },
+    { name = "html2text" },
+    { name = "pycryptodome" },
+    { name = "pypdf" },
+    { name = "reportlab" },
+]
 
 [package.metadata]
 requires-dist = [
     { name = "aiohttp", specifier = ">=3.12.15" },
     { name = "azure-data-tables", specifier = ">=12.7.0" },
-    { name = "azure-storage-blob", specifier = ">=12.22.0" },
     { name = "azure-storage-blob", specifier = ">=12.26.0" },
-    { name = "boto3", specifier = ">=1.35.36" },
-    { name = "boto3", specifier = ">=1.40.27" },
-    { name = "html2text", specifier = ">=2024.2.26" },
     { name = "jq", specifier = ">=1.10.0" },
     { name = "jsonschema", specifier = ">=4.25.1" },
-    { name = "openai", specifier = ">=1.101.0" },
-    { name = "openai", specifier = ">=1.105.0" },
-    { name = "pycryptodome", specifier = ">=3.23.0" },
     { name = "pydantic", specifier = ">=2.11.7" },
-    { name = "pypdf", specifier = ">=5.1.0" },
-    { name = "pypdf", specifier = ">=6.0.0" },
     { name = "python-dotenv", specifier = ">=1.1.1" },
     { name = "pyyaml", specifier = ">=6.0.2" },
-    { name = "reportlab", specifier = ">=4.2.2" },
     { name = "temporalio", specifier = ">=1.15.0" },
 ]
 
@@ -962,6 +953,13 @@ dev = [
     { name = "pytest-html", specifier = ">=4.1.1" },
     { name = "responses", specifier = ">=0.25.5" },
     { name = "ruff", specifier = ">=0.12.9" },
+]
+docprep = [
+    { name = "boto3", specifier = ">=1.40.27" },
+    { name = "html2text", specifier = ">=2024.2.26" },
+    { name = "pycryptodome", specifier = ">=3.23.0" },
+    { name = "pypdf", specifier = ">=6.0.0" },
+    { name = "reportlab", specifier = ">=4.2.2" },
 ]
 
 [[package]]

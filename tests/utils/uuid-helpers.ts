@@ -81,7 +81,7 @@ export function generateTestUUIDForIdentifier(identifier: string): string {
 /**
  * Generate a test ID for a specific entity type and number
  * Useful for creating predictable test IDs
- * 
+ *
  * @param prefix Entity type prefix (e.g., "item", "tag", "doc")
  * @param number Sequential number for the entity
  * @returns A deterministic UUID with test prefix
@@ -109,5 +109,7 @@ export const TEST_UUIDS = {
   TENANT_2: generateTestUUIDForIdentifier("tenant-2"),
   PROJECT_1: generateTestUUIDForIdentifier("project-1"),
   PROJECT_2: generateTestUUIDForIdentifier("project-2"),
+  ORG_1: generateTestUUIDForIdentifier("org-1"),
+  ORG_2: generateTestUUIDForIdentifier("org-2"),
   generateTestId,
 } as const;

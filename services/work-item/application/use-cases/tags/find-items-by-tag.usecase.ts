@@ -4,7 +4,7 @@ import { TagRepository } from "@/work-item/domain/ports/repositories/tag.reposit
  * Use case for finding items that have a specific tag
  */
 export class FindItemsByTagUseCase {
-  constructor(private tagRepository: TagRepository) {}
+  constructor(private tagRepository: TagRepository) { }
 
   /**
    * Find all items in a project that have a specific tag

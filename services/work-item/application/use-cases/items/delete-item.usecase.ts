@@ -1,13 +1,13 @@
 import { ItemService } from "@/work-item/domain/services/item.service";
 import { APIError, ErrCode } from "encore.dev/api";
 import log from "encore.dev/log";
-import { ItemNotFoundError, DomainError } from "@/work-item/domain/errors";
+import { DomainError } from "@/work-item/domain/errors";
 
 /**
  * Use case for deleting an item
  */
 export class DeleteItemUseCase {
-  constructor(private itemService: ItemService) {}
+  constructor(private itemService: ItemService) { }
 
   /**
    * Execute the use case

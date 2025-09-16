@@ -1,11 +1,25 @@
-from custom_steps.doc_prep.workflows import UnpackWorkflow, OCRWorkflow
-from custom_steps.llm_extraction.workflows import LLMExtractionWorkflow
+from dataclasses import dataclass
+
+
+@dataclass
+class ManifestItem:
+    workflow: str
+    task_queue: str
 
 
 MODULE_MANIFEST = {
-    "unpack:1.0.0": UnpackWorkflow,
-    "ocr:1.0.0": OCRWorkflow,
-    "llm_extraction:1.0.0": LLMExtractionWorkflow,
+    "unpack:1.0.0": ManifestItem(
+        workflow="UnpackWorkflow",
+        task_queue="docprep-task-queue",
+    ),
+    "ocr:1.0.0": ManifestItem(
+        workflow="OCRWorkflow",
+        task_queue="docprep-task-queue",
+    ),
+    "llm_extraction:1.0.0": ManifestItem(
+        workflow="LLMExtractionWorkflow",
+        task_queue="extraction-task-queue",
+    ),
 }
 
 __all__ = [

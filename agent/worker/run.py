@@ -6,7 +6,7 @@ import aiohttp
 from temporalio.worker import Worker
 
 from worker.client import get_temporal_client
-from worker.activities import DSLActivities
+from worker.activities import DSLActivities, EncoreActivities
 from worker.workflows import DSLWorkflow
 from config import (
     TEMPORAL_CLUSTER_TASK_QUEUE,
@@ -24,11 +24,14 @@ async def main() -> None:
     with ThreadPoolExecutor(max_workers=max_concurrent_activities) as executor:
         async with aiohttp.ClientSession() as session:
             dsl_activities = DSLActivities(client=client, session=session)
+            encore_activities = EncoreActivities(session=session)
             activities = [
                 dsl_activities.task,
                 dsl_activities.runtime_expression,
                 dsl_activities.get_child_workflow,
                 dsl_activities.query_child_workflow,
+                encore_activities.secrets_list_variables,
+                encore_activities.secrets_resolve_variables,
             ]
             async with Worker(
                 client,
