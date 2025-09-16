@@ -413,7 +413,7 @@ class DSLWorkflow:
             args=[],
             start_to_close_timeout=timedelta(minutes=1),
         )
-        available_secrets = {var["key"] for var in results.get("variables")}
+        available_secrets = {var["key"] for var in results.get("data")}
         not_allowed_secrets = set(use.secrets) - available_secrets
         if not_allowed_secrets:
             raise DSLAuthorizationError(
