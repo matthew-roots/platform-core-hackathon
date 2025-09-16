@@ -842,6 +842,144 @@ temporal workflow list --query 'environment = "production" AND priority >= 2'
 - Defaults to UTC if not specified
 - Important for calendar schedules to ensure correct execution times
 
+### Excluded Dates (Skip Dates)
+
+Exclude specific dates from schedule execution using the `skip` field. This is useful for holidays, maintenance windows, or other blackout periods.
+
+#### Skip Specific Time (Exact Match)
+
+To skip a specific scheduled execution time:
+
+```json
+{
+  "configuration": {
+    "spec": {
+      "cronExpressions": ["0 9 * * MON-FRI"],
+      "timezone": "America/New_York",
+      "skip": [
+        {
+          "month": ["SEPTEMBER"],
+          "dayOfMonth": [17],
+          "hour": [9],
+          "minute": [0],
+          "second": [0],
+          "comment": "Skip 9 AM execution on September 17th"
+        }
+      ]
+    }
+  }
+}
+```
+
+#### Skip Entire Day (All Times)
+
+To skip **all possible times** on a specific day, you must specify all hours, minutes, and seconds:
+
+```json
+{
+  "configuration": {
+    "spec": {
+      "cronExpressions": ["0 9 * * MON-FRI"],
+      "timezone": "America/New_York",
+      "skip": [
+        {
+          "month": ["DECEMBER"],
+          "dayOfMonth": [25],
+          "hour": [
+            0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15,
+            16, 17, 18, 19, 20, 21, 22, 23
+          ],
+          "minute": [
+            0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15,
+            16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29,
+            30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43,
+            44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57,
+            58, 59
+          ],
+          "second": [
+            0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15,
+            16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29,
+            30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43,
+            44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57,
+            58, 59
+          ],
+          "comment": "Christmas Day - skip entire day"
+        }
+      ]
+    }
+  }
+}
+```
+
+#### Recurring Holidays (No Year)
+
+For holidays that repeat every year, omit the `year` field:
+
+```json
+{
+  "skip": [
+    {
+      "month": ["JANUARY"],
+      "dayOfMonth": [1],
+      "hour": [9],
+      "minute": [0],
+      "second": [0],
+      "comment": "New Year's Day - every year"
+    },
+    {
+      "month": ["JULY"],
+      "dayOfMonth": [4],
+      "hour": [9],
+      "minute": [0],
+      "second": [0],
+      "comment": "Independence Day - every year"
+    }
+  ]
+}
+```
+
+#### One-Time Exclusions (With Year)
+
+For specific dates that should only be excluded once, include the `year` field:
+
+```json
+{
+  "skip": [
+    {
+      "month": ["SEPTEMBER"],
+      "dayOfMonth": [17],
+      "year": [2025],
+      "hour": [9],
+      "minute": [0],
+      "second": [0],
+      "comment": "Company retreat - September 17, 2025 only"
+    }
+  ]
+}
+```
+
+**Skip Date Examples:**
+
+- **US Holidays**: Skip major US holidays in business schedules
+- **Maintenance Windows**: Skip during planned system maintenance  
+- **Custom Blackouts**: Skip during company-specific events
+
+**Skip Fields:**
+
+- `hour`, `minute`, `second`: Time-based exclusions (numbers 0-23, 0-59, 0-59)
+- `dayOfWeek`: Day names ("SUNDAY", "MONDAY", "TUESDAY", etc.)
+- `dayOfMonth`: Day numbers (1-31)
+- `month`: Month names ("JANUARY", "FEBRUARY", "MARCH", etc.)
+- `year`: Specific years (optional - omit for recurring exclusions)
+- `comment`: Description of the exclusion
+
+**Important Notes:**
+
+- **Exact Matching**: All specified fields must match for a time to be skipped
+- **Specific Time**: Include hour, minute, and second that match your cron expression for precise exclusion
+- **Entire Day**: To skip all times on a day, specify all possible hours (0-23), minutes (0-59), and seconds (0-59)
+- **Recurring vs One-Time**: Omit `year` for annual holidays, include `year` for specific one-time exclusions
+
 ### Getting Schedule Details with Temporal State
 
 ```bash

@@ -98,7 +98,10 @@ export const scheduleService: ScheduleService<ScheduleResponseDto> = {
     const createData = {
       tenantId: tenantId, // Direct field assignment (no relation due to cross-schema limitation)
       flowId: data.flowId,
-      isActive: data.isActive ?? true,
+      // If configuration exists, default to active unless explicitly set to false
+      isActive: data.configuration
+        ? (data.isActive ?? true)
+        : (data.isActive ?? false),
       configuration: data.configuration as any, // Prisma JSON type
       createdBy: authData.userID,
     };

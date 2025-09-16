@@ -34,9 +34,19 @@ export interface ScheduleSpec {
     hour?: number[];
     minute?: number[];
     second?: number[];
-    dayOfWeek?: string[]; // "MONDAY", "TUESDAY", etc.
+    dayOfWeek?: string[]; // "SUNDAY", "MONDAY", "TUESDAY", etc.
     dayOfMonth?: number[];
-    month?: number[];
+    month?: string[]; // "JANUARY", "FEBRUARY", "MARCH", etc.
+    year?: number[];
+    comment?: string;
+  }>;
+  skip?: Array<{
+    hour?: number[];
+    minute?: number[];
+    second?: number[];
+    dayOfWeek?: string[]; // "SUNDAY", "MONDAY", "TUESDAY", etc.
+    dayOfMonth?: number[];
+    month?: string[]; // "JANUARY", "FEBRUARY", "MARCH", etc.
     year?: number[];
     comment?: string;
   }>;

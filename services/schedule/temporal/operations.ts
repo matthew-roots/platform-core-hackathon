@@ -128,6 +128,11 @@ export async function createTemporalSchedule(
       spec.timezone = configuration.spec.timezone;
     }
 
+    if (configuration.spec.skip?.length) {
+      // Use skip calendars directly - no transformation needed
+      spec.skip = configuration.spec.skip;
+    }
+
     // Build the action - using any due to Temporal's complex type requirements
     const action: any = {
       type: "startWorkflow", // Required by Temporal
@@ -253,6 +258,11 @@ export async function updateTemporalSchedule(
 
     if (configuration.spec.timezone) {
       spec.timezone = configuration.spec.timezone;
+    }
+
+    if (configuration.spec.skip?.length) {
+      // Use skip calendars directly - no transformation needed
+      spec.skip = configuration.spec.skip;
     }
 
     const action: any = {
