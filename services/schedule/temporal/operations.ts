@@ -124,8 +124,8 @@ export async function createTemporalSchedule(
       spec.jitter = configuration.spec.jitter;
     }
 
-    if (configuration.spec.timeZone) {
-      spec.timezone = configuration.spec.timeZone;
+    if (configuration.spec.timezone) {
+      spec.timezone = configuration.spec.timezone;
     }
 
     // Build the action - using any due to Temporal's complex type requirements
@@ -251,8 +251,8 @@ export async function updateTemporalSchedule(
       spec.jitter = configuration.spec.jitter;
     }
 
-    if (configuration.spec.timeZone) {
-      spec.timezone = configuration.spec.timeZone;
+    if (configuration.spec.timezone) {
+      spec.timezone = configuration.spec.timezone;
     }
 
     const action: any = {

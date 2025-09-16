@@ -192,7 +192,7 @@ Defines **when** the schedule should execute:
 - **`startAt`**: ISO string for schedule start time
 - **`endAt`**: ISO string for schedule end time  
 - **`jitter`**: Random delay to add/subtract from scheduled time (e.g., `"5m"`)
-- **`timeZone`**: Timezone for schedule execution (e.g., `"America/New_York"`)
+- **`timezone`**: Timezone for schedule execution (e.g., `"America/New_York"`)
 
 ##### Schedule Action (`action`)
 
@@ -348,7 +348,7 @@ temporal workflow list --query 'tenantId = "tenant-123"'
 {
   "spec": {
     "cronExpressions": ["0 9 * * MON-FRI"],
-    "timeZone": "America/New_York"
+    "timezone": "America/New_York"
   },
   "policies": {
     "overlap": "SKIP",
@@ -365,7 +365,7 @@ temporal workflow list --query 'tenantId = "tenant-123"'
 {
   "spec": {
     "intervals": [{"every": "2h"}],
-    "timeZone": "UTC"
+    "timezone": "UTC"
   },
   "state": {
     "remainingActions": 12,

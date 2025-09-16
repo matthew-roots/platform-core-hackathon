@@ -43,7 +43,7 @@ export interface ScheduleSpec {
   startAt?: string;
   endAt?: string;
   jitter?: string;
-  timeZone?: string;
+  timezone?: string;
 }
 
 export interface ScheduleAction {

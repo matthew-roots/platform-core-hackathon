@@ -129,7 +129,7 @@ Supports all Temporal schedule types:
 {
   "spec": {
     "cronExpressions": ["0 9 * * MON-FRI"],
-    "timeZone": "America/New_York"
+    "timezone": "America/New_York"
   },
   "action": {
     "workflowType": "GenerateReportWorkflow", 
@@ -251,7 +251,7 @@ temporal operator search-attribute create --name priority --type Int
   "configuration": {
     "spec": {
       "cronExpressions": ["0 9 * * MON-FRI"],
-      "timeZone": "America/New_York",
+      "timezone": "America/New_York",
       "startAt": "2024-01-01T00:00:00Z",
       "jitter": "5m"
     },

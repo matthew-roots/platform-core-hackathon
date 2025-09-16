@@ -37,8 +37,8 @@ The `configuration` field in the database contains the full Temporal schedule sp
 ```json
 {
   "spec": {
-    "cronExpressions": ["0 9 * * MON-FRI"],
-    "timeZone": "America/New_York"
+    "intervals": [{ "every": "4h" }],
+    "timezone": "America/New_York"
   },
   "action": {
     "workflowType": "ProcessDataWorkflow",
@@ -94,7 +94,7 @@ const schedule = {
   configuration: {
     spec: {
       cronExpressions: ["0 9 * * MON-FRI"],
-      timeZone: "America/New_York"
+      timezone: "America/New_York"
     },
     action: {
       workflowType: "GenerateReportWorkflow",
@@ -141,7 +141,7 @@ const syncStatus = await fetch('/schedule/123/sync', {
 {
   "spec": {
     "cronExpressions": ["0 9 * * MON-FRI"],
-    "timeZone": "America/New_York"
+    "timezone": "America/New_York"
   }
 }
 ```
@@ -235,7 +235,7 @@ const syncStatus = await fetch('/schedule/123/sync', {
 | `startAt` | `string` | ISO start time | `"2024-01-01T00:00:00Z"` |
 | `endAt` | `string` | ISO end time | `"2024-12-31T23:59:59Z"` |
 | `jitter` | `string` | Random delay | `"5m"` |
-| `timeZone` | `string` | Timezone | `"America/New_York"` |
+| `timezone` | `string` | Timezone | `"America/New_York"` |
 
 #### Schedule Policies Detailed
 
@@ -265,7 +265,7 @@ const syncStatus = await fetch('/schedule/123/sync', {
   "configuration": {
     "spec": {
       "cronExpressions": ["0 9 * * MON-FRI"],
-      "timeZone": "America/New_York"
+      "timezone": "America/New_York"
     },
     "action": {
       "args": ["daily-financial-report"]

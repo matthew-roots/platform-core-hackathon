@@ -115,7 +115,7 @@ Calendar schedules run at specific times based on calendar specifications.
           "second": [0]
         }
       ],
-      "timeZone": "America/New_York"
+      "timezone": "America/New_York"
     },
     "action": {
       "args": [
@@ -194,7 +194,7 @@ Calendar schedules run at specific times based on calendar specifications.
           "second": [0]
         }
       ],
-      "timeZone": "America/New_York"
+      "timezone": "America/New_York"
     },
     "action": {
       "args": [
@@ -245,7 +245,7 @@ Calendar schedules run at specific times based on calendar specifications.
           "second": [0]
         }
       ],
-      "timeZone": "UTC"
+      "timezone": "UTC"
     },
     "action": {
       "args": [
@@ -291,8 +291,8 @@ Cron schedules use traditional cron expressions for flexible scheduling.
   "isActive": true,
   "configuration": {
     "spec": {
-      "cronExpressions": ["0 9 * * MON-FRI"],
-      "timeZone": "America/New_York"
+      "cronExpressions": ["30 9 * * 1"],
+      "timezone": "America/New_York"
     },
     "action": {
       "args": [
@@ -339,7 +339,7 @@ Schedules can be configured to run only a specific number of times using `remain
   "configuration": {
     "spec": {
       "intervals": [{"every": "1h"}],
-      "timeZone": "UTC"
+      "timezone": "UTC"
     },
     "state": {
       "remainingActions": 1,
@@ -363,7 +363,7 @@ Schedules can be configured to run only a specific number of times using `remain
   "configuration": {
     "spec": {
       "intervals": [{"every": "2h"}],
-      "timeZone": "America/New_York"
+      "timezone": "America/New_York"
     },
     "state": {
       "remainingActions": 10,
@@ -391,7 +391,7 @@ Schedules can be configured to run only a specific number of times using `remain
   "configuration": {
     "spec": {
       "intervals": [{"every": "30s"}],
-      "timeZone": "UTC"
+      "timezone": "UTC"
     },
     "state": {
       "remainingActions": 5,
