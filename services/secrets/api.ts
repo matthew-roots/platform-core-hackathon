@@ -9,7 +9,3 @@ export {
   listVariables,
   resolveVariables,
 } from "./routes/variable.routes";
-
-export {
-  healthCheck,
-} from "./routes/health.routes";

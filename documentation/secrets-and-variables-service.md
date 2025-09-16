@@ -86,10 +86,6 @@ A focused environment variables management service built with Encore.ts, providi
 
 - `POST /environments/:environmentId/resolve` - Resolve variables with precedence rules
 
-### Health & Status
-
-- `GET /secrets/health` - Service health check
-
 ## Local Development Setup
 
 The Secrets Service is designed for complete offline development with realistic cloud emulation. All data is persisted locally using Azurite Table Service, providing full Azure Table Storage compatibility, while encryption uses mock keys for development.
@@ -178,19 +174,10 @@ encore run
 
 - **API Base URL**: `http://127.0.0.1:4000`
 - **Development Dashboard**: `http://127.0.0.1:9400/[app-id]`
-- **Health Check**: `http://127.0.0.1:4000/secrets/health`
 
 ### 5. Verify Local Setup
 
-Test the service is running correctly:
-
-```bash
-# Check service health
-curl http://127.0.0.1:4000/secrets/health
-
-# Expected response:
-# {"status": "healthy", "timestamp": "...", "service": "secrets"}
-```
+Test the service is running correctly by creating an environment and variable:
 
 ### 6. Local Development Features
 
@@ -420,12 +407,6 @@ await upsertVariable({
 - Structured logging with correlation IDs
 - Operation-level tracing
 - Error details with context
-
-### Health Checks
-
-- Service health endpoint
-- Dependency status reporting
-- Local vs. production mode detection
 
 ### Metrics (Future)
 
