@@ -201,7 +201,7 @@ export class VariableController {
       // Transform to VariableResponseDto objects
       const variables = result.variables.map(
         (variable): VariableResponseDto => {
-          const key = variable.RowKey.split(":")[1];
+          const key = variable.RowKey.split(":")[3];
           return {
             id: variable.VarId,
             scope: variable.Scope,
