@@ -5,7 +5,7 @@ Generated from: https://serverlessworkflow.io/schemas/1.0.0/workflow.yaml
 
 from typing import List, Optional, Any, Literal
 
-from pydantic import Field, field_validator, model_validator
+from pydantic import Field, field_validator, model_validator, ConfigDict
 
 from .base import ServerlessWorkflowModel, RuntimeExpression, UriTemplate
 from .literals import (
@@ -571,8 +571,7 @@ class EmitEventDefinition(ServerlessWorkflowModel):
         ..., alias="with", description="Defines the properties of event to emit"
     )
 
-    class Config:
-        extra = "allow"  # Allow additional properties
+    model_config = ConfigDict(extra="allow")
 
 
 class EmitTaskConfiguration(ServerlessWorkflowModel):

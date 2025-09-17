@@ -5,7 +5,7 @@ import { ProjectTagSummary } from "@/work-item/domain/services/tag.service";
  * Use case for listing all tags used in a project with usage statistics
  */
 export class ListProjectTagsUseCase {
-  constructor(private tagRepository: TagRepository) {}
+  constructor(private tagRepository: TagRepository) { }
 
   /**
    * Get all tags for a project with usage counts

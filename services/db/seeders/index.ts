@@ -12,5 +12,7 @@ export { ProjectSeeder } from "./project-seeder";
 export { FlowSeeder } from "./flow-seeder";
 export { ApiKeySeeder } from "./api-key-seeder";
 export { UserTenantSeeder } from "./user-tenant-seeder";
-export { CosmosSeeder } from "./cosmos-seeder";
 export { PersistenceSeeder } from "./persistence-seeder";
+export { WorkItemSeeder } from "./work-item-seeder";
+export { OrgSeeder } from "./org-seeder";
+export { WorkspaceSeeder } from "./workspace-seeder";

@@ -16,7 +16,7 @@ describe("Document Entity", () => {
         createdAt: new Date(),
         updatedAt: new Date(),
       };
-      
+
       expect(document.id).toBeDefined();
       expect(document.name).toBe("test-document.pdf");
       expect(document.url).toBe("https://example.com/test-document.pdf");
@@ -26,13 +26,35 @@ describe("Document Entity", () => {
 
     it("should create documents with different file types", () => {
       const fileTypes = [
-        { name: "document.pdf", url: "https://example.com/document.pdf", contentType: "application/pdf" },
-        { name: "image.png", url: "https://example.com/image.png", contentType: "image/png" },
-        { name: "spreadsheet.xlsx", url: "https://example.com/spreadsheet.xlsx", contentType: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" },
-        { name: "presentation.pptx", url: "https://example.com/presentation.pptx", contentType: "application/vnd.openxmlformats-officedocument.presentationml.presentation" },
-        { name: "archive.zip", url: "https://example.com/archive.zip", contentType: "application/zip" },
+        {
+          name: "document.pdf",
+          url: "https://example.com/document.pdf",
+          contentType: "application/pdf",
+        },
+        {
+          name: "image.png",
+          url: "https://example.com/image.png",
+          contentType: "image/png",
+        },
+        {
+          name: "spreadsheet.xlsx",
+          url: "https://example.com/spreadsheet.xlsx",
+          contentType:
+            "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        },
+        {
+          name: "presentation.pptx",
+          url: "https://example.com/presentation.pptx",
+          contentType:
+            "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+        },
+        {
+          name: "archive.zip",
+          url: "https://example.com/archive.zip",
+          contentType: "application/zip",
+        },
       ];
-      
+
       fileTypes.forEach((file, index) => {
         const doc = createTestDocument({
           id: TEST_UUIDS.generateTestId("doc", index + 1),
@@ -40,7 +62,7 @@ describe("Document Entity", () => {
           url: file.url,
           contentType: file.contentType,
         });
-        
+
         expect(doc.name).toBe(file.name);
         expect(doc.url).toBe(file.url);
         expect(doc.contentType).toBe(file.contentType);
@@ -54,7 +76,7 @@ describe("Document Entity", () => {
       const doc = createTestDocument({
         url: "https://secure.example.com/document.pdf",
       });
-      
+
       expect(doc.url).toMatch(/^https:\/\//);
     });
 
@@ -62,7 +84,7 @@ describe("Document Entity", () => {
       const doc = createTestDocument({
         url: "http://example.com/document.pdf",
       });
-      
+
       expect(doc.url).toMatch(/^http:\/\//);
     });
 
@@ -70,7 +92,7 @@ describe("Document Entity", () => {
       const doc = createTestDocument({
         url: "https://example.com/document.pdf?version=2&format=pdf",
       });
-      
+
       expect(doc.url).toContain("?");
       expect(doc.url).toContain("version=2");
       expect(doc.url).toContain("format=pdf");
@@ -80,7 +102,7 @@ describe("Document Entity", () => {
       const doc = createTestDocument({
         url: "https://example.com/document.pdf#page=5",
       });
-      
+
       expect(doc.url).toContain("#page=5");
     });
 
@@ -88,7 +110,7 @@ describe("Document Entity", () => {
       const doc = createTestDocument({
         url: "https://storage.blob.core.windows.net/container/document.pdf",
       });
-      
+
       expect(doc.url).toContain("blob.core.windows.net");
     });
 
@@ -96,7 +118,7 @@ describe("Document Entity", () => {
       const doc = createTestDocument({
         url: "https://bucket.s3.amazonaws.com/path/to/document.pdf",
       });
-      
+
       expect(doc.url).toContain("s3.amazonaws.com");
     });
   });
@@ -106,7 +128,7 @@ describe("Document Entity", () => {
       const doc = createTestDocument({
         name: "My Important Document.pdf",
       });
-      
+
       expect(doc.name).toBe("My Important Document.pdf");
     });
 
@@ -118,8 +140,8 @@ describe("Document Entity", () => {
         "document (copy).pdf",
         "document[1].pdf",
       ];
-      
-      specialNames.forEach(fileName => {
+
+      specialNames.forEach((fileName) => {
         const doc = createTestDocument({ name: fileName });
         expect(doc.name).toBe(fileName);
       });
@@ -129,7 +151,7 @@ describe("Document Entity", () => {
       const doc = createTestDocument({
         name: "README",
       });
-      
+
       expect(doc.name).toBe("README");
     });
 
@@ -138,7 +160,7 @@ describe("Document Entity", () => {
       const doc = createTestDocument({
         name: longName,
       });
-      
+
       expect(doc.name).toBe(longName);
       expect(doc.name.length).toBe(204);
     });
@@ -149,16 +171,17 @@ describe("Document Entity", () => {
       const doc1 = createTestDocument({ id: "doc-1" });
       const doc2 = createTestDocument({ id: "doc-2" });
       const doc3 = createTestDocument({ id: "doc-3" });
-      
+
       expect(doc1.id).not.toBe(doc2.id);
       expect(doc2.id).not.toBe(doc3.id);
       expect(doc1.id).not.toBe(doc3.id);
     });
 
     it("should accept UUID format document IDs", () => {
-      const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+      const uuidRegex =
+        /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
       const doc = createTestDocument();
-      
+
       expect(doc.id).toMatch(uuidRegex);
     });
   });
@@ -166,7 +189,7 @@ describe("Document Entity", () => {
   describe("Document Metadata", () => {
     it("should track document size", () => {
       const doc = createTestDocument({ size: 2048576 }); // 2MB
-      
+
       expect(doc.size).toBe(2048576);
     });
 
@@ -178,8 +201,8 @@ describe("Document Entity", () => {
         "text/plain",
         "application/json",
       ];
-      
-      contentTypes.forEach(contentType => {
+
+      contentTypes.forEach((contentType) => {
         const doc = createTestDocument({ contentType });
         expect(doc.contentType).toBe(contentType);
       });
@@ -188,7 +211,7 @@ describe("Document Entity", () => {
     it("should track item association", () => {
       const itemId = TEST_UUIDS.generateTestId("item", 1);
       const doc = createTestDocument({ itemId });
-      
+
       expect(doc.itemId).toBe(itemId);
     });
   });
@@ -196,20 +219,20 @@ describe("Document Entity", () => {
   describe("Document Collections", () => {
     it("should work in arrays", () => {
       const documents: Document[] = [
-        createTestDocument({ 
-          id: "doc-1", 
-          name: "file1.pdf" 
+        createTestDocument({
+          id: "doc-1",
+          name: "file1.pdf",
         }),
-        createTestDocument({ 
-          id: "doc-2", 
-          name: "file2.png" 
+        createTestDocument({
+          id: "doc-2",
+          name: "file2.png",
         }),
-        createTestDocument({ 
-          id: "doc-3", 
-          name: "file3.xlsx" 
+        createTestDocument({
+          id: "doc-3",
+          name: "file3.xlsx",
         }),
       ];
-      
+
       expect(documents).toHaveLength(3);
       expect(documents[0].name).toBe("file1.pdf");
       expect(documents[1].name).toBe("file2.png");
@@ -218,7 +241,7 @@ describe("Document Entity", () => {
 
     it("should handle empty document arrays", () => {
       const documents: Document[] = [];
-      
+
       expect(documents).toHaveLength(0);
       expect(documents).toEqual([]);
     });
@@ -228,12 +251,12 @@ describe("Document Entity", () => {
     it("should track creation and update times", () => {
       const createdAt = new Date("2024-01-01");
       const updatedAt = new Date("2024-01-02");
-      
+
       const doc = createTestDocument({
         createdAt,
         updatedAt,
       });
-      
+
       expect(doc.createdAt).toEqual(createdAt);
       expect(doc.updatedAt).toEqual(updatedAt);
     });
@@ -243,7 +266,7 @@ describe("Document Entity", () => {
       const doc = createTestDocument({
         deletedAt,
       });
-      
+
       expect(doc.deletedAt).toEqual(deletedAt);
     });
 
@@ -251,7 +274,7 @@ describe("Document Entity", () => {
       const doc = createTestDocument({
         deletedAt: null,
       });
-      
+
       expect(doc.deletedAt).toBeNull();
     });
   });
@@ -271,7 +294,7 @@ describe("Document Entity", () => {
       const doc = createTestDocument({
         url: "/uploads/document.pdf",
       });
-      
+
       expect(doc.url).toBe("/uploads/document.pdf");
     });
 
@@ -280,7 +303,7 @@ describe("Document Entity", () => {
       const doc = createTestDocument({
         url: dataUrl,
       });
-      
+
       expect(doc.url).toMatch(/^data:/);
     });
 

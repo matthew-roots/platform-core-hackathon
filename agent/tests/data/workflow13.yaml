@@ -8,13 +8,13 @@ do:
   - setFile:
       set:
         myfile: test.pdf
-  - callDocProc:
-      call: docproc:1.0.0
+  - callDocPrep:
+      call: doc_prep:1.0.0
       with:
         file: ${ .myfile }
         arg1: dummy
       output:
         as:
-          docproc_results: ${ . }
+          docprep_results: ${ . }
       metadata:
         type: "module"

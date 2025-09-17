@@ -8,7 +8,7 @@ import {
  * Use case for listing items with optional filtering
  */
 export class ListItemsUseCase {
-  constructor(private itemService: ItemService) {}
+  constructor(private itemService: ItemService) { }
 
   /**
    * List all items with optional filtering

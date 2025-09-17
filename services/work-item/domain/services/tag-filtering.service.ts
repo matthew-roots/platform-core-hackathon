@@ -70,22 +70,4 @@ export class TagFilteringService {
     }
   }
 
-  /**
-   * Sort items by priority and creation date according to business rules
-   */
-  static sortItemsByPriority(items: Item[]): Item[] {
-    return items.sort((a, b) => {
-      // Priority ASC (lower number = higher priority)
-      if (a.priority !== b.priority) {
-        return a.priority - b.priority;
-      }
-      // Then by creation date ASC (older items first)
-      // Handle both Date objects and string dates
-      const aDate =
-        a.createdAt instanceof Date ? a.createdAt : new Date(a.createdAt);
-      const bDate =
-        b.createdAt instanceof Date ? b.createdAt : new Date(b.createdAt);
-      return aDate.getTime() - bDate.getTime();
-    });
-  }
 }

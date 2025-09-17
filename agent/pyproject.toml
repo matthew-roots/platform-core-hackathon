@@ -6,7 +6,7 @@ dependencies = [
     "aiofiles>=24.1.0",
     "aiohttp>=3.12.15",
     "azure-data-tables>=12.7.0",
-    "azure-storage-blob>=12.21.0",
+    "azure-storage-blob>=12.26.0",
     "jq>=1.10.0",
     "jsonschema>=4.25.1",
     "pycryptodome>=3.23.0",
@@ -29,10 +29,15 @@ dev = [
     "responses>=0.25.5",
     "ruff>=0.12.9",
 ]
-ai = [
-    "numpy>=2.3.2",
-    "openai>=1.101.0",
+
+docprep = [
+    "boto3>=1.40.27",
+    "html2text>=2024.2.26",
+    "pypdf>=6.0.0",
+    "reportlab>=4.2.2",
 ]
+
+ai = ["numpy>=2.3.2", "openai>=1.101.0"]
 
 [tool.pytest.ini_options]
 pythonpath = ["."]
