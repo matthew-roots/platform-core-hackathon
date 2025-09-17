@@ -1,7 +1,10 @@
 import { describe, it, expect, vi, beforeEach, Mock } from "vitest";
 import { RequeueItemUseCase } from "./requeue-item.usecase";
 import { ItemService } from "@/work-item/domain/services/item.service";
-import { createTestItem, TEST_AUTOMATION_IDS } from "@/work-item/tests/fixtures/item.fixtures";
+import {
+  createTestItem,
+  TEST_AUTOMATION_IDS,
+} from "@/work-item/tests/fixtures/item.fixtures";
 import { TEST_UUIDS } from "!tests/utils/uuid-helpers";
 import { APIError } from "encore.dev/api";
 import { WorkItemStatus } from "@roots-ai/platform-types/work-item-status";
@@ -38,13 +41,18 @@ describe("RequeueItemUseCase", () => {
         priority: 7,
         data: { workflow: "test", step: 3 },
       });
-      
-      (mockItemService.findItemByAutomationId as Mock).mockResolvedValue(existingItem);
+
+      (mockItemService.findItemByAutomationId as Mock).mockResolvedValue(
+        existingItem,
+      );
       (mockItemService.createItem as Mock).mockResolvedValue(newItem);
-      
+
       const result = await useCase.execute(automationId, tenantId);
-      
-      expect(mockItemService.findItemByAutomationId).toHaveBeenCalledWith(automationId, tenantId);
+
+      expect(mockItemService.findItemByAutomationId).toHaveBeenCalledWith(
+        automationId,
+        tenantId,
+      );
       expect(mockItemService.createItem).toHaveBeenCalledWith({
         tenantId: existingItem.tenantId,
         projectId: existingItem.projectId,
@@ -62,15 +70,20 @@ describe("RequeueItemUseCase", () => {
     it("should throw NotFound error when original item doesn't exist", async () => {
       const automationId = "non-existent-automation";
       const tenantId = TEST_UUIDS.TENANT_1;
-      
+
       (mockItemService.findItemByAutomationId as Mock).mockResolvedValue(null);
-      
-      await expect(useCase.execute(automationId, tenantId)).rejects.toThrow(APIError);
+
       await expect(useCase.execute(automationId, tenantId)).rejects.toThrow(
-        `Item with automation ID ${automationId} not found`
+        APIError,
       );
-      
-      expect(mockItemService.findItemByAutomationId).toHaveBeenCalledWith(automationId, tenantId);
+      await expect(useCase.execute(automationId, tenantId)).rejects.toThrow(
+        `Item with automation ID ${automationId} not found`,
+      );
+
+      expect(mockItemService.findItemByAutomationId).toHaveBeenCalledWith(
+        automationId,
+        tenantId,
+      );
       expect(mockItemService.createItem).not.toHaveBeenCalled();
     });
 
@@ -93,7 +106,7 @@ describe("RequeueItemUseCase", () => {
           field3: true,
         },
       };
-      
+
       const existingItem = createTestItem({
         automationId,
         data: complexData,
@@ -105,12 +118,14 @@ describe("RequeueItemUseCase", () => {
         data: complexData,
         statusId: WorkItemStatus.QUEUED,
       });
-      
-      (mockItemService.findItemByAutomationId as Mock).mockResolvedValue(existingItem);
+
+      (mockItemService.findItemByAutomationId as Mock).mockResolvedValue(
+        existingItem,
+      );
       (mockItemService.createItem as Mock).mockResolvedValue(requeuedItem);
-      
+
       const result = await useCase.execute(automationId, tenantId);
-      
+
       expect(result.data).toEqual(complexData);
     });
 
@@ -118,7 +133,7 @@ describe("RequeueItemUseCase", () => {
       const automationId = TEST_AUTOMATION_IDS.AUTOMATION_1;
       const tenantId = TEST_UUIDS.TENANT_1;
       const highPriority = 10;
-      
+
       const existingItem = createTestItem({
         automationId,
         priority: highPriority,
@@ -128,12 +143,14 @@ describe("RequeueItemUseCase", () => {
         priority: highPriority,
         statusId: WorkItemStatus.QUEUED,
       });
-      
-      (mockItemService.findItemByAutomationId as Mock).mockResolvedValue(existingItem);
+
+      (mockItemService.findItemByAutomationId as Mock).mockResolvedValue(
+        existingItem,
+      );
       (mockItemService.createItem as Mock).mockResolvedValue(requeuedItem);
-      
+
       const result = await useCase.execute(automationId, tenantId);
-      
+
       expect(result.priority).toBe(highPriority);
     });
 
@@ -141,7 +158,7 @@ describe("RequeueItemUseCase", () => {
       const automationId = TEST_AUTOMATION_IDS.AUTOMATION_1;
       const tenantId = TEST_UUIDS.generateTestId("tenant", 2);
       const projectId = TEST_UUIDS.generateTestId("project", 3);
-      
+
       const existingItem = createTestItem({
         automationId,
         tenantId,
@@ -153,12 +170,14 @@ describe("RequeueItemUseCase", () => {
         projectId,
         statusId: WorkItemStatus.QUEUED,
       });
-      
-      (mockItemService.findItemByAutomationId as Mock).mockResolvedValue(existingItem);
+
+      (mockItemService.findItemByAutomationId as Mock).mockResolvedValue(
+        existingItem,
+      );
       (mockItemService.createItem as Mock).mockResolvedValue(requeuedItem);
-      
+
       const result = await useCase.execute(automationId, tenantId);
-      
+
       expect(result.tenantId).toBe(tenantId);
       expect(result.projectId).toBe(projectId);
     });
@@ -167,7 +186,7 @@ describe("RequeueItemUseCase", () => {
       const automationId = TEST_AUTOMATION_IDS.AUTOMATION_1;
       const tenantId = TEST_UUIDS.TENANT_1;
       const clientId = "specific-client-123";
-      
+
       const existingItem = createTestItem({
         automationId,
         clientId,
@@ -177,12 +196,14 @@ describe("RequeueItemUseCase", () => {
         clientId,
         statusId: WorkItemStatus.QUEUED,
       });
-      
-      (mockItemService.findItemByAutomationId as Mock).mockResolvedValue(existingItem);
+
+      (mockItemService.findItemByAutomationId as Mock).mockResolvedValue(
+        existingItem,
+      );
       (mockItemService.createItem as Mock).mockResolvedValue(requeuedItem);
-      
+
       const result = await useCase.execute(automationId, tenantId);
-      
+
       expect(result.clientId).toBe(clientId);
     });
 
@@ -190,7 +211,7 @@ describe("RequeueItemUseCase", () => {
       const automationId = TEST_AUTOMATION_IDS.AUTOMATION_1;
       const tenantId = TEST_UUIDS.TENANT_1;
       const originalAssignedBy = TEST_UUIDS.USER_2;
-      
+
       const existingItem = createTestItem({
         automationId,
         assignedBy: originalAssignedBy,
@@ -200,12 +221,14 @@ describe("RequeueItemUseCase", () => {
         assignedBy: originalAssignedBy,
         statusId: WorkItemStatus.QUEUED,
       });
-      
-      (mockItemService.findItemByAutomationId as Mock).mockResolvedValue(existingItem);
+
+      (mockItemService.findItemByAutomationId as Mock).mockResolvedValue(
+        existingItem,
+      );
       (mockItemService.createItem as Mock).mockResolvedValue(requeuedItem);
-      
+
       const result = await useCase.execute(automationId, tenantId);
-      
+
       expect(result.assignedBy).toBe(originalAssignedBy);
     });
 
@@ -214,26 +237,30 @@ describe("RequeueItemUseCase", () => {
       const tenantId = TEST_UUIDS.TENANT_1;
       const existingItem = createTestItem({ automationId });
       const creationError = new Error("Database constraint violation");
-      
-      (mockItemService.findItemByAutomationId as Mock).mockResolvedValue(existingItem);
+
+      (mockItemService.findItemByAutomationId as Mock).mockResolvedValue(
+        existingItem,
+      );
       (mockItemService.createItem as Mock).mockRejectedValue(creationError);
-      
+
       await expect(useCase.execute(automationId, tenantId)).rejects.toThrow(
-        "Database constraint violation"
+        "Database constraint violation",
       );
     });
 
     it("should handle tenant isolation in lookup", async () => {
       const automationId = TEST_AUTOMATION_IDS.AUTOMATION_1;
       const wrongTenantId = TEST_UUIDS.generateTestId("tenant", 99);
-      
+
       (mockItemService.findItemByAutomationId as Mock).mockResolvedValue(null);
-      
-      await expect(useCase.execute(automationId, wrongTenantId)).rejects.toThrow(APIError);
-      
+
+      await expect(
+        useCase.execute(automationId, wrongTenantId),
+      ).rejects.toThrow(APIError);
+
       expect(mockItemService.findItemByAutomationId).toHaveBeenCalledWith(
-        automationId, 
-        wrongTenantId
+        automationId,
+        wrongTenantId,
       );
     });
 
@@ -241,25 +268,27 @@ describe("RequeueItemUseCase", () => {
       const automationId = TEST_AUTOMATION_IDS.AUTOMATION_1;
       const tenantId = TEST_UUIDS.TENANT_1;
       const lookupError = new Error("Database connection failed");
-      
-      (mockItemService.findItemByAutomationId as Mock).mockRejectedValue(lookupError);
-      
+
+      (mockItemService.findItemByAutomationId as Mock).mockRejectedValue(
+        lookupError,
+      );
+
       await expect(useCase.execute(automationId, tenantId)).rejects.toThrow(
-        "Database connection failed"
+        "Database connection failed",
       );
     });
 
     it("should reset status to QUEUED regardless of original status", async () => {
       const automationId = TEST_AUTOMATION_IDS.AUTOMATION_1;
       const tenantId = TEST_UUIDS.TENANT_1;
-      
+
       const statusScenarios = [
         { original: 2, name: "In Progress" },
         { original: 3, name: "Review" },
         { original: 4, name: "Done" },
         { original: 5, name: "Failed" },
       ];
-      
+
       for (const scenario of statusScenarios) {
         const existingItem = createTestItem({
           automationId,
@@ -271,12 +300,14 @@ describe("RequeueItemUseCase", () => {
           statusId: WorkItemStatus.QUEUED,
           statusName: "Queued",
         });
-        
-        (mockItemService.findItemByAutomationId as Mock).mockResolvedValue(existingItem);
+
+        (mockItemService.findItemByAutomationId as Mock).mockResolvedValue(
+          existingItem,
+        );
         (mockItemService.createItem as Mock).mockResolvedValue(requeuedItem);
-        
+
         const result = await useCase.execute(automationId, tenantId);
-        
+
         expect(result.statusId).toBe(WorkItemStatus.QUEUED);
       }
     });
