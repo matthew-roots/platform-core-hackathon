@@ -44,25 +44,6 @@
   "vitest.nodeEnv": {
     "ENCORE_RUNTIME_LIB": "/opt/homebrew/Cellar/encore/1.50.0/libexec/runtimes/js/encore-runtime.node"
   },
-  "workbench.colorCustomizations": {
-    "activityBar.activeBackground": "#8b37ff",
-    "activityBar.background": "#8b37ff",
-    "activityBar.foreground": "#e7e7e7",
-    "activityBar.inactiveForeground": "#e7e7e799",
-    "activityBarBadge.background": "#7c23f8",
-    "activityBarBadge.foreground": "#e7e7e7",
-    "commandCenter.border": "#e7e7e799",
-    "sash.hoverBorder": "#8b37ff",
-    "statusBar.background": "#321660",
-    "statusBar.foreground": "#e7e7e7",
-    "statusBarItem.hoverBackground": "#8b37ff",
-    "statusBarItem.remoteBackground": "#321660",
-    "statusBarItem.remoteForeground": "#e7e7e7",
-    "titleBar.activeBackground": "#321660",
-    "titleBar.activeForeground": "#e7e7e7",
-    "titleBar.inactiveBackground": "#32166099",
-    "titleBar.inactiveForeground": "#e7e7e799"
-  },
   "[jsonc]": {
     "editor.defaultFormatter": "vscode.json-language-features"
   }

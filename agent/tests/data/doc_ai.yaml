@@ -14,7 +14,7 @@ do:
         file: ${ .blob_url }
       output:
         as:
-          unpacked_files: ${ . }
+          unpacked_files: ${ .unpacked_files }
       metadata:
         type: "module"
   - get_first_file:
@@ -26,7 +26,7 @@ do:
         file_url: ${ .single_file.publicUrl }
       output:
         as:
-          ocr_results: ${ . }
+          ocr_results: ${ .ocr_results }
       metadata:
         type: "module"
   - extraction_step:
