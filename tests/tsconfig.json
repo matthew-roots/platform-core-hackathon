@@ -7,7 +7,7 @@
         "./services/encore.gen/*"
       ],
       "!tests/*": [
-        "./tests/*"
+        "./*"
       ]
     }
   }
