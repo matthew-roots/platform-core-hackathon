@@ -594,3 +594,54 @@ model Schedule {
   @@map("schedules")
   @@schema("workflow")
 }
+
+enum EventSource {
+  GRAPH_MESSAGE
+  STORAGE_SFTP
+  HTTP_DIRECT
+
+  @@schema("workflow")
+}
+
+enum MatchOperator {
+  EQUALS
+  CONTAINS
+  REGEX
+  STARTS_WITH
+  ENDS_WITH
+
+  @@schema("workflow")
+}
+
+model TriggerRule {
+  id          String       @id @default(uuid(7)) @db.Uuid
+  tenantId    String       @map("tenant_id") @db.Uuid
+  workflowId  String       @map("workflow_id") @db.Uuid
+  eventSource EventSource  @map("event_source")
+  eventType   String?      @map("event_type") @db.VarChar(255)
+  enabled     Boolean      @default(true)
+  createdAt   DateTime     @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt   DateTime     @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  matchers TriggerRuleMatcher[]
+
+  @@index([tenantId])
+  @@index([enabled])
+  @@map("trigger_rules")
+  @@schema("workflow")
+}
+
+model TriggerRuleMatcher {
+  id            String        @id @default(uuid(7)) @db.Uuid
+  triggerRuleId String        @map("trigger_rule_id") @db.Uuid
+  field         String        @db.VarChar(255)
+  operator      MatchOperator
+  value         String        @db.Text
+  caseSensitive Boolean       @default(false) @map("case_sensitive")
+
+  triggerRule TriggerRule @relation(fields: [triggerRuleId], references: [id], onDelete: Cascade)
+
+  @@index([triggerRuleId])
+  @@map("trigger_rule_matchers")
+  @@schema("workflow")
+}

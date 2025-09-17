@@ -58,6 +58,9 @@ db-generate: ## Generate Prisma client
 db-migrate: db-env ## Run database migrations
 	npx prisma migrate dev --skip-generate --skip-seed
 
+db-migrate-new: db-env ## Run database migrations
+	npx prisma migrate dev --name create_trigger_schema
+
 db-reset: db-env ## Reset database
 	npx prisma migrate reset --force
 	encore db reset core

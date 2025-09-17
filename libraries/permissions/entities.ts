@@ -60,6 +60,12 @@ export const scheduleEntity: Entity = {
   public: true,
 } as const;
 
+export const triggerEntity: Entity = {
+  scope: "trigger",
+  actions: ["list", "create", "read", "update", "delete"],
+  public: true,
+} as const;
+
 export const userEntity: Entity = {
   scope: "user",
   actions: ["list", "create", "read", "update", "delete"],
