@@ -28,5 +28,6 @@ export interface EnvVariableEntity {
   Version: number; // for idempotency
   CreatedBy: string; // userId
   CreatedAt: Date;
+  UpdatedBy?: string; // userId
   UpdatedAt?: Date;
 }

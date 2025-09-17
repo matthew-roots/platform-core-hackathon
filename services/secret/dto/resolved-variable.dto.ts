@@ -7,4 +7,5 @@ export interface ResolvedVariableDto {
   resolvedScope: VariableScope;
   resolvedScopeId?: string & IsUUID; // workspaceId, projectId, or flowId based on scope
   isSecret: boolean;
+  resolvedVersion: number;
 }

@@ -194,7 +194,8 @@ export class VariablePrecedenceResolver {
           resolvedValue: decryptedValue,
           resolvedScope: scope as VariableScope,
           isSecret: true,
-          resolvedScopeId,
+          resolvedScopeId: resolvedScopeId as string & IsUUID,
+          resolvedVersion: variable.Version || 1,
         });
       }
 

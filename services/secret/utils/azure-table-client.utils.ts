@@ -361,8 +361,13 @@ export class AzureTableStorageClient {
           );
 
         if (existingVar) {
-          tableEntity.VarId = existingVar.VarId;
-          tableEntity.Version += 1;
+          log.debug("Existing variable found. Will update.", { existingVar });
+          tableEntity.CreatedAt = existingVar.CreatedAt;
+          tableEntity.CreatedBy = existingVar.CreatedBy;
+          tableEntity.UpdatedAt = new Date();
+          tableEntity.UpdatedBy = entity.UpdatedBy || entity.CreatedBy;
+          tableEntity.Version = (existingVar.Version || 1) + 1;
+          log.debug("Updated variable entity", { tableEntity });
         }
       } catch (error) {
         log.debug("No existing variable found. Will insert.");
@@ -370,11 +375,8 @@ export class AzureTableStorageClient {
 
       await this.variablesTable.upsertEntity(tableEntity);
 
-      log.info("Variable upserted successfully", {
-        tenantId: tableEntity.TenantId,
-        environmentId: tableEntity.EnvironmentId,
-        rowKey: tableEntity.RowKey,
-        scope: tableEntity.Scope,
+      log.debug("Variable upserted successfully", {
+        tableEntity
       });
 
       return tableEntity;
@@ -513,6 +515,10 @@ export class AzureTableStorageClient {
             TenantId: entity.TenantId as string,
             EnvironmentId: entity.EnvironmentId as string,
             Key: entity.Key as string,
+            CreatedAt: entity.CreatedAt as Date,
+            CreatedBy: entity.CreatedBy as string,
+            UpdatedAt: entity.UpdatedAt as Date | undefined,
+            UpdatedBy: entity.UpdatedBy as string | undefined,
           });
         }
 

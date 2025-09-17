@@ -115,6 +115,8 @@ export class VariableController {
         Version: 1,
         CreatedBy: authData.userID,
         CreatedAt: new Date(),
+        UpdatedBy: authData.userID,
+        UpdatedAt: new Date(),
       };
 
       const result = await tableClient.upsertVariable(variable);
@@ -134,8 +136,8 @@ export class VariableController {
         flowId: result.FlowId,
         createdBy: result.CreatedBy,
         createdAt: result.CreatedAt,
-        updatedAt: null,
-        updatedBy: null,
+        updatedAt: result?.UpdatedAt || null,
+        updatedBy: result?.UpdatedBy || null,
         success: true,
         version: result.Version,
       };
@@ -193,18 +195,17 @@ export class VariableController {
       // Transform to VariableResponseDto objects
       const variables = result.variables.map(
         (variable): VariableResponseDto => {
-          const key = variable.RowKey.split(":")[3];
           return {
             id: variable.VarId,
             scope: variable.Scope,
-            key,
+            key: variable.Key,
             workspaceId: variable.WorkspaceId,
             projectId: variable.ProjectId,
             flowId: variable.FlowId,
             createdBy: variable.CreatedBy,
             createdAt: variable.CreatedAt,
-            updatedAt: null,
-            updatedBy: null,
+            updatedAt: variable?.UpdatedAt || null,
+            updatedBy: variable?.UpdatedBy || null,
             success: true,
             version: variable.Version,
           };
