@@ -79,7 +79,12 @@ The `configuration` field in the database contains the full Temporal schedule sp
 ### Enhanced Schedule Retrieval
 
 - `GET /schedule/:id` - Get schedule details (database only)
-- `GET /schedule/:id?includeTemporal=true` - Get schedule with Temporal runtime state
+- `GET /schedule/:id?includeTemporal=true` - Get schedule with comprehensive Temporal runtime state including:
+  - Next upcoming execution times (similar to Temporal UI)
+  - Recent execution history with scheduled vs actual times
+  - Execution statistics (total runs, skipped, missed)
+  - Complete schedule specification and policies
+  - Current state and configuration
 - `POST /schedule/:id/sync` - Sync state between DB and Temporal
 
 ## Example Usage
@@ -399,3 +404,50 @@ temporal workflow list --query 'isUrgent = true AND ExecutionStatus = "Running"'
 - Set up proper authentication
 - Monitor schedule execution metrics
 - Implement alerting for failed schedules
+
+## Implementation Architecture
+
+### Components Overview
+
+The Temporal integration consists of several key components:
+
+#### 1. Temporal Client (`temporal/client.ts`)
+- **Purpose**: Manages connection to Temporal server
+- **Features**:
+  - Singleton client pattern
+  - Connection to localhost:7233 (configurable)
+  - Proper connection cleanup
+
+#### 2. Temporal Operations (`temporal/operations.ts`)
+- **Purpose**: Core Temporal schedule operations
+- **Features**:
+  - Create/Update/Delete schedules in Temporal
+  - Pause/Unpause schedule execution
+  - Trigger immediate execution
+  - Get detailed schedule information
+  - Handle overlap policies and advanced configurations
+
+#### 3. Temporal Service Layer (`temporal/service.ts`)
+- **Purpose**: High-level integration between database and Temporal
+- **Features**:
+  - Generate consistent Temporal schedule IDs
+  - Error handling and logging
+  - State synchronization between DB and Temporal
+  - Health checking and reconciliation
+
+#### 4. Enhanced Main Service (`schedule.service.ts`)
+- **Features**:
+  - Automatic Temporal schedule creation when DB schedule is created
+  - Bidirectional state synchronization (pause/unpause)
+  - Graceful error handling (DB operations succeed even if Temporal fails)
+  - Smart update logic (create/update/pause based on state changes)
+
+### Operational Monitoring Features
+
+- **Pause/Unpause**: Control schedule execution without deletion
+- **Manual triggering**: Immediate execution outside normal schedule
+- **State monitoring**: Real-time status and execution history
+- **Next execution times**: View upcoming scheduled runs (same as Temporal UI)
+- **Execution statistics**: Track total runs, skipped executions, and missed windows
+- **Recent history**: See last 10 executions with timing details
+- **Health checks**: Verify DB and Temporal are in sync
