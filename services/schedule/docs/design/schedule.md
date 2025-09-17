@@ -8,7 +8,8 @@
 | Author(s) | Igor Mesterovic |
 | Approver | [name] |
 | Created | 2025-08-21 |
-| Status | Implemented |
+| Updated | 2025-09-17 |
+| Status | **Implemented** ✅ |
 | Related Epics | E-001 (Platform Automation) |
 | Docs / PRs | `/services/schedule/` |
 
@@ -178,14 +179,241 @@ export interface ScheduleDetailsResponse {
 }
 ```
 
-### 4.3 Configuration & Env Vars
+### 4.3 Schedule Configuration Options
+
+#### 4.3.1 Core Configuration Fields
+
+##### Schedule Spec (`spec`)
+
+Defines **when** the schedule should execute:
+
+- **`cronExpressions`**: Array of cron expressions (e.g., `["0 9 * * MON-FRI"]`)
+- **`intervals`**: Array of interval-based schedules (e.g., `[{every: "30m", offset: "5m"}]`)
+- **`calendars`**: Array of calendar-based schedules with specific dates/times
+- **`startAt`**: ISO string for schedule start time
+- **`endAt`**: ISO string for schedule end time  
+- **`jitter`**: Random delay to add/subtract from scheduled time (e.g., `"5m"`)
+- **`timezone`**: Timezone for schedule execution (e.g., `"America/New_York"`)
+
+##### Schedule Action (`action`)
+
+Defines **what** should be executed:
+
+- **`workflowType`**: Name of workflow to execute (defaults to `DSLWorkflowType` secret)
+- **`taskQueue`**: Temporal task queue (defaults to `DSLTaskQueue` secret)
+- **`args`**: Array of arguments to pass to the workflow
+
+##### Schedule Policies (`policies`)
+
+Defines **how** the schedule behaves:
+
+- **`overlap`**: How to handle overlapping executions
+- **`catchupWindow`**: Time window for catching up missed executions
+- **`pauseOnFailure`**: Whether to pause schedule on workflow failure
+
+##### Schedule State (`state`)
+
+Defines **initial state** and **execution limits**:
+
+- **`remainingActions`**: Maximum number of executions (e.g., `10` for limited campaigns, `undefined` for unlimited)
+- **`paused`**: Whether to start the schedule in paused state
+- **`note`**: Descriptive note about the schedule state or purpose
+- **`triggerImmediately`**: Execute once immediately when schedule is created
+
+#### 4.3.2 Overlap Policy Options
+
+Controls what happens when a new scheduled execution would start while a previous one is still running:
+
+| Policy | Behavior | Use Case |
+|--------|----------|----------|
+| `SKIP` | Skip new execution if previous is running | Data processing that shouldn't run concurrently |
+| `BUFFER_ONE` | Queue one execution, skip further ones | Ensure at most one execution is queued |
+| `BUFFER_ALL` | Queue all executions | All executions must eventually run |
+| `CANCEL_OTHER` | Cancel running execution, start new one | Always run latest version |
+| `TERMINATE_OTHER` | Terminate running execution, start new one | Forcefully ensure latest execution |
+| `ALLOW_ALL` | Allow unlimited concurrent executions | Independent parallel processing |
+
+#### 4.3.3 Advanced Configuration Options
+
+##### Memo Fields (`memo`) - Optional
+
+**Purpose**: User-defined metadata for business context and organization
+
+**Type**: `Record<string, any>`
+
+**Examples**:
+
+```json
+{
+  "department": "finance",
+  "owner": "john.doe@company.com",
+  "project": "quarterly-reports",
+  "costCenter": "CC-1234",
+  "businessCriticality": "high"
+}
+```
+
+**Use Cases**:
+
+- Department/team ownership tracking
+- Cost center allocation
+- Business context for auditing
+- Custom application metadata
+
+##### Search Attributes (`searchAttributes`) - Optional
+
+**Purpose**: Temporal-specific indexed fields for querying and filtering workflow executions
+
+**Type**: `Record<string, string | number | boolean>`
+
+**Setup Required**: Custom search attributes must be created in Temporal before use:
+
+```bash
+temporal operator search-attribute create --name department --type Keyword
+temporal operator search-attribute create --name priority --type Int
+```
+
+**Built-in Generic Fields** (available immediately):
+
+- `CustomKeywordField`: Exact string matches
+- `CustomIntField`: Numeric values
+- `CustomBoolField`: Boolean values
+- `CustomStringField`: Text search (tokenized)
+- `CustomDatetimeField`: Date/time values
+
+**Examples**:
+
+```json
+{
+  "environment": "production",
+  "priority": 3,
+  "isUrgent": true,
+  "tenantId": "tenant-123"
+}
+```
+
+**Querying Examples**:
+
+```bash
+# Find all production schedules
+temporal workflow list --query 'environment = "production"'
+
+# Find high-priority schedules
+temporal workflow list --query 'priority >= 3'
+
+# Find schedules by tenant
+temporal workflow list --query 'tenantId = "tenant-123"'
+```
+
+#### 4.3.4 Policy Details
+
+##### Catchup Window (`catchupWindow`)
+
+**Purpose**: Defines how far back in time the schedule should catch up on missed executions
+
+**Format**: Duration string (e.g., `"1h"`, `"30m"`, `"PT2H30M"`)
+
+**Examples**:
+
+- `"1h"`: Catch up on executions missed in the last hour
+- `"24h"`: Catch up on executions missed in the last day
+- `"0s"`: No catchup, skip missed executions
+
+**Use Cases**:
+
+- **Data processing**: `"6h"` - catch up on recent data
+- **Notifications**: `"1h"` - don't spam with old notifications  
+- **Reports**: `"24h"` - ensure daily reports are generated
+
+##### Pause on Failure (`pauseOnFailure`)
+
+**Purpose**: Whether to automatically pause the schedule if a workflow execution fails
+
+**Type**: `boolean`
+
+**Behavior**:
+
+- `true`: Schedule pauses on first workflow failure, requires manual intervention
+- `false` (default): Schedule continues despite workflow failures
+
+**Use Cases**:
+
+- **Critical processes**: `true` - stop on errors to prevent data corruption
+- **Best-effort processes**: `false` - continue trying despite occasional failures
+
+#### 4.3.4 Practical Configuration Examples
+
+##### Unlimited Recurring Schedule (Default)
+
+```json
+{
+  "spec": {
+    "cronExpressions": ["0 9 * * MON-FRI"],
+    "timezone": "America/New_York"
+  },
+  "policies": {
+    "overlap": "SKIP",
+    "pauseOnFailure": false
+  }
+}
+```
+
+**Use Case**: Daily reports that run indefinitely
+
+##### Limited Marketing Campaign
+
+```json
+{
+  "spec": {
+    "intervals": [{"every": "2h"}],
+    "timezone": "UTC"
+  },
+  "state": {
+    "remainingActions": 12,
+    "note": "24-hour marketing campaign - 12 emails total"
+  },
+  "policies": {
+    "overlap": "SKIP",
+    "pauseOnFailure": true
+  },
+  "memo": {
+    "campaign_id": "summer_2025",
+    "department": "marketing"
+  }
+}
+```
+
+**Use Case**: Limited email campaign that automatically stops after 12 sends
+
+##### One-Time Data Migration
+
+```json
+{
+  "spec": {
+    "intervals": [{"every": "1h"}]
+  },
+  "state": {
+    "remainingActions": 1,
+    "triggerImmediately": true,
+    "note": "One-time data migration - execute immediately"
+  },
+  "policies": {
+    "overlap": "SKIP",
+    "pauseOnFailure": true
+  }
+}
+```
+
+**Use Case**: Execute once immediately, then stop (one-time task)
+
+### 4.3.5 Environment Variables
 
 | Variable | Default | Description |
 |----------|---------|-------------|
 | `DSLWorkflowType` | `DSLWorkflow` | Temporal workflow type for scheduled executions |
 | `DSLTaskQueue` | `schedule-task-queue` | Temporal task queue for workflow workers |
 | `TemporalEndpoint` | `localhost:7233` | Temporal server connection string |
-| `TemporalNamespace` | `development` | Temporal namespace |
+| Temporal Namespace | `default` (hardcoded) | Currently uses default namespace; will be tenant-specific in future |
 
 ### 4.4 Failure Modes & Mitigations
 
@@ -253,23 +481,30 @@ export interface ScheduleDetailsResponse {
    - Basic API endpoints (create, read, update, delete, pause, unpause)
    - Temporal integration with proper error handling
 
-2. **Phase 2**: Enhanced features and monitoring (In Progress)
+2. **Phase 2**: Enhanced features and monitoring ✅ **COMPLETED**
    - Schedule synchronization improvements
+   - Enhanced API endpoints (`?includeTemporal=true`, `/sync`)
    - Comprehensive error handling and retry logic
+   - Real-time execution monitoring and statistics
+
+3. **Phase 3**: Production readiness and optimization (Future)
    - Performance monitoring and alerting
+   - Advanced analytics and optimization recommendations
+   - Multi-tenant Temporal namespace support
 
 ## 7 · High-Level Milestones
 
-| Milestone | Description | Owner | Status | Target Date |
-|-----------|-------------|-------|--------|-------------|
-| M1 – Database Schema | Design and implement schedule persistence layer | Backend Team | Planned | 2025-09-01 |
-| M2 – Dual Persistence API | Complete CRUD operations with database + Temporal sync | Backend Team | Planned | 2025-09-15 |
+| Milestone | Description | Owner | Status | Completion Date |
+|-----------|-------------|-------|--------|-----------------|
+| M1 – Database Schema | Design and implement schedule persistence layer | Backend Team | ✅ **Completed** | 2025-09-01 |
+| M2 – Dual Persistence API | Complete CRUD operations with database + Temporal sync | Backend Team | ✅ **Completed** | 2025-09-15 |
 
 ## 8 · Open Questions & Future Work
 
 **Open Questions:**
 
-- Should we support custom retry policies per schedule?
+- ~~Should we support custom retry policies per schedule?~~ → **Resolved**: Using Temporal's built-in retry policies
+- Multi-tenant namespace strategy for production deployments
 
 **Future Work:**
 
@@ -277,6 +512,7 @@ export interface ScheduleDetailsResponse {
 - **Input Validation**: Advanced validation for schedule configurations and parameters  
 - **Advanced Analytics**: Schedule performance analytics and optimization recommendations
 - **Internal Operations**: Internal operations, like daily emails will use Encore Schedules: <https://encore.dev/docs/ts/primitives/cron-jobs>
+- **Production Configuration**: Environment-specific Temporal endpoints and TLS configuration
 
 ## 9 · Appendices
 

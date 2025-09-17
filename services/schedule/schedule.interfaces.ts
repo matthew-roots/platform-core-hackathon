@@ -1,14 +1,6 @@
 import { tenantId } from "@roots-ai/platform-types/base-models";
-import {
-  List,
-  StandardServiceWithTenantId,
-} from "@roots-ai/platform-types/service-interfaces";
-import { IsUUID } from "@roots-ai/platform-types/validations";
+import { List, StandardServiceWithTenantId } from "@/types/service-interfaces";
 import { ListSchedulesDto } from "./dto/list-schedules.dto";
-
-export interface ScheduleByIdDto {
-  id: string & IsUUID;
-}
 
 export interface ScheduleService<T> extends StandardServiceWithTenantId<T> {
   findMany(tenantId: tenantId, options: ListSchedulesDto): Promise<List<T>>;
