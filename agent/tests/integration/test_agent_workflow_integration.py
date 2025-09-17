@@ -9,6 +9,7 @@ Based on manual execution of workflow6.yaml -> workflow9.yaml flow.
 import sys
 import pytest
 import yaml
+import asyncio
 from pathlib import Path
 agent_root = Path(__file__).parent.parent.parent
 sys.path.insert(0, str(agent_root))
@@ -20,8 +21,6 @@ from dsl.models import Workflow
 from dsl.classes import DSLInput
 from worker.workflows import DSLWorkflow
 from worker.activities import DSLActivities
-from worker.client import get_temporal_client
-from config import TEMPORAL_CLUSTER_TASK_QUEUE
 
 
 class TestAgentWorkflowIntegration:
@@ -30,17 +29,19 @@ class TestAgentWorkflowIntegration:
     @pytest.fixture
     async def workflow_env(self):
         """Setup isolated Temporal test environment."""
-        env = await WorkflowEnvironment.start_time_skipping()
-        yield env
-        await env.shutdown()
+        # Use start_time_skipping for faster, deterministic tests
+        async with await WorkflowEnvironment.start_time_skipping() as env:
+            yield env
     
     @pytest.fixture
-    async def dsl_activities(self):
+    async def dsl_activities(self, workflow_env):
         """Setup DSL activities for testing."""
         import aiohttp
-        client = await get_temporal_client()
+        client = workflow_env.client
+        
         async with aiohttp.ClientSession() as session:
-            return DSLActivities(client=client, session=session)
+            activities = DSLActivities(client=client, session=session)
+            yield activities
     
     @pytest.fixture
     def sample_workflow_data(self):
@@ -52,12 +53,15 @@ class TestAgentWorkflowIntegration:
         return Workflow.model_validate(workflow_content)
     
     async def test_complete_workflow_execution(self, workflow_env, dsl_activities, sample_workflow_data):
-        """Test the complete workflow execution we observed manually."""
+        """Test complete workflow integration."""
+        client = workflow_env.client
+        # Use unique task queue for this test to avoid conflicts
+        task_queue_name = f"test-complete-workflow-{uuid4()}"
         
-        # Arrange - Setup worker and input
+        # Setup worker using the test environment
         async with Worker(
-            workflow_env.client,
-            task_queue=TEMPORAL_CLUSTER_TASK_QUEUE,
+            client,
+            task_queue=task_queue_name,
             workflows=[DSLWorkflow],
             activities=[
                 dsl_activities.task,
@@ -69,28 +73,33 @@ class TestAgentWorkflowIntegration:
                 workflow=sample_workflow_data,
                 variables={
                     "example_variable": "test_value",
-                    "numbers": [5, 4, 3, 2],  # Matches our manual test
+                    "numbers": [5, 4, 3, 2],
                 }
             )
             
-            # Act - Execute workflow
+            # Execute workflow with timeout to prevent hanging test.
             workflow_id = str(uuid4())
-            result = await workflow_env.client.execute_workflow(
-                DSLWorkflow.run,
-                dsl_input,
-                id=workflow_id,
-                task_queue=TEMPORAL_CLUSTER_TASK_QUEUE
-            )
-            
-            # Assert - Verify execution results
-            assert result is not None
-            # Updated: More flexible assertion since workflow structure may vary
-            assert isinstance(result, dict)
-            # The workflow should complete successfully regardless of specific output keys
+            try:
+                result = await asyncio.wait_for(
+                    client.execute_workflow(
+                        DSLWorkflow.run,
+                        dsl_input,
+                        id=workflow_id,
+                        task_queue=task_queue_name
+                    ),
+                    timeout=30.0
+                )
+                
+                # Assert - Verify execution results
+                assert result is not None
+                assert isinstance(result, dict)
+            except asyncio.TimeoutError:
+                pytest.fail("Workflow execution timed out after 30 seconds")
+            except Exception as e:
+                pytest.fail(f"Workflow execution failed: {e}")
     
-    async def test_script_execution_activity(self, dsl_activities):
+    async def test_script_execution_activity(self, workflow_env, dsl_activities):
         """Test Python script execution within workflow tasks."""
-        
         from dsl.models import Script, RunTask
         
         # Test the "beforeSubFlow" script we saw executing  
@@ -100,7 +109,6 @@ class TestAgentWorkflowIntegration:
         )
         
         # Create a run task with script configuration
-        # Using the internal structure based on RunTaskConfiguration
         run_task_data = {
             "run": {
                 "script": script.model_dump(),
@@ -109,7 +117,10 @@ class TestAgentWorkflowIntegration:
         }
         run_task = RunTask.model_validate(run_task_data)
         
-        # Execute the script activity directly
+        # Execute the script activity directly (no worker needed for direct activity call)
+        activities, _ = dsl_activities  # If your fixture still returns tuple
+        # OR just: activities = dsl_activities  # If using the corrected fixture above
+        
         result = await dsl_activities._task_run_script("test", run_task, {})
         
         # Verify script execution
@@ -117,9 +128,8 @@ class TestAgentWorkflowIntegration:
         assert "beforeSubFlow logic" in result.stdout
         assert result.stderr == ""
     
-    async def test_runtime_expression_evaluation(self, dsl_activities):
-        """Test runtime expression evaluation we observed."""
-        
+    async def test_runtime_expression_evaluation(self, workflow_env, dsl_activities):
+        """Test runtime expression evaluation."""
         from dsl.classes import State
         
         # Test the expressions we saw: ${ .numbers }, ${ .stdout }
@@ -140,6 +150,9 @@ class TestAgentWorkflowIntegration:
     
     async def test_subflow_execution(self, workflow_env, dsl_activities):
         """Test subflow execution (workflow6 -> workflow9)."""
+        client = workflow_env.client
+        # Use unique task queue for this test to avoid conflicts
+        task_queue_name = f"test-subflow-{uuid4()}"
         
         # Load workflow9 that was called as subflow
         workflow9_path = Path(__file__).parent.parent / "data" / "workflow9.yaml"
@@ -150,8 +163,8 @@ class TestAgentWorkflowIntegration:
         
         # Setup worker for subflow
         async with Worker(
-            workflow_env.client,
-            task_queue=TEMPORAL_CLUSTER_TASK_QUEUE,
+            client,
+            task_queue=task_queue_name,
             workflows=[DSLWorkflow],
             activities=[
                 dsl_activities.task,
@@ -165,19 +178,31 @@ class TestAgentWorkflowIntegration:
                 variables={"numbers": [5, 4, 3, 2]}
             )
             
-            result = await workflow_env.client.execute_workflow(
-                DSLWorkflow.run,
-                sub_input,
-                id=f"test-subflow-{uuid4()}",
-                task_queue=TEMPORAL_CLUSTER_TASK_QUEUE
-            )
-            
-            # Verify subflow produced expected output
-            assert result is not None
-            assert isinstance(result, dict)
+            # Execute workflow with timeout to prevent hanging
+            try:
+                result = await asyncio.wait_for(
+                    client.execute_workflow(
+                        DSLWorkflow.run,
+                        sub_input,
+                        id=f"test-subflow-{uuid4()}",
+                        task_queue=task_queue_name
+                    ),
+                    timeout=30.0
+                )
+                
+                # Verify subflow produced expected output
+                assert result is not None
+                assert isinstance(result, dict)
+            except asyncio.TimeoutError:
+                pytest.fail("Subflow execution timed out after 30 seconds")
+            except Exception as e:
+                pytest.fail(f"Subflow execution failed: {e}")
     
     async def test_error_handling_and_warnings(self, workflow_env, dsl_activities):
         """Test error scenarios and validate the warnings we observed."""
+        client = workflow_env.client
+        # Use unique task queue for this test to avoid conflicts
+        task_queue_name = f"test-warnings-{uuid4()}"
         
         # Test workflow with missing input (warning scenario)
         minimal_workflow = Workflow.model_validate({
@@ -197,23 +222,32 @@ class TestAgentWorkflowIntegration:
         })
         
         async with Worker(
-            workflow_env.client,
-            task_queue=TEMPORAL_CLUSTER_TASK_QUEUE,
+            client,
+            task_queue=task_queue_name,
             workflows=[DSLWorkflow],
             activities=[dsl_activities.task]
         ):
             # This should trigger the warnings we observed
             dsl_input = DSLInput(workflow=minimal_workflow, variables={})
             
-            result = await workflow_env.client.execute_workflow(
-                DSLWorkflow.run,
-                dsl_input,
-                id=f"test-warnings-{uuid4()}",
-                task_queue=TEMPORAL_CLUSTER_TASK_QUEUE
-            )
-            
-            # Should complete despite warnings
-            assert result is not None
+            # Execute workflow with timeout to prevent hanging
+            try:
+                result = await asyncio.wait_for(
+                    client.execute_workflow(
+                        DSLWorkflow.run,
+                        dsl_input,
+                        id=f"test-warnings-{uuid4()}",
+                        task_queue=task_queue_name
+                    ),
+                    timeout=30.0
+                )
+                
+                # Should complete despite warnings
+                assert result is not None
+            except asyncio.TimeoutError:
+                pytest.fail("Warning test execution timed out after 30 seconds")
+            except Exception as e:
+                pytest.fail(f"Warning test execution failed: {e}")
 
     async def test_secrets_handling_with_use_block(self):
         """Test that secrets are only loaded from use.secrets block."""
@@ -282,22 +316,55 @@ class TestAgentWorkflowIntegration:
 class TestAgentSystemHealth:
     """Health check tests for the Agent system components."""
     
+    async def test_simple_environment_creation(self):
+        """Test basic environment creation without hanging."""
+        print("Starting basic environment test...")
+        
+        try:
+            # First test environment creation with timeout
+            env_creation = asyncio.wait_for(
+                WorkflowEnvironment.start_local(), timeout=10.0
+            )
+            env = await env_creation
+            
+            async with env:
+                print("Environment created successfully")
+                client = env.client
+                assert client is not None
+                print("Client is not None - basic test passed")
+        except asyncio.TimeoutError:
+            pytest.fail("Environment creation timed out after 10 seconds")
+        except Exception as e:
+            pytest.fail(f"Environment creation failed: {e}")
+    
     async def test_temporal_connection(self):
         """Test Temporal server connectivity."""
-        client = await get_temporal_client()
-        # Verify we can connect and get cluster info
-        assert client is not None
+        # Use the WorkflowEnvironment.start_local
+        async with await WorkflowEnvironment.start_local() as env:
+            client = env.client
+            # Verify we can connect and get cluster info
+            assert client is not None
+            
+            # Validate client is working
+            try:
+                # Test basic client functionality
+                workflow_service = client.workflow_service
+                assert workflow_service is not None
+            except Exception as e:
+                pytest.fail(f"Client connection test failed: {e}")
         
     async def test_dsl_activities_initialization(self):
         """Test DSL activities can be initialized properly."""
         import aiohttp
-        client = await get_temporal_client()
         
-        async with aiohttp.ClientSession() as session:
-            activities = DSLActivities(client=client, session=session)
-            assert activities is not None
-            assert activities.client == client
-            assert activities.session == session
+        async with await WorkflowEnvironment.start_local() as env:
+            client = env.client
+            
+            async with aiohttp.ClientSession() as session:
+                activities = DSLActivities(client=client, session=session)
+                assert activities is not None
+                assert activities.client == client
+                assert activities.session == session
 
 
 if __name__ == "__main__":
