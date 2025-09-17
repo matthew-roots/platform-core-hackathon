@@ -36,9 +36,11 @@ catalog:
   "@xstate/react": ^6.0.0
   "@xstate/store": ^3.8.4
   "@xyflow/react": ^12.8.4
+  clsx: ^2.0.0
   encore.dev: ^1.50.0
   idb-keyval: ^6.2.2
   launchdarkly-react-client-sdk: ^3.8.1
+  lucide-react: ^0.303.0
   msw: ^2.10.5
   react: ^19.1.1
   react-aria: ^3.43.1

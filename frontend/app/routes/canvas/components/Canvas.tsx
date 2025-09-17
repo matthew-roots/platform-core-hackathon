@@ -24,6 +24,7 @@ import { mockDSL } from "../utils/mockData";
 import { NodeType, type NodeTemplate } from "../types";
 import "./nodes/nodes.css";
 import "@xyflow/react/dist/style.css";
+import MetaAgent from "./meta-agent";
 
 type ActionData = {
   success: boolean;
@@ -186,6 +187,7 @@ export default function Canvas() {
         nodeId={modalState.nodeId}
         currentNode={currentNode}
       />
+      <MetaAgent />
     </div>
   );
 }
