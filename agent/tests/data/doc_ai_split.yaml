@@ -9,10 +9,6 @@ output:
     medical: ${ $context.medical_invoice_extraction_results }
     police: ${ $context.police_report_extraction_results }
 
-use:
-  secrets:
-    - GUIDEWIRE_MOCK
-
 do:
   - set_inputs:
       set:
