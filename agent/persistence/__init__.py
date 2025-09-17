@@ -1,5 +1,5 @@
 """
-Persistence activities for Temporal workflows.
+Persistence activities for Temporal workflow.
 
 This module provides TypeScript-based persistence activities that can be
 called from Python workflows through Temporal's task queue mechanism.

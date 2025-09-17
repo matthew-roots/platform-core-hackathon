@@ -345,7 +345,7 @@ export type log_metricsCreateInput = {
   tags?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   created_at?: Date | string
   flow_executions?: Prisma.FlowExecutionCreateNestedOneWithoutLog_metricsInput
-  flows?: Prisma.FlowCreateNestedOneWithoutLogMetricsInput
+  flows?: Prisma.FlowCreateNestedOneWithoutLog_metricsInput
 }
 
 export type log_metricsUncheckedCreateInput = {
@@ -373,7 +373,7 @@ export type log_metricsUpdateInput = {
   tags?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   flow_executions?: Prisma.FlowExecutionUpdateOneWithoutLog_metricsNestedInput
-  flows?: Prisma.FlowUpdateOneWithoutLogMetricsNestedInput
+  flows?: Prisma.FlowUpdateOneWithoutLog_metricsNestedInput
 }
 
 export type log_metricsUncheckedUpdateInput = {
@@ -590,7 +590,7 @@ export type log_metricsCreateWithoutFlow_executionsInput = {
   unit?: string | null
   tags?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   created_at?: Date | string
-  flows?: Prisma.FlowCreateNestedOneWithoutLogMetricsInput
+  flows?: Prisma.FlowCreateNestedOneWithoutLog_metricsInput
 }
 
 export type log_metricsUncheckedCreateWithoutFlow_executionsInput = {
@@ -724,7 +724,7 @@ export type log_metricsUpdateWithoutFlow_executionsInput = {
   unit?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   tags?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  flows?: Prisma.FlowUpdateOneWithoutLogMetricsNestedInput
+  flows?: Prisma.FlowUpdateOneWithoutLog_metricsNestedInput
 }
 
 export type log_metricsUncheckedUpdateWithoutFlow_executionsInput = {

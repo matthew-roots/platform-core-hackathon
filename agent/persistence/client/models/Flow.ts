@@ -25,102 +25,116 @@ export type AggregateFlow = {
 
 export type FlowMinAggregateOutputType = {
   id: string | null
-  tenantId: string | null
-  projectId: string | null
   name: string | null
   description: string | null
   version: string | null
-  status: string | null
-  createdAt: Date | null
+  category: string | null
+  isActive: boolean | null
   createdBy: string | null
+  createdAt: Date | null
   updatedAt: Date | null
   updatedBy: string | null
   deletedAt: Date | null
   deletedBy: string | null
+  tenantId: string | null
+  projectTenantId: string | null
+  projectId: string | null
 }
 
 export type FlowMaxAggregateOutputType = {
   id: string | null
-  tenantId: string | null
-  projectId: string | null
   name: string | null
   description: string | null
   version: string | null
-  status: string | null
-  createdAt: Date | null
+  category: string | null
+  isActive: boolean | null
   createdBy: string | null
+  createdAt: Date | null
   updatedAt: Date | null
   updatedBy: string | null
   deletedAt: Date | null
   deletedBy: string | null
+  tenantId: string | null
+  projectTenantId: string | null
+  projectId: string | null
 }
 
 export type FlowCountAggregateOutputType = {
   id: number
-  tenantId: number
-  projectId: number
   name: number
   description: number
   version: number
-  status: number
   specification: number
-  createdAt: number
+  category: number
+  configuration: number
+  isActive: number
   createdBy: number
+  createdAt: number
   updatedAt: number
   updatedBy: number
   deletedAt: number
   deletedBy: number
+  tenantId: number
+  projectTenantId: number
+  projectId: number
   _all: number
 }
 
 
 export type FlowMinAggregateInputType = {
   id?: true
-  tenantId?: true
-  projectId?: true
   name?: true
   description?: true
   version?: true
-  status?: true
-  createdAt?: true
+  category?: true
+  isActive?: true
   createdBy?: true
+  createdAt?: true
   updatedAt?: true
   updatedBy?: true
   deletedAt?: true
   deletedBy?: true
+  tenantId?: true
+  projectTenantId?: true
+  projectId?: true
 }
 
 export type FlowMaxAggregateInputType = {
   id?: true
-  tenantId?: true
-  projectId?: true
   name?: true
   description?: true
   version?: true
-  status?: true
-  createdAt?: true
+  category?: true
+  isActive?: true
   createdBy?: true
+  createdAt?: true
   updatedAt?: true
   updatedBy?: true
   deletedAt?: true
   deletedBy?: true
+  tenantId?: true
+  projectTenantId?: true
+  projectId?: true
 }
 
 export type FlowCountAggregateInputType = {
   id?: true
-  tenantId?: true
-  projectId?: true
   name?: true
   description?: true
   version?: true
-  status?: true
   specification?: true
-  createdAt?: true
+  category?: true
+  configuration?: true
+  isActive?: true
   createdBy?: true
+  createdAt?: true
   updatedAt?: true
   updatedBy?: true
   deletedAt?: true
   deletedBy?: true
+  tenantId?: true
+  projectTenantId?: true
+  projectId?: true
   _all?: true
 }
 
@@ -198,19 +212,22 @@ export type FlowGroupByArgs<ExtArgs extends runtime.Types.Extensions.InternalArg
 
 export type FlowGroupByOutputType = {
   id: string
-  tenantId: string
-  projectId: string
   name: string
   description: string | null
   version: string
-  status: string
   specification: runtime.JsonValue
-  createdAt: Date
+  category: string | null
+  configuration: runtime.JsonValue | null
+  isActive: boolean
   createdBy: string
+  createdAt: Date
   updatedAt: Date | null
   updatedBy: string | null
   deletedAt: Date | null
   deletedBy: string | null
+  tenantId: string | null
+  projectTenantId: string | null
+  projectId: string | null
   _count: FlowCountAggregateOutputType | null
   _min: FlowMinAggregateOutputType | null
   _max: FlowMaxAggregateOutputType | null
@@ -236,46 +253,52 @@ export type FlowWhereInput = {
   OR?: Prisma.FlowWhereInput[]
   NOT?: Prisma.FlowWhereInput | Prisma.FlowWhereInput[]
   id?: Prisma.UuidFilter<"Flow"> | string
-  tenantId?: Prisma.UuidFilter<"Flow"> | string
-  projectId?: Prisma.UuidFilter<"Flow"> | string
   name?: Prisma.StringFilter<"Flow"> | string
   description?: Prisma.StringNullableFilter<"Flow"> | string | null
   version?: Prisma.StringFilter<"Flow"> | string
-  status?: Prisma.StringFilter<"Flow"> | string
   specification?: Prisma.JsonFilter<"Flow">
+  category?: Prisma.StringNullableFilter<"Flow"> | string | null
+  configuration?: Prisma.JsonNullableFilter<"Flow">
+  isActive?: Prisma.BoolFilter<"Flow"> | boolean
+  createdBy?: Prisma.StringFilter<"Flow"> | string
   createdAt?: Prisma.DateTimeFilter<"Flow"> | Date | string
-  createdBy?: Prisma.UuidFilter<"Flow"> | string
   updatedAt?: Prisma.DateTimeNullableFilter<"Flow"> | Date | string | null
-  updatedBy?: Prisma.UuidNullableFilter<"Flow"> | string | null
+  updatedBy?: Prisma.StringNullableFilter<"Flow"> | string | null
   deletedAt?: Prisma.DateTimeNullableFilter<"Flow"> | Date | string | null
-  deletedBy?: Prisma.UuidNullableFilter<"Flow"> | string | null
-  flowExecutions?: Prisma.FlowExecutionListRelationFilter
-  flowLogs?: Prisma.Flow_logsListRelationFilter
-  logMetrics?: Prisma.Log_metricsListRelationFilter
-  tenant?: Prisma.XOR<Prisma.TenantScalarRelationFilter, Prisma.TenantWhereInput>
-  project?: Prisma.XOR<Prisma.ProjectScalarRelationFilter, Prisma.ProjectWhereInput>
+  deletedBy?: Prisma.StringNullableFilter<"Flow"> | string | null
+  tenantId?: Prisma.UuidNullableFilter<"Flow"> | string | null
+  projectTenantId?: Prisma.UuidNullableFilter<"Flow"> | string | null
+  projectId?: Prisma.UuidNullableFilter<"Flow"> | string | null
+  Tenant?: Prisma.XOR<Prisma.TenantNullableScalarRelationFilter, Prisma.TenantWhereInput> | null
+  Project?: Prisma.XOR<Prisma.ProjectNullableScalarRelationFilter, Prisma.ProjectWhereInput> | null
+  FlowExecution?: Prisma.FlowExecutionListRelationFilter
+  flow_logs?: Prisma.Flow_logsListRelationFilter
+  log_metrics?: Prisma.Log_metricsListRelationFilter
 }
 
 export type FlowOrderByWithRelationInput = {
   id?: Prisma.SortOrder
-  tenantId?: Prisma.SortOrder
-  projectId?: Prisma.SortOrder
   name?: Prisma.SortOrder
   description?: Prisma.SortOrderInput | Prisma.SortOrder
   version?: Prisma.SortOrder
-  status?: Prisma.SortOrder
   specification?: Prisma.SortOrder
-  createdAt?: Prisma.SortOrder
+  category?: Prisma.SortOrderInput | Prisma.SortOrder
+  configuration?: Prisma.SortOrderInput | Prisma.SortOrder
+  isActive?: Prisma.SortOrder
   createdBy?: Prisma.SortOrder
+  createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   updatedBy?: Prisma.SortOrderInput | Prisma.SortOrder
   deletedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   deletedBy?: Prisma.SortOrderInput | Prisma.SortOrder
-  flowExecutions?: Prisma.FlowExecutionOrderByRelationAggregateInput
-  flowLogs?: Prisma.flow_logsOrderByRelationAggregateInput
-  logMetrics?: Prisma.log_metricsOrderByRelationAggregateInput
-  tenant?: Prisma.TenantOrderByWithRelationInput
-  project?: Prisma.ProjectOrderByWithRelationInput
+  tenantId?: Prisma.SortOrderInput | Prisma.SortOrder
+  projectTenantId?: Prisma.SortOrderInput | Prisma.SortOrder
+  projectId?: Prisma.SortOrderInput | Prisma.SortOrder
+  Tenant?: Prisma.TenantOrderByWithRelationInput
+  Project?: Prisma.ProjectOrderByWithRelationInput
+  FlowExecution?: Prisma.FlowExecutionOrderByRelationAggregateInput
+  flow_logs?: Prisma.flow_logsOrderByRelationAggregateInput
+  log_metrics?: Prisma.log_metricsOrderByRelationAggregateInput
 }
 
 export type FlowWhereUniqueInput = Prisma.AtLeast<{
@@ -284,41 +307,47 @@ export type FlowWhereUniqueInput = Prisma.AtLeast<{
   AND?: Prisma.FlowWhereInput | Prisma.FlowWhereInput[]
   OR?: Prisma.FlowWhereInput[]
   NOT?: Prisma.FlowWhereInput | Prisma.FlowWhereInput[]
-  tenantId?: Prisma.UuidFilter<"Flow"> | string
-  projectId?: Prisma.UuidFilter<"Flow"> | string
   name?: Prisma.StringFilter<"Flow"> | string
   description?: Prisma.StringNullableFilter<"Flow"> | string | null
   version?: Prisma.StringFilter<"Flow"> | string
-  status?: Prisma.StringFilter<"Flow"> | string
   specification?: Prisma.JsonFilter<"Flow">
+  category?: Prisma.StringNullableFilter<"Flow"> | string | null
+  configuration?: Prisma.JsonNullableFilter<"Flow">
+  isActive?: Prisma.BoolFilter<"Flow"> | boolean
+  createdBy?: Prisma.StringFilter<"Flow"> | string
   createdAt?: Prisma.DateTimeFilter<"Flow"> | Date | string
-  createdBy?: Prisma.UuidFilter<"Flow"> | string
   updatedAt?: Prisma.DateTimeNullableFilter<"Flow"> | Date | string | null
-  updatedBy?: Prisma.UuidNullableFilter<"Flow"> | string | null
+  updatedBy?: Prisma.StringNullableFilter<"Flow"> | string | null
   deletedAt?: Prisma.DateTimeNullableFilter<"Flow"> | Date | string | null
-  deletedBy?: Prisma.UuidNullableFilter<"Flow"> | string | null
-  flowExecutions?: Prisma.FlowExecutionListRelationFilter
-  flowLogs?: Prisma.Flow_logsListRelationFilter
-  logMetrics?: Prisma.Log_metricsListRelationFilter
-  tenant?: Prisma.XOR<Prisma.TenantScalarRelationFilter, Prisma.TenantWhereInput>
-  project?: Prisma.XOR<Prisma.ProjectScalarRelationFilter, Prisma.ProjectWhereInput>
+  deletedBy?: Prisma.StringNullableFilter<"Flow"> | string | null
+  tenantId?: Prisma.UuidNullableFilter<"Flow"> | string | null
+  projectTenantId?: Prisma.UuidNullableFilter<"Flow"> | string | null
+  projectId?: Prisma.UuidNullableFilter<"Flow"> | string | null
+  Tenant?: Prisma.XOR<Prisma.TenantNullableScalarRelationFilter, Prisma.TenantWhereInput> | null
+  Project?: Prisma.XOR<Prisma.ProjectNullableScalarRelationFilter, Prisma.ProjectWhereInput> | null
+  FlowExecution?: Prisma.FlowExecutionListRelationFilter
+  flow_logs?: Prisma.Flow_logsListRelationFilter
+  log_metrics?: Prisma.Log_metricsListRelationFilter
 }, "id" | "tenantId_name_version_deletedAt">
 
 export type FlowOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
-  tenantId?: Prisma.SortOrder
-  projectId?: Prisma.SortOrder
   name?: Prisma.SortOrder
   description?: Prisma.SortOrderInput | Prisma.SortOrder
   version?: Prisma.SortOrder
-  status?: Prisma.SortOrder
   specification?: Prisma.SortOrder
-  createdAt?: Prisma.SortOrder
+  category?: Prisma.SortOrderInput | Prisma.SortOrder
+  configuration?: Prisma.SortOrderInput | Prisma.SortOrder
+  isActive?: Prisma.SortOrder
   createdBy?: Prisma.SortOrder
+  createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   updatedBy?: Prisma.SortOrderInput | Prisma.SortOrder
   deletedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   deletedBy?: Prisma.SortOrderInput | Prisma.SortOrder
+  tenantId?: Prisma.SortOrderInput | Prisma.SortOrder
+  projectTenantId?: Prisma.SortOrderInput | Prisma.SortOrder
+  projectId?: Prisma.SortOrderInput | Prisma.SortOrder
   _count?: Prisma.FlowCountOrderByAggregateInput
   _max?: Prisma.FlowMaxOrderByAggregateInput
   _min?: Prisma.FlowMinOrderByAggregateInput
@@ -329,59 +358,67 @@ export type FlowScalarWhereWithAggregatesInput = {
   OR?: Prisma.FlowScalarWhereWithAggregatesInput[]
   NOT?: Prisma.FlowScalarWhereWithAggregatesInput | Prisma.FlowScalarWhereWithAggregatesInput[]
   id?: Prisma.UuidWithAggregatesFilter<"Flow"> | string
-  tenantId?: Prisma.UuidWithAggregatesFilter<"Flow"> | string
-  projectId?: Prisma.UuidWithAggregatesFilter<"Flow"> | string
   name?: Prisma.StringWithAggregatesFilter<"Flow"> | string
   description?: Prisma.StringNullableWithAggregatesFilter<"Flow"> | string | null
   version?: Prisma.StringWithAggregatesFilter<"Flow"> | string
-  status?: Prisma.StringWithAggregatesFilter<"Flow"> | string
   specification?: Prisma.JsonWithAggregatesFilter<"Flow">
+  category?: Prisma.StringNullableWithAggregatesFilter<"Flow"> | string | null
+  configuration?: Prisma.JsonNullableWithAggregatesFilter<"Flow">
+  isActive?: Prisma.BoolWithAggregatesFilter<"Flow"> | boolean
+  createdBy?: Prisma.StringWithAggregatesFilter<"Flow"> | string
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Flow"> | Date | string
-  createdBy?: Prisma.UuidWithAggregatesFilter<"Flow"> | string
   updatedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Flow"> | Date | string | null
-  updatedBy?: Prisma.UuidNullableWithAggregatesFilter<"Flow"> | string | null
+  updatedBy?: Prisma.StringNullableWithAggregatesFilter<"Flow"> | string | null
   deletedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Flow"> | Date | string | null
-  deletedBy?: Prisma.UuidNullableWithAggregatesFilter<"Flow"> | string | null
+  deletedBy?: Prisma.StringNullableWithAggregatesFilter<"Flow"> | string | null
+  tenantId?: Prisma.UuidNullableWithAggregatesFilter<"Flow"> | string | null
+  projectTenantId?: Prisma.UuidNullableWithAggregatesFilter<"Flow"> | string | null
+  projectId?: Prisma.UuidNullableWithAggregatesFilter<"Flow"> | string | null
 }
 
 export type FlowCreateInput = {
-  id: string
+  id?: string
   name: string
   description?: string | null
   version: string
-  status: string
   specification: Prisma.JsonNullValueInput | runtime.InputJsonValue
-  createdAt?: Date | string
+  category?: string | null
+  configuration?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  isActive?: boolean
   createdBy: string
+  createdAt?: Date | string
   updatedAt?: Date | string | null
   updatedBy?: string | null
   deletedAt?: Date | string | null
   deletedBy?: string | null
-  flowExecutions?: Prisma.FlowExecutionCreateNestedManyWithoutFlowInput
-  flowLogs?: Prisma.flow_logsCreateNestedManyWithoutFlowsInput
-  logMetrics?: Prisma.log_metricsCreateNestedManyWithoutFlowsInput
-  tenant: Prisma.TenantCreateNestedOneWithoutFlowsInput
-  project: Prisma.ProjectCreateNestedOneWithoutFlowsInput
+  Tenant?: Prisma.TenantCreateNestedOneWithoutFlowsInput
+  Project?: Prisma.ProjectCreateNestedOneWithoutFlowsInput
+  FlowExecution?: Prisma.FlowExecutionCreateNestedManyWithoutFlowInput
+  flow_logs?: Prisma.flow_logsCreateNestedManyWithoutFlowsInput
+  log_metrics?: Prisma.log_metricsCreateNestedManyWithoutFlowsInput
 }
 
 export type FlowUncheckedCreateInput = {
-  id: string
-  tenantId: string
-  projectId: string
+  id?: string
   name: string
   description?: string | null
   version: string
-  status: string
   specification: Prisma.JsonNullValueInput | runtime.InputJsonValue
-  createdAt?: Date | string
+  category?: string | null
+  configuration?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  isActive?: boolean
   createdBy: string
+  createdAt?: Date | string
   updatedAt?: Date | string | null
   updatedBy?: string | null
   deletedAt?: Date | string | null
   deletedBy?: string | null
-  flowExecutions?: Prisma.FlowExecutionUncheckedCreateNestedManyWithoutFlowInput
-  flowLogs?: Prisma.flow_logsUncheckedCreateNestedManyWithoutFlowsInput
-  logMetrics?: Prisma.log_metricsUncheckedCreateNestedManyWithoutFlowsInput
+  tenantId?: string | null
+  projectTenantId?: string | null
+  projectId?: string | null
+  FlowExecution?: Prisma.FlowExecutionUncheckedCreateNestedManyWithoutFlowInput
+  flow_logs?: Prisma.flow_logsUncheckedCreateNestedManyWithoutFlowsInput
+  log_metrics?: Prisma.log_metricsUncheckedCreateNestedManyWithoutFlowsInput
 }
 
 export type FlowUpdateInput = {
@@ -389,56 +426,64 @@ export type FlowUpdateInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   version?: Prisma.StringFieldUpdateOperationsInput | string
-  status?: Prisma.StringFieldUpdateOperationsInput | string
   specification?: Prisma.JsonNullValueInput | runtime.InputJsonValue
-  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  configuration?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdBy?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   updatedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   deletedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  flowExecutions?: Prisma.FlowExecutionUpdateManyWithoutFlowNestedInput
-  flowLogs?: Prisma.flow_logsUpdateManyWithoutFlowsNestedInput
-  logMetrics?: Prisma.log_metricsUpdateManyWithoutFlowsNestedInput
-  tenant?: Prisma.TenantUpdateOneRequiredWithoutFlowsNestedInput
-  project?: Prisma.ProjectUpdateOneRequiredWithoutFlowsNestedInput
+  Tenant?: Prisma.TenantUpdateOneWithoutFlowsNestedInput
+  Project?: Prisma.ProjectUpdateOneWithoutFlowsNestedInput
+  FlowExecution?: Prisma.FlowExecutionUpdateManyWithoutFlowNestedInput
+  flow_logs?: Prisma.flow_logsUpdateManyWithoutFlowsNestedInput
+  log_metrics?: Prisma.log_metricsUpdateManyWithoutFlowsNestedInput
 }
 
 export type FlowUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  tenantId?: Prisma.StringFieldUpdateOperationsInput | string
-  projectId?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   version?: Prisma.StringFieldUpdateOperationsInput | string
-  status?: Prisma.StringFieldUpdateOperationsInput | string
   specification?: Prisma.JsonNullValueInput | runtime.InputJsonValue
-  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  configuration?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdBy?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   updatedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   deletedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  flowExecutions?: Prisma.FlowExecutionUncheckedUpdateManyWithoutFlowNestedInput
-  flowLogs?: Prisma.flow_logsUncheckedUpdateManyWithoutFlowsNestedInput
-  logMetrics?: Prisma.log_metricsUncheckedUpdateManyWithoutFlowsNestedInput
+  tenantId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  projectTenantId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  projectId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  FlowExecution?: Prisma.FlowExecutionUncheckedUpdateManyWithoutFlowNestedInput
+  flow_logs?: Prisma.flow_logsUncheckedUpdateManyWithoutFlowsNestedInput
+  log_metrics?: Prisma.log_metricsUncheckedUpdateManyWithoutFlowsNestedInput
 }
 
 export type FlowCreateManyInput = {
-  id: string
-  tenantId: string
-  projectId: string
+  id?: string
   name: string
   description?: string | null
   version: string
-  status: string
   specification: Prisma.JsonNullValueInput | runtime.InputJsonValue
-  createdAt?: Date | string
+  category?: string | null
+  configuration?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  isActive?: boolean
   createdBy: string
+  createdAt?: Date | string
   updatedAt?: Date | string | null
   updatedBy?: string | null
   deletedAt?: Date | string | null
   deletedBy?: string | null
+  tenantId?: string | null
+  projectTenantId?: string | null
+  projectId?: string | null
 }
 
 export type FlowUpdateManyMutationInput = {
@@ -446,10 +491,12 @@ export type FlowUpdateManyMutationInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   version?: Prisma.StringFieldUpdateOperationsInput | string
-  status?: Prisma.StringFieldUpdateOperationsInput | string
   specification?: Prisma.JsonNullValueInput | runtime.InputJsonValue
-  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  configuration?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdBy?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   updatedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -458,19 +505,22 @@ export type FlowUpdateManyMutationInput = {
 
 export type FlowUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  tenantId?: Prisma.StringFieldUpdateOperationsInput | string
-  projectId?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   version?: Prisma.StringFieldUpdateOperationsInput | string
-  status?: Prisma.StringFieldUpdateOperationsInput | string
   specification?: Prisma.JsonNullValueInput | runtime.InputJsonValue
-  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  configuration?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdBy?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   updatedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   deletedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tenantId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  projectTenantId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  projectId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type FlowListRelationFilter = {
@@ -502,51 +552,58 @@ export type FlowTenantIdNameVersionDeletedAtCompoundUniqueInput = {
 
 export type FlowCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
-  tenantId?: Prisma.SortOrder
-  projectId?: Prisma.SortOrder
   name?: Prisma.SortOrder
   description?: Prisma.SortOrder
   version?: Prisma.SortOrder
-  status?: Prisma.SortOrder
   specification?: Prisma.SortOrder
-  createdAt?: Prisma.SortOrder
+  category?: Prisma.SortOrder
+  configuration?: Prisma.SortOrder
+  isActive?: Prisma.SortOrder
   createdBy?: Prisma.SortOrder
+  createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   updatedBy?: Prisma.SortOrder
   deletedAt?: Prisma.SortOrder
   deletedBy?: Prisma.SortOrder
+  tenantId?: Prisma.SortOrder
+  projectTenantId?: Prisma.SortOrder
+  projectId?: Prisma.SortOrder
 }
 
 export type FlowMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
-  tenantId?: Prisma.SortOrder
-  projectId?: Prisma.SortOrder
   name?: Prisma.SortOrder
   description?: Prisma.SortOrder
   version?: Prisma.SortOrder
-  status?: Prisma.SortOrder
-  createdAt?: Prisma.SortOrder
+  category?: Prisma.SortOrder
+  isActive?: Prisma.SortOrder
   createdBy?: Prisma.SortOrder
+  createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   updatedBy?: Prisma.SortOrder
   deletedAt?: Prisma.SortOrder
   deletedBy?: Prisma.SortOrder
+  tenantId?: Prisma.SortOrder
+  projectTenantId?: Prisma.SortOrder
+  projectId?: Prisma.SortOrder
 }
 
 export type FlowMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
-  tenantId?: Prisma.SortOrder
-  projectId?: Prisma.SortOrder
   name?: Prisma.SortOrder
   description?: Prisma.SortOrder
   version?: Prisma.SortOrder
-  status?: Prisma.SortOrder
-  createdAt?: Prisma.SortOrder
+  category?: Prisma.SortOrder
+  isActive?: Prisma.SortOrder
   createdBy?: Prisma.SortOrder
+  createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   updatedBy?: Prisma.SortOrder
   deletedAt?: Prisma.SortOrder
   deletedBy?: Prisma.SortOrder
+  tenantId?: Prisma.SortOrder
+  projectTenantId?: Prisma.SortOrder
+  projectId?: Prisma.SortOrder
 }
 
 export type FlowCreateNestedManyWithoutTenantInput = {
@@ -633,88 +690,93 @@ export type FlowUncheckedUpdateManyWithoutProjectNestedInput = {
   deleteMany?: Prisma.FlowScalarWhereInput | Prisma.FlowScalarWhereInput[]
 }
 
-export type FlowCreateNestedOneWithoutFlowExecutionsInput = {
-  create?: Prisma.XOR<Prisma.FlowCreateWithoutFlowExecutionsInput, Prisma.FlowUncheckedCreateWithoutFlowExecutionsInput>
-  connectOrCreate?: Prisma.FlowCreateOrConnectWithoutFlowExecutionsInput
+export type FlowCreateNestedOneWithoutFlowExecutionInput = {
+  create?: Prisma.XOR<Prisma.FlowCreateWithoutFlowExecutionInput, Prisma.FlowUncheckedCreateWithoutFlowExecutionInput>
+  connectOrCreate?: Prisma.FlowCreateOrConnectWithoutFlowExecutionInput
   connect?: Prisma.FlowWhereUniqueInput
 }
 
-export type FlowUpdateOneRequiredWithoutFlowExecutionsNestedInput = {
-  create?: Prisma.XOR<Prisma.FlowCreateWithoutFlowExecutionsInput, Prisma.FlowUncheckedCreateWithoutFlowExecutionsInput>
-  connectOrCreate?: Prisma.FlowCreateOrConnectWithoutFlowExecutionsInput
-  upsert?: Prisma.FlowUpsertWithoutFlowExecutionsInput
+export type FlowUpdateOneRequiredWithoutFlowExecutionNestedInput = {
+  create?: Prisma.XOR<Prisma.FlowCreateWithoutFlowExecutionInput, Prisma.FlowUncheckedCreateWithoutFlowExecutionInput>
+  connectOrCreate?: Prisma.FlowCreateOrConnectWithoutFlowExecutionInput
+  upsert?: Prisma.FlowUpsertWithoutFlowExecutionInput
   connect?: Prisma.FlowWhereUniqueInput
-  update?: Prisma.XOR<Prisma.XOR<Prisma.FlowUpdateToOneWithWhereWithoutFlowExecutionsInput, Prisma.FlowUpdateWithoutFlowExecutionsInput>, Prisma.FlowUncheckedUpdateWithoutFlowExecutionsInput>
+  update?: Prisma.XOR<Prisma.XOR<Prisma.FlowUpdateToOneWithWhereWithoutFlowExecutionInput, Prisma.FlowUpdateWithoutFlowExecutionInput>, Prisma.FlowUncheckedUpdateWithoutFlowExecutionInput>
 }
 
-export type FlowCreateNestedOneWithoutFlowLogsInput = {
-  create?: Prisma.XOR<Prisma.FlowCreateWithoutFlowLogsInput, Prisma.FlowUncheckedCreateWithoutFlowLogsInput>
-  connectOrCreate?: Prisma.FlowCreateOrConnectWithoutFlowLogsInput
+export type FlowCreateNestedOneWithoutFlow_logsInput = {
+  create?: Prisma.XOR<Prisma.FlowCreateWithoutFlow_logsInput, Prisma.FlowUncheckedCreateWithoutFlow_logsInput>
+  connectOrCreate?: Prisma.FlowCreateOrConnectWithoutFlow_logsInput
   connect?: Prisma.FlowWhereUniqueInput
 }
 
-export type FlowUpdateOneWithoutFlowLogsNestedInput = {
-  create?: Prisma.XOR<Prisma.FlowCreateWithoutFlowLogsInput, Prisma.FlowUncheckedCreateWithoutFlowLogsInput>
-  connectOrCreate?: Prisma.FlowCreateOrConnectWithoutFlowLogsInput
-  upsert?: Prisma.FlowUpsertWithoutFlowLogsInput
+export type FlowUpdateOneWithoutFlow_logsNestedInput = {
+  create?: Prisma.XOR<Prisma.FlowCreateWithoutFlow_logsInput, Prisma.FlowUncheckedCreateWithoutFlow_logsInput>
+  connectOrCreate?: Prisma.FlowCreateOrConnectWithoutFlow_logsInput
+  upsert?: Prisma.FlowUpsertWithoutFlow_logsInput
   disconnect?: Prisma.FlowWhereInput | boolean
   delete?: Prisma.FlowWhereInput | boolean
   connect?: Prisma.FlowWhereUniqueInput
-  update?: Prisma.XOR<Prisma.XOR<Prisma.FlowUpdateToOneWithWhereWithoutFlowLogsInput, Prisma.FlowUpdateWithoutFlowLogsInput>, Prisma.FlowUncheckedUpdateWithoutFlowLogsInput>
+  update?: Prisma.XOR<Prisma.XOR<Prisma.FlowUpdateToOneWithWhereWithoutFlow_logsInput, Prisma.FlowUpdateWithoutFlow_logsInput>, Prisma.FlowUncheckedUpdateWithoutFlow_logsInput>
 }
 
-export type FlowCreateNestedOneWithoutLogMetricsInput = {
-  create?: Prisma.XOR<Prisma.FlowCreateWithoutLogMetricsInput, Prisma.FlowUncheckedCreateWithoutLogMetricsInput>
-  connectOrCreate?: Prisma.FlowCreateOrConnectWithoutLogMetricsInput
+export type FlowCreateNestedOneWithoutLog_metricsInput = {
+  create?: Prisma.XOR<Prisma.FlowCreateWithoutLog_metricsInput, Prisma.FlowUncheckedCreateWithoutLog_metricsInput>
+  connectOrCreate?: Prisma.FlowCreateOrConnectWithoutLog_metricsInput
   connect?: Prisma.FlowWhereUniqueInput
 }
 
-export type FlowUpdateOneWithoutLogMetricsNestedInput = {
-  create?: Prisma.XOR<Prisma.FlowCreateWithoutLogMetricsInput, Prisma.FlowUncheckedCreateWithoutLogMetricsInput>
-  connectOrCreate?: Prisma.FlowCreateOrConnectWithoutLogMetricsInput
-  upsert?: Prisma.FlowUpsertWithoutLogMetricsInput
+export type FlowUpdateOneWithoutLog_metricsNestedInput = {
+  create?: Prisma.XOR<Prisma.FlowCreateWithoutLog_metricsInput, Prisma.FlowUncheckedCreateWithoutLog_metricsInput>
+  connectOrCreate?: Prisma.FlowCreateOrConnectWithoutLog_metricsInput
+  upsert?: Prisma.FlowUpsertWithoutLog_metricsInput
   disconnect?: Prisma.FlowWhereInput | boolean
   delete?: Prisma.FlowWhereInput | boolean
   connect?: Prisma.FlowWhereUniqueInput
-  update?: Prisma.XOR<Prisma.XOR<Prisma.FlowUpdateToOneWithWhereWithoutLogMetricsInput, Prisma.FlowUpdateWithoutLogMetricsInput>, Prisma.FlowUncheckedUpdateWithoutLogMetricsInput>
+  update?: Prisma.XOR<Prisma.XOR<Prisma.FlowUpdateToOneWithWhereWithoutLog_metricsInput, Prisma.FlowUpdateWithoutLog_metricsInput>, Prisma.FlowUncheckedUpdateWithoutLog_metricsInput>
 }
 
 export type FlowCreateWithoutTenantInput = {
-  id: string
+  id?: string
   name: string
   description?: string | null
   version: string
-  status: string
   specification: Prisma.JsonNullValueInput | runtime.InputJsonValue
-  createdAt?: Date | string
+  category?: string | null
+  configuration?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  isActive?: boolean
   createdBy: string
+  createdAt?: Date | string
   updatedAt?: Date | string | null
   updatedBy?: string | null
   deletedAt?: Date | string | null
   deletedBy?: string | null
-  flowExecutions?: Prisma.FlowExecutionCreateNestedManyWithoutFlowInput
-  flowLogs?: Prisma.flow_logsCreateNestedManyWithoutFlowsInput
-  logMetrics?: Prisma.log_metricsCreateNestedManyWithoutFlowsInput
-  project: Prisma.ProjectCreateNestedOneWithoutFlowsInput
+  Project?: Prisma.ProjectCreateNestedOneWithoutFlowsInput
+  FlowExecution?: Prisma.FlowExecutionCreateNestedManyWithoutFlowInput
+  flow_logs?: Prisma.flow_logsCreateNestedManyWithoutFlowsInput
+  log_metrics?: Prisma.log_metricsCreateNestedManyWithoutFlowsInput
 }
 
 export type FlowUncheckedCreateWithoutTenantInput = {
-  id: string
-  projectId: string
+  id?: string
   name: string
   description?: string | null
   version: string
-  status: string
   specification: Prisma.JsonNullValueInput | runtime.InputJsonValue
-  createdAt?: Date | string
+  category?: string | null
+  configuration?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  isActive?: boolean
   createdBy: string
+  createdAt?: Date | string
   updatedAt?: Date | string | null
   updatedBy?: string | null
   deletedAt?: Date | string | null
   deletedBy?: string | null
-  flowExecutions?: Prisma.FlowExecutionUncheckedCreateNestedManyWithoutFlowInput
-  flowLogs?: Prisma.flow_logsUncheckedCreateNestedManyWithoutFlowsInput
-  logMetrics?: Prisma.log_metricsUncheckedCreateNestedManyWithoutFlowsInput
+  projectTenantId?: string | null
+  projectId?: string | null
+  FlowExecution?: Prisma.FlowExecutionUncheckedCreateNestedManyWithoutFlowInput
+  flow_logs?: Prisma.flow_logsUncheckedCreateNestedManyWithoutFlowsInput
+  log_metrics?: Prisma.log_metricsUncheckedCreateNestedManyWithoutFlowsInput
 }
 
 export type FlowCreateOrConnectWithoutTenantInput = {
@@ -748,56 +810,64 @@ export type FlowScalarWhereInput = {
   OR?: Prisma.FlowScalarWhereInput[]
   NOT?: Prisma.FlowScalarWhereInput | Prisma.FlowScalarWhereInput[]
   id?: Prisma.UuidFilter<"Flow"> | string
-  tenantId?: Prisma.UuidFilter<"Flow"> | string
-  projectId?: Prisma.UuidFilter<"Flow"> | string
   name?: Prisma.StringFilter<"Flow"> | string
   description?: Prisma.StringNullableFilter<"Flow"> | string | null
   version?: Prisma.StringFilter<"Flow"> | string
-  status?: Prisma.StringFilter<"Flow"> | string
   specification?: Prisma.JsonFilter<"Flow">
+  category?: Prisma.StringNullableFilter<"Flow"> | string | null
+  configuration?: Prisma.JsonNullableFilter<"Flow">
+  isActive?: Prisma.BoolFilter<"Flow"> | boolean
+  createdBy?: Prisma.StringFilter<"Flow"> | string
   createdAt?: Prisma.DateTimeFilter<"Flow"> | Date | string
-  createdBy?: Prisma.UuidFilter<"Flow"> | string
   updatedAt?: Prisma.DateTimeNullableFilter<"Flow"> | Date | string | null
-  updatedBy?: Prisma.UuidNullableFilter<"Flow"> | string | null
+  updatedBy?: Prisma.StringNullableFilter<"Flow"> | string | null
   deletedAt?: Prisma.DateTimeNullableFilter<"Flow"> | Date | string | null
-  deletedBy?: Prisma.UuidNullableFilter<"Flow"> | string | null
+  deletedBy?: Prisma.StringNullableFilter<"Flow"> | string | null
+  tenantId?: Prisma.UuidNullableFilter<"Flow"> | string | null
+  projectTenantId?: Prisma.UuidNullableFilter<"Flow"> | string | null
+  projectId?: Prisma.UuidNullableFilter<"Flow"> | string | null
 }
 
 export type FlowCreateWithoutProjectInput = {
-  id: string
+  id?: string
   name: string
   description?: string | null
   version: string
-  status: string
   specification: Prisma.JsonNullValueInput | runtime.InputJsonValue
-  createdAt?: Date | string
+  category?: string | null
+  configuration?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  isActive?: boolean
   createdBy: string
+  createdAt?: Date | string
   updatedAt?: Date | string | null
   updatedBy?: string | null
   deletedAt?: Date | string | null
   deletedBy?: string | null
-  flowExecutions?: Prisma.FlowExecutionCreateNestedManyWithoutFlowInput
-  flowLogs?: Prisma.flow_logsCreateNestedManyWithoutFlowsInput
-  logMetrics?: Prisma.log_metricsCreateNestedManyWithoutFlowsInput
-  tenant: Prisma.TenantCreateNestedOneWithoutFlowsInput
+  Tenant?: Prisma.TenantCreateNestedOneWithoutFlowsInput
+  FlowExecution?: Prisma.FlowExecutionCreateNestedManyWithoutFlowInput
+  flow_logs?: Prisma.flow_logsCreateNestedManyWithoutFlowsInput
+  log_metrics?: Prisma.log_metricsCreateNestedManyWithoutFlowsInput
 }
 
 export type FlowUncheckedCreateWithoutProjectInput = {
-  id: string
+  id?: string
   name: string
   description?: string | null
   version: string
-  status: string
   specification: Prisma.JsonNullValueInput | runtime.InputJsonValue
-  createdAt?: Date | string
+  category?: string | null
+  configuration?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  isActive?: boolean
   createdBy: string
+  createdAt?: Date | string
   updatedAt?: Date | string | null
   updatedBy?: string | null
   deletedAt?: Date | string | null
   deletedBy?: string | null
-  flowExecutions?: Prisma.FlowExecutionUncheckedCreateNestedManyWithoutFlowInput
-  flowLogs?: Prisma.flow_logsUncheckedCreateNestedManyWithoutFlowsInput
-  logMetrics?: Prisma.log_metricsUncheckedCreateNestedManyWithoutFlowsInput
+  tenantId?: string | null
+  FlowExecution?: Prisma.FlowExecutionUncheckedCreateNestedManyWithoutFlowInput
+  flow_logs?: Prisma.flow_logsUncheckedCreateNestedManyWithoutFlowsInput
+  log_metrics?: Prisma.log_metricsUncheckedCreateNestedManyWithoutFlowsInput
 }
 
 export type FlowCreateOrConnectWithoutProjectInput = {
@@ -826,296 +896,329 @@ export type FlowUpdateManyWithWhereWithoutProjectInput = {
   data: Prisma.XOR<Prisma.FlowUpdateManyMutationInput, Prisma.FlowUncheckedUpdateManyWithoutProjectInput>
 }
 
-export type FlowCreateWithoutFlowExecutionsInput = {
-  id: string
+export type FlowCreateWithoutFlowExecutionInput = {
+  id?: string
   name: string
   description?: string | null
   version: string
-  status: string
   specification: Prisma.JsonNullValueInput | runtime.InputJsonValue
-  createdAt?: Date | string
+  category?: string | null
+  configuration?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  isActive?: boolean
   createdBy: string
+  createdAt?: Date | string
   updatedAt?: Date | string | null
   updatedBy?: string | null
   deletedAt?: Date | string | null
   deletedBy?: string | null
-  flowLogs?: Prisma.flow_logsCreateNestedManyWithoutFlowsInput
-  logMetrics?: Prisma.log_metricsCreateNestedManyWithoutFlowsInput
-  tenant: Prisma.TenantCreateNestedOneWithoutFlowsInput
-  project: Prisma.ProjectCreateNestedOneWithoutFlowsInput
+  Tenant?: Prisma.TenantCreateNestedOneWithoutFlowsInput
+  Project?: Prisma.ProjectCreateNestedOneWithoutFlowsInput
+  flow_logs?: Prisma.flow_logsCreateNestedManyWithoutFlowsInput
+  log_metrics?: Prisma.log_metricsCreateNestedManyWithoutFlowsInput
 }
 
-export type FlowUncheckedCreateWithoutFlowExecutionsInput = {
-  id: string
-  tenantId: string
-  projectId: string
+export type FlowUncheckedCreateWithoutFlowExecutionInput = {
+  id?: string
   name: string
   description?: string | null
   version: string
-  status: string
   specification: Prisma.JsonNullValueInput | runtime.InputJsonValue
-  createdAt?: Date | string
+  category?: string | null
+  configuration?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  isActive?: boolean
   createdBy: string
+  createdAt?: Date | string
   updatedAt?: Date | string | null
   updatedBy?: string | null
   deletedAt?: Date | string | null
   deletedBy?: string | null
-  flowLogs?: Prisma.flow_logsUncheckedCreateNestedManyWithoutFlowsInput
-  logMetrics?: Prisma.log_metricsUncheckedCreateNestedManyWithoutFlowsInput
+  tenantId?: string | null
+  projectTenantId?: string | null
+  projectId?: string | null
+  flow_logs?: Prisma.flow_logsUncheckedCreateNestedManyWithoutFlowsInput
+  log_metrics?: Prisma.log_metricsUncheckedCreateNestedManyWithoutFlowsInput
 }
 
-export type FlowCreateOrConnectWithoutFlowExecutionsInput = {
+export type FlowCreateOrConnectWithoutFlowExecutionInput = {
   where: Prisma.FlowWhereUniqueInput
-  create: Prisma.XOR<Prisma.FlowCreateWithoutFlowExecutionsInput, Prisma.FlowUncheckedCreateWithoutFlowExecutionsInput>
+  create: Prisma.XOR<Prisma.FlowCreateWithoutFlowExecutionInput, Prisma.FlowUncheckedCreateWithoutFlowExecutionInput>
 }
 
-export type FlowUpsertWithoutFlowExecutionsInput = {
-  update: Prisma.XOR<Prisma.FlowUpdateWithoutFlowExecutionsInput, Prisma.FlowUncheckedUpdateWithoutFlowExecutionsInput>
-  create: Prisma.XOR<Prisma.FlowCreateWithoutFlowExecutionsInput, Prisma.FlowUncheckedCreateWithoutFlowExecutionsInput>
+export type FlowUpsertWithoutFlowExecutionInput = {
+  update: Prisma.XOR<Prisma.FlowUpdateWithoutFlowExecutionInput, Prisma.FlowUncheckedUpdateWithoutFlowExecutionInput>
+  create: Prisma.XOR<Prisma.FlowCreateWithoutFlowExecutionInput, Prisma.FlowUncheckedCreateWithoutFlowExecutionInput>
   where?: Prisma.FlowWhereInput
 }
 
-export type FlowUpdateToOneWithWhereWithoutFlowExecutionsInput = {
+export type FlowUpdateToOneWithWhereWithoutFlowExecutionInput = {
   where?: Prisma.FlowWhereInput
-  data: Prisma.XOR<Prisma.FlowUpdateWithoutFlowExecutionsInput, Prisma.FlowUncheckedUpdateWithoutFlowExecutionsInput>
+  data: Prisma.XOR<Prisma.FlowUpdateWithoutFlowExecutionInput, Prisma.FlowUncheckedUpdateWithoutFlowExecutionInput>
 }
 
-export type FlowUpdateWithoutFlowExecutionsInput = {
+export type FlowUpdateWithoutFlowExecutionInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   version?: Prisma.StringFieldUpdateOperationsInput | string
-  status?: Prisma.StringFieldUpdateOperationsInput | string
   specification?: Prisma.JsonNullValueInput | runtime.InputJsonValue
-  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  configuration?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdBy?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   updatedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   deletedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  flowLogs?: Prisma.flow_logsUpdateManyWithoutFlowsNestedInput
-  logMetrics?: Prisma.log_metricsUpdateManyWithoutFlowsNestedInput
-  tenant?: Prisma.TenantUpdateOneRequiredWithoutFlowsNestedInput
-  project?: Prisma.ProjectUpdateOneRequiredWithoutFlowsNestedInput
+  Tenant?: Prisma.TenantUpdateOneWithoutFlowsNestedInput
+  Project?: Prisma.ProjectUpdateOneWithoutFlowsNestedInput
+  flow_logs?: Prisma.flow_logsUpdateManyWithoutFlowsNestedInput
+  log_metrics?: Prisma.log_metricsUpdateManyWithoutFlowsNestedInput
 }
 
-export type FlowUncheckedUpdateWithoutFlowExecutionsInput = {
+export type FlowUncheckedUpdateWithoutFlowExecutionInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  tenantId?: Prisma.StringFieldUpdateOperationsInput | string
-  projectId?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   version?: Prisma.StringFieldUpdateOperationsInput | string
-  status?: Prisma.StringFieldUpdateOperationsInput | string
   specification?: Prisma.JsonNullValueInput | runtime.InputJsonValue
-  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  configuration?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdBy?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   updatedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   deletedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  flowLogs?: Prisma.flow_logsUncheckedUpdateManyWithoutFlowsNestedInput
-  logMetrics?: Prisma.log_metricsUncheckedUpdateManyWithoutFlowsNestedInput
+  tenantId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  projectTenantId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  projectId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  flow_logs?: Prisma.flow_logsUncheckedUpdateManyWithoutFlowsNestedInput
+  log_metrics?: Prisma.log_metricsUncheckedUpdateManyWithoutFlowsNestedInput
 }
 
-export type FlowCreateWithoutFlowLogsInput = {
-  id: string
+export type FlowCreateWithoutFlow_logsInput = {
+  id?: string
   name: string
   description?: string | null
   version: string
-  status: string
   specification: Prisma.JsonNullValueInput | runtime.InputJsonValue
-  createdAt?: Date | string
+  category?: string | null
+  configuration?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  isActive?: boolean
   createdBy: string
+  createdAt?: Date | string
   updatedAt?: Date | string | null
   updatedBy?: string | null
   deletedAt?: Date | string | null
   deletedBy?: string | null
-  flowExecutions?: Prisma.FlowExecutionCreateNestedManyWithoutFlowInput
-  logMetrics?: Prisma.log_metricsCreateNestedManyWithoutFlowsInput
-  tenant: Prisma.TenantCreateNestedOneWithoutFlowsInput
-  project: Prisma.ProjectCreateNestedOneWithoutFlowsInput
+  Tenant?: Prisma.TenantCreateNestedOneWithoutFlowsInput
+  Project?: Prisma.ProjectCreateNestedOneWithoutFlowsInput
+  FlowExecution?: Prisma.FlowExecutionCreateNestedManyWithoutFlowInput
+  log_metrics?: Prisma.log_metricsCreateNestedManyWithoutFlowsInput
 }
 
-export type FlowUncheckedCreateWithoutFlowLogsInput = {
-  id: string
-  tenantId: string
-  projectId: string
+export type FlowUncheckedCreateWithoutFlow_logsInput = {
+  id?: string
   name: string
   description?: string | null
   version: string
-  status: string
   specification: Prisma.JsonNullValueInput | runtime.InputJsonValue
-  createdAt?: Date | string
+  category?: string | null
+  configuration?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  isActive?: boolean
   createdBy: string
+  createdAt?: Date | string
   updatedAt?: Date | string | null
   updatedBy?: string | null
   deletedAt?: Date | string | null
   deletedBy?: string | null
-  flowExecutions?: Prisma.FlowExecutionUncheckedCreateNestedManyWithoutFlowInput
-  logMetrics?: Prisma.log_metricsUncheckedCreateNestedManyWithoutFlowsInput
+  tenantId?: string | null
+  projectTenantId?: string | null
+  projectId?: string | null
+  FlowExecution?: Prisma.FlowExecutionUncheckedCreateNestedManyWithoutFlowInput
+  log_metrics?: Prisma.log_metricsUncheckedCreateNestedManyWithoutFlowsInput
 }
 
-export type FlowCreateOrConnectWithoutFlowLogsInput = {
+export type FlowCreateOrConnectWithoutFlow_logsInput = {
   where: Prisma.FlowWhereUniqueInput
-  create: Prisma.XOR<Prisma.FlowCreateWithoutFlowLogsInput, Prisma.FlowUncheckedCreateWithoutFlowLogsInput>
+  create: Prisma.XOR<Prisma.FlowCreateWithoutFlow_logsInput, Prisma.FlowUncheckedCreateWithoutFlow_logsInput>
 }
 
-export type FlowUpsertWithoutFlowLogsInput = {
-  update: Prisma.XOR<Prisma.FlowUpdateWithoutFlowLogsInput, Prisma.FlowUncheckedUpdateWithoutFlowLogsInput>
-  create: Prisma.XOR<Prisma.FlowCreateWithoutFlowLogsInput, Prisma.FlowUncheckedCreateWithoutFlowLogsInput>
+export type FlowUpsertWithoutFlow_logsInput = {
+  update: Prisma.XOR<Prisma.FlowUpdateWithoutFlow_logsInput, Prisma.FlowUncheckedUpdateWithoutFlow_logsInput>
+  create: Prisma.XOR<Prisma.FlowCreateWithoutFlow_logsInput, Prisma.FlowUncheckedCreateWithoutFlow_logsInput>
   where?: Prisma.FlowWhereInput
 }
 
-export type FlowUpdateToOneWithWhereWithoutFlowLogsInput = {
+export type FlowUpdateToOneWithWhereWithoutFlow_logsInput = {
   where?: Prisma.FlowWhereInput
-  data: Prisma.XOR<Prisma.FlowUpdateWithoutFlowLogsInput, Prisma.FlowUncheckedUpdateWithoutFlowLogsInput>
+  data: Prisma.XOR<Prisma.FlowUpdateWithoutFlow_logsInput, Prisma.FlowUncheckedUpdateWithoutFlow_logsInput>
 }
 
-export type FlowUpdateWithoutFlowLogsInput = {
+export type FlowUpdateWithoutFlow_logsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   version?: Prisma.StringFieldUpdateOperationsInput | string
-  status?: Prisma.StringFieldUpdateOperationsInput | string
   specification?: Prisma.JsonNullValueInput | runtime.InputJsonValue
-  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  configuration?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdBy?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   updatedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   deletedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  flowExecutions?: Prisma.FlowExecutionUpdateManyWithoutFlowNestedInput
-  logMetrics?: Prisma.log_metricsUpdateManyWithoutFlowsNestedInput
-  tenant?: Prisma.TenantUpdateOneRequiredWithoutFlowsNestedInput
-  project?: Prisma.ProjectUpdateOneRequiredWithoutFlowsNestedInput
+  Tenant?: Prisma.TenantUpdateOneWithoutFlowsNestedInput
+  Project?: Prisma.ProjectUpdateOneWithoutFlowsNestedInput
+  FlowExecution?: Prisma.FlowExecutionUpdateManyWithoutFlowNestedInput
+  log_metrics?: Prisma.log_metricsUpdateManyWithoutFlowsNestedInput
 }
 
-export type FlowUncheckedUpdateWithoutFlowLogsInput = {
+export type FlowUncheckedUpdateWithoutFlow_logsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  tenantId?: Prisma.StringFieldUpdateOperationsInput | string
-  projectId?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   version?: Prisma.StringFieldUpdateOperationsInput | string
-  status?: Prisma.StringFieldUpdateOperationsInput | string
   specification?: Prisma.JsonNullValueInput | runtime.InputJsonValue
-  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  configuration?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdBy?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   updatedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   deletedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  flowExecutions?: Prisma.FlowExecutionUncheckedUpdateManyWithoutFlowNestedInput
-  logMetrics?: Prisma.log_metricsUncheckedUpdateManyWithoutFlowsNestedInput
+  tenantId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  projectTenantId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  projectId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  FlowExecution?: Prisma.FlowExecutionUncheckedUpdateManyWithoutFlowNestedInput
+  log_metrics?: Prisma.log_metricsUncheckedUpdateManyWithoutFlowsNestedInput
 }
 
-export type FlowCreateWithoutLogMetricsInput = {
-  id: string
+export type FlowCreateWithoutLog_metricsInput = {
+  id?: string
   name: string
   description?: string | null
   version: string
-  status: string
   specification: Prisma.JsonNullValueInput | runtime.InputJsonValue
-  createdAt?: Date | string
+  category?: string | null
+  configuration?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  isActive?: boolean
   createdBy: string
+  createdAt?: Date | string
   updatedAt?: Date | string | null
   updatedBy?: string | null
   deletedAt?: Date | string | null
   deletedBy?: string | null
-  flowExecutions?: Prisma.FlowExecutionCreateNestedManyWithoutFlowInput
-  flowLogs?: Prisma.flow_logsCreateNestedManyWithoutFlowsInput
-  tenant: Prisma.TenantCreateNestedOneWithoutFlowsInput
-  project: Prisma.ProjectCreateNestedOneWithoutFlowsInput
+  Tenant?: Prisma.TenantCreateNestedOneWithoutFlowsInput
+  Project?: Prisma.ProjectCreateNestedOneWithoutFlowsInput
+  FlowExecution?: Prisma.FlowExecutionCreateNestedManyWithoutFlowInput
+  flow_logs?: Prisma.flow_logsCreateNestedManyWithoutFlowsInput
 }
 
-export type FlowUncheckedCreateWithoutLogMetricsInput = {
-  id: string
-  tenantId: string
-  projectId: string
+export type FlowUncheckedCreateWithoutLog_metricsInput = {
+  id?: string
   name: string
   description?: string | null
   version: string
-  status: string
   specification: Prisma.JsonNullValueInput | runtime.InputJsonValue
-  createdAt?: Date | string
+  category?: string | null
+  configuration?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  isActive?: boolean
   createdBy: string
+  createdAt?: Date | string
   updatedAt?: Date | string | null
   updatedBy?: string | null
   deletedAt?: Date | string | null
   deletedBy?: string | null
-  flowExecutions?: Prisma.FlowExecutionUncheckedCreateNestedManyWithoutFlowInput
-  flowLogs?: Prisma.flow_logsUncheckedCreateNestedManyWithoutFlowsInput
+  tenantId?: string | null
+  projectTenantId?: string | null
+  projectId?: string | null
+  FlowExecution?: Prisma.FlowExecutionUncheckedCreateNestedManyWithoutFlowInput
+  flow_logs?: Prisma.flow_logsUncheckedCreateNestedManyWithoutFlowsInput
 }
 
-export type FlowCreateOrConnectWithoutLogMetricsInput = {
+export type FlowCreateOrConnectWithoutLog_metricsInput = {
   where: Prisma.FlowWhereUniqueInput
-  create: Prisma.XOR<Prisma.FlowCreateWithoutLogMetricsInput, Prisma.FlowUncheckedCreateWithoutLogMetricsInput>
+  create: Prisma.XOR<Prisma.FlowCreateWithoutLog_metricsInput, Prisma.FlowUncheckedCreateWithoutLog_metricsInput>
 }
 
-export type FlowUpsertWithoutLogMetricsInput = {
-  update: Prisma.XOR<Prisma.FlowUpdateWithoutLogMetricsInput, Prisma.FlowUncheckedUpdateWithoutLogMetricsInput>
-  create: Prisma.XOR<Prisma.FlowCreateWithoutLogMetricsInput, Prisma.FlowUncheckedCreateWithoutLogMetricsInput>
+export type FlowUpsertWithoutLog_metricsInput = {
+  update: Prisma.XOR<Prisma.FlowUpdateWithoutLog_metricsInput, Prisma.FlowUncheckedUpdateWithoutLog_metricsInput>
+  create: Prisma.XOR<Prisma.FlowCreateWithoutLog_metricsInput, Prisma.FlowUncheckedCreateWithoutLog_metricsInput>
   where?: Prisma.FlowWhereInput
 }
 
-export type FlowUpdateToOneWithWhereWithoutLogMetricsInput = {
+export type FlowUpdateToOneWithWhereWithoutLog_metricsInput = {
   where?: Prisma.FlowWhereInput
-  data: Prisma.XOR<Prisma.FlowUpdateWithoutLogMetricsInput, Prisma.FlowUncheckedUpdateWithoutLogMetricsInput>
+  data: Prisma.XOR<Prisma.FlowUpdateWithoutLog_metricsInput, Prisma.FlowUncheckedUpdateWithoutLog_metricsInput>
 }
 
-export type FlowUpdateWithoutLogMetricsInput = {
+export type FlowUpdateWithoutLog_metricsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   version?: Prisma.StringFieldUpdateOperationsInput | string
-  status?: Prisma.StringFieldUpdateOperationsInput | string
   specification?: Prisma.JsonNullValueInput | runtime.InputJsonValue
-  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  configuration?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdBy?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   updatedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   deletedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  flowExecutions?: Prisma.FlowExecutionUpdateManyWithoutFlowNestedInput
-  flowLogs?: Prisma.flow_logsUpdateManyWithoutFlowsNestedInput
-  tenant?: Prisma.TenantUpdateOneRequiredWithoutFlowsNestedInput
-  project?: Prisma.ProjectUpdateOneRequiredWithoutFlowsNestedInput
+  Tenant?: Prisma.TenantUpdateOneWithoutFlowsNestedInput
+  Project?: Prisma.ProjectUpdateOneWithoutFlowsNestedInput
+  FlowExecution?: Prisma.FlowExecutionUpdateManyWithoutFlowNestedInput
+  flow_logs?: Prisma.flow_logsUpdateManyWithoutFlowsNestedInput
 }
 
-export type FlowUncheckedUpdateWithoutLogMetricsInput = {
+export type FlowUncheckedUpdateWithoutLog_metricsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  tenantId?: Prisma.StringFieldUpdateOperationsInput | string
-  projectId?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   version?: Prisma.StringFieldUpdateOperationsInput | string
-  status?: Prisma.StringFieldUpdateOperationsInput | string
   specification?: Prisma.JsonNullValueInput | runtime.InputJsonValue
-  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  configuration?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdBy?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   updatedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   deletedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  flowExecutions?: Prisma.FlowExecutionUncheckedUpdateManyWithoutFlowNestedInput
-  flowLogs?: Prisma.flow_logsUncheckedUpdateManyWithoutFlowsNestedInput
+  tenantId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  projectTenantId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  projectId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  FlowExecution?: Prisma.FlowExecutionUncheckedUpdateManyWithoutFlowNestedInput
+  flow_logs?: Prisma.flow_logsUncheckedUpdateManyWithoutFlowsNestedInput
 }
 
 export type FlowCreateManyTenantInput = {
-  id: string
-  projectId: string
+  id?: string
   name: string
   description?: string | null
   version: string
-  status: string
   specification: Prisma.JsonNullValueInput | runtime.InputJsonValue
-  createdAt?: Date | string
+  category?: string | null
+  configuration?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  isActive?: boolean
   createdBy: string
+  createdAt?: Date | string
   updatedAt?: Date | string | null
   updatedBy?: string | null
   deletedAt?: Date | string | null
   deletedBy?: string | null
+  projectTenantId?: string | null
+  projectId?: string | null
 }
 
 export type FlowUpdateWithoutTenantInput = {
@@ -1123,68 +1226,79 @@ export type FlowUpdateWithoutTenantInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   version?: Prisma.StringFieldUpdateOperationsInput | string
-  status?: Prisma.StringFieldUpdateOperationsInput | string
   specification?: Prisma.JsonNullValueInput | runtime.InputJsonValue
-  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  configuration?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdBy?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   updatedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   deletedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  flowExecutions?: Prisma.FlowExecutionUpdateManyWithoutFlowNestedInput
-  flowLogs?: Prisma.flow_logsUpdateManyWithoutFlowsNestedInput
-  logMetrics?: Prisma.log_metricsUpdateManyWithoutFlowsNestedInput
-  project?: Prisma.ProjectUpdateOneRequiredWithoutFlowsNestedInput
+  Project?: Prisma.ProjectUpdateOneWithoutFlowsNestedInput
+  FlowExecution?: Prisma.FlowExecutionUpdateManyWithoutFlowNestedInput
+  flow_logs?: Prisma.flow_logsUpdateManyWithoutFlowsNestedInput
+  log_metrics?: Prisma.log_metricsUpdateManyWithoutFlowsNestedInput
 }
 
 export type FlowUncheckedUpdateWithoutTenantInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  projectId?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   version?: Prisma.StringFieldUpdateOperationsInput | string
-  status?: Prisma.StringFieldUpdateOperationsInput | string
   specification?: Prisma.JsonNullValueInput | runtime.InputJsonValue
-  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  configuration?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdBy?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   updatedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   deletedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  flowExecutions?: Prisma.FlowExecutionUncheckedUpdateManyWithoutFlowNestedInput
-  flowLogs?: Prisma.flow_logsUncheckedUpdateManyWithoutFlowsNestedInput
-  logMetrics?: Prisma.log_metricsUncheckedUpdateManyWithoutFlowsNestedInput
+  projectTenantId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  projectId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  FlowExecution?: Prisma.FlowExecutionUncheckedUpdateManyWithoutFlowNestedInput
+  flow_logs?: Prisma.flow_logsUncheckedUpdateManyWithoutFlowsNestedInput
+  log_metrics?: Prisma.log_metricsUncheckedUpdateManyWithoutFlowsNestedInput
 }
 
 export type FlowUncheckedUpdateManyWithoutTenantInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  projectId?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   version?: Prisma.StringFieldUpdateOperationsInput | string
-  status?: Prisma.StringFieldUpdateOperationsInput | string
   specification?: Prisma.JsonNullValueInput | runtime.InputJsonValue
-  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  configuration?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdBy?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   updatedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   deletedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  projectTenantId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  projectId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type FlowCreateManyProjectInput = {
-  id: string
+  id?: string
   name: string
   description?: string | null
   version: string
-  status: string
   specification: Prisma.JsonNullValueInput | runtime.InputJsonValue
-  createdAt?: Date | string
+  category?: string | null
+  configuration?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  isActive?: boolean
   createdBy: string
+  createdAt?: Date | string
   updatedAt?: Date | string | null
   updatedBy?: string | null
   deletedAt?: Date | string | null
   deletedBy?: string | null
+  tenantId?: string | null
 }
 
 export type FlowUpdateWithoutProjectInput = {
@@ -1192,18 +1306,20 @@ export type FlowUpdateWithoutProjectInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   version?: Prisma.StringFieldUpdateOperationsInput | string
-  status?: Prisma.StringFieldUpdateOperationsInput | string
   specification?: Prisma.JsonNullValueInput | runtime.InputJsonValue
-  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  configuration?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdBy?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   updatedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   deletedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  flowExecutions?: Prisma.FlowExecutionUpdateManyWithoutFlowNestedInput
-  flowLogs?: Prisma.flow_logsUpdateManyWithoutFlowsNestedInput
-  logMetrics?: Prisma.log_metricsUpdateManyWithoutFlowsNestedInput
-  tenant?: Prisma.TenantUpdateOneRequiredWithoutFlowsNestedInput
+  Tenant?: Prisma.TenantUpdateOneWithoutFlowsNestedInput
+  FlowExecution?: Prisma.FlowExecutionUpdateManyWithoutFlowNestedInput
+  flow_logs?: Prisma.flow_logsUpdateManyWithoutFlowsNestedInput
+  log_metrics?: Prisma.log_metricsUpdateManyWithoutFlowsNestedInput
 }
 
 export type FlowUncheckedUpdateWithoutProjectInput = {
@@ -1211,17 +1327,20 @@ export type FlowUncheckedUpdateWithoutProjectInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   version?: Prisma.StringFieldUpdateOperationsInput | string
-  status?: Prisma.StringFieldUpdateOperationsInput | string
   specification?: Prisma.JsonNullValueInput | runtime.InputJsonValue
-  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  configuration?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdBy?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   updatedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   deletedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  flowExecutions?: Prisma.FlowExecutionUncheckedUpdateManyWithoutFlowNestedInput
-  flowLogs?: Prisma.flow_logsUncheckedUpdateManyWithoutFlowsNestedInput
-  logMetrics?: Prisma.log_metricsUncheckedUpdateManyWithoutFlowsNestedInput
+  tenantId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  FlowExecution?: Prisma.FlowExecutionUncheckedUpdateManyWithoutFlowNestedInput
+  flow_logs?: Prisma.flow_logsUncheckedUpdateManyWithoutFlowsNestedInput
+  log_metrics?: Prisma.log_metricsUncheckedUpdateManyWithoutFlowsNestedInput
 }
 
 export type FlowUncheckedUpdateManyWithoutProjectInput = {
@@ -1229,14 +1348,17 @@ export type FlowUncheckedUpdateManyWithoutProjectInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   version?: Prisma.StringFieldUpdateOperationsInput | string
-  status?: Prisma.StringFieldUpdateOperationsInput | string
   specification?: Prisma.JsonNullValueInput | runtime.InputJsonValue
-  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  configuration?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdBy?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   updatedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   deletedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tenantId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 
@@ -1245,15 +1367,15 @@ export type FlowUncheckedUpdateManyWithoutProjectInput = {
  */
 
 export type FlowCountOutputType = {
-  flowExecutions: number
-  flowLogs: number
-  logMetrics: number
+  FlowExecution: number
+  flow_logs: number
+  log_metrics: number
 }
 
 export type FlowCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  flowExecutions?: boolean | FlowCountOutputTypeCountFlowExecutionsArgs
-  flowLogs?: boolean | FlowCountOutputTypeCountFlowLogsArgs
-  logMetrics?: boolean | FlowCountOutputTypeCountLogMetricsArgs
+  FlowExecution?: boolean | FlowCountOutputTypeCountFlowExecutionArgs
+  flow_logs?: boolean | FlowCountOutputTypeCountFlow_logsArgs
+  log_metrics?: boolean | FlowCountOutputTypeCountLog_metricsArgs
 }
 
 /**
@@ -1269,145 +1391,160 @@ export type FlowCountOutputTypeDefaultArgs<ExtArgs extends runtime.Types.Extensi
 /**
  * FlowCountOutputType without action
  */
-export type FlowCountOutputTypeCountFlowExecutionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+export type FlowCountOutputTypeCountFlowExecutionArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.FlowExecutionWhereInput
 }
 
 /**
  * FlowCountOutputType without action
  */
-export type FlowCountOutputTypeCountFlowLogsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+export type FlowCountOutputTypeCountFlow_logsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.flow_logsWhereInput
 }
 
 /**
  * FlowCountOutputType without action
  */
-export type FlowCountOutputTypeCountLogMetricsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+export type FlowCountOutputTypeCountLog_metricsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.log_metricsWhereInput
 }
 
 
 export type FlowSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
-  tenantId?: boolean
-  projectId?: boolean
   name?: boolean
   description?: boolean
   version?: boolean
-  status?: boolean
   specification?: boolean
-  createdAt?: boolean
+  category?: boolean
+  configuration?: boolean
+  isActive?: boolean
   createdBy?: boolean
+  createdAt?: boolean
   updatedAt?: boolean
   updatedBy?: boolean
   deletedAt?: boolean
   deletedBy?: boolean
-  flowExecutions?: boolean | Prisma.Flow$flowExecutionsArgs<ExtArgs>
-  flowLogs?: boolean | Prisma.Flow$flowLogsArgs<ExtArgs>
-  logMetrics?: boolean | Prisma.Flow$logMetricsArgs<ExtArgs>
-  tenant?: boolean | Prisma.TenantDefaultArgs<ExtArgs>
-  project?: boolean | Prisma.ProjectDefaultArgs<ExtArgs>
+  tenantId?: boolean
+  projectTenantId?: boolean
+  projectId?: boolean
+  Tenant?: boolean | Prisma.Flow$TenantArgs<ExtArgs>
+  Project?: boolean | Prisma.Flow$ProjectArgs<ExtArgs>
+  FlowExecution?: boolean | Prisma.Flow$FlowExecutionArgs<ExtArgs>
+  flow_logs?: boolean | Prisma.Flow$flow_logsArgs<ExtArgs>
+  log_metrics?: boolean | Prisma.Flow$log_metricsArgs<ExtArgs>
   _count?: boolean | Prisma.FlowCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["flow"]>
 
 export type FlowSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
-  tenantId?: boolean
-  projectId?: boolean
   name?: boolean
   description?: boolean
   version?: boolean
-  status?: boolean
   specification?: boolean
-  createdAt?: boolean
+  category?: boolean
+  configuration?: boolean
+  isActive?: boolean
   createdBy?: boolean
+  createdAt?: boolean
   updatedAt?: boolean
   updatedBy?: boolean
   deletedAt?: boolean
   deletedBy?: boolean
-  tenant?: boolean | Prisma.TenantDefaultArgs<ExtArgs>
-  project?: boolean | Prisma.ProjectDefaultArgs<ExtArgs>
+  tenantId?: boolean
+  projectTenantId?: boolean
+  projectId?: boolean
+  Tenant?: boolean | Prisma.Flow$TenantArgs<ExtArgs>
+  Project?: boolean | Prisma.Flow$ProjectArgs<ExtArgs>
 }, ExtArgs["result"]["flow"]>
 
 export type FlowSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
-  tenantId?: boolean
-  projectId?: boolean
   name?: boolean
   description?: boolean
   version?: boolean
-  status?: boolean
   specification?: boolean
-  createdAt?: boolean
+  category?: boolean
+  configuration?: boolean
+  isActive?: boolean
   createdBy?: boolean
+  createdAt?: boolean
   updatedAt?: boolean
   updatedBy?: boolean
   deletedAt?: boolean
   deletedBy?: boolean
-  tenant?: boolean | Prisma.TenantDefaultArgs<ExtArgs>
-  project?: boolean | Prisma.ProjectDefaultArgs<ExtArgs>
+  tenantId?: boolean
+  projectTenantId?: boolean
+  projectId?: boolean
+  Tenant?: boolean | Prisma.Flow$TenantArgs<ExtArgs>
+  Project?: boolean | Prisma.Flow$ProjectArgs<ExtArgs>
 }, ExtArgs["result"]["flow"]>
 
 export type FlowSelectScalar = {
   id?: boolean
-  tenantId?: boolean
-  projectId?: boolean
   name?: boolean
   description?: boolean
   version?: boolean
-  status?: boolean
   specification?: boolean
-  createdAt?: boolean
+  category?: boolean
+  configuration?: boolean
+  isActive?: boolean
   createdBy?: boolean
+  createdAt?: boolean
   updatedAt?: boolean
   updatedBy?: boolean
   deletedAt?: boolean
   deletedBy?: boolean
+  tenantId?: boolean
+  projectTenantId?: boolean
+  projectId?: boolean
 }
 
-export type FlowOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "tenantId" | "projectId" | "name" | "description" | "version" | "status" | "specification" | "createdAt" | "createdBy" | "updatedAt" | "updatedBy" | "deletedAt" | "deletedBy", ExtArgs["result"]["flow"]>
+export type FlowOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "description" | "version" | "specification" | "category" | "configuration" | "isActive" | "createdBy" | "createdAt" | "updatedAt" | "updatedBy" | "deletedAt" | "deletedBy" | "tenantId" | "projectTenantId" | "projectId", ExtArgs["result"]["flow"]>
 export type FlowInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  flowExecutions?: boolean | Prisma.Flow$flowExecutionsArgs<ExtArgs>
-  flowLogs?: boolean | Prisma.Flow$flowLogsArgs<ExtArgs>
-  logMetrics?: boolean | Prisma.Flow$logMetricsArgs<ExtArgs>
-  tenant?: boolean | Prisma.TenantDefaultArgs<ExtArgs>
-  project?: boolean | Prisma.ProjectDefaultArgs<ExtArgs>
+  Tenant?: boolean | Prisma.Flow$TenantArgs<ExtArgs>
+  Project?: boolean | Prisma.Flow$ProjectArgs<ExtArgs>
+  FlowExecution?: boolean | Prisma.Flow$FlowExecutionArgs<ExtArgs>
+  flow_logs?: boolean | Prisma.Flow$flow_logsArgs<ExtArgs>
+  log_metrics?: boolean | Prisma.Flow$log_metricsArgs<ExtArgs>
   _count?: boolean | Prisma.FlowCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type FlowIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  tenant?: boolean | Prisma.TenantDefaultArgs<ExtArgs>
-  project?: boolean | Prisma.ProjectDefaultArgs<ExtArgs>
+  Tenant?: boolean | Prisma.Flow$TenantArgs<ExtArgs>
+  Project?: boolean | Prisma.Flow$ProjectArgs<ExtArgs>
 }
 export type FlowIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  tenant?: boolean | Prisma.TenantDefaultArgs<ExtArgs>
-  project?: boolean | Prisma.ProjectDefaultArgs<ExtArgs>
+  Tenant?: boolean | Prisma.Flow$TenantArgs<ExtArgs>
+  Project?: boolean | Prisma.Flow$ProjectArgs<ExtArgs>
 }
 
 export type $FlowPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "Flow"
   objects: {
-    flowExecutions: Prisma.$FlowExecutionPayload<ExtArgs>[]
-    flowLogs: Prisma.$flow_logsPayload<ExtArgs>[]
-    logMetrics: Prisma.$log_metricsPayload<ExtArgs>[]
-    tenant: Prisma.$TenantPayload<ExtArgs>
-    project: Prisma.$ProjectPayload<ExtArgs>
+    Tenant: Prisma.$TenantPayload<ExtArgs> | null
+    Project: Prisma.$ProjectPayload<ExtArgs> | null
+    FlowExecution: Prisma.$FlowExecutionPayload<ExtArgs>[]
+    flow_logs: Prisma.$flow_logsPayload<ExtArgs>[]
+    log_metrics: Prisma.$log_metricsPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
-    tenantId: string
-    projectId: string
     name: string
     description: string | null
     version: string
-    status: string
     specification: runtime.JsonValue
-    createdAt: Date
+    category: string | null
+    configuration: runtime.JsonValue | null
+    isActive: boolean
     createdBy: string
+    createdAt: Date
     updatedAt: Date | null
     updatedBy: string | null
     deletedAt: Date | null
     deletedBy: string | null
+    tenantId: string | null
+    projectTenantId: string | null
+    projectId: string | null
   }, ExtArgs["result"]["flow"]>
   composites: {}
 }
@@ -1802,11 +1939,11 @@ readonly fields: FlowFieldRefs;
  */
 export interface Prisma__FlowClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
-  flowExecutions<T extends Prisma.Flow$flowExecutionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Flow$flowExecutionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$FlowExecutionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
-  flowLogs<T extends Prisma.Flow$flowLogsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Flow$flowLogsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$flow_logsPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
-  logMetrics<T extends Prisma.Flow$logMetricsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Flow$logMetricsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$log_metricsPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
-  tenant<T extends Prisma.TenantDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.TenantDefaultArgs<ExtArgs>>): Prisma.Prisma__TenantClient<runtime.Types.Result.GetResult<Prisma.$TenantPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
-  project<T extends Prisma.ProjectDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ProjectDefaultArgs<ExtArgs>>): Prisma.Prisma__ProjectClient<runtime.Types.Result.GetResult<Prisma.$ProjectPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  Tenant<T extends Prisma.Flow$TenantArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Flow$TenantArgs<ExtArgs>>): Prisma.Prisma__TenantClient<runtime.Types.Result.GetResult<Prisma.$TenantPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  Project<T extends Prisma.Flow$ProjectArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Flow$ProjectArgs<ExtArgs>>): Prisma.Prisma__ProjectClient<runtime.Types.Result.GetResult<Prisma.$ProjectPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  FlowExecution<T extends Prisma.Flow$FlowExecutionArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Flow$FlowExecutionArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$FlowExecutionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  flow_logs<T extends Prisma.Flow$flow_logsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Flow$flow_logsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$flow_logsPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  log_metrics<T extends Prisma.Flow$log_metricsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Flow$log_metricsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$log_metricsPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1837,19 +1974,22 @@ export interface Prisma__FlowClient<T, Null = never, ExtArgs extends runtime.Typ
  */
 export interface FlowFieldRefs {
   readonly id: Prisma.FieldRef<"Flow", 'String'>
-  readonly tenantId: Prisma.FieldRef<"Flow", 'String'>
-  readonly projectId: Prisma.FieldRef<"Flow", 'String'>
   readonly name: Prisma.FieldRef<"Flow", 'String'>
   readonly description: Prisma.FieldRef<"Flow", 'String'>
   readonly version: Prisma.FieldRef<"Flow", 'String'>
-  readonly status: Prisma.FieldRef<"Flow", 'String'>
   readonly specification: Prisma.FieldRef<"Flow", 'Json'>
-  readonly createdAt: Prisma.FieldRef<"Flow", 'DateTime'>
+  readonly category: Prisma.FieldRef<"Flow", 'String'>
+  readonly configuration: Prisma.FieldRef<"Flow", 'Json'>
+  readonly isActive: Prisma.FieldRef<"Flow", 'Boolean'>
   readonly createdBy: Prisma.FieldRef<"Flow", 'String'>
+  readonly createdAt: Prisma.FieldRef<"Flow", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"Flow", 'DateTime'>
   readonly updatedBy: Prisma.FieldRef<"Flow", 'String'>
   readonly deletedAt: Prisma.FieldRef<"Flow", 'DateTime'>
   readonly deletedBy: Prisma.FieldRef<"Flow", 'String'>
+  readonly tenantId: Prisma.FieldRef<"Flow", 'String'>
+  readonly projectTenantId: Prisma.FieldRef<"Flow", 'String'>
+  readonly projectId: Prisma.FieldRef<"Flow", 'String'>
 }
     
 
@@ -2255,9 +2395,47 @@ export type FlowDeleteManyArgs<ExtArgs extends runtime.Types.Extensions.Internal
 }
 
 /**
- * Flow.flowExecutions
+ * Flow.Tenant
  */
-export type Flow$flowExecutionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+export type Flow$TenantArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Tenant
+   */
+  select?: Prisma.TenantSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Tenant
+   */
+  omit?: Prisma.TenantOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.TenantInclude<ExtArgs> | null
+  where?: Prisma.TenantWhereInput
+}
+
+/**
+ * Flow.Project
+ */
+export type Flow$ProjectArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Project
+   */
+  select?: Prisma.ProjectSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Project
+   */
+  omit?: Prisma.ProjectOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ProjectInclude<ExtArgs> | null
+  where?: Prisma.ProjectWhereInput
+}
+
+/**
+ * Flow.FlowExecution
+ */
+export type Flow$FlowExecutionArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   /**
    * Select specific fields to fetch from the FlowExecution
    */
@@ -2279,9 +2457,9 @@ export type Flow$flowExecutionsArgs<ExtArgs extends runtime.Types.Extensions.Int
 }
 
 /**
- * Flow.flowLogs
+ * Flow.flow_logs
  */
-export type Flow$flowLogsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+export type Flow$flow_logsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   /**
    * Select specific fields to fetch from the flow_logs
    */
@@ -2303,9 +2481,9 @@ export type Flow$flowLogsArgs<ExtArgs extends runtime.Types.Extensions.InternalA
 }
 
 /**
- * Flow.logMetrics
+ * Flow.log_metrics
  */
-export type Flow$logMetricsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+export type Flow$log_metricsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   /**
    * Select specific fields to fetch from the log_metrics
    */

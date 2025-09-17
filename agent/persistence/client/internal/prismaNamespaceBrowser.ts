@@ -30,6 +30,8 @@ export const ModelName = {
   UserIdentity: 'UserIdentity',
   UserTenantPermission: 'UserTenantPermission',
   UserTenantRole: 'UserTenantRole',
+  Org: 'Org',
+  Workspace: 'Workspace',
   Tenant: 'Tenant',
   Project: 'Project',
   ProjectUser: 'ProjectUser',
@@ -37,13 +39,18 @@ export const ModelName = {
   StepExecution: 'StepExecution',
   flow_logs: 'flow_logs',
   log_metrics: 'log_metrics',
+  File: 'File',
   log_sessions: 'log_sessions',
   Item: 'Item',
+  ItemTag: 'ItemTag',
+  ProjectCounter: 'ProjectCounter',
+  Configuration: 'Configuration',
   Document: 'Document',
   Field: 'Field',
   Artifact: 'Artifact',
   Checkpoint: 'Checkpoint',
-  Flow: 'Flow'
+  Flow: 'Flow',
+  Schedule: 'Schedule'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -215,6 +222,27 @@ export const UserTenantRoleScalarFieldEnum = {
 export type UserTenantRoleScalarFieldEnum = (typeof UserTenantRoleScalarFieldEnum)[keyof typeof UserTenantRoleScalarFieldEnum]
 
 
+export const OrgScalarFieldEnum = {
+  id: 'id',
+  name: 'name',
+  slug: 'slug',
+  createdAt: 'createdAt'
+} as const
+
+export type OrgScalarFieldEnum = (typeof OrgScalarFieldEnum)[keyof typeof OrgScalarFieldEnum]
+
+
+export const WorkspaceScalarFieldEnum = {
+  id: 'id',
+  orgId: 'orgId',
+  name: 'name',
+  description: 'description',
+  createdAt: 'createdAt'
+} as const
+
+export type WorkspaceScalarFieldEnum = (typeof WorkspaceScalarFieldEnum)[keyof typeof WorkspaceScalarFieldEnum]
+
+
 export const TenantScalarFieldEnum = {
   id: 'id',
   name: 'name',
@@ -342,6 +370,27 @@ export const Log_metricsScalarFieldEnum = {
 export type Log_metricsScalarFieldEnum = (typeof Log_metricsScalarFieldEnum)[keyof typeof Log_metricsScalarFieldEnum]
 
 
+export const FileScalarFieldEnum = {
+  id: 'id',
+  orgId: 'orgId',
+  workspaceId: 'workspaceId',
+  filename: 'filename',
+  mimeType: 'mimeType',
+  fileSize: 'fileSize',
+  category: 'category',
+  storageId: 'storageId',
+  metadata: 'metadata',
+  createdAt: 'createdAt',
+  createdBy: 'createdBy',
+  deletedAt: 'deletedAt',
+  deletedBy: 'deletedBy',
+  itemTenantId: 'itemTenantId',
+  itemId: 'itemId'
+} as const
+
+export type FileScalarFieldEnum = (typeof FileScalarFieldEnum)[keyof typeof FileScalarFieldEnum]
+
+
 export const Log_sessionsScalarFieldEnum = {
   id: 'id',
   tenant_id: 'tenant_id',
@@ -365,19 +414,66 @@ export type Log_sessionsScalarFieldEnum = (typeof Log_sessionsScalarFieldEnum)[k
 export const ItemScalarFieldEnum = {
   id: 'id',
   tenantId: 'tenantId',
+  orgId: 'orgId',
   flowExecutionId: 'flowExecutionId',
   stepExecutionId: 'stepExecutionId',
+  displayId: 'displayId',
+  projectId: 'projectId',
+  assignedTo: 'assignedTo',
+  assignedBy: 'assignedBy',
+  lastUpdatedBy: 'lastUpdatedBy',
   externalId: 'externalId',
   type: 'type',
   status: 'status',
-  data: 'data',
-  metadata: 'metadata',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt',
-  processedAt: 'processedAt'
+  processedAt: 'processedAt',
+  deletedAt: 'deletedAt'
 } as const
 
 export type ItemScalarFieldEnum = (typeof ItemScalarFieldEnum)[keyof typeof ItemScalarFieldEnum]
+
+
+export const ItemTagScalarFieldEnum = {
+  id: 'id',
+  tenantId: 'tenantId',
+  itemId: 'itemId',
+  value: 'value',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt',
+  deletedAt: 'deletedAt'
+} as const
+
+export type ItemTagScalarFieldEnum = (typeof ItemTagScalarFieldEnum)[keyof typeof ItemTagScalarFieldEnum]
+
+
+export const ProjectCounterScalarFieldEnum = {
+  tenantId: 'tenantId',
+  projectId: 'projectId',
+  lastValue: 'lastValue',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ProjectCounterScalarFieldEnum = (typeof ProjectCounterScalarFieldEnum)[keyof typeof ProjectCounterScalarFieldEnum]
+
+
+export const ConfigurationScalarFieldEnum = {
+  id: 'id',
+  tenantId: 'tenantId',
+  projectId: 'projectId',
+  name: 'name',
+  environmentId: 'environmentId',
+  description: 'description',
+  value: 'value',
+  createdAt: 'createdAt',
+  createdBy: 'createdBy',
+  updatedAt: 'updatedAt',
+  updatedBy: 'updatedBy',
+  deletedAt: 'deletedAt',
+  deletedBy: 'deletedBy'
+} as const
+
+export type ConfigurationScalarFieldEnum = (typeof ConfigurationScalarFieldEnum)[keyof typeof ConfigurationScalarFieldEnum]
 
 
 export const DocumentScalarFieldEnum = {
@@ -469,13 +565,34 @@ export type CheckpointScalarFieldEnum = (typeof CheckpointScalarFieldEnum)[keyof
 
 export const FlowScalarFieldEnum = {
   id: 'id',
-  tenantId: 'tenantId',
-  projectId: 'projectId',
   name: 'name',
   description: 'description',
   version: 'version',
-  status: 'status',
   specification: 'specification',
+  category: 'category',
+  configuration: 'configuration',
+  isActive: 'isActive',
+  createdBy: 'createdBy',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt',
+  updatedBy: 'updatedBy',
+  deletedAt: 'deletedAt',
+  deletedBy: 'deletedBy',
+  tenantId: 'tenantId',
+  projectTenantId: 'projectTenantId',
+  projectId: 'projectId'
+} as const
+
+export type FlowScalarFieldEnum = (typeof FlowScalarFieldEnum)[keyof typeof FlowScalarFieldEnum]
+
+
+export const ScheduleScalarFieldEnum = {
+  id: 'id',
+  tenantId: 'tenantId',
+  flowId: 'flowId',
+  isActive: 'isActive',
+  temporalName: 'temporalName',
+  configuration: 'configuration',
   createdAt: 'createdAt',
   createdBy: 'createdBy',
   updatedAt: 'updatedAt',
@@ -484,7 +601,7 @@ export const FlowScalarFieldEnum = {
   deletedBy: 'deletedBy'
 } as const
 
-export type FlowScalarFieldEnum = (typeof FlowScalarFieldEnum)[keyof typeof FlowScalarFieldEnum]
+export type ScheduleScalarFieldEnum = (typeof ScheduleScalarFieldEnum)[keyof typeof ScheduleScalarFieldEnum]
 
 
 export const SortOrder = {

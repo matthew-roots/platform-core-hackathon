@@ -46,26 +46,9 @@ export async function createPersistenceWorker(config: WorkerConfig = {}): Promis
       taskQueue: finalConfig.taskQueue,
       workflowsPath: undefined, // This worker only handles activities
       activities: persistenceActivities,
-      maxConcurrentActivityExecutions: finalConfig.maxConcurrentActivityExecutions,
-      maxConcurrentWorkflowExecutions: finalConfig.maxConcurrentWorkflowExecutions,
-      enableLogging: finalConfig.enableLogging,
+      maxConcurrentActivityTaskExecutions: finalConfig.maxConcurrentActivityExecutions,
+      maxConcurrentWorkflowTaskExecutions: finalConfig.maxConcurrentWorkflowExecutions,
       identity: `persistence-worker-${process.pid}-${Date.now()}`,
-      
-      // Activity options
-      activityDefaults: {
-        startToCloseTimeout: '5m', // 5 minutes for most activities
-        retry: {
-          maximumAttempts: 3,
-          initialInterval: '1s',
-          maximumInterval: '30s',
-          backoffCoefficient: 2.0,
-          nonRetryableErrorTypes: [
-            'SyntaxError',
-            'TypeError',
-            'ValidationError',
-          ],
-        },
-      },
     });
 
     log.info('Persistence worker created successfully', {
@@ -75,13 +58,7 @@ export async function createPersistenceWorker(config: WorkerConfig = {}): Promis
       maxConcurrentActivities: finalConfig.maxConcurrentActivityExecutions,
     });
 
-    // Setup worker event handlers
-    worker.onStateChange = (state: string) => {
-      log.info('Worker state changed', { 
-        state,
-        identity: worker.options.identity 
-      });
-    };
+    // Worker state logging (onStateChange was removed in newer versions)
 
     return worker;
   } catch (error) {

@@ -297,7 +297,7 @@ async def test_database_persistence():
         await asyncio.sleep(1)
         
         # Run data workflows
-        print("\n6. Running data workflows...")
+        print("\n6. Running data workflow...")
         handles = []
         for i in range(5):
             handle = await client.start_workflow(

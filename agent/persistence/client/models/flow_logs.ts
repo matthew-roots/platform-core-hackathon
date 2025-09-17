@@ -455,7 +455,7 @@ export type flow_logsCreateInput = {
   trace_id?: string | null
   created_at?: Date | string
   flow_executions?: Prisma.FlowExecutionCreateNestedOneWithoutFlow_logsInput
-  flows?: Prisma.FlowCreateNestedOneWithoutFlowLogsInput
+  flows?: Prisma.FlowCreateNestedOneWithoutFlow_logsInput
   step_executions?: Prisma.StepExecutionCreateNestedOneWithoutFlow_logsInput
 }
 
@@ -499,7 +499,7 @@ export type flow_logsUpdateInput = {
   trace_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   flow_executions?: Prisma.FlowExecutionUpdateOneWithoutFlow_logsNestedInput
-  flows?: Prisma.FlowUpdateOneWithoutFlowLogsNestedInput
+  flows?: Prisma.FlowUpdateOneWithoutFlow_logsNestedInput
   step_executions?: Prisma.StepExecutionUpdateOneWithoutFlow_logsNestedInput
 }
 
@@ -835,7 +835,7 @@ export type flow_logsCreateWithoutFlow_executionsInput = {
   span_id?: string | null
   trace_id?: string | null
   created_at?: Date | string
-  flows?: Prisma.FlowCreateNestedOneWithoutFlowLogsInput
+  flows?: Prisma.FlowCreateNestedOneWithoutFlow_logsInput
   step_executions?: Prisma.StepExecutionCreateNestedOneWithoutFlow_logsInput
 }
 
@@ -929,7 +929,7 @@ export type flow_logsCreateWithoutStep_executionsInput = {
   trace_id?: string | null
   created_at?: Date | string
   flow_executions?: Prisma.FlowExecutionCreateNestedOneWithoutFlow_logsInput
-  flows?: Prisma.FlowCreateNestedOneWithoutFlowLogsInput
+  flows?: Prisma.FlowCreateNestedOneWithoutFlow_logsInput
 }
 
 export type flow_logsUncheckedCreateWithoutStep_executionsInput = {
@@ -1085,7 +1085,7 @@ export type flow_logsUpdateWithoutFlow_executionsInput = {
   span_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   trace_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  flows?: Prisma.FlowUpdateOneWithoutFlowLogsNestedInput
+  flows?: Prisma.FlowUpdateOneWithoutFlow_logsNestedInput
   step_executions?: Prisma.StepExecutionUpdateOneWithoutFlow_logsNestedInput
 }
 
@@ -1170,7 +1170,7 @@ export type flow_logsUpdateWithoutStep_executionsInput = {
   trace_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   flow_executions?: Prisma.FlowExecutionUpdateOneWithoutFlow_logsNestedInput
-  flows?: Prisma.FlowUpdateOneWithoutFlowLogsNestedInput
+  flows?: Prisma.FlowUpdateOneWithoutFlow_logsNestedInput
 }
 
 export type flow_logsUncheckedUpdateWithoutStep_executionsInput = {

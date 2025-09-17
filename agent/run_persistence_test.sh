@@ -102,7 +102,7 @@ echo -e "\n${YELLOW}2. Starting Temporal server...${NC}"
 
 if ! check_process "temporal server"; then
     echo "Starting Temporal dev server..."
-    cd /Users/peteraleksa/repos/platform-core
+    cd /Users/peteraleksa/repos/platform-core/services
     make temporal &
     TEMPORAL_PID=$!
     wait_for_service "Temporal" "temporal operator namespace list 2>/dev/null | grep -q default"
@@ -114,8 +114,19 @@ fi
 echo -e "\n${YELLOW}3. Starting Encore dev server...${NC}"
 
 if ! check_process "encore run"; then
-    echo "Starting Encore dev server..."
+    echo "Preparing Encore services..."
     cd /Users/peteraleksa/repos/platform-core/services
+    
+    # Generate Prisma client for services
+    echo "Generating Prisma client for services..."
+    if ! npx prisma generate; then
+        echo -e "${RED}✗ Prisma client generation failed for services${NC}"
+        echo -e "${RED}  Cannot continue without Prisma client${NC}"
+        exit 1
+    fi
+    echo -e "${GREEN}✓ Prisma client generated for services${NC}"
+    
+    echo "Starting Encore dev server..."
     make dev &
     ENCORE_PID=$!
     # Wait for Encore to be ready (check if port 4000 is listening)
@@ -128,9 +139,37 @@ fi
 echo -e "\n${YELLOW}4. Starting TypeScript Persistence Worker...${NC}"
 
 if ! check_process "persistence-worker"; then
-    echo "Starting TypeScript persistence worker..."
+    echo "Preparing TypeScript persistence worker..."
     cd /Users/peteraleksa/repos/platform-core/agent/persistence
     
+    # Copy schema from services and generate Prisma client
+    echo "Copying schema from services..."
+    cp /Users/peteraleksa/repos/platform-core/services/db/schema.prisma ./schema.prisma
+    
+    # Remove the dbml generator block (lines 6-10 in the original schema)
+    echo "Removing dbml generator from schema..."
+    sed -i.bak '/generator dbml {/,/^}/d' schema.prisma
+    rm schema.prisma.bak
+    
+    # Generate Prisma client
+    echo "Generating Prisma client..."
+    if ! npx prisma generate; then
+        echo -e "${RED}✗ Prisma client generation failed${NC}"
+        echo -e "${RED}  Cannot continue without Prisma client${NC}"
+        exit 1
+    fi
+    echo -e "${GREEN}✓ Prisma client generated${NC}"
+    
+    # Build the TypeScript code first to ensure we have the latest changes
+    echo "Building TypeScript code..."
+    if ! npm run build; then
+        echo -e "${RED}✗ TypeScript build failed${NC}"
+        echo -e "${RED}  Cannot continue without successful build${NC}"
+        exit 1
+    fi
+    echo -e "${GREEN}✓ TypeScript build successful${NC}"
+    
+    echo "Starting TypeScript persistence worker..."
     # Check if we have a Node.js/TypeScript runner available
     # Export DATABASE_URL for Encore's PostgreSQL
     export DATABASE_URL="postgresql://2w9a6:local@127.0.0.1:9500/core?sslmode=disable"

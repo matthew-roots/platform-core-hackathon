@@ -32,7 +32,7 @@ async def get_seeded_test_data() -> Tuple[str, str]:
     cursor = conn.cursor()
     
     # Get the specific test flow created by the seeder (which has valid foreign keys)
-    cursor.execute("SELECT id, tenant_id FROM workflows.flows WHERE name = 'test-persistence-flow' LIMIT 1")
+    cursor.execute("SELECT id, tenant_id FROM workflow.flows WHERE name = 'test-persistence-flow' LIMIT 1")
     flow_result = cursor.fetchone()
     if not flow_result:
         raise Exception("No flows found in database. Run database seeding first.")
@@ -47,7 +47,7 @@ async def get_seeded_test_data() -> Tuple[str, str]:
 
 @activity.defn
 async def generate_test_data(name: str) -> str:
-    """Simple activity for test workflows."""
+    """Simple activity for test workflow."""
     await asyncio.sleep(0.1)
     return f"Processed: {name}"
 
@@ -77,7 +77,7 @@ class TestDataWorkflow:
             # Items for work_items table
             "items": [
                 {
-                    "id": f"item-{dataset_name}-1",
+                    "id": str(workflow.uuid4()),
                     "tenantId": tenant_id,
                     "flowExecutionId": flow_execution_id,
                     "externalId": f"ext-{dataset_name}-1",
@@ -90,7 +90,7 @@ class TestDataWorkflow:
                     }
                 },
                 {
-                    "id": f"item-{dataset_name}-2",
+                    "id": str(workflow.uuid4()),
                     "tenantId": tenant_id,
                     "flowExecutionId": flow_execution_id,
                     "externalId": f"ext-{dataset_name}-2",
@@ -105,8 +105,8 @@ class TestDataWorkflow:
             # Documents for documents table
             "documents": [
                 {
-                    "id": f"doc-{dataset_name}-1",
-                    "itemId": f"item-{dataset_name}-1",
+                    "id": str(workflow.uuid4()),
+                    "itemId": None,  # No longer linking to specific item since IDs are now UUIDs
                     "tenantId": tenant_id,
                     "flowExecutionId": flow_execution_id,
                     "type": "pdf",
@@ -123,8 +123,8 @@ class TestDataWorkflow:
             # Fields for fields table
             "fields": [
                 {
-                    "id": f"field-{dataset_name}-1",
-                    "documentId": f"doc-{dataset_name}-1",
+                    "id": str(workflow.uuid4()),
+                    "documentId": None,  # No longer linking to specific document since IDs are now UUIDs
                     "tenantId": tenant_id,
                     "flowExecutionId": flow_execution_id,
                     "name": "invoice_number",
@@ -309,7 +309,7 @@ async def run_production_persistence_test(persistence_handle=None):
         await asyncio.sleep(2)
         
         # Run data workflows
-        print("\n6. Running test data workflows...")
+        print("\n6. Running test data workflow...")
         # Get dynamic seeded IDs from the database
         test_tenant_id, test_flow_id = await get_seeded_test_data()
         for i in range(3):

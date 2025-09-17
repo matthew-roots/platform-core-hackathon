@@ -198,7 +198,7 @@ async def test_with_real_server():
             await asyncio.sleep(1)
             
             # Run entity producer workflows
-            print("\n6. Running entity producer workflows...")
+            print("\n6. Running entity producer workflow...")
             handles = []
             for i in range(3):
                 handle = await client.start_workflow(

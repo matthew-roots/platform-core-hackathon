@@ -31,11 +31,11 @@ export class FlowSeeder extends BaseSeeder {
         data: {
           id: "2f96fac5-b95b-43dd-883a-339cb4311eb9", // Fixed valid UUID for testing
           tenantId: tenant.id,
+          projectTenantId: tenant.id,
           projectId: project.id,
           name: "test-persistence-flow",
           description: "Test flow for persistence testing",
           version: "1.0.0",
-          status: "active",
           specification: {
             id: "test-persistence-flow",
             name: "Test Persistence Flow",
@@ -160,11 +160,11 @@ export class FlowSeeder extends BaseSeeder {
       data: {
         id: this.generateUUID(),
         tenantId: project.tenantId,
+        projectTenantId: project.tenantId,
         projectId: project.id,
         name: flowName,
         description: faker.lorem.sentence(),
         version: version,
-        status: faker.helpers.arrayElement(['active', 'inactive', 'draft', 'archived']),
         specification: specification,
         createdBy: this.generateUUID(),
         createdAt: faker.date.past(),

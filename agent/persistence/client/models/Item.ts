@@ -19,92 +19,148 @@ export type ItemModel = runtime.Types.Result.DefaultSelection<Prisma.$ItemPayloa
 
 export type AggregateItem = {
   _count: ItemCountAggregateOutputType | null
+  _avg: ItemAvgAggregateOutputType | null
+  _sum: ItemSumAggregateOutputType | null
   _min: ItemMinAggregateOutputType | null
   _max: ItemMaxAggregateOutputType | null
+}
+
+export type ItemAvgAggregateOutputType = {
+  displayId: number | null
+}
+
+export type ItemSumAggregateOutputType = {
+  displayId: number | null
 }
 
 export type ItemMinAggregateOutputType = {
   id: string | null
   tenantId: string | null
+  orgId: string | null
   flowExecutionId: string | null
   stepExecutionId: string | null
+  displayId: number | null
+  projectId: string | null
+  assignedTo: string | null
+  assignedBy: string | null
+  lastUpdatedBy: string | null
   externalId: string | null
   type: string | null
-  status: string | null
+  status: $Enums.ItemStatus | null
   createdAt: Date | null
   updatedAt: Date | null
   processedAt: Date | null
+  deletedAt: Date | null
 }
 
 export type ItemMaxAggregateOutputType = {
   id: string | null
   tenantId: string | null
+  orgId: string | null
   flowExecutionId: string | null
   stepExecutionId: string | null
+  displayId: number | null
+  projectId: string | null
+  assignedTo: string | null
+  assignedBy: string | null
+  lastUpdatedBy: string | null
   externalId: string | null
   type: string | null
-  status: string | null
+  status: $Enums.ItemStatus | null
   createdAt: Date | null
   updatedAt: Date | null
   processedAt: Date | null
+  deletedAt: Date | null
 }
 
 export type ItemCountAggregateOutputType = {
   id: number
   tenantId: number
+  orgId: number
   flowExecutionId: number
   stepExecutionId: number
+  displayId: number
+  projectId: number
+  assignedTo: number
+  assignedBy: number
+  lastUpdatedBy: number
   externalId: number
   type: number
   status: number
-  data: number
-  metadata: number
   createdAt: number
   updatedAt: number
   processedAt: number
+  deletedAt: number
   _all: number
 }
 
 
+export type ItemAvgAggregateInputType = {
+  displayId?: true
+}
+
+export type ItemSumAggregateInputType = {
+  displayId?: true
+}
+
 export type ItemMinAggregateInputType = {
   id?: true
   tenantId?: true
+  orgId?: true
   flowExecutionId?: true
   stepExecutionId?: true
+  displayId?: true
+  projectId?: true
+  assignedTo?: true
+  assignedBy?: true
+  lastUpdatedBy?: true
   externalId?: true
   type?: true
   status?: true
   createdAt?: true
   updatedAt?: true
   processedAt?: true
+  deletedAt?: true
 }
 
 export type ItemMaxAggregateInputType = {
   id?: true
   tenantId?: true
+  orgId?: true
   flowExecutionId?: true
   stepExecutionId?: true
+  displayId?: true
+  projectId?: true
+  assignedTo?: true
+  assignedBy?: true
+  lastUpdatedBy?: true
   externalId?: true
   type?: true
   status?: true
   createdAt?: true
   updatedAt?: true
   processedAt?: true
+  deletedAt?: true
 }
 
 export type ItemCountAggregateInputType = {
   id?: true
   tenantId?: true
+  orgId?: true
   flowExecutionId?: true
   stepExecutionId?: true
+  displayId?: true
+  projectId?: true
+  assignedTo?: true
+  assignedBy?: true
+  lastUpdatedBy?: true
   externalId?: true
   type?: true
   status?: true
-  data?: true
-  metadata?: true
   createdAt?: true
   updatedAt?: true
   processedAt?: true
+  deletedAt?: true
   _all?: true
 }
 
@@ -146,6 +202,18 @@ export type ItemAggregateArgs<ExtArgs extends runtime.Types.Extensions.InternalA
   /**
    * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
    * 
+   * Select which fields to average
+  **/
+  _avg?: ItemAvgAggregateInputType
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+   * 
+   * Select which fields to sum
+  **/
+  _sum?: ItemSumAggregateInputType
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+   * 
    * Select which fields to find the minimum value
   **/
   _min?: ItemMinAggregateInputType
@@ -176,6 +244,8 @@ export type ItemGroupByArgs<ExtArgs extends runtime.Types.Extensions.InternalArg
   take?: number
   skip?: number
   _count?: ItemCountAggregateInputType | true
+  _avg?: ItemAvgAggregateInputType
+  _sum?: ItemSumAggregateInputType
   _min?: ItemMinAggregateInputType
   _max?: ItemMaxAggregateInputType
 }
@@ -183,17 +253,24 @@ export type ItemGroupByArgs<ExtArgs extends runtime.Types.Extensions.InternalArg
 export type ItemGroupByOutputType = {
   id: string
   tenantId: string
+  orgId: string
   flowExecutionId: string
   stepExecutionId: string | null
+  displayId: number
+  projectId: string
+  assignedTo: string
+  assignedBy: string
+  lastUpdatedBy: string
   externalId: string | null
-  type: string
-  status: string
-  data: runtime.JsonValue
-  metadata: runtime.JsonValue | null
+  type: string | null
+  status: $Enums.ItemStatus
   createdAt: Date
   updatedAt: Date
   processedAt: Date | null
+  deletedAt: Date | null
   _count: ItemCountAggregateOutputType | null
+  _avg: ItemAvgAggregateOutputType | null
+  _sum: ItemSumAggregateOutputType | null
   _min: ItemMinAggregateOutputType | null
   _max: ItemMaxAggregateOutputType | null
 }
@@ -219,83 +296,126 @@ export type ItemWhereInput = {
   NOT?: Prisma.ItemWhereInput | Prisma.ItemWhereInput[]
   id?: Prisma.UuidFilter<"Item"> | string
   tenantId?: Prisma.UuidFilter<"Item"> | string
+  orgId?: Prisma.UuidFilter<"Item"> | string
   flowExecutionId?: Prisma.UuidFilter<"Item"> | string
   stepExecutionId?: Prisma.UuidNullableFilter<"Item"> | string | null
+  displayId?: Prisma.IntFilter<"Item"> | number
+  projectId?: Prisma.UuidFilter<"Item"> | string
+  assignedTo?: Prisma.UuidFilter<"Item"> | string
+  assignedBy?: Prisma.UuidFilter<"Item"> | string
+  lastUpdatedBy?: Prisma.UuidFilter<"Item"> | string
   externalId?: Prisma.StringNullableFilter<"Item"> | string | null
-  type?: Prisma.StringFilter<"Item"> | string
-  status?: Prisma.StringFilter<"Item"> | string
-  data?: Prisma.JsonFilter<"Item">
-  metadata?: Prisma.JsonNullableFilter<"Item">
+  type?: Prisma.StringNullableFilter<"Item"> | string | null
+  status?: Prisma.EnumItemStatusFilter<"Item"> | $Enums.ItemStatus
   createdAt?: Prisma.DateTimeFilter<"Item"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Item"> | Date | string
   processedAt?: Prisma.DateTimeNullableFilter<"Item"> | Date | string | null
+  deletedAt?: Prisma.DateTimeNullableFilter<"Item"> | Date | string | null
   tenant?: Prisma.XOR<Prisma.TenantScalarRelationFilter, Prisma.TenantWhereInput>
   flowExecution?: Prisma.XOR<Prisma.FlowExecutionScalarRelationFilter, Prisma.FlowExecutionWhereInput>
   stepExecution?: Prisma.XOR<Prisma.StepExecutionNullableScalarRelationFilter, Prisma.StepExecutionWhereInput> | null
   documents?: Prisma.DocumentListRelationFilter
   artifacts?: Prisma.ArtifactListRelationFilter
+  project?: Prisma.XOR<Prisma.ProjectScalarRelationFilter, Prisma.ProjectWhereInput>
+  assignedToUser?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
+  assignedByUser?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
+  lastUpdatedByUser?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
+  Organization?: Prisma.XOR<Prisma.OrgScalarRelationFilter, Prisma.OrgWhereInput>
+  tags?: Prisma.ItemTagListRelationFilter
+  File?: Prisma.FileListRelationFilter
 }
 
 export type ItemOrderByWithRelationInput = {
   id?: Prisma.SortOrder
   tenantId?: Prisma.SortOrder
+  orgId?: Prisma.SortOrder
   flowExecutionId?: Prisma.SortOrder
   stepExecutionId?: Prisma.SortOrderInput | Prisma.SortOrder
+  displayId?: Prisma.SortOrder
+  projectId?: Prisma.SortOrder
+  assignedTo?: Prisma.SortOrder
+  assignedBy?: Prisma.SortOrder
+  lastUpdatedBy?: Prisma.SortOrder
   externalId?: Prisma.SortOrderInput | Prisma.SortOrder
-  type?: Prisma.SortOrder
+  type?: Prisma.SortOrderInput | Prisma.SortOrder
   status?: Prisma.SortOrder
-  data?: Prisma.SortOrder
-  metadata?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   processedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  deletedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   tenant?: Prisma.TenantOrderByWithRelationInput
   flowExecution?: Prisma.FlowExecutionOrderByWithRelationInput
   stepExecution?: Prisma.StepExecutionOrderByWithRelationInput
   documents?: Prisma.DocumentOrderByRelationAggregateInput
   artifacts?: Prisma.ArtifactOrderByRelationAggregateInput
+  project?: Prisma.ProjectOrderByWithRelationInput
+  assignedToUser?: Prisma.UserOrderByWithRelationInput
+  assignedByUser?: Prisma.UserOrderByWithRelationInput
+  lastUpdatedByUser?: Prisma.UserOrderByWithRelationInput
+  Organization?: Prisma.OrgOrderByWithRelationInput
+  tags?: Prisma.ItemTagOrderByRelationAggregateInput
+  File?: Prisma.FileOrderByRelationAggregateInput
 }
 
 export type ItemWhereUniqueInput = Prisma.AtLeast<{
   id?: string
-  item_tenant_external_unique?: Prisma.ItemItem_tenant_external_uniqueCompoundUniqueInput
+  itemId?: Prisma.ItemItemIdCompoundUniqueInput
   AND?: Prisma.ItemWhereInput | Prisma.ItemWhereInput[]
   OR?: Prisma.ItemWhereInput[]
   NOT?: Prisma.ItemWhereInput | Prisma.ItemWhereInput[]
   tenantId?: Prisma.UuidFilter<"Item"> | string
+  orgId?: Prisma.UuidFilter<"Item"> | string
   flowExecutionId?: Prisma.UuidFilter<"Item"> | string
   stepExecutionId?: Prisma.UuidNullableFilter<"Item"> | string | null
+  displayId?: Prisma.IntFilter<"Item"> | number
+  projectId?: Prisma.UuidFilter<"Item"> | string
+  assignedTo?: Prisma.UuidFilter<"Item"> | string
+  assignedBy?: Prisma.UuidFilter<"Item"> | string
+  lastUpdatedBy?: Prisma.UuidFilter<"Item"> | string
   externalId?: Prisma.StringNullableFilter<"Item"> | string | null
-  type?: Prisma.StringFilter<"Item"> | string
-  status?: Prisma.StringFilter<"Item"> | string
-  data?: Prisma.JsonFilter<"Item">
-  metadata?: Prisma.JsonNullableFilter<"Item">
+  type?: Prisma.StringNullableFilter<"Item"> | string | null
+  status?: Prisma.EnumItemStatusFilter<"Item"> | $Enums.ItemStatus
   createdAt?: Prisma.DateTimeFilter<"Item"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Item"> | Date | string
   processedAt?: Prisma.DateTimeNullableFilter<"Item"> | Date | string | null
+  deletedAt?: Prisma.DateTimeNullableFilter<"Item"> | Date | string | null
   tenant?: Prisma.XOR<Prisma.TenantScalarRelationFilter, Prisma.TenantWhereInput>
   flowExecution?: Prisma.XOR<Prisma.FlowExecutionScalarRelationFilter, Prisma.FlowExecutionWhereInput>
   stepExecution?: Prisma.XOR<Prisma.StepExecutionNullableScalarRelationFilter, Prisma.StepExecutionWhereInput> | null
   documents?: Prisma.DocumentListRelationFilter
   artifacts?: Prisma.ArtifactListRelationFilter
-}, "id" | "item_tenant_external_unique">
+  project?: Prisma.XOR<Prisma.ProjectScalarRelationFilter, Prisma.ProjectWhereInput>
+  assignedToUser?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
+  assignedByUser?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
+  lastUpdatedByUser?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
+  Organization?: Prisma.XOR<Prisma.OrgScalarRelationFilter, Prisma.OrgWhereInput>
+  tags?: Prisma.ItemTagListRelationFilter
+  File?: Prisma.FileListRelationFilter
+}, "itemId" | "id">
 
 export type ItemOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
   tenantId?: Prisma.SortOrder
+  orgId?: Prisma.SortOrder
   flowExecutionId?: Prisma.SortOrder
   stepExecutionId?: Prisma.SortOrderInput | Prisma.SortOrder
+  displayId?: Prisma.SortOrder
+  projectId?: Prisma.SortOrder
+  assignedTo?: Prisma.SortOrder
+  assignedBy?: Prisma.SortOrder
+  lastUpdatedBy?: Prisma.SortOrder
   externalId?: Prisma.SortOrderInput | Prisma.SortOrder
-  type?: Prisma.SortOrder
+  type?: Prisma.SortOrderInput | Prisma.SortOrder
   status?: Prisma.SortOrder
-  data?: Prisma.SortOrder
-  metadata?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   processedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  deletedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   _count?: Prisma.ItemCountOrderByAggregateInput
+  _avg?: Prisma.ItemAvgOrderByAggregateInput
   _max?: Prisma.ItemMaxOrderByAggregateInput
   _min?: Prisma.ItemMinOrderByAggregateInput
+  _sum?: Prisma.ItemSumOrderByAggregateInput
 }
 
 export type ItemScalarWhereWithAggregatesInput = {
@@ -304,126 +424,169 @@ export type ItemScalarWhereWithAggregatesInput = {
   NOT?: Prisma.ItemScalarWhereWithAggregatesInput | Prisma.ItemScalarWhereWithAggregatesInput[]
   id?: Prisma.UuidWithAggregatesFilter<"Item"> | string
   tenantId?: Prisma.UuidWithAggregatesFilter<"Item"> | string
+  orgId?: Prisma.UuidWithAggregatesFilter<"Item"> | string
   flowExecutionId?: Prisma.UuidWithAggregatesFilter<"Item"> | string
   stepExecutionId?: Prisma.UuidNullableWithAggregatesFilter<"Item"> | string | null
+  displayId?: Prisma.IntWithAggregatesFilter<"Item"> | number
+  projectId?: Prisma.UuidWithAggregatesFilter<"Item"> | string
+  assignedTo?: Prisma.UuidWithAggregatesFilter<"Item"> | string
+  assignedBy?: Prisma.UuidWithAggregatesFilter<"Item"> | string
+  lastUpdatedBy?: Prisma.UuidWithAggregatesFilter<"Item"> | string
   externalId?: Prisma.StringNullableWithAggregatesFilter<"Item"> | string | null
-  type?: Prisma.StringWithAggregatesFilter<"Item"> | string
-  status?: Prisma.StringWithAggregatesFilter<"Item"> | string
-  data?: Prisma.JsonWithAggregatesFilter<"Item">
-  metadata?: Prisma.JsonNullableWithAggregatesFilter<"Item">
+  type?: Prisma.StringNullableWithAggregatesFilter<"Item"> | string | null
+  status?: Prisma.EnumItemStatusWithAggregatesFilter<"Item"> | $Enums.ItemStatus
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Item"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Item"> | Date | string
   processedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Item"> | Date | string | null
+  deletedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Item"> | Date | string | null
 }
 
 export type ItemCreateInput = {
   id?: string
+  displayId: number
   externalId?: string | null
-  type: string
-  status?: string
-  data: Prisma.JsonNullValueInput | runtime.InputJsonValue
-  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  type?: string | null
+  status: $Enums.ItemStatus
   createdAt?: Date | string
   updatedAt?: Date | string
   processedAt?: Date | string | null
+  deletedAt?: Date | string | null
   tenant: Prisma.TenantCreateNestedOneWithoutItemsInput
   flowExecution: Prisma.FlowExecutionCreateNestedOneWithoutItemsInput
   stepExecution?: Prisma.StepExecutionCreateNestedOneWithoutItemsInput
   documents?: Prisma.DocumentCreateNestedManyWithoutItemInput
   artifacts?: Prisma.ArtifactCreateNestedManyWithoutItemInput
+  project: Prisma.ProjectCreateNestedOneWithoutItemsInput
+  assignedToUser: Prisma.UserCreateNestedOneWithoutItemsAssignedToInput
+  assignedByUser: Prisma.UserCreateNestedOneWithoutItemsAssignedByInput
+  lastUpdatedByUser: Prisma.UserCreateNestedOneWithoutItemsLastUpdatedByInput
+  Organization: Prisma.OrgCreateNestedOneWithoutItemInput
+  tags?: Prisma.ItemTagCreateNestedManyWithoutItemInput
+  File?: Prisma.FileCreateNestedManyWithoutItemInput
 }
 
 export type ItemUncheckedCreateInput = {
   id?: string
   tenantId: string
+  orgId: string
   flowExecutionId: string
   stepExecutionId?: string | null
+  displayId: number
+  projectId: string
+  assignedTo: string
+  assignedBy: string
+  lastUpdatedBy: string
   externalId?: string | null
-  type: string
-  status?: string
-  data: Prisma.JsonNullValueInput | runtime.InputJsonValue
-  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  type?: string | null
+  status: $Enums.ItemStatus
   createdAt?: Date | string
   updatedAt?: Date | string
   processedAt?: Date | string | null
+  deletedAt?: Date | string | null
   documents?: Prisma.DocumentUncheckedCreateNestedManyWithoutItemInput
   artifacts?: Prisma.ArtifactUncheckedCreateNestedManyWithoutItemInput
+  tags?: Prisma.ItemTagUncheckedCreateNestedManyWithoutItemInput
+  File?: Prisma.FileUncheckedCreateNestedManyWithoutItemInput
 }
 
 export type ItemUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  displayId?: Prisma.IntFieldUpdateOperationsInput | number
   externalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  type?: Prisma.StringFieldUpdateOperationsInput | string
-  status?: Prisma.StringFieldUpdateOperationsInput | string
-  data?: Prisma.JsonNullValueInput | runtime.InputJsonValue
-  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  type?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumItemStatusFieldUpdateOperationsInput | $Enums.ItemStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   processedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   tenant?: Prisma.TenantUpdateOneRequiredWithoutItemsNestedInput
   flowExecution?: Prisma.FlowExecutionUpdateOneRequiredWithoutItemsNestedInput
   stepExecution?: Prisma.StepExecutionUpdateOneWithoutItemsNestedInput
   documents?: Prisma.DocumentUpdateManyWithoutItemNestedInput
   artifacts?: Prisma.ArtifactUpdateManyWithoutItemNestedInput
+  project?: Prisma.ProjectUpdateOneRequiredWithoutItemsNestedInput
+  assignedToUser?: Prisma.UserUpdateOneRequiredWithoutItemsAssignedToNestedInput
+  assignedByUser?: Prisma.UserUpdateOneRequiredWithoutItemsAssignedByNestedInput
+  lastUpdatedByUser?: Prisma.UserUpdateOneRequiredWithoutItemsLastUpdatedByNestedInput
+  Organization?: Prisma.OrgUpdateOneRequiredWithoutItemNestedInput
+  tags?: Prisma.ItemTagUpdateManyWithoutItemNestedInput
+  File?: Prisma.FileUpdateManyWithoutItemNestedInput
 }
 
 export type ItemUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   tenantId?: Prisma.StringFieldUpdateOperationsInput | string
+  orgId?: Prisma.StringFieldUpdateOperationsInput | string
   flowExecutionId?: Prisma.StringFieldUpdateOperationsInput | string
   stepExecutionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  displayId?: Prisma.IntFieldUpdateOperationsInput | number
+  projectId?: Prisma.StringFieldUpdateOperationsInput | string
+  assignedTo?: Prisma.StringFieldUpdateOperationsInput | string
+  assignedBy?: Prisma.StringFieldUpdateOperationsInput | string
+  lastUpdatedBy?: Prisma.StringFieldUpdateOperationsInput | string
   externalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  type?: Prisma.StringFieldUpdateOperationsInput | string
-  status?: Prisma.StringFieldUpdateOperationsInput | string
-  data?: Prisma.JsonNullValueInput | runtime.InputJsonValue
-  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  type?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumItemStatusFieldUpdateOperationsInput | $Enums.ItemStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   processedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   documents?: Prisma.DocumentUncheckedUpdateManyWithoutItemNestedInput
   artifacts?: Prisma.ArtifactUncheckedUpdateManyWithoutItemNestedInput
+  tags?: Prisma.ItemTagUncheckedUpdateManyWithoutItemNestedInput
+  File?: Prisma.FileUncheckedUpdateManyWithoutItemNestedInput
 }
 
 export type ItemCreateManyInput = {
   id?: string
   tenantId: string
+  orgId: string
   flowExecutionId: string
   stepExecutionId?: string | null
+  displayId: number
+  projectId: string
+  assignedTo: string
+  assignedBy: string
+  lastUpdatedBy: string
   externalId?: string | null
-  type: string
-  status?: string
-  data: Prisma.JsonNullValueInput | runtime.InputJsonValue
-  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  type?: string | null
+  status: $Enums.ItemStatus
   createdAt?: Date | string
   updatedAt?: Date | string
   processedAt?: Date | string | null
+  deletedAt?: Date | string | null
 }
 
 export type ItemUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  displayId?: Prisma.IntFieldUpdateOperationsInput | number
   externalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  type?: Prisma.StringFieldUpdateOperationsInput | string
-  status?: Prisma.StringFieldUpdateOperationsInput | string
-  data?: Prisma.JsonNullValueInput | runtime.InputJsonValue
-  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  type?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumItemStatusFieldUpdateOperationsInput | $Enums.ItemStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   processedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 export type ItemUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   tenantId?: Prisma.StringFieldUpdateOperationsInput | string
+  orgId?: Prisma.StringFieldUpdateOperationsInput | string
   flowExecutionId?: Prisma.StringFieldUpdateOperationsInput | string
   stepExecutionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  displayId?: Prisma.IntFieldUpdateOperationsInput | number
+  projectId?: Prisma.StringFieldUpdateOperationsInput | string
+  assignedTo?: Prisma.StringFieldUpdateOperationsInput | string
+  assignedBy?: Prisma.StringFieldUpdateOperationsInput | string
+  lastUpdatedBy?: Prisma.StringFieldUpdateOperationsInput | string
   externalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  type?: Prisma.StringFieldUpdateOperationsInput | string
-  status?: Prisma.StringFieldUpdateOperationsInput | string
-  data?: Prisma.JsonNullValueInput | runtime.InputJsonValue
-  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  type?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumItemStatusFieldUpdateOperationsInput | $Enums.ItemStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   processedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 export type ItemListRelationFilter = {
@@ -436,50 +599,82 @@ export type ItemOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
 }
 
-export type ItemItem_tenant_external_uniqueCompoundUniqueInput = {
+export type ItemNullableScalarRelationFilter = {
+  is?: Prisma.ItemWhereInput | null
+  isNot?: Prisma.ItemWhereInput | null
+}
+
+export type ItemItemIdCompoundUniqueInput = {
   tenantId: string
-  externalId: string
+  id: string
 }
 
 export type ItemCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   tenantId?: Prisma.SortOrder
+  orgId?: Prisma.SortOrder
   flowExecutionId?: Prisma.SortOrder
   stepExecutionId?: Prisma.SortOrder
+  displayId?: Prisma.SortOrder
+  projectId?: Prisma.SortOrder
+  assignedTo?: Prisma.SortOrder
+  assignedBy?: Prisma.SortOrder
+  lastUpdatedBy?: Prisma.SortOrder
   externalId?: Prisma.SortOrder
   type?: Prisma.SortOrder
   status?: Prisma.SortOrder
-  data?: Prisma.SortOrder
-  metadata?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   processedAt?: Prisma.SortOrder
+  deletedAt?: Prisma.SortOrder
+}
+
+export type ItemAvgOrderByAggregateInput = {
+  displayId?: Prisma.SortOrder
 }
 
 export type ItemMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
   tenantId?: Prisma.SortOrder
+  orgId?: Prisma.SortOrder
   flowExecutionId?: Prisma.SortOrder
   stepExecutionId?: Prisma.SortOrder
+  displayId?: Prisma.SortOrder
+  projectId?: Prisma.SortOrder
+  assignedTo?: Prisma.SortOrder
+  assignedBy?: Prisma.SortOrder
+  lastUpdatedBy?: Prisma.SortOrder
   externalId?: Prisma.SortOrder
   type?: Prisma.SortOrder
   status?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   processedAt?: Prisma.SortOrder
+  deletedAt?: Prisma.SortOrder
 }
 
 export type ItemMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
   tenantId?: Prisma.SortOrder
+  orgId?: Prisma.SortOrder
   flowExecutionId?: Prisma.SortOrder
   stepExecutionId?: Prisma.SortOrder
+  displayId?: Prisma.SortOrder
+  projectId?: Prisma.SortOrder
+  assignedTo?: Prisma.SortOrder
+  assignedBy?: Prisma.SortOrder
+  lastUpdatedBy?: Prisma.SortOrder
   externalId?: Prisma.SortOrder
   type?: Prisma.SortOrder
   status?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   processedAt?: Prisma.SortOrder
+  deletedAt?: Prisma.SortOrder
+}
+
+export type ItemSumOrderByAggregateInput = {
+  displayId?: Prisma.SortOrder
 }
 
 export type ItemScalarRelationFilter = {
@@ -487,9 +682,172 @@ export type ItemScalarRelationFilter = {
   isNot?: Prisma.ItemWhereInput
 }
 
-export type ItemNullableScalarRelationFilter = {
-  is?: Prisma.ItemWhereInput | null
-  isNot?: Prisma.ItemWhereInput | null
+export type ItemCreateNestedManyWithoutAssignedToUserInput = {
+  create?: Prisma.XOR<Prisma.ItemCreateWithoutAssignedToUserInput, Prisma.ItemUncheckedCreateWithoutAssignedToUserInput> | Prisma.ItemCreateWithoutAssignedToUserInput[] | Prisma.ItemUncheckedCreateWithoutAssignedToUserInput[]
+  connectOrCreate?: Prisma.ItemCreateOrConnectWithoutAssignedToUserInput | Prisma.ItemCreateOrConnectWithoutAssignedToUserInput[]
+  createMany?: Prisma.ItemCreateManyAssignedToUserInputEnvelope
+  connect?: Prisma.ItemWhereUniqueInput | Prisma.ItemWhereUniqueInput[]
+}
+
+export type ItemCreateNestedManyWithoutAssignedByUserInput = {
+  create?: Prisma.XOR<Prisma.ItemCreateWithoutAssignedByUserInput, Prisma.ItemUncheckedCreateWithoutAssignedByUserInput> | Prisma.ItemCreateWithoutAssignedByUserInput[] | Prisma.ItemUncheckedCreateWithoutAssignedByUserInput[]
+  connectOrCreate?: Prisma.ItemCreateOrConnectWithoutAssignedByUserInput | Prisma.ItemCreateOrConnectWithoutAssignedByUserInput[]
+  createMany?: Prisma.ItemCreateManyAssignedByUserInputEnvelope
+  connect?: Prisma.ItemWhereUniqueInput | Prisma.ItemWhereUniqueInput[]
+}
+
+export type ItemCreateNestedManyWithoutLastUpdatedByUserInput = {
+  create?: Prisma.XOR<Prisma.ItemCreateWithoutLastUpdatedByUserInput, Prisma.ItemUncheckedCreateWithoutLastUpdatedByUserInput> | Prisma.ItemCreateWithoutLastUpdatedByUserInput[] | Prisma.ItemUncheckedCreateWithoutLastUpdatedByUserInput[]
+  connectOrCreate?: Prisma.ItemCreateOrConnectWithoutLastUpdatedByUserInput | Prisma.ItemCreateOrConnectWithoutLastUpdatedByUserInput[]
+  createMany?: Prisma.ItemCreateManyLastUpdatedByUserInputEnvelope
+  connect?: Prisma.ItemWhereUniqueInput | Prisma.ItemWhereUniqueInput[]
+}
+
+export type ItemUncheckedCreateNestedManyWithoutAssignedToUserInput = {
+  create?: Prisma.XOR<Prisma.ItemCreateWithoutAssignedToUserInput, Prisma.ItemUncheckedCreateWithoutAssignedToUserInput> | Prisma.ItemCreateWithoutAssignedToUserInput[] | Prisma.ItemUncheckedCreateWithoutAssignedToUserInput[]
+  connectOrCreate?: Prisma.ItemCreateOrConnectWithoutAssignedToUserInput | Prisma.ItemCreateOrConnectWithoutAssignedToUserInput[]
+  createMany?: Prisma.ItemCreateManyAssignedToUserInputEnvelope
+  connect?: Prisma.ItemWhereUniqueInput | Prisma.ItemWhereUniqueInput[]
+}
+
+export type ItemUncheckedCreateNestedManyWithoutAssignedByUserInput = {
+  create?: Prisma.XOR<Prisma.ItemCreateWithoutAssignedByUserInput, Prisma.ItemUncheckedCreateWithoutAssignedByUserInput> | Prisma.ItemCreateWithoutAssignedByUserInput[] | Prisma.ItemUncheckedCreateWithoutAssignedByUserInput[]
+  connectOrCreate?: Prisma.ItemCreateOrConnectWithoutAssignedByUserInput | Prisma.ItemCreateOrConnectWithoutAssignedByUserInput[]
+  createMany?: Prisma.ItemCreateManyAssignedByUserInputEnvelope
+  connect?: Prisma.ItemWhereUniqueInput | Prisma.ItemWhereUniqueInput[]
+}
+
+export type ItemUncheckedCreateNestedManyWithoutLastUpdatedByUserInput = {
+  create?: Prisma.XOR<Prisma.ItemCreateWithoutLastUpdatedByUserInput, Prisma.ItemUncheckedCreateWithoutLastUpdatedByUserInput> | Prisma.ItemCreateWithoutLastUpdatedByUserInput[] | Prisma.ItemUncheckedCreateWithoutLastUpdatedByUserInput[]
+  connectOrCreate?: Prisma.ItemCreateOrConnectWithoutLastUpdatedByUserInput | Prisma.ItemCreateOrConnectWithoutLastUpdatedByUserInput[]
+  createMany?: Prisma.ItemCreateManyLastUpdatedByUserInputEnvelope
+  connect?: Prisma.ItemWhereUniqueInput | Prisma.ItemWhereUniqueInput[]
+}
+
+export type ItemUpdateManyWithoutAssignedToUserNestedInput = {
+  create?: Prisma.XOR<Prisma.ItemCreateWithoutAssignedToUserInput, Prisma.ItemUncheckedCreateWithoutAssignedToUserInput> | Prisma.ItemCreateWithoutAssignedToUserInput[] | Prisma.ItemUncheckedCreateWithoutAssignedToUserInput[]
+  connectOrCreate?: Prisma.ItemCreateOrConnectWithoutAssignedToUserInput | Prisma.ItemCreateOrConnectWithoutAssignedToUserInput[]
+  upsert?: Prisma.ItemUpsertWithWhereUniqueWithoutAssignedToUserInput | Prisma.ItemUpsertWithWhereUniqueWithoutAssignedToUserInput[]
+  createMany?: Prisma.ItemCreateManyAssignedToUserInputEnvelope
+  set?: Prisma.ItemWhereUniqueInput | Prisma.ItemWhereUniqueInput[]
+  disconnect?: Prisma.ItemWhereUniqueInput | Prisma.ItemWhereUniqueInput[]
+  delete?: Prisma.ItemWhereUniqueInput | Prisma.ItemWhereUniqueInput[]
+  connect?: Prisma.ItemWhereUniqueInput | Prisma.ItemWhereUniqueInput[]
+  update?: Prisma.ItemUpdateWithWhereUniqueWithoutAssignedToUserInput | Prisma.ItemUpdateWithWhereUniqueWithoutAssignedToUserInput[]
+  updateMany?: Prisma.ItemUpdateManyWithWhereWithoutAssignedToUserInput | Prisma.ItemUpdateManyWithWhereWithoutAssignedToUserInput[]
+  deleteMany?: Prisma.ItemScalarWhereInput | Prisma.ItemScalarWhereInput[]
+}
+
+export type ItemUpdateManyWithoutAssignedByUserNestedInput = {
+  create?: Prisma.XOR<Prisma.ItemCreateWithoutAssignedByUserInput, Prisma.ItemUncheckedCreateWithoutAssignedByUserInput> | Prisma.ItemCreateWithoutAssignedByUserInput[] | Prisma.ItemUncheckedCreateWithoutAssignedByUserInput[]
+  connectOrCreate?: Prisma.ItemCreateOrConnectWithoutAssignedByUserInput | Prisma.ItemCreateOrConnectWithoutAssignedByUserInput[]
+  upsert?: Prisma.ItemUpsertWithWhereUniqueWithoutAssignedByUserInput | Prisma.ItemUpsertWithWhereUniqueWithoutAssignedByUserInput[]
+  createMany?: Prisma.ItemCreateManyAssignedByUserInputEnvelope
+  set?: Prisma.ItemWhereUniqueInput | Prisma.ItemWhereUniqueInput[]
+  disconnect?: Prisma.ItemWhereUniqueInput | Prisma.ItemWhereUniqueInput[]
+  delete?: Prisma.ItemWhereUniqueInput | Prisma.ItemWhereUniqueInput[]
+  connect?: Prisma.ItemWhereUniqueInput | Prisma.ItemWhereUniqueInput[]
+  update?: Prisma.ItemUpdateWithWhereUniqueWithoutAssignedByUserInput | Prisma.ItemUpdateWithWhereUniqueWithoutAssignedByUserInput[]
+  updateMany?: Prisma.ItemUpdateManyWithWhereWithoutAssignedByUserInput | Prisma.ItemUpdateManyWithWhereWithoutAssignedByUserInput[]
+  deleteMany?: Prisma.ItemScalarWhereInput | Prisma.ItemScalarWhereInput[]
+}
+
+export type ItemUpdateManyWithoutLastUpdatedByUserNestedInput = {
+  create?: Prisma.XOR<Prisma.ItemCreateWithoutLastUpdatedByUserInput, Prisma.ItemUncheckedCreateWithoutLastUpdatedByUserInput> | Prisma.ItemCreateWithoutLastUpdatedByUserInput[] | Prisma.ItemUncheckedCreateWithoutLastUpdatedByUserInput[]
+  connectOrCreate?: Prisma.ItemCreateOrConnectWithoutLastUpdatedByUserInput | Prisma.ItemCreateOrConnectWithoutLastUpdatedByUserInput[]
+  upsert?: Prisma.ItemUpsertWithWhereUniqueWithoutLastUpdatedByUserInput | Prisma.ItemUpsertWithWhereUniqueWithoutLastUpdatedByUserInput[]
+  createMany?: Prisma.ItemCreateManyLastUpdatedByUserInputEnvelope
+  set?: Prisma.ItemWhereUniqueInput | Prisma.ItemWhereUniqueInput[]
+  disconnect?: Prisma.ItemWhereUniqueInput | Prisma.ItemWhereUniqueInput[]
+  delete?: Prisma.ItemWhereUniqueInput | Prisma.ItemWhereUniqueInput[]
+  connect?: Prisma.ItemWhereUniqueInput | Prisma.ItemWhereUniqueInput[]
+  update?: Prisma.ItemUpdateWithWhereUniqueWithoutLastUpdatedByUserInput | Prisma.ItemUpdateWithWhereUniqueWithoutLastUpdatedByUserInput[]
+  updateMany?: Prisma.ItemUpdateManyWithWhereWithoutLastUpdatedByUserInput | Prisma.ItemUpdateManyWithWhereWithoutLastUpdatedByUserInput[]
+  deleteMany?: Prisma.ItemScalarWhereInput | Prisma.ItemScalarWhereInput[]
+}
+
+export type ItemUncheckedUpdateManyWithoutAssignedToUserNestedInput = {
+  create?: Prisma.XOR<Prisma.ItemCreateWithoutAssignedToUserInput, Prisma.ItemUncheckedCreateWithoutAssignedToUserInput> | Prisma.ItemCreateWithoutAssignedToUserInput[] | Prisma.ItemUncheckedCreateWithoutAssignedToUserInput[]
+  connectOrCreate?: Prisma.ItemCreateOrConnectWithoutAssignedToUserInput | Prisma.ItemCreateOrConnectWithoutAssignedToUserInput[]
+  upsert?: Prisma.ItemUpsertWithWhereUniqueWithoutAssignedToUserInput | Prisma.ItemUpsertWithWhereUniqueWithoutAssignedToUserInput[]
+  createMany?: Prisma.ItemCreateManyAssignedToUserInputEnvelope
+  set?: Prisma.ItemWhereUniqueInput | Prisma.ItemWhereUniqueInput[]
+  disconnect?: Prisma.ItemWhereUniqueInput | Prisma.ItemWhereUniqueInput[]
+  delete?: Prisma.ItemWhereUniqueInput | Prisma.ItemWhereUniqueInput[]
+  connect?: Prisma.ItemWhereUniqueInput | Prisma.ItemWhereUniqueInput[]
+  update?: Prisma.ItemUpdateWithWhereUniqueWithoutAssignedToUserInput | Prisma.ItemUpdateWithWhereUniqueWithoutAssignedToUserInput[]
+  updateMany?: Prisma.ItemUpdateManyWithWhereWithoutAssignedToUserInput | Prisma.ItemUpdateManyWithWhereWithoutAssignedToUserInput[]
+  deleteMany?: Prisma.ItemScalarWhereInput | Prisma.ItemScalarWhereInput[]
+}
+
+export type ItemUncheckedUpdateManyWithoutAssignedByUserNestedInput = {
+  create?: Prisma.XOR<Prisma.ItemCreateWithoutAssignedByUserInput, Prisma.ItemUncheckedCreateWithoutAssignedByUserInput> | Prisma.ItemCreateWithoutAssignedByUserInput[] | Prisma.ItemUncheckedCreateWithoutAssignedByUserInput[]
+  connectOrCreate?: Prisma.ItemCreateOrConnectWithoutAssignedByUserInput | Prisma.ItemCreateOrConnectWithoutAssignedByUserInput[]
+  upsert?: Prisma.ItemUpsertWithWhereUniqueWithoutAssignedByUserInput | Prisma.ItemUpsertWithWhereUniqueWithoutAssignedByUserInput[]
+  createMany?: Prisma.ItemCreateManyAssignedByUserInputEnvelope
+  set?: Prisma.ItemWhereUniqueInput | Prisma.ItemWhereUniqueInput[]
+  disconnect?: Prisma.ItemWhereUniqueInput | Prisma.ItemWhereUniqueInput[]
+  delete?: Prisma.ItemWhereUniqueInput | Prisma.ItemWhereUniqueInput[]
+  connect?: Prisma.ItemWhereUniqueInput | Prisma.ItemWhereUniqueInput[]
+  update?: Prisma.ItemUpdateWithWhereUniqueWithoutAssignedByUserInput | Prisma.ItemUpdateWithWhereUniqueWithoutAssignedByUserInput[]
+  updateMany?: Prisma.ItemUpdateManyWithWhereWithoutAssignedByUserInput | Prisma.ItemUpdateManyWithWhereWithoutAssignedByUserInput[]
+  deleteMany?: Prisma.ItemScalarWhereInput | Prisma.ItemScalarWhereInput[]
+}
+
+export type ItemUncheckedUpdateManyWithoutLastUpdatedByUserNestedInput = {
+  create?: Prisma.XOR<Prisma.ItemCreateWithoutLastUpdatedByUserInput, Prisma.ItemUncheckedCreateWithoutLastUpdatedByUserInput> | Prisma.ItemCreateWithoutLastUpdatedByUserInput[] | Prisma.ItemUncheckedCreateWithoutLastUpdatedByUserInput[]
+  connectOrCreate?: Prisma.ItemCreateOrConnectWithoutLastUpdatedByUserInput | Prisma.ItemCreateOrConnectWithoutLastUpdatedByUserInput[]
+  upsert?: Prisma.ItemUpsertWithWhereUniqueWithoutLastUpdatedByUserInput | Prisma.ItemUpsertWithWhereUniqueWithoutLastUpdatedByUserInput[]
+  createMany?: Prisma.ItemCreateManyLastUpdatedByUserInputEnvelope
+  set?: Prisma.ItemWhereUniqueInput | Prisma.ItemWhereUniqueInput[]
+  disconnect?: Prisma.ItemWhereUniqueInput | Prisma.ItemWhereUniqueInput[]
+  delete?: Prisma.ItemWhereUniqueInput | Prisma.ItemWhereUniqueInput[]
+  connect?: Prisma.ItemWhereUniqueInput | Prisma.ItemWhereUniqueInput[]
+  update?: Prisma.ItemUpdateWithWhereUniqueWithoutLastUpdatedByUserInput | Prisma.ItemUpdateWithWhereUniqueWithoutLastUpdatedByUserInput[]
+  updateMany?: Prisma.ItemUpdateManyWithWhereWithoutLastUpdatedByUserInput | Prisma.ItemUpdateManyWithWhereWithoutLastUpdatedByUserInput[]
+  deleteMany?: Prisma.ItemScalarWhereInput | Prisma.ItemScalarWhereInput[]
+}
+
+export type ItemCreateNestedManyWithoutOrganizationInput = {
+  create?: Prisma.XOR<Prisma.ItemCreateWithoutOrganizationInput, Prisma.ItemUncheckedCreateWithoutOrganizationInput> | Prisma.ItemCreateWithoutOrganizationInput[] | Prisma.ItemUncheckedCreateWithoutOrganizationInput[]
+  connectOrCreate?: Prisma.ItemCreateOrConnectWithoutOrganizationInput | Prisma.ItemCreateOrConnectWithoutOrganizationInput[]
+  createMany?: Prisma.ItemCreateManyOrganizationInputEnvelope
+  connect?: Prisma.ItemWhereUniqueInput | Prisma.ItemWhereUniqueInput[]
+}
+
+export type ItemUncheckedCreateNestedManyWithoutOrganizationInput = {
+  create?: Prisma.XOR<Prisma.ItemCreateWithoutOrganizationInput, Prisma.ItemUncheckedCreateWithoutOrganizationInput> | Prisma.ItemCreateWithoutOrganizationInput[] | Prisma.ItemUncheckedCreateWithoutOrganizationInput[]
+  connectOrCreate?: Prisma.ItemCreateOrConnectWithoutOrganizationInput | Prisma.ItemCreateOrConnectWithoutOrganizationInput[]
+  createMany?: Prisma.ItemCreateManyOrganizationInputEnvelope
+  connect?: Prisma.ItemWhereUniqueInput | Prisma.ItemWhereUniqueInput[]
+}
+
+export type ItemUpdateManyWithoutOrganizationNestedInput = {
+  create?: Prisma.XOR<Prisma.ItemCreateWithoutOrganizationInput, Prisma.ItemUncheckedCreateWithoutOrganizationInput> | Prisma.ItemCreateWithoutOrganizationInput[] | Prisma.ItemUncheckedCreateWithoutOrganizationInput[]
+  connectOrCreate?: Prisma.ItemCreateOrConnectWithoutOrganizationInput | Prisma.ItemCreateOrConnectWithoutOrganizationInput[]
+  upsert?: Prisma.ItemUpsertWithWhereUniqueWithoutOrganizationInput | Prisma.ItemUpsertWithWhereUniqueWithoutOrganizationInput[]
+  createMany?: Prisma.ItemCreateManyOrganizationInputEnvelope
+  set?: Prisma.ItemWhereUniqueInput | Prisma.ItemWhereUniqueInput[]
+  disconnect?: Prisma.ItemWhereUniqueInput | Prisma.ItemWhereUniqueInput[]
+  delete?: Prisma.ItemWhereUniqueInput | Prisma.ItemWhereUniqueInput[]
+  connect?: Prisma.ItemWhereUniqueInput | Prisma.ItemWhereUniqueInput[]
+  update?: Prisma.ItemUpdateWithWhereUniqueWithoutOrganizationInput | Prisma.ItemUpdateWithWhereUniqueWithoutOrganizationInput[]
+  updateMany?: Prisma.ItemUpdateManyWithWhereWithoutOrganizationInput | Prisma.ItemUpdateManyWithWhereWithoutOrganizationInput[]
+  deleteMany?: Prisma.ItemScalarWhereInput | Prisma.ItemScalarWhereInput[]
+}
+
+export type ItemUncheckedUpdateManyWithoutOrganizationNestedInput = {
+  create?: Prisma.XOR<Prisma.ItemCreateWithoutOrganizationInput, Prisma.ItemUncheckedCreateWithoutOrganizationInput> | Prisma.ItemCreateWithoutOrganizationInput[] | Prisma.ItemUncheckedCreateWithoutOrganizationInput[]
+  connectOrCreate?: Prisma.ItemCreateOrConnectWithoutOrganizationInput | Prisma.ItemCreateOrConnectWithoutOrganizationInput[]
+  upsert?: Prisma.ItemUpsertWithWhereUniqueWithoutOrganizationInput | Prisma.ItemUpsertWithWhereUniqueWithoutOrganizationInput[]
+  createMany?: Prisma.ItemCreateManyOrganizationInputEnvelope
+  set?: Prisma.ItemWhereUniqueInput | Prisma.ItemWhereUniqueInput[]
+  disconnect?: Prisma.ItemWhereUniqueInput | Prisma.ItemWhereUniqueInput[]
+  delete?: Prisma.ItemWhereUniqueInput | Prisma.ItemWhereUniqueInput[]
+  connect?: Prisma.ItemWhereUniqueInput | Prisma.ItemWhereUniqueInput[]
+  update?: Prisma.ItemUpdateWithWhereUniqueWithoutOrganizationInput | Prisma.ItemUpdateWithWhereUniqueWithoutOrganizationInput[]
+  updateMany?: Prisma.ItemUpdateManyWithWhereWithoutOrganizationInput | Prisma.ItemUpdateManyWithWhereWithoutOrganizationInput[]
+  deleteMany?: Prisma.ItemScalarWhereInput | Prisma.ItemScalarWhereInput[]
 }
 
 export type ItemCreateNestedManyWithoutTenantInput = {
@@ -531,6 +889,48 @@ export type ItemUncheckedUpdateManyWithoutTenantNestedInput = {
   connect?: Prisma.ItemWhereUniqueInput | Prisma.ItemWhereUniqueInput[]
   update?: Prisma.ItemUpdateWithWhereUniqueWithoutTenantInput | Prisma.ItemUpdateWithWhereUniqueWithoutTenantInput[]
   updateMany?: Prisma.ItemUpdateManyWithWhereWithoutTenantInput | Prisma.ItemUpdateManyWithWhereWithoutTenantInput[]
+  deleteMany?: Prisma.ItemScalarWhereInput | Prisma.ItemScalarWhereInput[]
+}
+
+export type ItemCreateNestedManyWithoutProjectInput = {
+  create?: Prisma.XOR<Prisma.ItemCreateWithoutProjectInput, Prisma.ItemUncheckedCreateWithoutProjectInput> | Prisma.ItemCreateWithoutProjectInput[] | Prisma.ItemUncheckedCreateWithoutProjectInput[]
+  connectOrCreate?: Prisma.ItemCreateOrConnectWithoutProjectInput | Prisma.ItemCreateOrConnectWithoutProjectInput[]
+  createMany?: Prisma.ItemCreateManyProjectInputEnvelope
+  connect?: Prisma.ItemWhereUniqueInput | Prisma.ItemWhereUniqueInput[]
+}
+
+export type ItemUncheckedCreateNestedManyWithoutProjectInput = {
+  create?: Prisma.XOR<Prisma.ItemCreateWithoutProjectInput, Prisma.ItemUncheckedCreateWithoutProjectInput> | Prisma.ItemCreateWithoutProjectInput[] | Prisma.ItemUncheckedCreateWithoutProjectInput[]
+  connectOrCreate?: Prisma.ItemCreateOrConnectWithoutProjectInput | Prisma.ItemCreateOrConnectWithoutProjectInput[]
+  createMany?: Prisma.ItemCreateManyProjectInputEnvelope
+  connect?: Prisma.ItemWhereUniqueInput | Prisma.ItemWhereUniqueInput[]
+}
+
+export type ItemUpdateManyWithoutProjectNestedInput = {
+  create?: Prisma.XOR<Prisma.ItemCreateWithoutProjectInput, Prisma.ItemUncheckedCreateWithoutProjectInput> | Prisma.ItemCreateWithoutProjectInput[] | Prisma.ItemUncheckedCreateWithoutProjectInput[]
+  connectOrCreate?: Prisma.ItemCreateOrConnectWithoutProjectInput | Prisma.ItemCreateOrConnectWithoutProjectInput[]
+  upsert?: Prisma.ItemUpsertWithWhereUniqueWithoutProjectInput | Prisma.ItemUpsertWithWhereUniqueWithoutProjectInput[]
+  createMany?: Prisma.ItemCreateManyProjectInputEnvelope
+  set?: Prisma.ItemWhereUniqueInput | Prisma.ItemWhereUniqueInput[]
+  disconnect?: Prisma.ItemWhereUniqueInput | Prisma.ItemWhereUniqueInput[]
+  delete?: Prisma.ItemWhereUniqueInput | Prisma.ItemWhereUniqueInput[]
+  connect?: Prisma.ItemWhereUniqueInput | Prisma.ItemWhereUniqueInput[]
+  update?: Prisma.ItemUpdateWithWhereUniqueWithoutProjectInput | Prisma.ItemUpdateWithWhereUniqueWithoutProjectInput[]
+  updateMany?: Prisma.ItemUpdateManyWithWhereWithoutProjectInput | Prisma.ItemUpdateManyWithWhereWithoutProjectInput[]
+  deleteMany?: Prisma.ItemScalarWhereInput | Prisma.ItemScalarWhereInput[]
+}
+
+export type ItemUncheckedUpdateManyWithoutProjectNestedInput = {
+  create?: Prisma.XOR<Prisma.ItemCreateWithoutProjectInput, Prisma.ItemUncheckedCreateWithoutProjectInput> | Prisma.ItemCreateWithoutProjectInput[] | Prisma.ItemUncheckedCreateWithoutProjectInput[]
+  connectOrCreate?: Prisma.ItemCreateOrConnectWithoutProjectInput | Prisma.ItemCreateOrConnectWithoutProjectInput[]
+  upsert?: Prisma.ItemUpsertWithWhereUniqueWithoutProjectInput | Prisma.ItemUpsertWithWhereUniqueWithoutProjectInput[]
+  createMany?: Prisma.ItemCreateManyProjectInputEnvelope
+  set?: Prisma.ItemWhereUniqueInput | Prisma.ItemWhereUniqueInput[]
+  disconnect?: Prisma.ItemWhereUniqueInput | Prisma.ItemWhereUniqueInput[]
+  delete?: Prisma.ItemWhereUniqueInput | Prisma.ItemWhereUniqueInput[]
+  connect?: Prisma.ItemWhereUniqueInput | Prisma.ItemWhereUniqueInput[]
+  update?: Prisma.ItemUpdateWithWhereUniqueWithoutProjectInput | Prisma.ItemUpdateWithWhereUniqueWithoutProjectInput[]
+  updateMany?: Prisma.ItemUpdateManyWithWhereWithoutProjectInput | Prisma.ItemUpdateManyWithWhereWithoutProjectInput[]
   deleteMany?: Prisma.ItemScalarWhereInput | Prisma.ItemScalarWhereInput[]
 }
 
@@ -618,6 +1018,40 @@ export type ItemUncheckedUpdateManyWithoutStepExecutionNestedInput = {
   deleteMany?: Prisma.ItemScalarWhereInput | Prisma.ItemScalarWhereInput[]
 }
 
+export type ItemCreateNestedOneWithoutFileInput = {
+  create?: Prisma.XOR<Prisma.ItemCreateWithoutFileInput, Prisma.ItemUncheckedCreateWithoutFileInput>
+  connectOrCreate?: Prisma.ItemCreateOrConnectWithoutFileInput
+  connect?: Prisma.ItemWhereUniqueInput
+}
+
+export type ItemUpdateOneWithoutFileNestedInput = {
+  create?: Prisma.XOR<Prisma.ItemCreateWithoutFileInput, Prisma.ItemUncheckedCreateWithoutFileInput>
+  connectOrCreate?: Prisma.ItemCreateOrConnectWithoutFileInput
+  upsert?: Prisma.ItemUpsertWithoutFileInput
+  disconnect?: Prisma.ItemWhereInput | boolean
+  delete?: Prisma.ItemWhereInput | boolean
+  connect?: Prisma.ItemWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.ItemUpdateToOneWithWhereWithoutFileInput, Prisma.ItemUpdateWithoutFileInput>, Prisma.ItemUncheckedUpdateWithoutFileInput>
+}
+
+export type EnumItemStatusFieldUpdateOperationsInput = {
+  set?: $Enums.ItemStatus
+}
+
+export type ItemCreateNestedOneWithoutTagsInput = {
+  create?: Prisma.XOR<Prisma.ItemCreateWithoutTagsInput, Prisma.ItemUncheckedCreateWithoutTagsInput>
+  connectOrCreate?: Prisma.ItemCreateOrConnectWithoutTagsInput
+  connect?: Prisma.ItemWhereUniqueInput
+}
+
+export type ItemUpdateOneRequiredWithoutTagsNestedInput = {
+  create?: Prisma.XOR<Prisma.ItemCreateWithoutTagsInput, Prisma.ItemUncheckedCreateWithoutTagsInput>
+  connectOrCreate?: Prisma.ItemCreateOrConnectWithoutTagsInput
+  upsert?: Prisma.ItemUpsertWithoutTagsInput
+  connect?: Prisma.ItemWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.ItemUpdateToOneWithWhereWithoutTagsInput, Prisma.ItemUpdateWithoutTagsInput>, Prisma.ItemUncheckedUpdateWithoutTagsInput>
+}
+
 export type ItemCreateNestedOneWithoutDocumentsInput = {
   create?: Prisma.XOR<Prisma.ItemCreateWithoutDocumentsInput, Prisma.ItemUncheckedCreateWithoutDocumentsInput>
   connectOrCreate?: Prisma.ItemCreateOrConnectWithoutDocumentsInput
@@ -648,36 +1082,361 @@ export type ItemUpdateOneWithoutArtifactsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.ItemUpdateToOneWithWhereWithoutArtifactsInput, Prisma.ItemUpdateWithoutArtifactsInput>, Prisma.ItemUncheckedUpdateWithoutArtifactsInput>
 }
 
-export type ItemCreateWithoutTenantInput = {
+export type ItemCreateWithoutAssignedToUserInput = {
   id?: string
+  displayId: number
   externalId?: string | null
-  type: string
-  status?: string
-  data: Prisma.JsonNullValueInput | runtime.InputJsonValue
-  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  type?: string | null
+  status: $Enums.ItemStatus
   createdAt?: Date | string
   updatedAt?: Date | string
   processedAt?: Date | string | null
+  deletedAt?: Date | string | null
+  tenant: Prisma.TenantCreateNestedOneWithoutItemsInput
   flowExecution: Prisma.FlowExecutionCreateNestedOneWithoutItemsInput
   stepExecution?: Prisma.StepExecutionCreateNestedOneWithoutItemsInput
   documents?: Prisma.DocumentCreateNestedManyWithoutItemInput
   artifacts?: Prisma.ArtifactCreateNestedManyWithoutItemInput
+  project: Prisma.ProjectCreateNestedOneWithoutItemsInput
+  assignedByUser: Prisma.UserCreateNestedOneWithoutItemsAssignedByInput
+  lastUpdatedByUser: Prisma.UserCreateNestedOneWithoutItemsLastUpdatedByInput
+  Organization: Prisma.OrgCreateNestedOneWithoutItemInput
+  tags?: Prisma.ItemTagCreateNestedManyWithoutItemInput
+  File?: Prisma.FileCreateNestedManyWithoutItemInput
+}
+
+export type ItemUncheckedCreateWithoutAssignedToUserInput = {
+  id?: string
+  tenantId: string
+  orgId: string
+  flowExecutionId: string
+  stepExecutionId?: string | null
+  displayId: number
+  projectId: string
+  assignedBy: string
+  lastUpdatedBy: string
+  externalId?: string | null
+  type?: string | null
+  status: $Enums.ItemStatus
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  processedAt?: Date | string | null
+  deletedAt?: Date | string | null
+  documents?: Prisma.DocumentUncheckedCreateNestedManyWithoutItemInput
+  artifacts?: Prisma.ArtifactUncheckedCreateNestedManyWithoutItemInput
+  tags?: Prisma.ItemTagUncheckedCreateNestedManyWithoutItemInput
+  File?: Prisma.FileUncheckedCreateNestedManyWithoutItemInput
+}
+
+export type ItemCreateOrConnectWithoutAssignedToUserInput = {
+  where: Prisma.ItemWhereUniqueInput
+  create: Prisma.XOR<Prisma.ItemCreateWithoutAssignedToUserInput, Prisma.ItemUncheckedCreateWithoutAssignedToUserInput>
+}
+
+export type ItemCreateManyAssignedToUserInputEnvelope = {
+  data: Prisma.ItemCreateManyAssignedToUserInput | Prisma.ItemCreateManyAssignedToUserInput[]
+  skipDuplicates?: boolean
+}
+
+export type ItemCreateWithoutAssignedByUserInput = {
+  id?: string
+  displayId: number
+  externalId?: string | null
+  type?: string | null
+  status: $Enums.ItemStatus
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  processedAt?: Date | string | null
+  deletedAt?: Date | string | null
+  tenant: Prisma.TenantCreateNestedOneWithoutItemsInput
+  flowExecution: Prisma.FlowExecutionCreateNestedOneWithoutItemsInput
+  stepExecution?: Prisma.StepExecutionCreateNestedOneWithoutItemsInput
+  documents?: Prisma.DocumentCreateNestedManyWithoutItemInput
+  artifacts?: Prisma.ArtifactCreateNestedManyWithoutItemInput
+  project: Prisma.ProjectCreateNestedOneWithoutItemsInput
+  assignedToUser: Prisma.UserCreateNestedOneWithoutItemsAssignedToInput
+  lastUpdatedByUser: Prisma.UserCreateNestedOneWithoutItemsLastUpdatedByInput
+  Organization: Prisma.OrgCreateNestedOneWithoutItemInput
+  tags?: Prisma.ItemTagCreateNestedManyWithoutItemInput
+  File?: Prisma.FileCreateNestedManyWithoutItemInput
+}
+
+export type ItemUncheckedCreateWithoutAssignedByUserInput = {
+  id?: string
+  tenantId: string
+  orgId: string
+  flowExecutionId: string
+  stepExecutionId?: string | null
+  displayId: number
+  projectId: string
+  assignedTo: string
+  lastUpdatedBy: string
+  externalId?: string | null
+  type?: string | null
+  status: $Enums.ItemStatus
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  processedAt?: Date | string | null
+  deletedAt?: Date | string | null
+  documents?: Prisma.DocumentUncheckedCreateNestedManyWithoutItemInput
+  artifacts?: Prisma.ArtifactUncheckedCreateNestedManyWithoutItemInput
+  tags?: Prisma.ItemTagUncheckedCreateNestedManyWithoutItemInput
+  File?: Prisma.FileUncheckedCreateNestedManyWithoutItemInput
+}
+
+export type ItemCreateOrConnectWithoutAssignedByUserInput = {
+  where: Prisma.ItemWhereUniqueInput
+  create: Prisma.XOR<Prisma.ItemCreateWithoutAssignedByUserInput, Prisma.ItemUncheckedCreateWithoutAssignedByUserInput>
+}
+
+export type ItemCreateManyAssignedByUserInputEnvelope = {
+  data: Prisma.ItemCreateManyAssignedByUserInput | Prisma.ItemCreateManyAssignedByUserInput[]
+  skipDuplicates?: boolean
+}
+
+export type ItemCreateWithoutLastUpdatedByUserInput = {
+  id?: string
+  displayId: number
+  externalId?: string | null
+  type?: string | null
+  status: $Enums.ItemStatus
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  processedAt?: Date | string | null
+  deletedAt?: Date | string | null
+  tenant: Prisma.TenantCreateNestedOneWithoutItemsInput
+  flowExecution: Prisma.FlowExecutionCreateNestedOneWithoutItemsInput
+  stepExecution?: Prisma.StepExecutionCreateNestedOneWithoutItemsInput
+  documents?: Prisma.DocumentCreateNestedManyWithoutItemInput
+  artifacts?: Prisma.ArtifactCreateNestedManyWithoutItemInput
+  project: Prisma.ProjectCreateNestedOneWithoutItemsInput
+  assignedToUser: Prisma.UserCreateNestedOneWithoutItemsAssignedToInput
+  assignedByUser: Prisma.UserCreateNestedOneWithoutItemsAssignedByInput
+  Organization: Prisma.OrgCreateNestedOneWithoutItemInput
+  tags?: Prisma.ItemTagCreateNestedManyWithoutItemInput
+  File?: Prisma.FileCreateNestedManyWithoutItemInput
+}
+
+export type ItemUncheckedCreateWithoutLastUpdatedByUserInput = {
+  id?: string
+  tenantId: string
+  orgId: string
+  flowExecutionId: string
+  stepExecutionId?: string | null
+  displayId: number
+  projectId: string
+  assignedTo: string
+  assignedBy: string
+  externalId?: string | null
+  type?: string | null
+  status: $Enums.ItemStatus
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  processedAt?: Date | string | null
+  deletedAt?: Date | string | null
+  documents?: Prisma.DocumentUncheckedCreateNestedManyWithoutItemInput
+  artifacts?: Prisma.ArtifactUncheckedCreateNestedManyWithoutItemInput
+  tags?: Prisma.ItemTagUncheckedCreateNestedManyWithoutItemInput
+  File?: Prisma.FileUncheckedCreateNestedManyWithoutItemInput
+}
+
+export type ItemCreateOrConnectWithoutLastUpdatedByUserInput = {
+  where: Prisma.ItemWhereUniqueInput
+  create: Prisma.XOR<Prisma.ItemCreateWithoutLastUpdatedByUserInput, Prisma.ItemUncheckedCreateWithoutLastUpdatedByUserInput>
+}
+
+export type ItemCreateManyLastUpdatedByUserInputEnvelope = {
+  data: Prisma.ItemCreateManyLastUpdatedByUserInput | Prisma.ItemCreateManyLastUpdatedByUserInput[]
+  skipDuplicates?: boolean
+}
+
+export type ItemUpsertWithWhereUniqueWithoutAssignedToUserInput = {
+  where: Prisma.ItemWhereUniqueInput
+  update: Prisma.XOR<Prisma.ItemUpdateWithoutAssignedToUserInput, Prisma.ItemUncheckedUpdateWithoutAssignedToUserInput>
+  create: Prisma.XOR<Prisma.ItemCreateWithoutAssignedToUserInput, Prisma.ItemUncheckedCreateWithoutAssignedToUserInput>
+}
+
+export type ItemUpdateWithWhereUniqueWithoutAssignedToUserInput = {
+  where: Prisma.ItemWhereUniqueInput
+  data: Prisma.XOR<Prisma.ItemUpdateWithoutAssignedToUserInput, Prisma.ItemUncheckedUpdateWithoutAssignedToUserInput>
+}
+
+export type ItemUpdateManyWithWhereWithoutAssignedToUserInput = {
+  where: Prisma.ItemScalarWhereInput
+  data: Prisma.XOR<Prisma.ItemUpdateManyMutationInput, Prisma.ItemUncheckedUpdateManyWithoutAssignedToUserInput>
+}
+
+export type ItemScalarWhereInput = {
+  AND?: Prisma.ItemScalarWhereInput | Prisma.ItemScalarWhereInput[]
+  OR?: Prisma.ItemScalarWhereInput[]
+  NOT?: Prisma.ItemScalarWhereInput | Prisma.ItemScalarWhereInput[]
+  id?: Prisma.UuidFilter<"Item"> | string
+  tenantId?: Prisma.UuidFilter<"Item"> | string
+  orgId?: Prisma.UuidFilter<"Item"> | string
+  flowExecutionId?: Prisma.UuidFilter<"Item"> | string
+  stepExecutionId?: Prisma.UuidNullableFilter<"Item"> | string | null
+  displayId?: Prisma.IntFilter<"Item"> | number
+  projectId?: Prisma.UuidFilter<"Item"> | string
+  assignedTo?: Prisma.UuidFilter<"Item"> | string
+  assignedBy?: Prisma.UuidFilter<"Item"> | string
+  lastUpdatedBy?: Prisma.UuidFilter<"Item"> | string
+  externalId?: Prisma.StringNullableFilter<"Item"> | string | null
+  type?: Prisma.StringNullableFilter<"Item"> | string | null
+  status?: Prisma.EnumItemStatusFilter<"Item"> | $Enums.ItemStatus
+  createdAt?: Prisma.DateTimeFilter<"Item"> | Date | string
+  updatedAt?: Prisma.DateTimeFilter<"Item"> | Date | string
+  processedAt?: Prisma.DateTimeNullableFilter<"Item"> | Date | string | null
+  deletedAt?: Prisma.DateTimeNullableFilter<"Item"> | Date | string | null
+}
+
+export type ItemUpsertWithWhereUniqueWithoutAssignedByUserInput = {
+  where: Prisma.ItemWhereUniqueInput
+  update: Prisma.XOR<Prisma.ItemUpdateWithoutAssignedByUserInput, Prisma.ItemUncheckedUpdateWithoutAssignedByUserInput>
+  create: Prisma.XOR<Prisma.ItemCreateWithoutAssignedByUserInput, Prisma.ItemUncheckedCreateWithoutAssignedByUserInput>
+}
+
+export type ItemUpdateWithWhereUniqueWithoutAssignedByUserInput = {
+  where: Prisma.ItemWhereUniqueInput
+  data: Prisma.XOR<Prisma.ItemUpdateWithoutAssignedByUserInput, Prisma.ItemUncheckedUpdateWithoutAssignedByUserInput>
+}
+
+export type ItemUpdateManyWithWhereWithoutAssignedByUserInput = {
+  where: Prisma.ItemScalarWhereInput
+  data: Prisma.XOR<Prisma.ItemUpdateManyMutationInput, Prisma.ItemUncheckedUpdateManyWithoutAssignedByUserInput>
+}
+
+export type ItemUpsertWithWhereUniqueWithoutLastUpdatedByUserInput = {
+  where: Prisma.ItemWhereUniqueInput
+  update: Prisma.XOR<Prisma.ItemUpdateWithoutLastUpdatedByUserInput, Prisma.ItemUncheckedUpdateWithoutLastUpdatedByUserInput>
+  create: Prisma.XOR<Prisma.ItemCreateWithoutLastUpdatedByUserInput, Prisma.ItemUncheckedCreateWithoutLastUpdatedByUserInput>
+}
+
+export type ItemUpdateWithWhereUniqueWithoutLastUpdatedByUserInput = {
+  where: Prisma.ItemWhereUniqueInput
+  data: Prisma.XOR<Prisma.ItemUpdateWithoutLastUpdatedByUserInput, Prisma.ItemUncheckedUpdateWithoutLastUpdatedByUserInput>
+}
+
+export type ItemUpdateManyWithWhereWithoutLastUpdatedByUserInput = {
+  where: Prisma.ItemScalarWhereInput
+  data: Prisma.XOR<Prisma.ItemUpdateManyMutationInput, Prisma.ItemUncheckedUpdateManyWithoutLastUpdatedByUserInput>
+}
+
+export type ItemCreateWithoutOrganizationInput = {
+  id?: string
+  displayId: number
+  externalId?: string | null
+  type?: string | null
+  status: $Enums.ItemStatus
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  processedAt?: Date | string | null
+  deletedAt?: Date | string | null
+  tenant: Prisma.TenantCreateNestedOneWithoutItemsInput
+  flowExecution: Prisma.FlowExecutionCreateNestedOneWithoutItemsInput
+  stepExecution?: Prisma.StepExecutionCreateNestedOneWithoutItemsInput
+  documents?: Prisma.DocumentCreateNestedManyWithoutItemInput
+  artifacts?: Prisma.ArtifactCreateNestedManyWithoutItemInput
+  project: Prisma.ProjectCreateNestedOneWithoutItemsInput
+  assignedToUser: Prisma.UserCreateNestedOneWithoutItemsAssignedToInput
+  assignedByUser: Prisma.UserCreateNestedOneWithoutItemsAssignedByInput
+  lastUpdatedByUser: Prisma.UserCreateNestedOneWithoutItemsLastUpdatedByInput
+  tags?: Prisma.ItemTagCreateNestedManyWithoutItemInput
+  File?: Prisma.FileCreateNestedManyWithoutItemInput
+}
+
+export type ItemUncheckedCreateWithoutOrganizationInput = {
+  id?: string
+  tenantId: string
+  flowExecutionId: string
+  stepExecutionId?: string | null
+  displayId: number
+  projectId: string
+  assignedTo: string
+  assignedBy: string
+  lastUpdatedBy: string
+  externalId?: string | null
+  type?: string | null
+  status: $Enums.ItemStatus
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  processedAt?: Date | string | null
+  deletedAt?: Date | string | null
+  documents?: Prisma.DocumentUncheckedCreateNestedManyWithoutItemInput
+  artifacts?: Prisma.ArtifactUncheckedCreateNestedManyWithoutItemInput
+  tags?: Prisma.ItemTagUncheckedCreateNestedManyWithoutItemInput
+  File?: Prisma.FileUncheckedCreateNestedManyWithoutItemInput
+}
+
+export type ItemCreateOrConnectWithoutOrganizationInput = {
+  where: Prisma.ItemWhereUniqueInput
+  create: Prisma.XOR<Prisma.ItemCreateWithoutOrganizationInput, Prisma.ItemUncheckedCreateWithoutOrganizationInput>
+}
+
+export type ItemCreateManyOrganizationInputEnvelope = {
+  data: Prisma.ItemCreateManyOrganizationInput | Prisma.ItemCreateManyOrganizationInput[]
+  skipDuplicates?: boolean
+}
+
+export type ItemUpsertWithWhereUniqueWithoutOrganizationInput = {
+  where: Prisma.ItemWhereUniqueInput
+  update: Prisma.XOR<Prisma.ItemUpdateWithoutOrganizationInput, Prisma.ItemUncheckedUpdateWithoutOrganizationInput>
+  create: Prisma.XOR<Prisma.ItemCreateWithoutOrganizationInput, Prisma.ItemUncheckedCreateWithoutOrganizationInput>
+}
+
+export type ItemUpdateWithWhereUniqueWithoutOrganizationInput = {
+  where: Prisma.ItemWhereUniqueInput
+  data: Prisma.XOR<Prisma.ItemUpdateWithoutOrganizationInput, Prisma.ItemUncheckedUpdateWithoutOrganizationInput>
+}
+
+export type ItemUpdateManyWithWhereWithoutOrganizationInput = {
+  where: Prisma.ItemScalarWhereInput
+  data: Prisma.XOR<Prisma.ItemUpdateManyMutationInput, Prisma.ItemUncheckedUpdateManyWithoutOrganizationInput>
+}
+
+export type ItemCreateWithoutTenantInput = {
+  id?: string
+  displayId: number
+  externalId?: string | null
+  type?: string | null
+  status: $Enums.ItemStatus
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  processedAt?: Date | string | null
+  deletedAt?: Date | string | null
+  flowExecution: Prisma.FlowExecutionCreateNestedOneWithoutItemsInput
+  stepExecution?: Prisma.StepExecutionCreateNestedOneWithoutItemsInput
+  documents?: Prisma.DocumentCreateNestedManyWithoutItemInput
+  artifacts?: Prisma.ArtifactCreateNestedManyWithoutItemInput
+  project: Prisma.ProjectCreateNestedOneWithoutItemsInput
+  assignedToUser: Prisma.UserCreateNestedOneWithoutItemsAssignedToInput
+  assignedByUser: Prisma.UserCreateNestedOneWithoutItemsAssignedByInput
+  lastUpdatedByUser: Prisma.UserCreateNestedOneWithoutItemsLastUpdatedByInput
+  Organization: Prisma.OrgCreateNestedOneWithoutItemInput
+  tags?: Prisma.ItemTagCreateNestedManyWithoutItemInput
+  File?: Prisma.FileCreateNestedManyWithoutItemInput
 }
 
 export type ItemUncheckedCreateWithoutTenantInput = {
   id?: string
+  orgId: string
   flowExecutionId: string
   stepExecutionId?: string | null
+  displayId: number
+  projectId: string
+  assignedTo: string
+  assignedBy: string
+  lastUpdatedBy: string
   externalId?: string | null
-  type: string
-  status?: string
-  data: Prisma.JsonNullValueInput | runtime.InputJsonValue
-  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  type?: string | null
+  status: $Enums.ItemStatus
   createdAt?: Date | string
   updatedAt?: Date | string
   processedAt?: Date | string | null
+  deletedAt?: Date | string | null
   documents?: Prisma.DocumentUncheckedCreateNestedManyWithoutItemInput
   artifacts?: Prisma.ArtifactUncheckedCreateNestedManyWithoutItemInput
+  tags?: Prisma.ItemTagUncheckedCreateNestedManyWithoutItemInput
+  File?: Prisma.FileUncheckedCreateNestedManyWithoutItemInput
 }
 
 export type ItemCreateOrConnectWithoutTenantInput = {
@@ -706,54 +1465,121 @@ export type ItemUpdateManyWithWhereWithoutTenantInput = {
   data: Prisma.XOR<Prisma.ItemUpdateManyMutationInput, Prisma.ItemUncheckedUpdateManyWithoutTenantInput>
 }
 
-export type ItemScalarWhereInput = {
-  AND?: Prisma.ItemScalarWhereInput | Prisma.ItemScalarWhereInput[]
-  OR?: Prisma.ItemScalarWhereInput[]
-  NOT?: Prisma.ItemScalarWhereInput | Prisma.ItemScalarWhereInput[]
-  id?: Prisma.UuidFilter<"Item"> | string
-  tenantId?: Prisma.UuidFilter<"Item"> | string
-  flowExecutionId?: Prisma.UuidFilter<"Item"> | string
-  stepExecutionId?: Prisma.UuidNullableFilter<"Item"> | string | null
-  externalId?: Prisma.StringNullableFilter<"Item"> | string | null
-  type?: Prisma.StringFilter<"Item"> | string
-  status?: Prisma.StringFilter<"Item"> | string
-  data?: Prisma.JsonFilter<"Item">
-  metadata?: Prisma.JsonNullableFilter<"Item">
-  createdAt?: Prisma.DateTimeFilter<"Item"> | Date | string
-  updatedAt?: Prisma.DateTimeFilter<"Item"> | Date | string
-  processedAt?: Prisma.DateTimeNullableFilter<"Item"> | Date | string | null
+export type ItemCreateWithoutProjectInput = {
+  id?: string
+  displayId: number
+  externalId?: string | null
+  type?: string | null
+  status: $Enums.ItemStatus
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  processedAt?: Date | string | null
+  deletedAt?: Date | string | null
+  tenant: Prisma.TenantCreateNestedOneWithoutItemsInput
+  flowExecution: Prisma.FlowExecutionCreateNestedOneWithoutItemsInput
+  stepExecution?: Prisma.StepExecutionCreateNestedOneWithoutItemsInput
+  documents?: Prisma.DocumentCreateNestedManyWithoutItemInput
+  artifacts?: Prisma.ArtifactCreateNestedManyWithoutItemInput
+  assignedToUser: Prisma.UserCreateNestedOneWithoutItemsAssignedToInput
+  assignedByUser: Prisma.UserCreateNestedOneWithoutItemsAssignedByInput
+  lastUpdatedByUser: Prisma.UserCreateNestedOneWithoutItemsLastUpdatedByInput
+  Organization: Prisma.OrgCreateNestedOneWithoutItemInput
+  tags?: Prisma.ItemTagCreateNestedManyWithoutItemInput
+  File?: Prisma.FileCreateNestedManyWithoutItemInput
+}
+
+export type ItemUncheckedCreateWithoutProjectInput = {
+  id?: string
+  orgId: string
+  flowExecutionId: string
+  stepExecutionId?: string | null
+  displayId: number
+  assignedTo: string
+  assignedBy: string
+  lastUpdatedBy: string
+  externalId?: string | null
+  type?: string | null
+  status: $Enums.ItemStatus
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  processedAt?: Date | string | null
+  deletedAt?: Date | string | null
+  documents?: Prisma.DocumentUncheckedCreateNestedManyWithoutItemInput
+  artifacts?: Prisma.ArtifactUncheckedCreateNestedManyWithoutItemInput
+  tags?: Prisma.ItemTagUncheckedCreateNestedManyWithoutItemInput
+  File?: Prisma.FileUncheckedCreateNestedManyWithoutItemInput
+}
+
+export type ItemCreateOrConnectWithoutProjectInput = {
+  where: Prisma.ItemWhereUniqueInput
+  create: Prisma.XOR<Prisma.ItemCreateWithoutProjectInput, Prisma.ItemUncheckedCreateWithoutProjectInput>
+}
+
+export type ItemCreateManyProjectInputEnvelope = {
+  data: Prisma.ItemCreateManyProjectInput | Prisma.ItemCreateManyProjectInput[]
+  skipDuplicates?: boolean
+}
+
+export type ItemUpsertWithWhereUniqueWithoutProjectInput = {
+  where: Prisma.ItemWhereUniqueInput
+  update: Prisma.XOR<Prisma.ItemUpdateWithoutProjectInput, Prisma.ItemUncheckedUpdateWithoutProjectInput>
+  create: Prisma.XOR<Prisma.ItemCreateWithoutProjectInput, Prisma.ItemUncheckedCreateWithoutProjectInput>
+}
+
+export type ItemUpdateWithWhereUniqueWithoutProjectInput = {
+  where: Prisma.ItemWhereUniqueInput
+  data: Prisma.XOR<Prisma.ItemUpdateWithoutProjectInput, Prisma.ItemUncheckedUpdateWithoutProjectInput>
+}
+
+export type ItemUpdateManyWithWhereWithoutProjectInput = {
+  where: Prisma.ItemScalarWhereInput
+  data: Prisma.XOR<Prisma.ItemUpdateManyMutationInput, Prisma.ItemUncheckedUpdateManyWithoutProjectInput>
 }
 
 export type ItemCreateWithoutFlowExecutionInput = {
   id?: string
+  displayId: number
   externalId?: string | null
-  type: string
-  status?: string
-  data: Prisma.JsonNullValueInput | runtime.InputJsonValue
-  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  type?: string | null
+  status: $Enums.ItemStatus
   createdAt?: Date | string
   updatedAt?: Date | string
   processedAt?: Date | string | null
+  deletedAt?: Date | string | null
   tenant: Prisma.TenantCreateNestedOneWithoutItemsInput
   stepExecution?: Prisma.StepExecutionCreateNestedOneWithoutItemsInput
   documents?: Prisma.DocumentCreateNestedManyWithoutItemInput
   artifacts?: Prisma.ArtifactCreateNestedManyWithoutItemInput
+  project: Prisma.ProjectCreateNestedOneWithoutItemsInput
+  assignedToUser: Prisma.UserCreateNestedOneWithoutItemsAssignedToInput
+  assignedByUser: Prisma.UserCreateNestedOneWithoutItemsAssignedByInput
+  lastUpdatedByUser: Prisma.UserCreateNestedOneWithoutItemsLastUpdatedByInput
+  Organization: Prisma.OrgCreateNestedOneWithoutItemInput
+  tags?: Prisma.ItemTagCreateNestedManyWithoutItemInput
+  File?: Prisma.FileCreateNestedManyWithoutItemInput
 }
 
 export type ItemUncheckedCreateWithoutFlowExecutionInput = {
   id?: string
   tenantId: string
+  orgId: string
   stepExecutionId?: string | null
+  displayId: number
+  projectId: string
+  assignedTo: string
+  assignedBy: string
+  lastUpdatedBy: string
   externalId?: string | null
-  type: string
-  status?: string
-  data: Prisma.JsonNullValueInput | runtime.InputJsonValue
-  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  type?: string | null
+  status: $Enums.ItemStatus
   createdAt?: Date | string
   updatedAt?: Date | string
   processedAt?: Date | string | null
+  deletedAt?: Date | string | null
   documents?: Prisma.DocumentUncheckedCreateNestedManyWithoutItemInput
   artifacts?: Prisma.ArtifactUncheckedCreateNestedManyWithoutItemInput
+  tags?: Prisma.ItemTagUncheckedCreateNestedManyWithoutItemInput
+  File?: Prisma.FileUncheckedCreateNestedManyWithoutItemInput
 }
 
 export type ItemCreateOrConnectWithoutFlowExecutionInput = {
@@ -784,34 +1610,48 @@ export type ItemUpdateManyWithWhereWithoutFlowExecutionInput = {
 
 export type ItemCreateWithoutStepExecutionInput = {
   id?: string
+  displayId: number
   externalId?: string | null
-  type: string
-  status?: string
-  data: Prisma.JsonNullValueInput | runtime.InputJsonValue
-  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  type?: string | null
+  status: $Enums.ItemStatus
   createdAt?: Date | string
   updatedAt?: Date | string
   processedAt?: Date | string | null
+  deletedAt?: Date | string | null
   tenant: Prisma.TenantCreateNestedOneWithoutItemsInput
   flowExecution: Prisma.FlowExecutionCreateNestedOneWithoutItemsInput
   documents?: Prisma.DocumentCreateNestedManyWithoutItemInput
   artifacts?: Prisma.ArtifactCreateNestedManyWithoutItemInput
+  project: Prisma.ProjectCreateNestedOneWithoutItemsInput
+  assignedToUser: Prisma.UserCreateNestedOneWithoutItemsAssignedToInput
+  assignedByUser: Prisma.UserCreateNestedOneWithoutItemsAssignedByInput
+  lastUpdatedByUser: Prisma.UserCreateNestedOneWithoutItemsLastUpdatedByInput
+  Organization: Prisma.OrgCreateNestedOneWithoutItemInput
+  tags?: Prisma.ItemTagCreateNestedManyWithoutItemInput
+  File?: Prisma.FileCreateNestedManyWithoutItemInput
 }
 
 export type ItemUncheckedCreateWithoutStepExecutionInput = {
   id?: string
   tenantId: string
+  orgId: string
   flowExecutionId: string
+  displayId: number
+  projectId: string
+  assignedTo: string
+  assignedBy: string
+  lastUpdatedBy: string
   externalId?: string | null
-  type: string
-  status?: string
-  data: Prisma.JsonNullValueInput | runtime.InputJsonValue
-  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  type?: string | null
+  status: $Enums.ItemStatus
   createdAt?: Date | string
   updatedAt?: Date | string
   processedAt?: Date | string | null
+  deletedAt?: Date | string | null
   documents?: Prisma.DocumentUncheckedCreateNestedManyWithoutItemInput
   artifacts?: Prisma.ArtifactUncheckedCreateNestedManyWithoutItemInput
+  tags?: Prisma.ItemTagUncheckedCreateNestedManyWithoutItemInput
+  File?: Prisma.FileUncheckedCreateNestedManyWithoutItemInput
 }
 
 export type ItemCreateOrConnectWithoutStepExecutionInput = {
@@ -840,36 +1680,266 @@ export type ItemUpdateManyWithWhereWithoutStepExecutionInput = {
   data: Prisma.XOR<Prisma.ItemUpdateManyMutationInput, Prisma.ItemUncheckedUpdateManyWithoutStepExecutionInput>
 }
 
-export type ItemCreateWithoutDocumentsInput = {
+export type ItemCreateWithoutFileInput = {
   id?: string
+  displayId: number
   externalId?: string | null
-  type: string
-  status?: string
-  data: Prisma.JsonNullValueInput | runtime.InputJsonValue
-  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  type?: string | null
+  status: $Enums.ItemStatus
   createdAt?: Date | string
   updatedAt?: Date | string
   processedAt?: Date | string | null
+  deletedAt?: Date | string | null
+  tenant: Prisma.TenantCreateNestedOneWithoutItemsInput
+  flowExecution: Prisma.FlowExecutionCreateNestedOneWithoutItemsInput
+  stepExecution?: Prisma.StepExecutionCreateNestedOneWithoutItemsInput
+  documents?: Prisma.DocumentCreateNestedManyWithoutItemInput
+  artifacts?: Prisma.ArtifactCreateNestedManyWithoutItemInput
+  project: Prisma.ProjectCreateNestedOneWithoutItemsInput
+  assignedToUser: Prisma.UserCreateNestedOneWithoutItemsAssignedToInput
+  assignedByUser: Prisma.UserCreateNestedOneWithoutItemsAssignedByInput
+  lastUpdatedByUser: Prisma.UserCreateNestedOneWithoutItemsLastUpdatedByInput
+  Organization: Prisma.OrgCreateNestedOneWithoutItemInput
+  tags?: Prisma.ItemTagCreateNestedManyWithoutItemInput
+}
+
+export type ItemUncheckedCreateWithoutFileInput = {
+  id?: string
+  tenantId: string
+  orgId: string
+  flowExecutionId: string
+  stepExecutionId?: string | null
+  displayId: number
+  projectId: string
+  assignedTo: string
+  assignedBy: string
+  lastUpdatedBy: string
+  externalId?: string | null
+  type?: string | null
+  status: $Enums.ItemStatus
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  processedAt?: Date | string | null
+  deletedAt?: Date | string | null
+  documents?: Prisma.DocumentUncheckedCreateNestedManyWithoutItemInput
+  artifacts?: Prisma.ArtifactUncheckedCreateNestedManyWithoutItemInput
+  tags?: Prisma.ItemTagUncheckedCreateNestedManyWithoutItemInput
+}
+
+export type ItemCreateOrConnectWithoutFileInput = {
+  where: Prisma.ItemWhereUniqueInput
+  create: Prisma.XOR<Prisma.ItemCreateWithoutFileInput, Prisma.ItemUncheckedCreateWithoutFileInput>
+}
+
+export type ItemUpsertWithoutFileInput = {
+  update: Prisma.XOR<Prisma.ItemUpdateWithoutFileInput, Prisma.ItemUncheckedUpdateWithoutFileInput>
+  create: Prisma.XOR<Prisma.ItemCreateWithoutFileInput, Prisma.ItemUncheckedCreateWithoutFileInput>
+  where?: Prisma.ItemWhereInput
+}
+
+export type ItemUpdateToOneWithWhereWithoutFileInput = {
+  where?: Prisma.ItemWhereInput
+  data: Prisma.XOR<Prisma.ItemUpdateWithoutFileInput, Prisma.ItemUncheckedUpdateWithoutFileInput>
+}
+
+export type ItemUpdateWithoutFileInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  displayId?: Prisma.IntFieldUpdateOperationsInput | number
+  externalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  type?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumItemStatusFieldUpdateOperationsInput | $Enums.ItemStatus
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  processedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  tenant?: Prisma.TenantUpdateOneRequiredWithoutItemsNestedInput
+  flowExecution?: Prisma.FlowExecutionUpdateOneRequiredWithoutItemsNestedInput
+  stepExecution?: Prisma.StepExecutionUpdateOneWithoutItemsNestedInput
+  documents?: Prisma.DocumentUpdateManyWithoutItemNestedInput
+  artifacts?: Prisma.ArtifactUpdateManyWithoutItemNestedInput
+  project?: Prisma.ProjectUpdateOneRequiredWithoutItemsNestedInput
+  assignedToUser?: Prisma.UserUpdateOneRequiredWithoutItemsAssignedToNestedInput
+  assignedByUser?: Prisma.UserUpdateOneRequiredWithoutItemsAssignedByNestedInput
+  lastUpdatedByUser?: Prisma.UserUpdateOneRequiredWithoutItemsLastUpdatedByNestedInput
+  Organization?: Prisma.OrgUpdateOneRequiredWithoutItemNestedInput
+  tags?: Prisma.ItemTagUpdateManyWithoutItemNestedInput
+}
+
+export type ItemUncheckedUpdateWithoutFileInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  tenantId?: Prisma.StringFieldUpdateOperationsInput | string
+  orgId?: Prisma.StringFieldUpdateOperationsInput | string
+  flowExecutionId?: Prisma.StringFieldUpdateOperationsInput | string
+  stepExecutionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  displayId?: Prisma.IntFieldUpdateOperationsInput | number
+  projectId?: Prisma.StringFieldUpdateOperationsInput | string
+  assignedTo?: Prisma.StringFieldUpdateOperationsInput | string
+  assignedBy?: Prisma.StringFieldUpdateOperationsInput | string
+  lastUpdatedBy?: Prisma.StringFieldUpdateOperationsInput | string
+  externalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  type?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumItemStatusFieldUpdateOperationsInput | $Enums.ItemStatus
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  processedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  documents?: Prisma.DocumentUncheckedUpdateManyWithoutItemNestedInput
+  artifacts?: Prisma.ArtifactUncheckedUpdateManyWithoutItemNestedInput
+  tags?: Prisma.ItemTagUncheckedUpdateManyWithoutItemNestedInput
+}
+
+export type ItemCreateWithoutTagsInput = {
+  id?: string
+  displayId: number
+  externalId?: string | null
+  type?: string | null
+  status: $Enums.ItemStatus
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  processedAt?: Date | string | null
+  deletedAt?: Date | string | null
+  tenant: Prisma.TenantCreateNestedOneWithoutItemsInput
+  flowExecution: Prisma.FlowExecutionCreateNestedOneWithoutItemsInput
+  stepExecution?: Prisma.StepExecutionCreateNestedOneWithoutItemsInput
+  documents?: Prisma.DocumentCreateNestedManyWithoutItemInput
+  artifacts?: Prisma.ArtifactCreateNestedManyWithoutItemInput
+  project: Prisma.ProjectCreateNestedOneWithoutItemsInput
+  assignedToUser: Prisma.UserCreateNestedOneWithoutItemsAssignedToInput
+  assignedByUser: Prisma.UserCreateNestedOneWithoutItemsAssignedByInput
+  lastUpdatedByUser: Prisma.UserCreateNestedOneWithoutItemsLastUpdatedByInput
+  Organization: Prisma.OrgCreateNestedOneWithoutItemInput
+  File?: Prisma.FileCreateNestedManyWithoutItemInput
+}
+
+export type ItemUncheckedCreateWithoutTagsInput = {
+  id?: string
+  tenantId: string
+  orgId: string
+  flowExecutionId: string
+  stepExecutionId?: string | null
+  displayId: number
+  projectId: string
+  assignedTo: string
+  assignedBy: string
+  lastUpdatedBy: string
+  externalId?: string | null
+  type?: string | null
+  status: $Enums.ItemStatus
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  processedAt?: Date | string | null
+  deletedAt?: Date | string | null
+  documents?: Prisma.DocumentUncheckedCreateNestedManyWithoutItemInput
+  artifacts?: Prisma.ArtifactUncheckedCreateNestedManyWithoutItemInput
+  File?: Prisma.FileUncheckedCreateNestedManyWithoutItemInput
+}
+
+export type ItemCreateOrConnectWithoutTagsInput = {
+  where: Prisma.ItemWhereUniqueInput
+  create: Prisma.XOR<Prisma.ItemCreateWithoutTagsInput, Prisma.ItemUncheckedCreateWithoutTagsInput>
+}
+
+export type ItemUpsertWithoutTagsInput = {
+  update: Prisma.XOR<Prisma.ItemUpdateWithoutTagsInput, Prisma.ItemUncheckedUpdateWithoutTagsInput>
+  create: Prisma.XOR<Prisma.ItemCreateWithoutTagsInput, Prisma.ItemUncheckedCreateWithoutTagsInput>
+  where?: Prisma.ItemWhereInput
+}
+
+export type ItemUpdateToOneWithWhereWithoutTagsInput = {
+  where?: Prisma.ItemWhereInput
+  data: Prisma.XOR<Prisma.ItemUpdateWithoutTagsInput, Prisma.ItemUncheckedUpdateWithoutTagsInput>
+}
+
+export type ItemUpdateWithoutTagsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  displayId?: Prisma.IntFieldUpdateOperationsInput | number
+  externalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  type?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumItemStatusFieldUpdateOperationsInput | $Enums.ItemStatus
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  processedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  tenant?: Prisma.TenantUpdateOneRequiredWithoutItemsNestedInput
+  flowExecution?: Prisma.FlowExecutionUpdateOneRequiredWithoutItemsNestedInput
+  stepExecution?: Prisma.StepExecutionUpdateOneWithoutItemsNestedInput
+  documents?: Prisma.DocumentUpdateManyWithoutItemNestedInput
+  artifacts?: Prisma.ArtifactUpdateManyWithoutItemNestedInput
+  project?: Prisma.ProjectUpdateOneRequiredWithoutItemsNestedInput
+  assignedToUser?: Prisma.UserUpdateOneRequiredWithoutItemsAssignedToNestedInput
+  assignedByUser?: Prisma.UserUpdateOneRequiredWithoutItemsAssignedByNestedInput
+  lastUpdatedByUser?: Prisma.UserUpdateOneRequiredWithoutItemsLastUpdatedByNestedInput
+  Organization?: Prisma.OrgUpdateOneRequiredWithoutItemNestedInput
+  File?: Prisma.FileUpdateManyWithoutItemNestedInput
+}
+
+export type ItemUncheckedUpdateWithoutTagsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  tenantId?: Prisma.StringFieldUpdateOperationsInput | string
+  orgId?: Prisma.StringFieldUpdateOperationsInput | string
+  flowExecutionId?: Prisma.StringFieldUpdateOperationsInput | string
+  stepExecutionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  displayId?: Prisma.IntFieldUpdateOperationsInput | number
+  projectId?: Prisma.StringFieldUpdateOperationsInput | string
+  assignedTo?: Prisma.StringFieldUpdateOperationsInput | string
+  assignedBy?: Prisma.StringFieldUpdateOperationsInput | string
+  lastUpdatedBy?: Prisma.StringFieldUpdateOperationsInput | string
+  externalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  type?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumItemStatusFieldUpdateOperationsInput | $Enums.ItemStatus
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  processedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  documents?: Prisma.DocumentUncheckedUpdateManyWithoutItemNestedInput
+  artifacts?: Prisma.ArtifactUncheckedUpdateManyWithoutItemNestedInput
+  File?: Prisma.FileUncheckedUpdateManyWithoutItemNestedInput
+}
+
+export type ItemCreateWithoutDocumentsInput = {
+  id?: string
+  displayId: number
+  externalId?: string | null
+  type?: string | null
+  status: $Enums.ItemStatus
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  processedAt?: Date | string | null
+  deletedAt?: Date | string | null
   tenant: Prisma.TenantCreateNestedOneWithoutItemsInput
   flowExecution: Prisma.FlowExecutionCreateNestedOneWithoutItemsInput
   stepExecution?: Prisma.StepExecutionCreateNestedOneWithoutItemsInput
   artifacts?: Prisma.ArtifactCreateNestedManyWithoutItemInput
+  project: Prisma.ProjectCreateNestedOneWithoutItemsInput
+  assignedToUser: Prisma.UserCreateNestedOneWithoutItemsAssignedToInput
+  assignedByUser: Prisma.UserCreateNestedOneWithoutItemsAssignedByInput
+  lastUpdatedByUser: Prisma.UserCreateNestedOneWithoutItemsLastUpdatedByInput
+  Organization: Prisma.OrgCreateNestedOneWithoutItemInput
+  tags?: Prisma.ItemTagCreateNestedManyWithoutItemInput
+  File?: Prisma.FileCreateNestedManyWithoutItemInput
 }
 
 export type ItemUncheckedCreateWithoutDocumentsInput = {
   id?: string
   tenantId: string
+  orgId: string
   flowExecutionId: string
   stepExecutionId?: string | null
+  displayId: number
+  projectId: string
+  assignedTo: string
+  assignedBy: string
+  lastUpdatedBy: string
   externalId?: string | null
-  type: string
-  status?: string
-  data: Prisma.JsonNullValueInput | runtime.InputJsonValue
-  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  type?: string | null
+  status: $Enums.ItemStatus
   createdAt?: Date | string
   updatedAt?: Date | string
   processedAt?: Date | string | null
+  deletedAt?: Date | string | null
   artifacts?: Prisma.ArtifactUncheckedCreateNestedManyWithoutItemInput
+  tags?: Prisma.ItemTagUncheckedCreateNestedManyWithoutItemInput
+  File?: Prisma.FileUncheckedCreateNestedManyWithoutItemInput
 }
 
 export type ItemCreateOrConnectWithoutDocumentsInput = {
@@ -890,66 +1960,94 @@ export type ItemUpdateToOneWithWhereWithoutDocumentsInput = {
 
 export type ItemUpdateWithoutDocumentsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  displayId?: Prisma.IntFieldUpdateOperationsInput | number
   externalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  type?: Prisma.StringFieldUpdateOperationsInput | string
-  status?: Prisma.StringFieldUpdateOperationsInput | string
-  data?: Prisma.JsonNullValueInput | runtime.InputJsonValue
-  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  type?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumItemStatusFieldUpdateOperationsInput | $Enums.ItemStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   processedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   tenant?: Prisma.TenantUpdateOneRequiredWithoutItemsNestedInput
   flowExecution?: Prisma.FlowExecutionUpdateOneRequiredWithoutItemsNestedInput
   stepExecution?: Prisma.StepExecutionUpdateOneWithoutItemsNestedInput
   artifacts?: Prisma.ArtifactUpdateManyWithoutItemNestedInput
+  project?: Prisma.ProjectUpdateOneRequiredWithoutItemsNestedInput
+  assignedToUser?: Prisma.UserUpdateOneRequiredWithoutItemsAssignedToNestedInput
+  assignedByUser?: Prisma.UserUpdateOneRequiredWithoutItemsAssignedByNestedInput
+  lastUpdatedByUser?: Prisma.UserUpdateOneRequiredWithoutItemsLastUpdatedByNestedInput
+  Organization?: Prisma.OrgUpdateOneRequiredWithoutItemNestedInput
+  tags?: Prisma.ItemTagUpdateManyWithoutItemNestedInput
+  File?: Prisma.FileUpdateManyWithoutItemNestedInput
 }
 
 export type ItemUncheckedUpdateWithoutDocumentsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   tenantId?: Prisma.StringFieldUpdateOperationsInput | string
+  orgId?: Prisma.StringFieldUpdateOperationsInput | string
   flowExecutionId?: Prisma.StringFieldUpdateOperationsInput | string
   stepExecutionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  displayId?: Prisma.IntFieldUpdateOperationsInput | number
+  projectId?: Prisma.StringFieldUpdateOperationsInput | string
+  assignedTo?: Prisma.StringFieldUpdateOperationsInput | string
+  assignedBy?: Prisma.StringFieldUpdateOperationsInput | string
+  lastUpdatedBy?: Prisma.StringFieldUpdateOperationsInput | string
   externalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  type?: Prisma.StringFieldUpdateOperationsInput | string
-  status?: Prisma.StringFieldUpdateOperationsInput | string
-  data?: Prisma.JsonNullValueInput | runtime.InputJsonValue
-  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  type?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumItemStatusFieldUpdateOperationsInput | $Enums.ItemStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   processedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   artifacts?: Prisma.ArtifactUncheckedUpdateManyWithoutItemNestedInput
+  tags?: Prisma.ItemTagUncheckedUpdateManyWithoutItemNestedInput
+  File?: Prisma.FileUncheckedUpdateManyWithoutItemNestedInput
 }
 
 export type ItemCreateWithoutArtifactsInput = {
   id?: string
+  displayId: number
   externalId?: string | null
-  type: string
-  status?: string
-  data: Prisma.JsonNullValueInput | runtime.InputJsonValue
-  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  type?: string | null
+  status: $Enums.ItemStatus
   createdAt?: Date | string
   updatedAt?: Date | string
   processedAt?: Date | string | null
+  deletedAt?: Date | string | null
   tenant: Prisma.TenantCreateNestedOneWithoutItemsInput
   flowExecution: Prisma.FlowExecutionCreateNestedOneWithoutItemsInput
   stepExecution?: Prisma.StepExecutionCreateNestedOneWithoutItemsInput
   documents?: Prisma.DocumentCreateNestedManyWithoutItemInput
+  project: Prisma.ProjectCreateNestedOneWithoutItemsInput
+  assignedToUser: Prisma.UserCreateNestedOneWithoutItemsAssignedToInput
+  assignedByUser: Prisma.UserCreateNestedOneWithoutItemsAssignedByInput
+  lastUpdatedByUser: Prisma.UserCreateNestedOneWithoutItemsLastUpdatedByInput
+  Organization: Prisma.OrgCreateNestedOneWithoutItemInput
+  tags?: Prisma.ItemTagCreateNestedManyWithoutItemInput
+  File?: Prisma.FileCreateNestedManyWithoutItemInput
 }
 
 export type ItemUncheckedCreateWithoutArtifactsInput = {
   id?: string
   tenantId: string
+  orgId: string
   flowExecutionId: string
   stepExecutionId?: string | null
+  displayId: number
+  projectId: string
+  assignedTo: string
+  assignedBy: string
+  lastUpdatedBy: string
   externalId?: string | null
-  type: string
-  status?: string
-  data: Prisma.JsonNullValueInput | runtime.InputJsonValue
-  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  type?: string | null
+  status: $Enums.ItemStatus
   createdAt?: Date | string
   updatedAt?: Date | string
   processedAt?: Date | string | null
+  deletedAt?: Date | string | null
   documents?: Prisma.DocumentUncheckedCreateNestedManyWithoutItemInput
+  tags?: Prisma.ItemTagUncheckedCreateNestedManyWithoutItemInput
+  File?: Prisma.FileUncheckedCreateNestedManyWithoutItemInput
 }
 
 export type ItemCreateOrConnectWithoutArtifactsInput = {
@@ -970,214 +2068,717 @@ export type ItemUpdateToOneWithWhereWithoutArtifactsInput = {
 
 export type ItemUpdateWithoutArtifactsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  displayId?: Prisma.IntFieldUpdateOperationsInput | number
   externalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  type?: Prisma.StringFieldUpdateOperationsInput | string
-  status?: Prisma.StringFieldUpdateOperationsInput | string
-  data?: Prisma.JsonNullValueInput | runtime.InputJsonValue
-  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  type?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumItemStatusFieldUpdateOperationsInput | $Enums.ItemStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   processedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   tenant?: Prisma.TenantUpdateOneRequiredWithoutItemsNestedInput
   flowExecution?: Prisma.FlowExecutionUpdateOneRequiredWithoutItemsNestedInput
   stepExecution?: Prisma.StepExecutionUpdateOneWithoutItemsNestedInput
   documents?: Prisma.DocumentUpdateManyWithoutItemNestedInput
+  project?: Prisma.ProjectUpdateOneRequiredWithoutItemsNestedInput
+  assignedToUser?: Prisma.UserUpdateOneRequiredWithoutItemsAssignedToNestedInput
+  assignedByUser?: Prisma.UserUpdateOneRequiredWithoutItemsAssignedByNestedInput
+  lastUpdatedByUser?: Prisma.UserUpdateOneRequiredWithoutItemsLastUpdatedByNestedInput
+  Organization?: Prisma.OrgUpdateOneRequiredWithoutItemNestedInput
+  tags?: Prisma.ItemTagUpdateManyWithoutItemNestedInput
+  File?: Prisma.FileUpdateManyWithoutItemNestedInput
 }
 
 export type ItemUncheckedUpdateWithoutArtifactsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   tenantId?: Prisma.StringFieldUpdateOperationsInput | string
+  orgId?: Prisma.StringFieldUpdateOperationsInput | string
   flowExecutionId?: Prisma.StringFieldUpdateOperationsInput | string
   stepExecutionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  displayId?: Prisma.IntFieldUpdateOperationsInput | number
+  projectId?: Prisma.StringFieldUpdateOperationsInput | string
+  assignedTo?: Prisma.StringFieldUpdateOperationsInput | string
+  assignedBy?: Prisma.StringFieldUpdateOperationsInput | string
+  lastUpdatedBy?: Prisma.StringFieldUpdateOperationsInput | string
   externalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  type?: Prisma.StringFieldUpdateOperationsInput | string
-  status?: Prisma.StringFieldUpdateOperationsInput | string
-  data?: Prisma.JsonNullValueInput | runtime.InputJsonValue
-  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  type?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumItemStatusFieldUpdateOperationsInput | $Enums.ItemStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   processedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   documents?: Prisma.DocumentUncheckedUpdateManyWithoutItemNestedInput
+  tags?: Prisma.ItemTagUncheckedUpdateManyWithoutItemNestedInput
+  File?: Prisma.FileUncheckedUpdateManyWithoutItemNestedInput
 }
 
-export type ItemCreateManyTenantInput = {
+export type ItemCreateManyAssignedToUserInput = {
   id?: string
+  tenantId: string
+  orgId: string
   flowExecutionId: string
   stepExecutionId?: string | null
+  displayId: number
+  projectId: string
+  assignedBy: string
+  lastUpdatedBy: string
   externalId?: string | null
-  type: string
-  status?: string
-  data: Prisma.JsonNullValueInput | runtime.InputJsonValue
-  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  type?: string | null
+  status: $Enums.ItemStatus
   createdAt?: Date | string
   updatedAt?: Date | string
   processedAt?: Date | string | null
+  deletedAt?: Date | string | null
 }
 
-export type ItemUpdateWithoutTenantInput = {
+export type ItemCreateManyAssignedByUserInput = {
+  id?: string
+  tenantId: string
+  orgId: string
+  flowExecutionId: string
+  stepExecutionId?: string | null
+  displayId: number
+  projectId: string
+  assignedTo: string
+  lastUpdatedBy: string
+  externalId?: string | null
+  type?: string | null
+  status: $Enums.ItemStatus
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  processedAt?: Date | string | null
+  deletedAt?: Date | string | null
+}
+
+export type ItemCreateManyLastUpdatedByUserInput = {
+  id?: string
+  tenantId: string
+  orgId: string
+  flowExecutionId: string
+  stepExecutionId?: string | null
+  displayId: number
+  projectId: string
+  assignedTo: string
+  assignedBy: string
+  externalId?: string | null
+  type?: string | null
+  status: $Enums.ItemStatus
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  processedAt?: Date | string | null
+  deletedAt?: Date | string | null
+}
+
+export type ItemUpdateWithoutAssignedToUserInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  displayId?: Prisma.IntFieldUpdateOperationsInput | number
   externalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  type?: Prisma.StringFieldUpdateOperationsInput | string
-  status?: Prisma.StringFieldUpdateOperationsInput | string
-  data?: Prisma.JsonNullValueInput | runtime.InputJsonValue
-  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  type?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumItemStatusFieldUpdateOperationsInput | $Enums.ItemStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   processedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  tenant?: Prisma.TenantUpdateOneRequiredWithoutItemsNestedInput
   flowExecution?: Prisma.FlowExecutionUpdateOneRequiredWithoutItemsNestedInput
   stepExecution?: Prisma.StepExecutionUpdateOneWithoutItemsNestedInput
   documents?: Prisma.DocumentUpdateManyWithoutItemNestedInput
   artifacts?: Prisma.ArtifactUpdateManyWithoutItemNestedInput
+  project?: Prisma.ProjectUpdateOneRequiredWithoutItemsNestedInput
+  assignedByUser?: Prisma.UserUpdateOneRequiredWithoutItemsAssignedByNestedInput
+  lastUpdatedByUser?: Prisma.UserUpdateOneRequiredWithoutItemsLastUpdatedByNestedInput
+  Organization?: Prisma.OrgUpdateOneRequiredWithoutItemNestedInput
+  tags?: Prisma.ItemTagUpdateManyWithoutItemNestedInput
+  File?: Prisma.FileUpdateManyWithoutItemNestedInput
+}
+
+export type ItemUncheckedUpdateWithoutAssignedToUserInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  tenantId?: Prisma.StringFieldUpdateOperationsInput | string
+  orgId?: Prisma.StringFieldUpdateOperationsInput | string
+  flowExecutionId?: Prisma.StringFieldUpdateOperationsInput | string
+  stepExecutionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  displayId?: Prisma.IntFieldUpdateOperationsInput | number
+  projectId?: Prisma.StringFieldUpdateOperationsInput | string
+  assignedBy?: Prisma.StringFieldUpdateOperationsInput | string
+  lastUpdatedBy?: Prisma.StringFieldUpdateOperationsInput | string
+  externalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  type?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumItemStatusFieldUpdateOperationsInput | $Enums.ItemStatus
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  processedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  documents?: Prisma.DocumentUncheckedUpdateManyWithoutItemNestedInput
+  artifacts?: Prisma.ArtifactUncheckedUpdateManyWithoutItemNestedInput
+  tags?: Prisma.ItemTagUncheckedUpdateManyWithoutItemNestedInput
+  File?: Prisma.FileUncheckedUpdateManyWithoutItemNestedInput
+}
+
+export type ItemUncheckedUpdateManyWithoutAssignedToUserInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  tenantId?: Prisma.StringFieldUpdateOperationsInput | string
+  orgId?: Prisma.StringFieldUpdateOperationsInput | string
+  flowExecutionId?: Prisma.StringFieldUpdateOperationsInput | string
+  stepExecutionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  displayId?: Prisma.IntFieldUpdateOperationsInput | number
+  projectId?: Prisma.StringFieldUpdateOperationsInput | string
+  assignedBy?: Prisma.StringFieldUpdateOperationsInput | string
+  lastUpdatedBy?: Prisma.StringFieldUpdateOperationsInput | string
+  externalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  type?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumItemStatusFieldUpdateOperationsInput | $Enums.ItemStatus
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  processedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+}
+
+export type ItemUpdateWithoutAssignedByUserInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  displayId?: Prisma.IntFieldUpdateOperationsInput | number
+  externalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  type?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumItemStatusFieldUpdateOperationsInput | $Enums.ItemStatus
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  processedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  tenant?: Prisma.TenantUpdateOneRequiredWithoutItemsNestedInput
+  flowExecution?: Prisma.FlowExecutionUpdateOneRequiredWithoutItemsNestedInput
+  stepExecution?: Prisma.StepExecutionUpdateOneWithoutItemsNestedInput
+  documents?: Prisma.DocumentUpdateManyWithoutItemNestedInput
+  artifacts?: Prisma.ArtifactUpdateManyWithoutItemNestedInput
+  project?: Prisma.ProjectUpdateOneRequiredWithoutItemsNestedInput
+  assignedToUser?: Prisma.UserUpdateOneRequiredWithoutItemsAssignedToNestedInput
+  lastUpdatedByUser?: Prisma.UserUpdateOneRequiredWithoutItemsLastUpdatedByNestedInput
+  Organization?: Prisma.OrgUpdateOneRequiredWithoutItemNestedInput
+  tags?: Prisma.ItemTagUpdateManyWithoutItemNestedInput
+  File?: Prisma.FileUpdateManyWithoutItemNestedInput
+}
+
+export type ItemUncheckedUpdateWithoutAssignedByUserInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  tenantId?: Prisma.StringFieldUpdateOperationsInput | string
+  orgId?: Prisma.StringFieldUpdateOperationsInput | string
+  flowExecutionId?: Prisma.StringFieldUpdateOperationsInput | string
+  stepExecutionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  displayId?: Prisma.IntFieldUpdateOperationsInput | number
+  projectId?: Prisma.StringFieldUpdateOperationsInput | string
+  assignedTo?: Prisma.StringFieldUpdateOperationsInput | string
+  lastUpdatedBy?: Prisma.StringFieldUpdateOperationsInput | string
+  externalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  type?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumItemStatusFieldUpdateOperationsInput | $Enums.ItemStatus
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  processedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  documents?: Prisma.DocumentUncheckedUpdateManyWithoutItemNestedInput
+  artifacts?: Prisma.ArtifactUncheckedUpdateManyWithoutItemNestedInput
+  tags?: Prisma.ItemTagUncheckedUpdateManyWithoutItemNestedInput
+  File?: Prisma.FileUncheckedUpdateManyWithoutItemNestedInput
+}
+
+export type ItemUncheckedUpdateManyWithoutAssignedByUserInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  tenantId?: Prisma.StringFieldUpdateOperationsInput | string
+  orgId?: Prisma.StringFieldUpdateOperationsInput | string
+  flowExecutionId?: Prisma.StringFieldUpdateOperationsInput | string
+  stepExecutionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  displayId?: Prisma.IntFieldUpdateOperationsInput | number
+  projectId?: Prisma.StringFieldUpdateOperationsInput | string
+  assignedTo?: Prisma.StringFieldUpdateOperationsInput | string
+  lastUpdatedBy?: Prisma.StringFieldUpdateOperationsInput | string
+  externalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  type?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumItemStatusFieldUpdateOperationsInput | $Enums.ItemStatus
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  processedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+}
+
+export type ItemUpdateWithoutLastUpdatedByUserInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  displayId?: Prisma.IntFieldUpdateOperationsInput | number
+  externalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  type?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumItemStatusFieldUpdateOperationsInput | $Enums.ItemStatus
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  processedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  tenant?: Prisma.TenantUpdateOneRequiredWithoutItemsNestedInput
+  flowExecution?: Prisma.FlowExecutionUpdateOneRequiredWithoutItemsNestedInput
+  stepExecution?: Prisma.StepExecutionUpdateOneWithoutItemsNestedInput
+  documents?: Prisma.DocumentUpdateManyWithoutItemNestedInput
+  artifacts?: Prisma.ArtifactUpdateManyWithoutItemNestedInput
+  project?: Prisma.ProjectUpdateOneRequiredWithoutItemsNestedInput
+  assignedToUser?: Prisma.UserUpdateOneRequiredWithoutItemsAssignedToNestedInput
+  assignedByUser?: Prisma.UserUpdateOneRequiredWithoutItemsAssignedByNestedInput
+  Organization?: Prisma.OrgUpdateOneRequiredWithoutItemNestedInput
+  tags?: Prisma.ItemTagUpdateManyWithoutItemNestedInput
+  File?: Prisma.FileUpdateManyWithoutItemNestedInput
+}
+
+export type ItemUncheckedUpdateWithoutLastUpdatedByUserInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  tenantId?: Prisma.StringFieldUpdateOperationsInput | string
+  orgId?: Prisma.StringFieldUpdateOperationsInput | string
+  flowExecutionId?: Prisma.StringFieldUpdateOperationsInput | string
+  stepExecutionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  displayId?: Prisma.IntFieldUpdateOperationsInput | number
+  projectId?: Prisma.StringFieldUpdateOperationsInput | string
+  assignedTo?: Prisma.StringFieldUpdateOperationsInput | string
+  assignedBy?: Prisma.StringFieldUpdateOperationsInput | string
+  externalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  type?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumItemStatusFieldUpdateOperationsInput | $Enums.ItemStatus
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  processedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  documents?: Prisma.DocumentUncheckedUpdateManyWithoutItemNestedInput
+  artifacts?: Prisma.ArtifactUncheckedUpdateManyWithoutItemNestedInput
+  tags?: Prisma.ItemTagUncheckedUpdateManyWithoutItemNestedInput
+  File?: Prisma.FileUncheckedUpdateManyWithoutItemNestedInput
+}
+
+export type ItemUncheckedUpdateManyWithoutLastUpdatedByUserInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  tenantId?: Prisma.StringFieldUpdateOperationsInput | string
+  orgId?: Prisma.StringFieldUpdateOperationsInput | string
+  flowExecutionId?: Prisma.StringFieldUpdateOperationsInput | string
+  stepExecutionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  displayId?: Prisma.IntFieldUpdateOperationsInput | number
+  projectId?: Prisma.StringFieldUpdateOperationsInput | string
+  assignedTo?: Prisma.StringFieldUpdateOperationsInput | string
+  assignedBy?: Prisma.StringFieldUpdateOperationsInput | string
+  externalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  type?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumItemStatusFieldUpdateOperationsInput | $Enums.ItemStatus
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  processedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+}
+
+export type ItemCreateManyOrganizationInput = {
+  id?: string
+  tenantId: string
+  flowExecutionId: string
+  stepExecutionId?: string | null
+  displayId: number
+  projectId: string
+  assignedTo: string
+  assignedBy: string
+  lastUpdatedBy: string
+  externalId?: string | null
+  type?: string | null
+  status: $Enums.ItemStatus
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  processedAt?: Date | string | null
+  deletedAt?: Date | string | null
+}
+
+export type ItemUpdateWithoutOrganizationInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  displayId?: Prisma.IntFieldUpdateOperationsInput | number
+  externalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  type?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumItemStatusFieldUpdateOperationsInput | $Enums.ItemStatus
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  processedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  tenant?: Prisma.TenantUpdateOneRequiredWithoutItemsNestedInput
+  flowExecution?: Prisma.FlowExecutionUpdateOneRequiredWithoutItemsNestedInput
+  stepExecution?: Prisma.StepExecutionUpdateOneWithoutItemsNestedInput
+  documents?: Prisma.DocumentUpdateManyWithoutItemNestedInput
+  artifacts?: Prisma.ArtifactUpdateManyWithoutItemNestedInput
+  project?: Prisma.ProjectUpdateOneRequiredWithoutItemsNestedInput
+  assignedToUser?: Prisma.UserUpdateOneRequiredWithoutItemsAssignedToNestedInput
+  assignedByUser?: Prisma.UserUpdateOneRequiredWithoutItemsAssignedByNestedInput
+  lastUpdatedByUser?: Prisma.UserUpdateOneRequiredWithoutItemsLastUpdatedByNestedInput
+  tags?: Prisma.ItemTagUpdateManyWithoutItemNestedInput
+  File?: Prisma.FileUpdateManyWithoutItemNestedInput
+}
+
+export type ItemUncheckedUpdateWithoutOrganizationInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  tenantId?: Prisma.StringFieldUpdateOperationsInput | string
+  flowExecutionId?: Prisma.StringFieldUpdateOperationsInput | string
+  stepExecutionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  displayId?: Prisma.IntFieldUpdateOperationsInput | number
+  projectId?: Prisma.StringFieldUpdateOperationsInput | string
+  assignedTo?: Prisma.StringFieldUpdateOperationsInput | string
+  assignedBy?: Prisma.StringFieldUpdateOperationsInput | string
+  lastUpdatedBy?: Prisma.StringFieldUpdateOperationsInput | string
+  externalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  type?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumItemStatusFieldUpdateOperationsInput | $Enums.ItemStatus
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  processedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  documents?: Prisma.DocumentUncheckedUpdateManyWithoutItemNestedInput
+  artifacts?: Prisma.ArtifactUncheckedUpdateManyWithoutItemNestedInput
+  tags?: Prisma.ItemTagUncheckedUpdateManyWithoutItemNestedInput
+  File?: Prisma.FileUncheckedUpdateManyWithoutItemNestedInput
+}
+
+export type ItemUncheckedUpdateManyWithoutOrganizationInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  tenantId?: Prisma.StringFieldUpdateOperationsInput | string
+  flowExecutionId?: Prisma.StringFieldUpdateOperationsInput | string
+  stepExecutionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  displayId?: Prisma.IntFieldUpdateOperationsInput | number
+  projectId?: Prisma.StringFieldUpdateOperationsInput | string
+  assignedTo?: Prisma.StringFieldUpdateOperationsInput | string
+  assignedBy?: Prisma.StringFieldUpdateOperationsInput | string
+  lastUpdatedBy?: Prisma.StringFieldUpdateOperationsInput | string
+  externalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  type?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumItemStatusFieldUpdateOperationsInput | $Enums.ItemStatus
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  processedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+}
+
+export type ItemCreateManyTenantInput = {
+  id?: string
+  orgId: string
+  flowExecutionId: string
+  stepExecutionId?: string | null
+  displayId: number
+  projectId: string
+  assignedTo: string
+  assignedBy: string
+  lastUpdatedBy: string
+  externalId?: string | null
+  type?: string | null
+  status: $Enums.ItemStatus
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  processedAt?: Date | string | null
+  deletedAt?: Date | string | null
+}
+
+export type ItemUpdateWithoutTenantInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  displayId?: Prisma.IntFieldUpdateOperationsInput | number
+  externalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  type?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumItemStatusFieldUpdateOperationsInput | $Enums.ItemStatus
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  processedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  flowExecution?: Prisma.FlowExecutionUpdateOneRequiredWithoutItemsNestedInput
+  stepExecution?: Prisma.StepExecutionUpdateOneWithoutItemsNestedInput
+  documents?: Prisma.DocumentUpdateManyWithoutItemNestedInput
+  artifacts?: Prisma.ArtifactUpdateManyWithoutItemNestedInput
+  project?: Prisma.ProjectUpdateOneRequiredWithoutItemsNestedInput
+  assignedToUser?: Prisma.UserUpdateOneRequiredWithoutItemsAssignedToNestedInput
+  assignedByUser?: Prisma.UserUpdateOneRequiredWithoutItemsAssignedByNestedInput
+  lastUpdatedByUser?: Prisma.UserUpdateOneRequiredWithoutItemsLastUpdatedByNestedInput
+  Organization?: Prisma.OrgUpdateOneRequiredWithoutItemNestedInput
+  tags?: Prisma.ItemTagUpdateManyWithoutItemNestedInput
+  File?: Prisma.FileUpdateManyWithoutItemNestedInput
 }
 
 export type ItemUncheckedUpdateWithoutTenantInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  orgId?: Prisma.StringFieldUpdateOperationsInput | string
   flowExecutionId?: Prisma.StringFieldUpdateOperationsInput | string
   stepExecutionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  displayId?: Prisma.IntFieldUpdateOperationsInput | number
+  projectId?: Prisma.StringFieldUpdateOperationsInput | string
+  assignedTo?: Prisma.StringFieldUpdateOperationsInput | string
+  assignedBy?: Prisma.StringFieldUpdateOperationsInput | string
+  lastUpdatedBy?: Prisma.StringFieldUpdateOperationsInput | string
   externalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  type?: Prisma.StringFieldUpdateOperationsInput | string
-  status?: Prisma.StringFieldUpdateOperationsInput | string
-  data?: Prisma.JsonNullValueInput | runtime.InputJsonValue
-  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  type?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumItemStatusFieldUpdateOperationsInput | $Enums.ItemStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   processedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   documents?: Prisma.DocumentUncheckedUpdateManyWithoutItemNestedInput
   artifacts?: Prisma.ArtifactUncheckedUpdateManyWithoutItemNestedInput
+  tags?: Prisma.ItemTagUncheckedUpdateManyWithoutItemNestedInput
+  File?: Prisma.FileUncheckedUpdateManyWithoutItemNestedInput
 }
 
 export type ItemUncheckedUpdateManyWithoutTenantInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  orgId?: Prisma.StringFieldUpdateOperationsInput | string
   flowExecutionId?: Prisma.StringFieldUpdateOperationsInput | string
   stepExecutionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  displayId?: Prisma.IntFieldUpdateOperationsInput | number
+  projectId?: Prisma.StringFieldUpdateOperationsInput | string
+  assignedTo?: Prisma.StringFieldUpdateOperationsInput | string
+  assignedBy?: Prisma.StringFieldUpdateOperationsInput | string
+  lastUpdatedBy?: Prisma.StringFieldUpdateOperationsInput | string
   externalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  type?: Prisma.StringFieldUpdateOperationsInput | string
-  status?: Prisma.StringFieldUpdateOperationsInput | string
-  data?: Prisma.JsonNullValueInput | runtime.InputJsonValue
-  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  type?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumItemStatusFieldUpdateOperationsInput | $Enums.ItemStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   processedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+}
+
+export type ItemCreateManyProjectInput = {
+  id?: string
+  orgId: string
+  flowExecutionId: string
+  stepExecutionId?: string | null
+  displayId: number
+  assignedTo: string
+  assignedBy: string
+  lastUpdatedBy: string
+  externalId?: string | null
+  type?: string | null
+  status: $Enums.ItemStatus
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  processedAt?: Date | string | null
+  deletedAt?: Date | string | null
+}
+
+export type ItemUpdateWithoutProjectInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  displayId?: Prisma.IntFieldUpdateOperationsInput | number
+  externalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  type?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumItemStatusFieldUpdateOperationsInput | $Enums.ItemStatus
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  processedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  tenant?: Prisma.TenantUpdateOneRequiredWithoutItemsNestedInput
+  flowExecution?: Prisma.FlowExecutionUpdateOneRequiredWithoutItemsNestedInput
+  stepExecution?: Prisma.StepExecutionUpdateOneWithoutItemsNestedInput
+  documents?: Prisma.DocumentUpdateManyWithoutItemNestedInput
+  artifacts?: Prisma.ArtifactUpdateManyWithoutItemNestedInput
+  assignedToUser?: Prisma.UserUpdateOneRequiredWithoutItemsAssignedToNestedInput
+  assignedByUser?: Prisma.UserUpdateOneRequiredWithoutItemsAssignedByNestedInput
+  lastUpdatedByUser?: Prisma.UserUpdateOneRequiredWithoutItemsLastUpdatedByNestedInput
+  Organization?: Prisma.OrgUpdateOneRequiredWithoutItemNestedInput
+  tags?: Prisma.ItemTagUpdateManyWithoutItemNestedInput
+  File?: Prisma.FileUpdateManyWithoutItemNestedInput
+}
+
+export type ItemUncheckedUpdateWithoutProjectInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  orgId?: Prisma.StringFieldUpdateOperationsInput | string
+  flowExecutionId?: Prisma.StringFieldUpdateOperationsInput | string
+  stepExecutionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  displayId?: Prisma.IntFieldUpdateOperationsInput | number
+  assignedTo?: Prisma.StringFieldUpdateOperationsInput | string
+  assignedBy?: Prisma.StringFieldUpdateOperationsInput | string
+  lastUpdatedBy?: Prisma.StringFieldUpdateOperationsInput | string
+  externalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  type?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumItemStatusFieldUpdateOperationsInput | $Enums.ItemStatus
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  processedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  documents?: Prisma.DocumentUncheckedUpdateManyWithoutItemNestedInput
+  artifacts?: Prisma.ArtifactUncheckedUpdateManyWithoutItemNestedInput
+  tags?: Prisma.ItemTagUncheckedUpdateManyWithoutItemNestedInput
+  File?: Prisma.FileUncheckedUpdateManyWithoutItemNestedInput
+}
+
+export type ItemUncheckedUpdateManyWithoutProjectInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  orgId?: Prisma.StringFieldUpdateOperationsInput | string
+  flowExecutionId?: Prisma.StringFieldUpdateOperationsInput | string
+  stepExecutionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  displayId?: Prisma.IntFieldUpdateOperationsInput | number
+  assignedTo?: Prisma.StringFieldUpdateOperationsInput | string
+  assignedBy?: Prisma.StringFieldUpdateOperationsInput | string
+  lastUpdatedBy?: Prisma.StringFieldUpdateOperationsInput | string
+  externalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  type?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumItemStatusFieldUpdateOperationsInput | $Enums.ItemStatus
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  processedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 export type ItemCreateManyFlowExecutionInput = {
   id?: string
   tenantId: string
+  orgId: string
   stepExecutionId?: string | null
+  displayId: number
+  projectId: string
+  assignedTo: string
+  assignedBy: string
+  lastUpdatedBy: string
   externalId?: string | null
-  type: string
-  status?: string
-  data: Prisma.JsonNullValueInput | runtime.InputJsonValue
-  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  type?: string | null
+  status: $Enums.ItemStatus
   createdAt?: Date | string
   updatedAt?: Date | string
   processedAt?: Date | string | null
+  deletedAt?: Date | string | null
 }
 
 export type ItemUpdateWithoutFlowExecutionInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  displayId?: Prisma.IntFieldUpdateOperationsInput | number
   externalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  type?: Prisma.StringFieldUpdateOperationsInput | string
-  status?: Prisma.StringFieldUpdateOperationsInput | string
-  data?: Prisma.JsonNullValueInput | runtime.InputJsonValue
-  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  type?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumItemStatusFieldUpdateOperationsInput | $Enums.ItemStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   processedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   tenant?: Prisma.TenantUpdateOneRequiredWithoutItemsNestedInput
   stepExecution?: Prisma.StepExecutionUpdateOneWithoutItemsNestedInput
   documents?: Prisma.DocumentUpdateManyWithoutItemNestedInput
   artifacts?: Prisma.ArtifactUpdateManyWithoutItemNestedInput
+  project?: Prisma.ProjectUpdateOneRequiredWithoutItemsNestedInput
+  assignedToUser?: Prisma.UserUpdateOneRequiredWithoutItemsAssignedToNestedInput
+  assignedByUser?: Prisma.UserUpdateOneRequiredWithoutItemsAssignedByNestedInput
+  lastUpdatedByUser?: Prisma.UserUpdateOneRequiredWithoutItemsLastUpdatedByNestedInput
+  Organization?: Prisma.OrgUpdateOneRequiredWithoutItemNestedInput
+  tags?: Prisma.ItemTagUpdateManyWithoutItemNestedInput
+  File?: Prisma.FileUpdateManyWithoutItemNestedInput
 }
 
 export type ItemUncheckedUpdateWithoutFlowExecutionInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   tenantId?: Prisma.StringFieldUpdateOperationsInput | string
+  orgId?: Prisma.StringFieldUpdateOperationsInput | string
   stepExecutionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  displayId?: Prisma.IntFieldUpdateOperationsInput | number
+  projectId?: Prisma.StringFieldUpdateOperationsInput | string
+  assignedTo?: Prisma.StringFieldUpdateOperationsInput | string
+  assignedBy?: Prisma.StringFieldUpdateOperationsInput | string
+  lastUpdatedBy?: Prisma.StringFieldUpdateOperationsInput | string
   externalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  type?: Prisma.StringFieldUpdateOperationsInput | string
-  status?: Prisma.StringFieldUpdateOperationsInput | string
-  data?: Prisma.JsonNullValueInput | runtime.InputJsonValue
-  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  type?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumItemStatusFieldUpdateOperationsInput | $Enums.ItemStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   processedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   documents?: Prisma.DocumentUncheckedUpdateManyWithoutItemNestedInput
   artifacts?: Prisma.ArtifactUncheckedUpdateManyWithoutItemNestedInput
+  tags?: Prisma.ItemTagUncheckedUpdateManyWithoutItemNestedInput
+  File?: Prisma.FileUncheckedUpdateManyWithoutItemNestedInput
 }
 
 export type ItemUncheckedUpdateManyWithoutFlowExecutionInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   tenantId?: Prisma.StringFieldUpdateOperationsInput | string
+  orgId?: Prisma.StringFieldUpdateOperationsInput | string
   stepExecutionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  displayId?: Prisma.IntFieldUpdateOperationsInput | number
+  projectId?: Prisma.StringFieldUpdateOperationsInput | string
+  assignedTo?: Prisma.StringFieldUpdateOperationsInput | string
+  assignedBy?: Prisma.StringFieldUpdateOperationsInput | string
+  lastUpdatedBy?: Prisma.StringFieldUpdateOperationsInput | string
   externalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  type?: Prisma.StringFieldUpdateOperationsInput | string
-  status?: Prisma.StringFieldUpdateOperationsInput | string
-  data?: Prisma.JsonNullValueInput | runtime.InputJsonValue
-  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  type?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumItemStatusFieldUpdateOperationsInput | $Enums.ItemStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   processedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 export type ItemCreateManyStepExecutionInput = {
   id?: string
   tenantId: string
+  orgId: string
   flowExecutionId: string
+  displayId: number
+  projectId: string
+  assignedTo: string
+  assignedBy: string
+  lastUpdatedBy: string
   externalId?: string | null
-  type: string
-  status?: string
-  data: Prisma.JsonNullValueInput | runtime.InputJsonValue
-  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  type?: string | null
+  status: $Enums.ItemStatus
   createdAt?: Date | string
   updatedAt?: Date | string
   processedAt?: Date | string | null
+  deletedAt?: Date | string | null
 }
 
 export type ItemUpdateWithoutStepExecutionInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  displayId?: Prisma.IntFieldUpdateOperationsInput | number
   externalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  type?: Prisma.StringFieldUpdateOperationsInput | string
-  status?: Prisma.StringFieldUpdateOperationsInput | string
-  data?: Prisma.JsonNullValueInput | runtime.InputJsonValue
-  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  type?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumItemStatusFieldUpdateOperationsInput | $Enums.ItemStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   processedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   tenant?: Prisma.TenantUpdateOneRequiredWithoutItemsNestedInput
   flowExecution?: Prisma.FlowExecutionUpdateOneRequiredWithoutItemsNestedInput
   documents?: Prisma.DocumentUpdateManyWithoutItemNestedInput
   artifacts?: Prisma.ArtifactUpdateManyWithoutItemNestedInput
+  project?: Prisma.ProjectUpdateOneRequiredWithoutItemsNestedInput
+  assignedToUser?: Prisma.UserUpdateOneRequiredWithoutItemsAssignedToNestedInput
+  assignedByUser?: Prisma.UserUpdateOneRequiredWithoutItemsAssignedByNestedInput
+  lastUpdatedByUser?: Prisma.UserUpdateOneRequiredWithoutItemsLastUpdatedByNestedInput
+  Organization?: Prisma.OrgUpdateOneRequiredWithoutItemNestedInput
+  tags?: Prisma.ItemTagUpdateManyWithoutItemNestedInput
+  File?: Prisma.FileUpdateManyWithoutItemNestedInput
 }
 
 export type ItemUncheckedUpdateWithoutStepExecutionInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   tenantId?: Prisma.StringFieldUpdateOperationsInput | string
+  orgId?: Prisma.StringFieldUpdateOperationsInput | string
   flowExecutionId?: Prisma.StringFieldUpdateOperationsInput | string
+  displayId?: Prisma.IntFieldUpdateOperationsInput | number
+  projectId?: Prisma.StringFieldUpdateOperationsInput | string
+  assignedTo?: Prisma.StringFieldUpdateOperationsInput | string
+  assignedBy?: Prisma.StringFieldUpdateOperationsInput | string
+  lastUpdatedBy?: Prisma.StringFieldUpdateOperationsInput | string
   externalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  type?: Prisma.StringFieldUpdateOperationsInput | string
-  status?: Prisma.StringFieldUpdateOperationsInput | string
-  data?: Prisma.JsonNullValueInput | runtime.InputJsonValue
-  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  type?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumItemStatusFieldUpdateOperationsInput | $Enums.ItemStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   processedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   documents?: Prisma.DocumentUncheckedUpdateManyWithoutItemNestedInput
   artifacts?: Prisma.ArtifactUncheckedUpdateManyWithoutItemNestedInput
+  tags?: Prisma.ItemTagUncheckedUpdateManyWithoutItemNestedInput
+  File?: Prisma.FileUncheckedUpdateManyWithoutItemNestedInput
 }
 
 export type ItemUncheckedUpdateManyWithoutStepExecutionInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   tenantId?: Prisma.StringFieldUpdateOperationsInput | string
+  orgId?: Prisma.StringFieldUpdateOperationsInput | string
   flowExecutionId?: Prisma.StringFieldUpdateOperationsInput | string
+  displayId?: Prisma.IntFieldUpdateOperationsInput | number
+  projectId?: Prisma.StringFieldUpdateOperationsInput | string
+  assignedTo?: Prisma.StringFieldUpdateOperationsInput | string
+  assignedBy?: Prisma.StringFieldUpdateOperationsInput | string
+  lastUpdatedBy?: Prisma.StringFieldUpdateOperationsInput | string
   externalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  type?: Prisma.StringFieldUpdateOperationsInput | string
-  status?: Prisma.StringFieldUpdateOperationsInput | string
-  data?: Prisma.JsonNullValueInput | runtime.InputJsonValue
-  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  type?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumItemStatusFieldUpdateOperationsInput | $Enums.ItemStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   processedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 
@@ -1188,11 +2789,15 @@ export type ItemUncheckedUpdateManyWithoutStepExecutionInput = {
 export type ItemCountOutputType = {
   documents: number
   artifacts: number
+  tags: number
+  File: number
 }
 
 export type ItemCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   documents?: boolean | ItemCountOutputTypeCountDocumentsArgs
   artifacts?: boolean | ItemCountOutputTypeCountArtifactsArgs
+  tags?: boolean | ItemCountOutputTypeCountTagsArgs
+  File?: boolean | ItemCountOutputTypeCountFileArgs
 }
 
 /**
@@ -1219,97 +2824,165 @@ export type ItemCountOutputTypeCountArtifactsArgs<ExtArgs extends runtime.Types.
   where?: Prisma.ArtifactWhereInput
 }
 
+/**
+ * ItemCountOutputType without action
+ */
+export type ItemCountOutputTypeCountTagsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ItemTagWhereInput
+}
+
+/**
+ * ItemCountOutputType without action
+ */
+export type ItemCountOutputTypeCountFileArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.FileWhereInput
+}
+
 
 export type ItemSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   tenantId?: boolean
+  orgId?: boolean
   flowExecutionId?: boolean
   stepExecutionId?: boolean
+  displayId?: boolean
+  projectId?: boolean
+  assignedTo?: boolean
+  assignedBy?: boolean
+  lastUpdatedBy?: boolean
   externalId?: boolean
   type?: boolean
   status?: boolean
-  data?: boolean
-  metadata?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   processedAt?: boolean
+  deletedAt?: boolean
   tenant?: boolean | Prisma.TenantDefaultArgs<ExtArgs>
   flowExecution?: boolean | Prisma.FlowExecutionDefaultArgs<ExtArgs>
   stepExecution?: boolean | Prisma.Item$stepExecutionArgs<ExtArgs>
   documents?: boolean | Prisma.Item$documentsArgs<ExtArgs>
   artifacts?: boolean | Prisma.Item$artifactsArgs<ExtArgs>
+  project?: boolean | Prisma.ProjectDefaultArgs<ExtArgs>
+  assignedToUser?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  assignedByUser?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  lastUpdatedByUser?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  Organization?: boolean | Prisma.OrgDefaultArgs<ExtArgs>
+  tags?: boolean | Prisma.Item$tagsArgs<ExtArgs>
+  File?: boolean | Prisma.Item$FileArgs<ExtArgs>
   _count?: boolean | Prisma.ItemCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["item"]>
 
 export type ItemSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   tenantId?: boolean
+  orgId?: boolean
   flowExecutionId?: boolean
   stepExecutionId?: boolean
+  displayId?: boolean
+  projectId?: boolean
+  assignedTo?: boolean
+  assignedBy?: boolean
+  lastUpdatedBy?: boolean
   externalId?: boolean
   type?: boolean
   status?: boolean
-  data?: boolean
-  metadata?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   processedAt?: boolean
+  deletedAt?: boolean
   tenant?: boolean | Prisma.TenantDefaultArgs<ExtArgs>
   flowExecution?: boolean | Prisma.FlowExecutionDefaultArgs<ExtArgs>
   stepExecution?: boolean | Prisma.Item$stepExecutionArgs<ExtArgs>
+  project?: boolean | Prisma.ProjectDefaultArgs<ExtArgs>
+  assignedToUser?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  assignedByUser?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  lastUpdatedByUser?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  Organization?: boolean | Prisma.OrgDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["item"]>
 
 export type ItemSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   tenantId?: boolean
+  orgId?: boolean
   flowExecutionId?: boolean
   stepExecutionId?: boolean
+  displayId?: boolean
+  projectId?: boolean
+  assignedTo?: boolean
+  assignedBy?: boolean
+  lastUpdatedBy?: boolean
   externalId?: boolean
   type?: boolean
   status?: boolean
-  data?: boolean
-  metadata?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   processedAt?: boolean
+  deletedAt?: boolean
   tenant?: boolean | Prisma.TenantDefaultArgs<ExtArgs>
   flowExecution?: boolean | Prisma.FlowExecutionDefaultArgs<ExtArgs>
   stepExecution?: boolean | Prisma.Item$stepExecutionArgs<ExtArgs>
+  project?: boolean | Prisma.ProjectDefaultArgs<ExtArgs>
+  assignedToUser?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  assignedByUser?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  lastUpdatedByUser?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  Organization?: boolean | Prisma.OrgDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["item"]>
 
 export type ItemSelectScalar = {
   id?: boolean
   tenantId?: boolean
+  orgId?: boolean
   flowExecutionId?: boolean
   stepExecutionId?: boolean
+  displayId?: boolean
+  projectId?: boolean
+  assignedTo?: boolean
+  assignedBy?: boolean
+  lastUpdatedBy?: boolean
   externalId?: boolean
   type?: boolean
   status?: boolean
-  data?: boolean
-  metadata?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   processedAt?: boolean
+  deletedAt?: boolean
 }
 
-export type ItemOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "tenantId" | "flowExecutionId" | "stepExecutionId" | "externalId" | "type" | "status" | "data" | "metadata" | "createdAt" | "updatedAt" | "processedAt", ExtArgs["result"]["item"]>
+export type ItemOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "tenantId" | "orgId" | "flowExecutionId" | "stepExecutionId" | "displayId" | "projectId" | "assignedTo" | "assignedBy" | "lastUpdatedBy" | "externalId" | "type" | "status" | "createdAt" | "updatedAt" | "processedAt" | "deletedAt", ExtArgs["result"]["item"]>
 export type ItemInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   tenant?: boolean | Prisma.TenantDefaultArgs<ExtArgs>
   flowExecution?: boolean | Prisma.FlowExecutionDefaultArgs<ExtArgs>
   stepExecution?: boolean | Prisma.Item$stepExecutionArgs<ExtArgs>
   documents?: boolean | Prisma.Item$documentsArgs<ExtArgs>
   artifacts?: boolean | Prisma.Item$artifactsArgs<ExtArgs>
+  project?: boolean | Prisma.ProjectDefaultArgs<ExtArgs>
+  assignedToUser?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  assignedByUser?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  lastUpdatedByUser?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  Organization?: boolean | Prisma.OrgDefaultArgs<ExtArgs>
+  tags?: boolean | Prisma.Item$tagsArgs<ExtArgs>
+  File?: boolean | Prisma.Item$FileArgs<ExtArgs>
   _count?: boolean | Prisma.ItemCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type ItemIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   tenant?: boolean | Prisma.TenantDefaultArgs<ExtArgs>
   flowExecution?: boolean | Prisma.FlowExecutionDefaultArgs<ExtArgs>
   stepExecution?: boolean | Prisma.Item$stepExecutionArgs<ExtArgs>
+  project?: boolean | Prisma.ProjectDefaultArgs<ExtArgs>
+  assignedToUser?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  assignedByUser?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  lastUpdatedByUser?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  Organization?: boolean | Prisma.OrgDefaultArgs<ExtArgs>
 }
 export type ItemIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   tenant?: boolean | Prisma.TenantDefaultArgs<ExtArgs>
   flowExecution?: boolean | Prisma.FlowExecutionDefaultArgs<ExtArgs>
   stepExecution?: boolean | Prisma.Item$stepExecutionArgs<ExtArgs>
+  project?: boolean | Prisma.ProjectDefaultArgs<ExtArgs>
+  assignedToUser?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  assignedByUser?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  lastUpdatedByUser?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  Organization?: boolean | Prisma.OrgDefaultArgs<ExtArgs>
 }
 
 export type $ItemPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1320,20 +2993,32 @@ export type $ItemPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     stepExecution: Prisma.$StepExecutionPayload<ExtArgs> | null
     documents: Prisma.$DocumentPayload<ExtArgs>[]
     artifacts: Prisma.$ArtifactPayload<ExtArgs>[]
+    project: Prisma.$ProjectPayload<ExtArgs>
+    assignedToUser: Prisma.$UserPayload<ExtArgs>
+    assignedByUser: Prisma.$UserPayload<ExtArgs>
+    lastUpdatedByUser: Prisma.$UserPayload<ExtArgs>
+    Organization: Prisma.$OrgPayload<ExtArgs>
+    tags: Prisma.$ItemTagPayload<ExtArgs>[]
+    File: Prisma.$FilePayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
     tenantId: string
+    orgId: string
     flowExecutionId: string
     stepExecutionId: string | null
+    displayId: number
+    projectId: string
+    assignedTo: string
+    assignedBy: string
+    lastUpdatedBy: string
     externalId: string | null
-    type: string
-    status: string
-    data: runtime.JsonValue
-    metadata: runtime.JsonValue | null
+    type: string | null
+    status: $Enums.ItemStatus
     createdAt: Date
     updatedAt: Date
     processedAt: Date | null
+    deletedAt: Date | null
   }, ExtArgs["result"]["item"]>
   composites: {}
 }
@@ -1733,6 +3418,13 @@ export interface Prisma__ItemClient<T, Null = never, ExtArgs extends runtime.Typ
   stepExecution<T extends Prisma.Item$stepExecutionArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Item$stepExecutionArgs<ExtArgs>>): Prisma.Prisma__StepExecutionClient<runtime.Types.Result.GetResult<Prisma.$StepExecutionPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   documents<T extends Prisma.Item$documentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Item$documentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$DocumentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   artifacts<T extends Prisma.Item$artifactsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Item$artifactsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ArtifactPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  project<T extends Prisma.ProjectDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ProjectDefaultArgs<ExtArgs>>): Prisma.Prisma__ProjectClient<runtime.Types.Result.GetResult<Prisma.$ProjectPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  assignedToUser<T extends Prisma.UserDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.UserDefaultArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  assignedByUser<T extends Prisma.UserDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.UserDefaultArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  lastUpdatedByUser<T extends Prisma.UserDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.UserDefaultArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  Organization<T extends Prisma.OrgDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.OrgDefaultArgs<ExtArgs>>): Prisma.Prisma__OrgClient<runtime.Types.Result.GetResult<Prisma.$OrgPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  tags<T extends Prisma.Item$tagsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Item$tagsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ItemTagPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  File<T extends Prisma.Item$FileArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Item$FileArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$FilePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1764,16 +3456,21 @@ export interface Prisma__ItemClient<T, Null = never, ExtArgs extends runtime.Typ
 export interface ItemFieldRefs {
   readonly id: Prisma.FieldRef<"Item", 'String'>
   readonly tenantId: Prisma.FieldRef<"Item", 'String'>
+  readonly orgId: Prisma.FieldRef<"Item", 'String'>
   readonly flowExecutionId: Prisma.FieldRef<"Item", 'String'>
   readonly stepExecutionId: Prisma.FieldRef<"Item", 'String'>
+  readonly displayId: Prisma.FieldRef<"Item", 'Int'>
+  readonly projectId: Prisma.FieldRef<"Item", 'String'>
+  readonly assignedTo: Prisma.FieldRef<"Item", 'String'>
+  readonly assignedBy: Prisma.FieldRef<"Item", 'String'>
+  readonly lastUpdatedBy: Prisma.FieldRef<"Item", 'String'>
   readonly externalId: Prisma.FieldRef<"Item", 'String'>
   readonly type: Prisma.FieldRef<"Item", 'String'>
-  readonly status: Prisma.FieldRef<"Item", 'String'>
-  readonly data: Prisma.FieldRef<"Item", 'Json'>
-  readonly metadata: Prisma.FieldRef<"Item", 'Json'>
+  readonly status: Prisma.FieldRef<"Item", 'ItemStatus'>
   readonly createdAt: Prisma.FieldRef<"Item", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"Item", 'DateTime'>
   readonly processedAt: Prisma.FieldRef<"Item", 'DateTime'>
+  readonly deletedAt: Prisma.FieldRef<"Item", 'DateTime'>
 }
     
 
@@ -2243,6 +3940,54 @@ export type Item$artifactsArgs<ExtArgs extends runtime.Types.Extensions.Internal
   take?: number
   skip?: number
   distinct?: Prisma.ArtifactScalarFieldEnum | Prisma.ArtifactScalarFieldEnum[]
+}
+
+/**
+ * Item.tags
+ */
+export type Item$tagsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ItemTag
+   */
+  select?: Prisma.ItemTagSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ItemTag
+   */
+  omit?: Prisma.ItemTagOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ItemTagInclude<ExtArgs> | null
+  where?: Prisma.ItemTagWhereInput
+  orderBy?: Prisma.ItemTagOrderByWithRelationInput | Prisma.ItemTagOrderByWithRelationInput[]
+  cursor?: Prisma.ItemTagWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ItemTagScalarFieldEnum | Prisma.ItemTagScalarFieldEnum[]
+}
+
+/**
+ * Item.File
+ */
+export type Item$FileArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the File
+   */
+  select?: Prisma.FileSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the File
+   */
+  omit?: Prisma.FileOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.FileInclude<ExtArgs> | null
+  where?: Prisma.FileWhereInput
+  orderBy?: Prisma.FileOrderByWithRelationInput | Prisma.FileOrderByWithRelationInput[]
+  cursor?: Prisma.FileWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.FileScalarFieldEnum | Prisma.FileScalarFieldEnum[]
 }
 
 /**

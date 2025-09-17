@@ -604,11 +604,17 @@ Table flows {
   id String [pk]
   name String [not null]
   description String
+  version String [not null]
+  specification Json [not null]
   category String
   configuration Json
   isActive Boolean [not null, default: true]
   createdBy String [not null]
   createdAt DateTime [default: `now()`, not null]
+  updatedAt DateTime
+  updatedBy String
+  deletedAt DateTime
+  deletedBy String
   Tenant tenants
   tenantId String
   Project projects
@@ -617,6 +623,10 @@ Table flows {
   FlowExecution flow_executions [not null]
   flow_logs flow_logs [not null]
   log_metrics log_metrics [not null]
+
+  indexes {
+    (tenantId, name, version, deletedAt) [unique]
+  }
 }
 
 Table schedules {

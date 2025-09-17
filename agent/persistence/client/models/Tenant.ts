@@ -208,12 +208,15 @@ export type TenantWhereInput = {
   flows?: Prisma.FlowListRelationFilter
   users?: Prisma.ProjectUserListRelationFilter
   projects?: Prisma.ProjectListRelationFilter
+  projectCounters?: Prisma.ProjectCounterListRelationFilter
   flowExecutions?: Prisma.FlowExecutionListRelationFilter
   stepExecutions?: Prisma.StepExecutionListRelationFilter
   items?: Prisma.ItemListRelationFilter
   documents?: Prisma.DocumentListRelationFilter
   fields?: Prisma.FieldListRelationFilter
   artifacts?: Prisma.ArtifactListRelationFilter
+  ItemTag?: Prisma.ItemTagListRelationFilter
+  Configuration?: Prisma.ConfigurationListRelationFilter
 }
 
 export type TenantOrderByWithRelationInput = {
@@ -228,12 +231,15 @@ export type TenantOrderByWithRelationInput = {
   flows?: Prisma.FlowOrderByRelationAggregateInput
   users?: Prisma.ProjectUserOrderByRelationAggregateInput
   projects?: Prisma.ProjectOrderByRelationAggregateInput
+  projectCounters?: Prisma.ProjectCounterOrderByRelationAggregateInput
   flowExecutions?: Prisma.FlowExecutionOrderByRelationAggregateInput
   stepExecutions?: Prisma.StepExecutionOrderByRelationAggregateInput
   items?: Prisma.ItemOrderByRelationAggregateInput
   documents?: Prisma.DocumentOrderByRelationAggregateInput
   fields?: Prisma.FieldOrderByRelationAggregateInput
   artifacts?: Prisma.ArtifactOrderByRelationAggregateInput
+  ItemTag?: Prisma.ItemTagOrderByRelationAggregateInput
+  Configuration?: Prisma.ConfigurationOrderByRelationAggregateInput
 }
 
 export type TenantWhereUniqueInput = Prisma.AtLeast<{
@@ -252,12 +258,15 @@ export type TenantWhereUniqueInput = Prisma.AtLeast<{
   flows?: Prisma.FlowListRelationFilter
   users?: Prisma.ProjectUserListRelationFilter
   projects?: Prisma.ProjectListRelationFilter
+  projectCounters?: Prisma.ProjectCounterListRelationFilter
   flowExecutions?: Prisma.FlowExecutionListRelationFilter
   stepExecutions?: Prisma.StepExecutionListRelationFilter
   items?: Prisma.ItemListRelationFilter
   documents?: Prisma.DocumentListRelationFilter
   fields?: Prisma.FieldListRelationFilter
   artifacts?: Prisma.ArtifactListRelationFilter
+  ItemTag?: Prisma.ItemTagListRelationFilter
+  Configuration?: Prisma.ConfigurationListRelationFilter
 }, "id" | "tenantNameUnique">
 
 export type TenantOrderByWithAggregationInput = {
@@ -300,12 +309,15 @@ export type TenantCreateInput = {
   flows?: Prisma.FlowCreateNestedManyWithoutTenantInput
   users?: Prisma.ProjectUserCreateNestedManyWithoutTenantInput
   projects?: Prisma.ProjectCreateNestedManyWithoutTenantInput
+  projectCounters?: Prisma.ProjectCounterCreateNestedManyWithoutTenantInput
   flowExecutions?: Prisma.FlowExecutionCreateNestedManyWithoutTenantInput
   stepExecutions?: Prisma.StepExecutionCreateNestedManyWithoutTenantInput
   items?: Prisma.ItemCreateNestedManyWithoutTenantInput
   documents?: Prisma.DocumentCreateNestedManyWithoutTenantInput
   fields?: Prisma.FieldCreateNestedManyWithoutTenantInput
   artifacts?: Prisma.ArtifactCreateNestedManyWithoutTenantInput
+  ItemTag?: Prisma.ItemTagCreateNestedManyWithoutTenantInput
+  Configuration?: Prisma.ConfigurationCreateNestedManyWithoutTenantInput
 }
 
 export type TenantUncheckedCreateInput = {
@@ -320,12 +332,15 @@ export type TenantUncheckedCreateInput = {
   flows?: Prisma.FlowUncheckedCreateNestedManyWithoutTenantInput
   users?: Prisma.ProjectUserUncheckedCreateNestedManyWithoutTenantInput
   projects?: Prisma.ProjectUncheckedCreateNestedManyWithoutTenantInput
+  projectCounters?: Prisma.ProjectCounterUncheckedCreateNestedManyWithoutTenantInput
   flowExecutions?: Prisma.FlowExecutionUncheckedCreateNestedManyWithoutTenantInput
   stepExecutions?: Prisma.StepExecutionUncheckedCreateNestedManyWithoutTenantInput
   items?: Prisma.ItemUncheckedCreateNestedManyWithoutTenantInput
   documents?: Prisma.DocumentUncheckedCreateNestedManyWithoutTenantInput
   fields?: Prisma.FieldUncheckedCreateNestedManyWithoutTenantInput
   artifacts?: Prisma.ArtifactUncheckedCreateNestedManyWithoutTenantInput
+  ItemTag?: Prisma.ItemTagUncheckedCreateNestedManyWithoutTenantInput
+  Configuration?: Prisma.ConfigurationUncheckedCreateNestedManyWithoutTenantInput
 }
 
 export type TenantUpdateInput = {
@@ -340,12 +355,15 @@ export type TenantUpdateInput = {
   flows?: Prisma.FlowUpdateManyWithoutTenantNestedInput
   users?: Prisma.ProjectUserUpdateManyWithoutTenantNestedInput
   projects?: Prisma.ProjectUpdateManyWithoutTenantNestedInput
+  projectCounters?: Prisma.ProjectCounterUpdateManyWithoutTenantNestedInput
   flowExecutions?: Prisma.FlowExecutionUpdateManyWithoutTenantNestedInput
   stepExecutions?: Prisma.StepExecutionUpdateManyWithoutTenantNestedInput
   items?: Prisma.ItemUpdateManyWithoutTenantNestedInput
   documents?: Prisma.DocumentUpdateManyWithoutTenantNestedInput
   fields?: Prisma.FieldUpdateManyWithoutTenantNestedInput
   artifacts?: Prisma.ArtifactUpdateManyWithoutTenantNestedInput
+  ItemTag?: Prisma.ItemTagUpdateManyWithoutTenantNestedInput
+  Configuration?: Prisma.ConfigurationUpdateManyWithoutTenantNestedInput
 }
 
 export type TenantUncheckedUpdateInput = {
@@ -360,12 +378,15 @@ export type TenantUncheckedUpdateInput = {
   flows?: Prisma.FlowUncheckedUpdateManyWithoutTenantNestedInput
   users?: Prisma.ProjectUserUncheckedUpdateManyWithoutTenantNestedInput
   projects?: Prisma.ProjectUncheckedUpdateManyWithoutTenantNestedInput
+  projectCounters?: Prisma.ProjectCounterUncheckedUpdateManyWithoutTenantNestedInput
   flowExecutions?: Prisma.FlowExecutionUncheckedUpdateManyWithoutTenantNestedInput
   stepExecutions?: Prisma.StepExecutionUncheckedUpdateManyWithoutTenantNestedInput
   items?: Prisma.ItemUncheckedUpdateManyWithoutTenantNestedInput
   documents?: Prisma.DocumentUncheckedUpdateManyWithoutTenantNestedInput
   fields?: Prisma.FieldUncheckedUpdateManyWithoutTenantNestedInput
   artifacts?: Prisma.ArtifactUncheckedUpdateManyWithoutTenantNestedInput
+  ItemTag?: Prisma.ItemTagUncheckedUpdateManyWithoutTenantNestedInput
+  Configuration?: Prisma.ConfigurationUncheckedUpdateManyWithoutTenantNestedInput
 }
 
 export type TenantCreateManyInput = {
@@ -444,6 +465,11 @@ export type TenantScalarRelationFilter = {
   isNot?: Prisma.TenantWhereInput
 }
 
+export type TenantNullableScalarRelationFilter = {
+  is?: Prisma.TenantWhereInput | null
+  isNot?: Prisma.TenantWhereInput | null
+}
+
 export type TenantCreateNestedOneWithoutProjectsInput = {
   create?: Prisma.XOR<Prisma.TenantCreateWithoutProjectsInput, Prisma.TenantUncheckedCreateWithoutProjectsInput>
   connectOrCreate?: Prisma.TenantCreateOrConnectWithoutProjectsInput
@@ -514,6 +540,48 @@ export type TenantUpdateOneRequiredWithoutItemsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.TenantUpdateToOneWithWhereWithoutItemsInput, Prisma.TenantUpdateWithoutItemsInput>, Prisma.TenantUncheckedUpdateWithoutItemsInput>
 }
 
+export type TenantCreateNestedOneWithoutItemTagInput = {
+  create?: Prisma.XOR<Prisma.TenantCreateWithoutItemTagInput, Prisma.TenantUncheckedCreateWithoutItemTagInput>
+  connectOrCreate?: Prisma.TenantCreateOrConnectWithoutItemTagInput
+  connect?: Prisma.TenantWhereUniqueInput
+}
+
+export type TenantUpdateOneRequiredWithoutItemTagNestedInput = {
+  create?: Prisma.XOR<Prisma.TenantCreateWithoutItemTagInput, Prisma.TenantUncheckedCreateWithoutItemTagInput>
+  connectOrCreate?: Prisma.TenantCreateOrConnectWithoutItemTagInput
+  upsert?: Prisma.TenantUpsertWithoutItemTagInput
+  connect?: Prisma.TenantWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.TenantUpdateToOneWithWhereWithoutItemTagInput, Prisma.TenantUpdateWithoutItemTagInput>, Prisma.TenantUncheckedUpdateWithoutItemTagInput>
+}
+
+export type TenantCreateNestedOneWithoutProjectCountersInput = {
+  create?: Prisma.XOR<Prisma.TenantCreateWithoutProjectCountersInput, Prisma.TenantUncheckedCreateWithoutProjectCountersInput>
+  connectOrCreate?: Prisma.TenantCreateOrConnectWithoutProjectCountersInput
+  connect?: Prisma.TenantWhereUniqueInput
+}
+
+export type TenantUpdateOneRequiredWithoutProjectCountersNestedInput = {
+  create?: Prisma.XOR<Prisma.TenantCreateWithoutProjectCountersInput, Prisma.TenantUncheckedCreateWithoutProjectCountersInput>
+  connectOrCreate?: Prisma.TenantCreateOrConnectWithoutProjectCountersInput
+  upsert?: Prisma.TenantUpsertWithoutProjectCountersInput
+  connect?: Prisma.TenantWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.TenantUpdateToOneWithWhereWithoutProjectCountersInput, Prisma.TenantUpdateWithoutProjectCountersInput>, Prisma.TenantUncheckedUpdateWithoutProjectCountersInput>
+}
+
+export type TenantCreateNestedOneWithoutConfigurationInput = {
+  create?: Prisma.XOR<Prisma.TenantCreateWithoutConfigurationInput, Prisma.TenantUncheckedCreateWithoutConfigurationInput>
+  connectOrCreate?: Prisma.TenantCreateOrConnectWithoutConfigurationInput
+  connect?: Prisma.TenantWhereUniqueInput
+}
+
+export type TenantUpdateOneRequiredWithoutConfigurationNestedInput = {
+  create?: Prisma.XOR<Prisma.TenantCreateWithoutConfigurationInput, Prisma.TenantUncheckedCreateWithoutConfigurationInput>
+  connectOrCreate?: Prisma.TenantCreateOrConnectWithoutConfigurationInput
+  upsert?: Prisma.TenantUpsertWithoutConfigurationInput
+  connect?: Prisma.TenantWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.TenantUpdateToOneWithWhereWithoutConfigurationInput, Prisma.TenantUpdateWithoutConfigurationInput>, Prisma.TenantUncheckedUpdateWithoutConfigurationInput>
+}
+
 export type TenantCreateNestedOneWithoutDocumentsInput = {
   create?: Prisma.XOR<Prisma.TenantCreateWithoutDocumentsInput, Prisma.TenantUncheckedCreateWithoutDocumentsInput>
   connectOrCreate?: Prisma.TenantCreateOrConnectWithoutDocumentsInput
@@ -562,10 +630,12 @@ export type TenantCreateNestedOneWithoutFlowsInput = {
   connect?: Prisma.TenantWhereUniqueInput
 }
 
-export type TenantUpdateOneRequiredWithoutFlowsNestedInput = {
+export type TenantUpdateOneWithoutFlowsNestedInput = {
   create?: Prisma.XOR<Prisma.TenantCreateWithoutFlowsInput, Prisma.TenantUncheckedCreateWithoutFlowsInput>
   connectOrCreate?: Prisma.TenantCreateOrConnectWithoutFlowsInput
   upsert?: Prisma.TenantUpsertWithoutFlowsInput
+  disconnect?: Prisma.TenantWhereInput | boolean
+  delete?: Prisma.TenantWhereInput | boolean
   connect?: Prisma.TenantWhereUniqueInput
   update?: Prisma.XOR<Prisma.XOR<Prisma.TenantUpdateToOneWithWhereWithoutFlowsInput, Prisma.TenantUpdateWithoutFlowsInput>, Prisma.TenantUncheckedUpdateWithoutFlowsInput>
 }
@@ -581,12 +651,15 @@ export type TenantCreateWithoutProjectsInput = {
   deletedBy?: string | null
   flows?: Prisma.FlowCreateNestedManyWithoutTenantInput
   users?: Prisma.ProjectUserCreateNestedManyWithoutTenantInput
+  projectCounters?: Prisma.ProjectCounterCreateNestedManyWithoutTenantInput
   flowExecutions?: Prisma.FlowExecutionCreateNestedManyWithoutTenantInput
   stepExecutions?: Prisma.StepExecutionCreateNestedManyWithoutTenantInput
   items?: Prisma.ItemCreateNestedManyWithoutTenantInput
   documents?: Prisma.DocumentCreateNestedManyWithoutTenantInput
   fields?: Prisma.FieldCreateNestedManyWithoutTenantInput
   artifacts?: Prisma.ArtifactCreateNestedManyWithoutTenantInput
+  ItemTag?: Prisma.ItemTagCreateNestedManyWithoutTenantInput
+  Configuration?: Prisma.ConfigurationCreateNestedManyWithoutTenantInput
 }
 
 export type TenantUncheckedCreateWithoutProjectsInput = {
@@ -600,12 +673,15 @@ export type TenantUncheckedCreateWithoutProjectsInput = {
   deletedBy?: string | null
   flows?: Prisma.FlowUncheckedCreateNestedManyWithoutTenantInput
   users?: Prisma.ProjectUserUncheckedCreateNestedManyWithoutTenantInput
+  projectCounters?: Prisma.ProjectCounterUncheckedCreateNestedManyWithoutTenantInput
   flowExecutions?: Prisma.FlowExecutionUncheckedCreateNestedManyWithoutTenantInput
   stepExecutions?: Prisma.StepExecutionUncheckedCreateNestedManyWithoutTenantInput
   items?: Prisma.ItemUncheckedCreateNestedManyWithoutTenantInput
   documents?: Prisma.DocumentUncheckedCreateNestedManyWithoutTenantInput
   fields?: Prisma.FieldUncheckedCreateNestedManyWithoutTenantInput
   artifacts?: Prisma.ArtifactUncheckedCreateNestedManyWithoutTenantInput
+  ItemTag?: Prisma.ItemTagUncheckedCreateNestedManyWithoutTenantInput
+  Configuration?: Prisma.ConfigurationUncheckedCreateNestedManyWithoutTenantInput
 }
 
 export type TenantCreateOrConnectWithoutProjectsInput = {
@@ -635,12 +711,15 @@ export type TenantUpdateWithoutProjectsInput = {
   deletedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   flows?: Prisma.FlowUpdateManyWithoutTenantNestedInput
   users?: Prisma.ProjectUserUpdateManyWithoutTenantNestedInput
+  projectCounters?: Prisma.ProjectCounterUpdateManyWithoutTenantNestedInput
   flowExecutions?: Prisma.FlowExecutionUpdateManyWithoutTenantNestedInput
   stepExecutions?: Prisma.StepExecutionUpdateManyWithoutTenantNestedInput
   items?: Prisma.ItemUpdateManyWithoutTenantNestedInput
   documents?: Prisma.DocumentUpdateManyWithoutTenantNestedInput
   fields?: Prisma.FieldUpdateManyWithoutTenantNestedInput
   artifacts?: Prisma.ArtifactUpdateManyWithoutTenantNestedInput
+  ItemTag?: Prisma.ItemTagUpdateManyWithoutTenantNestedInput
+  Configuration?: Prisma.ConfigurationUpdateManyWithoutTenantNestedInput
 }
 
 export type TenantUncheckedUpdateWithoutProjectsInput = {
@@ -654,12 +733,15 @@ export type TenantUncheckedUpdateWithoutProjectsInput = {
   deletedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   flows?: Prisma.FlowUncheckedUpdateManyWithoutTenantNestedInput
   users?: Prisma.ProjectUserUncheckedUpdateManyWithoutTenantNestedInput
+  projectCounters?: Prisma.ProjectCounterUncheckedUpdateManyWithoutTenantNestedInput
   flowExecutions?: Prisma.FlowExecutionUncheckedUpdateManyWithoutTenantNestedInput
   stepExecutions?: Prisma.StepExecutionUncheckedUpdateManyWithoutTenantNestedInput
   items?: Prisma.ItemUncheckedUpdateManyWithoutTenantNestedInput
   documents?: Prisma.DocumentUncheckedUpdateManyWithoutTenantNestedInput
   fields?: Prisma.FieldUncheckedUpdateManyWithoutTenantNestedInput
   artifacts?: Prisma.ArtifactUncheckedUpdateManyWithoutTenantNestedInput
+  ItemTag?: Prisma.ItemTagUncheckedUpdateManyWithoutTenantNestedInput
+  Configuration?: Prisma.ConfigurationUncheckedUpdateManyWithoutTenantNestedInput
 }
 
 export type TenantCreateWithoutUsersInput = {
@@ -673,12 +755,15 @@ export type TenantCreateWithoutUsersInput = {
   deletedBy?: string | null
   flows?: Prisma.FlowCreateNestedManyWithoutTenantInput
   projects?: Prisma.ProjectCreateNestedManyWithoutTenantInput
+  projectCounters?: Prisma.ProjectCounterCreateNestedManyWithoutTenantInput
   flowExecutions?: Prisma.FlowExecutionCreateNestedManyWithoutTenantInput
   stepExecutions?: Prisma.StepExecutionCreateNestedManyWithoutTenantInput
   items?: Prisma.ItemCreateNestedManyWithoutTenantInput
   documents?: Prisma.DocumentCreateNestedManyWithoutTenantInput
   fields?: Prisma.FieldCreateNestedManyWithoutTenantInput
   artifacts?: Prisma.ArtifactCreateNestedManyWithoutTenantInput
+  ItemTag?: Prisma.ItemTagCreateNestedManyWithoutTenantInput
+  Configuration?: Prisma.ConfigurationCreateNestedManyWithoutTenantInput
 }
 
 export type TenantUncheckedCreateWithoutUsersInput = {
@@ -692,12 +777,15 @@ export type TenantUncheckedCreateWithoutUsersInput = {
   deletedBy?: string | null
   flows?: Prisma.FlowUncheckedCreateNestedManyWithoutTenantInput
   projects?: Prisma.ProjectUncheckedCreateNestedManyWithoutTenantInput
+  projectCounters?: Prisma.ProjectCounterUncheckedCreateNestedManyWithoutTenantInput
   flowExecutions?: Prisma.FlowExecutionUncheckedCreateNestedManyWithoutTenantInput
   stepExecutions?: Prisma.StepExecutionUncheckedCreateNestedManyWithoutTenantInput
   items?: Prisma.ItemUncheckedCreateNestedManyWithoutTenantInput
   documents?: Prisma.DocumentUncheckedCreateNestedManyWithoutTenantInput
   fields?: Prisma.FieldUncheckedCreateNestedManyWithoutTenantInput
   artifacts?: Prisma.ArtifactUncheckedCreateNestedManyWithoutTenantInput
+  ItemTag?: Prisma.ItemTagUncheckedCreateNestedManyWithoutTenantInput
+  Configuration?: Prisma.ConfigurationUncheckedCreateNestedManyWithoutTenantInput
 }
 
 export type TenantCreateOrConnectWithoutUsersInput = {
@@ -727,12 +815,15 @@ export type TenantUpdateWithoutUsersInput = {
   deletedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   flows?: Prisma.FlowUpdateManyWithoutTenantNestedInput
   projects?: Prisma.ProjectUpdateManyWithoutTenantNestedInput
+  projectCounters?: Prisma.ProjectCounterUpdateManyWithoutTenantNestedInput
   flowExecutions?: Prisma.FlowExecutionUpdateManyWithoutTenantNestedInput
   stepExecutions?: Prisma.StepExecutionUpdateManyWithoutTenantNestedInput
   items?: Prisma.ItemUpdateManyWithoutTenantNestedInput
   documents?: Prisma.DocumentUpdateManyWithoutTenantNestedInput
   fields?: Prisma.FieldUpdateManyWithoutTenantNestedInput
   artifacts?: Prisma.ArtifactUpdateManyWithoutTenantNestedInput
+  ItemTag?: Prisma.ItemTagUpdateManyWithoutTenantNestedInput
+  Configuration?: Prisma.ConfigurationUpdateManyWithoutTenantNestedInput
 }
 
 export type TenantUncheckedUpdateWithoutUsersInput = {
@@ -746,12 +837,15 @@ export type TenantUncheckedUpdateWithoutUsersInput = {
   deletedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   flows?: Prisma.FlowUncheckedUpdateManyWithoutTenantNestedInput
   projects?: Prisma.ProjectUncheckedUpdateManyWithoutTenantNestedInput
+  projectCounters?: Prisma.ProjectCounterUncheckedUpdateManyWithoutTenantNestedInput
   flowExecutions?: Prisma.FlowExecutionUncheckedUpdateManyWithoutTenantNestedInput
   stepExecutions?: Prisma.StepExecutionUncheckedUpdateManyWithoutTenantNestedInput
   items?: Prisma.ItemUncheckedUpdateManyWithoutTenantNestedInput
   documents?: Prisma.DocumentUncheckedUpdateManyWithoutTenantNestedInput
   fields?: Prisma.FieldUncheckedUpdateManyWithoutTenantNestedInput
   artifacts?: Prisma.ArtifactUncheckedUpdateManyWithoutTenantNestedInput
+  ItemTag?: Prisma.ItemTagUncheckedUpdateManyWithoutTenantNestedInput
+  Configuration?: Prisma.ConfigurationUncheckedUpdateManyWithoutTenantNestedInput
 }
 
 export type TenantCreateWithoutFlowExecutionsInput = {
@@ -766,11 +860,14 @@ export type TenantCreateWithoutFlowExecutionsInput = {
   flows?: Prisma.FlowCreateNestedManyWithoutTenantInput
   users?: Prisma.ProjectUserCreateNestedManyWithoutTenantInput
   projects?: Prisma.ProjectCreateNestedManyWithoutTenantInput
+  projectCounters?: Prisma.ProjectCounterCreateNestedManyWithoutTenantInput
   stepExecutions?: Prisma.StepExecutionCreateNestedManyWithoutTenantInput
   items?: Prisma.ItemCreateNestedManyWithoutTenantInput
   documents?: Prisma.DocumentCreateNestedManyWithoutTenantInput
   fields?: Prisma.FieldCreateNestedManyWithoutTenantInput
   artifacts?: Prisma.ArtifactCreateNestedManyWithoutTenantInput
+  ItemTag?: Prisma.ItemTagCreateNestedManyWithoutTenantInput
+  Configuration?: Prisma.ConfigurationCreateNestedManyWithoutTenantInput
 }
 
 export type TenantUncheckedCreateWithoutFlowExecutionsInput = {
@@ -785,11 +882,14 @@ export type TenantUncheckedCreateWithoutFlowExecutionsInput = {
   flows?: Prisma.FlowUncheckedCreateNestedManyWithoutTenantInput
   users?: Prisma.ProjectUserUncheckedCreateNestedManyWithoutTenantInput
   projects?: Prisma.ProjectUncheckedCreateNestedManyWithoutTenantInput
+  projectCounters?: Prisma.ProjectCounterUncheckedCreateNestedManyWithoutTenantInput
   stepExecutions?: Prisma.StepExecutionUncheckedCreateNestedManyWithoutTenantInput
   items?: Prisma.ItemUncheckedCreateNestedManyWithoutTenantInput
   documents?: Prisma.DocumentUncheckedCreateNestedManyWithoutTenantInput
   fields?: Prisma.FieldUncheckedCreateNestedManyWithoutTenantInput
   artifacts?: Prisma.ArtifactUncheckedCreateNestedManyWithoutTenantInput
+  ItemTag?: Prisma.ItemTagUncheckedCreateNestedManyWithoutTenantInput
+  Configuration?: Prisma.ConfigurationUncheckedCreateNestedManyWithoutTenantInput
 }
 
 export type TenantCreateOrConnectWithoutFlowExecutionsInput = {
@@ -820,11 +920,14 @@ export type TenantUpdateWithoutFlowExecutionsInput = {
   flows?: Prisma.FlowUpdateManyWithoutTenantNestedInput
   users?: Prisma.ProjectUserUpdateManyWithoutTenantNestedInput
   projects?: Prisma.ProjectUpdateManyWithoutTenantNestedInput
+  projectCounters?: Prisma.ProjectCounterUpdateManyWithoutTenantNestedInput
   stepExecutions?: Prisma.StepExecutionUpdateManyWithoutTenantNestedInput
   items?: Prisma.ItemUpdateManyWithoutTenantNestedInput
   documents?: Prisma.DocumentUpdateManyWithoutTenantNestedInput
   fields?: Prisma.FieldUpdateManyWithoutTenantNestedInput
   artifacts?: Prisma.ArtifactUpdateManyWithoutTenantNestedInput
+  ItemTag?: Prisma.ItemTagUpdateManyWithoutTenantNestedInput
+  Configuration?: Prisma.ConfigurationUpdateManyWithoutTenantNestedInput
 }
 
 export type TenantUncheckedUpdateWithoutFlowExecutionsInput = {
@@ -839,11 +942,14 @@ export type TenantUncheckedUpdateWithoutFlowExecutionsInput = {
   flows?: Prisma.FlowUncheckedUpdateManyWithoutTenantNestedInput
   users?: Prisma.ProjectUserUncheckedUpdateManyWithoutTenantNestedInput
   projects?: Prisma.ProjectUncheckedUpdateManyWithoutTenantNestedInput
+  projectCounters?: Prisma.ProjectCounterUncheckedUpdateManyWithoutTenantNestedInput
   stepExecutions?: Prisma.StepExecutionUncheckedUpdateManyWithoutTenantNestedInput
   items?: Prisma.ItemUncheckedUpdateManyWithoutTenantNestedInput
   documents?: Prisma.DocumentUncheckedUpdateManyWithoutTenantNestedInput
   fields?: Prisma.FieldUncheckedUpdateManyWithoutTenantNestedInput
   artifacts?: Prisma.ArtifactUncheckedUpdateManyWithoutTenantNestedInput
+  ItemTag?: Prisma.ItemTagUncheckedUpdateManyWithoutTenantNestedInput
+  Configuration?: Prisma.ConfigurationUncheckedUpdateManyWithoutTenantNestedInput
 }
 
 export type TenantCreateWithoutStepExecutionsInput = {
@@ -858,11 +964,14 @@ export type TenantCreateWithoutStepExecutionsInput = {
   flows?: Prisma.FlowCreateNestedManyWithoutTenantInput
   users?: Prisma.ProjectUserCreateNestedManyWithoutTenantInput
   projects?: Prisma.ProjectCreateNestedManyWithoutTenantInput
+  projectCounters?: Prisma.ProjectCounterCreateNestedManyWithoutTenantInput
   flowExecutions?: Prisma.FlowExecutionCreateNestedManyWithoutTenantInput
   items?: Prisma.ItemCreateNestedManyWithoutTenantInput
   documents?: Prisma.DocumentCreateNestedManyWithoutTenantInput
   fields?: Prisma.FieldCreateNestedManyWithoutTenantInput
   artifacts?: Prisma.ArtifactCreateNestedManyWithoutTenantInput
+  ItemTag?: Prisma.ItemTagCreateNestedManyWithoutTenantInput
+  Configuration?: Prisma.ConfigurationCreateNestedManyWithoutTenantInput
 }
 
 export type TenantUncheckedCreateWithoutStepExecutionsInput = {
@@ -877,11 +986,14 @@ export type TenantUncheckedCreateWithoutStepExecutionsInput = {
   flows?: Prisma.FlowUncheckedCreateNestedManyWithoutTenantInput
   users?: Prisma.ProjectUserUncheckedCreateNestedManyWithoutTenantInput
   projects?: Prisma.ProjectUncheckedCreateNestedManyWithoutTenantInput
+  projectCounters?: Prisma.ProjectCounterUncheckedCreateNestedManyWithoutTenantInput
   flowExecutions?: Prisma.FlowExecutionUncheckedCreateNestedManyWithoutTenantInput
   items?: Prisma.ItemUncheckedCreateNestedManyWithoutTenantInput
   documents?: Prisma.DocumentUncheckedCreateNestedManyWithoutTenantInput
   fields?: Prisma.FieldUncheckedCreateNestedManyWithoutTenantInput
   artifacts?: Prisma.ArtifactUncheckedCreateNestedManyWithoutTenantInput
+  ItemTag?: Prisma.ItemTagUncheckedCreateNestedManyWithoutTenantInput
+  Configuration?: Prisma.ConfigurationUncheckedCreateNestedManyWithoutTenantInput
 }
 
 export type TenantCreateOrConnectWithoutStepExecutionsInput = {
@@ -912,11 +1024,14 @@ export type TenantUpdateWithoutStepExecutionsInput = {
   flows?: Prisma.FlowUpdateManyWithoutTenantNestedInput
   users?: Prisma.ProjectUserUpdateManyWithoutTenantNestedInput
   projects?: Prisma.ProjectUpdateManyWithoutTenantNestedInput
+  projectCounters?: Prisma.ProjectCounterUpdateManyWithoutTenantNestedInput
   flowExecutions?: Prisma.FlowExecutionUpdateManyWithoutTenantNestedInput
   items?: Prisma.ItemUpdateManyWithoutTenantNestedInput
   documents?: Prisma.DocumentUpdateManyWithoutTenantNestedInput
   fields?: Prisma.FieldUpdateManyWithoutTenantNestedInput
   artifacts?: Prisma.ArtifactUpdateManyWithoutTenantNestedInput
+  ItemTag?: Prisma.ItemTagUpdateManyWithoutTenantNestedInput
+  Configuration?: Prisma.ConfigurationUpdateManyWithoutTenantNestedInput
 }
 
 export type TenantUncheckedUpdateWithoutStepExecutionsInput = {
@@ -931,11 +1046,14 @@ export type TenantUncheckedUpdateWithoutStepExecutionsInput = {
   flows?: Prisma.FlowUncheckedUpdateManyWithoutTenantNestedInput
   users?: Prisma.ProjectUserUncheckedUpdateManyWithoutTenantNestedInput
   projects?: Prisma.ProjectUncheckedUpdateManyWithoutTenantNestedInput
+  projectCounters?: Prisma.ProjectCounterUncheckedUpdateManyWithoutTenantNestedInput
   flowExecutions?: Prisma.FlowExecutionUncheckedUpdateManyWithoutTenantNestedInput
   items?: Prisma.ItemUncheckedUpdateManyWithoutTenantNestedInput
   documents?: Prisma.DocumentUncheckedUpdateManyWithoutTenantNestedInput
   fields?: Prisma.FieldUncheckedUpdateManyWithoutTenantNestedInput
   artifacts?: Prisma.ArtifactUncheckedUpdateManyWithoutTenantNestedInput
+  ItemTag?: Prisma.ItemTagUncheckedUpdateManyWithoutTenantNestedInput
+  Configuration?: Prisma.ConfigurationUncheckedUpdateManyWithoutTenantNestedInput
 }
 
 export type TenantCreateWithoutItemsInput = {
@@ -950,11 +1068,14 @@ export type TenantCreateWithoutItemsInput = {
   flows?: Prisma.FlowCreateNestedManyWithoutTenantInput
   users?: Prisma.ProjectUserCreateNestedManyWithoutTenantInput
   projects?: Prisma.ProjectCreateNestedManyWithoutTenantInput
+  projectCounters?: Prisma.ProjectCounterCreateNestedManyWithoutTenantInput
   flowExecutions?: Prisma.FlowExecutionCreateNestedManyWithoutTenantInput
   stepExecutions?: Prisma.StepExecutionCreateNestedManyWithoutTenantInput
   documents?: Prisma.DocumentCreateNestedManyWithoutTenantInput
   fields?: Prisma.FieldCreateNestedManyWithoutTenantInput
   artifacts?: Prisma.ArtifactCreateNestedManyWithoutTenantInput
+  ItemTag?: Prisma.ItemTagCreateNestedManyWithoutTenantInput
+  Configuration?: Prisma.ConfigurationCreateNestedManyWithoutTenantInput
 }
 
 export type TenantUncheckedCreateWithoutItemsInput = {
@@ -969,11 +1090,14 @@ export type TenantUncheckedCreateWithoutItemsInput = {
   flows?: Prisma.FlowUncheckedCreateNestedManyWithoutTenantInput
   users?: Prisma.ProjectUserUncheckedCreateNestedManyWithoutTenantInput
   projects?: Prisma.ProjectUncheckedCreateNestedManyWithoutTenantInput
+  projectCounters?: Prisma.ProjectCounterUncheckedCreateNestedManyWithoutTenantInput
   flowExecutions?: Prisma.FlowExecutionUncheckedCreateNestedManyWithoutTenantInput
   stepExecutions?: Prisma.StepExecutionUncheckedCreateNestedManyWithoutTenantInput
   documents?: Prisma.DocumentUncheckedCreateNestedManyWithoutTenantInput
   fields?: Prisma.FieldUncheckedCreateNestedManyWithoutTenantInput
   artifacts?: Prisma.ArtifactUncheckedCreateNestedManyWithoutTenantInput
+  ItemTag?: Prisma.ItemTagUncheckedCreateNestedManyWithoutTenantInput
+  Configuration?: Prisma.ConfigurationUncheckedCreateNestedManyWithoutTenantInput
 }
 
 export type TenantCreateOrConnectWithoutItemsInput = {
@@ -1004,11 +1128,14 @@ export type TenantUpdateWithoutItemsInput = {
   flows?: Prisma.FlowUpdateManyWithoutTenantNestedInput
   users?: Prisma.ProjectUserUpdateManyWithoutTenantNestedInput
   projects?: Prisma.ProjectUpdateManyWithoutTenantNestedInput
+  projectCounters?: Prisma.ProjectCounterUpdateManyWithoutTenantNestedInput
   flowExecutions?: Prisma.FlowExecutionUpdateManyWithoutTenantNestedInput
   stepExecutions?: Prisma.StepExecutionUpdateManyWithoutTenantNestedInput
   documents?: Prisma.DocumentUpdateManyWithoutTenantNestedInput
   fields?: Prisma.FieldUpdateManyWithoutTenantNestedInput
   artifacts?: Prisma.ArtifactUpdateManyWithoutTenantNestedInput
+  ItemTag?: Prisma.ItemTagUpdateManyWithoutTenantNestedInput
+  Configuration?: Prisma.ConfigurationUpdateManyWithoutTenantNestedInput
 }
 
 export type TenantUncheckedUpdateWithoutItemsInput = {
@@ -1023,14 +1150,121 @@ export type TenantUncheckedUpdateWithoutItemsInput = {
   flows?: Prisma.FlowUncheckedUpdateManyWithoutTenantNestedInput
   users?: Prisma.ProjectUserUncheckedUpdateManyWithoutTenantNestedInput
   projects?: Prisma.ProjectUncheckedUpdateManyWithoutTenantNestedInput
+  projectCounters?: Prisma.ProjectCounterUncheckedUpdateManyWithoutTenantNestedInput
   flowExecutions?: Prisma.FlowExecutionUncheckedUpdateManyWithoutTenantNestedInput
   stepExecutions?: Prisma.StepExecutionUncheckedUpdateManyWithoutTenantNestedInput
   documents?: Prisma.DocumentUncheckedUpdateManyWithoutTenantNestedInput
   fields?: Prisma.FieldUncheckedUpdateManyWithoutTenantNestedInput
   artifacts?: Prisma.ArtifactUncheckedUpdateManyWithoutTenantNestedInput
+  ItemTag?: Prisma.ItemTagUncheckedUpdateManyWithoutTenantNestedInput
+  Configuration?: Prisma.ConfigurationUncheckedUpdateManyWithoutTenantNestedInput
 }
 
-export type TenantCreateWithoutDocumentsInput = {
+export type TenantCreateWithoutItemTagInput = {
+  id?: string
+  name: string
+  createdAt?: Date | string
+  createdBy: string
+  updatedAt?: Date | string | null
+  updatedBy?: string | null
+  deletedAt?: Date | string | null
+  deletedBy?: string | null
+  flows?: Prisma.FlowCreateNestedManyWithoutTenantInput
+  users?: Prisma.ProjectUserCreateNestedManyWithoutTenantInput
+  projects?: Prisma.ProjectCreateNestedManyWithoutTenantInput
+  projectCounters?: Prisma.ProjectCounterCreateNestedManyWithoutTenantInput
+  flowExecutions?: Prisma.FlowExecutionCreateNestedManyWithoutTenantInput
+  stepExecutions?: Prisma.StepExecutionCreateNestedManyWithoutTenantInput
+  items?: Prisma.ItemCreateNestedManyWithoutTenantInput
+  documents?: Prisma.DocumentCreateNestedManyWithoutTenantInput
+  fields?: Prisma.FieldCreateNestedManyWithoutTenantInput
+  artifacts?: Prisma.ArtifactCreateNestedManyWithoutTenantInput
+  Configuration?: Prisma.ConfigurationCreateNestedManyWithoutTenantInput
+}
+
+export type TenantUncheckedCreateWithoutItemTagInput = {
+  id?: string
+  name: string
+  createdAt?: Date | string
+  createdBy: string
+  updatedAt?: Date | string | null
+  updatedBy?: string | null
+  deletedAt?: Date | string | null
+  deletedBy?: string | null
+  flows?: Prisma.FlowUncheckedCreateNestedManyWithoutTenantInput
+  users?: Prisma.ProjectUserUncheckedCreateNestedManyWithoutTenantInput
+  projects?: Prisma.ProjectUncheckedCreateNestedManyWithoutTenantInput
+  projectCounters?: Prisma.ProjectCounterUncheckedCreateNestedManyWithoutTenantInput
+  flowExecutions?: Prisma.FlowExecutionUncheckedCreateNestedManyWithoutTenantInput
+  stepExecutions?: Prisma.StepExecutionUncheckedCreateNestedManyWithoutTenantInput
+  items?: Prisma.ItemUncheckedCreateNestedManyWithoutTenantInput
+  documents?: Prisma.DocumentUncheckedCreateNestedManyWithoutTenantInput
+  fields?: Prisma.FieldUncheckedCreateNestedManyWithoutTenantInput
+  artifacts?: Prisma.ArtifactUncheckedCreateNestedManyWithoutTenantInput
+  Configuration?: Prisma.ConfigurationUncheckedCreateNestedManyWithoutTenantInput
+}
+
+export type TenantCreateOrConnectWithoutItemTagInput = {
+  where: Prisma.TenantWhereUniqueInput
+  create: Prisma.XOR<Prisma.TenantCreateWithoutItemTagInput, Prisma.TenantUncheckedCreateWithoutItemTagInput>
+}
+
+export type TenantUpsertWithoutItemTagInput = {
+  update: Prisma.XOR<Prisma.TenantUpdateWithoutItemTagInput, Prisma.TenantUncheckedUpdateWithoutItemTagInput>
+  create: Prisma.XOR<Prisma.TenantCreateWithoutItemTagInput, Prisma.TenantUncheckedCreateWithoutItemTagInput>
+  where?: Prisma.TenantWhereInput
+}
+
+export type TenantUpdateToOneWithWhereWithoutItemTagInput = {
+  where?: Prisma.TenantWhereInput
+  data: Prisma.XOR<Prisma.TenantUpdateWithoutItemTagInput, Prisma.TenantUncheckedUpdateWithoutItemTagInput>
+}
+
+export type TenantUpdateWithoutItemTagInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  createdBy?: Prisma.StringFieldUpdateOperationsInput | string
+  updatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  updatedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  flows?: Prisma.FlowUpdateManyWithoutTenantNestedInput
+  users?: Prisma.ProjectUserUpdateManyWithoutTenantNestedInput
+  projects?: Prisma.ProjectUpdateManyWithoutTenantNestedInput
+  projectCounters?: Prisma.ProjectCounterUpdateManyWithoutTenantNestedInput
+  flowExecutions?: Prisma.FlowExecutionUpdateManyWithoutTenantNestedInput
+  stepExecutions?: Prisma.StepExecutionUpdateManyWithoutTenantNestedInput
+  items?: Prisma.ItemUpdateManyWithoutTenantNestedInput
+  documents?: Prisma.DocumentUpdateManyWithoutTenantNestedInput
+  fields?: Prisma.FieldUpdateManyWithoutTenantNestedInput
+  artifacts?: Prisma.ArtifactUpdateManyWithoutTenantNestedInput
+  Configuration?: Prisma.ConfigurationUpdateManyWithoutTenantNestedInput
+}
+
+export type TenantUncheckedUpdateWithoutItemTagInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  createdBy?: Prisma.StringFieldUpdateOperationsInput | string
+  updatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  updatedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  flows?: Prisma.FlowUncheckedUpdateManyWithoutTenantNestedInput
+  users?: Prisma.ProjectUserUncheckedUpdateManyWithoutTenantNestedInput
+  projects?: Prisma.ProjectUncheckedUpdateManyWithoutTenantNestedInput
+  projectCounters?: Prisma.ProjectCounterUncheckedUpdateManyWithoutTenantNestedInput
+  flowExecutions?: Prisma.FlowExecutionUncheckedUpdateManyWithoutTenantNestedInput
+  stepExecutions?: Prisma.StepExecutionUncheckedUpdateManyWithoutTenantNestedInput
+  items?: Prisma.ItemUncheckedUpdateManyWithoutTenantNestedInput
+  documents?: Prisma.DocumentUncheckedUpdateManyWithoutTenantNestedInput
+  fields?: Prisma.FieldUncheckedUpdateManyWithoutTenantNestedInput
+  artifacts?: Prisma.ArtifactUncheckedUpdateManyWithoutTenantNestedInput
+  Configuration?: Prisma.ConfigurationUncheckedUpdateManyWithoutTenantNestedInput
+}
+
+export type TenantCreateWithoutProjectCountersInput = {
   id?: string
   name: string
   createdAt?: Date | string
@@ -1045,11 +1279,14 @@ export type TenantCreateWithoutDocumentsInput = {
   flowExecutions?: Prisma.FlowExecutionCreateNestedManyWithoutTenantInput
   stepExecutions?: Prisma.StepExecutionCreateNestedManyWithoutTenantInput
   items?: Prisma.ItemCreateNestedManyWithoutTenantInput
+  documents?: Prisma.DocumentCreateNestedManyWithoutTenantInput
   fields?: Prisma.FieldCreateNestedManyWithoutTenantInput
   artifacts?: Prisma.ArtifactCreateNestedManyWithoutTenantInput
+  ItemTag?: Prisma.ItemTagCreateNestedManyWithoutTenantInput
+  Configuration?: Prisma.ConfigurationCreateNestedManyWithoutTenantInput
 }
 
-export type TenantUncheckedCreateWithoutDocumentsInput = {
+export type TenantUncheckedCreateWithoutProjectCountersInput = {
   id?: string
   name: string
   createdAt?: Date | string
@@ -1064,8 +1301,219 @@ export type TenantUncheckedCreateWithoutDocumentsInput = {
   flowExecutions?: Prisma.FlowExecutionUncheckedCreateNestedManyWithoutTenantInput
   stepExecutions?: Prisma.StepExecutionUncheckedCreateNestedManyWithoutTenantInput
   items?: Prisma.ItemUncheckedCreateNestedManyWithoutTenantInput
+  documents?: Prisma.DocumentUncheckedCreateNestedManyWithoutTenantInput
   fields?: Prisma.FieldUncheckedCreateNestedManyWithoutTenantInput
   artifacts?: Prisma.ArtifactUncheckedCreateNestedManyWithoutTenantInput
+  ItemTag?: Prisma.ItemTagUncheckedCreateNestedManyWithoutTenantInput
+  Configuration?: Prisma.ConfigurationUncheckedCreateNestedManyWithoutTenantInput
+}
+
+export type TenantCreateOrConnectWithoutProjectCountersInput = {
+  where: Prisma.TenantWhereUniqueInput
+  create: Prisma.XOR<Prisma.TenantCreateWithoutProjectCountersInput, Prisma.TenantUncheckedCreateWithoutProjectCountersInput>
+}
+
+export type TenantUpsertWithoutProjectCountersInput = {
+  update: Prisma.XOR<Prisma.TenantUpdateWithoutProjectCountersInput, Prisma.TenantUncheckedUpdateWithoutProjectCountersInput>
+  create: Prisma.XOR<Prisma.TenantCreateWithoutProjectCountersInput, Prisma.TenantUncheckedCreateWithoutProjectCountersInput>
+  where?: Prisma.TenantWhereInput
+}
+
+export type TenantUpdateToOneWithWhereWithoutProjectCountersInput = {
+  where?: Prisma.TenantWhereInput
+  data: Prisma.XOR<Prisma.TenantUpdateWithoutProjectCountersInput, Prisma.TenantUncheckedUpdateWithoutProjectCountersInput>
+}
+
+export type TenantUpdateWithoutProjectCountersInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  createdBy?: Prisma.StringFieldUpdateOperationsInput | string
+  updatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  updatedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  flows?: Prisma.FlowUpdateManyWithoutTenantNestedInput
+  users?: Prisma.ProjectUserUpdateManyWithoutTenantNestedInput
+  projects?: Prisma.ProjectUpdateManyWithoutTenantNestedInput
+  flowExecutions?: Prisma.FlowExecutionUpdateManyWithoutTenantNestedInput
+  stepExecutions?: Prisma.StepExecutionUpdateManyWithoutTenantNestedInput
+  items?: Prisma.ItemUpdateManyWithoutTenantNestedInput
+  documents?: Prisma.DocumentUpdateManyWithoutTenantNestedInput
+  fields?: Prisma.FieldUpdateManyWithoutTenantNestedInput
+  artifacts?: Prisma.ArtifactUpdateManyWithoutTenantNestedInput
+  ItemTag?: Prisma.ItemTagUpdateManyWithoutTenantNestedInput
+  Configuration?: Prisma.ConfigurationUpdateManyWithoutTenantNestedInput
+}
+
+export type TenantUncheckedUpdateWithoutProjectCountersInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  createdBy?: Prisma.StringFieldUpdateOperationsInput | string
+  updatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  updatedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  flows?: Prisma.FlowUncheckedUpdateManyWithoutTenantNestedInput
+  users?: Prisma.ProjectUserUncheckedUpdateManyWithoutTenantNestedInput
+  projects?: Prisma.ProjectUncheckedUpdateManyWithoutTenantNestedInput
+  flowExecutions?: Prisma.FlowExecutionUncheckedUpdateManyWithoutTenantNestedInput
+  stepExecutions?: Prisma.StepExecutionUncheckedUpdateManyWithoutTenantNestedInput
+  items?: Prisma.ItemUncheckedUpdateManyWithoutTenantNestedInput
+  documents?: Prisma.DocumentUncheckedUpdateManyWithoutTenantNestedInput
+  fields?: Prisma.FieldUncheckedUpdateManyWithoutTenantNestedInput
+  artifacts?: Prisma.ArtifactUncheckedUpdateManyWithoutTenantNestedInput
+  ItemTag?: Prisma.ItemTagUncheckedUpdateManyWithoutTenantNestedInput
+  Configuration?: Prisma.ConfigurationUncheckedUpdateManyWithoutTenantNestedInput
+}
+
+export type TenantCreateWithoutConfigurationInput = {
+  id?: string
+  name: string
+  createdAt?: Date | string
+  createdBy: string
+  updatedAt?: Date | string | null
+  updatedBy?: string | null
+  deletedAt?: Date | string | null
+  deletedBy?: string | null
+  flows?: Prisma.FlowCreateNestedManyWithoutTenantInput
+  users?: Prisma.ProjectUserCreateNestedManyWithoutTenantInput
+  projects?: Prisma.ProjectCreateNestedManyWithoutTenantInput
+  projectCounters?: Prisma.ProjectCounterCreateNestedManyWithoutTenantInput
+  flowExecutions?: Prisma.FlowExecutionCreateNestedManyWithoutTenantInput
+  stepExecutions?: Prisma.StepExecutionCreateNestedManyWithoutTenantInput
+  items?: Prisma.ItemCreateNestedManyWithoutTenantInput
+  documents?: Prisma.DocumentCreateNestedManyWithoutTenantInput
+  fields?: Prisma.FieldCreateNestedManyWithoutTenantInput
+  artifacts?: Prisma.ArtifactCreateNestedManyWithoutTenantInput
+  ItemTag?: Prisma.ItemTagCreateNestedManyWithoutTenantInput
+}
+
+export type TenantUncheckedCreateWithoutConfigurationInput = {
+  id?: string
+  name: string
+  createdAt?: Date | string
+  createdBy: string
+  updatedAt?: Date | string | null
+  updatedBy?: string | null
+  deletedAt?: Date | string | null
+  deletedBy?: string | null
+  flows?: Prisma.FlowUncheckedCreateNestedManyWithoutTenantInput
+  users?: Prisma.ProjectUserUncheckedCreateNestedManyWithoutTenantInput
+  projects?: Prisma.ProjectUncheckedCreateNestedManyWithoutTenantInput
+  projectCounters?: Prisma.ProjectCounterUncheckedCreateNestedManyWithoutTenantInput
+  flowExecutions?: Prisma.FlowExecutionUncheckedCreateNestedManyWithoutTenantInput
+  stepExecutions?: Prisma.StepExecutionUncheckedCreateNestedManyWithoutTenantInput
+  items?: Prisma.ItemUncheckedCreateNestedManyWithoutTenantInput
+  documents?: Prisma.DocumentUncheckedCreateNestedManyWithoutTenantInput
+  fields?: Prisma.FieldUncheckedCreateNestedManyWithoutTenantInput
+  artifacts?: Prisma.ArtifactUncheckedCreateNestedManyWithoutTenantInput
+  ItemTag?: Prisma.ItemTagUncheckedCreateNestedManyWithoutTenantInput
+}
+
+export type TenantCreateOrConnectWithoutConfigurationInput = {
+  where: Prisma.TenantWhereUniqueInput
+  create: Prisma.XOR<Prisma.TenantCreateWithoutConfigurationInput, Prisma.TenantUncheckedCreateWithoutConfigurationInput>
+}
+
+export type TenantUpsertWithoutConfigurationInput = {
+  update: Prisma.XOR<Prisma.TenantUpdateWithoutConfigurationInput, Prisma.TenantUncheckedUpdateWithoutConfigurationInput>
+  create: Prisma.XOR<Prisma.TenantCreateWithoutConfigurationInput, Prisma.TenantUncheckedCreateWithoutConfigurationInput>
+  where?: Prisma.TenantWhereInput
+}
+
+export type TenantUpdateToOneWithWhereWithoutConfigurationInput = {
+  where?: Prisma.TenantWhereInput
+  data: Prisma.XOR<Prisma.TenantUpdateWithoutConfigurationInput, Prisma.TenantUncheckedUpdateWithoutConfigurationInput>
+}
+
+export type TenantUpdateWithoutConfigurationInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  createdBy?: Prisma.StringFieldUpdateOperationsInput | string
+  updatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  updatedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  flows?: Prisma.FlowUpdateManyWithoutTenantNestedInput
+  users?: Prisma.ProjectUserUpdateManyWithoutTenantNestedInput
+  projects?: Prisma.ProjectUpdateManyWithoutTenantNestedInput
+  projectCounters?: Prisma.ProjectCounterUpdateManyWithoutTenantNestedInput
+  flowExecutions?: Prisma.FlowExecutionUpdateManyWithoutTenantNestedInput
+  stepExecutions?: Prisma.StepExecutionUpdateManyWithoutTenantNestedInput
+  items?: Prisma.ItemUpdateManyWithoutTenantNestedInput
+  documents?: Prisma.DocumentUpdateManyWithoutTenantNestedInput
+  fields?: Prisma.FieldUpdateManyWithoutTenantNestedInput
+  artifacts?: Prisma.ArtifactUpdateManyWithoutTenantNestedInput
+  ItemTag?: Prisma.ItemTagUpdateManyWithoutTenantNestedInput
+}
+
+export type TenantUncheckedUpdateWithoutConfigurationInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  createdBy?: Prisma.StringFieldUpdateOperationsInput | string
+  updatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  updatedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  flows?: Prisma.FlowUncheckedUpdateManyWithoutTenantNestedInput
+  users?: Prisma.ProjectUserUncheckedUpdateManyWithoutTenantNestedInput
+  projects?: Prisma.ProjectUncheckedUpdateManyWithoutTenantNestedInput
+  projectCounters?: Prisma.ProjectCounterUncheckedUpdateManyWithoutTenantNestedInput
+  flowExecutions?: Prisma.FlowExecutionUncheckedUpdateManyWithoutTenantNestedInput
+  stepExecutions?: Prisma.StepExecutionUncheckedUpdateManyWithoutTenantNestedInput
+  items?: Prisma.ItemUncheckedUpdateManyWithoutTenantNestedInput
+  documents?: Prisma.DocumentUncheckedUpdateManyWithoutTenantNestedInput
+  fields?: Prisma.FieldUncheckedUpdateManyWithoutTenantNestedInput
+  artifacts?: Prisma.ArtifactUncheckedUpdateManyWithoutTenantNestedInput
+  ItemTag?: Prisma.ItemTagUncheckedUpdateManyWithoutTenantNestedInput
+}
+
+export type TenantCreateWithoutDocumentsInput = {
+  id?: string
+  name: string
+  createdAt?: Date | string
+  createdBy: string
+  updatedAt?: Date | string | null
+  updatedBy?: string | null
+  deletedAt?: Date | string | null
+  deletedBy?: string | null
+  flows?: Prisma.FlowCreateNestedManyWithoutTenantInput
+  users?: Prisma.ProjectUserCreateNestedManyWithoutTenantInput
+  projects?: Prisma.ProjectCreateNestedManyWithoutTenantInput
+  projectCounters?: Prisma.ProjectCounterCreateNestedManyWithoutTenantInput
+  flowExecutions?: Prisma.FlowExecutionCreateNestedManyWithoutTenantInput
+  stepExecutions?: Prisma.StepExecutionCreateNestedManyWithoutTenantInput
+  items?: Prisma.ItemCreateNestedManyWithoutTenantInput
+  fields?: Prisma.FieldCreateNestedManyWithoutTenantInput
+  artifacts?: Prisma.ArtifactCreateNestedManyWithoutTenantInput
+  ItemTag?: Prisma.ItemTagCreateNestedManyWithoutTenantInput
+  Configuration?: Prisma.ConfigurationCreateNestedManyWithoutTenantInput
+}
+
+export type TenantUncheckedCreateWithoutDocumentsInput = {
+  id?: string
+  name: string
+  createdAt?: Date | string
+  createdBy: string
+  updatedAt?: Date | string | null
+  updatedBy?: string | null
+  deletedAt?: Date | string | null
+  deletedBy?: string | null
+  flows?: Prisma.FlowUncheckedCreateNestedManyWithoutTenantInput
+  users?: Prisma.ProjectUserUncheckedCreateNestedManyWithoutTenantInput
+  projects?: Prisma.ProjectUncheckedCreateNestedManyWithoutTenantInput
+  projectCounters?: Prisma.ProjectCounterUncheckedCreateNestedManyWithoutTenantInput
+  flowExecutions?: Prisma.FlowExecutionUncheckedCreateNestedManyWithoutTenantInput
+  stepExecutions?: Prisma.StepExecutionUncheckedCreateNestedManyWithoutTenantInput
+  items?: Prisma.ItemUncheckedCreateNestedManyWithoutTenantInput
+  fields?: Prisma.FieldUncheckedCreateNestedManyWithoutTenantInput
+  artifacts?: Prisma.ArtifactUncheckedCreateNestedManyWithoutTenantInput
+  ItemTag?: Prisma.ItemTagUncheckedCreateNestedManyWithoutTenantInput
+  Configuration?: Prisma.ConfigurationUncheckedCreateNestedManyWithoutTenantInput
 }
 
 export type TenantCreateOrConnectWithoutDocumentsInput = {
@@ -1096,11 +1544,14 @@ export type TenantUpdateWithoutDocumentsInput = {
   flows?: Prisma.FlowUpdateManyWithoutTenantNestedInput
   users?: Prisma.ProjectUserUpdateManyWithoutTenantNestedInput
   projects?: Prisma.ProjectUpdateManyWithoutTenantNestedInput
+  projectCounters?: Prisma.ProjectCounterUpdateManyWithoutTenantNestedInput
   flowExecutions?: Prisma.FlowExecutionUpdateManyWithoutTenantNestedInput
   stepExecutions?: Prisma.StepExecutionUpdateManyWithoutTenantNestedInput
   items?: Prisma.ItemUpdateManyWithoutTenantNestedInput
   fields?: Prisma.FieldUpdateManyWithoutTenantNestedInput
   artifacts?: Prisma.ArtifactUpdateManyWithoutTenantNestedInput
+  ItemTag?: Prisma.ItemTagUpdateManyWithoutTenantNestedInput
+  Configuration?: Prisma.ConfigurationUpdateManyWithoutTenantNestedInput
 }
 
 export type TenantUncheckedUpdateWithoutDocumentsInput = {
@@ -1115,11 +1566,14 @@ export type TenantUncheckedUpdateWithoutDocumentsInput = {
   flows?: Prisma.FlowUncheckedUpdateManyWithoutTenantNestedInput
   users?: Prisma.ProjectUserUncheckedUpdateManyWithoutTenantNestedInput
   projects?: Prisma.ProjectUncheckedUpdateManyWithoutTenantNestedInput
+  projectCounters?: Prisma.ProjectCounterUncheckedUpdateManyWithoutTenantNestedInput
   flowExecutions?: Prisma.FlowExecutionUncheckedUpdateManyWithoutTenantNestedInput
   stepExecutions?: Prisma.StepExecutionUncheckedUpdateManyWithoutTenantNestedInput
   items?: Prisma.ItemUncheckedUpdateManyWithoutTenantNestedInput
   fields?: Prisma.FieldUncheckedUpdateManyWithoutTenantNestedInput
   artifacts?: Prisma.ArtifactUncheckedUpdateManyWithoutTenantNestedInput
+  ItemTag?: Prisma.ItemTagUncheckedUpdateManyWithoutTenantNestedInput
+  Configuration?: Prisma.ConfigurationUncheckedUpdateManyWithoutTenantNestedInput
 }
 
 export type TenantCreateWithoutFieldsInput = {
@@ -1134,11 +1588,14 @@ export type TenantCreateWithoutFieldsInput = {
   flows?: Prisma.FlowCreateNestedManyWithoutTenantInput
   users?: Prisma.ProjectUserCreateNestedManyWithoutTenantInput
   projects?: Prisma.ProjectCreateNestedManyWithoutTenantInput
+  projectCounters?: Prisma.ProjectCounterCreateNestedManyWithoutTenantInput
   flowExecutions?: Prisma.FlowExecutionCreateNestedManyWithoutTenantInput
   stepExecutions?: Prisma.StepExecutionCreateNestedManyWithoutTenantInput
   items?: Prisma.ItemCreateNestedManyWithoutTenantInput
   documents?: Prisma.DocumentCreateNestedManyWithoutTenantInput
   artifacts?: Prisma.ArtifactCreateNestedManyWithoutTenantInput
+  ItemTag?: Prisma.ItemTagCreateNestedManyWithoutTenantInput
+  Configuration?: Prisma.ConfigurationCreateNestedManyWithoutTenantInput
 }
 
 export type TenantUncheckedCreateWithoutFieldsInput = {
@@ -1153,11 +1610,14 @@ export type TenantUncheckedCreateWithoutFieldsInput = {
   flows?: Prisma.FlowUncheckedCreateNestedManyWithoutTenantInput
   users?: Prisma.ProjectUserUncheckedCreateNestedManyWithoutTenantInput
   projects?: Prisma.ProjectUncheckedCreateNestedManyWithoutTenantInput
+  projectCounters?: Prisma.ProjectCounterUncheckedCreateNestedManyWithoutTenantInput
   flowExecutions?: Prisma.FlowExecutionUncheckedCreateNestedManyWithoutTenantInput
   stepExecutions?: Prisma.StepExecutionUncheckedCreateNestedManyWithoutTenantInput
   items?: Prisma.ItemUncheckedCreateNestedManyWithoutTenantInput
   documents?: Prisma.DocumentUncheckedCreateNestedManyWithoutTenantInput
   artifacts?: Prisma.ArtifactUncheckedCreateNestedManyWithoutTenantInput
+  ItemTag?: Prisma.ItemTagUncheckedCreateNestedManyWithoutTenantInput
+  Configuration?: Prisma.ConfigurationUncheckedCreateNestedManyWithoutTenantInput
 }
 
 export type TenantCreateOrConnectWithoutFieldsInput = {
@@ -1188,11 +1648,14 @@ export type TenantUpdateWithoutFieldsInput = {
   flows?: Prisma.FlowUpdateManyWithoutTenantNestedInput
   users?: Prisma.ProjectUserUpdateManyWithoutTenantNestedInput
   projects?: Prisma.ProjectUpdateManyWithoutTenantNestedInput
+  projectCounters?: Prisma.ProjectCounterUpdateManyWithoutTenantNestedInput
   flowExecutions?: Prisma.FlowExecutionUpdateManyWithoutTenantNestedInput
   stepExecutions?: Prisma.StepExecutionUpdateManyWithoutTenantNestedInput
   items?: Prisma.ItemUpdateManyWithoutTenantNestedInput
   documents?: Prisma.DocumentUpdateManyWithoutTenantNestedInput
   artifacts?: Prisma.ArtifactUpdateManyWithoutTenantNestedInput
+  ItemTag?: Prisma.ItemTagUpdateManyWithoutTenantNestedInput
+  Configuration?: Prisma.ConfigurationUpdateManyWithoutTenantNestedInput
 }
 
 export type TenantUncheckedUpdateWithoutFieldsInput = {
@@ -1207,11 +1670,14 @@ export type TenantUncheckedUpdateWithoutFieldsInput = {
   flows?: Prisma.FlowUncheckedUpdateManyWithoutTenantNestedInput
   users?: Prisma.ProjectUserUncheckedUpdateManyWithoutTenantNestedInput
   projects?: Prisma.ProjectUncheckedUpdateManyWithoutTenantNestedInput
+  projectCounters?: Prisma.ProjectCounterUncheckedUpdateManyWithoutTenantNestedInput
   flowExecutions?: Prisma.FlowExecutionUncheckedUpdateManyWithoutTenantNestedInput
   stepExecutions?: Prisma.StepExecutionUncheckedUpdateManyWithoutTenantNestedInput
   items?: Prisma.ItemUncheckedUpdateManyWithoutTenantNestedInput
   documents?: Prisma.DocumentUncheckedUpdateManyWithoutTenantNestedInput
   artifacts?: Prisma.ArtifactUncheckedUpdateManyWithoutTenantNestedInput
+  ItemTag?: Prisma.ItemTagUncheckedUpdateManyWithoutTenantNestedInput
+  Configuration?: Prisma.ConfigurationUncheckedUpdateManyWithoutTenantNestedInput
 }
 
 export type TenantCreateWithoutArtifactsInput = {
@@ -1226,11 +1692,14 @@ export type TenantCreateWithoutArtifactsInput = {
   flows?: Prisma.FlowCreateNestedManyWithoutTenantInput
   users?: Prisma.ProjectUserCreateNestedManyWithoutTenantInput
   projects?: Prisma.ProjectCreateNestedManyWithoutTenantInput
+  projectCounters?: Prisma.ProjectCounterCreateNestedManyWithoutTenantInput
   flowExecutions?: Prisma.FlowExecutionCreateNestedManyWithoutTenantInput
   stepExecutions?: Prisma.StepExecutionCreateNestedManyWithoutTenantInput
   items?: Prisma.ItemCreateNestedManyWithoutTenantInput
   documents?: Prisma.DocumentCreateNestedManyWithoutTenantInput
   fields?: Prisma.FieldCreateNestedManyWithoutTenantInput
+  ItemTag?: Prisma.ItemTagCreateNestedManyWithoutTenantInput
+  Configuration?: Prisma.ConfigurationCreateNestedManyWithoutTenantInput
 }
 
 export type TenantUncheckedCreateWithoutArtifactsInput = {
@@ -1245,11 +1714,14 @@ export type TenantUncheckedCreateWithoutArtifactsInput = {
   flows?: Prisma.FlowUncheckedCreateNestedManyWithoutTenantInput
   users?: Prisma.ProjectUserUncheckedCreateNestedManyWithoutTenantInput
   projects?: Prisma.ProjectUncheckedCreateNestedManyWithoutTenantInput
+  projectCounters?: Prisma.ProjectCounterUncheckedCreateNestedManyWithoutTenantInput
   flowExecutions?: Prisma.FlowExecutionUncheckedCreateNestedManyWithoutTenantInput
   stepExecutions?: Prisma.StepExecutionUncheckedCreateNestedManyWithoutTenantInput
   items?: Prisma.ItemUncheckedCreateNestedManyWithoutTenantInput
   documents?: Prisma.DocumentUncheckedCreateNestedManyWithoutTenantInput
   fields?: Prisma.FieldUncheckedCreateNestedManyWithoutTenantInput
+  ItemTag?: Prisma.ItemTagUncheckedCreateNestedManyWithoutTenantInput
+  Configuration?: Prisma.ConfigurationUncheckedCreateNestedManyWithoutTenantInput
 }
 
 export type TenantCreateOrConnectWithoutArtifactsInput = {
@@ -1280,11 +1752,14 @@ export type TenantUpdateWithoutArtifactsInput = {
   flows?: Prisma.FlowUpdateManyWithoutTenantNestedInput
   users?: Prisma.ProjectUserUpdateManyWithoutTenantNestedInput
   projects?: Prisma.ProjectUpdateManyWithoutTenantNestedInput
+  projectCounters?: Prisma.ProjectCounterUpdateManyWithoutTenantNestedInput
   flowExecutions?: Prisma.FlowExecutionUpdateManyWithoutTenantNestedInput
   stepExecutions?: Prisma.StepExecutionUpdateManyWithoutTenantNestedInput
   items?: Prisma.ItemUpdateManyWithoutTenantNestedInput
   documents?: Prisma.DocumentUpdateManyWithoutTenantNestedInput
   fields?: Prisma.FieldUpdateManyWithoutTenantNestedInput
+  ItemTag?: Prisma.ItemTagUpdateManyWithoutTenantNestedInput
+  Configuration?: Prisma.ConfigurationUpdateManyWithoutTenantNestedInput
 }
 
 export type TenantUncheckedUpdateWithoutArtifactsInput = {
@@ -1299,11 +1774,14 @@ export type TenantUncheckedUpdateWithoutArtifactsInput = {
   flows?: Prisma.FlowUncheckedUpdateManyWithoutTenantNestedInput
   users?: Prisma.ProjectUserUncheckedUpdateManyWithoutTenantNestedInput
   projects?: Prisma.ProjectUncheckedUpdateManyWithoutTenantNestedInput
+  projectCounters?: Prisma.ProjectCounterUncheckedUpdateManyWithoutTenantNestedInput
   flowExecutions?: Prisma.FlowExecutionUncheckedUpdateManyWithoutTenantNestedInput
   stepExecutions?: Prisma.StepExecutionUncheckedUpdateManyWithoutTenantNestedInput
   items?: Prisma.ItemUncheckedUpdateManyWithoutTenantNestedInput
   documents?: Prisma.DocumentUncheckedUpdateManyWithoutTenantNestedInput
   fields?: Prisma.FieldUncheckedUpdateManyWithoutTenantNestedInput
+  ItemTag?: Prisma.ItemTagUncheckedUpdateManyWithoutTenantNestedInput
+  Configuration?: Prisma.ConfigurationUncheckedUpdateManyWithoutTenantNestedInput
 }
 
 export type TenantCreateWithoutFlowsInput = {
@@ -1317,12 +1795,15 @@ export type TenantCreateWithoutFlowsInput = {
   deletedBy?: string | null
   users?: Prisma.ProjectUserCreateNestedManyWithoutTenantInput
   projects?: Prisma.ProjectCreateNestedManyWithoutTenantInput
+  projectCounters?: Prisma.ProjectCounterCreateNestedManyWithoutTenantInput
   flowExecutions?: Prisma.FlowExecutionCreateNestedManyWithoutTenantInput
   stepExecutions?: Prisma.StepExecutionCreateNestedManyWithoutTenantInput
   items?: Prisma.ItemCreateNestedManyWithoutTenantInput
   documents?: Prisma.DocumentCreateNestedManyWithoutTenantInput
   fields?: Prisma.FieldCreateNestedManyWithoutTenantInput
   artifacts?: Prisma.ArtifactCreateNestedManyWithoutTenantInput
+  ItemTag?: Prisma.ItemTagCreateNestedManyWithoutTenantInput
+  Configuration?: Prisma.ConfigurationCreateNestedManyWithoutTenantInput
 }
 
 export type TenantUncheckedCreateWithoutFlowsInput = {
@@ -1336,12 +1817,15 @@ export type TenantUncheckedCreateWithoutFlowsInput = {
   deletedBy?: string | null
   users?: Prisma.ProjectUserUncheckedCreateNestedManyWithoutTenantInput
   projects?: Prisma.ProjectUncheckedCreateNestedManyWithoutTenantInput
+  projectCounters?: Prisma.ProjectCounterUncheckedCreateNestedManyWithoutTenantInput
   flowExecutions?: Prisma.FlowExecutionUncheckedCreateNestedManyWithoutTenantInput
   stepExecutions?: Prisma.StepExecutionUncheckedCreateNestedManyWithoutTenantInput
   items?: Prisma.ItemUncheckedCreateNestedManyWithoutTenantInput
   documents?: Prisma.DocumentUncheckedCreateNestedManyWithoutTenantInput
   fields?: Prisma.FieldUncheckedCreateNestedManyWithoutTenantInput
   artifacts?: Prisma.ArtifactUncheckedCreateNestedManyWithoutTenantInput
+  ItemTag?: Prisma.ItemTagUncheckedCreateNestedManyWithoutTenantInput
+  Configuration?: Prisma.ConfigurationUncheckedCreateNestedManyWithoutTenantInput
 }
 
 export type TenantCreateOrConnectWithoutFlowsInput = {
@@ -1371,12 +1855,15 @@ export type TenantUpdateWithoutFlowsInput = {
   deletedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   users?: Prisma.ProjectUserUpdateManyWithoutTenantNestedInput
   projects?: Prisma.ProjectUpdateManyWithoutTenantNestedInput
+  projectCounters?: Prisma.ProjectCounterUpdateManyWithoutTenantNestedInput
   flowExecutions?: Prisma.FlowExecutionUpdateManyWithoutTenantNestedInput
   stepExecutions?: Prisma.StepExecutionUpdateManyWithoutTenantNestedInput
   items?: Prisma.ItemUpdateManyWithoutTenantNestedInput
   documents?: Prisma.DocumentUpdateManyWithoutTenantNestedInput
   fields?: Prisma.FieldUpdateManyWithoutTenantNestedInput
   artifacts?: Prisma.ArtifactUpdateManyWithoutTenantNestedInput
+  ItemTag?: Prisma.ItemTagUpdateManyWithoutTenantNestedInput
+  Configuration?: Prisma.ConfigurationUpdateManyWithoutTenantNestedInput
 }
 
 export type TenantUncheckedUpdateWithoutFlowsInput = {
@@ -1390,12 +1877,15 @@ export type TenantUncheckedUpdateWithoutFlowsInput = {
   deletedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   users?: Prisma.ProjectUserUncheckedUpdateManyWithoutTenantNestedInput
   projects?: Prisma.ProjectUncheckedUpdateManyWithoutTenantNestedInput
+  projectCounters?: Prisma.ProjectCounterUncheckedUpdateManyWithoutTenantNestedInput
   flowExecutions?: Prisma.FlowExecutionUncheckedUpdateManyWithoutTenantNestedInput
   stepExecutions?: Prisma.StepExecutionUncheckedUpdateManyWithoutTenantNestedInput
   items?: Prisma.ItemUncheckedUpdateManyWithoutTenantNestedInput
   documents?: Prisma.DocumentUncheckedUpdateManyWithoutTenantNestedInput
   fields?: Prisma.FieldUncheckedUpdateManyWithoutTenantNestedInput
   artifacts?: Prisma.ArtifactUncheckedUpdateManyWithoutTenantNestedInput
+  ItemTag?: Prisma.ItemTagUncheckedUpdateManyWithoutTenantNestedInput
+  Configuration?: Prisma.ConfigurationUncheckedUpdateManyWithoutTenantNestedInput
 }
 
 
@@ -1407,24 +1897,30 @@ export type TenantCountOutputType = {
   flows: number
   users: number
   projects: number
+  projectCounters: number
   flowExecutions: number
   stepExecutions: number
   items: number
   documents: number
   fields: number
   artifacts: number
+  ItemTag: number
+  Configuration: number
 }
 
 export type TenantCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   flows?: boolean | TenantCountOutputTypeCountFlowsArgs
   users?: boolean | TenantCountOutputTypeCountUsersArgs
   projects?: boolean | TenantCountOutputTypeCountProjectsArgs
+  projectCounters?: boolean | TenantCountOutputTypeCountProjectCountersArgs
   flowExecutions?: boolean | TenantCountOutputTypeCountFlowExecutionsArgs
   stepExecutions?: boolean | TenantCountOutputTypeCountStepExecutionsArgs
   items?: boolean | TenantCountOutputTypeCountItemsArgs
   documents?: boolean | TenantCountOutputTypeCountDocumentsArgs
   fields?: boolean | TenantCountOutputTypeCountFieldsArgs
   artifacts?: boolean | TenantCountOutputTypeCountArtifactsArgs
+  ItemTag?: boolean | TenantCountOutputTypeCountItemTagArgs
+  Configuration?: boolean | TenantCountOutputTypeCountConfigurationArgs
 }
 
 /**
@@ -1456,6 +1952,13 @@ export type TenantCountOutputTypeCountUsersArgs<ExtArgs extends runtime.Types.Ex
  */
 export type TenantCountOutputTypeCountProjectsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.ProjectWhereInput
+}
+
+/**
+ * TenantCountOutputType without action
+ */
+export type TenantCountOutputTypeCountProjectCountersArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ProjectCounterWhereInput
 }
 
 /**
@@ -1500,6 +2003,20 @@ export type TenantCountOutputTypeCountArtifactsArgs<ExtArgs extends runtime.Type
   where?: Prisma.ArtifactWhereInput
 }
 
+/**
+ * TenantCountOutputType without action
+ */
+export type TenantCountOutputTypeCountItemTagArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ItemTagWhereInput
+}
+
+/**
+ * TenantCountOutputType without action
+ */
+export type TenantCountOutputTypeCountConfigurationArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ConfigurationWhereInput
+}
+
 
 export type TenantSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -1513,12 +2030,15 @@ export type TenantSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   flows?: boolean | Prisma.Tenant$flowsArgs<ExtArgs>
   users?: boolean | Prisma.Tenant$usersArgs<ExtArgs>
   projects?: boolean | Prisma.Tenant$projectsArgs<ExtArgs>
+  projectCounters?: boolean | Prisma.Tenant$projectCountersArgs<ExtArgs>
   flowExecutions?: boolean | Prisma.Tenant$flowExecutionsArgs<ExtArgs>
   stepExecutions?: boolean | Prisma.Tenant$stepExecutionsArgs<ExtArgs>
   items?: boolean | Prisma.Tenant$itemsArgs<ExtArgs>
   documents?: boolean | Prisma.Tenant$documentsArgs<ExtArgs>
   fields?: boolean | Prisma.Tenant$fieldsArgs<ExtArgs>
   artifacts?: boolean | Prisma.Tenant$artifactsArgs<ExtArgs>
+  ItemTag?: boolean | Prisma.Tenant$ItemTagArgs<ExtArgs>
+  Configuration?: boolean | Prisma.Tenant$ConfigurationArgs<ExtArgs>
   _count?: boolean | Prisma.TenantCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["tenant"]>
 
@@ -1560,12 +2080,15 @@ export type TenantInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   flows?: boolean | Prisma.Tenant$flowsArgs<ExtArgs>
   users?: boolean | Prisma.Tenant$usersArgs<ExtArgs>
   projects?: boolean | Prisma.Tenant$projectsArgs<ExtArgs>
+  projectCounters?: boolean | Prisma.Tenant$projectCountersArgs<ExtArgs>
   flowExecutions?: boolean | Prisma.Tenant$flowExecutionsArgs<ExtArgs>
   stepExecutions?: boolean | Prisma.Tenant$stepExecutionsArgs<ExtArgs>
   items?: boolean | Prisma.Tenant$itemsArgs<ExtArgs>
   documents?: boolean | Prisma.Tenant$documentsArgs<ExtArgs>
   fields?: boolean | Prisma.Tenant$fieldsArgs<ExtArgs>
   artifacts?: boolean | Prisma.Tenant$artifactsArgs<ExtArgs>
+  ItemTag?: boolean | Prisma.Tenant$ItemTagArgs<ExtArgs>
+  Configuration?: boolean | Prisma.Tenant$ConfigurationArgs<ExtArgs>
   _count?: boolean | Prisma.TenantCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type TenantIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
@@ -1577,12 +2100,15 @@ export type $TenantPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs
     flows: Prisma.$FlowPayload<ExtArgs>[]
     users: Prisma.$ProjectUserPayload<ExtArgs>[]
     projects: Prisma.$ProjectPayload<ExtArgs>[]
+    projectCounters: Prisma.$ProjectCounterPayload<ExtArgs>[]
     flowExecutions: Prisma.$FlowExecutionPayload<ExtArgs>[]
     stepExecutions: Prisma.$StepExecutionPayload<ExtArgs>[]
     items: Prisma.$ItemPayload<ExtArgs>[]
     documents: Prisma.$DocumentPayload<ExtArgs>[]
     fields: Prisma.$FieldPayload<ExtArgs>[]
     artifacts: Prisma.$ArtifactPayload<ExtArgs>[]
+    ItemTag: Prisma.$ItemTagPayload<ExtArgs>[]
+    Configuration: Prisma.$ConfigurationPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1990,12 +2516,15 @@ export interface Prisma__TenantClient<T, Null = never, ExtArgs extends runtime.T
   flows<T extends Prisma.Tenant$flowsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Tenant$flowsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$FlowPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   users<T extends Prisma.Tenant$usersArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Tenant$usersArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ProjectUserPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   projects<T extends Prisma.Tenant$projectsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Tenant$projectsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ProjectPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  projectCounters<T extends Prisma.Tenant$projectCountersArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Tenant$projectCountersArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ProjectCounterPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   flowExecutions<T extends Prisma.Tenant$flowExecutionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Tenant$flowExecutionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$FlowExecutionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   stepExecutions<T extends Prisma.Tenant$stepExecutionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Tenant$stepExecutionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$StepExecutionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   items<T extends Prisma.Tenant$itemsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Tenant$itemsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ItemPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   documents<T extends Prisma.Tenant$documentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Tenant$documentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$DocumentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   fields<T extends Prisma.Tenant$fieldsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Tenant$fieldsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$FieldPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   artifacts<T extends Prisma.Tenant$artifactsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Tenant$artifactsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ArtifactPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  ItemTag<T extends Prisma.Tenant$ItemTagArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Tenant$ItemTagArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ItemTagPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  Configuration<T extends Prisma.Tenant$ConfigurationArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Tenant$ConfigurationArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ConfigurationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -2502,6 +3031,30 @@ export type Tenant$projectsArgs<ExtArgs extends runtime.Types.Extensions.Interna
 }
 
 /**
+ * Tenant.projectCounters
+ */
+export type Tenant$projectCountersArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ProjectCounter
+   */
+  select?: Prisma.ProjectCounterSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ProjectCounter
+   */
+  omit?: Prisma.ProjectCounterOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ProjectCounterInclude<ExtArgs> | null
+  where?: Prisma.ProjectCounterWhereInput
+  orderBy?: Prisma.ProjectCounterOrderByWithRelationInput | Prisma.ProjectCounterOrderByWithRelationInput[]
+  cursor?: Prisma.ProjectCounterWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ProjectCounterScalarFieldEnum | Prisma.ProjectCounterScalarFieldEnum[]
+}
+
+/**
  * Tenant.flowExecutions
  */
 export type Tenant$flowExecutionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -2643,6 +3196,54 @@ export type Tenant$artifactsArgs<ExtArgs extends runtime.Types.Extensions.Intern
   take?: number
   skip?: number
   distinct?: Prisma.ArtifactScalarFieldEnum | Prisma.ArtifactScalarFieldEnum[]
+}
+
+/**
+ * Tenant.ItemTag
+ */
+export type Tenant$ItemTagArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ItemTag
+   */
+  select?: Prisma.ItemTagSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ItemTag
+   */
+  omit?: Prisma.ItemTagOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ItemTagInclude<ExtArgs> | null
+  where?: Prisma.ItemTagWhereInput
+  orderBy?: Prisma.ItemTagOrderByWithRelationInput | Prisma.ItemTagOrderByWithRelationInput[]
+  cursor?: Prisma.ItemTagWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ItemTagScalarFieldEnum | Prisma.ItemTagScalarFieldEnum[]
+}
+
+/**
+ * Tenant.Configuration
+ */
+export type Tenant$ConfigurationArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Configuration
+   */
+  select?: Prisma.ConfigurationSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Configuration
+   */
+  omit?: Prisma.ConfigurationOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ConfigurationInclude<ExtArgs> | null
+  where?: Prisma.ConfigurationWhereInput
+  orderBy?: Prisma.ConfigurationOrderByWithRelationInput | Prisma.ConfigurationOrderByWithRelationInput[]
+  cursor?: Prisma.ConfigurationWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ConfigurationScalarFieldEnum | Prisma.ConfigurationScalarFieldEnum[]
 }
 
 /**

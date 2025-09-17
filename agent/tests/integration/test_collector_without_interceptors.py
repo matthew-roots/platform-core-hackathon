@@ -172,7 +172,7 @@ async def test_collector_without_interceptors():
                 print("   ✓ Persistence-enabled data worker started")
                 
                 # STEP 4: Run data processing workflows
-                print("\n4. Running data processing workflows...")
+                print("\n4. Running data processing workflow...")
                 
                 # Run multiple workflows to generate more data
                 handles = []

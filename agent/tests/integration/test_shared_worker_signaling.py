@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Test that demonstrates working signaling by using a shared worker for both workflows.
+Test that demonstrates working signaling by using a shared worker for both workflow.
 This avoids the cross-worker signaling issue in test environments.
 """
 import asyncio
@@ -110,7 +110,7 @@ async def test_shared_worker_signaling():
         
         # APPROACH: Use a single persistence-enabled worker for BOTH workflows
         # This avoids the cross-worker signaling issue entirely
-        print("\n1. Creating single persistence-enabled worker for both workflows...")
+        print("\n1. Creating single persistence-enabled worker for both workflow...")
         
         worker = create_persistence_enabled_worker(
             client=client,

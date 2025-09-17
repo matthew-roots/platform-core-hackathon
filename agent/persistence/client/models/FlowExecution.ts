@@ -374,7 +374,7 @@ export type FlowExecutionCreateInput = {
   updatedAt?: Date | string | null
   updatedBy?: string | null
   tenant: Prisma.TenantCreateNestedOneWithoutFlowExecutionsInput
-  flow: Prisma.FlowCreateNestedOneWithoutFlowExecutionsInput
+  flow: Prisma.FlowCreateNestedOneWithoutFlowExecutionInput
   flow_logs?: Prisma.flow_logsCreateNestedManyWithoutFlow_executionsInput
   log_metrics?: Prisma.log_metricsCreateNestedManyWithoutFlow_executionsInput
   stepExecutions?: Prisma.StepExecutionCreateNestedManyWithoutFlowExecutionInput
@@ -424,7 +424,7 @@ export type FlowExecutionUpdateInput = {
   updatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   updatedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   tenant?: Prisma.TenantUpdateOneRequiredWithoutFlowExecutionsNestedInput
-  flow?: Prisma.FlowUpdateOneRequiredWithoutFlowExecutionsNestedInput
+  flow?: Prisma.FlowUpdateOneRequiredWithoutFlowExecutionNestedInput
   flow_logs?: Prisma.flow_logsUpdateManyWithoutFlow_executionsNestedInput
   log_metrics?: Prisma.log_metricsUpdateManyWithoutFlow_executionsNestedInput
   stepExecutions?: Prisma.StepExecutionUpdateManyWithoutFlowExecutionNestedInput
@@ -781,7 +781,7 @@ export type FlowExecutionCreateWithoutTenantInput = {
   createdBy: string
   updatedAt?: Date | string | null
   updatedBy?: string | null
-  flow: Prisma.FlowCreateNestedOneWithoutFlowExecutionsInput
+  flow: Prisma.FlowCreateNestedOneWithoutFlowExecutionInput
   flow_logs?: Prisma.flow_logsCreateNestedManyWithoutFlow_executionsInput
   log_metrics?: Prisma.log_metricsCreateNestedManyWithoutFlow_executionsInput
   stepExecutions?: Prisma.StepExecutionCreateNestedManyWithoutFlowExecutionInput
@@ -877,7 +877,7 @@ export type FlowExecutionCreateWithoutStepExecutionsInput = {
   updatedAt?: Date | string | null
   updatedBy?: string | null
   tenant: Prisma.TenantCreateNestedOneWithoutFlowExecutionsInput
-  flow: Prisma.FlowCreateNestedOneWithoutFlowExecutionsInput
+  flow: Prisma.FlowCreateNestedOneWithoutFlowExecutionInput
   flow_logs?: Prisma.flow_logsCreateNestedManyWithoutFlow_executionsInput
   log_metrics?: Prisma.log_metricsCreateNestedManyWithoutFlow_executionsInput
   items?: Prisma.ItemCreateNestedManyWithoutFlowExecutionInput
@@ -941,7 +941,7 @@ export type FlowExecutionUpdateWithoutStepExecutionsInput = {
   updatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   updatedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   tenant?: Prisma.TenantUpdateOneRequiredWithoutFlowExecutionsNestedInput
-  flow?: Prisma.FlowUpdateOneRequiredWithoutFlowExecutionsNestedInput
+  flow?: Prisma.FlowUpdateOneRequiredWithoutFlowExecutionNestedInput
   flow_logs?: Prisma.flow_logsUpdateManyWithoutFlow_executionsNestedInput
   log_metrics?: Prisma.log_metricsUpdateManyWithoutFlow_executionsNestedInput
   items?: Prisma.ItemUpdateManyWithoutFlowExecutionNestedInput
@@ -989,7 +989,7 @@ export type FlowExecutionCreateWithoutFlow_logsInput = {
   updatedAt?: Date | string | null
   updatedBy?: string | null
   tenant: Prisma.TenantCreateNestedOneWithoutFlowExecutionsInput
-  flow: Prisma.FlowCreateNestedOneWithoutFlowExecutionsInput
+  flow: Prisma.FlowCreateNestedOneWithoutFlowExecutionInput
   log_metrics?: Prisma.log_metricsCreateNestedManyWithoutFlow_executionsInput
   stepExecutions?: Prisma.StepExecutionCreateNestedManyWithoutFlowExecutionInput
   items?: Prisma.ItemCreateNestedManyWithoutFlowExecutionInput
@@ -1053,7 +1053,7 @@ export type FlowExecutionUpdateWithoutFlow_logsInput = {
   updatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   updatedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   tenant?: Prisma.TenantUpdateOneRequiredWithoutFlowExecutionsNestedInput
-  flow?: Prisma.FlowUpdateOneRequiredWithoutFlowExecutionsNestedInput
+  flow?: Prisma.FlowUpdateOneRequiredWithoutFlowExecutionNestedInput
   log_metrics?: Prisma.log_metricsUpdateManyWithoutFlow_executionsNestedInput
   stepExecutions?: Prisma.StepExecutionUpdateManyWithoutFlowExecutionNestedInput
   items?: Prisma.ItemUpdateManyWithoutFlowExecutionNestedInput
@@ -1101,7 +1101,7 @@ export type FlowExecutionCreateWithoutLog_metricsInput = {
   updatedAt?: Date | string | null
   updatedBy?: string | null
   tenant: Prisma.TenantCreateNestedOneWithoutFlowExecutionsInput
-  flow: Prisma.FlowCreateNestedOneWithoutFlowExecutionsInput
+  flow: Prisma.FlowCreateNestedOneWithoutFlowExecutionInput
   flow_logs?: Prisma.flow_logsCreateNestedManyWithoutFlow_executionsInput
   stepExecutions?: Prisma.StepExecutionCreateNestedManyWithoutFlowExecutionInput
   items?: Prisma.ItemCreateNestedManyWithoutFlowExecutionInput
@@ -1165,7 +1165,7 @@ export type FlowExecutionUpdateWithoutLog_metricsInput = {
   updatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   updatedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   tenant?: Prisma.TenantUpdateOneRequiredWithoutFlowExecutionsNestedInput
-  flow?: Prisma.FlowUpdateOneRequiredWithoutFlowExecutionsNestedInput
+  flow?: Prisma.FlowUpdateOneRequiredWithoutFlowExecutionNestedInput
   flow_logs?: Prisma.flow_logsUpdateManyWithoutFlow_executionsNestedInput
   stepExecutions?: Prisma.StepExecutionUpdateManyWithoutFlowExecutionNestedInput
   items?: Prisma.ItemUpdateManyWithoutFlowExecutionNestedInput
@@ -1213,7 +1213,7 @@ export type FlowExecutionCreateWithoutItemsInput = {
   updatedAt?: Date | string | null
   updatedBy?: string | null
   tenant: Prisma.TenantCreateNestedOneWithoutFlowExecutionsInput
-  flow: Prisma.FlowCreateNestedOneWithoutFlowExecutionsInput
+  flow: Prisma.FlowCreateNestedOneWithoutFlowExecutionInput
   flow_logs?: Prisma.flow_logsCreateNestedManyWithoutFlow_executionsInput
   log_metrics?: Prisma.log_metricsCreateNestedManyWithoutFlow_executionsInput
   stepExecutions?: Prisma.StepExecutionCreateNestedManyWithoutFlowExecutionInput
@@ -1277,7 +1277,7 @@ export type FlowExecutionUpdateWithoutItemsInput = {
   updatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   updatedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   tenant?: Prisma.TenantUpdateOneRequiredWithoutFlowExecutionsNestedInput
-  flow?: Prisma.FlowUpdateOneRequiredWithoutFlowExecutionsNestedInput
+  flow?: Prisma.FlowUpdateOneRequiredWithoutFlowExecutionNestedInput
   flow_logs?: Prisma.flow_logsUpdateManyWithoutFlow_executionsNestedInput
   log_metrics?: Prisma.log_metricsUpdateManyWithoutFlow_executionsNestedInput
   stepExecutions?: Prisma.StepExecutionUpdateManyWithoutFlowExecutionNestedInput
@@ -1325,7 +1325,7 @@ export type FlowExecutionCreateWithoutDocumentsInput = {
   updatedAt?: Date | string | null
   updatedBy?: string | null
   tenant: Prisma.TenantCreateNestedOneWithoutFlowExecutionsInput
-  flow: Prisma.FlowCreateNestedOneWithoutFlowExecutionsInput
+  flow: Prisma.FlowCreateNestedOneWithoutFlowExecutionInput
   flow_logs?: Prisma.flow_logsCreateNestedManyWithoutFlow_executionsInput
   log_metrics?: Prisma.log_metricsCreateNestedManyWithoutFlow_executionsInput
   stepExecutions?: Prisma.StepExecutionCreateNestedManyWithoutFlowExecutionInput
@@ -1389,7 +1389,7 @@ export type FlowExecutionUpdateWithoutDocumentsInput = {
   updatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   updatedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   tenant?: Prisma.TenantUpdateOneRequiredWithoutFlowExecutionsNestedInput
-  flow?: Prisma.FlowUpdateOneRequiredWithoutFlowExecutionsNestedInput
+  flow?: Prisma.FlowUpdateOneRequiredWithoutFlowExecutionNestedInput
   flow_logs?: Prisma.flow_logsUpdateManyWithoutFlow_executionsNestedInput
   log_metrics?: Prisma.log_metricsUpdateManyWithoutFlow_executionsNestedInput
   stepExecutions?: Prisma.StepExecutionUpdateManyWithoutFlowExecutionNestedInput
@@ -1437,7 +1437,7 @@ export type FlowExecutionCreateWithoutArtifactsInput = {
   updatedAt?: Date | string | null
   updatedBy?: string | null
   tenant: Prisma.TenantCreateNestedOneWithoutFlowExecutionsInput
-  flow: Prisma.FlowCreateNestedOneWithoutFlowExecutionsInput
+  flow: Prisma.FlowCreateNestedOneWithoutFlowExecutionInput
   flow_logs?: Prisma.flow_logsCreateNestedManyWithoutFlow_executionsInput
   log_metrics?: Prisma.log_metricsCreateNestedManyWithoutFlow_executionsInput
   stepExecutions?: Prisma.StepExecutionCreateNestedManyWithoutFlowExecutionInput
@@ -1501,7 +1501,7 @@ export type FlowExecutionUpdateWithoutArtifactsInput = {
   updatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   updatedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   tenant?: Prisma.TenantUpdateOneRequiredWithoutFlowExecutionsNestedInput
-  flow?: Prisma.FlowUpdateOneRequiredWithoutFlowExecutionsNestedInput
+  flow?: Prisma.FlowUpdateOneRequiredWithoutFlowExecutionNestedInput
   flow_logs?: Prisma.flow_logsUpdateManyWithoutFlow_executionsNestedInput
   log_metrics?: Prisma.log_metricsUpdateManyWithoutFlow_executionsNestedInput
   stepExecutions?: Prisma.StepExecutionUpdateManyWithoutFlowExecutionNestedInput
@@ -1549,7 +1549,7 @@ export type FlowExecutionCreateWithoutCheckpointsInput = {
   updatedAt?: Date | string | null
   updatedBy?: string | null
   tenant: Prisma.TenantCreateNestedOneWithoutFlowExecutionsInput
-  flow: Prisma.FlowCreateNestedOneWithoutFlowExecutionsInput
+  flow: Prisma.FlowCreateNestedOneWithoutFlowExecutionInput
   flow_logs?: Prisma.flow_logsCreateNestedManyWithoutFlow_executionsInput
   log_metrics?: Prisma.log_metricsCreateNestedManyWithoutFlow_executionsInput
   stepExecutions?: Prisma.StepExecutionCreateNestedManyWithoutFlowExecutionInput
@@ -1613,7 +1613,7 @@ export type FlowExecutionUpdateWithoutCheckpointsInput = {
   updatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   updatedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   tenant?: Prisma.TenantUpdateOneRequiredWithoutFlowExecutionsNestedInput
-  flow?: Prisma.FlowUpdateOneRequiredWithoutFlowExecutionsNestedInput
+  flow?: Prisma.FlowUpdateOneRequiredWithoutFlowExecutionNestedInput
   flow_logs?: Prisma.flow_logsUpdateManyWithoutFlow_executionsNestedInput
   log_metrics?: Prisma.log_metricsUpdateManyWithoutFlow_executionsNestedInput
   stepExecutions?: Prisma.StepExecutionUpdateManyWithoutFlowExecutionNestedInput
@@ -1751,7 +1751,7 @@ export type FlowExecutionUpdateWithoutTenantInput = {
   createdBy?: Prisma.StringFieldUpdateOperationsInput | string
   updatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   updatedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  flow?: Prisma.FlowUpdateOneRequiredWithoutFlowExecutionsNestedInput
+  flow?: Prisma.FlowUpdateOneRequiredWithoutFlowExecutionNestedInput
   flow_logs?: Prisma.flow_logsUpdateManyWithoutFlow_executionsNestedInput
   log_metrics?: Prisma.log_metricsUpdateManyWithoutFlow_executionsNestedInput
   stepExecutions?: Prisma.StepExecutionUpdateManyWithoutFlowExecutionNestedInput

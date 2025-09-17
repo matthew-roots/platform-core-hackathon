@@ -315,7 +315,7 @@ async def test_persistence_disabled():
 
 @pytest.mark.asyncio
 async def test_multiple_workflows_persistence():
-    """Test persistence with multiple concurrent workflows."""
+    """Test persistence with multiple concurrent workflow."""
     async with await WorkflowEnvironment.start_time_skipping() as env:
         client = env.client
         

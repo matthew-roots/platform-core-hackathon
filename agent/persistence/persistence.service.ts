@@ -310,34 +310,44 @@ export class PersistenceService {
       await this.prisma.$transaction(async (tx) => {
         for (const item of items) {
           try {
-            const result = await tx.item.upsert({
-              where: {
-                item_tenant_external_unique: {
-                  tenantId: item.tenantId,
-                  externalId: item.externalId || '',
-                },
-              },
-              update: {
-                type: item.type,
-                status: item.status || 'pending',
-                data: item.data,
-                metadata: item.metadata,
-                processedAt: item.status === 'completed' ? new Date() : undefined,
-                updatedAt: new Date(),
-              },
-              create: {
-                id: item.id,
-                tenantId: item.tenantId,
-                flowExecutionId: item.flowExecutionId,
-                stepExecutionId: item.stepExecutionId,
-                externalId: item.externalId,
-                type: item.type,
-                status: item.status || 'pending',
-                data: item.data,
-                metadata: item.metadata,
-                processedAt: item.status === 'completed' ? new Date() : undefined,
-              },
+            // First check if item exists by id
+            const existingItem = await tx.item.findUnique({
+              where: { id: item.id },
             });
+
+            const result = existingItem
+              ? await tx.item.update({
+                  where: { id: item.id },
+                  data: {
+                    type: item.type,
+                    status: (item.status?.toUpperCase() || 'QUEUED') as any,
+                    // Note: 'data' and 'metadata' fields don't exist in the Item model
+                    // TODO: Add these fields to the schema or store elsewhere
+                    processedAt: item.status?.toLowerCase() === 'completed' || item.status === 'COMPLETE' ? new Date() : undefined,
+                    updatedAt: new Date(),
+                  },
+                })
+              : await tx.item.create({
+                  data: {
+                    id: item.id,
+                    tenantId: item.tenantId,
+                    // TODO: Clean up these default values - need proper orgId, projectId, and user IDs
+                    orgId: item.tenantId, // Using tenantId as orgId for now
+                    flowExecutionId: item.flowExecutionId,
+                    stepExecutionId: item.stepExecutionId,
+                    displayId: 0, // Default display ID
+                    projectId: item.tenantId, // Using tenantId as projectId for now
+                    assignedTo: '00000000-0000-0000-0000-000000000000', // Default UUID
+                    assignedBy: '00000000-0000-0000-0000-000000000000', // Default UUID
+                    lastUpdatedBy: '00000000-0000-0000-0000-000000000000', // Default UUID
+                    externalId: item.externalId,
+                    type: item.type,
+                    status: (item.status?.toUpperCase() || 'QUEUED') as any,
+                    // Note: 'data' and 'metadata' fields don't exist in the Item model
+                    // TODO: Add these fields to the schema or store elsewhere
+                    processedAt: item.status?.toLowerCase() === 'completed' || item.status === 'COMPLETE' ? new Date() : undefined,
+                  },
+                });
 
             // Cache item ID in Redis if available
             if (this.redis && item.externalId) {

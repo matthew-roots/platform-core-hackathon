@@ -99,6 +99,16 @@ export type UserTenantPermission = Prisma.UserTenantPermissionModel
  */
 export type UserTenantRole = Prisma.UserTenantRoleModel
 /**
+ * Model Org
+ * 
+ */
+export type Org = Prisma.OrgModel
+/**
+ * Model Workspace
+ * 
+ */
+export type Workspace = Prisma.WorkspaceModel
+/**
  * Model Tenant
  * 
  */
@@ -134,6 +144,11 @@ export type flow_logs = Prisma.flow_logsModel
  */
 export type log_metrics = Prisma.log_metricsModel
 /**
+ * Model File
+ * 
+ */
+export type File = Prisma.FileModel
+/**
  * Model log_sessions
  * 
  */
@@ -143,6 +158,21 @@ export type log_sessions = Prisma.log_sessionsModel
  * 
  */
 export type Item = Prisma.ItemModel
+/**
+ * Model ItemTag
+ * 
+ */
+export type ItemTag = Prisma.ItemTagModel
+/**
+ * Model ProjectCounter
+ * 
+ */
+export type ProjectCounter = Prisma.ProjectCounterModel
+/**
+ * Model Configuration
+ * 
+ */
+export type Configuration = Prisma.ConfigurationModel
 /**
  * Model Document
  * 
@@ -168,3 +198,8 @@ export type Checkpoint = Prisma.CheckpointModel
  * 
  */
 export type Flow = Prisma.FlowModel
+/**
+ * Model Schedule
+ * 
+ */
+export type Schedule = Prisma.ScheduleModel

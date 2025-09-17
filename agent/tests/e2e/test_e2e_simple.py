@@ -285,7 +285,7 @@ async def run_e2e_test():
         await asyncio.sleep(1)
         
         # Run data workflows
-        print("\n6. Running data workflows...")
+        print("\n6. Running data workflow...")
         import time
         timestamp = int(time.time())
         for i in range(5):

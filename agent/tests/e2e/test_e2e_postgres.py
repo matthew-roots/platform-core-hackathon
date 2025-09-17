@@ -372,7 +372,7 @@ async def run_postgres_e2e_test():
         await asyncio.sleep(1)
         
         # Run data workflows
-        print("\n6. Running data workflows...")
+        print("\n6. Running data workflow...")
         for i in range(5):
             handle = await client.start_workflow(
                 DataWorkflow.run,

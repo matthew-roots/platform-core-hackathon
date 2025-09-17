@@ -89,7 +89,7 @@ async def run_test():
     cursor = conn.cursor()
     
     # Get the specific test flow created by the seeder (which has valid foreign keys)
-    cursor.execute("SELECT id, tenant_id FROM workflows.flows WHERE name = 'test-persistence-flow' LIMIT 1")
+    cursor.execute("SELECT id, tenant_id FROM workflow.flows WHERE name = 'test-persistence-flow' LIMIT 1")
     flow_result = cursor.fetchone()
     if not flow_result:
         raise Exception("No flows found in database. Run database seeding first.")

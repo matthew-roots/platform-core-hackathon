@@ -36,7 +36,7 @@ async def get_seeded_test_data() -> Tuple[str, str]:
     cursor = conn.cursor()
     
     # Get the specific test flow created by the seeder (which has valid foreign keys)
-    cursor.execute("SELECT id, tenant_id FROM workflows.flows WHERE name = 'test-persistence-flow' LIMIT 1")
+    cursor.execute("SELECT id, tenant_id FROM workflow.flows WHERE name = 'test-persistence-flow' LIMIT 1")
     flow_result = cursor.fetchone()
     if not flow_result:
         raise Exception("No flows found in database. Run database seeding first.")
@@ -63,7 +63,7 @@ class DataGeneratorWorkflow:
         # Generate test items
         items = [
             {
-                "id": f"item-{dataset_name}-{i}",
+                "id": str(workflow.uuid4()),
                 "tenantId": tenant_id,
                 "flowExecutionId": flow_execution_id,
                 "type": "test_item",
@@ -79,7 +79,7 @@ class DataGeneratorWorkflow:
         # Generate test documents  
         documents = [
             {
-                "id": f"doc-{dataset_name}-{i}",
+                "id": str(workflow.uuid4()),
                 "tenantId": tenant_id,
                 "flowExecutionId": flow_execution_id,
                 "title": f"Document {i}",
@@ -94,7 +94,7 @@ class DataGeneratorWorkflow:
         # Generate test fields
         fields = [
             {
-                "id": f"field-{dataset_name}-{i}",
+                "id": str(workflow.uuid4()),
                 "tenantId": tenant_id,
                 "flowExecutionId": flow_execution_id,
                 "key": f"test_field_{i}",
@@ -201,7 +201,7 @@ async def test_e2e_persistence(persistence_handle=None):
         await asyncio.sleep(1)
         
         # Run data generator workflows
-        print("\n7. Running data generator workflows...")
+        print("\n7. Running data generator workflow...")
         handles = []
         
         # Get dynamic seeded IDs from the database

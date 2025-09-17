@@ -240,6 +240,9 @@ export type UserWhereInput = {
   identities?: Prisma.UserIdentityListRelationFilter
   permissions?: Prisma.UserTenantPermissionListRelationFilter
   roles?: Prisma.UserTenantRoleListRelationFilter
+  itemsAssignedTo?: Prisma.ItemListRelationFilter
+  itemsAssignedBy?: Prisma.ItemListRelationFilter
+  itemsLastUpdatedBy?: Prisma.ItemListRelationFilter
 }
 
 export type UserOrderByWithRelationInput = {
@@ -258,6 +261,9 @@ export type UserOrderByWithRelationInput = {
   identities?: Prisma.UserIdentityOrderByRelationAggregateInput
   permissions?: Prisma.UserTenantPermissionOrderByRelationAggregateInput
   roles?: Prisma.UserTenantRoleOrderByRelationAggregateInput
+  itemsAssignedTo?: Prisma.ItemOrderByRelationAggregateInput
+  itemsAssignedBy?: Prisma.ItemOrderByRelationAggregateInput
+  itemsLastUpdatedBy?: Prisma.ItemOrderByRelationAggregateInput
 }
 
 export type UserWhereUniqueInput = Prisma.AtLeast<{
@@ -280,6 +286,9 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   identities?: Prisma.UserIdentityListRelationFilter
   permissions?: Prisma.UserTenantPermissionListRelationFilter
   roles?: Prisma.UserTenantRoleListRelationFilter
+  itemsAssignedTo?: Prisma.ItemListRelationFilter
+  itemsAssignedBy?: Prisma.ItemListRelationFilter
+  itemsLastUpdatedBy?: Prisma.ItemListRelationFilter
 }, "id" | "userEmailUnique">
 
 export type UserOrderByWithAggregationInput = {
@@ -334,6 +343,9 @@ export type UserCreateInput = {
   identities?: Prisma.UserIdentityCreateNestedManyWithoutUserInput
   permissions?: Prisma.UserTenantPermissionCreateNestedManyWithoutUserInput
   roles?: Prisma.UserTenantRoleCreateNestedManyWithoutUserInput
+  itemsAssignedTo?: Prisma.ItemCreateNestedManyWithoutAssignedToUserInput
+  itemsAssignedBy?: Prisma.ItemCreateNestedManyWithoutAssignedByUserInput
+  itemsLastUpdatedBy?: Prisma.ItemCreateNestedManyWithoutLastUpdatedByUserInput
 }
 
 export type UserUncheckedCreateInput = {
@@ -352,6 +364,9 @@ export type UserUncheckedCreateInput = {
   identities?: Prisma.UserIdentityUncheckedCreateNestedManyWithoutUserInput
   permissions?: Prisma.UserTenantPermissionUncheckedCreateNestedManyWithoutUserInput
   roles?: Prisma.UserTenantRoleUncheckedCreateNestedManyWithoutUserInput
+  itemsAssignedTo?: Prisma.ItemUncheckedCreateNestedManyWithoutAssignedToUserInput
+  itemsAssignedBy?: Prisma.ItemUncheckedCreateNestedManyWithoutAssignedByUserInput
+  itemsLastUpdatedBy?: Prisma.ItemUncheckedCreateNestedManyWithoutLastUpdatedByUserInput
 }
 
 export type UserUpdateInput = {
@@ -370,6 +385,9 @@ export type UserUpdateInput = {
   identities?: Prisma.UserIdentityUpdateManyWithoutUserNestedInput
   permissions?: Prisma.UserTenantPermissionUpdateManyWithoutUserNestedInput
   roles?: Prisma.UserTenantRoleUpdateManyWithoutUserNestedInput
+  itemsAssignedTo?: Prisma.ItemUpdateManyWithoutAssignedToUserNestedInput
+  itemsAssignedBy?: Prisma.ItemUpdateManyWithoutAssignedByUserNestedInput
+  itemsLastUpdatedBy?: Prisma.ItemUpdateManyWithoutLastUpdatedByUserNestedInput
 }
 
 export type UserUncheckedUpdateInput = {
@@ -388,6 +406,9 @@ export type UserUncheckedUpdateInput = {
   identities?: Prisma.UserIdentityUncheckedUpdateManyWithoutUserNestedInput
   permissions?: Prisma.UserTenantPermissionUncheckedUpdateManyWithoutUserNestedInput
   roles?: Prisma.UserTenantRoleUncheckedUpdateManyWithoutUserNestedInput
+  itemsAssignedTo?: Prisma.ItemUncheckedUpdateManyWithoutAssignedToUserNestedInput
+  itemsAssignedBy?: Prisma.ItemUncheckedUpdateManyWithoutAssignedByUserNestedInput
+  itemsLastUpdatedBy?: Prisma.ItemUncheckedUpdateManyWithoutLastUpdatedByUserNestedInput
 }
 
 export type UserCreateManyInput = {
@@ -537,6 +558,48 @@ export type UserUpdateOneRequiredWithoutRolesNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutRolesInput, Prisma.UserUpdateWithoutRolesInput>, Prisma.UserUncheckedUpdateWithoutRolesInput>
 }
 
+export type UserCreateNestedOneWithoutItemsAssignedToInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutItemsAssignedToInput, Prisma.UserUncheckedCreateWithoutItemsAssignedToInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutItemsAssignedToInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserCreateNestedOneWithoutItemsAssignedByInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutItemsAssignedByInput, Prisma.UserUncheckedCreateWithoutItemsAssignedByInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutItemsAssignedByInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserCreateNestedOneWithoutItemsLastUpdatedByInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutItemsLastUpdatedByInput, Prisma.UserUncheckedCreateWithoutItemsLastUpdatedByInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutItemsLastUpdatedByInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutItemsAssignedToNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutItemsAssignedToInput, Prisma.UserUncheckedCreateWithoutItemsAssignedToInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutItemsAssignedToInput
+  upsert?: Prisma.UserUpsertWithoutItemsAssignedToInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutItemsAssignedToInput, Prisma.UserUpdateWithoutItemsAssignedToInput>, Prisma.UserUncheckedUpdateWithoutItemsAssignedToInput>
+}
+
+export type UserUpdateOneRequiredWithoutItemsAssignedByNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutItemsAssignedByInput, Prisma.UserUncheckedCreateWithoutItemsAssignedByInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutItemsAssignedByInput
+  upsert?: Prisma.UserUpsertWithoutItemsAssignedByInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutItemsAssignedByInput, Prisma.UserUpdateWithoutItemsAssignedByInput>, Prisma.UserUncheckedUpdateWithoutItemsAssignedByInput>
+}
+
+export type UserUpdateOneRequiredWithoutItemsLastUpdatedByNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutItemsLastUpdatedByInput, Prisma.UserUncheckedCreateWithoutItemsLastUpdatedByInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutItemsLastUpdatedByInput
+  upsert?: Prisma.UserUpsertWithoutItemsLastUpdatedByInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutItemsLastUpdatedByInput, Prisma.UserUpdateWithoutItemsLastUpdatedByInput>, Prisma.UserUncheckedUpdateWithoutItemsLastUpdatedByInput>
+}
+
 export type UserCreateWithoutIdentitiesInput = {
   id?: string
   firstName?: string | null
@@ -552,6 +615,9 @@ export type UserCreateWithoutIdentitiesInput = {
   deletedBy?: string | null
   permissions?: Prisma.UserTenantPermissionCreateNestedManyWithoutUserInput
   roles?: Prisma.UserTenantRoleCreateNestedManyWithoutUserInput
+  itemsAssignedTo?: Prisma.ItemCreateNestedManyWithoutAssignedToUserInput
+  itemsAssignedBy?: Prisma.ItemCreateNestedManyWithoutAssignedByUserInput
+  itemsLastUpdatedBy?: Prisma.ItemCreateNestedManyWithoutLastUpdatedByUserInput
 }
 
 export type UserUncheckedCreateWithoutIdentitiesInput = {
@@ -569,6 +635,9 @@ export type UserUncheckedCreateWithoutIdentitiesInput = {
   deletedBy?: string | null
   permissions?: Prisma.UserTenantPermissionUncheckedCreateNestedManyWithoutUserInput
   roles?: Prisma.UserTenantRoleUncheckedCreateNestedManyWithoutUserInput
+  itemsAssignedTo?: Prisma.ItemUncheckedCreateNestedManyWithoutAssignedToUserInput
+  itemsAssignedBy?: Prisma.ItemUncheckedCreateNestedManyWithoutAssignedByUserInput
+  itemsLastUpdatedBy?: Prisma.ItemUncheckedCreateNestedManyWithoutLastUpdatedByUserInput
 }
 
 export type UserCreateOrConnectWithoutIdentitiesInput = {
@@ -602,6 +671,9 @@ export type UserUpdateWithoutIdentitiesInput = {
   deletedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   permissions?: Prisma.UserTenantPermissionUpdateManyWithoutUserNestedInput
   roles?: Prisma.UserTenantRoleUpdateManyWithoutUserNestedInput
+  itemsAssignedTo?: Prisma.ItemUpdateManyWithoutAssignedToUserNestedInput
+  itemsAssignedBy?: Prisma.ItemUpdateManyWithoutAssignedByUserNestedInput
+  itemsLastUpdatedBy?: Prisma.ItemUpdateManyWithoutLastUpdatedByUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutIdentitiesInput = {
@@ -619,6 +691,9 @@ export type UserUncheckedUpdateWithoutIdentitiesInput = {
   deletedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   permissions?: Prisma.UserTenantPermissionUncheckedUpdateManyWithoutUserNestedInput
   roles?: Prisma.UserTenantRoleUncheckedUpdateManyWithoutUserNestedInput
+  itemsAssignedTo?: Prisma.ItemUncheckedUpdateManyWithoutAssignedToUserNestedInput
+  itemsAssignedBy?: Prisma.ItemUncheckedUpdateManyWithoutAssignedByUserNestedInput
+  itemsLastUpdatedBy?: Prisma.ItemUncheckedUpdateManyWithoutLastUpdatedByUserNestedInput
 }
 
 export type UserCreateWithoutPermissionsInput = {
@@ -636,6 +711,9 @@ export type UserCreateWithoutPermissionsInput = {
   deletedBy?: string | null
   identities?: Prisma.UserIdentityCreateNestedManyWithoutUserInput
   roles?: Prisma.UserTenantRoleCreateNestedManyWithoutUserInput
+  itemsAssignedTo?: Prisma.ItemCreateNestedManyWithoutAssignedToUserInput
+  itemsAssignedBy?: Prisma.ItemCreateNestedManyWithoutAssignedByUserInput
+  itemsLastUpdatedBy?: Prisma.ItemCreateNestedManyWithoutLastUpdatedByUserInput
 }
 
 export type UserUncheckedCreateWithoutPermissionsInput = {
@@ -653,6 +731,9 @@ export type UserUncheckedCreateWithoutPermissionsInput = {
   deletedBy?: string | null
   identities?: Prisma.UserIdentityUncheckedCreateNestedManyWithoutUserInput
   roles?: Prisma.UserTenantRoleUncheckedCreateNestedManyWithoutUserInput
+  itemsAssignedTo?: Prisma.ItemUncheckedCreateNestedManyWithoutAssignedToUserInput
+  itemsAssignedBy?: Prisma.ItemUncheckedCreateNestedManyWithoutAssignedByUserInput
+  itemsLastUpdatedBy?: Prisma.ItemUncheckedCreateNestedManyWithoutLastUpdatedByUserInput
 }
 
 export type UserCreateOrConnectWithoutPermissionsInput = {
@@ -686,6 +767,9 @@ export type UserUpdateWithoutPermissionsInput = {
   deletedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   identities?: Prisma.UserIdentityUpdateManyWithoutUserNestedInput
   roles?: Prisma.UserTenantRoleUpdateManyWithoutUserNestedInput
+  itemsAssignedTo?: Prisma.ItemUpdateManyWithoutAssignedToUserNestedInput
+  itemsAssignedBy?: Prisma.ItemUpdateManyWithoutAssignedByUserNestedInput
+  itemsLastUpdatedBy?: Prisma.ItemUpdateManyWithoutLastUpdatedByUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutPermissionsInput = {
@@ -703,6 +787,9 @@ export type UserUncheckedUpdateWithoutPermissionsInput = {
   deletedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   identities?: Prisma.UserIdentityUncheckedUpdateManyWithoutUserNestedInput
   roles?: Prisma.UserTenantRoleUncheckedUpdateManyWithoutUserNestedInput
+  itemsAssignedTo?: Prisma.ItemUncheckedUpdateManyWithoutAssignedToUserNestedInput
+  itemsAssignedBy?: Prisma.ItemUncheckedUpdateManyWithoutAssignedByUserNestedInput
+  itemsLastUpdatedBy?: Prisma.ItemUncheckedUpdateManyWithoutLastUpdatedByUserNestedInput
 }
 
 export type UserCreateWithoutRolesInput = {
@@ -720,6 +807,9 @@ export type UserCreateWithoutRolesInput = {
   deletedBy?: string | null
   identities?: Prisma.UserIdentityCreateNestedManyWithoutUserInput
   permissions?: Prisma.UserTenantPermissionCreateNestedManyWithoutUserInput
+  itemsAssignedTo?: Prisma.ItemCreateNestedManyWithoutAssignedToUserInput
+  itemsAssignedBy?: Prisma.ItemCreateNestedManyWithoutAssignedByUserInput
+  itemsLastUpdatedBy?: Prisma.ItemCreateNestedManyWithoutLastUpdatedByUserInput
 }
 
 export type UserUncheckedCreateWithoutRolesInput = {
@@ -737,6 +827,9 @@ export type UserUncheckedCreateWithoutRolesInput = {
   deletedBy?: string | null
   identities?: Prisma.UserIdentityUncheckedCreateNestedManyWithoutUserInput
   permissions?: Prisma.UserTenantPermissionUncheckedCreateNestedManyWithoutUserInput
+  itemsAssignedTo?: Prisma.ItemUncheckedCreateNestedManyWithoutAssignedToUserInput
+  itemsAssignedBy?: Prisma.ItemUncheckedCreateNestedManyWithoutAssignedByUserInput
+  itemsLastUpdatedBy?: Prisma.ItemUncheckedCreateNestedManyWithoutLastUpdatedByUserInput
 }
 
 export type UserCreateOrConnectWithoutRolesInput = {
@@ -770,6 +863,9 @@ export type UserUpdateWithoutRolesInput = {
   deletedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   identities?: Prisma.UserIdentityUpdateManyWithoutUserNestedInput
   permissions?: Prisma.UserTenantPermissionUpdateManyWithoutUserNestedInput
+  itemsAssignedTo?: Prisma.ItemUpdateManyWithoutAssignedToUserNestedInput
+  itemsAssignedBy?: Prisma.ItemUpdateManyWithoutAssignedByUserNestedInput
+  itemsLastUpdatedBy?: Prisma.ItemUpdateManyWithoutLastUpdatedByUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutRolesInput = {
@@ -787,6 +883,297 @@ export type UserUncheckedUpdateWithoutRolesInput = {
   deletedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   identities?: Prisma.UserIdentityUncheckedUpdateManyWithoutUserNestedInput
   permissions?: Prisma.UserTenantPermissionUncheckedUpdateManyWithoutUserNestedInput
+  itemsAssignedTo?: Prisma.ItemUncheckedUpdateManyWithoutAssignedToUserNestedInput
+  itemsAssignedBy?: Prisma.ItemUncheckedUpdateManyWithoutAssignedByUserNestedInput
+  itemsLastUpdatedBy?: Prisma.ItemUncheckedUpdateManyWithoutLastUpdatedByUserNestedInput
+}
+
+export type UserCreateWithoutItemsAssignedToInput = {
+  id?: string
+  firstName?: string | null
+  lastName?: string | null
+  email: string
+  status?: $Enums.UserStatus
+  activatedAt?: Date | string | null
+  createdAt?: Date | string
+  createdBy: string
+  updatedAt?: Date | string | null
+  updatedBy?: string | null
+  deletedAt?: Date | string | null
+  deletedBy?: string | null
+  identities?: Prisma.UserIdentityCreateNestedManyWithoutUserInput
+  permissions?: Prisma.UserTenantPermissionCreateNestedManyWithoutUserInput
+  roles?: Prisma.UserTenantRoleCreateNestedManyWithoutUserInput
+  itemsAssignedBy?: Prisma.ItemCreateNestedManyWithoutAssignedByUserInput
+  itemsLastUpdatedBy?: Prisma.ItemCreateNestedManyWithoutLastUpdatedByUserInput
+}
+
+export type UserUncheckedCreateWithoutItemsAssignedToInput = {
+  id?: string
+  firstName?: string | null
+  lastName?: string | null
+  email: string
+  status?: $Enums.UserStatus
+  activatedAt?: Date | string | null
+  createdAt?: Date | string
+  createdBy: string
+  updatedAt?: Date | string | null
+  updatedBy?: string | null
+  deletedAt?: Date | string | null
+  deletedBy?: string | null
+  identities?: Prisma.UserIdentityUncheckedCreateNestedManyWithoutUserInput
+  permissions?: Prisma.UserTenantPermissionUncheckedCreateNestedManyWithoutUserInput
+  roles?: Prisma.UserTenantRoleUncheckedCreateNestedManyWithoutUserInput
+  itemsAssignedBy?: Prisma.ItemUncheckedCreateNestedManyWithoutAssignedByUserInput
+  itemsLastUpdatedBy?: Prisma.ItemUncheckedCreateNestedManyWithoutLastUpdatedByUserInput
+}
+
+export type UserCreateOrConnectWithoutItemsAssignedToInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutItemsAssignedToInput, Prisma.UserUncheckedCreateWithoutItemsAssignedToInput>
+}
+
+export type UserCreateWithoutItemsAssignedByInput = {
+  id?: string
+  firstName?: string | null
+  lastName?: string | null
+  email: string
+  status?: $Enums.UserStatus
+  activatedAt?: Date | string | null
+  createdAt?: Date | string
+  createdBy: string
+  updatedAt?: Date | string | null
+  updatedBy?: string | null
+  deletedAt?: Date | string | null
+  deletedBy?: string | null
+  identities?: Prisma.UserIdentityCreateNestedManyWithoutUserInput
+  permissions?: Prisma.UserTenantPermissionCreateNestedManyWithoutUserInput
+  roles?: Prisma.UserTenantRoleCreateNestedManyWithoutUserInput
+  itemsAssignedTo?: Prisma.ItemCreateNestedManyWithoutAssignedToUserInput
+  itemsLastUpdatedBy?: Prisma.ItemCreateNestedManyWithoutLastUpdatedByUserInput
+}
+
+export type UserUncheckedCreateWithoutItemsAssignedByInput = {
+  id?: string
+  firstName?: string | null
+  lastName?: string | null
+  email: string
+  status?: $Enums.UserStatus
+  activatedAt?: Date | string | null
+  createdAt?: Date | string
+  createdBy: string
+  updatedAt?: Date | string | null
+  updatedBy?: string | null
+  deletedAt?: Date | string | null
+  deletedBy?: string | null
+  identities?: Prisma.UserIdentityUncheckedCreateNestedManyWithoutUserInput
+  permissions?: Prisma.UserTenantPermissionUncheckedCreateNestedManyWithoutUserInput
+  roles?: Prisma.UserTenantRoleUncheckedCreateNestedManyWithoutUserInput
+  itemsAssignedTo?: Prisma.ItemUncheckedCreateNestedManyWithoutAssignedToUserInput
+  itemsLastUpdatedBy?: Prisma.ItemUncheckedCreateNestedManyWithoutLastUpdatedByUserInput
+}
+
+export type UserCreateOrConnectWithoutItemsAssignedByInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutItemsAssignedByInput, Prisma.UserUncheckedCreateWithoutItemsAssignedByInput>
+}
+
+export type UserCreateWithoutItemsLastUpdatedByInput = {
+  id?: string
+  firstName?: string | null
+  lastName?: string | null
+  email: string
+  status?: $Enums.UserStatus
+  activatedAt?: Date | string | null
+  createdAt?: Date | string
+  createdBy: string
+  updatedAt?: Date | string | null
+  updatedBy?: string | null
+  deletedAt?: Date | string | null
+  deletedBy?: string | null
+  identities?: Prisma.UserIdentityCreateNestedManyWithoutUserInput
+  permissions?: Prisma.UserTenantPermissionCreateNestedManyWithoutUserInput
+  roles?: Prisma.UserTenantRoleCreateNestedManyWithoutUserInput
+  itemsAssignedTo?: Prisma.ItemCreateNestedManyWithoutAssignedToUserInput
+  itemsAssignedBy?: Prisma.ItemCreateNestedManyWithoutAssignedByUserInput
+}
+
+export type UserUncheckedCreateWithoutItemsLastUpdatedByInput = {
+  id?: string
+  firstName?: string | null
+  lastName?: string | null
+  email: string
+  status?: $Enums.UserStatus
+  activatedAt?: Date | string | null
+  createdAt?: Date | string
+  createdBy: string
+  updatedAt?: Date | string | null
+  updatedBy?: string | null
+  deletedAt?: Date | string | null
+  deletedBy?: string | null
+  identities?: Prisma.UserIdentityUncheckedCreateNestedManyWithoutUserInput
+  permissions?: Prisma.UserTenantPermissionUncheckedCreateNestedManyWithoutUserInput
+  roles?: Prisma.UserTenantRoleUncheckedCreateNestedManyWithoutUserInput
+  itemsAssignedTo?: Prisma.ItemUncheckedCreateNestedManyWithoutAssignedToUserInput
+  itemsAssignedBy?: Prisma.ItemUncheckedCreateNestedManyWithoutAssignedByUserInput
+}
+
+export type UserCreateOrConnectWithoutItemsLastUpdatedByInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutItemsLastUpdatedByInput, Prisma.UserUncheckedCreateWithoutItemsLastUpdatedByInput>
+}
+
+export type UserUpsertWithoutItemsAssignedToInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutItemsAssignedToInput, Prisma.UserUncheckedUpdateWithoutItemsAssignedToInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutItemsAssignedToInput, Prisma.UserUncheckedCreateWithoutItemsAssignedToInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutItemsAssignedToInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutItemsAssignedToInput, Prisma.UserUncheckedUpdateWithoutItemsAssignedToInput>
+}
+
+export type UserUpdateWithoutItemsAssignedToInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  firstName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  activatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  createdBy?: Prisma.StringFieldUpdateOperationsInput | string
+  updatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  updatedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  identities?: Prisma.UserIdentityUpdateManyWithoutUserNestedInput
+  permissions?: Prisma.UserTenantPermissionUpdateManyWithoutUserNestedInput
+  roles?: Prisma.UserTenantRoleUpdateManyWithoutUserNestedInput
+  itemsAssignedBy?: Prisma.ItemUpdateManyWithoutAssignedByUserNestedInput
+  itemsLastUpdatedBy?: Prisma.ItemUpdateManyWithoutLastUpdatedByUserNestedInput
+}
+
+export type UserUncheckedUpdateWithoutItemsAssignedToInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  firstName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  activatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  createdBy?: Prisma.StringFieldUpdateOperationsInput | string
+  updatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  updatedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  identities?: Prisma.UserIdentityUncheckedUpdateManyWithoutUserNestedInput
+  permissions?: Prisma.UserTenantPermissionUncheckedUpdateManyWithoutUserNestedInput
+  roles?: Prisma.UserTenantRoleUncheckedUpdateManyWithoutUserNestedInput
+  itemsAssignedBy?: Prisma.ItemUncheckedUpdateManyWithoutAssignedByUserNestedInput
+  itemsLastUpdatedBy?: Prisma.ItemUncheckedUpdateManyWithoutLastUpdatedByUserNestedInput
+}
+
+export type UserUpsertWithoutItemsAssignedByInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutItemsAssignedByInput, Prisma.UserUncheckedUpdateWithoutItemsAssignedByInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutItemsAssignedByInput, Prisma.UserUncheckedCreateWithoutItemsAssignedByInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutItemsAssignedByInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutItemsAssignedByInput, Prisma.UserUncheckedUpdateWithoutItemsAssignedByInput>
+}
+
+export type UserUpdateWithoutItemsAssignedByInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  firstName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  activatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  createdBy?: Prisma.StringFieldUpdateOperationsInput | string
+  updatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  updatedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  identities?: Prisma.UserIdentityUpdateManyWithoutUserNestedInput
+  permissions?: Prisma.UserTenantPermissionUpdateManyWithoutUserNestedInput
+  roles?: Prisma.UserTenantRoleUpdateManyWithoutUserNestedInput
+  itemsAssignedTo?: Prisma.ItemUpdateManyWithoutAssignedToUserNestedInput
+  itemsLastUpdatedBy?: Prisma.ItemUpdateManyWithoutLastUpdatedByUserNestedInput
+}
+
+export type UserUncheckedUpdateWithoutItemsAssignedByInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  firstName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  activatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  createdBy?: Prisma.StringFieldUpdateOperationsInput | string
+  updatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  updatedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  identities?: Prisma.UserIdentityUncheckedUpdateManyWithoutUserNestedInput
+  permissions?: Prisma.UserTenantPermissionUncheckedUpdateManyWithoutUserNestedInput
+  roles?: Prisma.UserTenantRoleUncheckedUpdateManyWithoutUserNestedInput
+  itemsAssignedTo?: Prisma.ItemUncheckedUpdateManyWithoutAssignedToUserNestedInput
+  itemsLastUpdatedBy?: Prisma.ItemUncheckedUpdateManyWithoutLastUpdatedByUserNestedInput
+}
+
+export type UserUpsertWithoutItemsLastUpdatedByInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutItemsLastUpdatedByInput, Prisma.UserUncheckedUpdateWithoutItemsLastUpdatedByInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutItemsLastUpdatedByInput, Prisma.UserUncheckedCreateWithoutItemsLastUpdatedByInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutItemsLastUpdatedByInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutItemsLastUpdatedByInput, Prisma.UserUncheckedUpdateWithoutItemsLastUpdatedByInput>
+}
+
+export type UserUpdateWithoutItemsLastUpdatedByInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  firstName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  activatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  createdBy?: Prisma.StringFieldUpdateOperationsInput | string
+  updatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  updatedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  identities?: Prisma.UserIdentityUpdateManyWithoutUserNestedInput
+  permissions?: Prisma.UserTenantPermissionUpdateManyWithoutUserNestedInput
+  roles?: Prisma.UserTenantRoleUpdateManyWithoutUserNestedInput
+  itemsAssignedTo?: Prisma.ItemUpdateManyWithoutAssignedToUserNestedInput
+  itemsAssignedBy?: Prisma.ItemUpdateManyWithoutAssignedByUserNestedInput
+}
+
+export type UserUncheckedUpdateWithoutItemsLastUpdatedByInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  firstName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  activatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  createdBy?: Prisma.StringFieldUpdateOperationsInput | string
+  updatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  updatedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  identities?: Prisma.UserIdentityUncheckedUpdateManyWithoutUserNestedInput
+  permissions?: Prisma.UserTenantPermissionUncheckedUpdateManyWithoutUserNestedInput
+  roles?: Prisma.UserTenantRoleUncheckedUpdateManyWithoutUserNestedInput
+  itemsAssignedTo?: Prisma.ItemUncheckedUpdateManyWithoutAssignedToUserNestedInput
+  itemsAssignedBy?: Prisma.ItemUncheckedUpdateManyWithoutAssignedByUserNestedInput
 }
 
 
@@ -798,12 +1185,18 @@ export type UserCountOutputType = {
   identities: number
   permissions: number
   roles: number
+  itemsAssignedTo: number
+  itemsAssignedBy: number
+  itemsLastUpdatedBy: number
 }
 
 export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   identities?: boolean | UserCountOutputTypeCountIdentitiesArgs
   permissions?: boolean | UserCountOutputTypeCountPermissionsArgs
   roles?: boolean | UserCountOutputTypeCountRolesArgs
+  itemsAssignedTo?: boolean | UserCountOutputTypeCountItemsAssignedToArgs
+  itemsAssignedBy?: boolean | UserCountOutputTypeCountItemsAssignedByArgs
+  itemsLastUpdatedBy?: boolean | UserCountOutputTypeCountItemsLastUpdatedByArgs
 }
 
 /**
@@ -837,6 +1230,27 @@ export type UserCountOutputTypeCountRolesArgs<ExtArgs extends runtime.Types.Exte
   where?: Prisma.UserTenantRoleWhereInput
 }
 
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountItemsAssignedToArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ItemWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountItemsAssignedByArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ItemWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountItemsLastUpdatedByArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ItemWhereInput
+}
+
 
 export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -854,6 +1268,9 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   identities?: boolean | Prisma.User$identitiesArgs<ExtArgs>
   permissions?: boolean | Prisma.User$permissionsArgs<ExtArgs>
   roles?: boolean | Prisma.User$rolesArgs<ExtArgs>
+  itemsAssignedTo?: boolean | Prisma.User$itemsAssignedToArgs<ExtArgs>
+  itemsAssignedBy?: boolean | Prisma.User$itemsAssignedByArgs<ExtArgs>
+  itemsLastUpdatedBy?: boolean | Prisma.User$itemsLastUpdatedByArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["user"]>
 
@@ -907,6 +1324,9 @@ export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   identities?: boolean | Prisma.User$identitiesArgs<ExtArgs>
   permissions?: boolean | Prisma.User$permissionsArgs<ExtArgs>
   roles?: boolean | Prisma.User$rolesArgs<ExtArgs>
+  itemsAssignedTo?: boolean | Prisma.User$itemsAssignedToArgs<ExtArgs>
+  itemsAssignedBy?: boolean | Prisma.User$itemsAssignedByArgs<ExtArgs>
+  itemsLastUpdatedBy?: boolean | Prisma.User$itemsLastUpdatedByArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type UserIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
@@ -918,6 +1338,9 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     identities: Prisma.$UserIdentityPayload<ExtArgs>[]
     permissions: Prisma.$UserTenantPermissionPayload<ExtArgs>[]
     roles: Prisma.$UserTenantRolePayload<ExtArgs>[]
+    itemsAssignedTo: Prisma.$ItemPayload<ExtArgs>[]
+    itemsAssignedBy: Prisma.$ItemPayload<ExtArgs>[]
+    itemsLastUpdatedBy: Prisma.$ItemPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1329,6 +1752,9 @@ export interface Prisma__UserClient<T, Null = never, ExtArgs extends runtime.Typ
   identities<T extends Prisma.User$identitiesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$identitiesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$UserIdentityPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   permissions<T extends Prisma.User$permissionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$permissionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$UserTenantPermissionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   roles<T extends Prisma.User$rolesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$rolesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$UserTenantRolePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  itemsAssignedTo<T extends Prisma.User$itemsAssignedToArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$itemsAssignedToArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ItemPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  itemsAssignedBy<T extends Prisma.User$itemsAssignedByArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$itemsAssignedByArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ItemPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  itemsLastUpdatedBy<T extends Prisma.User$itemsLastUpdatedByArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$itemsLastUpdatedByArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ItemPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1836,6 +2262,78 @@ export type User$rolesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs
   take?: number
   skip?: number
   distinct?: Prisma.UserTenantRoleScalarFieldEnum | Prisma.UserTenantRoleScalarFieldEnum[]
+}
+
+/**
+ * User.itemsAssignedTo
+ */
+export type User$itemsAssignedToArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Item
+   */
+  select?: Prisma.ItemSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Item
+   */
+  omit?: Prisma.ItemOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ItemInclude<ExtArgs> | null
+  where?: Prisma.ItemWhereInput
+  orderBy?: Prisma.ItemOrderByWithRelationInput | Prisma.ItemOrderByWithRelationInput[]
+  cursor?: Prisma.ItemWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ItemScalarFieldEnum | Prisma.ItemScalarFieldEnum[]
+}
+
+/**
+ * User.itemsAssignedBy
+ */
+export type User$itemsAssignedByArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Item
+   */
+  select?: Prisma.ItemSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Item
+   */
+  omit?: Prisma.ItemOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ItemInclude<ExtArgs> | null
+  where?: Prisma.ItemWhereInput
+  orderBy?: Prisma.ItemOrderByWithRelationInput | Prisma.ItemOrderByWithRelationInput[]
+  cursor?: Prisma.ItemWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ItemScalarFieldEnum | Prisma.ItemScalarFieldEnum[]
+}
+
+/**
+ * User.itemsLastUpdatedBy
+ */
+export type User$itemsLastUpdatedByArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Item
+   */
+  select?: Prisma.ItemSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Item
+   */
+  omit?: Prisma.ItemOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ItemInclude<ExtArgs> | null
+  where?: Prisma.ItemWhereInput
+  orderBy?: Prisma.ItemOrderByWithRelationInput | Prisma.ItemOrderByWithRelationInput[]
+  cursor?: Prisma.ItemWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ItemScalarFieldEnum | Prisma.ItemScalarFieldEnum[]
 }
 
 /**

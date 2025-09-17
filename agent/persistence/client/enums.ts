@@ -8,6 +8,28 @@
 * 🟢 You can import this file directly.
 */
 
+export const FileStatus = {
+  UPLOADING: 'UPLOADING',
+  UPLOADED: 'UPLOADED',
+  PROCESSING: 'PROCESSING',
+  PROCESSED: 'PROCESSED',
+  FAILED: 'FAILED',
+  DELETED: 'DELETED'
+} as const
+
+export type FileStatus = (typeof FileStatus)[keyof typeof FileStatus]
+
+
+export const FileCategory = {
+  KNOWLEDGE: 'KNOWLEDGE',
+  CONTEXT: 'CONTEXT',
+  HELPER: 'HELPER',
+  DOCUMENT_PROCESSING: 'DOCUMENT_PROCESSING'
+} as const
+
+export type FileCategory = (typeof FileCategory)[keyof typeof FileCategory]
+
+
 export const UserStatus = {
   INVITED: 'INVITED',
   ACTIVE: 'ACTIVE',
@@ -26,3 +48,16 @@ export const LogLevel = {
 } as const
 
 export type LogLevel = (typeof LogLevel)[keyof typeof LogLevel]
+
+
+export const ItemStatus = {
+  QUEUED: 'QUEUED',
+  IN_PROGRESS: 'IN_PROGRESS',
+  DEFERRED: 'DEFERRED',
+  REVIEW: 'REVIEW',
+  COMPLETE: 'COMPLETE',
+  CLOSED: 'CLOSED',
+  FAILED: 'FAILED'
+} as const
+
+export type ItemStatus = (typeof ItemStatus)[keyof typeof ItemStatus]
