@@ -14,6 +14,7 @@ export class ApiKeySeeder extends BaseSeeder {
   private projects: ProjectModel[] = [];
   private permissions: PermissionModel[] = [];
   private roles: RoleModel[] = [];
+  private apiKeyMap = new Map<string, string>(); // Map of apiKeyId to full apiKey
 
   get name(): string {
     return "ApiKey";
@@ -128,6 +129,9 @@ export class ApiKeySeeder extends BaseSeeder {
 
         apiKeys.push(createdApiKey);
 
+        // Store the full API key for later use
+        this.apiKeyMap.set(createdApiKey.id, apiKey);
+
         this.logger.info(
           `Generated ${createdApiKey.deletedAt ? "DELETED" : "ACTIVE"} API Key`,
           {
@@ -145,5 +149,19 @@ export class ApiKeySeeder extends BaseSeeder {
     }
 
     return apiKeys;
+  }
+
+  /**
+   * Get the full API key for a given API key ID
+   */
+  getFullApiKey(apiKeyId: string): string | undefined {
+    return this.apiKeyMap.get(apiKeyId);
+  }
+
+  /**
+   * Get all full API keys as a map
+   */
+  getApiKeyMap(): Map<string, string> {
+    return this.apiKeyMap;
   }
 }

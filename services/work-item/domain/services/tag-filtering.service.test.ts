@@ -5,6 +5,7 @@ import {
   createTestEmbeddedTag,
 } from "../../tests/fixtures/item.fixtures";
 import { TEST_UUIDS } from "!tests/utils/uuid-helpers";
+import { ItemStatus } from "@/db/client/enums";
 
 describe("TagFilteringService", () => {
   describe("filterItemsByTags", () => {
@@ -23,7 +24,7 @@ describe("TagFilteringService", () => {
       const filters = {
         tenantId: TEST_UUIDS.TENANT_1,
         projectId: TEST_UUIDS.PROJECT_1,
-        statusIds: [1, 2],
+        statuses: [ItemStatus.QUEUED, ItemStatus.IN_PROGRESS],
       };
 
       const result = TagFilteringService.filterItemsByTags(items, filters);
@@ -54,7 +55,7 @@ describe("TagFilteringService", () => {
       const filters = {
         tenantId: TEST_UUIDS.TENANT_1,
         projectId: TEST_UUIDS.PROJECT_1,
-        statusIds: [1, 2],
+        statuses: [ItemStatus.QUEUED, ItemStatus.IN_PROGRESS],
         tagsInclude: ["urgent", "bug"],
       };
 
@@ -83,7 +84,7 @@ describe("TagFilteringService", () => {
       const filters = {
         tenantId: TEST_UUIDS.TENANT_1,
         projectId: TEST_UUIDS.PROJECT_1,
-        statusIds: [1, 2],
+        statuses: [ItemStatus.QUEUED, ItemStatus.IN_PROGRESS],
         tagsExclude: ["bug"],
       };
 
@@ -126,7 +127,7 @@ describe("TagFilteringService", () => {
       const filters = {
         tenantId: TEST_UUIDS.TENANT_1,
         projectId: TEST_UUIDS.PROJECT_1,
-        statusIds: [1, 2],
+        statuses: [ItemStatus.QUEUED, ItemStatus.IN_PROGRESS],
         tagsInclude: ["urgent"], // Must have urgent
         tagsExclude: ["blocked"], // But not blocked
       };
@@ -161,7 +162,7 @@ describe("TagFilteringService", () => {
       const filters = {
         tenantId: TEST_UUIDS.TENANT_1,
         projectId: TEST_UUIDS.PROJECT_1,
-        statusIds: [1, 2],
+        statuses: [ItemStatus.QUEUED, ItemStatus.IN_PROGRESS],
         tagsInclude: ["urgent"],
       };
 
@@ -189,7 +190,7 @@ describe("TagFilteringService", () => {
       const filters = {
         tenantId: TEST_UUIDS.TENANT_1,
         projectId: TEST_UUIDS.PROJECT_1,
-        statusIds: [1, 2],
+        statuses: [ItemStatus.QUEUED, ItemStatus.IN_PROGRESS],
         tagsInclude: ["client*"], // Wildcard pattern
       };
 
@@ -224,7 +225,7 @@ describe("TagFilteringService", () => {
       const filters = {
         tenantId: TEST_UUIDS.TENANT_1,
         projectId: TEST_UUIDS.PROJECT_1,
-        statusIds: [1, 2],
+        statuses: [ItemStatus.QUEUED, ItemStatus.IN_PROGRESS],
         tagsExclude: ["*ready"], // Exclude anything ending with "ready"
       };
 
@@ -250,7 +251,7 @@ describe("TagFilteringService", () => {
       const filters = {
         tenantId: TEST_UUIDS.TENANT_1,
         projectId: TEST_UUIDS.PROJECT_1,
-        statusIds: [1, 2],
+        statuses: [ItemStatus.QUEUED, ItemStatus.IN_PROGRESS],
         tagsInclude: ["urgent"], // lowercase filter
         tagsExclude: ["BUG"], // uppercase filter
       };
@@ -272,7 +273,7 @@ describe("TagFilteringService", () => {
       const filters = {
         tenantId: TEST_UUIDS.TENANT_1,
         projectId: TEST_UUIDS.PROJECT_1,
-        statusIds: [1, 2],
+        statuses: [ItemStatus.QUEUED, ItemStatus.IN_PROGRESS],
         tagsInclude: ["urgent", "critical"], // Item doesn't have both
       };
 
@@ -312,7 +313,7 @@ describe("TagFilteringService", () => {
       const filters = {
         tenantId: TEST_UUIDS.TENANT_1,
         projectId: TEST_UUIDS.PROJECT_1,
-        statusIds: [1, 2],
+        statuses: [ItemStatus.QUEUED, ItemStatus.IN_PROGRESS],
         tagsInclude: ["backend", "api"], // Must have both backend and api
         tagsExclude: ["blocked"], // But not blocked
       };
@@ -327,150 +328,6 @@ describe("TagFilteringService", () => {
         expect(tagValues).toContain("api");
         expect(tagValues).not.toContain("blocked");
       });
-    });
-  });
-
-  describe("sortItemsByPriority", () => {
-    it("should sort items by priority ascending (lower number = higher priority)", () => {
-      const items = [
-        createTestItem({
-          id: TEST_UUIDS.generateTestId("item", 1),
-          priority: 5,
-          createdAt: new Date("2024-01-01T10:00:00Z"),
-        }),
-        createTestItem({
-          id: TEST_UUIDS.generateTestId("item", 2),
-          priority: 1,
-          createdAt: new Date("2024-01-01T11:00:00Z"),
-        }),
-        createTestItem({
-          id: TEST_UUIDS.generateTestId("item", 3),
-          priority: 3,
-          createdAt: new Date("2024-01-01T09:00:00Z"),
-        }),
-      ];
-
-      const result = TagFilteringService.sortItemsByPriority(items);
-
-      expect(result.map((item) => item.priority)).toEqual([1, 3, 5]);
-    });
-
-    it("should sort by creation date when priorities are equal", () => {
-      const items = [
-        createTestItem({
-          id: TEST_UUIDS.generateTestId("item", 1),
-          priority: 1,
-          createdAt: new Date("2024-01-01T12:00:00Z"), // Later
-        }),
-        createTestItem({
-          id: TEST_UUIDS.generateTestId("item", 2),
-          priority: 1,
-          createdAt: new Date("2024-01-01T10:00:00Z"), // Earlier
-        }),
-        createTestItem({
-          id: TEST_UUIDS.generateTestId("item", 3),
-          priority: 1,
-          createdAt: new Date("2024-01-01T11:00:00Z"), // Middle
-        }),
-      ];
-
-      const result = TagFilteringService.sortItemsByPriority(items);
-
-      // Check that items are sorted by createdAt (10:00, 11:00, 12:00)
-      expect(result.map((item) => item.createdAt.toISOString())).toEqual([
-        "2024-01-01T10:00:00.000Z",
-        "2024-01-01T11:00:00.000Z",
-        "2024-01-01T12:00:00.000Z",
-      ]);
-    });
-
-    it("should handle string dates correctly", () => {
-      const items = [
-        createTestItem({
-          id: TEST_UUIDS.generateTestId("item", 1),
-          priority: 1,
-          createdAt: "2024-01-01T12:00:00Z" as any, // String date
-        }),
-        createTestItem({
-          id: TEST_UUIDS.generateTestId("item", 2),
-          priority: 1,
-          createdAt: new Date("2024-01-01T10:00:00Z"), // Date object
-        }),
-      ];
-
-      const result = TagFilteringService.sortItemsByPriority(items);
-
-      // Check that string dates are handled correctly (earlier item first)
-      const dates = result.map((item) => new Date(item.createdAt).getTime());
-      expect(dates[0]).toBeLessThan(dates[1]);
-    });
-
-    it("should maintain stable sort for identical priorities and dates", () => {
-      const items = [
-        createTestItem({
-          id: TEST_UUIDS.generateTestId("item", 1),
-          priority: 1,
-          createdAt: new Date("2024-01-01T10:00:00Z"),
-        }),
-        createTestItem({
-          id: TEST_UUIDS.generateTestId("item", 2),
-          priority: 1,
-          createdAt: new Date("2024-01-01T10:00:00Z"),
-        }),
-        createTestItem({
-          id: TEST_UUIDS.generateTestId("item", 3),
-          priority: 1,
-          createdAt: new Date("2024-01-01T10:00:00Z"),
-        }),
-      ];
-
-      const result = TagFilteringService.sortItemsByPriority(items);
-
-      // Should maintain original order for identical items
-      expect(result).toHaveLength(3);
-      expect(result.every((item) => item.priority === 1)).toBe(true);
-    });
-
-    it("should handle empty array", () => {
-      const items: any[] = [];
-
-      const result = TagFilteringService.sortItemsByPriority(items);
-
-      expect(result).toEqual([]);
-    });
-
-    it("should handle single item", () => {
-      const items = [
-        createTestItem({
-          id: TEST_UUIDS.generateTestId("item", 1),
-          priority: 5,
-        }),
-      ];
-
-      const result = TagFilteringService.sortItemsByPriority(items);
-
-      expect(result).toHaveLength(1);
-      expect(result[0].priority).toBe(5);
-    });
-
-    it("should create a new sorted array without modifying the original", () => {
-      const items = [
-        createTestItem({
-          id: TEST_UUIDS.generateTestId("item", 1),
-          priority: 3,
-        }),
-        createTestItem({
-          id: TEST_UUIDS.generateTestId("item", 2),
-          priority: 1,
-        }),
-      ];
-      const originalOrder = [...items];
-
-      const result = TagFilteringService.sortItemsByPriority(items);
-
-      // expect(items).toEqual(originalOrder); // Original unchanged
-      // expect(result).not.toEqual(items); // Different order
-      expect(result[0].priority).toBe(1); // Sorted correctly
     });
   });
 
@@ -494,7 +351,7 @@ describe("TagFilteringService", () => {
       const filters = {
         tenantId: TEST_UUIDS.TENANT_1,
         projectId: TEST_UUIDS.PROJECT_1,
-        statusIds: [1, 2],
+        statuses: [ItemStatus.QUEUED, ItemStatus.IN_PROGRESS],
         tagsInclude: ["*automation*"], // Contains pattern
       };
 
@@ -529,7 +386,7 @@ describe("TagFilteringService", () => {
       const filters = {
         tenantId: TEST_UUIDS.TENANT_1,
         projectId: TEST_UUIDS.PROJECT_1,
-        statusIds: [1, 2],
+        statuses: [ItemStatus.QUEUED, ItemStatus.IN_PROGRESS],
         tagsInclude: ["client*"], // Starts with pattern
       };
 
@@ -564,7 +421,7 @@ describe("TagFilteringService", () => {
       const filters = {
         tenantId: TEST_UUIDS.TENANT_1,
         projectId: TEST_UUIDS.PROJECT_1,
-        statusIds: [1, 2],
+        statuses: [ItemStatus.QUEUED, ItemStatus.IN_PROGRESS],
         tagsInclude: ["*ready"], // Ends with pattern
       };
 
@@ -599,7 +456,7 @@ describe("TagFilteringService", () => {
       const filters = {
         tenantId: TEST_UUIDS.TENANT_1,
         projectId: TEST_UUIDS.PROJECT_1,
-        statusIds: [1, 2],
+        statuses: [ItemStatus.QUEUED, ItemStatus.IN_PROGRESS],
         tagsInclude: ["urgent"], // Exact match only
       };
 

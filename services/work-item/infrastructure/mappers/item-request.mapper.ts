@@ -1,9 +1,7 @@
-import { WorkItemStatus } from "@roots-ai/platform-types/work-item-status";
 import {
   CreateItemRequestDto,
   UpdateItemRequestDto,
   GetItemsRequestDto,
-  GetNextItemRequestDto,
 } from "@/work-item/application/dtos/item.dto";
 import {
   CreateItemInput,
@@ -11,7 +9,6 @@ import {
 } from "@/work-item/domain/entities/item.entity";
 import {
   ItemFilters,
-  NextItemFilters,
 } from "@/work-item/domain/ports/repositories/item.repository";
 /**
  * Request mappers for converting DTOs to domain input objects
@@ -26,15 +23,11 @@ export class ItemRequestMapper {
   ): CreateItemInput {
     return {
       tenantId: tenantId,
+      orgId: dto.orgId,
       projectId: dto.projectId,
-      automationId: dto.automationId,
-      clientId: dto.clientId || "",
-      data: dto.data || {},
       assignedTo: dto.assignedTo,
       assignedBy: dto.assignedBy,
-      priority: dto.priority,
-      statusId: dto.statusId,
-      nextReviewDate: dto.nextReviewDate,
+      status: dto.status,
       deletedAt: dto.deletedAt,
     };
   }
@@ -44,16 +37,10 @@ export class ItemRequestMapper {
    */
   static toUpdateInput(dto: UpdateItemRequestDto): UpdateItemInput {
     return {
-      data: dto.data,
       assignedTo: dto.assignedTo,
       assignedBy: dto.assignedBy,
-      locked: dto.locked,
-      lockedBy: dto.lockedBy,
-      priority: dto.priority,
       lastUpdatedBy: dto.lastUpdatedBy,
-      statusId: dto.statusId,
-      attempts: dto.attempts,
-      nextReviewDate: dto.nextReviewDate,
+      status: dto.status,
       deletedAt: dto.deletedAt,
     };
   }
@@ -72,35 +59,11 @@ export class ItemRequestMapper {
     return {
       tenantId: dto.tenantId,
       projectId: dto.projectId,
-      statusId: dto.statusId,
+      status: dto.status,
       assignedTo: dto.assignedTo,
-      locked: dto.locked,
       page: dto.page || 1,
       limit: dto.limit || 20,
     };
   }
 
-  /**
-   * Map GetNextItemRequestDto to domain NextItemFilters
-   */
-  static toNextItemFilters(
-    dto: GetNextItemRequestDto,
-    tenantId: string,
-  ): NextItemFilters {
-    const nextItemStatusIds = [
-      WorkItemStatus.QUEUED,
-      WorkItemStatus.DEFERRED,
-      WorkItemStatus.RETRYING,
-    ];
-
-    return {
-      tenantId,
-      projectId: dto.projectId,
-      itemId: dto.itemId,
-      clientId: dto.clientId,
-      tagsInclude: dto.tagsInclude,
-      tagsExclude: dto.tagsExclude,
-      statusIds: nextItemStatusIds,
-    };
-  }
 }
