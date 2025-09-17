@@ -29,9 +29,10 @@ from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer
 from temporalio import activity
 
 # Configuration constants
-ORGANIZATION_ID = "00000000-f3d1-4bf6-aacb-fc2a689be561"
-WORKSPACE_ID = "00000000-f509-4633-8dbc-ce65c58c60ee"
-UPLOAD_SERVICE_BASE_URL = "http://host.docker.internal:4000"
+ORGANIZATION_ID = os.environ["ORGANIZATION_ID"]
+WORKSPACE_ID = os.environ["WORKSPACE_ID"]
+ENCORE_API_URL = os.environ["ENCORE_API_URL"]
+CREATED_BY = os.environ["CREATED_BY"]
 
 
 def _get_azure_credentials() -> tuple[str, AzureNamedKeyCredential]:
@@ -188,11 +189,13 @@ async def split_file(blob_url: str) -> List[Dict]:
     file_name = blob_client.blob_name
 
     # Check file extension
-    file_extension = file_name.lower().split('.')[-1] if '.' in file_name else ''
-    
+    file_extension = file_name.lower().split(".")[-1] if "." in file_name else ""
+
     # Handle files that are not .eml, .msg, or .zip
-    if file_extension not in ['eml', 'msg', 'zip']:
-        activity.logger.info(f"File type .{file_extension} not supported for splitting, returning original URL")
+    if file_extension not in ["eml", "msg", "zip"]:
+        activity.logger.info(
+            f"File type .{file_extension} not supported for splitting, returning original URL"
+        )
         return [{"publicUrl": blob_url}]
 
     # Handle non-email files (for now, only .eml is implemented)
@@ -247,27 +250,48 @@ async def _upload_file_to_service(
     Raises:
         Exception: If upload fails
     """
-    upload_url = f"{UPLOAD_SERVICE_BASE_URL}/files/upload"
+    upload_url = f"{ENCORE_API_URL}/files"
 
-    payload = {
-        "filename": filename,
-        "fileData": file_data_b64,
-        "organizationId": ORGANIZATION_ID,
-        "workspaceId": WORKSPACE_ID,
-    }
-
+    # Convert base64 back to binary for form-data upload
+    file_data = base64.b64decode(file_data_b64)
+    
+    # Create form data
+    data = aiohttp.FormData()
+    data.add_field('organizationId', ORGANIZATION_ID)
+    data.add_field('workspaceId', WORKSPACE_ID)
+    data.add_field('createdBy', CREATED_BY)
     if mime_type:
-        payload["mimeType"] = mime_type
+        data.add_field('category', 'DOCUMENT_PROCESSING')
+    
+    # Add file data
+    data.add_field('file', file_data, filename=filename, content_type=mime_type or 'application/octet-stream')
 
     activity.logger.info(f"Uploading {filename} to {upload_url}")
 
     async with aiohttp.ClientSession() as session:
         try:
-            async with session.post(upload_url, json=payload) as response:
+            async with session.post(upload_url, data=data) as response:
                 if response.status == 200:
                     result = await response.json()
                     activity.logger.info(f"Successfully uploaded: {filename}")
-                    return result
+                    
+                    # Map new response format to old format for compatibility
+                    if result.get('files') and len(result['files']) > 0:
+                        file_result = result['files'][0]
+                        if file_result.get('success'):
+                            storage_url = file_result.get('storageId')
+                            # Fix localhost URL for container access
+                            if storage_url and 'localhost:10000' in storage_url:
+                                storage_url = storage_url.replace('localhost:10000', 'platform-azurite:10000')
+                            return {"publicUrl": storage_url}
+                        else:
+                            error_msg = f"Upload failed for {filename}: {file_result.get('error', 'Unknown error')}"
+                            activity.logger.error(error_msg)
+                            raise Exception(error_msg)
+                    else:
+                        error_msg = f"Upload failed for {filename}: No files in response"
+                        activity.logger.error(error_msg)
+                        raise Exception(error_msg)
                 else:
                     error_text = await response.text()
                     error_msg = f"Upload failed for {filename}: HTTP {response.status} - {error_text}"

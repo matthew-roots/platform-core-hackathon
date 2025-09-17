@@ -53,10 +53,38 @@ export class ScheduleController {
   }
 
   @ApiPermission(scheduleEntity, "read")
-  static async getSchedule({ id }: ScheduleByIdDto) {
+  static async getSchedule({ id, includeTemporal }: ScheduleByIdDto) {
     const authData = getAuthDataOrThrow();
 
     const schedule = await scheduleService.findById(authData.tenantId, id);
+
+    if (!schedule) {
+      throw APIError.notFound("Schedule not found");
+    }
+
+    // If temporal details are requested, fetch and add them
+    if (includeTemporal) {
+      const temporalDetails = await TemporalScheduleService.getScheduleDetails(
+        authData.tenantId,
+        id,
+      );
+
+      if (temporalDetails) {
+        schedule.temporal = {
+          scheduleId: temporalDetails.scheduleId,
+          state: temporalDetails.state,
+          runtimeSpec: temporalDetails.spec,
+          runtimePolicies: temporalDetails.policies,
+          workflowDetails: {
+            workflowId: temporalDetails.action.args?.[0]?.workflowId || "",
+            workflowType: temporalDetails.action.workflowType || "",
+            taskQueue: temporalDetails.action.taskQueue || "",
+          },
+          info: temporalDetails.info,
+        };
+      }
+    }
+
     return singleResponse<ScheduleResponseDto>({ data: schedule });
   }
 
@@ -98,22 +126,6 @@ export class ScheduleController {
 
     await scheduleService.trigger(authData.tenantId, id);
     return noContentResponse();
-  }
-
-  @ApiPermission(scheduleEntity, "read")
-  static async getScheduleTemporalDetails({ id }: ScheduleByIdDto) {
-    const authData = getAuthDataOrThrow();
-
-    const details = await TemporalScheduleService.getScheduleDetails(
-      authData.tenantId,
-      id,
-    );
-
-    if (!details) {
-      throw APIError.notFound("Temporal schedule not found");
-    }
-
-    return singleResponse({ data: details });
   }
 
   static async syncScheduleState({ id }: ScheduleByIdDto) {

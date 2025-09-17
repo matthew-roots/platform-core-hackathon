@@ -7,17 +7,17 @@
  */
 
 import log from "encore.dev/log";
-import type { 
-  FileProcessingContext, 
-  BlobConfig, 
+import type {
+  FileProcessingContext,
+  BlobConfig,
   UploadMetadata,
-  ErrorContext 
-} from "./types";
-import { 
-  AZURE_CONFIG, 
-  ERROR_MESSAGES, 
-  TIMING_CONFIG 
-} from "./constants";
+  ErrorContext
+} from "../file.interfaces";
+import {
+  AZURE_CONFIG,
+  ERROR_MESSAGES,
+  TIMING_CONFIG
+} from "../constants";
 import { MAGIC_NUMBERS } from "./file-validation";
 
 /**
@@ -28,7 +28,7 @@ export function createSafeFilename(originalFilename: string | undefined, fileId:
   if (!originalFilename || originalFilename.trim() === '') {
     return `upload-${fileId}`;
   }
-  
+
   // Basic sanitization - remove dangerous characters but keep the original structure
   return originalFilename.trim();
 }
@@ -50,7 +50,7 @@ export function extractFileExtension(filename: string): string {
 export function createBlobConfig(orgId: string, fileId: string, fileExtension: string): BlobConfig {
   const containerName = `${AZURE_CONFIG.ORG_CONTAINER_PREFIX}${orgId}`;
   const blobPath = `${AZURE_CONFIG.UPLOAD_PATH_PREFIX}/${fileId}${fileExtension}`;
-  
+
   return {
     containerName,
     blobPath,
@@ -83,36 +83,36 @@ export function createUploadMetadata(
  * Returns true if validation passes or if no patterns are available
  */
 export function validateMagicNumber(
-  fileBuffer: Buffer, 
-  expectedMimeType: string, 
+  fileBuffer: Buffer,
+  expectedMimeType: string,
   filename: string
 ): { isValid: boolean; error?: string } {
   const magicPattern = MAGIC_NUMBERS[expectedMimeType];
-  
+
   // If no magic pattern is defined, we pass validation
   if (!magicPattern || magicPattern.length === 0) {
     return { isValid: true };
   }
-  
+
   // Check if file is large enough to contain the magic number
   if (fileBuffer.length < magicPattern.length) {
-    return { 
-      isValid: false, 
-      error: `File "${filename}" is too small to validate content type` 
+    return {
+      isValid: false,
+      error: `File "${filename}" is too small to validate content type`
     };
   }
-  
+
   // Compare magic number bytes
   const fileStart = Array.from(fileBuffer.slice(0, magicPattern.length));
-  const patternMatches = magicPattern.every((byte, index) => fileStart[index] === byte);
-  
+  const patternMatches = magicPattern.every((byte: number, index: number) => fileStart[index] === byte);
+
   if (!patternMatches) {
-    return { 
-      isValid: false, 
-      error: `${ERROR_MESSAGES.MAGIC_NUMBER_MISMATCH} Expected ${expectedMimeType}.` 
+    return {
+      isValid: false,
+      error: `${ERROR_MESSAGES.MAGIC_NUMBER_MISMATCH} Expected ${expectedMimeType}.`
     };
   }
-  
+
   return { isValid: true };
 }
 
@@ -127,23 +127,23 @@ export function waitForFormData(
   return new Promise((resolve, reject) => {
     const startTime = Date.now();
     let pollInterval: number = TIMING_CONFIG.FORM_DATA_POLL_INTERVAL;
-    
+
     const poll = () => {
       if (condition()) {
         resolve();
         return;
       }
-      
+
       if (Date.now() - startTime > timeoutMs) {
         reject(new Error(ERROR_MESSAGES.TIMEOUT));
         return;
       }
-      
+
       // Exponential backoff with cap
       pollInterval = Math.min(pollInterval * 1.2, 100);
       setTimeout(poll, pollInterval);
     };
-    
+
     poll();
   });
 }
@@ -152,7 +152,7 @@ export function waitForFormData(
  * Creates structured log context for consistent logging
  */
 export function createLogContext(
-  operation: string, 
+  operation: string,
   fileContext?: Partial<FileProcessingContext>,
   additionalContext?: Record<string, any>
 ): Record<string, any> {
@@ -160,14 +160,14 @@ export function createLogContext(
     operation,
     timestamp: new Date().toISOString(),
   };
-  
+
   if (fileContext) {
     if (fileContext.fileId) context.fileId = fileContext.fileId;
     if (fileContext.filename) context.filename = fileContext.filename;
     if (fileContext.fileSize) context.fileSize = fileContext.fileSize;
     if (fileContext.mimeType) context.mimeType = fileContext.mimeType;
   }
-  
+
   return { ...context, ...additionalContext };
 }
 
@@ -183,12 +183,12 @@ export function logError(
     ...errorContext,
     timestamp: new Date().toISOString(),
   };
-  
+
   if (error) {
     logData.errorMessage = error.message;
     logData.errorStack = error.stack;
   }
-  
+
   log.error(message, logData);
 }
 
