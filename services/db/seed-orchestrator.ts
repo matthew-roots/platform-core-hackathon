@@ -130,20 +130,20 @@ export class SeedOrchestrator {
 
 
       // 9. Work Items (needs all PostgreSQL data to be seeded first)
-      const workItemSeeder = new WorkItemSeeder(this.prisma, config);
-      workItemSeeder.setTenants(tenants);
-      workItemSeeder.setProjects(projects);
-      workItemSeeder.setUsers(allUsers);
-      workItemSeeder.setOrgs(allOrgs);
-      workItemSeeder.setWorkspaces(allWorkspaces);
-      const { base: baseWorkItemData, test: testWorkItems } =
-        await workItemSeeder.run();
-      const workItemData = [...baseWorkItemData, ...testWorkItems];
+      // const workItemSeeder = new WorkItemSeeder(this.prisma, config);
+      // workItemSeeder.setTenants(tenants);
+      // workItemSeeder.setProjects(projects);
+      // workItemSeeder.setUsers(allUsers);
+      // workItemSeeder.setOrgs(allOrgs);
+      // workItemSeeder.setWorkspaces(allWorkspaces);
+      // const { base: baseWorkItemData, test: testWorkItems } =
+      //   await workItemSeeder.run();
+      // const workItemData = [...baseWorkItemData, ...testWorkItems];
 
-      // Log test data for API testing
-      if (tenants.length > 0 && projects.length > 0 && allUsers.length > 0 && allOrgs.length > 0) {
-        await this.logTestDataTable(tenants, projects, allUsers, allOrgs, apiKeys);
-      }
+      // // Log test data for API testing
+      // if (tenants.length > 0 && projects.length > 0 && allUsers.length > 0 && allOrgs.length > 0) {
+      //   await this.logTestDataTable(tenants, projects, allUsers, allOrgs, apiKeys);
+      // }
 
       // Summary
       this.logger.info("Database seeding completed successfully", {
@@ -161,7 +161,7 @@ export class SeedOrchestrator {
           apiKeys: apiKeys.length,
           userTenantRelations: userTenantRelations.length,
           persistenceData: persistenceData.length,
-          workItems: workItemData.length,
+          // workItems: workItemData.length,
         },
       });
       if (apiKeys.length > 0) {
