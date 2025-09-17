@@ -100,7 +100,7 @@ export function Sidepanel({ isOpen, onToggle, onNodeAdd }: SidepanelProps) {
           fixed top-0 left-0 h-full bg-white shadow-lg z-[9998] 
           transition-transform duration-300 ease-in-out
           ${isOpen ? "translate-x-0" : "-translate-x-full"}
-          w-80 border-r border-gray-200
+          w-80 border-r border-gray-200 flex flex-col pt-16
         `}
       >
         {/* Header */}
@@ -170,7 +170,7 @@ export function Sidepanel({ isOpen, onToggle, onNodeAdd }: SidepanelProps) {
       {!isOpen && (
         <button
           onClick={onToggle}
-          className="fixed top-4 left-4 z-[9999] p-2 bg-white rounded-md shadow-md border border-gray-200 hover:bg-gray-50 transition-colors"
+          className="fixed top-20 left-4 z-[9999] p-2 bg-white rounded-md shadow-md border border-gray-200 hover:bg-gray-50 transition-colors"
         >
           <Plus className="h-5 w-5 text-gray-600" />
         </button>

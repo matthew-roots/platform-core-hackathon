@@ -1,11 +1,11 @@
 import { Outlet } from "react-router";
-import { SidebarSectionDividersDemo } from "@/components/application/sidebar-nav/sidebar-nav";
+import Header from "@/components/layout/Header";
 
 export default function AppLayout() {
   return (
-    <div className="flex h-screen bg-background">
-      <SidebarSectionDividersDemo />
-      <main className="flex-1 overflow-y-auto">
+    <div className="flex flex-col h-screen bg-white">
+      <Header />
+      <main className="flex-1 overflow-y-auto bg-white">
         <Outlet />
       </main>
     </div>

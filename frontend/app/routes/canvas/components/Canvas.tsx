@@ -151,7 +151,7 @@ export default function Canvas() {
   }, [handleNodeDoubleClick]);
 
   return (
-    <div className="w-full h-screen relative">
+    <div className="w-full h-full relative">
       <Sidepanel
         isOpen={sidepanelOpen}
         onToggle={handleSidepanelToggle}
