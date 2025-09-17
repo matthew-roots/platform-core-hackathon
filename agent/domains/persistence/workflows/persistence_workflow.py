@@ -328,6 +328,10 @@ class PersistenceWorkflow:
             workflow_events = [e for e in events if e.step_id is None]
             step_events = [e for e in events if e.step_id is not None]
             
+            self.logger.info(f"DEBUG: Separated events - workflow_events: {len(workflow_events)}, step_events: {len(step_events)}")
+            for e in events[:3]:  # Log first 3 events for debugging
+                self.logger.info(f"DEBUG: Event - type: {e.event_type}, workflow_id: {e.workflow_id}, step_id: {e.step_id}")
+            
             # Process workflow lifecycle events
             if workflow_events:
                 await self._call_persist_workflow_lifecycle_activity([
@@ -351,6 +355,11 @@ class PersistenceWorkflow:
                         "workflow_id": e.workflow_id,
                         "step_id": e.step_id,
                         "status": e.status,
+                        "flow_execution_id": e.metadata.get("flow_execution_id") if e.metadata else None,  # Extract to top-level
+                        "step_execution_id": e.metadata.get("step_execution_id") if e.metadata else None,  # Extract to top-level
+                        "tenant_id": e.metadata.get("tenant_id") if e.metadata else None,  # Extract to top-level
+                        "activity_id": e.metadata.get("activity_id") if e.metadata else None,  # Extract to top-level
+                        "activity_type": e.metadata.get("activity_type") if e.metadata else None,  # Extract to top-level
                         "metadata": e.metadata,
                         "timestamp": e.timestamp.isoformat()
                     }
@@ -381,21 +390,26 @@ class PersistenceWorkflow:
     
     async def _flush_all_pending(self) -> None:
         """Flush all pending entities regardless of batch size."""
-        self.logger.info("Flushing all pending entities")
+        self.logger.info(f"Flushing all pending entities - lifecycle_events: {len(self.state.lifecycle_events)}")
         
         # Process all operations that have pending entities
         for operation in PersistenceOperation:
             if self.state.pending_batches.get(operation):
+                self.logger.info(f"Processing pending batch for operation {operation.value}")
                 await self._process_batch(operation)
         
         # Process any pending lifecycle events
         if self.state.lifecycle_events:
+            self.logger.info(f"Processing {len(self.state.lifecycle_events)} pending lifecycle events")
             await self._process_lifecycle_events()
+        else:
+            self.logger.info("No pending lifecycle events to process")
     
     async def _final_flush(self) -> None:
         """Final flush before workflow shutdown."""
-        self.logger.info("Performing final flush before shutdown")
+        self.logger.info(f"Performing final flush before shutdown - lifecycle_events count: {len(self.state.lifecycle_events)}")
         await self._flush_all_pending()
+        self.logger.info("Final flush completed")
     
     async def _continue_as_new(self) -> None:
         """Continue the workflow as new with current state."""

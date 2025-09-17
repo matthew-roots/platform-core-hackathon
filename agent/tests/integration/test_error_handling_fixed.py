@@ -31,8 +31,9 @@ class FailingSignalWorkflow:
         # Execute activity
         result = await workflow.execute_activity(
             simple_activity,
-            test_name,
-            start_to_close_timeout=timedelta(seconds=10)
+            args=[test_name],
+            start_to_close_timeout=timedelta(seconds=10),
+            activity_id=f"simple_activity_{test_name}"
         )
         
         # Return data with entities that should trigger signals

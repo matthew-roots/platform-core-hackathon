@@ -32,8 +32,9 @@ class EntityProducerWorkflow:
         # Execute activity
         result = await workflow.execute_activity(
             process_item,
-            item_name,
-            start_to_close_timeout=timedelta(seconds=10)
+            args=[item_name],
+            start_to_close_timeout=timedelta(seconds=10),
+            activity_id=f"process_item_{item_name}"
         )
         
         # Return data with entities

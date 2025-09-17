@@ -266,10 +266,13 @@ export class PersistenceService {
 
   async recordStepExecution(data: StepExecutionData): Promise<void> {
     try {
-      const startedAt = new Date();
+      const now = new Date();
       
-      await this.prisma.stepExecution.create({
-        data: {
+      await this.prisma.stepExecution.upsert({
+        where: {
+          id: data.id,
+        },
+        create: {
           id: data.id,
           flowExecutionId: data.flowExecutionId,
           tenantId: data.tenantId,
@@ -280,9 +283,17 @@ export class PersistenceService {
           output: data.output,
           error: data.error,
           retry_count: data.attempt ? data.attempt - 1 : 0,
-          startedAt: data.status === 'running' ? startedAt : undefined,
-          completedAt: data.status === 'completed' ? startedAt : undefined,
-          createdAt: startedAt,
+          startedAt: data.status === 'running' ? now : undefined,
+          completedAt: data.status === 'completed' ? now : undefined,
+          createdAt: now,
+        },
+        update: {
+          status: data.status,
+          output: data.output,
+          error: data.error,
+          retry_count: data.attempt ? data.attempt - 1 : 0,
+          completedAt: data.status === 'completed' ? now : 
+                       data.status === 'failed' ? now : undefined,
         },
       });
 

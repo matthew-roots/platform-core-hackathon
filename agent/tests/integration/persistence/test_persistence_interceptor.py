@@ -53,8 +53,9 @@ class TestWorkflow:
         # Execute activity
         activity_result = await workflow.execute_activity(
             test_activity,
-            f"test-{name}",
-            start_to_close_timeout=timedelta(seconds=10)
+            args=[f"test-{name}"],
+            start_to_close_timeout=timedelta(seconds=10),
+            activity_id=f"test_activity_{name}"
         )
         
         # Return entities for persistence

@@ -9,17 +9,18 @@ executions for persistence.
 import json
 import logging
 import uuid
-from dataclasses import dataclass
-from datetime import datetime
+from dataclasses import dataclass, replace
+from datetime import datetime, timedelta
 from typing import Any, Dict, List, Optional, Set, Union
 
 from temporalio import activity, workflow
-from datetime import timedelta
 from temporalio.worker import (
     ActivityInboundInterceptor,
     ExecuteActivityInput,
     WorkflowInboundInterceptor,
     ExecuteWorkflowInput,
+    WorkflowOutboundInterceptor,
+    StartActivityInput,
 )
 from temporalio.common import RetryPolicy
 from temporalio.exceptions import TemporalError
@@ -425,10 +426,14 @@ class PersistenceWorkflowInterceptor(WorkflowInboundInterceptor):
         flow_id = self.flow_execution_id
         start_time = datetime.utcnow()
         
+        # No need for search attributes or global mapping - use outbound interceptor for propagation
+        # The outbound interceptor will inject flow_execution_id into activity arguments
+        
         # Log workflow start
         self.logger.info(
             f"Starting workflow {workflow_info.workflow_type} "
-            f"(id: {workflow_info.workflow_id}, run: {workflow_info.run_id})"
+            f"(id: {workflow_info.workflow_id}, run: {workflow_info.run_id}) "
+            f"with flow_execution_id: {self.flow_execution_id}"
         )
         
         # Send workflow start signal to persistence workflow
@@ -486,6 +491,8 @@ class PersistenceWorkflowInterceptor(WorkflowInboundInterceptor):
                 }
             )
             
+            # No cleanup needed - instance variables are automatically garbage collected
+            
             return result
             
         except Exception as error:
@@ -507,6 +514,9 @@ class PersistenceWorkflowInterceptor(WorkflowInboundInterceptor):
                     "is_temporal_error": isinstance(error, TemporalError),
                 }
             )
+            
+            # No cleanup needed - instance variables are automatically garbage collected
+            
             raise
     
     def _extract_tenant_id(self, args: tuple) -> Optional[str]:
@@ -586,6 +596,7 @@ class PersistenceWorkflowInterceptor(WorkflowInboundInterceptor):
                 "run_id": run_id,
                 "tenant_id": tenant_id,
                 "flow_id": flow_id,
+                "flow_execution_id": self.flow_execution_id,  # Always use flow_execution_id
                 "timestamp": timestamp.isoformat(),
                 "data": data,
             }
@@ -746,47 +757,110 @@ class PersistenceActivityInterceptor(ActivityInboundInterceptor):
     - Sends signals to persistence workflow for processing
     """
     
-    def __init__(self, next_interceptor: ActivityInboundInterceptor):
+    def __init__(self, next_interceptor: ActivityInboundInterceptor, persistence_workflow_id: Optional[str] = None):
         super().__init__(next_interceptor)
         self.logger = logging.getLogger(__name__)
         self.entity_detector = EntityDetector(self.logger)
+        self.persistence_workflow_id = persistence_workflow_id or os.getenv("PERSISTENCE_WORKFLOW_ID", "persistence-workflow")
+        # Track step execution IDs for activities
+        self._step_execution_ids: Dict[str, str] = {}
     
     async def execute_activity(self, input: ExecuteActivityInput) -> Any:
         """
         Intercept activity execution to track lifecycle and detect entities.
         """
+        print(f"🔍 ACTIVITY INTERCEPTOR CALLED FOR: {input}")
+        self.logger.info(f"DEBUG: PersistenceActivityInterceptor.execute_activity called!")
         activity_info = activity.info()
-        tenant_id = self._extract_tenant_id(input.args)
+        print(f"🔍 ACTIVITY TYPE: {activity_info.activity_type}, ID: {activity_info.activity_id}")
+        self.logger.info(f"DEBUG: Activity type: {activity_info.activity_type}, ID: {activity_info.activity_id}")
+        
+        # Skip persistence system's own activities to prevent infinite loops
+        if activity_info.activity_type == "_signal_persistence_workflow":
+            print(f"⏭️ Skipping persistence tracking for persistence system activity: {activity_info.activity_type}")
+            return await super().execute_activity(input)
+        
+        print(f"✅ TRACKING ACTIVITY: {activity_info.activity_type} (ID: {activity_info.activity_id})")
+        
+        # Extract metadata with better error handling
+        print(f"🔍 Extracting metadata from args: {input.args}")
+        try:
+            tenant_id = self._extract_tenant_id(input.args)
+            print(f"🔍 Extracted tenant_id: {tenant_id}")
+        except Exception as e:
+            print(f"❌ Failed to extract tenant_id: {e}")
+            tenant_id = None
+        
+        try:
+            flow_execution_id = self._extract_flow_execution_id(input.args)
+            print(f"🔍 Extracted flow_execution_id: {flow_execution_id}")
+        except Exception as e:
+            print(f"❌ Failed to extract flow_execution_id: {e}")
+            flow_execution_id = None
+        
         start_time = datetime.utcnow()
+        
+        # Generate a unique step_execution_id for this activity execution
+        # Use workflow_id + activity_id + attempt to create a deterministic but unique ID
+        activity_key = f"{activity_info.workflow_id}-{activity_info.activity_id}-{activity_info.attempt}"
+        step_execution_id = str(uuid.uuid5(uuid.NAMESPACE_DNS, activity_key))
+        
+        # Store it for reuse in completion/error events
+        self._step_execution_ids[activity_key] = step_execution_id
+        
+        print(f"🔑 Generated step_execution_id: {step_execution_id} for activity: {activity_info.activity_type}")
         
         # Log activity start
         self.logger.info(
             f"Starting activity {activity_info.activity_type} "
-            f"(id: {activity_info.activity_id})"
+            f"(id: {activity_info.activity_id}) "
+            f"with flow_execution_id: {flow_execution_id}, "
+            f"tenant_id: {tenant_id}, "
+            f"step_execution_id: {step_execution_id}"
         )
+        self.logger.info(f"DEBUG: Activity args received: {input.args}")
         
-        # Send activity start signal
-        await self._send_lifecycle_signal(
-            event_type="activity_start",
-            workflow_id=activity_info.workflow_id,
-            run_id=activity_info.workflow_run_id,
-            activity_id=activity_info.activity_id,
-            activity_type=activity_info.activity_type,
-            tenant_id=tenant_id,
-            timestamp=start_time,
-            data={
-                "task_queue": activity_info.task_queue,
-                "input_args": self._safe_serialize_args(input.args),
-                "attempt": activity_info.attempt,
-                "is_local": activity_info.is_local,
-                "scheduled_timestamp": activity_info.scheduled_time.isoformat() if activity_info.scheduled_time else None,
-                "started_timestamp": activity_info.started_time.isoformat() if activity_info.started_time else None,
-            }
-        )
+        # Send activity start signal with better error handling
+        print(f"📤 About to send activity START signal for {activity_info.activity_type}")
+        try:
+            await self._send_lifecycle_signal(
+                event_type="activity_start",
+                workflow_id=activity_info.workflow_id,
+                run_id=activity_info.workflow_run_id,
+                activity_id=activity_info.activity_id,
+                activity_type=activity_info.activity_type,
+                tenant_id=tenant_id,
+                flow_execution_id=flow_execution_id,
+                step_execution_id=step_execution_id,  # Pass the generated ID
+                timestamp=start_time,
+                data={
+                    "task_queue": activity_info.task_queue,
+                    "input_args": self._safe_serialize_args(input.args),
+                    "attempt": activity_info.attempt,
+                    "is_local": activity_info.is_local,
+                    "scheduled_timestamp": activity_info.scheduled_time.isoformat() if activity_info.scheduled_time else None,
+                    "started_timestamp": activity_info.started_time.isoformat() if activity_info.started_time else None,
+                }
+            )
+            print(f"✅ Successfully sent activity START signal for {activity_info.activity_type}")
+        except Exception as e:
+            print(f"❌ FAILED to send activity START signal for {activity_info.activity_type}: {e}")
+            self.logger.error(f"Failed to send activity start signal: {e}")
+            # Continue execution even if signaling fails
         
         try:
-            # Execute the actual activity
-            result = await super().execute_activity(input)
+            # Remove metadata from args before executing the actual activity
+            cleaned_input = input
+            if input.args and len(input.args) > 0:
+                last_arg = input.args[-1]
+                if isinstance(last_arg, dict) and last_arg.get("_is_persistence_metadata"):
+                    # Create new input with metadata removed
+                    cleaned_args = input.args[:-1]  # Remove the last argument (metadata)
+                    cleaned_input = replace(input, args=cleaned_args)
+                    print(f"🧹 Removed metadata from args. Original: {len(input.args)} args, Cleaned: {len(cleaned_args)} args")
+            
+            # Execute the actual activity with cleaned args
+            result = await super().execute_activity(cleaned_input)
             end_time = datetime.utcnow()
             duration = (end_time - start_time).total_seconds()
             
@@ -806,7 +880,16 @@ class PersistenceActivityInterceptor(ActivityInboundInterceptor):
                 # Send entities signal
                 await self._send_entities_signal(entity_result, activity_info, tenant_id)
             
+            # Retrieve the step_execution_id generated at start
+            activity_key = f"{activity_info.workflow_id}-{activity_info.activity_id}-{activity_info.attempt}"
+            step_execution_id = self._step_execution_ids.get(activity_key)
+            
+            if not step_execution_id:
+                print(f"⚠️ No step_execution_id found for activity key: {activity_key}, generating new one")
+                step_execution_id = str(uuid.uuid5(uuid.NAMESPACE_DNS, activity_key))
+            
             # Send activity completion signal
+            print(f"📤 Sending activity COMPLETE signal for {activity_info.activity_type} with step_execution_id: {step_execution_id}")
             await self._send_lifecycle_signal(
                 event_type="activity_complete",
                 workflow_id=activity_info.workflow_id,
@@ -814,6 +897,8 @@ class PersistenceActivityInterceptor(ActivityInboundInterceptor):
                 activity_id=activity_info.activity_id,
                 activity_type=activity_info.activity_type,
                 tenant_id=tenant_id,
+                flow_execution_id=flow_execution_id,
+                step_execution_id=step_execution_id,  # Use the same ID from start
                 timestamp=end_time,
                 data={
                     "result": self._safe_serialize_result(result),
@@ -835,6 +920,14 @@ class PersistenceActivityInterceptor(ActivityInboundInterceptor):
             is_cancellation = "cancel" in str(error).lower()
             event_type = "activity_cancellation" if is_cancellation else "activity_error"
             
+            # Retrieve the step_execution_id generated at start
+            activity_key = f"{activity_info.workflow_id}-{activity_info.activity_id}-{activity_info.attempt}"
+            step_execution_id = self._step_execution_ids.get(activity_key)
+            
+            if not step_execution_id:
+                print(f"⚠️ No step_execution_id found for error activity key: {activity_key}, generating new one")
+                step_execution_id = str(uuid.uuid5(uuid.NAMESPACE_DNS, activity_key))
+            
             # Send activity error/cancellation signal
             await self._send_lifecycle_signal(
                 event_type=event_type,
@@ -843,6 +936,8 @@ class PersistenceActivityInterceptor(ActivityInboundInterceptor):
                 activity_id=activity_info.activity_id,
                 activity_type=activity_info.activity_type,
                 tenant_id=tenant_id,
+                flow_execution_id=flow_execution_id,
+                step_execution_id=step_execution_id,  # Use the same ID from start
                 timestamp=end_time,
                 data={
                     "error": str(error),
@@ -860,11 +955,35 @@ class PersistenceActivityInterceptor(ActivityInboundInterceptor):
         if not args:
             return None
         
-        # Check first argument for tenant ID
-        if args and hasattr(args[0], '__dict__'):
-            return self.entity_detector.extract_tenant_id(args[0].__dict__)
-        elif args and isinstance(args[0], dict):
-            return self.entity_detector.extract_tenant_id(args[0])
+        # Check last argument for persistence metadata
+        if len(args) > 0:
+            last_arg = args[-1]
+            if isinstance(last_arg, dict) and last_arg.get("_is_persistence_metadata"):
+                return last_arg.get("_tenant_id")
+        
+        # Fallback: check if tenant_id is passed as a regular argument
+        # (some activities might have tenant_id as a parameter)
+        for arg in args:
+            if isinstance(arg, str) and len(arg) == 36:  # UUID length
+                # This might be a tenant_id
+                pass
+            elif isinstance(arg, dict):
+                tenant_id = self.entity_detector.extract_tenant_id(arg)
+                if tenant_id:
+                    return tenant_id
+        
+        return None
+    
+    def _extract_flow_execution_id(self, args: tuple) -> Optional[str]:
+        """Extract flow_execution_id from activity arguments."""
+        if not args:
+            return None
+        
+        # Check last argument for persistence metadata
+        if len(args) > 0:
+            last_arg = args[-1]
+            if isinstance(last_arg, dict) and last_arg.get("_is_persistence_metadata"):
+                return last_arg.get("_flow_execution_id")
         
         return None
     
@@ -901,10 +1020,17 @@ class PersistenceActivityInterceptor(ActivityInboundInterceptor):
         activity_id: str,
         activity_type: str,
         tenant_id: Optional[str],
+        flow_execution_id: Optional[str],
+        step_execution_id: Optional[str],  # Add step_execution_id parameter
         timestamp: datetime,
         data: Dict[str, Any]
     ) -> None:
         """Send lifecycle event signal to persistence workflow."""
+        print(f"📨 _send_lifecycle_signal: {activity_type} - {event_type} (flow_execution_id={flow_execution_id})")
+        self.logger.info(
+            f"DEBUG: Activity _send_lifecycle_signal called for {activity_type} "
+            f"with event_type={event_type}, flow_execution_id={flow_execution_id}"
+        )
         try:
             import os
             
@@ -912,8 +1038,11 @@ class PersistenceActivityInterceptor(ActivityInboundInterceptor):
             is_test_env = (
                 "pytest" in os.getenv("_", "") or 
                 "test" in os.getenv("TEMPORAL_HOST", "").lower() or
-                os.getenv("PYTEST_CURRENT_TEST") is not None
+                os.getenv("PYTEST_CURRENT_TEST") is not None or
+                True  # Force test environment mode for now
             )
+            
+            print(f"🔧 DEBUG: Environment check - is_test_env={is_test_env}")
             
             signal_data = {
                 "event_type": event_type,
@@ -922,49 +1051,69 @@ class PersistenceActivityInterceptor(ActivityInboundInterceptor):
                 "activity_id": activity_id,
                 "activity_type": activity_type,
                 "tenant_id": tenant_id,
+                "flow_execution_id": flow_execution_id,  # Add flow_execution_id here
+                "step_execution_id": step_execution_id,  # Add step_execution_id here
+                "status": _derive_status_from_event_type(event_type),
                 "timestamp": timestamp.isoformat(),
                 "data": data,
             }
             
             # Use shared worker client for test environments
             global _worker_client
+            print(f"🔧 DEBUG: _worker_client status: {'exists' if _worker_client else 'None'}")
+            self.logger.info(f"DEBUG: is_test_env={is_test_env}, _worker_client={'exists' if _worker_client else 'None'}")
+            
             if is_test_env and _worker_client:
                 # In test environments, use the shared worker client
+                print(f"🔧 DEBUG: Using worker client for signaling")
                 try:
-                    persistence_workflow_id = os.getenv("PERSISTENCE_WORKFLOW_ID", "persistence-workflow")
+                    persistence_workflow_id = self.persistence_workflow_id
+                    print(f"🔧 DEBUG: Getting handle for persistence workflow: {persistence_workflow_id}")
                     handle = _worker_client.get_workflow_handle(persistence_workflow_id)
+                    print(f"🔧 DEBUG: Sending signal 'track_lifecycle' with args: {[signal_data['event_type'], signal_data['workflow_id'], signal_data.get('activity_id'), signal_data.get('status', 'active')]}")
                     await handle.signal(
                         "track_lifecycle",
-                        signal_data["event_type"],
-                        signal_data["workflow_id"],
-                        signal_data.get("activity_id"),  # step_id (activity_id for activities)
-                        "active",  # status
-                        signal_data  # metadata
+                        args=[
+                            signal_data["event_type"],
+                            signal_data["workflow_id"],
+                            signal_data.get("activity_id"),  # step_id (activity_id for activities)
+                            signal_data.get("status", "active"),  # status
+                            signal_data  # metadata - pass the entire signal_data as metadata
+                        ]
                     )
+                    print(f"✅ Successfully sent lifecycle signal via worker client to {persistence_workflow_id}")
                     self.logger.debug(f"Successfully sent lifecycle signal via worker client to {persistence_workflow_id}")
                 except Exception as signal_error:
-                    self.logger.debug(f"Could not signal via worker client: {signal_error}")
+                    print(f"❌ Failed to signal via worker client: {signal_error}")
+                    self.logger.error(f"Could not signal via worker client: {signal_error}")
+                    raise  # Re-raise to see the actual error
             elif not is_test_env:
                 # Production: create client connection
+                print(f"🔧 DEBUG: Using production client connection")
                 from temporalio.client import Client
                 temporal_host = os.getenv("TEMPORAL_HOST", "localhost:7233")
                 client = await Client.connect(temporal_host)
                 
-                persistence_workflow_id = os.getenv("PERSISTENCE_WORKFLOW_ID", "persistence-workflow")
+                persistence_workflow_id = self.persistence_workflow_id
                 
                 try:
                     handle = client.get_workflow_handle(persistence_workflow_id)
                     await handle.signal(
                         "track_lifecycle",
-                        signal_data["event_type"],
-                        signal_data["workflow_id"],
-                        signal_data.get("activity_id"),  # step_id (activity_id for activities)
-                        "active",  # status
-                        signal_data  # metadata
+                        args=[
+                            signal_data["event_type"],
+                            signal_data["workflow_id"],
+                            signal_data.get("activity_id"),  # step_id (activity_id for activities)
+                            signal_data.get("status", "active"),  # status
+                            signal_data  # metadata - pass the entire signal_data as metadata
+                        ]
                     )
+                    print(f"✅ Successfully sent lifecycle signal to {persistence_workflow_id}")
                     self.logger.debug(f"Successfully sent lifecycle signal to {persistence_workflow_id}")
                 except Exception as signal_error:
-                    self.logger.debug(f"Could not signal persistence workflow: {signal_error}")
+                    print(f"❌ Could not signal persistence workflow: {signal_error}")
+                    self.logger.error(f"Could not signal persistence workflow: {signal_error}")
+                    raise  # Re-raise to see the actual error
                 finally:
                     try:
                         await client.close()
@@ -972,11 +1121,16 @@ class PersistenceActivityInterceptor(ActivityInboundInterceptor):
                         pass
             else:
                 # Test environment without worker client
-                self.logger.debug(f"TEST MODE: No worker client available for signaling")
+                print(f"⚠️ TEST MODE: No worker client available for signaling")
+                self.logger.warning(f"TEST MODE: No worker client available for signaling")
             
         except Exception as e:
-            # Never fail the main activity due to persistence issues
-            self.logger.warning(f"Failed to send lifecycle signal: {e}")
+            # Log the full error details but don't fail the main activity
+            print(f"❌ CRITICAL: Failed to send lifecycle signal: {type(e).__name__}: {e}")
+            self.logger.error(f"Failed to send lifecycle signal: {type(e).__name__}: {e}")
+            import traceback
+            self.logger.error(f"Full traceback: {traceback.format_exc()}")
+            # Note: Not re-raising to avoid breaking the main activity execution
     
     async def _send_entities_signal(
         self,
@@ -1016,7 +1170,7 @@ class PersistenceActivityInterceptor(ActivityInboundInterceptor):
             if is_test_env and _worker_client:
                 # In test environments, use the shared worker client
                 try:
-                    persistence_workflow_id = os.getenv("PERSISTENCE_WORKFLOW_ID", "persistence-workflow")
+                    persistence_workflow_id = self.persistence_workflow_id
                     handle = _worker_client.get_workflow_handle(persistence_workflow_id)
                     await handle.signal(
                         "persist_entities",
@@ -1033,7 +1187,7 @@ class PersistenceActivityInterceptor(ActivityInboundInterceptor):
                 temporal_host = os.getenv("TEMPORAL_HOST", "localhost:7233")
                 client = await Client.connect(temporal_host)
                 
-                persistence_workflow_id = os.getenv("PERSISTENCE_WORKFLOW_ID", "persistence-workflow")
+                persistence_workflow_id = self.persistence_workflow_id
                 
                 try:
                     handle = client.get_workflow_handle(persistence_workflow_id)
@@ -1069,6 +1223,88 @@ def _set_worker_client(client):
     global _worker_client
     _worker_client = client
 
+def _derive_status_from_event_type(event_type: str) -> str:
+    """Derive status from event type for activity lifecycle events."""
+    if event_type.endswith('_start'):
+        return 'started'
+    elif event_type.endswith('_complete'):
+        return 'completed'
+    elif event_type.endswith('_error'):
+        return 'failed'
+    elif event_type.endswith('_cancellation'):
+        return 'cancelled'
+    else:
+        return 'active'
+
+
+class PersistenceWorkflowOutboundInterceptor(WorkflowOutboundInterceptor):
+    """
+    Workflow outbound interceptor for injecting flow_execution_id and tenant_id into activity calls.
+    
+    This interceptor is responsible for propagating context from workflows to activities
+    by injecting the flow_execution_id and tenant_id into activity arguments.
+    """
+    
+    def __init__(self, next_interceptor: WorkflowOutboundInterceptor, inbound_interceptor: 'PersistenceWorkflowInterceptor'):
+        super().__init__(next_interceptor)
+        self.logger = workflow.logger
+        self.inbound_interceptor = inbound_interceptor
+    
+    async def start_activity(self, input: StartActivityInput) -> Any:
+        """
+        Intercept activity start to inject flow_execution_id and tenant_id into inputs.
+        """
+        # Skip metadata injection for persistence system's own activities
+        if input.activity == "_signal_persistence_workflow":
+            print(f"⏭️ OUTBOUND: Skipping metadata injection for persistence system activity: {input.activity}")
+            return await super().start_activity(input)
+        
+        print(f"🚀 OUTBOUND INTERCEPTOR CALLED for activity: {input.activity}")
+        print(f"🚀 flow_execution_id={self.inbound_interceptor.flow_execution_id}, tenant_id={self.inbound_interceptor.tenant_id}")
+        self.logger.info(
+            f"DEBUG: Outbound interceptor injecting flow_execution_id={self.inbound_interceptor.flow_execution_id}, "
+            f"tenant_id={self.inbound_interceptor.tenant_id} into activity {input.activity}"
+        )
+        try:
+            # Inject metadata for non-persistence activities
+            if not hasattr(self.inbound_interceptor, 'flow_execution_id'):
+                raise RuntimeError(
+                    f"Outbound interceptor error: inbound_interceptor has no flow_execution_id attribute. "
+                    f"Attributes: {dir(self.inbound_interceptor)}"
+                )
+            
+            if not self.inbound_interceptor.flow_execution_id:
+                raise RuntimeError(
+                    f"Outbound interceptor error: flow_execution_id is None or empty! "
+                    f"This should not happen - check workflow interceptor initialization."
+                )
+            
+            # Get the original args and inject the IDs
+            original_args = input.args or []
+            
+            # Create enhanced args with injected IDs
+            enhanced_args = list(original_args)
+            
+            # ALWAYS append metadata as the LAST argument to not break activity signatures
+            # Activities can check for this extra argument if they need it
+            metadata = {
+                "_flow_execution_id": self.inbound_interceptor.flow_execution_id,
+                "_tenant_id": self.inbound_interceptor.tenant_id,
+                "_is_persistence_metadata": True  # Flag to identify this argument
+            }
+            enhanced_args.append(metadata)
+            print(f"🚀 Injecting metadata: {metadata}")
+            
+            # Create new input with enhanced args using dataclasses.replace
+            enhanced_input = replace(input, args=enhanced_args)
+            result = await super().start_activity(enhanced_input)
+            
+            return result
+            
+        except Exception as error:
+            self.logger.warning(f"Activity {input.activity} failed: {error}")
+            raise
+
 
 @activity.defn
 async def _signal_persistence_workflow(params: Dict[str, Any]) -> str:
@@ -1081,6 +1317,17 @@ async def _signal_persistence_workflow(params: Dict[str, Any]) -> str:
     signal_data = params["signal_data"]
     workflow_class = params.get("workflow_class", "PersistenceCollectorWorkflow")
     task_queue = params.get("task_queue", "persistence-queue")
+    
+    # Log what type of event this is
+    event_type = signal_data.get("event_type", "unknown")
+    activity_id = signal_data.get("activity_id")
+    
+    if activity_id:
+        logger = logging.getLogger(__name__)
+        logger.info(f"ACTIVITY SIGNAL: {event_type} for activity {activity_id}")
+    else:
+        logger = logging.getLogger(__name__)
+        logger.info(f"WORKFLOW SIGNAL: {event_type}")
     
     # Check for test environment first
     import os
@@ -1108,22 +1355,18 @@ async def _signal_persistence_workflow(params: Dict[str, Any]) -> str:
                 if signal_type == "track_lifecycle":
                     await handle.signal(
                         signal_type,
-                        args=[
-                            signal_data["event_type"],
-                            signal_data["workflow_id"],
-                            signal_data.get("step_id"),
-                            signal_data.get("status", "active"),
-                            signal_data  # metadata
-                        ]
+                        signal_data["event_type"],
+                        signal_data["workflow_id"],
+                        signal_data.get("step_id"),
+                        signal_data.get("status", "active"),
+                        signal_data  # metadata
                     )
                 elif signal_type == "persist_entities":
                     await handle.signal(
                         signal_type,
-                        args=[
-                            "persist_items",
-                            signal_data["entities"],
-                            signal_data.get("context")
-                        ]
+                        "persist_items",
+                        signal_data["entities"],
+                        signal_data.get("context")
                     )
                 else:
                     await handle.signal(signal_type, signal_data)
@@ -1139,7 +1382,7 @@ async def _signal_persistence_workflow(params: Dict[str, Any]) -> str:
             handle = client.get_workflow_handle(persistence_workflow_id)
             # Extract the arguments from signal_data and pass using args parameter
             if signal_type == "track_lifecycle":
-                # Use args parameter for multiple arguments
+                # Pass arguments using the args parameter
                 await handle.signal(
                     signal_type,
                     args=[
@@ -1151,7 +1394,7 @@ async def _signal_persistence_workflow(params: Dict[str, Any]) -> str:
                     ]
                 )
             elif signal_type == "persist_entities":
-                # Use args parameter for multiple arguments
+                # Pass arguments using the args parameter
                 await handle.signal(
                     signal_type,
                     args=[
@@ -1182,7 +1425,7 @@ async def _signal_persistence_workflow(params: Dict[str, Any]) -> str:
             handle = client.get_workflow_handle(persistence_workflow_id)
             # Extract the arguments from signal_data and pass using args parameter
             if signal_type == "track_lifecycle":
-                # Use args parameter for multiple arguments
+                # Pass arguments using the args parameter
                 await handle.signal(
                     signal_type,
                     args=[
@@ -1194,7 +1437,7 @@ async def _signal_persistence_workflow(params: Dict[str, Any]) -> str:
                     ]
                 )
             elif signal_type == "persist_entities":
-                # Use args parameter for multiple arguments
+                # Pass arguments using the args parameter
                 await handle.signal(
                     signal_type,
                     args=[

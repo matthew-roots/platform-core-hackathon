@@ -31,7 +31,7 @@ async def get_seeded_test_data() -> Tuple[str, str]:
         port=9500,
         database="core",
         user="2w9a6",
-        password="local"
+        password="shadow-d2ns6loa7g8no9e7ifqg"
     )
     cursor = conn.cursor()
     
@@ -255,13 +255,13 @@ async def test_e2e_persistence(persistence_handle=None):
             port=9500,
             database="core",
             user="2w9a6",
-            password="local"
+            password="shadow-d2ns6loa7g8no9e7ifqg"
         )
         cursor = conn.cursor()
         
         # Check for recent data
         cursor.execute("""
-            SELECT COUNT(*) FROM workflows.work_items 
+            SELECT COUNT(*) FROM item.items 
             WHERE created_at > NOW() - INTERVAL '5 minutes'
         """)
         items_count = cursor.fetchone()[0]

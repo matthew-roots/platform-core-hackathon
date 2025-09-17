@@ -27,7 +27,7 @@ async def get_seeded_test_data() -> Tuple[str, str]:
         port=9500,
         database="core",
         user="2w9a6",
-        password="local"
+        password="shadow-d2ns6loa7g8no9e7ifqg"
     )
     cursor = conn.cursor()
     
@@ -63,8 +63,9 @@ class TestDataWorkflow:
         # Execute an activity
         result = await workflow.execute_activity(
             generate_test_data,
-            dataset_name,
-            start_to_close_timeout=timedelta(seconds=10)
+            args=[dataset_name],
+            start_to_close_timeout=timedelta(seconds=10),
+            activity_id=f"generate_test_data_{dataset_name}"
         )
         
         # Generate a proper UUID for flow_execution_id
@@ -163,7 +164,7 @@ async def check_database_contents():
         port=9500,
         database="core",
         user="2w9a6",
-        password="local"
+        password="shadow-d2ns6loa7g8no9e7ifqg"
     )
     cursor = conn.cursor(cursor_factory=RealDictCursor)
     
@@ -171,7 +172,7 @@ async def check_database_contents():
     
     # Check work_items table
     cursor.execute("""
-        SELECT COUNT(*) as count FROM workflows.work_items 
+        SELECT COUNT(*) as count FROM item.items 
         WHERE created_at > NOW() - INTERVAL '5 minutes'
     """)
     results['work_items_count'] = cursor.fetchone()['count']
@@ -193,7 +194,7 @@ async def check_database_contents():
     # Get sample work items
     cursor.execute("""
         SELECT id, external_id, type, status
-        FROM workflows.work_items
+        FROM item.items
         WHERE created_at > NOW() - INTERVAL '5 minutes'
         ORDER BY created_at DESC
         LIMIT 5

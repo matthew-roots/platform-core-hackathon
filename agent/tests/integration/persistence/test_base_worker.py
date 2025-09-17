@@ -39,8 +39,9 @@ class SimpleWorkflow:
         """Run simple workflow."""
         result = await workflow.execute_activity(
             simple_activity,
-            name,
-            start_to_close_timeout=timedelta(seconds=10)
+            args=[name],
+            start_to_close_timeout=timedelta(seconds=10),
+            activity_id=f"simple_activity_{name}"
         )
         
         return {

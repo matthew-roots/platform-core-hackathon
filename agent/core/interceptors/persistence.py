@@ -21,6 +21,7 @@ from temporalio.worker import (
 from .persistence_interceptor import (
     PersistenceWorkflowInterceptor,
     PersistenceActivityInterceptor,
+    PersistenceWorkflowOutboundInterceptor,
 )
 
 
@@ -225,35 +226,31 @@ class PersistenceInterceptor(Interceptor):
             self.logger.info(
                 f"Persistence interceptor initialized with config: {self.config.to_dict()}"
             )
+            print(f"🚀 PersistenceInterceptor.__init__ called with enabled={self.config.enabled}")
         else:
             self.logger.info("Persistence interceptor is disabled")
+            print(f"🚀 PersistenceInterceptor.__init__ called but DISABLED")
     
-    def intercept_activity(
-        self, 
-        next_interceptor: ActivityInboundInterceptor
-    ) -> ActivityInboundInterceptor:
+    def intercept_activity(self, next: ActivityInboundInterceptor) -> ActivityInboundInterceptor:
         """
         Configure activity interception for persistence.
         
         Args:
-            next_interceptor: The next interceptor in the chain
+            next: The next activity interceptor in the chain
             
         Returns:
             Activity interceptor instance or pass-through if disabled
         """
         if not self.config.enabled:
             self.logger.debug("Persistence disabled, passing through activity interceptor")
-            return next_interceptor
+            return next
         
-        self.logger.debug("Creating persistence activity interceptor")
+        self.logger.debug("Creating persistence activity interceptor instance")
+        print("🎯 PersistenceInterceptor.intercept_activity called!")
         
-        # Create configured activity interceptor
-        interceptor = ConfiguredPersistenceActivityInterceptor(
-            next_interceptor, 
-            self.config, 
-            self.logger
-        )
-        
+        # Create and return the configured activity interceptor instance
+        interceptor = ConfiguredPersistenceActivityInterceptor(next, self.config, self.logger)
+        print(f"🎯 Returning activity interceptor instance: {interceptor}")
         return interceptor
     
     def workflow_interceptor_class(self, input: WorkflowInterceptorClassInput):
@@ -271,17 +268,18 @@ class PersistenceInterceptor(Interceptor):
             return None
         
         self.logger.debug("Creating persistence workflow interceptor class")
+        print("🎯 PersistenceInterceptor.workflow_interceptor_class called!")
         
         config = self.config
         logger = self.logger
         
         class ConfiguredPersistenceWorkflowInterceptorWrapper(WorkflowInboundInterceptor):
-            """Wrapper that configures persistence workflow interceptor."""
+            """Wrapper that configures persistence workflow interceptor with outbound support."""
             
             def __init__(self, next_interceptor: WorkflowInboundInterceptor):
                 # Initialize the next interceptor
                 super().__init__(next_interceptor)
-                # Wrap with configured persistence interceptor
+                # Create the inbound persistence interceptor
                 self._persistence_interceptor = ConfiguredPersistenceWorkflowInterceptor(
                     next_interceptor, config, logger
                 )
@@ -290,7 +288,19 @@ class PersistenceInterceptor(Interceptor):
                 """Execute workflow through persistence interceptor."""
                 return await self._persistence_interceptor.execute_workflow(input)
         
-        return ConfiguredPersistenceWorkflowInterceptorWrapper
+        # Create a second wrapper that adds the outbound interceptor
+        # This follows the pattern from improved_interceptor.py
+        class WorkflowInterceptorWithOutbound(ConfiguredPersistenceWorkflowInterceptorWrapper):
+            """Extended wrapper that includes the outbound interceptor."""
+            
+            def init(self, outbound: WorkflowOutboundInterceptor) -> None:
+                """Initialize the interceptor with the outbound interceptor."""
+                # Wrap the outbound interceptor with our custom one that injects metadata
+                wrapped_outbound = PersistenceWorkflowOutboundInterceptor(outbound, self._persistence_interceptor)
+                # Pass the wrapped interceptor to the parent
+                super().init(wrapped_outbound)
+        
+        return WorkflowInterceptorWithOutbound
 
 
 class ConfiguredPersistenceWorkflowInterceptor(PersistenceWorkflowInterceptor):
@@ -356,7 +366,7 @@ class ConfiguredPersistenceActivityInterceptor(PersistenceActivityInterceptor):
         config: PersistenceConfig,
         logger: logging.Logger
     ):
-        super().__init__(next_interceptor)
+        super().__init__(next_interceptor, config.persistence_workflow_id)
         self.config = config
         self.logger = logger
         
@@ -368,21 +378,34 @@ class ConfiguredPersistenceActivityInterceptor(PersistenceActivityInterceptor):
         """
         Execute activity with configuration-aware persistence.
         """
+        # Add detailed configuration debugging
+        print(f"🔧 ConfiguredPersistenceActivityInterceptor.execute_activity called")
+        print(f"🔧 Config enabled: {self.config.enabled}")
+        print(f"🔧 Config lifecycle_tracking_enabled: {self.config.lifecycle_tracking_enabled}")
+        print(f"🔧 Config entity_detection_enabled: {self.config.entity_detection_enabled}")
+        
         # Check if lifecycle tracking is disabled
         if not self.config.lifecycle_tracking_enabled:
+            print(f"⚠️ Lifecycle tracking DISABLED - bypassing persistence interceptor!")
             self.logger.debug("Lifecycle tracking disabled, executing activity normally")
             return await super(PersistenceActivityInterceptor, self).execute_activity(input)
         
+        print(f"✅ Lifecycle tracking ENABLED - proceeding with persistence interceptor")
+        
         # Check if entity detection is disabled but lifecycle tracking is enabled
         if not self.config.entity_detection_enabled:
+            print(f"⚠️ Entity detection DISABLED - overriding entity detector")
             # Override entity detection to return empty results
             original_detect = self.entity_detector.detect_entities
             self.entity_detector.detect_entities = lambda *args, **kwargs: type(
                 original_detect(*args, **kwargs)
             )(entities=[], total_count=0, entity_counts={}, relationships=[], context={})
+        else:
+            print(f"✅ Entity detection ENABLED")
         
         try:
             # Execute with full persistence functionality
+            print(f"🔧 Calling parent PersistenceActivityInterceptor.execute_activity")
             return await super().execute_activity(input)
         finally:
             # Restore original entity detection if it was overridden

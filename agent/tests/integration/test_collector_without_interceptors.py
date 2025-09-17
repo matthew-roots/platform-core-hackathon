@@ -32,8 +32,9 @@ class DataProcessingWorkflow:
         # Execute activity
         result = await workflow.execute_activity(
             process_data,
-            data_name,
-            start_to_close_timeout=timedelta(seconds=10)
+            args=[data_name],
+            start_to_close_timeout=timedelta(seconds=10),
+            activity_id=f"process_data_{data_name}"
         )
         
         # Return data with entities that should be persisted

@@ -171,20 +171,21 @@ if ! check_process "persistence-worker"; then
     
     echo "Starting TypeScript persistence worker..."
     # Check if we have a Node.js/TypeScript runner available
-    # Export DATABASE_URL for Encore's PostgreSQL
-    export DATABASE_URL="postgresql://2w9a6:local@127.0.0.1:9500/core?sslmode=disable"
+    # Export shadow database URL for persistence worker (where seeded data exists)
+    export DATABASE_URL="postgresql://2w9a6:shadow-d2ns6loa7g8no9e7ifqg@127.0.0.1:9500/core?sslmode=disable"
+    export CORE_DB_URL_SHADOW="postgresql://2w9a6:shadow-d2ns6loa7g8no9e7ifqg@127.0.0.1:9500/core?sslmode=disable"
     
     if command -v tsx &> /dev/null; then
-        DATABASE_URL="$DATABASE_URL" tsx worker.ts &
+        DATABASE_URL="$DATABASE_URL" CORE_DB_URL_SHADOW="$CORE_DB_URL_SHADOW" tsx worker.ts &
         TS_WORKER_PID=$!
     elif command -v ts-node &> /dev/null; then
-        DATABASE_URL="$DATABASE_URL" ts-node worker.ts &
+        DATABASE_URL="$DATABASE_URL" CORE_DB_URL_SHADOW="$CORE_DB_URL_SHADOW" ts-node worker.ts &
         TS_WORKER_PID=$!
     elif command -v bun &> /dev/null; then
-        DATABASE_URL="$DATABASE_URL" bun run worker.ts &
+        DATABASE_URL="$DATABASE_URL" CORE_DB_URL_SHADOW="$CORE_DB_URL_SHADOW" bun run worker.ts &
         TS_WORKER_PID=$!
     elif command -v npx &> /dev/null; then
-        DATABASE_URL="$DATABASE_URL" npx tsx worker.ts &
+        DATABASE_URL="$DATABASE_URL" CORE_DB_URL_SHADOW="$CORE_DB_URL_SHADOW" npx tsx worker.ts &
         TS_WORKER_PID=$!
     else
         echo -e "${YELLOW}⚠ No TypeScript runner found (tsx, ts-node, bun). TypeScript worker not started.${NC}"
@@ -254,33 +255,33 @@ fi
 echo -e "\n${YELLOW}7. Verifying data in PostgreSQL...${NC}"
 
 echo -e "\n${GREEN}Table counts:${NC}"
-PGPASSWORD=local psql -h localhost -p 9500 -U 2w9a6 -d core -t -c "
-    SELECT 'items: ' || COUNT(*) FROM items
+PGPASSWORD=shadow-d2ns6loa7g8no9e7ifqg psql -h localhost -p 9500 -U 2w9a6 -d core -t -c "
+    SELECT 'flow_executions: ' || COUNT(*) FROM workflow.flow_executions
     UNION ALL
-    SELECT 'documents: ' || COUNT(*) FROM documents
+    SELECT 'step_executions: ' || COUNT(*) FROM workflow.step_executions
     UNION ALL
-    SELECT 'fields: ' || COUNT(*) FROM fields
+    SELECT 'work_items: ' || COUNT(*) FROM item.items
     UNION ALL
-    SELECT 'workflow_lifecycle: ' || COUNT(*) FROM workflow_lifecycle;
+    SELECT 'documents: ' || COUNT(*) FROM workflows.documents
+    UNION ALL
+    SELECT 'fields: ' || COUNT(*) FROM workflows.fields;
 " 2>/dev/null || echo "Some tables might not exist"
 
-echo -e "\n${GREEN}Sample data from items table:${NC}"
-PGPASSWORD=local psql -h localhost -p 9500 -U 2w9a6 -d core -c "
-    SELECT id, type, status, created_at 
-    FROM items 
-    WHERE id LIKE 'test-%' OR id LIKE 'item-%' 
-    ORDER BY created_at DESC 
+echo -e "\n${GREEN}Sample flow executions:${NC}"
+PGPASSWORD=shadow-d2ns6loa7g8no9e7ifqg psql -h localhost -p 9500 -U 2w9a6 -d core -c "
+    SELECT id, status, temporal_workflow_id, started_at 
+    FROM workflow.flow_executions 
+    ORDER BY started_at DESC 
     LIMIT 5;
-" 2>/dev/null || echo "Items table might not exist or be empty"
+" 2>/dev/null || echo "Flow executions table might not exist or be empty"
 
-echo -e "\n${GREEN}Sample data from workflow_lifecycle table:${NC}"
-PGPASSWORD=local psql -h localhost -p 9500 -U 2w9a6 -d core -c "
-    SELECT event_type, workflow_id, status, created_at 
-    FROM workflow_lifecycle 
-    WHERE workflow_id LIKE 'test-%' OR workflow_id LIKE 'data-workflow-%' 
-    ORDER BY created_at DESC 
+echo -e "\n${GREEN}Sample step executions:${NC}"
+PGPASSWORD=shadow-d2ns6loa7g8no9e7ifqg psql -h localhost -p 9500 -U 2w9a6 -d core -c "
+    SELECT id, step_name, status, started_at 
+    FROM workflow.step_executions 
+    ORDER BY started_at DESC 
     LIMIT 5;
-" 2>/dev/null || echo "Workflow lifecycle table might not exist or be empty"
+" 2>/dev/null || echo "Step executions table might not exist or be empty"
 
 # Step 8: Summary
 echo -e "\n${GREEN}========================================${NC}"
@@ -290,11 +291,14 @@ echo -e "${GREEN}========================================${NC}"
 if [ "$TEST_SUCCESS" = true ]; then
     echo -e "${GREEN}✓ Persistence test completed successfully${NC}"
     
-    # Check if any data was persisted
-    ITEM_COUNT=$(PGPASSWORD=local psql -h localhost -p 9500 -U 2w9a6 -d core -t -c "SELECT COUNT(*) FROM items WHERE id LIKE 'test-%' OR id LIKE 'item-%';" 2>/dev/null | xargs)
+    # Check if flow and step executions were persisted
+    FLOW_COUNT=$(PGPASSWORD=shadow-d2ns6loa7g8no9e7ifqg psql -h localhost -p 9500 -U 2w9a6 -d core -t -c "SELECT COUNT(*) FROM workflow.flow_executions;" 2>/dev/null | xargs)
+    STEP_COUNT=$(PGPASSWORD=shadow-d2ns6loa7g8no9e7ifqg psql -h localhost -p 9500 -U 2w9a6 -d core -t -c "SELECT COUNT(*) FROM workflow.step_executions;" 2>/dev/null | xargs)
     
-    if [ ! -z "$ITEM_COUNT" ] && [ "$ITEM_COUNT" -gt 0 ]; then
-        echo -e "${GREEN}✓ Data successfully persisted to PostgreSQL (${ITEM_COUNT} items)${NC}"
+    if [ ! -z "$FLOW_COUNT" ] && [ "$FLOW_COUNT" -gt 0 ] && [ ! -z "$STEP_COUNT" ] && [ "$STEP_COUNT" -gt 0 ]; then
+        echo -e "${GREEN}✓ Data successfully persisted to PostgreSQL:${NC}"
+        echo -e "${GREEN}  - ${FLOW_COUNT} flow executions${NC}"
+        echo -e "${GREEN}  - ${STEP_COUNT} step executions${NC}"
     else
         echo -e "${YELLOW}⚠ Test completed but no data found in PostgreSQL${NC}"
         echo -e "${YELLOW}  This might mean the TypeScript workers are not processing the activities${NC}"

@@ -33,8 +33,9 @@ class EntityProducingWorkflow:
         # Execute activity to simulate work
         result = await workflow.execute_activity(
             process_document,
-            document_name,
-            start_to_close_timeout=timedelta(seconds=10)
+            args=[document_name],
+            start_to_close_timeout=timedelta(seconds=10),
+            activity_id=f"process_document_{document_name}"
         )
         
         # Return data structure with entities at different nesting levels

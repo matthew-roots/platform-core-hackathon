@@ -54,8 +54,9 @@ class LifecycleTestWorkflow:
             # Execute an activity
             result = await workflow.execute_activity(
                 successful_activity,
-                "test-activity",
-                start_to_close_timeout=timedelta(seconds=10)
+                args=["test-activity"],
+                start_to_close_timeout=timedelta(seconds=10),
+                activity_id="test_activity_success"
             )
             return {"status": "complete", "activity_result": result}
         
@@ -64,9 +65,10 @@ class LifecycleTestWorkflow:
             try:
                 await workflow.execute_activity(
                     failing_activity,
-                    "failing-test",
+                    args=["failing-test"],
                     start_to_close_timeout=timedelta(seconds=10),
-                    retry_policy=workflow.RetryPolicy(maximum_attempts=2)
+                    retry_policy=workflow.RetryPolicy(maximum_attempts=2),
+                    activity_id="test_activity_failing"
                 )
             except ActivityError as e:
                 return {"status": "activity_failed", "error": str(e)}
@@ -77,8 +79,9 @@ class LifecycleTestWorkflow:
             for i in range(3):
                 result = await workflow.execute_activity(
                     successful_activity,
-                    f"activity-{i}",
-                    start_to_close_timeout=timedelta(seconds=10)
+                    args=[f"activity-{i}"],
+                    start_to_close_timeout=timedelta(seconds=10),
+                    activity_id=f"test_activity_{i}"
                 )
                 results.append(result)
             return {"status": "complete", "results": results}

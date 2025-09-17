@@ -11,7 +11,7 @@ def check_database():
         port=9500,
         database="core",
         user="2w9a6",
-        password="local"
+        password="shadow-d2ns6loa7g8no9e7ifqg"
     )
     cursor = conn.cursor(cursor_factory=RealDictCursor)
     
@@ -28,7 +28,7 @@ def check_database():
     print(f"Step executions: {step_count}")
     
     # Check work items
-    cursor.execute("SELECT COUNT(*) as count FROM workflows.work_items")
+    cursor.execute("SELECT COUNT(*) as count FROM item.items")
     items_count = cursor.fetchone()['count']
     print(f"Work items: {items_count}")
     
@@ -68,7 +68,7 @@ def check_database():
     print("\n=== RECENT WORK ITEMS (last 10 minutes) ===")
     cursor.execute("""
         SELECT id, type, status, created_at 
-        FROM workflows.work_items 
+        FROM item.items 
         WHERE created_at > NOW() - INTERVAL '10 minutes'
         ORDER BY created_at DESC 
         LIMIT 5
