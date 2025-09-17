@@ -1,7 +1,7 @@
 datasource db {
   provider = "postgresql"
   url      = env("CORE_DB_URL_SHADOW")
-  schemas  = ["identity", "permissions", "tenant", "item", "workflow"]
+  schemas  = ["identity", "permissions", "tenant", "item", "workflow", "meta_agent"]
 }
 
 generator client {
@@ -548,18 +548,282 @@ enum FileCategory {
   @@schema("tenant")
 }
 
-model Flow {
-  id            String   @id @default(uuid(7)) @db.Uuid
-  name          String   @db.VarChar(255)
-  description   String?  @db.Text
-  category      String?  @db.VarChar(255)
-  configuration Json?
-  isActive      Boolean  @default(true) @map("is_active")
-  createdBy     String   @map("created_by") @db.VarChar(255)
-  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+// model Flow {
+//   id            String   @id @default(uuid(7)) @db.Uuid
+//   name          String   @db.VarChar(255)
+//   description   String?  @db.Text
+//   category      String?  @db.VarChar(255)
+//   configuration Json?
+//   isActive      Boolean  @default(true) @map("is_active")
+//   createdBy     String   @map("created_by") @db.VarChar(255)
+//   createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
 
+//   @@map("flows")
+//   @@schema("workflow")
+// }
+
+model Flow {
+  id             String           @id @default(uuid(7)) @db.Uuid
+  tenantId       String           @map("tenant_id") @db.Uuid
+  projectId      String?          @map("project_id") @db.Uuid
+  name           String           @db.VarChar(255)
+  currentVersion Int              @default(1) @map("current_version")
+  description    Json             @db.JsonB // Complete workflow specification as JSONB
+  category       String?          @db.VarChar(255) // from current hackathon scheme
+  configuration  Json? // from current hackathon scheme
+  isActive       Boolean          @default(true) @map("is_active") // from current hackathon scheme
+  createdAt      DateTime         @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy      String           @map("created_by") @db.Uuid
+  updatedAt      DateTime?        @updatedAt @map("updated_at") @db.Timestamptz(6)
+  updatedBy      String?          @map("updated_by") @db.Uuid
+  deletedAt      DateTime?        @map("deleted_at") @db.Timestamptz(6)
+  deletedBy      String?          @map("deleted_by") @db.Uuid
+  patches        FlowPatch[]
+  locks          FlowLock[]
+  memberships    FlowMembership[]
+  runs           Run[]
+
+  @@unique([tenantId, name, deletedAt], name: "flowNameUnique")
+  @@index([tenantId, projectId])
+  @@index([tenantId])
   @@map("flows")
   @@schema("workflow")
+}
+
+model FlowPatch {
+  id        String   @id @default(uuid(7)) @db.Uuid
+  flowId    String   @map("flow_id") @db.Uuid
+  version   Int
+  patch     Json     @db.JsonB // RFC 6902 JSON Patch operations
+  hash      String   @db.VarChar(64) // SHA-256 hash of the patch
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy String   @map("created_by") @db.Uuid
+  flow      Flow     @relation(fields: [flowId], references: [id], onDelete: Cascade)
+
+  @@unique([flowId, version])
+  @@index([flowId, version])
+  @@map("flow_patches")
+  @@schema("workflow")
+}
+
+model FlowLock {
+  id        String    @id @default(uuid(7)) @db.Uuid
+  flowId    String    @map("flow_id") @db.Uuid
+  lockedBy  String    @map("locked_by") @db.Uuid
+  lockedAt  DateTime  @default(now()) @map("locked_at") @db.Timestamptz(6)
+  expiresAt DateTime? @map("expires_at") @db.Timestamptz(6)
+  active    Boolean   @default(true)
+  flow      Flow      @relation(fields: [flowId], references: [id], onDelete: Cascade)
+
+  @@index([flowId, active])
+  @@map("flow_locks")
+  @@schema("workflow")
+}
+
+model FlowMembership {
+  id        String    @id @default(uuid(7)) @db.Uuid
+  flowId    String    @map("flow_id") @db.Uuid
+  tenantId  String    @map("tenant_id") @db.Uuid
+  projectId String?   @map("project_id") @db.Uuid
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy String    @map("created_by") @db.Uuid
+  updatedAt DateTime? @updatedAt @map("updated_at") @db.Timestamptz(6)
+  updatedBy String?   @map("updated_by") @db.Uuid
+  flow      Flow      @relation(fields: [flowId], references: [id], onDelete: Cascade)
+
+  @@unique([flowId, tenantId, projectId])
+  @@index([tenantId, projectId])
+  @@map("flow_memberships")
+  @@schema("workflow")
+}
+
+// Workflow Runtime Models
+model Run {
+  id          String     @id @default(uuid(7)) @db.Uuid
+  flowId      String     @map("flow_id") @db.Uuid
+  flowVersion Int        @map("flow_version")
+  startedAt   DateTime   @default(now()) @map("started_at") @db.Timestamptz(6)
+  endedAt     DateTime?  @map("ended_at") @db.Timestamptz(6)
+  success     Boolean?
+  createdAt   DateTime   @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy   String     @map("created_by") @db.Uuid
+  flow        Flow       @relation(fields: [flowId], references: [id], onDelete: Cascade)
+  runStates   RunState[]
+  traces      RunTrace[]
+
+  @@index([flowId, startedAt])
+  @@index([flowId, success])
+  @@map("runs")
+  @@schema("workflow")
+}
+
+model RunState {
+  id                 String               @id @default(uuid(7)) @db.Uuid
+  runId              String               @map("run_id") @db.Uuid
+  encryptionConfigId String?              @map("encryption_config_id") @db.Uuid
+  currentVersion     Int                  @default(1) @map("current_version")
+  name               String               @db.VarChar(255)
+  description        Json                 @db.JsonB // State data as JSONB
+  isInitial          Boolean              @default(false) @map("is_initial")
+  createdAt          DateTime             @default(now()) @map("created_at") @db.Timestamptz(6)
+  run                Run                  @relation(fields: [runId], references: [id], onDelete: Cascade)
+  patches            RunStatePatch[]
+  memberships        RunStateMembership[]
+  secrets            RunStateSecrets[]
+
+  @@unique([runId, name])
+  @@index([runId])
+  @@map("run_states")
+  @@schema("workflow")
+}
+
+model RunStatePatch {
+  id         String   @id @default(uuid(7)) @db.Uuid
+  runStateId String   @map("run_state_id") @db.Uuid
+  version    Int
+  patch      Json     @db.JsonB // RFC 6902 JSON Patch operations
+  hash       String   @db.VarChar(64) // SHA-256 hash of the patch
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  runState   RunState @relation(fields: [runStateId], references: [id], onDelete: Cascade)
+
+  @@unique([runStateId, version])
+  @@index([runStateId, version])
+  @@map("run_state_patches")
+  @@schema("workflow")
+}
+
+model RunStateMembership {
+  id         String   @id @default(uuid(7)) @db.Uuid
+  runStateId String   @map("run_state_id") @db.Uuid
+  tenantId   String   @map("tenant_id") @db.Uuid
+  projectId  String?  @map("project_id") @db.Uuid
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  runState   RunState @relation(fields: [runStateId], references: [id], onDelete: Cascade)
+
+  @@unique([runStateId, tenantId, projectId])
+  @@map("run_state_memberships")
+  @@schema("workflow")
+}
+
+model RunTrace {
+  id                   String    @id @default(uuid(7)) @db.Uuid
+  runId                String    @map("run_id") @db.Uuid
+  runStateStartId      String?   @map("run_state_start_id") @db.Uuid
+  runStateEndId        String?   @map("run_state_end_id") @db.Uuid
+  runStateStartVersion Int?      @map("run_state_start_version")
+  startedAt            DateTime  @default(now()) @map("started_at") @db.Timestamptz(6)
+  endedAt              DateTime? @map("ended_at") @db.Timestamptz(6)
+  success              Boolean?
+  actionId             String?   @map("action_id") @db.Uuid
+  sequenceNumber       Int       @map("sequence_number")
+  runStateEndVersion   Int?      @map("run_state_end_version")
+  run                  Run       @relation(fields: [runId], references: [id], onDelete: Cascade)
+
+  @@index([runId, sequenceNumber])
+  @@index([runId, startedAt])
+  @@map("run_traces")
+  @@schema("workflow")
+}
+
+// Secret Management Models
+model Secret {
+  id                 String            @id @default(uuid(7)) @db.Uuid
+  encryptionConfigId String            @map("encryption_config_id") @db.Uuid
+  value              String // Encrypted value
+  createdAt          DateTime          @default(now()) @map("created_at") @db.Timestamptz(6)
+  encryptionConfig   EncryptionConfig  @relation(fields: [encryptionConfigId], references: [id])
+  runStateSecrets    RunStateSecrets[]
+
+  @@map("secrets")
+  @@schema("workflow")
+}
+
+model EncryptionConfig {
+  id           String   @id @default(uuid(7)) @db.Uuid
+  keyVault     String   @map("key_vault") @db.VarChar(255)
+  keyName      String   @map("key_name") @db.VarChar(255)
+  keyVersion   String   @map("key_version") @db.VarChar(255)
+  encryptedKey String   @map("encrypted_key") // Encrypted master key
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  secrets      Secret[]
+
+  @@unique([keyVault, keyName, keyVersion])
+  @@map("encryption_configs")
+  @@schema("workflow")
+}
+
+model RunStateSecrets {
+  runStateId String   @map("run_state_id") @db.Uuid
+  secretId   String   @map("secret_id") @db.Uuid
+  runState   RunState @relation(fields: [runStateId], references: [id], onDelete: Cascade)
+  secret     Secret   @relation(fields: [secretId], references: [id], onDelete: Cascade)
+
+  @@id([runStateId, secretId])
+  @@map("run_state_secrets")
+  @@schema("workflow")
+}
+
+// Meta-Agent Conversation Models
+model ConversationSession {
+  id                String                @id @default(uuid(7)) @db.Uuid
+  tenantId          String                @map("tenant_id") @db.Uuid
+  projectId         String?               @map("project_id") @db.Uuid
+  userId            String                @map("user_id") @db.Uuid
+  state             String                @db.VarChar(20) // "ACTIVE", "COMPLETED", "ABANDONED"
+  conversationStep  String                @map("conversation_step") @db.VarChar(50) // "UNDERSTANDING", "TASK_EXTRACTION", etc.
+  context           Json                  @db.JsonB
+  extractedEntities Json                  @map("extracted_entities") @db.JsonB
+  workflowSpec      Json?                 @map("workflow_spec") @db.JsonB
+  messageCount      Int                   @default(0) @map("message_count")
+  lastActivity      DateTime              @default(now()) @map("last_activity") @db.Timestamptz(6)
+  createdAt         DateTime              @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy         String                @map("created_by") @db.Uuid
+  updatedAt         DateTime?             @updatedAt @map("updated_at") @db.Timestamptz(6)
+  updatedBy         String?               @map("updated_by") @db.Uuid
+  messages          ConversationMessage[]
+
+  @@index([tenantId])
+  @@index([userId])
+  @@index([tenantId, userId])
+  @@index([state])
+  @@map("conversation_sessions")
+  @@schema("meta_agent")
+}
+
+model ConversationMessage {
+  id        String              @id @default(uuid(7)) @db.Uuid
+  sessionId String              @map("session_id") @db.Uuid
+  role      String              @db.VarChar(20) // "USER", "ASSISTANT"
+  content   String              @db.Text
+  metadata  Json?               @db.JsonB
+  timestamp DateTime            @default(now()) @db.Timestamptz(6)
+  session   ConversationSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+
+  @@index([sessionId])
+  @@index([timestamp])
+  @@map("conversation_messages")
+  @@schema("meta_agent")
+}
+
+// LangGraph Checkpoint Models
+model LanggraphCheckpoint {
+  id         String                @id @default(uuid(7)) @db.Uuid
+  threadId   String                @map("thread_id") @db.VarChar(255)
+  checkpoint Json                  @db.JsonB
+  metadata   Json                  @default("{}") @db.JsonB
+  version    Int                   @default(1)
+  hash       String                @db.VarChar(64)
+  parentId   String?               @map("parent_id") @db.Uuid
+  createdAt  DateTime              @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt  DateTime              @updatedAt @map("updated_at") @db.Timestamptz(6)
+  parent     LanggraphCheckpoint?  @relation("CheckpointParent", fields: [parentId], references: [id])
+  children   LanggraphCheckpoint[] @relation("CheckpointParent")
+
+  @@index([threadId, version(sort: Desc)])
+  @@index([threadId, createdAt(sort: Desc)])
+  @@index([parentId])
+  @@map("langgraph_checkpoints")
+  @@schema("meta_agent")
 }
 
 model Schedule {
