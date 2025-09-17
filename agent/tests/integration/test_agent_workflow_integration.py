@@ -29,8 +29,7 @@ class TestAgentWorkflowIntegration:
     @pytest.fixture
     async def workflow_env(self):
         """Setup isolated Temporal test environment."""
-        # Use start_time_skipping for faster, deterministic tests
-        async with await WorkflowEnvironment.start_time_skipping() as env:
+        async with await WorkflowEnvironment.start_local() as env:
             yield env
     
     @pytest.fixture
@@ -118,9 +117,6 @@ class TestAgentWorkflowIntegration:
         run_task = RunTask.model_validate(run_task_data)
         
         # Execute the script activity directly (no worker needed for direct activity call)
-        activities, _ = dsl_activities  # If your fixture still returns tuple
-        # OR just: activities = dsl_activities  # If using the corrected fixture above
-        
         result = await dsl_activities._task_run_script("test", run_task, {})
         
         # Verify script execution
@@ -321,7 +317,6 @@ class TestAgentSystemHealth:
         print("Starting basic environment test...")
         
         try:
-            # First test environment creation with timeout
             env_creation = asyncio.wait_for(
                 WorkflowEnvironment.start_local(), timeout=10.0
             )
@@ -339,7 +334,6 @@ class TestAgentSystemHealth:
     
     async def test_temporal_connection(self):
         """Test Temporal server connectivity."""
-        # Use the WorkflowEnvironment.start_local
         async with await WorkflowEnvironment.start_local() as env:
             client = env.client
             # Verify we can connect and get cluster info
