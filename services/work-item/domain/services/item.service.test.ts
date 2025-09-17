@@ -6,13 +6,11 @@ import {
   createTestItemInput,
   createUpdateItemInput,
   createLockedItem,
-  createHighPriorityItem,
   createGetNextItemTestData,
-  TEST_ITEM_IDS,
 } from "@/work-item/tests/fixtures/item.fixtures";
 import { TEST_UUIDS } from "!tests/utils/uuid-helpers";
 import { IsUUID } from "@/types/validations";
-import { ItemNotFoundError, ConcurrencyError } from "@/work-item/domain/errors";
+import { ItemNotFoundError } from "@/work-item/domain/errors";
 
 describe("ItemService", () => {
   let itemService: ItemService;

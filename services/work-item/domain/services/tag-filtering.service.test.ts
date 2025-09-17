@@ -464,7 +464,7 @@ describe("TagFilteringService", () => {
           priority: 1,
         }),
       ];
-      const originalOrder = [...items];
+      // const originalOrder = [...items];
 
       const result = TagFilteringService.sortItemsByPriority(items);
 

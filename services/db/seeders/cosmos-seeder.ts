@@ -74,7 +74,6 @@ interface WorkItemDocument {
 }
 
 export class CosmosSeeder extends BaseSeeder {
-  private cosmosClient: any;
   private cosmosDatabase: any;
   private tenants: TenantModel[] = [];
   private projects: ProjectModel[] = [];
@@ -88,7 +87,6 @@ export class CosmosSeeder extends BaseSeeder {
 
     try {
       const { client, databaseId } = getCosmosConfig();
-      this.cosmosClient = client;
       this.cosmosDatabase = client.database(databaseId);
       faker.seed(config.defaults.fakerSeed);
     } catch (error) {
