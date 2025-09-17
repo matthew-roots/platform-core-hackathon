@@ -53,6 +53,23 @@ export interface TemporalScheduleDetails {
     note?: string;
     remainingActions?: number;
   };
+  info: {
+    nextActionTimes: string[]; // ISO date strings for next 5 scheduled runs
+    recentActions: Array<{
+      scheduledAt: string;
+      takenAt: string;
+      action: {
+        type: string;
+        workflowId?: string;
+        runId?: string;
+      };
+    }>;
+    numActionsTaken: number;
+    numActionsMissedCatchupWindow: number;
+    numActionsSkippedOverlap: number;
+    createdAt: string;
+    lastUpdatedAt?: string;
+  };
 }
 
 /**
@@ -61,22 +78,41 @@ export interface TemporalScheduleDetails {
 export function convertOverlapPolicy(policy?: string): ScheduleOverlapPolicy {
   if (!policy) return ScheduleOverlapPolicy.SKIP;
 
-  switch (policy.toLowerCase()) {
-    case "skip":
-      return ScheduleOverlapPolicy.SKIP;
-    case "buffer_one":
-      return ScheduleOverlapPolicy.BUFFER_ONE;
-    case "buffer_all":
-      return ScheduleOverlapPolicy.BUFFER_ALL;
-    case "cancel_other":
-      return ScheduleOverlapPolicy.CANCEL_OTHER;
-    case "terminate_other":
-      return ScheduleOverlapPolicy.TERMINATE_OTHER;
-    case "allow_all":
-      return ScheduleOverlapPolicy.ALLOW_ALL;
-    default:
-      return ScheduleOverlapPolicy.SKIP;
+  // Check if policy matches any ScheduleOverlapPolicy key
+  if (Object.keys(ScheduleOverlapPolicy).includes(policy)) {
+    return ScheduleOverlapPolicy[policy as keyof typeof ScheduleOverlapPolicy];
   }
+
+  // Default fallback
+  return ScheduleOverlapPolicy.SKIP;
+}
+
+/**
+ * Get default workflow arguments for schedules
+ */
+function getDefaultWorkflowArgs(): any[] {
+  return [
+    {
+      variables: {},
+      workflow: {
+        do: [
+          {
+            wait: {
+              wait: {
+                seconds: 1,
+              },
+            },
+          },
+        ],
+        document: {
+          dsl: "1.0.0",
+          name: "default-schedule-workflow",
+          namespace: "default",
+          version: "1.0.0",
+        },
+      },
+    },
+  ];
 }
 
 /**
@@ -116,8 +152,13 @@ export async function createTemporalSchedule(
       spec.jitter = configuration.spec.jitter;
     }
 
-    if (configuration.spec.timeZone) {
-      spec.timezone = configuration.spec.timeZone;
+    if (configuration.spec.timezone) {
+      spec.timezone = configuration.spec.timezone;
+    }
+
+    if (configuration.spec.skip?.length) {
+      // Use skip calendars directly - no transformation needed
+      spec.skip = configuration.spec.skip;
     }
 
     // Build the action - using any due to Temporal's complex type requirements
@@ -125,7 +166,7 @@ export async function createTemporalSchedule(
       type: "startWorkflow", // Required by Temporal
       workflowType: configuration.action?.workflowType || DSLWorkflowType(),
       taskQueue: configuration.action?.taskQueue || DSLTaskQueue(),
-      args: configuration.action?.args || [],
+      args: configuration.action?.args || getDefaultWorkflowArgs(),
     };
 
     if (configuration.memo) {
@@ -146,12 +187,32 @@ export async function createTemporalSchedule(
       policies.catchupWindow = configuration.policies.catchupWindow;
     }
 
+    // Build the state - includes remainingActions and other state settings
+    const state: any = {};
+
+    if (configuration.state?.paused !== undefined) {
+      state.paused = configuration.state.paused;
+    }
+
+    if (configuration.state?.note) {
+      state.note = configuration.state.note;
+    }
+
+    if (configuration.state?.remainingActions !== undefined) {
+      state.remainingActions = configuration.state.remainingActions;
+    }
+
+    if (configuration.state?.triggerImmediately !== undefined) {
+      state.triggerImmediately = configuration.state.triggerImmediately;
+    }
+
     // Create the schedule
     await client.schedule.create({
       scheduleId,
       spec,
       action,
       policies,
+      ...(Object.keys(state).length > 0 && { state }),
     });
 
     log.info("Temporal schedule created", { scheduleId });
@@ -202,14 +263,19 @@ export async function updateTemporalSchedule(
       spec.jitter = configuration.spec.jitter;
     }
 
-    if (configuration.spec.timeZone) {
-      spec.timezone = configuration.spec.timeZone;
+    if (configuration.spec.timezone) {
+      spec.timezone = configuration.spec.timezone;
+    }
+
+    if (configuration.spec.skip?.length) {
+      // Use skip calendars directly - no transformation needed
+      spec.skip = configuration.spec.skip;
     }
 
     const action: any = {
       workflowType: configuration.action?.workflowType || DSLWorkflowType(),
       taskQueue: configuration.action?.taskQueue || DSLTaskQueue(),
-      args: configuration.action?.args || [],
+      args: configuration.action?.args || getDefaultWorkflowArgs(),
     };
 
     if (configuration.memo) {
@@ -392,6 +458,31 @@ export async function getTemporalScheduleDetails(
         remainingActions: description.state.remainingActions
           ? Number(description.state.remainingActions)
           : undefined,
+      },
+      info: {
+        nextActionTimes: (description.info?.nextActionTimes || []).map(
+          (date: Date) => date.toISOString(),
+        ),
+        recentActions: (description.info?.recentActions || []).map(
+          (action: any) => ({
+            scheduledAt: action.scheduledAt?.toISOString(),
+            takenAt: action.takenAt?.toISOString(),
+            action: {
+              type: action.action?.type || "unknown",
+              workflowId: action.action?.workflowId,
+              runId: action.action?.runId,
+            },
+          }),
+        ),
+        numActionsTaken: description.info?.numActionsTaken || 0,
+        numActionsMissedCatchupWindow:
+          description.info?.numActionsMissedCatchupWindow || 0,
+        numActionsSkippedOverlap:
+          description.info?.numActionsSkippedOverlap || 0,
+        createdAt:
+          description.info?.createdAt?.toISOString() ||
+          new Date().toISOString(),
+        lastUpdatedAt: description.info?.lastUpdatedAt?.toISOString(),
       },
     };
   } catch (error: any) {

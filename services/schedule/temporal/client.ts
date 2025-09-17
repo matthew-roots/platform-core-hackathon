@@ -4,7 +4,6 @@ import log from "encore.dev/log";
 
 // Configuration from secrets
 const TemporalHost = secret("TemporalHost");
-const TemporalNamespace = secret("TemporalNamespace");
 
 let temporalClient: Client | null = null;
 let temporalConnection: Connection | null = null;
@@ -21,13 +20,12 @@ export async function getTemporalClient(): Promise<Client> {
 
       try {
         host = TemporalHost();
-        namespace = TemporalNamespace();
-      } catch (secretError) {
+        // TODO: Make namespace dynamic based on tenant instead of hardcoded value
+        // For now using default namespace, but should be tenant-specific in the future
+        namespace = "default";
+      } catch (error) {
         log.warn("Failed to read Temporal secrets, using defaults", {
-          error:
-            secretError instanceof Error
-              ? secretError.message
-              : "Unknown error",
+          error: error instanceof Error ? error.message : "Unknown error",
         });
         host = "localhost:7233";
         namespace = "default";

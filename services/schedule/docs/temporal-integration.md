@@ -37,8 +37,8 @@ The `configuration` field in the database contains the full Temporal schedule sp
 ```json
 {
   "spec": {
-    "cronExpressions": ["0 9 * * MON-FRI"],
-    "timeZone": "America/New_York"
+    "intervals": [{ "every": "4h" }],
+    "timezone": "America/New_York"
   },
   "action": {
     "workflowType": "ProcessDataWorkflow",
@@ -46,7 +46,7 @@ The `configuration` field in the database contains the full Temporal schedule sp
     "args": ["daily-report"]
   },
   "policies": {
-    "overlap": "skip",
+    "overlap": "SKIP",
     "pauseOnFailure": false
   },
   "memo": {
@@ -76,9 +76,15 @@ The `configuration` field in the database contains the full Temporal schedule sp
 - `POST /schedule/:id/unpause` - Unpause schedule (DB + Temporal)
 - `POST /schedule/:id/trigger` - Manually trigger execution
 
-### Temporal Integration
+### Enhanced Schedule Retrieval
 
-- `GET /schedule/:id/temporal` - Get detailed Temporal schedule info
+- `GET /schedule/:id` - Get schedule details (database only)
+- `GET /schedule/:id?includeTemporal=true` - Get schedule with comprehensive Temporal runtime state including:
+  - Next upcoming execution times (similar to Temporal UI)
+  - Recent execution history with scheduled vs actual times
+  - Execution statistics (total runs, skipped, missed)
+  - Complete schedule specification and policies
+  - Current state and configuration
 - `POST /schedule/:id/sync` - Sync state between DB and Temporal
 
 ## Example Usage
@@ -93,7 +99,7 @@ const schedule = {
   configuration: {
     spec: {
       cronExpressions: ["0 9 * * MON-FRI"],
-      timeZone: "America/New_York"
+      timezone: "America/New_York"
     },
     action: {
       workflowType: "GenerateReportWorkflow",
@@ -101,7 +107,7 @@ const schedule = {
       args: ["daily", { format: "pdf" }]
     },
     policies: {
-      overlap: "skip",
+      overlap: "SKIP",
       pauseOnFailure: false
     }
   }
@@ -118,12 +124,17 @@ const response = await fetch('/schedule', {
 ### Monitoring Schedule Status
 
 ```typescript
+// Get basic schedule info
 const dbSchedule = await fetch('/schedule/123').then(r => r.json());
 
-// Get Temporal-specific info
-const temporalInfo = await fetch('/schedule/123/temporal').then(r => r.json());
+// Get schedule with Temporal runtime state
+const fullSchedule = await fetch('/schedule/123?includeTemporal=true').then(r => r.json());
 
-// Sync state
+// Access temporal details
+console.log('Is paused in Temporal:', fullSchedule.data.temporal?.state.paused);
+console.log('Temporal schedule ID:', fullSchedule.data.temporal?.scheduleId);
+
+// Sync state if needed
 const syncStatus = await fetch('/schedule/123/sync', {
 ```
 
@@ -135,7 +146,7 @@ const syncStatus = await fetch('/schedule/123/sync', {
 {
   "spec": {
     "cronExpressions": ["0 9 * * MON-FRI"],
-    "timeZone": "America/New_York"
+    "timezone": "America/New_York"
   }
 }
 ```
@@ -176,7 +187,7 @@ const syncStatus = await fetch('/schedule/123/sync', {
 ### Schedule Not Executing
 
 1. Check if schedule is active: `GET /schedule/:id`
-2. Check Temporal schedule exists: `GET /schedule/:id/temporal`
+2. Check Temporal schedule state: `GET /schedule/:id?includeTemporal=true`
 3. Sync state if needed: `POST /schedule/:id/sync`
 
 ### Temporal Connection Issues
@@ -205,6 +216,187 @@ const syncStatus = await fetch('/schedule/123/sync', {
 - Monitor logs for Temporal operation success/failure
 - Use Temporal Web UI for visual schedule monitoring
 
+## Complete Configuration Reference
+
+### Schedule Configuration Fields
+
+#### Core Fields
+
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| `spec` | `ScheduleSpec` | Yes | When to execute the schedule |
+| `action` | `ScheduleAction` | No | What workflow to execute (uses defaults if omitted) |
+| `policies` | `SchedulePolicies` | No | How the schedule behaves (overlap, catchup, failure handling) |
+| `memo` | `Record<string, any>` | No | User-defined metadata for business context |
+| `searchAttributes` | `Record<string, string\|number\|boolean>` | No | Temporal-indexed fields for querying |
+
+#### Schedule Spec Options
+
+| Field | Type | Description | Example |
+|-------|------|-------------|---------|
+| `cronExpressions` | `string[]` | Cron expressions for timing | `["0 9 * * MON-FRI"]` |
+| `intervals` | `{every: string, offset?: string}[]` | Interval-based timing | `[{every: "30m", offset: "5m"}]` |
+| `calendars` | `CalendarSpec[]` | Calendar-based timing | See calendar examples |
+| `startAt` | `string` | ISO start time | `"2024-01-01T00:00:00Z"` |
+| `endAt` | `string` | ISO end time | `"2024-12-31T23:59:59Z"` |
+| `jitter` | `string` | Random delay | `"5m"` |
+| `timezone` | `string` | Timezone | `"America/New_York"` |
+
+#### Schedule Policies Detailed
+
+| Field | Type | Default | Description |
+|-------|------|---------|-------------|
+| `overlap` | `OverlapPolicy` | `"SKIP"` | How to handle overlapping executions |
+| `catchupWindow` | `string` | No limit | How far back to catch up missed executions |
+| `pauseOnFailure` | `boolean` | `false` | Whether to pause schedule on workflow failure |
+
+##### Overlap Policy Behaviors
+
+| Policy | Behavior | Use Case |
+|--------|----------|----------|
+| `SKIP` | Skip new execution if previous running | Data processing that shouldn't overlap |
+| `BUFFER_ONE` | Queue one execution, skip others | Ensure at most one queued |
+| `BUFFER_ALL` | Queue all executions sequentially | All executions must run |
+| `CANCEL_OTHER` | Cancel running, start new | Always run latest |
+| `TERMINATE_OTHER` | Terminate running, start new | Force latest execution |
+| `ALLOW_ALL` | Allow unlimited concurrent | Independent parallel processing |
+
+### Advanced Configuration Examples
+
+#### Business Context with Memo
+
+```json
+{
+  "configuration": {
+    "spec": {
+      "cronExpressions": ["0 9 * * MON-FRI"],
+      "timezone": "America/New_York"
+    },
+    "action": {
+      "args": ["daily-financial-report"]
+    },
+    "policies": {
+      "overlap": "SKIP",
+      "catchupWindow": "2h",
+      "pauseOnFailure": true
+    },
+    "memo": {
+      "department": "finance",
+      "owner": "john.doe@company.com",
+      "project": "quarterly-reporting",
+      "costCenter": "CC-FIN-001",
+      "businessCriticality": "high",
+      "description": "Daily financial summary for executive dashboard",
+      "approvedBy": "jane.smith@company.com",
+      "version": "2.1"
+    }
+  }
+}
+```
+
+#### Search Attributes for Querying
+
+**Setup Required** - Create custom search attributes first:
+
+```bash
+temporal operator search-attribute create --name department --type Keyword
+temporal operator search-attribute create --name priority --type Int
+temporal operator search-attribute create --name environment --type Keyword
+temporal operator search-attribute create --name tenantId --type Keyword
+```
+
+**Custom Attributes** (require setup):
+
+```bash
+temporal operator search-attribute create --name department --type Keyword
+temporal operator search-attribute create --name priority --type Int
+```
+
+**Schedule with Custom Search Attributes**:
+
+```json
+{
+  "configuration": {
+    "spec": {
+      "intervals": [{"every": "6h"}]
+    },
+    "action": {
+      "args": ["data-sync", "customer-data"]
+    },
+    "searchAttributes": {
+      "department": "engineering",
+      "priority": 3,
+      "environment": "production",
+      "tenantId": "tenant-abc-123",
+      "region": "us-east-1",
+      "isUrgent": false
+    }
+  }
+}
+```
+
+**Alternative - Using Built-in Generic Attributes** (works immediately):
+
+```json
+{
+  "configuration": {
+    "spec": {
+      "cronExpressions": ["0 2 * * *"]
+    },
+    "searchAttributes": {
+      "CustomKeywordField": ["production"],
+      "CustomIntField": [1],
+      "CustomBoolField": [true]
+    }
+  }
+}
+```
+
+#### Querying Schedules by Search Attributes
+
+```bash
+# Find all finance department schedules
+temporal workflow list --query 'department = "finance"'
+
+# Find high-priority production schedules
+temporal workflow list --query 'environment = "production" AND priority >= 3'
+
+# Find schedules for specific tenant
+temporal workflow list --query 'tenantId = "tenant-abc-123"'
+
+# Find urgent schedules that are currently running
+temporal workflow list --query 'isUrgent = true AND ExecutionStatus = "Running"'
+```
+
+#### Complex Catchup and Failure Handling
+
+```json
+{
+  "configuration": {
+    "spec": {
+      "cronExpressions": ["0 */4 * * *"]
+    },
+    "action": {
+      "args": ["critical-health-check"]
+    },
+    "policies": {
+      "overlap": "CANCEL_OTHER",
+      "catchupWindow": "1h",
+      "pauseOnFailure": true
+    },
+    "memo": {
+      "alertLevel": "critical",
+      "oncallTeam": "platform-engineering"
+    },
+    "searchAttributes": {
+      "CustomKeywordField": ["health-check"],
+      "CustomIntField": [5],
+      "CustomBoolField": [true]
+    }
+  }
+}
+```
+
 ### Production Considerations
 
 - Configure proper Temporal server endpoints
@@ -212,3 +404,50 @@ const syncStatus = await fetch('/schedule/123/sync', {
 - Set up proper authentication
 - Monitor schedule execution metrics
 - Implement alerting for failed schedules
+
+## Implementation Architecture
+
+### Components Overview
+
+The Temporal integration consists of several key components:
+
+#### 1. Temporal Client (`temporal/client.ts`)
+- **Purpose**: Manages connection to Temporal server
+- **Features**:
+  - Singleton client pattern
+  - Connection to localhost:7233 (configurable)
+  - Proper connection cleanup
+
+#### 2. Temporal Operations (`temporal/operations.ts`)
+- **Purpose**: Core Temporal schedule operations
+- **Features**:
+  - Create/Update/Delete schedules in Temporal
+  - Pause/Unpause schedule execution
+  - Trigger immediate execution
+  - Get detailed schedule information
+  - Handle overlap policies and advanced configurations
+
+#### 3. Temporal Service Layer (`temporal/service.ts`)
+- **Purpose**: High-level integration between database and Temporal
+- **Features**:
+  - Generate consistent Temporal schedule IDs
+  - Error handling and logging
+  - State synchronization between DB and Temporal
+  - Health checking and reconciliation
+
+#### 4. Enhanced Main Service (`schedule.service.ts`)
+- **Features**:
+  - Automatic Temporal schedule creation when DB schedule is created
+  - Bidirectional state synchronization (pause/unpause)
+  - Graceful error handling (DB operations succeed even if Temporal fails)
+  - Smart update logic (create/update/pause based on state changes)
+
+### Operational Monitoring Features
+
+- **Pause/Unpause**: Control schedule execution without deletion
+- **Manual triggering**: Immediate execution outside normal schedule
+- **State monitoring**: Real-time status and execution history
+- **Next execution times**: View upcoming scheduled runs (same as Temporal UI)
+- **Execution statistics**: Track total runs, skipped executions, and missed windows
+- **Recent history**: See last 10 executions with timing details
+- **Health checks**: Verify DB and Temporal are in sync

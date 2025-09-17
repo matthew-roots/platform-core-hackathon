@@ -25,8 +25,11 @@ export const listSchedules = api<
     path: "/schedule",
   },
   ScheduleController.listSchedules,
-); /**
+);
+
+/**
  * Get schedule by ID
+ * Optional query parameter: ?includeTemporal=true to include Temporal runtime state
  */
 export const getSchedule = api<
   ScheduleByIdDto,
@@ -123,22 +126,6 @@ export const triggerSchedule = api<ScheduleByIdDto, NoContentResponse>(
     path: "/schedule/:id/trigger",
   },
   ScheduleController.triggerSchedule,
-);
-
-/**
- * Get Temporal schedule details
- */
-export const getScheduleTemporalDetails = api<
-  ScheduleByIdDto,
-  SingleResponse<any>
->(
-  {
-    auth: true,
-    expose: true,
-    method: "GET",
-    path: "/schedule/:id/temporal",
-  },
-  ScheduleController.getScheduleTemporalDetails,
 );
 
 /**

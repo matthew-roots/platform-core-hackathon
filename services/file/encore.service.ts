@@ -1,3 +1,3 @@
 import { Service } from "encore.dev/service";
 
-export default new Service("upload");
+export default new Service("file");

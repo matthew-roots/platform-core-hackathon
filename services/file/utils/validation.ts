@@ -3,7 +3,7 @@ import log from "encore.dev/log";
 import { prisma } from "@/db/connection";
 import { FileCategory } from "@/db/client/enums";
 import { validateAndGetMimeType } from "./file-validation";
-import { UPLOAD_LIMITS } from "./constants";
+import { UPLOAD_LIMITS } from "../constants";
 
 export interface UploadValidationFields {
   organizationId?: string;
@@ -32,10 +32,10 @@ export interface ValidationResult {
 export async function validateUploadRequest(
   fields: UploadValidationFields
 ): Promise<ValidationResult> {
-  const logger = log.with({ 
+  const logger = log.with({
     organizationId: fields.organizationId,
     workspaceId: fields.workspaceId,
-    createdBy: fields.createdBy 
+    createdBy: fields.createdBy
   });
 
   logger.info("Starting upload validation");
@@ -72,7 +72,7 @@ export async function validateUploadRequest(
   // Validate category if provided
   if (fields.category && !Object.values(FileCategory).includes(fields.category)) {
     throw new APIError(
-      ErrCode.InvalidArgument, 
+      ErrCode.InvalidArgument,
       `Invalid category. Must be one of: ${Object.values(FileCategory).join(', ')}`
     );
   }
@@ -137,10 +137,10 @@ export async function validateUploadRequest(
     }
 
     // Handle unexpected database errors
-    logger.error("Database error during validation", { 
+    logger.error("Database error during validation", {
       error: error.message,
       organizationId: fields.organizationId,
-      workspaceId: fields.workspaceId 
+      workspaceId: fields.workspaceId
     });
 
     // Convert database errors to user-friendly messages
@@ -163,7 +163,7 @@ export function validateFileCount(fileCount: number): void {
 
   if (fileCount > UPLOAD_LIMITS.MAX_FILES_PER_REQUEST) {
     throw new APIError(
-      ErrCode.InvalidArgument, 
+      ErrCode.InvalidArgument,
       `Too many files. Maximum ${UPLOAD_LIMITS.MAX_FILES_PER_REQUEST} files allowed`
     );
   }
@@ -179,7 +179,7 @@ export function validateFileUpload(filename: string, detectedMimeType?: string):
 
   // Validate file format and get correct MIME type
   const mimeType = validateAndGetMimeType(filename, detectedMimeType);
-  
+
   return mimeType;
 }
 
@@ -190,7 +190,7 @@ export function validateFileSize(fileSize: number, filename?: string): void {
   if (fileSize > UPLOAD_LIMITS.MAX_FILE_SIZE) {
     const maxSizeMB = Math.round(UPLOAD_LIMITS.MAX_FILE_SIZE / (1024 * 1024));
     const fileSizeMB = Math.round(fileSize / (1024 * 1024));
-    
+
     throw new APIError(
       ErrCode.InvalidArgument,
       `File ${filename ? `'${filename}' ` : ''}is too large (${fileSizeMB}MB). Maximum file size is ${maxSizeMB}MB`
@@ -238,9 +238,9 @@ export async function validateAndRetrieveFile(fileId: string) {
 
     // Check if file is soft deleted
     if (file.deletedAt) {
-      logger.warn("Access attempt to deleted file", { 
+      logger.warn("Access attempt to deleted file", {
         fileId,
-        deletedAt: file.deletedAt 
+        deletedAt: file.deletedAt
       });
       throw new APIError(
         ErrCode.InvalidArgument,
@@ -260,9 +260,9 @@ export async function validateAndRetrieveFile(fileId: string) {
     }
 
     // Handle unexpected database errors
-    logger.error("Database error during file retrieval", { 
+    logger.error("Database error during file retrieval", {
       error: error.message,
-      fileId 
+      fileId
     });
 
     // Convert database errors to user-friendly messages

@@ -15,9 +15,9 @@ import {
   generateBlobSASQueryParameters,
 } from "@azure/storage-blob";
 import { secret } from "encore.dev/config";
-import type { BlobConfig, UploadMetadata } from "./types";
-import { AZURE_CONFIG } from "./constants";
-import { logError, logSuccess } from "./utils";
+import type { BlobConfig, UploadMetadata } from "../file.interfaces";
+import { AZURE_CONFIG } from "../constants";
+import { logError, logSuccess } from "./file.utils";
 
 // Azure Blob Storage secrets (must be declared at module level)
 const accountName = secret("AZURE_STORAGE_ACCOUNT_NAME");
@@ -36,7 +36,7 @@ class AzureBlobService {
       accountName(),
       accountKey(),
     );
-    
+
     this.blobServiceClient = new BlobServiceClient(
       storageUrl(),
       sharedKeyCredential,
@@ -48,12 +48,12 @@ class AzureBlobService {
    */
   async ensureContainerExists(containerName: string): Promise<ContainerClient> {
     const containerClient = this.blobServiceClient.getContainerClient(containerName);
-    
+
     try {
       await containerClient.createIfNotExists({
         access: AZURE_CONFIG.CONTAINER_ACCESS_LEVEL as any,
       });
-      
+
       return containerClient;
     } catch (error) {
       logError("Failed to create or access container", {
@@ -76,32 +76,32 @@ class AzureBlobService {
         storageId,
         new StorageSharedKeyCredential(accountName(), accountKey())
       );
-      
+
       // Check if blob exists
       const exists = await blockBlobClient.exists();
       if (!exists) {
         throw new Error(`File not found in blob storage`);
       }
-      
+
       // Generate SAS token
       const expiryDate = new Date();
       expiryDate.setMinutes(expiryDate.getMinutes() + AZURE_CONFIG.PRESIGNED_URL_EXPIRY_MINUTES);
-      
+
       const sasToken = generateBlobSASQueryParameters({
         containerName: blockBlobClient.containerName,
         blobName: blockBlobClient.name,
         permissions: BlobSASPermissions.parse("r"), // Read-only permission
         expiresOn: expiryDate,
       }, new StorageSharedKeyCredential(accountName(), accountKey()));
-      
+
       const presignedUrl = `${blockBlobClient.url}?${sasToken}`;
-      
+
       logSuccess("Presigned URL generated", {
         operation: 'generate_presigned_url',
         filename,
         expiryMinutes: AZURE_CONFIG.PRESIGNED_URL_EXPIRY_MINUTES,
       });
-      
+
       return presignedUrl;
     } catch (error) {
       logError("Failed to generate presigned URL", {
@@ -126,10 +126,10 @@ class AzureBlobService {
     try {
       // Ensure container exists
       const containerClient = await this.ensureContainerExists(blobConfig.containerName);
-      
+
       // Get blob client
       const blockBlobClient = containerClient.getBlockBlobClient(blobConfig.blobPath);
-      
+
       // Upload file with metadata and headers
       await blockBlobClient.uploadData(fileBuffer, {
         blobHTTPHeaders: {
@@ -148,7 +148,7 @@ class AzureBlobService {
 
       // Get the full blob URL
       const fullBlobUrl = blockBlobClient.url;
-      
+
       logSuccess("File uploaded to Azure Blob Storage", {
         operation: 'azure_upload',
         fileId: metadata.uploadId,
