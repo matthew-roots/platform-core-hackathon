@@ -8,8 +8,7 @@ This document provides comprehensive examples of different schedule types suppor
 2. [Calendar Schedules](#2-calendar-schedules)
 3. [Cron Schedules](#3-cron-schedules)
 4. [Limited Execution Schedules](#4-limited-execution-schedules)
-5. [DSL Workflow Integration](#5-dsl-workflow-integration)
-6. [Testing](#6-testing)
+5. [Testing](#5-testing)
 
 ## 1. Interval Schedules
 
@@ -32,39 +31,30 @@ Interval schedules run at regular time intervals.
     "action": {
       "args": [
         {
-          "dsl": {
-            "root": {
-              "type": "sequence",
-              "sequence": {
-                "activities": [
-                  {
-                    "type": "activity",
-                    "activity": {
-                      "name": "activity1",
-                      "arguments": [
-                        "Interval schedule executed every 20 seconds"
-                      ],
-                      "result": "start_result"
-                    }
+          "workflow": {
+            "do": [
+              {
+                "simpleWait": {
+                  "wait": {
+                    "seconds": 1
                   }
-                ]
+                }
               }
-            },
-            "variables": {
-              "workflow_type": "every_20s"
+            ],
+            "document": {
+              "dsl": "1.0.0",
+              "name": "call-http",
+              "version": "1.0.0",
+              "namespace": "default"
             }
-          }
+          },
+          "variables": {}
         }
       ]
     },
     "policies": {
       "overlap": "SKIP",
-      "catchupWindow": "60s",
       "pauseOnFailure": false
-    },
-    "memo": {
-      "description": "DSL workflow running every 20s",
-      "schedule_type": "dsl_interval"
     }
   }
 }
@@ -85,7 +75,28 @@ Interval schedules run at regular time intervals.
       ]
     },
     "action": {
-      "args": ["hourly-check"]
+      "args": [
+        {
+          "workflow": {
+            "do": [
+              {
+                "simpleWait": {
+                  "wait": {
+                    "seconds": 1
+                  }
+                }
+              }
+            ],
+            "document": {
+              "dsl": "1.0.0",
+              "name": "call-http",
+              "version": "1.0.0",
+              "namespace": "default"
+            }
+          },
+          "variables": {}
+        }
+      ]
     },
     "policies": {
       "overlap": "SKIP"
@@ -120,54 +131,29 @@ Calendar schedules run at specific times based on calendar specifications.
     "action": {
       "args": [
         {
-          "dsl": {
-            "root": {
-              "type": "sequence",
-              "sequence": {
-                "activities": [
-                  {
-                    "type": "activity",
-                    "activity": {
-                      "name": "activity1",
-                      "arguments": [
-                        "Business hours task started"
-                      ],
-                      "result": "start_result"
-                    }
-                  },
-                  {
-                    "type": "activity",
-                    "activity": {
-                      "name": "activity2",
-                      "arguments": [
-                        "Processing: {{start_result}}"
-                      ],
-                      "result": "process_result"
-                    }
-                  },
-                  {
-                    "type": "activity",
-                    "activity": {
-                      "name": "activity3",
-                      "arguments": [
-                        "Final step: {{process_result}}"
-                      ],
-                      "result": "final_result"
-                    }
+          "workflow": {
+            "do": [
+              {
+                "simpleWait": {
+                  "wait": {
+                    "seconds": 1
                   }
-                ]
+                }
               }
-            },
-            "variables": {
-              "workflow_type": "business_hours"
+            ],
+            "document": {
+              "dsl": "1.0.0",
+              "name": "call-http",
+              "version": "1.0.0",
+              "namespace": "default"
             }
-          }
+          },
+          "variables": {}
         }
       ]
     },
     "policies": {
       "overlap": "SKIP",
-      "catchupWindow": "1h",
       "pauseOnFailure": false
     },
     "memo": {
@@ -199,31 +185,27 @@ Calendar schedules run at specific times based on calendar specifications.
     "action": {
       "args": [
         {
-          "dsl": {
-            "root": {
-              "type": "sequence",
-              "sequence": {
-                "activities": [
-                  {
-                    "type": "activity",
-                    "activity": {
-                      "name": "activity1",
-                      "arguments": [
-                        "Generating morning report"
-                      ],
-                      "result": "report_result"
-                    }
+          "workflow": {
+            "do": [
+              {
+                "simpleWait": {
+                  "wait": {
+                    "seconds": 1
                   }
-                ]
+                }
               }
-            },
-            "variables": {
-              "workflow_type": "daily_morning"
+            ],
+            "document": {
+              "dsl": "1.0.0",
+              "name": "call-http",
+              "version": "1.0.0",
+              "namespace": "default"
             }
-          }
+          },
+          "variables": {}
         }
       ]
-    }
+    },
   }
 }
 ```
@@ -250,31 +232,27 @@ Calendar schedules run at specific times based on calendar specifications.
     "action": {
       "args": [
         {
-          "dsl": {
-            "root": {
-              "type": "sequence",
-              "sequence": {
-                "activities": [
-                  {
-                    "type": "activity",
-                    "activity": {
-                      "name": "activity1",
-                      "arguments": [
-                        "Running weekly check"
-                      ],
-                      "result": "weekly_result"
-                    }
+          "workflow": {
+            "do": [
+              {
+                "simpleWait": {
+                  "wait": {
+                    "seconds": 1
                   }
-                ]
+                }
               }
-            },
-            "variables": {
-              "workflow_type": "weekly_check"
+            ],
+            "document": {
+              "dsl": "1.0.0",
+              "name": "call-http",
+              "version": "1.0.0",
+              "namespace": "default"
             }
-          }
+          },
+          "variables": {}
         }
       ]
-    }
+    },
   }
 }
 ```
@@ -297,31 +275,27 @@ Cron schedules use traditional cron expressions for flexible scheduling.
     "action": {
       "args": [
         {
-          "dsl": {
-            "root": {
-              "type": "sequence",
-              "sequence": {
-                "activities": [
-                  {
-                    "type": "activity",
-                    "activity": {
-                      "name": "activity1",
-                      "arguments": [
-                        "Starting daily morning routine"
-                      ],
-                      "result": "morning_result"
-                    }
+          "workflow": {
+            "do": [
+              {
+                "simpleWait": {
+                  "wait": {
+                    "seconds": 1
                   }
-                ]
+                }
               }
-            },
-            "variables": {
-              "workflow_type": "daily_morning_cron"
+            ],
+            "document": {
+              "dsl": "1.0.0",
+              "name": "call-http",
+              "version": "1.0.0",
+              "namespace": "default"
             }
-          }
+          },
+          "variables": {}
         }
       ]
-    }
+    },
   }
 }
 ```
@@ -340,6 +314,30 @@ Schedules can be configured to run only a specific number of times using `remain
     "spec": {
       "intervals": [{"every": "1h"}],
       "timezone": "UTC"
+    },
+    "action": {
+      "args": [
+        {
+          "workflow": {
+            "do": [
+              {
+                "simpleWait": {
+                  "wait": {
+                    "seconds": 1
+                  }
+                }
+              }
+            ],
+            "document": {
+              "dsl": "1.0.0",
+              "name": "call-http",
+              "version": "1.0.0",
+              "namespace": "default"
+            }
+          },
+          "variables": {}
+        }
+      ]
     },
     "state": {
       "remainingActions": 1,
@@ -364,6 +362,30 @@ Schedules can be configured to run only a specific number of times using `remain
     "spec": {
       "intervals": [{"every": "2h"}],
       "timezone": "America/New_York"
+    },
+    "action": {
+      "args": [
+        {
+          "workflow": {
+            "do": [
+              {
+                "simpleWait": {
+                  "wait": {
+                    "seconds": 1
+                  }
+                }
+              }
+            ],
+            "document": {
+              "dsl": "1.0.0",
+              "name": "call-http",
+              "version": "1.0.0",
+              "namespace": "default"
+            }
+          },
+          "variables": {}
+        }
+      ]
     },
     "state": {
       "remainingActions": 10,
@@ -393,6 +415,30 @@ Schedules can be configured to run only a specific number of times using `remain
       "intervals": [{"every": "30s"}],
       "timezone": "UTC"
     },
+    "action": {
+      "args": [
+        {
+          "workflow": {
+            "do": [
+              {
+                "simpleWait": {
+                  "wait": {
+                    "seconds": 1
+                  }
+                }
+              }
+            ],
+            "document": {
+              "dsl": "1.0.0",
+              "name": "call-http",
+              "version": "1.0.0",
+              "namespace": "default"
+            }
+          },
+          "variables": {}
+        }
+      ]
+    },
     "state": {
       "remainingActions": 5,
       "note": "Test schedule - limited to 5 runs for safety"
@@ -412,186 +458,9 @@ Schedules can be configured to run only a specific number of times using `remain
 - Set to `undefined` or omit for unlimited executions (default behavior)
 - Useful for campaigns, testing, one-time tasks, and batch processing
 
-## 5. DSL Workflow Integration
+## 5. Testing
 
-The schedule service integrates with DSL (Domain Specific Language) workflows that allow you to define complex business logic using a declarative syntax. The DSL structure is passed in the `args` array without specifying a `workflowType`.
-
-### DSL Structure Format
-
-The DSL follows this structure:
-
-- `dsl.root`: The main workflow definition
-- `dsl.root.type`: Can be "sequence", "parallel", or "activity"
-- `dsl.root.sequence.activities`: Array of activities for sequence type
-- `dsl.root.parallel.branches`: Array of branches for parallel type (not "activities")
-- `dsl.variables`: Workflow variables and metadata
-- Activity types include "activity", "sequence", and "parallel"
-- Activities can reference results from previous activities using `{{variable_name}}` syntax
-
-**Important:**
-
-- Activity names must match those registered on the worker. Available activities are: `activity1`, `activity2`, `activity3`, `activity4`, `activity5`, `activity6`, `http_request`.
-- Parallel structures use `"branches"` not `"activities"`
-- Sequence structures use `"activities"`
-
-### 5.1 Basic DSL Workflow
-
-```json
-{
-  "flowId": "550e8400-e29b-41d4-a716-446655440009",
-  "isActive": true,
-  "configuration": {
-    "spec": {
-      "intervals": [{"every": "10s"}]
-    },
-    "action": {
-      "args": [
-        {
-          "dsl": {
-            "root": {
-              "type": "sequence",
-              "sequence": {
-                "activities": [
-                  {
-                    "type": "activity",
-                    "activity": {
-                      "name": "activity1",
-                      "arguments": [
-                        "Starting scheduled task"
-                      ],
-                      "result": "start_result"
-                    }
-                  },
-                  {
-                    "type": "activity",
-                    "activity": {
-                      "name": "activity2",
-                      "arguments": [
-                        "Step 1: Processing data"
-                      ],
-                      "result": "process_result"
-                    }
-                  },
-                  {
-                    "type": "activity",
-                    "activity": {
-                      "name": "activity3",
-                      "arguments": [
-                        "Step 2: Completing task"
-                      ],
-                      "result": "complete_result"
-                    }
-                  }
-                ]
-              }
-            },
-            "variables": {
-              "workflow_type": "basic_dsl"
-            }
-          }
-        }
-      ]
-    }
-  }
-}
-```
-
-### 5.2 Complex DSL with Parallel Activities
-
-```json
-{
-  "flowId": "550e8400-e29b-41d4-a716-446655440010",
-  "isActive": true,
-  "configuration": {
-    "spec": {
-      "intervals": [{"every": "10s"}]
-    },
-    "action": {
-      "args": [
-        {
-          "dsl": {
-            "root": {
-              "type": "sequence",
-              "sequence": {
-                "activities": [
-                  {
-                    "type": "activity",
-                    "activity": {
-                      "name": "activity1",
-                      "arguments": [
-                        "Weekly Monday workflow starting"
-                      ],
-                      "result": "start_result"
-                    }
-                  },
-                  {
-                    "type": "parallel",
-                    "parallel": {
-                      "branches": [
-                        {
-                          "type": "sequence",
-                          "sequence": {
-                            "activities": [
-                              {
-                                "type": "activity",
-                                "activity": {
-                                  "name": "activity2",
-                                  "arguments": [
-                                    "Parallel task 1"
-                                  ],
-                                  "result": "task1_result"
-                                }
-                              }
-                            ]
-                          }
-                        },
-                        {
-                          "type": "sequence",
-                          "sequence": {
-                            "activities": [
-                              {
-                                "type": "activity",
-                                "activity": {
-                                  "name": "activity3",
-                                  "arguments": [
-                                    "Parallel task 2"
-                                  ],
-                                  "result": "task2_result"
-                                }
-                              }
-                            ]
-                          }
-                        }
-                      ]
-                    }
-                  },
-                  {
-                    "type": "activity",
-                    "activity": {
-                      "name": "activity4",
-                      "arguments": [
-                        "Weekly workflow completed"
-                      ],
-                      "result": "complete_result"
-                    }
-                  }
-                ]
-              }
-            },
-            "variables": {
-              "workflow_type": "complex_monday"
-            }
-          }
-        }
-      ]
-    }
-  }
-}
-```
-
-## 6. Testing
-
-### 6.1 Testing via API
+### 5.1 Testing via API
 
 Use the main schedule API endpoints to create and manage schedules:
 
@@ -610,28 +479,24 @@ curl -X POST http://localhost:4000/schedule \
       "action": {
         "args": [
           {
-            "dsl": {
-              "root": {
-                "type": "sequence",
-                "sequence": {
-                  "activities": [
-                    {
-                      "type": "activity",
-                      "activity": {
-                        "name": "activity1",
-                        "arguments": [
-                          "Test execution"
-                        ],
-                        "result": "test_result"
-                      }
+            "workflow": {
+              "do": [
+                {
+                  "simpleWait": {
+                    "wait": {
+                      "seconds": 1
                     }
-                  ]
+                  }
                 }
-              },
-              "variables": {
-                "workflow_type": "test"
+              ],
+              "document": {
+                "dsl": "1.0.0",
+                "name": "call-http",
+                "version": "1.0.0",
+                "namespace": "default"
               }
-            }
+            },
+            "variables": {}
           }
         ]
       }
@@ -651,7 +516,7 @@ curl -X DELETE http://localhost:4000/schedule/SCHEDULE_ID \
   -H "X-API-Key: YOUR_API_KEY"
 ```
 
-### 6.2 Available Endpoints
+### 5.2 Available Endpoints
 
 The schedule service provides these endpoints:
 

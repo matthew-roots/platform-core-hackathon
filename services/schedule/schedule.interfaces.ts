@@ -1,8 +1,5 @@
 import { tenantId } from "@roots-ai/platform-types/base-models";
-import {
-  List,
-  StandardServiceWithTenantId,
-} from "@roots-ai/platform-types/service-interfaces";
+import { List, StandardServiceWithTenantId } from "@/types/service-interfaces";
 import { ListSchedulesDto } from "./dto/list-schedules.dto";
 
 export interface ScheduleService<T> extends StandardServiceWithTenantId<T> {
