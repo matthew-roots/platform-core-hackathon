@@ -6,6 +6,7 @@ import { TableClient, TableEntity, odata } from "@azure/data-tables";
 import type {
   EnvironmentEntity,
   EnvVariableEntity,
+  EnvVariableVersionEntity,
 } from "../interfaces/azure-table.interfaces";
 
 // Encore secrets for table storage configuration
@@ -25,6 +26,7 @@ const variablesTableName = secret("SECRETSVC_VARIABLES_TABLE_NAME");
 export class AzureTableStorageClient {
   private environmentsTable: TableClient;
   private variablesTable: TableClient;
+  private variablesVersionsTable: TableClient;
 
   constructor() {
     // Use connection string from secrets configuration
@@ -57,6 +59,8 @@ export class AzureTableStorageClient {
       throw new Error("SECRETSVC_VARIABLES_TABLE_NAME secret is required");
     }
 
+    let varVersionsTableName = `${varTableName}Versions`;
+
     // Client options - only allow insecure connections for local development (Azurite)
     const clientOptions = {
       allowInsecureConnection: isLocalDevelopment, // Required for HTTP connections to Azurite in local dev
@@ -70,6 +74,11 @@ export class AzureTableStorageClient {
     this.variablesTable = TableClient.fromConnectionString(
       connectionString,
       varTableName,
+      clientOptions,
+    );
+    this.variablesVersionsTable = TableClient.fromConnectionString(
+      connectionString,
+      varVersionsTableName,
       clientOptions,
     );
 
@@ -86,6 +95,7 @@ export class AzureTableStorageClient {
       await Promise.all([
         this.environmentsTable.createTable(),
         this.variablesTable.createTable(),
+        this.variablesVersionsTable.createTable(),
       ]);
 
       log.info("Azure Table Storage tables initialized successfully");
@@ -361,23 +371,60 @@ export class AzureTableStorageClient {
           );
 
         if (existingVar) {
-          log.debug("Existing variable found. Will update.", { existingVar });
+          log.debug("Existing variable found. Will update.", { key: existingVar.Key });
           tableEntity.CreatedAt = existingVar.CreatedAt;
           tableEntity.CreatedBy = existingVar.CreatedBy;
           tableEntity.UpdatedAt = new Date();
           tableEntity.UpdatedBy = entity.UpdatedBy || entity.CreatedBy;
           tableEntity.Version = (existingVar.Version || 1) + 1;
-          log.debug("Updated variable entity", { tableEntity });
+          const varVersionEntity: TableEntity<EnvVariableVersionEntity> = {
+            partitionKey: entity.PartitionKey,
+            rowKey: `${existingVar.VarId}:${existingVar.Version || 1}`,
+            Key: existingVar.Key as string,
+            WorkspaceId: existingVar.WorkspaceId,
+            ProjectId: existingVar.ProjectId,
+            FlowId: existingVar.FlowId,
+            ValueEnc: existingVar.ValueEnc as string,
+            Version: existingVar.Version || 1,
+            UpdatedBy: existingVar.UpdatedBy,
+            UpdatedAt: existingVar.UpdatedAt,
+          };
+          try {
+            await this.variablesVersionsTable.createEntity(varVersionEntity);
+            log.debug("Existing variable version saved.", { key: tableEntity.Key });
+          } catch (error) {
+            log.error("Error saving variable version", {
+              varVersionEntity
+            });
+          }
         }
       } catch (error) {
         log.debug("No existing variable found. Will insert.");
+        const varVersionEntity: TableEntity<EnvVariableVersionEntity> = {
+          partitionKey: tableEntity.PartitionKey,
+          rowKey: `${tableEntity.VarId}:${tableEntity.Version || 1}`,
+          Key: tableEntity.Key as string,
+          WorkspaceId: tableEntity.WorkspaceId,
+          ProjectId: tableEntity.ProjectId,
+          FlowId: tableEntity.FlowId,
+          ValueEnc: tableEntity.ValueEnc as string,
+          Version: tableEntity.Version || 1,
+          UpdatedBy: tableEntity.UpdatedBy,
+          UpdatedAt: tableEntity.UpdatedAt,
+        };
+        try {
+          await this.variablesVersionsTable.createEntity(varVersionEntity);
+          log.debug("Existing variable version saved.", { key: tableEntity.Key });
+        } catch (error) {
+          log.error("Error saving variable version", {
+            varVersionEntity
+          });
+        }
       }
 
       await this.variablesTable.upsertEntity(tableEntity);
 
-      log.debug("Variable upserted successfully", {
-        tableEntity
-      });
+      log.debug("Variable upserted successfully", { key: tableEntity.Key });
 
       return tableEntity;
     } catch (error: any) {

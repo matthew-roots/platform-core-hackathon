@@ -31,3 +31,14 @@ export interface EnvVariableEntity {
   UpdatedBy?: string; // userId
   UpdatedAt?: Date;
 }
+
+export interface EnvVariableVersionEntity {
+  Key: string; // variable key for easier querying
+  WorkspaceId?: string; // nullable depending on scope
+  ProjectId?: string; // nullable depending on scope
+  FlowId?: string; // nullable depending on scope
+  ValueEnc: string; // AES-256-GCM encrypted ciphertext
+  Version: number; // for idempotency
+  UpdatedBy?: string; // userId
+  UpdatedAt?: Date;
+}
