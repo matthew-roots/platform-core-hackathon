@@ -156,7 +156,7 @@ export class PersistenceService {
             input: data.input,
             startedAt: new Date(),
             updatedAt: new Date(),
-            updatedBy: crypto.randomUUID(),
+            updatedBy: data.id,
           },
         });
       } else {
@@ -195,14 +195,20 @@ export class PersistenceService {
     try {
       const completedAt = new Date();
       
+      log.info('Recording flow execution completion', { 
+        flowExecutionId: id,
+        idType: typeof id,
+        idValue: id
+      });
+      
       const result = await this.prisma.flowExecution.updateMany({
-        where: { temporal_workflow_id: id },
+        where: { id: id },
         data: {
           status: 'completed',
           output,
           completedAt,
           updatedAt: new Date(),
-          updatedBy: 'system',
+          updatedBy: id,
         },
       });
 
@@ -229,13 +235,13 @@ export class PersistenceService {
       const failedAt = new Date();
       
       const result = await this.prisma.flowExecution.updateMany({
-        where: { temporal_workflow_id: id },
+        where: { id: id },
         data: {
           status: 'failed',
           error,
-          failedAt,
+          completedAt: failedAt,
           updatedAt: new Date(),
-          updatedBy: 'system',
+          updatedBy: id,
         },
       });
 
@@ -267,19 +273,15 @@ export class PersistenceService {
           id: data.id,
           flowExecutionId: data.flowExecutionId,
           tenantId: data.tenantId,
-          stepId: data.stepId,
+          step_name: data.stepId,
+          step_type: data.activityType || 'unknown',
           status: data.status,
-          activityType: data.activityType,
           input: data.input,
           output: data.output,
           error: data.error,
-          attempt: data.attempt || 1,
-          maxAttempts: data.maxAttempts,
-          retryPolicy: data.retryPolicy,
+          retry_count: data.attempt ? data.attempt - 1 : 0,
           startedAt: data.status === 'running' ? startedAt : undefined,
           completedAt: data.status === 'completed' ? startedAt : undefined,
-          failedAt: data.status === 'failed' ? startedAt : undefined,
-          createdBy: 'system',
           createdAt: startedAt,
         },
       });
@@ -604,7 +606,21 @@ export class PersistenceService {
         });
       }
 
-      return artifact;
+      // Convert null fields to undefined for interface compatibility
+      if (artifact) {
+        return {
+          ...artifact,
+          itemId: artifact.itemId ?? undefined,
+          documentId: artifact.documentId ?? undefined,
+          flowExecutionId: artifact.flowExecutionId ?? undefined,
+          stepExecutionId: artifact.stepExecutionId ?? undefined,
+          metadata: artifact.metadata ?? undefined,
+          mimeType: artifact.mimeType ?? undefined,
+          encoding: artifact.encoding ?? undefined,
+          expiresAt: artifact.expiresAt ?? undefined,
+        } as ArtifactData;
+      }
+      return null;
     } catch (error) {
       log.error('Failed to get artifact', { 
         artifactId: id, 
@@ -672,7 +688,16 @@ export class PersistenceService {
         });
       }
 
-      return checkpoint;
+      // Convert null fields to undefined for interface compatibility
+      if (checkpoint) {
+        return {
+          ...checkpoint,
+          stepExecutionId: checkpoint.stepExecutionId ?? undefined,
+          metadata: checkpoint.metadata ?? undefined,
+          restoredAt: checkpoint.restoredAt ?? undefined,
+        } as CheckpointData;
+      }
+      return null;
     } catch (error) {
       log.error('Failed to get latest checkpoint', { 
         flowExecutionId, 

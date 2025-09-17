@@ -164,16 +164,30 @@ export async function persistStepLifecycle(events: any[]): Promise<void> {
   for (const event of events) {
     try {
       // Map step lifecycle events to step execution records
+      // Get the actual flow_execution_id from metadata or mapping
+      let flow_execution_id = event.flow_execution_id || event.metadata?.flow_execution_id;
+      if (!flow_execution_id) {
+        flow_execution_id = workflowExecutionMappings.get(event.workflow_id);
+      }
+      
+      if (!flow_execution_id) {
+        log.warn('No flow_execution_id for step lifecycle event, skipping', { 
+          workflow_id: event.workflow_id,
+          event_type: event.event_type
+        });
+        continue;
+      }
+      
       const stepData: StepExecutionData = {
         id: event.step_id || `${event.workflow_id}-${event.event_type}-${Date.now()}`,
-        flowExecutionId: event.workflow_id,
-        stepName: event.step_id || event.event_type,
+        flowExecutionId: flow_execution_id,
+        tenantId: event.metadata?.tenant_id || 'unknown',
+        stepId: event.step_id || event.event_type,
         status: event.status || 'active',
-        startTime: new Date(event.timestamp || Date.now()),
+        activityType: event.event_type,
         input: event.metadata?.data?.input_args || {},
         output: event.metadata?.data?.result,
-        error: event.metadata?.data?.error,
-        metadata: event.metadata
+        error: event.metadata?.data?.error
       };
       
       await service.recordStepExecution(stepData);
