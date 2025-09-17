@@ -34,7 +34,6 @@ export class VariableController {
 
       // Initialize dependencies
       const tableClient = new AzureTableStorageClient();
-      const precedenceResolver = new VariablePrecedenceResolver();
 
       log.info("Upserting variable", {
         environmentId: req.environmentId,
@@ -100,17 +99,10 @@ export class VariableController {
       // Encrypt the variable value
       const encryptedValue = await VariableEncryption.encryptValue(req.value);
 
-      // Create the variable entity
-      const scopeSuffix = precedenceResolver.buildScopeSuffix(
-        req.scope,
-        req.workspaceId,
-        req.projectId,
-        req.flowId,
-      );
-
+      // Create the variable entity with simplified RowKey format
       const variable: EnvVariableEntity = {
         PartitionKey: tenantId,
-        RowKey: `${tenantId}:${req.environmentId}:${req.scope}:${req.key}${scopeSuffix}`,
+        RowKey: `${req.environmentId}:${req.scope}:${req.key}`,
         TenantId: tenantId,
         EnvironmentId: req.environmentId,
         VarId: IdGenerator.generateId(),

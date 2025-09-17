@@ -397,10 +397,9 @@ export class AzureTableStorageClient {
     environmentId: string,
     scope: string,
     key: string,
-    scopeSuffix: string = "",
   ): Promise<EnvVariableEntity | null> {
     try {
-      const rowKey = `${tenantId}:${environmentId}:${scope}:${key}:${scopeSuffix}`;
+      const rowKey = `${environmentId}:${scope}:${key}`;
       const entity = await this.variablesTable.getEntity<EnvVariableEntity>(
         tenantId,
         rowKey,
@@ -544,10 +543,9 @@ export class AzureTableStorageClient {
     environmentId: string,
     scope: string,
     key: string,
-    scopeSuffix: string = "",
   ): Promise<void> {
     try {
-      const rowKey = `${tenantId}:${environmentId}:${scope}:${key}:${scopeSuffix}`;
+      const rowKey = `${environmentId}:${scope}:${key}`;
       await this.variablesTable.deleteEntity(tenantId, rowKey);
 
       log.info("Variable deleted successfully", {

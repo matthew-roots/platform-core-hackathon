@@ -8,7 +8,6 @@ import { DEFAULT_VARIABLE_PRECEDENCE } from "../dto/variable-scope.dto";
 
 import { AzureTableStorageClient } from "./azure-table-client.utils";
 import { VariableEncryption } from "./azure-encryption.utils";
-import { logger } from "@azure/identity";
 import { IsUUID } from "@/types/validations";
 
 // Internal type that includes id for tracking
@@ -34,47 +33,14 @@ export class VariablePrecedenceResolver {
   }
 
   /**
-   * Build scope suffix for RowKey based on variable scope
-   */
-  buildScopeSuffix(
-    scope: VariableScope,
-    workspaceId?: string,
-    projectId?: string,
-    flowId?: string,
-  ): string {
-    switch (scope) {
-      case "workspace":
-        return workspaceId ? workspaceId : "";
-      case "project":
-        return workspaceId && projectId ? `${workspaceId}.${projectId}` : "";
-      case "flow":
-        return workspaceId && projectId && flowId
-          ? `${workspaceId}.${projectId}.${flowId}`
-          : "";
-      default:
-        return "";
-    }
-  }
-
-  /**
    * Build complete RowKey for variables table
    */
   buildVariableRowKey(
-    tenantId: string,
     environmentId: string,
     scope: VariableScope,
     key: string,
-    workspaceId?: string,
-    projectId?: string,
-    flowId?: string,
   ): string {
-    const scopeSuffix = this.buildScopeSuffix(
-      scope,
-      workspaceId,
-      projectId,
-      flowId,
-    );
-    return `${tenantId}:${environmentId}:${scope}:${key}:${scopeSuffix}`;
+    return `${environmentId}:${scope}:${key}`;
   }
 
   /**
@@ -171,58 +137,40 @@ export class VariablePrecedenceResolver {
         environmentId,
         scope as VariableScope,
       );
-      logger.info("Variables retrieved", { environmentId, scope, variables });
+      log.debug("Variables retrieved", { environmentId, scope, variables });
       const resolved: ResolvedVariableWithId[] = [];
 
       for (const variable of variables) {
-        // Extract variable name from RowKey (format: "scope:key[:workspaceId[.:projectId[.flowId]]]")
-        const rowKeyParts =
-          typeof variable.RowKey === "string" ? variable.RowKey.split(":") : [];
-        if (rowKeyParts.length < 2) {
-          log.warn(
-            `Invalid RowKey format for variable: ${variable.RowKey}. Expected format 'scope:key[:id]'. Skipping variable.`,
-          );
-          continue;
-        }
+        // With simplified RowKey format: ${environmentId}:${scope}:${key}
+        // We filter based on the entity fields instead of RowKey parsing
 
         const variableName = variable.Key;
-        const scopeSuffix = this.buildScopeSuffix(
-          scope,
-          workspaceId,
-          projectId,
-          flowId,
-        ).substring(1);
-        log.info("Checking variable against scope", {
+        log.debug("Checking variable against scope", {
           variableName,
           scope,
-          scopeSuffix,
-          rowKeyParts,
+          workspaceId: variable.WorkspaceId,
+          projectId: variable.ProjectId,
+          flowId: variable.FlowId,
         });
 
         // Check if this variable matches the current scope context
-        if (
-          scope === "flow" &&
-          flowId &&
-          rowKeyParts.length >= 3 &&
-          rowKeyParts[4] !== scopeSuffix
-        ) {
-          continue; // Skip if flow-scoped but doesn't match flowId
+        // For scoped variables, we check if the stored IDs match the requested context
+        if (scope === "flow") {
+          if (workspaceId && projectId && flowId && `${workspaceId}/${projectId}/${flowId}` !== `${variable?.WorkspaceId}/${variable?.ProjectId}/${variable?.FlowId}`) {
+            continue;
+          }
         }
-        if (
-          scope === "project" &&
-          projectId &&
-          rowKeyParts.length >= 3 &&
-          rowKeyParts[4] !== scopeSuffix
-        ) {
-          continue; // Skip if project-scoped but doesn't match projectId
+
+        if (scope === "project") {
+          if (workspaceId && projectId && `${workspaceId}/${projectId}` !== `${variable?.WorkspaceId}/${variable?.ProjectId}`) {
+            continue;
+          }
         }
-        if (
-          scope === "workspace" &&
-          workspaceId &&
-          rowKeyParts.length >= 3 &&
-          rowKeyParts[4] !== scopeSuffix
-        ) {
-          continue; // Skip if workspace-scoped but doesn't match workspaceId
+
+        if (scope === "workspace") {
+          if (workspaceId && workspaceId !== variable?.WorkspaceId) {
+            continue; // Skip if workspace-scoped but doesn't match workspaceId
+          }
         }
 
         // Decrypt the value
@@ -230,13 +178,23 @@ export class VariablePrecedenceResolver {
           variable.ValueEnc || "",
         );
 
+        // Determine resolved scope ID based on the variable scope
+        let resolvedScopeId = variable.EnvironmentId;
+        if (scope === "workspace" && variable.WorkspaceId) {
+          resolvedScopeId = variable.WorkspaceId;
+        } else if (scope === "project" && variable.ProjectId) {
+          resolvedScopeId = variable.ProjectId;
+        } else if (scope === "flow" && variable.FlowId) {
+          resolvedScopeId = variable.FlowId;
+        }
+
         resolved.push({
           id: variable.VarId,
           name: variableName,
           resolvedValue: decryptedValue,
           resolvedScope: scope as VariableScope,
           isSecret: true,
-          resolvedScopeId: rowKeyParts[4] || variable.EnvironmentId,
+          resolvedScopeId,
         });
       }
 

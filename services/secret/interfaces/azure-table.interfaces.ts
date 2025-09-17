@@ -15,7 +15,7 @@ export interface EnvironmentEntity {
 
 export interface EnvVariableEntity {
   PartitionKey: string; // tenantId
-  RowKey: string; // "${tenantId}:${environmentId}:${scope}:${key}:${scopeSuffix}"
+  RowKey: string; // "${environmentId}:${scope}:${key}"
   VarId: string; // UUIDv7 for the variable
   TenantId: string; // tenantId for easier querying
   EnvironmentId: string; // environmentId for easier querying
