@@ -11,4 +11,5 @@ export {
   upsertVariable,
   listVariables,
   resolveVariables,
+  getVariableVersion,
 } from "./routes/variable.routes";

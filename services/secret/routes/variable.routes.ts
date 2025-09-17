@@ -4,6 +4,8 @@ import type { ResolveVariablesResponseDto } from "../dto/resolve-variables-respo
 import type { UpsertVariableRequestDto } from "../dto/upsert-variable.dto";
 import type { ListVariablesRequestDto } from "../dto/list-variables.dto";
 import type { VariableResponseDto } from "../dto/variable-response.dto";
+import type { VariableVersionResponseDto } from "../dto/variable-version-response.dto";
+import type { GetVariableVersionRequestDto } from "../dto/get-variable-version.dto";
 import type { PaginatedListResponse } from "@roots-ai/platform-types/responses";
 
 export const upsertVariable = api(
@@ -46,5 +48,17 @@ export const resolveVariables = api(
     flowId?: string;
   }): Promise<ResolveVariablesResponseDto> => {
     return await VariableController.resolveVariables(req);
+  },
+);
+
+export const getVariableVersion = api(
+  {
+    method: "GET",
+    path: "/environment/:environmentId/variable/:varId/version/:version",
+    auth: true,
+    expose: true,
+  },
+  async (req: GetVariableVersionRequestDto): Promise<VariableVersionResponseDto> => {
+    return await VariableController.getVariableVersion(req);
   },
 );

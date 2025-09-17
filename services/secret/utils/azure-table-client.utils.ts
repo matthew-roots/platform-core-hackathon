@@ -372,6 +372,7 @@ export class AzureTableStorageClient {
 
         if (existingVar) {
           log.debug("Existing variable found. Will update.", { key: existingVar.Key });
+          tableEntity.VarId = existingVar.VarId;
           tableEntity.CreatedAt = existingVar.CreatedAt;
           tableEntity.CreatedBy = existingVar.CreatedBy;
           tableEntity.UpdatedAt = new Date();
@@ -476,6 +477,48 @@ export class AzureTableStorageClient {
       throw new APIError(
         ErrCode.Internal,
         `Failed to get variable: ${error.message}`,
+      );
+    }
+  }
+
+  async getVariableByVarId(
+    tenantId: string,
+    varId: string,
+  ): Promise<EnvVariableEntity | null> {
+    try {
+      // Since we don't have a direct varId index, we need to query by PartitionKey and filter by VarId
+      const entities = this.variablesTable.listEntities<EnvVariableEntity>({
+        queryOptions: {
+          filter: odata`PartitionKey eq ${tenantId} and VarId eq ${varId}`,
+        },
+      });
+
+      // Should only find one variable with this varId
+      for await (const entity of entities) {
+        return {
+          ...entity,
+          PartitionKey: entity.partitionKey as string,
+          RowKey: entity.rowKey as string,
+          TenantId: entity.TenantId as string,
+          EnvironmentId: entity.EnvironmentId as string,
+          Key: entity.Key as string,
+          CreatedAt: entity.CreatedAt as Date,
+          CreatedBy: entity.CreatedBy as string,
+          UpdatedAt: entity.UpdatedAt as Date | undefined,
+          UpdatedBy: entity.UpdatedBy as string | undefined,
+        };
+      }
+
+      return null;
+    } catch (error: any) {
+      log.error("Error getting variable by varId", {
+        tenantId,
+        varId,
+        error: error.message,
+      });
+      throw new APIError(
+        ErrCode.Internal,
+        `Failed to get variable by varId: ${error.message}`,
       );
     }
   }
@@ -623,6 +666,37 @@ export class AzureTableStorageClient {
       throw new APIError(
         ErrCode.Internal,
         `Failed to delete variable: ${error.message}`,
+      );
+    }
+  }
+
+  async getVariableVersion(
+    tenantId: string,
+    varId: string,
+    version: number,
+  ): Promise<EnvVariableVersionEntity | null> {
+    try {
+      const rowKey = `${varId}:${version}`;
+      const entity = await this.variablesVersionsTable.getEntity<EnvVariableVersionEntity>(
+        tenantId,
+        rowKey,
+      );
+
+      return entity;
+    } catch (error: any) {
+      if (error?.statusCode === 404) {
+        return null;
+      }
+
+      log.error("Error getting variable version", {
+        tenantId,
+        varId,
+        version,
+        error: error.message,
+      });
+      throw new APIError(
+        ErrCode.Internal,
+        `Failed to get variable version: ${error.message}`,
       );
     }
   }

@@ -5,6 +5,8 @@ import type { ResolveVariablesRequestDto } from "../dto/resolve-variables.dto";
 import type { ResolveVariablesResponseDto } from "../dto/resolve-variables-response.dto";
 import type { ListVariablesRequestDto } from "../dto/list-variables.dto";
 import type { VariableResponseDto } from "../dto/variable-response.dto";
+import type { VariableVersionResponseDto } from "../dto/variable-version-response.dto";
+import type { GetVariableVersionRequestDto } from "../dto/get-variable-version.dto";
 import type { PaginatedListResponse } from "@roots-ai/platform-types/responses";
 import { paginatedResponse } from "@roots-ai/platform-libraries/utils/utils";
 import { PER_PAGE } from "@roots-ai/platform-libraries/constants/constants";
@@ -326,6 +328,109 @@ export class VariableController {
         error: e.message,
       });
       throw APIError.internal("Failed to resolve variables", e);
+    }
+  }
+
+  /**
+   * Get a specific version of a variable
+   */
+  static async getVariableVersion(
+    req: GetVariableVersionRequestDto,
+  ): Promise<VariableVersionResponseDto> {
+    try {
+      // Extract auth data for tenantId
+      const authData = getAuthDataOrThrow();
+      const tenantId = authData.tenantId;
+
+      // Initialize dependencies
+      const tableClient = new AzureTableStorageClient();
+
+      log.info("Getting variable version", {
+        environmentId: req.environmentId,
+        varId: req.varId,
+        version: req.version,
+      });
+
+      // Validate environment ID format and existence
+      await validateEnvironmentId(tenantId, req.environmentId, tableClient);
+
+      // Validate varId format (should be UUID)
+      validateIdField(req.varId, "varId");
+
+      // Validate version (should be positive integer)
+      if (!Number.isInteger(req.version) || req.version <= 0) {
+        throw APIError.invalidArgument(
+          "Version must be a positive integer",
+        );
+      }
+
+      // Get the variable version from version table
+      const versionEntity = await tableClient.getVariableVersion(
+        tenantId,
+        req.varId,
+        req.version,
+      );
+
+      if (!versionEntity) {
+        throw APIError.notFound(
+          `Variable version not found: ${req.varId} version ${req.version}`,
+        );
+      }
+
+      // Get the current variable metadata to include in response
+      const currentVariable = await tableClient.getVariableByVarId(
+        tenantId,
+        req.varId,
+      );
+
+      if (!currentVariable) {
+        throw APIError.notFound(`Variable not found: ${req.varId}`);
+      }
+
+      // Verify environment access
+      if (currentVariable.EnvironmentId !== req.environmentId) {
+        throw APIError.notFound(
+          `Variable ${req.varId} not found in environment ${req.environmentId}`,
+        );
+      }
+
+      // Decrypt the value
+      const decryptedValue = await VariableEncryption.decryptValue(
+        versionEntity.ValueEnc,
+      );
+
+      // Build response using current variable metadata with version value
+      const response: VariableVersionResponseDto = {
+        id: currentVariable.VarId,
+        scope: currentVariable.Scope,
+        key: currentVariable.Key,
+        workspaceId: currentVariable.WorkspaceId,
+        projectId: currentVariable.ProjectId,
+        flowId: currentVariable.FlowId,
+        version: versionEntity.Version,
+        success: true,
+        createdAt: currentVariable.CreatedAt,
+        createdBy: currentVariable.CreatedBy,
+        updatedAt: versionEntity.UpdatedAt || currentVariable.UpdatedAt,
+        updatedBy: versionEntity.UpdatedBy || currentVariable.UpdatedBy,
+        value: decryptedValue,
+      };
+
+      return response;
+    } catch (error) {
+      // Re-throw APIErrors (like validation errors) as-is
+      if (error instanceof APIError) {
+        throw error;
+      }
+
+      const e = error as Error;
+      log.error("Failed to get variable version", {
+        environmentId: req.environmentId,
+        varId: req.varId,
+        version: req.version,
+        error: e.message,
+      });
+      throw APIError.internal("Failed to get variable version", e);
     }
   }
 }
