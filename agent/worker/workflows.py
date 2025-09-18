@@ -1,3 +1,4 @@
+import asyncio
 from datetime import timedelta
 from typing import Any, Sequence
 
@@ -40,6 +41,7 @@ with workflow.unsafe.sandbox_unrestricted():
         handle_task_output,
         handle_task_export,
     )
+    from interfaces import PlatformWorkflowInput
 
 
 @workflow.defn
@@ -493,3 +495,100 @@ class DSLWorkflow:
         if task.then:
             self.logger.info(f"Executing `then` directive -> {task.then}")
             raise_directive(task.then)
+
+
+@workflow.defn
+class TriggerWorkflow:
+    @workflow.init
+    def __init__(self, input: PlatformWorkflowInput) -> None:
+        self.logger = workflow.logger
+
+    @workflow.run
+    async def run(self, input: PlatformWorkflowInput) -> dict:
+        # Retrieve routing rules from Trigger Management Service
+        trigger_source = input.event.source_type.value
+        trigger_rules = await workflow.execute_local_activity_method(
+            EncoreActivities.list_trigger_rules,
+            arg=trigger_source,
+            start_to_close_timeout=timedelta(minutes=1),
+        )
+        if not trigger_rules:
+            self.logger.info(
+                f"No trigger rules found for source type: {trigger_source}"
+            )
+            return {"data": []}
+
+        # Evaluate list of trigger rules
+        triggers = []
+        for trigger_rule in trigger_rules:
+            for matcher in trigger_rule.get("matchers", []):
+                # TODO: evaluate rules here, stop if a rule fails
+                pass
+            trigger = {
+                "workflow_id": trigger_rule.get("workflowId"),
+                "configuration_id": trigger_rule.get("configurationId"),
+                "tenant_id": trigger_rule.get("tenantId"),
+            }
+            triggers.append(trigger)
+
+        if not triggers:
+            self.logger.info("No matching trigger rules found.")
+            return {"data": []}
+
+        # For each trigger, execute the associated workflow
+        handles = []
+        for trigger in triggers:
+            flow_id = trigger.get("workflow_id")
+            config_id = trigger.get("configuration_id")
+            # fetch flow and config from encore
+            uuid_fut = workflow.execute_local_activity_method(
+                EncoreActivities.uuidgen_next,
+                start_to_close_timeout=timedelta(minutes=1),
+            )
+            flow_fut = workflow.execute_local_activity_method(
+                EncoreActivities.get_flow,
+                arg=flow_id,
+                start_to_close_timeout=timedelta(minutes=1),
+            )
+            futures = [uuid_fut, flow_fut]
+            if config_id:
+                config_fut = workflow.execute_local_activity_method(
+                    EncoreActivities.get_configuration,
+                    arg=config_id,
+                    start_to_close_timeout=timedelta(minutes=1),
+                )
+                futures.append(config_fut)
+
+            # gather and unpack results
+            uuid_results, flow_results, *config_results = await asyncio.gather(*futures)
+            workflow_json = flow_results.get("configuration", {})
+            variables = config_results[0].get("value", {}) if config_results else {}
+            id = str(uuid_results[0])
+
+            # prepare DSLInput
+            dsl_input = DSLInput(
+                workflow=Workflow.model_validate(workflow_json),
+                variables=variables,
+            )
+
+            # Trigger Customer/Tenant Workflow
+            handle = await workflow.start_child_workflow(
+                workflow=DSLWorkflow.run,
+                arg=dsl_input,
+                id=id,
+            )
+            handles.append(handle)
+
+            # Get status of Workflow run
+            # [handles] in the workflow context could not directly fetch status
+            # this could only be done via signals from the child workflow to update the parent
+            # or create an activity that would describe the workflow handle
+
+        # Step 4. Collect results and update billing/usage records
+        results = await asyncio.gather(*handles)
+
+        # could get results from the handle after awaiting
+        for handle in handles:
+            self.logger.info(f"Child workflow {handle.id} has state: {handle._state}")
+
+        return {"data": results}
