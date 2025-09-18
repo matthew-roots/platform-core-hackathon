@@ -22,6 +22,14 @@ class SourceType(str, Enum):
     HTTP_DIRECT = "HTTP_DIRECT"
 
 
+class MatchingRuleOperator(str, Enum):
+    EQUALS = "EQUALS"
+    CONTAINS = "CONTAINS"
+    REGEX = "REGEX"
+    STARTS_WITH = "STARTS_WITH"
+    ENDS_WITH = "ENDS_WITH"
+
+
 class Identity(BaseModel):
     type: str
     id: str
@@ -187,7 +195,7 @@ class UnifiedEventWrapper(Base):
 
 class MatchingRule(Base):
     field: str  # JSONPath expression (e.g., "$.data.resourceData.Subject")
-    operator: Literal["equals", "contains", "regex", "startsWith", "endsWith"]
+    operator: MatchingRuleOperator
     value: str
     case_sensitive: Optional[bool] = False
 

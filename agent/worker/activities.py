@@ -502,7 +502,7 @@ class EncoreActivities:
             endpoint="/trigger-rules",
             api_key=self.api_key,
             params={
-                "tenantId": tenant_id,
+                "tenantId": str(tenant_id),
                 "eventSource": event_source,
                 "enabled": "true",
             },
