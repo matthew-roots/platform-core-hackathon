@@ -1,7 +1,9 @@
 import asyncio
+import re
 from datetime import timedelta
 from typing import Any, Sequence
 
+import jsonpath
 from temporalio import workflow
 from temporalio.client import WorkflowExecutionStatus
 from temporalio.common import RawValue
@@ -41,7 +43,12 @@ with workflow.unsafe.sandbox_unrestricted():
         handle_task_output,
         handle_task_export,
     )
-    from interfaces import PlatformWorkflowInput
+    from interfaces import (
+        PlatformWorkflowInput,
+        MatchingRule,
+        TriggerEvents,
+        MatchingRuleOperator,
+    )
 
 
 @workflow.defn
@@ -497,6 +504,47 @@ class DSLWorkflow:
             raise_directive(task.then)
 
 
+# TODO: move to utils or own activity
+def evaluate_trigger_matchers(
+    matchers: list[MatchingRule | dict], context: TriggerEvents
+) -> bool:
+    for matcher in matchers:
+        if isinstance(matcher, dict):
+            matcher = MatchingRule.model_validate(matcher)
+
+        match_targets = jsonpath.findall(matcher.field, context.model_dump())
+        if not match_targets:
+            return False
+
+        match_target: str = match_targets[0]  # only get the 1st match
+        if not matcher.case_sensitive:
+            match_target = match_target.lower()
+            matcher.value = matcher.value.lower()
+
+        if matcher.operator == MatchingRuleOperator.EQUALS and (
+            match_target == matcher.value
+        ):
+            return True
+
+        elif matcher.operator == MatchingRuleOperator.CONTAINS and (
+            matcher.value in match_target
+        ):
+            return True
+        elif matcher.operator == MatchingRuleOperator.REGEX and re.match(
+            matcher.value, match_target
+        ):
+            return True
+        elif matcher.operator == MatchingRuleOperator.STARTS_WITH and (
+            match_target.startswith(matcher.value)
+        ):
+            return True
+        elif matcher.operator == MatchingRuleOperator.ENDS_WITH and (
+            match_target.endswith(matcher.value)
+        ):
+            return True
+    return False
+
+
 @workflow.defn
 class TriggerWorkflow:
     @workflow.init
@@ -521,10 +569,12 @@ class TriggerWorkflow:
 
         # Evaluate list of trigger rules
         triggers = []
+        match_context = input.event.original_event
         for trigger_rule in trigger_rules:
-            for matcher in trigger_rule.get("matchers", []):
-                # TODO: evaluate rules here, stop if a rule fails
-                pass
+            matchers = trigger_rule.get("matchers")
+            is_match = evaluate_trigger_matchers(matchers, match_context)
+            if not is_match:
+                continue
             trigger = {
                 "workflow_id": trigger_rule.get("workflowId"),
                 "configuration_id": trigger_rule.get("configurationId"),
