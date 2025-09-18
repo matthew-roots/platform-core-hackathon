@@ -8,6 +8,7 @@ from http import HTTPMethod
 from pathlib import Path
 from typing import Any, Callable
 from urllib.parse import urljoin
+from uuid import UUID
 
 from temporalio import activity, workflow
 from temporalio.client import Client
@@ -302,12 +303,13 @@ class DSLActivities:
         # Use EncoreActivities as normal python class, not temporal activity
         # which is fine since it is a single http call, and you can't call an activity inside another
         # if there are any request failures, the calling DSLActivities.task activity will be retried
-        async with aiohttp.ClientSession() as session:
-            encore = EncoreActivities(session)
-            resolved_secrets = await encore.secrets_resolve_variables()
         original_secrets = copy.deepcopy(state.secrets)
-        for key, _ in original_secrets.items():
-            state.secrets[key] = resolved_secrets.get(key)
+        if state.secrets:
+            async with aiohttp.ClientSession() as session:
+                encore = EncoreActivities(session)
+                resolved_secrets = await encore.secrets_resolve_variables()
+            for key, _ in original_secrets.items():
+                state.secrets[key] = resolved_secrets.get(key)
 
         try:
             # Pre-task actions
@@ -442,9 +444,10 @@ class EncoreActivities:
     async def secrets_resolve_variables(self, token: str = None) -> dict:
         """GET /environment/:environmentId/resolve"""
         params = {
-            "workspaceId": "",
-            "projectId": "",
-            "flowId": "",
+            # TODO: provide once given to worker
+            # "workspaceId": "",
+            # "projectId": "",
+            # "flowId": "",
         }
         results = await self.encore_request(
             method=HTTPMethod.GET,
@@ -453,9 +456,52 @@ class EncoreActivities:
             token=token,
             params=params,
         )
-        assert results.get("envId") == str(self.environment)
+        assert results.get("environmentId") == str(self.environment)
         # unpack results and return as key-value pairs {"name": "resolvedValue"}
         secrets = {}
         for _, var in results.get("resolved", {}).items():
             secrets[var.get("name")] = var.get("resolvedValue")
         return secrets
+
+    @activity.defn
+    async def uuidgen_next(self, count: int = 1) -> list[UUID]:
+        """GET /uuidgen/next"""
+        results = await self.encore_request(
+            method=HTTPMethod.GET,
+            endpoint="/uuidgen/next",
+            params={"count": count},
+        )
+        return results.get("uuids", [])
+
+    @activity.defn
+    async def get_flow(self, flow_id: UUID) -> dict:
+        """GET /flow/:flowId"""
+        result = await self.encore_request(
+            method=HTTPMethod.GET,
+            endpoint=f"/flow/{flow_id}",
+        )
+        return result.get("data", {})
+
+    @activity.defn
+    async def get_configuration(self, configuration_id: UUID) -> dict:
+        """GET /configuration/:id"""
+        result = await self.encore_request(
+            method=HTTPMethod.GET,
+            endpoint=f"/configuration/{configuration_id}",
+            api_key=self.api_key,
+        )
+        return result.get("data", {})
+
+    @activity.defn
+    async def list_trigger_rules(self, event_source: str) -> list:
+        """GET /trigger-rules"""
+        result = await self.encore_request(
+            method=HTTPMethod.GET,
+            endpoint="/trigger-rules",
+            api_key=self.api_key,
+            params={
+                "eventSource": event_source,
+                "enabled": "true",
+            },
+        )
+        return result.get("data", {})
