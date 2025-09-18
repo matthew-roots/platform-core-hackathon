@@ -4,6 +4,7 @@ import { CreateTriggerRuleDto } from "./dto/create-trigger-rule.dto";
 import { ListTriggerRulesDto } from "./dto/list-trigger-rules.dto";
 import { UpdateTriggerRuleDto } from "./dto/update-trigger-rule.dto";
 import { TriggerRuleResponseDto } from "./dto/trigger-rule-response.dto";
+import { GetByEventTypeDto } from "./dto/get-by-event-type.dto";
 import type {
   SingleResponse,
   PaginatedListResponse,
@@ -30,7 +31,7 @@ export const listTriggerRules = api<
  * Get trigger rules by event type
  */
 export const getTriggerRulesByEventType = api<
-  { eventSource: "GRAPH_MESSAGE" | "STORAGE_SFTP" | "HTTP_DIRECT"; eventType?: string },
+  GetByEventTypeDto,
   SingleResponse<TriggerRuleResponseDto[]>
 >(
   {
@@ -46,7 +47,7 @@ export const getTriggerRulesByEventType = api<
  * Get trigger rule by ID
  */
 export const getTriggerRule = api<
-  { id: string },
+  { tenantId?: string; id: string },
   SingleResponse<TriggerRuleResponseDto>
 >(
   {
@@ -93,7 +94,7 @@ export const updateTriggerRule = api<
 /**
  * Delete trigger rule by ID
  */
-export const deleteTriggerRule = api<{ id: string }, NoContentResponse>(
+export const deleteTriggerRule = api<{ tenantId?: string; id: string }, NoContentResponse>(
   {
     auth: true,
     expose: true,
@@ -107,7 +108,7 @@ export const deleteTriggerRule = api<{ id: string }, NoContentResponse>(
  * Toggle trigger rule status
  */
 export const toggleTriggerRuleStatus = api<
-  { id: string; enabled: boolean },
+  { tenantId?: string; id: string; enabled: boolean },
   SingleResponse<TriggerRuleResponseDto>
 >(
   {
