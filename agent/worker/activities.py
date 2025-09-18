@@ -425,14 +425,14 @@ class EncoreActivities:
 
     @activity.defn
     async def secrets_list_variables(self, token: str = None) -> dict:
-        """GET /environments/:environmentId/variables"""
+        """GET /environment/:environmentId/variables"""
         params = {
             "scope": "environment",
             "includeSecrets": "true",
         }
         variables = await self.encore_request(
             method=HTTPMethod.GET,
-            endpoint=f"/environments/{self.environment}/variables",
+            endpoint=f"/environment/{self.environment}/variables",
             api_key=self.api_key,
             token=token,
             params=params,
@@ -441,7 +441,7 @@ class EncoreActivities:
 
     @activity.defn
     async def secrets_resolve_variables(self, token: str = None) -> dict:
-        """GET /environments/:environmentId/resolve"""
+        """GET /environment/:environmentId/resolve"""
         params = {
             "workspaceId": "",
             "projectId": "",
@@ -449,7 +449,7 @@ class EncoreActivities:
         }
         results = await self.encore_request(
             method=HTTPMethod.GET,
-            endpoint=f"/environments/{self.environment}/resolve",
+            endpoint=f"/environment/{self.environment}/resolve",
             api_key=self.api_key,
             token=token,
             params=params,

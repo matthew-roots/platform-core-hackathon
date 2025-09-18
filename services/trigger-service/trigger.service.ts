@@ -11,7 +11,7 @@ import {
   TriggerRuleWhereInput,
   TriggerRuleOrderByWithRelationInput,
 } from "@/db/client/models";
-import { EventSource } from "@/db/client";
+import { EventSource } from "@/db/client/enums";
 
 const mapToResponseDto = (rule: any): TriggerRuleResponseDto => {
   return {
