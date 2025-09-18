@@ -8,6 +8,7 @@ from http import HTTPMethod
 from pathlib import Path
 from typing import Any, Callable
 from urllib.parse import urljoin
+from uuid import UUID
 
 from temporalio import activity, workflow
 from temporalio.client import Client
@@ -459,3 +460,13 @@ class EncoreActivities:
         for _, var in results.get("resolved", {}).items():
             secrets[var.get("name")] = var.get("resolvedValue")
         return secrets
+
+    @activity.defn
+    async def uuidgen_next(self, count: int = 1) -> list[UUID]:
+        """GET /uuidgen/next"""
+        results = await self.encore_request(
+            method=HTTPMethod.GET,
+            endpoint="/uuidgen/next",
+            params={"count": count},
+        )
+        return results.get("uuids", [])
