@@ -3,11 +3,22 @@
   "compilerOptions": {
     "baseUrl": ".",
     "paths": {
-      "~encore/*": ["./encore.gen/*"],
-      "!tests/*": ["../tests/*"],
-      "@/*": ["./*"],
-      "@roots-ai/platform-types/*": ["./types/*", "../types/*"],
-      "@roots-ai/platform-libraries/*": ["../libraries/*"]
+      "~encore/*": [
+        "./encore.gen/*"
+      ],
+      "!tests/*": [
+        "../tests/*"
+      ],
+      "@/*": [
+        "./*"
+      ],
+      "@roots-ai/platform-types/*": [
+        "./types/*",
+        "../types/*"
+      ],
+      "@roots-ai/platform-libraries/*": [
+        "../libraries/*"
+      ]
     }
   },
   "include": [
