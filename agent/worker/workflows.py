@@ -512,37 +512,44 @@ def evaluate_trigger_matchers(
         if isinstance(matcher, dict):
             matcher = MatchingRule.model_validate(matcher)
 
+        # extract target field value using jsonpath
         match_targets = jsonpath.findall(matcher.field, context.model_dump())
         if not match_targets:
             return False
 
         match_target: str = match_targets[0]  # only get the 1st match
+
+        # handle case sensitivity
         if not matcher.case_sensitive:
             match_target = match_target.lower()
             matcher.value = matcher.value.lower()
 
+        # if rule matches, continue to next rule
+        # if any rule does not match, return False
         if matcher.operator == MatchingRuleOperator.EQUALS and (
             match_target == matcher.value
         ):
-            return True
-
+            continue
         elif matcher.operator == MatchingRuleOperator.CONTAINS and (
             matcher.value in match_target
         ):
-            return True
+            continue
         elif matcher.operator == MatchingRuleOperator.REGEX and re.match(
             matcher.value, match_target
         ):
-            return True
+            continue
         elif matcher.operator == MatchingRuleOperator.STARTS_WITH and (
             match_target.startswith(matcher.value)
         ):
-            return True
+            continue
         elif matcher.operator == MatchingRuleOperator.ENDS_WITH and (
             match_target.endswith(matcher.value)
         ):
-            return True
-    return False
+            continue
+        return False
+
+    # if reached this point, all rules have either matched or no rules to evaluate
+    return True
 
 
 @workflow.defn
