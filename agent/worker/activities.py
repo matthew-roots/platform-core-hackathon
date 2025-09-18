@@ -491,3 +491,17 @@ class EncoreActivities:
             api_key=self.api_key,
         )
         return result.get("data", {})
+
+    @activity.defn
+    async def list_trigger_rules(self, event_source: str) -> list:
+        """GET /trigger-rules"""
+        result = await self.encore_request(
+            method=HTTPMethod.GET,
+            endpoint="/trigger-rules",
+            api_key=self.api_key,
+            params={
+                "eventSource": event_source,
+                "enabled": "true",
+            },
+        )
+        return result.get("data", {})
