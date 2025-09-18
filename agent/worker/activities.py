@@ -464,7 +464,7 @@ class EncoreActivities:
         return secrets
 
     @activity.defn
-    async def uuidgen_next(self, count: int = 1) -> list[UUID]:
+    async def uuidgen_next(self, count: int = 1) -> list[UUID | str]:
         """GET /uuidgen/next"""
         results = await self.encore_request(
             method=HTTPMethod.GET,
@@ -474,7 +474,7 @@ class EncoreActivities:
         return results.get("uuids", [])
 
     @activity.defn
-    async def get_flow(self, flow_id: UUID) -> dict:
+    async def get_flow(self, flow_id: UUID | str) -> dict:
         """GET /flow/:flowId"""
         result = await self.encore_request(
             method=HTTPMethod.GET,
@@ -483,7 +483,7 @@ class EncoreActivities:
         return result.get("data", {})
 
     @activity.defn
-    async def get_configuration(self, configuration_id: UUID) -> dict:
+    async def get_configuration(self, configuration_id: UUID | str) -> dict:
         """GET /configuration/:id"""
         result = await self.encore_request(
             method=HTTPMethod.GET,
@@ -493,13 +493,16 @@ class EncoreActivities:
         return result.get("data", {})
 
     @activity.defn
-    async def list_trigger_rules(self, event_source: str) -> list:
+    async def list_trigger_rules(
+        self, tenant_id: UUID | str, event_source: str
+    ) -> list:
         """GET /trigger-rules"""
         result = await self.encore_request(
             method=HTTPMethod.GET,
             endpoint="/trigger-rules",
             api_key=self.api_key,
             params={
+                "tenantId": tenant_id,
                 "eventSource": event_source,
                 "enabled": "true",
             },

@@ -507,9 +507,10 @@ class TriggerWorkflow:
     async def run(self, input: PlatformWorkflowInput) -> dict:
         # Retrieve routing rules from Trigger Management Service
         trigger_source = input.event.source_type.value
+        tenant_id = input.tenant_id
         trigger_rules = await workflow.execute_local_activity_method(
             EncoreActivities.list_trigger_rules,
-            arg=trigger_source,
+            args=[tenant_id, trigger_source],
             start_to_close_timeout=timedelta(minutes=1),
         )
         if not trigger_rules:
