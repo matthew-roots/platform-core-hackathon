@@ -99,3 +99,15 @@ export const workItemsEntity: Entity = {
   ],
   public: true,
 } as const;
+
+export const environmentEntity: Entity = {
+  scope: "environment",
+  actions: ["list", "create", "read", "update", "delete"],
+  public: true,
+} as const;
+
+export const variableEntity: Entity = {
+  scope: "variable",
+  actions: ["upsert", "list", "resolve"],
+  public: true,
+} as const;
