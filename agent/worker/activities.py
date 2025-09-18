@@ -470,3 +470,21 @@ class EncoreActivities:
             params={"count": count},
         )
         return results.get("uuids", [])
+
+    @activity.defn
+    async def get_flow(self, flow_id: UUID) -> dict:
+        """GET /flow/:flowId"""
+        result = await self.encore_request(
+            method=HTTPMethod.GET,
+            endpoint=f"/flow/{flow_id}",
+        )
+        return result.get("data", {})
+
+    @activity.defn
+    async def get_configuration(self, configuration_id: UUID) -> dict:
+        """GET /configuration/:id"""
+        result = await self.encore_request(
+            method=HTTPMethod.GET,
+            endpoint=f"/configuration/{configuration_id}",
+        )
+        return result.get("data", {})
