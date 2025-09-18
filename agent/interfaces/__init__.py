@@ -17,9 +17,9 @@ def to_camel_case(string: str) -> str:
 
 
 class SourceType(str, Enum):
-    GRAPH_MESSAGE = "graph-message"
-    STORAGE_BLOB = "storage-blob"
-    HTTP_DIRECT = "http-direct"
+    GRAPH_MESSAGE = "GRAPH_MESSAGE"
+    STORAGE_BLOB = "STORAGE_BLOB"
+    HTTP_DIRECT = "HTTP_DIRECT"
 
 
 class Identity(BaseModel):
