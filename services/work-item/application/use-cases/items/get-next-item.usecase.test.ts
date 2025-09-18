@@ -1,7 +1,10 @@
 import { describe, it, expect, vi, beforeEach, Mock } from "vitest";
 import { GetNextItemUseCase } from "./get-next-item.usecase";
 import { ItemService } from "@/work-item/domain/services/item.service";
-import { createTestItem, createGetNextItemTestData } from "@/work-item/tests/fixtures/item.fixtures";
+import {
+  createTestItem,
+  createGetNextItemTestData,
+} from "@/work-item/tests/fixtures/item.fixtures";
 import { TEST_UUIDS } from "!tests/utils/uuid-helpers";
 import { APIError } from "encore.dev/api";
 
@@ -52,7 +55,7 @@ describe("GetNextItemUseCase", () => {
 
       await expect(useCase.execute(filters, userId)).rejects.toThrow(APIError);
       await expect(useCase.execute(filters, userId)).rejects.toThrow(
-        "No available items found matching the criteria"
+        "No available items found matching the criteria",
       );
     });
 
@@ -219,7 +222,9 @@ describe("GetNextItemUseCase", () => {
       };
       const userId = TEST_UUIDS.USER_1;
 
-      (mockItemService.findNextItem as Mock).mockResolvedValue(highPriorityItem);
+      (mockItemService.findNextItem as Mock).mockResolvedValue(
+        highPriorityItem,
+      );
 
       const result = await useCase.execute(filters, userId);
 
@@ -300,7 +305,7 @@ describe("GetNextItemUseCase", () => {
       (mockItemService.findNextItem as Mock).mockRejectedValue(error);
 
       await expect(useCase.execute(filters, userId)).rejects.toThrow(
-        "Database connection failed"
+        "Database connection failed",
       );
     });
 

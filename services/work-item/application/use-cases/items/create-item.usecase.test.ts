@@ -1,7 +1,10 @@
 import { describe, it, expect, vi, beforeEach, Mock } from "vitest";
 import { CreateItemUseCase } from "./create-item.usecase";
 import { ItemService } from "@/work-item/domain/services/item.service";
-import { createTestItem, createTestItemInput } from "@/work-item/tests/fixtures/item.fixtures";
+import {
+  createTestItem,
+  createTestItemInput,
+} from "@/work-item/tests/fixtures/item.fixtures";
 import { TEST_UUIDS } from "!tests/utils/uuid-helpers";
 
 describe("CreateItemUseCase", () => {
@@ -20,11 +23,11 @@ describe("CreateItemUseCase", () => {
     it("should create a new item with valid input", async () => {
       const input = createTestItemInput();
       const expectedItem = createTestItem();
-      
+
       (mockItemService.createItem as Mock).mockResolvedValue(expectedItem);
-      
+
       const result = await useCase.execute(input);
-      
+
       expect(mockItemService.createItem).toHaveBeenCalledWith(input);
       expect(result).toEqual(expectedItem);
     });
@@ -42,11 +45,11 @@ describe("CreateItemUseCase", () => {
         priority: undefined,
       });
       const expectedItem = createTestItem();
-      
+
       (mockItemService.createItem as Mock).mockResolvedValue(expectedItem);
-      
+
       const result = await useCase.execute(input);
-      
+
       expect(mockItemService.createItem).toHaveBeenCalledWith(input);
       expect(result).toEqual(expectedItem);
     });
@@ -62,11 +65,11 @@ describe("CreateItemUseCase", () => {
         nextReviewDate: new Date("2024-12-31"),
       });
       const expectedItem = createTestItem(input);
-      
+
       (mockItemService.createItem as Mock).mockResolvedValue(expectedItem);
-      
+
       const result = await useCase.execute(input);
-      
+
       expect(mockItemService.createItem).toHaveBeenCalledWith(input);
       expect(result).toEqual(expectedItem);
     });
@@ -80,11 +83,11 @@ describe("CreateItemUseCase", () => {
         tenantId: input.tenantId,
         projectId: input.projectId,
       });
-      
+
       (mockItemService.createItem as Mock).mockResolvedValue(expectedItem);
-      
+
       const result = await useCase.execute(input);
-      
+
       expect(mockItemService.createItem).toHaveBeenCalledWith(input);
       expect(result.tenantId).toBe(input.tenantId);
       expect(result.projectId).toBe(input.projectId);
@@ -93,20 +96,24 @@ describe("CreateItemUseCase", () => {
     it("should propagate service errors", async () => {
       const input = createTestItemInput();
       const error = new Error("Database connection failed");
-      
+
       (mockItemService.createItem as Mock).mockRejectedValue(error);
-      
-      await expect(useCase.execute(input)).rejects.toThrow("Database connection failed");
+
+      await expect(useCase.execute(input)).rejects.toThrow(
+        "Database connection failed",
+      );
       expect(mockItemService.createItem).toHaveBeenCalledWith(input);
     });
 
     it("should handle domain-specific errors", async () => {
       const input = createTestItemInput();
       const domainError = new Error("Invalid status transition");
-      
+
       (mockItemService.createItem as Mock).mockRejectedValue(domainError);
-      
-      await expect(useCase.execute(input)).rejects.toThrow("Invalid status transition");
+
+      await expect(useCase.execute(input)).rejects.toThrow(
+        "Invalid status transition",
+      );
     });
 
     it("should handle complex data structures", async () => {
@@ -127,14 +134,14 @@ describe("CreateItemUseCase", () => {
           field4: ["array", "of", "values"],
         },
       };
-      
+
       const input = createTestItemInput({ data: complexData });
       const expectedItem = createTestItem({ data: complexData });
-      
+
       (mockItemService.createItem as Mock).mockResolvedValue(expectedItem);
-      
+
       const result = await useCase.execute(input);
-      
+
       expect(result.data).toEqual(complexData);
     });
 
@@ -149,11 +156,11 @@ describe("CreateItemUseCase", () => {
         nextReviewDate: null,
         assignedTo: TEST_UUIDS.USER_1, // Service may set defaults
       });
-      
+
       (mockItemService.createItem as Mock).mockResolvedValue(expectedItem);
-      
+
       const result = await useCase.execute(input);
-      
+
       expect(mockItemService.createItem).toHaveBeenCalledWith(input);
       expect(result).toEqual(expectedItem);
     });

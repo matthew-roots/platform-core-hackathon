@@ -1,4 +1,5 @@
 {
+  "editor.defaultFormatter": "biomejs.biome",
   "[markdown]": {
     "editor.defaultFormatter": "DavidAnson.vscode-markdownlint",
     "editor.rulers": [
@@ -15,21 +16,16 @@
     "editor.defaultFormatter": "tamasfe.even-better-toml"
   },
   "coverage-gutters.coverageBaseDir": "coverage/**",
-  "coverage-gutters.coverageFileNames": [
-    "cobertura-coverage.xml"
-  ],
+  "coverage-gutters.coverageFileNames": ["cobertura-coverage.xml"],
   "coverage-gutters.showGutterCoverage": false,
   "coverage-gutters.showLineCoverage": true,
   "editor.codeActionsOnSave": {
     "source.fixAll.biome": "explicit"
   },
-  "editor.defaultFormatter": "biomejs.biome",
   "editor.formatOnSave": true,
   "makefile.configureOnOpen": false,
   "python.testing.cwd": "${workspaceFolder}/agent",
-  "python.testing.pytestArgs": [
-    "."
-  ],
+  "python.testing.pytestArgs": ["."],
   "python.testing.pytestEnabled": true,
   "python.testing.unittestEnabled": false,
   "typescript.tsdk": "node_modules\\typescript\\lib",
@@ -55,9 +51,6 @@
     "titleBar.activeForeground": "#e7e7e7",
     "titleBar.inactiveBackground": "#32166099",
     "titleBar.inactiveForeground": "#e7e7e799"
-  },
-  "[jsonc]": {
-    "editor.defaultFormatter": "vscode.json-language-features"
   },
   "chat.mcp.access": "all"
 }

@@ -20,9 +20,11 @@ export abstract class DomainError extends Error {
 export class ItemNotFoundError extends DomainError {
   constructor(
     public readonly itemId: string,
-    public readonly tenantId?: string
+    public readonly tenantId?: string,
   ) {
-    super(`Item with ID ${itemId} not found${tenantId ? ` in tenant ${tenantId}` : ''}`);
+    super(
+      `Item with ID ${itemId} not found${tenantId ? ` in tenant ${tenantId}` : ""}`,
+    );
   }
 }
 
@@ -32,9 +34,9 @@ export class ItemNotFoundError extends DomainError {
 export class ItemAlreadyExistsError extends DomainError {
   constructor(
     public readonly itemId: string,
-    public readonly field?: string
+    public readonly field?: string,
   ) {
-    super(`Item with ${field || 'ID'} ${itemId} already exists`);
+    super(`Item with ${field || "ID"} ${itemId} already exists`);
   }
 }
 
@@ -44,7 +46,7 @@ export class ItemAlreadyExistsError extends DomainError {
 export class ConcurrencyError extends DomainError {
   constructor(
     public readonly itemId: string,
-    public readonly operation: string
+    public readonly operation: string,
   ) {
     super(`Concurrency conflict on item ${itemId} during ${operation}`);
   }
@@ -56,9 +58,9 @@ export class ConcurrencyError extends DomainError {
 export class BusinessRuleViolationError extends DomainError {
   constructor(
     public readonly rule: string,
-    public readonly details?: string
+    public readonly details?: string,
   ) {
-    super(`Business rule violation: ${rule}${details ? ` - ${details}` : ''}`);
+    super(`Business rule violation: ${rule}${details ? ` - ${details}` : ""}`);
   }
 }
 
@@ -69,7 +71,7 @@ export class ValidationError extends DomainError {
   constructor(
     public readonly field: string,
     public readonly constraint: string,
-    public readonly value?: any
+    public readonly value?: any,
   ) {
     super(`Validation failed for field '${field}': ${constraint}`);
   }
@@ -81,7 +83,7 @@ export class ValidationError extends DomainError {
 export class ItemLockedError extends DomainError {
   constructor(
     public readonly itemId: string,
-    public readonly lockedBy: string
+    public readonly lockedBy: string,
   ) {
     super(`Item ${itemId} is locked by ${lockedBy}`);
   }
@@ -94,9 +96,11 @@ export class TagOperationError extends DomainError {
   constructor(
     public readonly operation: string,
     public readonly tagName: string,
-    public readonly reason: string
+    public readonly reason: string,
   ) {
-    super(`Tag operation '${operation}' failed for tag '${tagName}': ${reason}`);
+    super(
+      `Tag operation '${operation}' failed for tag '${tagName}': ${reason}`,
+    );
   }
 }
 
@@ -106,8 +110,10 @@ export class TagOperationError extends DomainError {
 export class RepositoryError extends DomainError {
   constructor(
     public readonly operation: string,
-    public readonly cause?: Error
+    public readonly cause?: Error,
   ) {
-    super(`Repository operation '${operation}' failed: ${cause?.message || 'Unknown error'}`);
+    super(
+      `Repository operation '${operation}' failed: ${cause?.message || "Unknown error"}`,
+    );
   }
 }
