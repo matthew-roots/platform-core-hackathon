@@ -1,6 +1,6 @@
 import type { Role } from "@roots-ai/platform-types/role";
 import { PermissionResponseDto } from "@/permission/dto/permission-response.dto";
-import { OmitMetadata, tenantId } from "@roots-ai/platform-types/base-models";
+import { OmitMetadata } from "@roots-ai/platform-types/base-models";
 
 export interface RoleResponseDto {
   id: Role["id"];

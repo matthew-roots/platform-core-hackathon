@@ -3,7 +3,7 @@ import { appMeta } from "encore.dev";
 import type { Config } from "@roots-ai/platform-types/config";
 
 const environment = appMeta().environment;
-const environmentName = environment.name;
+// const environmentName = environment.name;
 
 log.info("[config] Loading config for environment:", environment);
 
