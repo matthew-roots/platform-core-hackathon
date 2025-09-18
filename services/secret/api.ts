@@ -2,14 +2,14 @@
 export {
   createEnvironment,
   listEnvironments,
+  getEnvironment,
+  updateEnvironment,
+  deleteEnvironment,
 } from "./routes/environment.routes";
 
 export {
   upsertVariable,
   listVariables,
   resolveVariables,
+  getVariableVersion,
 } from "./routes/variable.routes";
-
-export {
-  healthCheck,
-} from "./routes/health.routes";
