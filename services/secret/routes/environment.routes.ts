@@ -1,17 +1,15 @@
 import { api } from "encore.dev/api";
 import { EnvironmentController } from "../controllers/environment.controller";
-import type {
-  CreateEnvironmentRequestDto,
-  UpdateEnvironmentRequestDto,
-  ListEnvironmentsRequestDto,
-  EnvironmentResponseDto,
-} from "../dto/api-types.dto";
+import type { CreateEnvironmentRequestDto } from "../dto/create-environment.dto";
+import type { UpdateEnvironmentRequestDto } from "../dto/update-environment.dto";
+import type { ListEnvironmentsRequestDto } from "../dto/list-environments.dto";
+import type { EnvironmentResponseDto } from "../dto/environment-response.dto";
 import type { PaginatedListResponse } from "@roots-ai/platform-types/responses";
 
 export const createEnvironment = api(
   {
     method: "POST",
-    path: "/environments",
+    path: "/environment",
     auth: true,
     expose: true,
   },
@@ -25,7 +23,7 @@ export const createEnvironment = api(
 export const listEnvironments = api(
   {
     method: "GET",
-    path: "/environments",
+    path: "/environment",
     auth: true,
     expose: true,
   },
@@ -44,7 +42,7 @@ export const getEnvironment = api(
     expose: true,
     auth: true,
     method: "GET",
-    path: "/environments/:environmentId",
+    path: "/environment/:environmentId",
   },
   async ({
     environmentId,
@@ -63,7 +61,7 @@ export const updateEnvironment = api(
     expose: true,
     auth: true,
     method: "PUT",
-    path: "/environments/:environmentId",
+    path: "/environment/:environmentId",
   },
   async (
     req: UpdateEnvironmentRequestDto & { environmentId: string },
@@ -84,7 +82,7 @@ export const deleteEnvironment = api(
     expose: true,
     auth: true,
     method: "DELETE",
-    path: "/environments/:environmentId",
+    path: "/environment/:environmentId",
   },
   async ({ environmentId }: { environmentId: string }): Promise<void> => {
     await EnvironmentController.deleteEnvironment(environmentId);
