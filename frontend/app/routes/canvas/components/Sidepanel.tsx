@@ -2,7 +2,9 @@ import { useState } from "react";
 import {
   ChevronDown,
   ChevronRight,
+  ChevronLeft,
   Plus,
+  Menu01,
   Zap,
   Database01,
   GitBranch01,
@@ -94,14 +96,31 @@ export function Sidepanel({ isOpen, onToggle, onNodeAdd }: SidepanelProps) {
         />
       )}
 
-      {/* Sidepanel */}
+      {/* Collapsed Sidebar */}
+      {!isOpen && (
+        <div
+          className="fixed top-16 left-0 bg-white border-r-2 border-gray-200 z-40 flex flex-col items-center w-16"
+          style={{ height: "calc(100vh - 4rem)" }}
+        >
+          <button
+            onClick={onToggle}
+            className="p-2 hover:bg-gray-100 rounded-md transition-colors mt-3"
+            title="Open Node Library"
+          >
+            <Menu01 className="h-5 w-5 text-gray-600" />
+          </button>
+        </div>
+      )}
+
+      {/* Main Sidepanel */}
       <div
         className={`
-          fixed top-0 left-0 h-full bg-white shadow-lg z-[9998] 
+          fixed top-16 left-0 bg-white z-40 
           transition-transform duration-300 ease-in-out
           ${isOpen ? "translate-x-0" : "-translate-x-full"}
-          w-80 border-r border-gray-200 flex flex-col pt-16
+          w-80 border-r-2 border-gray-200 flex flex-col
         `}
+        style={{ height: "calc(100vh - 4rem)" }}
       >
         {/* Header */}
         <div className="flex items-center justify-between p-4 border-b border-gray-200">
@@ -119,7 +138,7 @@ export function Sidepanel({ isOpen, onToggle, onNodeAdd }: SidepanelProps) {
               onClick={onToggle}
               className="p-1 hover:bg-gray-100 rounded"
             >
-              <ChevronRight className="h-4 w-4 text-gray-600" />
+              <ChevronLeft className="h-4 w-4 text-gray-600" />
             </button>
           </div>
         </div>
@@ -165,16 +184,6 @@ export function Sidepanel({ isOpen, onToggle, onNodeAdd }: SidepanelProps) {
           ))}
         </div>
       </div>
-
-      {/* Toggle Button */}
-      {!isOpen && (
-        <button
-          onClick={onToggle}
-          className="fixed top-20 left-4 z-[9999] p-2 bg-white rounded-md shadow-md border border-gray-200 hover:bg-gray-50 transition-colors"
-        >
-          <Plus className="h-5 w-5 text-gray-600" />
-        </button>
-      )}
     </>
   );
 }
