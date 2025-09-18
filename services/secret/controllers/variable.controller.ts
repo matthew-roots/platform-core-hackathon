@@ -1,14 +1,12 @@
 import { APIError } from "encore.dev/api";
 import log from "encore.dev/log";
-import type {
-  ResolveVariablesRequestDto,
-  ResolveVariablesResponseDto,
-  VariableScope,
-} from "../dto/variable-resolution.dto";
-import type {
-  ListVariablesRequestDto,
-  VariableResponseDto,
-} from "../dto/api-types.dto";
+import type { UpsertVariableRequestDto } from "../dto/upsert-variable.dto";
+import type { ResolveVariablesRequestDto } from "../dto/resolve-variables.dto";
+import type { ResolveVariablesResponseDto } from "../dto/resolve-variables-response.dto";
+import type { ListVariablesRequestDto } from "../dto/list-variables.dto";
+import type { VariableResponseDto } from "../dto/variable-response.dto";
+import type { VariableVersionResponseDto } from "../dto/variable-version-response.dto";
+import type { GetVariableVersionRequestDto } from "../dto/get-variable-version.dto";
 import type { PaginatedListResponse } from "@roots-ai/platform-types/responses";
 import { paginatedResponse } from "@roots-ai/platform-libraries/utils/utils";
 import { PER_PAGE } from "@roots-ai/platform-libraries/constants/constants";
@@ -17,6 +15,7 @@ import { AzureTableStorageClient } from "../utils/azure-table-client.utils";
 import { VariablePrecedenceResolver } from "../utils/variable-precedence.utils";
 import { VariableEncryption } from "../utils/azure-encryption.utils";
 import { IdGenerator } from "../utils/id-generator.utils";
+import { getAuthDataOrThrow } from "@/auth/utils/check-access";
 import {
   validateEnvironmentId,
   validateVariableKey,
@@ -27,20 +26,16 @@ export class VariableController {
   /**
    * Create or update an environment variable
    */
-  static async upsertVariable(req: {
-    environmentId: string;
-    scope: VariableScope;
-    key: string;
-    value: string;
-    workspaceId?: string;
-    projectId?: string;
-    flowId?: string;
-    createdBy: string;
-  }): Promise<VariableResponseDto> {
+  static async upsertVariable(
+    req: UpsertVariableRequestDto,
+  ): Promise<VariableResponseDto> {
     try {
+      // Extract auth data for tenantId
+      const authData = getAuthDataOrThrow();
+      const tenantId = authData.tenantId;
+
       // Initialize dependencies
       const tableClient = new AzureTableStorageClient();
-      const precedenceResolver = new VariablePrecedenceResolver();
 
       log.info("Upserting variable", {
         environmentId: req.environmentId,
@@ -49,7 +44,7 @@ export class VariableController {
       });
 
       // Validate environment ID format and existence
-      await validateEnvironmentId(req.environmentId, tableClient);
+      await validateEnvironmentId(tenantId, req.environmentId, tableClient);
 
       // Validate variable key format
       validateVariableKey(req.key);
@@ -106,26 +101,24 @@ export class VariableController {
       // Encrypt the variable value
       const encryptedValue = await VariableEncryption.encryptValue(req.value);
 
-      // Create the variable entity
-      const scopeSuffix = precedenceResolver.buildScopeSuffix(
-        req.scope,
-        req.workspaceId,
-        req.projectId,
-        req.flowId,
-      );
-
+      // Create the variable entity with simplified RowKey format
       const variable: EnvVariableEntity = {
-        PartitionKey: req.environmentId,
-        RowKey: `${req.scope}:${req.key}${scopeSuffix}`,
+        PartitionKey: tenantId,
+        RowKey: `${req.environmentId}:${req.scope}:${req.key}`,
+        TenantId: tenantId,
+        EnvironmentId: req.environmentId,
         VarId: IdGenerator.generateId(),
         Scope: req.scope,
+        Key: req.key,
         WorkspaceId: req.workspaceId,
         ProjectId: req.projectId,
         FlowId: req.flowId,
         ValueEnc: encryptedValue,
         Version: 1,
-        CreatedBy: req.createdBy,
+        CreatedBy: authData.userID,
         CreatedAt: new Date(),
+        UpdatedBy: authData.userID,
+        UpdatedAt: new Date(),
       };
 
       const result = await tableClient.upsertVariable(variable);
@@ -137,13 +130,16 @@ export class VariableController {
       });
 
       return {
-        varId: result.VarId,
+        id: result.VarId,
         scope: result.Scope,
         key: req.key,
         workspaceId: result.WorkspaceId,
         projectId: result.ProjectId,
         flowId: result.FlowId,
         createdBy: result.CreatedBy,
+        createdAt: result.CreatedAt,
+        updatedAt: result?.UpdatedAt || null,
+        updatedBy: result?.UpdatedBy || null,
         success: true,
         version: result.Version,
       };
@@ -170,6 +166,10 @@ export class VariableController {
     req: ListVariablesRequestDto,
   ): Promise<PaginatedListResponse<VariableResponseDto>> {
     try {
+      // Extract auth data for tenantId
+      const authData = getAuthDataOrThrow();
+      const tenantId = authData.tenantId;
+
       // Initialize table client
       const tableClient = new AzureTableStorageClient();
 
@@ -184,9 +184,10 @@ export class VariableController {
       });
 
       // Validate environment ID format and existence
-      await validateEnvironmentId(req.environmentId, tableClient);
+      await validateEnvironmentId(tenantId, req.environmentId, tableClient);
 
       const result = await tableClient.listVariablesPaginated(
+        tenantId,
         req.environmentId,
         req.scope,
         page,
@@ -196,15 +197,17 @@ export class VariableController {
       // Transform to VariableResponseDto objects
       const variables = result.variables.map(
         (variable): VariableResponseDto => {
-          const key = variable.RowKey.split(":")[1];
           return {
-            varId: variable.VarId,
+            id: variable.VarId,
             scope: variable.Scope,
-            key,
+            key: variable.Key,
             workspaceId: variable.WorkspaceId,
             projectId: variable.ProjectId,
             flowId: variable.FlowId,
             createdBy: variable.CreatedBy,
+            createdAt: variable.CreatedAt,
+            updatedAt: variable?.UpdatedAt || null,
+            updatedBy: variable?.UpdatedBy || null,
             success: true,
             version: variable.Version,
           };
@@ -248,6 +251,10 @@ export class VariableController {
     flowId?: string;
   }): Promise<ResolveVariablesResponseDto> {
     try {
+      // Extract auth data for tenantId
+      const authData = getAuthDataOrThrow();
+      const tenantId = authData.tenantId;
+
       // Initialize dependencies
       const tableClient = new AzureTableStorageClient();
       const precedenceResolver = new VariablePrecedenceResolver();
@@ -260,7 +267,7 @@ export class VariableController {
       });
 
       // Validate environment ID format and existence
-      await validateEnvironmentId(req.environmentId, tableClient);
+      await validateEnvironmentId(tenantId, req.environmentId, tableClient);
 
       // Validate hierarchical requirements for IDs
       if (req.flowId) {
@@ -294,6 +301,7 @@ export class VariableController {
       }
 
       const request: ResolveVariablesRequestDto = {
+        tenantId,
         environmentId: req.environmentId,
         workspaceId: req.workspaceId,
         projectId: req.projectId,
@@ -304,7 +312,7 @@ export class VariableController {
 
       log.info("Variables resolved successfully", {
         environmentId: req.environmentId,
-        envId: response.envId,
+        responseEnvironmentId: response.environmentId,
       });
 
       return response;
@@ -320,6 +328,109 @@ export class VariableController {
         error: e.message,
       });
       throw APIError.internal("Failed to resolve variables", e);
+    }
+  }
+
+  /**
+   * Get a specific version of a variable
+   */
+  static async getVariableVersion(
+    req: GetVariableVersionRequestDto,
+  ): Promise<VariableVersionResponseDto> {
+    try {
+      // Extract auth data for tenantId
+      const authData = getAuthDataOrThrow();
+      const tenantId = authData.tenantId;
+
+      // Initialize dependencies
+      const tableClient = new AzureTableStorageClient();
+
+      log.info("Getting variable version", {
+        environmentId: req.environmentId,
+        varId: req.varId,
+        version: req.version,
+      });
+
+      // Validate environment ID format and existence
+      await validateEnvironmentId(tenantId, req.environmentId, tableClient);
+
+      // Validate varId format (should be UUID)
+      validateIdField(req.varId, "varId");
+
+      // Validate version (should be positive integer)
+      if (!Number.isInteger(req.version) || req.version <= 0) {
+        throw APIError.invalidArgument(
+          "Version must be a positive integer",
+        );
+      }
+
+      // Get the variable version from version table
+      const versionEntity = await tableClient.getVariableVersion(
+        tenantId,
+        req.varId,
+        req.version,
+      );
+
+      if (!versionEntity) {
+        throw APIError.notFound(
+          `Variable version not found: ${req.varId} version ${req.version}`,
+        );
+      }
+
+      // Get the current variable metadata to include in response
+      const currentVariable = await tableClient.getVariableByVarId(
+        tenantId,
+        req.varId,
+      );
+
+      if (!currentVariable) {
+        throw APIError.notFound(`Variable not found: ${req.varId}`);
+      }
+
+      // Verify environment access
+      if (currentVariable.EnvironmentId !== req.environmentId) {
+        throw APIError.notFound(
+          `Variable ${req.varId} not found in environment ${req.environmentId}`,
+        );
+      }
+
+      // Decrypt the value
+      const decryptedValue = await VariableEncryption.decryptValue(
+        versionEntity.ValueEnc,
+      );
+
+      // Build response using current variable metadata with version value
+      const response: VariableVersionResponseDto = {
+        id: currentVariable.VarId,
+        scope: currentVariable.Scope,
+        key: currentVariable.Key,
+        workspaceId: currentVariable.WorkspaceId,
+        projectId: currentVariable.ProjectId,
+        flowId: currentVariable.FlowId,
+        version: versionEntity.Version,
+        success: true,
+        createdAt: currentVariable.CreatedAt,
+        createdBy: currentVariable.CreatedBy,
+        updatedAt: versionEntity.UpdatedAt || currentVariable.UpdatedAt,
+        updatedBy: versionEntity.UpdatedBy || currentVariable.UpdatedBy,
+        value: decryptedValue,
+      };
+
+      return response;
+    } catch (error) {
+      // Re-throw APIErrors (like validation errors) as-is
+      if (error instanceof APIError) {
+        throw error;
+      }
+
+      const e = error as Error;
+      log.error("Failed to get variable version", {
+        environmentId: req.environmentId,
+        varId: req.varId,
+        version: req.version,
+        error: e.message,
+      });
+      throw APIError.internal("Failed to get variable version", e);
     }
   }
 }

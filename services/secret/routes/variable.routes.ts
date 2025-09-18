@@ -1,17 +1,17 @@
 import { api } from "encore.dev/api";
 import { VariableController } from "../controllers/variable.controller";
-import type { ResolveVariablesResponseDto } from "../dto/variable-resolution.dto";
-import type {
-  UpsertVariableRequestDto,
-  ListVariablesRequestDto,
-  VariableResponseDto,
-} from "../dto/api-types.dto";
+import type { ResolveVariablesResponseDto } from "../dto/resolve-variables-response.dto";
+import type { UpsertVariableRequestDto } from "../dto/upsert-variable.dto";
+import type { ListVariablesRequestDto } from "../dto/list-variables.dto";
+import type { VariableResponseDto } from "../dto/variable-response.dto";
+import type { VariableVersionResponseDto } from "../dto/variable-version-response.dto";
+import type { GetVariableVersionRequestDto } from "../dto/get-variable-version.dto";
 import type { PaginatedListResponse } from "@roots-ai/platform-types/responses";
 
 export const upsertVariable = api(
   {
     method: "PUT",
-    path: "/environments/:environmentId/variables",
+    path: "/environment/:environmentId/variable",
     auth: true,
     expose: true,
   },
@@ -23,7 +23,7 @@ export const upsertVariable = api(
 export const listVariables = api(
   {
     method: "GET",
-    path: "/environments/:environmentId/variables",
+    path: "/environment/:environmentId/variables",
     auth: true,
     expose: true,
   },
@@ -37,7 +37,7 @@ export const listVariables = api(
 export const resolveVariables = api(
   {
     method: "GET",
-    path: "/environments/:environmentId/resolve",
+    path: "/environment/:environmentId/resolve",
     auth: true,
     expose: true,
   },
@@ -48,5 +48,17 @@ export const resolveVariables = api(
     flowId?: string;
   }): Promise<ResolveVariablesResponseDto> => {
     return await VariableController.resolveVariables(req);
+  },
+);
+
+export const getVariableVersion = api(
+  {
+    method: "GET",
+    path: "/environment/:environmentId/variable/:varId/version/:version",
+    auth: true,
+    expose: true,
+  },
+  async (req: GetVariableVersionRequestDto): Promise<VariableVersionResponseDto> => {
+    return await VariableController.getVariableVersion(req);
   },
 );
