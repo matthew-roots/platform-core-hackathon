@@ -11,17 +11,16 @@ import pytest
 import yaml
 import asyncio
 from pathlib import Path
-agent_root = Path(__file__).parent.parent.parent
-sys.path.insert(0, str(agent_root))
 from uuid import uuid4
 from temporalio.testing import WorkflowEnvironment
 from temporalio.worker import Worker
-
 from dsl.models import Workflow
 from dsl.classes import DSLInput
 from worker.workflows import DSLWorkflow
 from worker.activities import DSLActivities
 
+agent_root = Path(__file__).parent.parent.parent
+sys.path.insert(0, str(agent_root))
 
 class TestAgentWorkflowIntegration:
     """Integration tests for the complete Agent workflow."""
