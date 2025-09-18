@@ -152,17 +152,9 @@ export default function Canvas() {
   }, [handleNodeDoubleClick]);
 
   return (
-    <div className="w-full h-screen relative">
-      <Sidepanel
-        isOpen={sidepanelOpen}
-        onToggle={handleSidepanelToggle}
-        onNodeAdd={handleNodeAdd}
-      />
-      <div
-        className={`w-full h-full transition-all duration-300 ${
-          sidepanelOpen ? "ml-80" : "ml-0"
-        } ${!sidepanelOpen ? "pl-16" : ""}`}
-      >
+    <div className="w-full h-full relative overflow-hidden">
+      {/* Canvas - full area */}
+      <div className="w-full h-full overflow-hidden">
         <ReactFlow
           nodes={nodes}
           edges={edges}
@@ -171,14 +163,44 @@ export default function Canvas() {
           onConnect={onConnect}
           nodeTypes={enhancedNodeTypes}
           fitView
-          className="bg-gray-50"
+          className="bg-gray-50 w-full h-full"
         >
           <DebugControls />
-          <Controls />
-          {/* <MiniMap /> */}
+          <Controls
+            className="border-2 border-gray-200 rounded-lg bg-white shadow-lg"
+            style={{
+              right: "20px",
+              top: "20px",
+              left: "auto",
+              bottom: "auto",
+              overflow: "visible",
+              boxSizing: "content-box",
+              padding: "2px",
+            }}
+          />
+          <MiniMap
+            className="border-2 border-gray-200 rounded-lg bg-white shadow-lg"
+            style={{
+              right: "20px",
+              bottom: "20px",
+              left: "auto",
+              overflow: "visible",
+              boxSizing: "content-box",
+              padding: "2px",
+            }}
+          />
           <Background variant={BackgroundVariant.Dots} gap={20} size={1} />
         </ReactFlow>
       </div>
+
+      {/* Sidebar overlays on top */}
+      <Sidepanel
+        isOpen={sidepanelOpen}
+        onToggle={handleSidepanelToggle}
+        onNodeAdd={handleNodeAdd}
+      />
+
+      {/* Modal */}
       <StepConfigurationModal
         isOpen={modalState.isOpen}
         onClose={handleModalClose}
