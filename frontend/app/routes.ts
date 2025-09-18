@@ -7,7 +7,7 @@ import {
 
 export default [
   layout("routes/_layout.tsx", [
-    index("routes/_index.tsx"),
+    index("routes/dashboard/route.tsx"), // Default to dashboard instead of _index
     route("canvas", "routes/canvas/route.tsx"),
     route("dashboard", "routes/dashboard/route.tsx"),
     route("analytics", "routes/analytics/route.tsx"),
