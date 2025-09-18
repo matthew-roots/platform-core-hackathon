@@ -5,15 +5,20 @@
 
 import { api } from "encore.dev/api";
 import log from "encore.dev/log";
-import { ProcessRequestDto, ProcessResponseDto, ProcessStreamChunkDto, CurrentWorkflowStateDto } from "../dto";
-import { workflow } from "~encore/clients";
+import {
+  ProcessRequestDto,
+  ProcessResponseDto,
+  ProcessStreamChunkDto,
+  // CurrentWorkflowStateDto
+} from "../dto";
+// import { workflow } from "~encore/clients";
 import { getAuthData } from "~encore/auth";
-import { 
-  handleError, 
-  validateRequired, 
-  validateString, 
-  validateSessionId, 
-  validateTenantId, 
+import {
+  // handleError, 
+  validateRequired,
+  validateString,
+  validateSessionId,
+  validateTenantId,
   validateUserId,
   sanitizeInput,
 } from "../middleware/error.middleware";
@@ -53,10 +58,10 @@ export const processRequest = api(
       if (!authData) {
         throw new Error("Authentication required");
       }
-      
+
       // Log auth data for debugging
       log.debug("Auth data received", { authData });
-      
+
       // Validate required fields
       validateRequired(request.session_id, "session_id");
       validateRequired(request.tenant_id, "tenant_id");
@@ -150,7 +155,7 @@ export const processRequest = api(
     } catch (err) {
       statusCode = err instanceof Error && 'status' in err ? (err as any).status : 500;
       error = err instanceof Error ? err.message : String(err);
-      
+
       log.error("Error processing intelligence request", {
         error,
         sessionId: request?.session_id,
@@ -206,10 +211,10 @@ export const processStreamingRequest = api.streamOut<ProcessRequestDto, ProcessS
       if (!authData) {
         throw new Error("Authentication required");
       }
-      
+
       // Log auth data for debugging
       log.debug("Auth data received for streaming request", { authData });
-      
+
       // Validate required fields
       validateRequired(request.session_id, "session_id");
       validateRequired(request.tenant_id, "tenant_id");
@@ -302,13 +307,13 @@ export const processStreamingRequest = api.streamOut<ProcessRequestDto, ProcessS
             baseVersion: request.context?.currentWorkflow?.versionInfo?.currentVersion,
             targetVersion: request.context?.currentWorkflow?.versionInfo ? request.context.currentWorkflow.versionInfo.currentVersion + 1 : 1,
             changeType: request.context?.refinementContext?.isIncremental ? 'refine' : 'regenerate',
-            preservedElements: request.context?.refinementContext?.preserveElements,
+            preservedElements: request.context?.refinementContext?.preserveElements, // TODO
             modifiedElements: chunk.workflowRevision?.changes || [],
           } : undefined),
         };
 
         await stream.send(enhancedChunk);
-        
+
         // Log progress for debugging
         if (chunk.finished) {
           finalChunk = enhancedChunk;
@@ -341,10 +346,10 @@ export const processStreamingRequest = api.streamOut<ProcessRequestDto, ProcessS
             last_response: finalChunk.content,
           },
         });
-        log.info("Updated session context after streaming", { 
-          sessionId, 
+        log.info("Updated session context after streaming", {
+          sessionId,
           newStep: finalChunk.conversation_context.step,
-          intent: finalChunk.conversation_context.intent 
+          intent: finalChunk.conversation_context.intent
         });
       }
 
@@ -354,7 +359,7 @@ export const processStreamingRequest = api.streamOut<ProcessRequestDto, ProcessS
     } catch (err) {
       statusCode = err instanceof Error && 'status' in err ? (err as any).status : 500;
       error = err instanceof Error ? err.message : String(err);
-      
+
       log.error("Error processing streaming intelligence request", {
         error,
         sessionId: request?.session_id,
@@ -368,16 +373,16 @@ export const processStreamingRequest = api.streamOut<ProcessRequestDto, ProcessS
           content: 'I apologize, but I encountered an issue processing your request. Could you please try rephrasing your question or provide more specific details?',
           finished: true,
           action: 'error',
-          conversation_context: {
+          conversationContext: {
             step: 'error',
             intent: 'unknown',
             confidence: 0.1,
           },
-          ready_to_deploy: false,
+          readyToDeploy: false,
           finishReason: 'error',
           processingTime: Date.now() - startTime,
         };
-        
+
         await stream.send(errorChunk);
         await stream.close();
       } catch (streamError) {

@@ -40,7 +40,7 @@ class EncoreStreamingClient {
   ): Promise<void> {
     return new Promise((resolve, reject) => {
       const endpoint = '/intelligence/process/stream';
-      
+
       // Method 1: Query parameters approach (most reliable for Encore)
       const queryParams = new URLSearchParams();
       Object.entries(request).forEach(([key, value]) => {
@@ -48,11 +48,11 @@ class EncoreStreamingClient {
           queryParams.append(key, typeof value === 'object' ? JSON.stringify(value) : String(value));
         }
       });
-      
+
       const wsUrl = `${this.config.baseUrl}${endpoint}?${queryParams.toString()}`;
-      
+
       console.log('🔌 Connecting to:', wsUrl);
-      
+
       const ws = new WebSocket(wsUrl, {
         headers: {
           'X-API-Key': this.config.apiKey,
@@ -80,12 +80,12 @@ class EncoreStreamingClient {
         try {
           const chunk: ProcessStreamChunkDto = JSON.parse(data.toString());
           chunks.push(chunk);
-          
+
           console.log('📦 Chunk received:', {
-            delta: chunk.delta?.substring(0, 100) + (chunk.delta?.length > 100 ? '...' : ''),
+            delta: chunk.delta?.substring(0, 100) + ((chunk.delta?.length ?? 0) > 100 ? '...' : ''),
             finished: chunk.finished,
             action: chunk.action,
-            confidence: chunk.conversation_context?.confidence
+            confidence: chunk.conversationContext?.confidence
           });
 
           // Call chunk handler
@@ -97,7 +97,7 @@ class EncoreStreamingClient {
             ws.close();
             resolve();
           }
-        } catch (error) {
+        } catch (error: any) {
           const parseError = new Error(`Failed to parse chunk: ${error.message}`);
           options.onError?.(parseError);
           reject(parseError);
@@ -107,7 +107,7 @@ class EncoreStreamingClient {
       ws.on('close', (code, reason) => {
         clearTimeout(connectionTimeout);
         console.log(`🔌 Connection closed: ${code} - ${reason?.toString() || 'No reason'}`);
-        
+
         if (code !== 1000 && !chunks.some(c => c.finished)) {
           reject(new Error(`Connection closed unexpectedly: ${code}`));
         }
@@ -116,7 +116,7 @@ class EncoreStreamingClient {
       ws.on('error', (error) => {
         clearTimeout(connectionTimeout);
         console.error('❌ WebSocket error:', error.message);
-        
+
         // Enhanced error handling
         if (error.message.includes('401')) {
           reject(new Error('Authentication failed. Check API key.'));
@@ -168,20 +168,20 @@ class EncoreStreamingClient {
 
       while (true) {
         const { done, value } = await reader.read();
-        
+
         if (done) break;
 
         const chunkText = decoder.decode(value);
-        
+
         try {
           // Parse potential JSON chunks (line-delimited)
           const lines = chunkText.split('\n').filter(line => line.trim());
-          
+
           for (const line of lines) {
             if (line.trim()) {
               const chunk: ProcessStreamChunkDto = JSON.parse(line);
               options.onChunk?.(chunk);
-              
+
               if (chunk.finished) {
                 options.onComplete?.(chunk);
                 return;
@@ -228,44 +228,44 @@ async function main() {
 
   try {
     console.log('🚀 Starting streaming request...\n');
-    
+
     await client.streamProcessRequest(request, {
       onConnect: () => {
         console.log('🎉 Connected to streaming endpoint');
       },
-      
+
       onChunk: (chunk) => {
         if (chunk.delta) {
           fullContent += chunk.delta;
           process.stdout.write(chunk.delta);
         }
-        
+
         if (chunk.action) {
           console.log(`\n🎯 Action: ${chunk.action}`);
         }
-        
-        if (chunk.conversation_context?.confidence) {
-          console.log(`📊 Confidence: ${chunk.conversation_context.confidence}`);
+
+        if (chunk.conversationContext?.confidence) {
+          console.log(`📊 Confidence: ${chunk.conversationContext.confidence}`);
         }
       },
-      
+
       onComplete: (finalChunk) => {
         console.log('\n\n✅ Streaming completed!');
         console.log('📋 Summary:');
         console.log(`- Action: ${finalChunk.action}`);
-        console.log(`- Ready to deploy: ${finalChunk.ready_to_deploy}`);
+        console.log(`- Ready to deploy: ${finalChunk.readyToDeploy}`);
         console.log(`- Processing time: ${finalChunk.processingTime}ms`);
         console.log(`- Total content length: ${fullContent.length} characters`);
       },
-      
-      onError: (error) => {
+
+      onError: (error: Error) => {
         console.error('❌ Streaming error:', error.message);
       }
     });
-    
-  } catch (error) {
+
+  } catch (error: any) {
     console.error('❌ Failed to stream:', error.message);
-    
+
     // Fallback to HTTP
     console.log('\n🔄 Trying HTTP fallback...');
     try {
@@ -273,7 +273,7 @@ async function main() {
         onChunk: (chunk) => console.log('📦 HTTP chunk:', chunk),
         onComplete: (chunk) => console.log('✅ HTTP streaming completed:', chunk)
       });
-    } catch (httpError) {
+    } catch (httpError: any) {
       console.error('❌ HTTP fallback also failed:', httpError.message);
     }
   }
@@ -284,4 +284,4 @@ if (require.main === module) {
   main().catch(console.error);
 }
 
-export { EncoreStreamingClient, StreamingClientConfig, StreamingOptions };
+export { EncoreStreamingClient, type StreamingClientConfig, type StreamingOptions };

@@ -57,7 +57,7 @@ export default function App() {
           <Outlet />
         </FeatureFlagProvider>
       </ThemeProvider>
-      <ReactQueryDevtools initialIsOpen={false} />
+      {/* <ReactQueryDevtools initialIsOpen={false} /> */}
     </QueryClientProvider>
   );
 }

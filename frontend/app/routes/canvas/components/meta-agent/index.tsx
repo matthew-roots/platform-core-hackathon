@@ -3,6 +3,7 @@ import { ChatSidebar } from "./chat/ChatSidebar";
 import { useIntelligenceStream } from "./hooks/useIntelligenceStream";
 import { useProgressiveWorkflow } from "./hooks/useProgressiveWorkflow";
 import { AgentIcon } from "@/components/foundation/agent-icon";
+import "./styles/index.css";
 
 // const DEFAULT_CONFIG = {
 //   // Don't specify apiUrl - let it use the current host for proxy to work
@@ -17,9 +18,9 @@ import { AgentIcon } from "@/components/foundation/agent-icon";
 
 const DEFAULT_CONFIG = {
   // Don't specify apiUrl - let it use the current host for proxy to work
-  tenantId: "00000000-2355-4527-9c31-4e5e5c779033",
+  tenantId: "00000000-ad77-4eeb-83c9-c76a06be1187",
   userId: "00000000-0000-4000-8000-000000000000",
-  apiKey: "B9_tEyEDfIT59c6AQ1SQrPmtQWKA8CYs-OMaHcOGc9Y",
+  apiKey: "6hbg1KrvgzQUPqrKbB23u3U_wEk6bM0kKkewJ85qseg",
 };
 
 interface ErrorBoundaryState {
@@ -188,7 +189,7 @@ function MetaAgent() {
   return (
     <ErrorBoundary>
       {isOpen ? (
-        <div className="w-full md:w-[400px] h-64 md:h-[900px] flex-shrink-0 order-2 md:order-1 absolute bottom-[50px] right-0">
+        <div className="w-full md:w-[500px] h-64 md:h-[900px] flex-shrink-0 order-2 md:order-1 absolute bottom-7 right-7 rounded-3xl">
           <ChatSidebar
             messages={messages}
             isConnected={isConnected}
@@ -197,14 +198,14 @@ function MetaAgent() {
             sessionId={sessionId}
             onSendMessage={sendMessage}
             onClearChat={clearChat}
-            className="h-full"
+            className="h-full agent-window-shadow"
             handleToggleOpen={handleToggleOpen}
           />
         </div>
       ) : (
         <div
           onClick={handleToggleOpen}
-          className="absolute bottom-[200px] right-0 cursor-pointer"
+          className="absolute bottom-3 right-3 cursor-pointer"
         >
           <AgentIcon />
         </div>

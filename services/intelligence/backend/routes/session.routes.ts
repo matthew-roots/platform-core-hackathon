@@ -7,9 +7,9 @@ import { api } from "encore.dev/api";
 import log from "encore.dev/log";
 import { SessionInfoResponseDto } from "../dto";
 import { requireAuth, validateSessionOwnership } from "../middleware/auth.middleware";
-import { 
-  handleError, 
-  validateRequired, 
+import {
+  handleError,
+  // validateRequired,
   validateSessionId,
 } from "../middleware/error.middleware";
 import { SessionService } from "../services/session.service";
@@ -37,7 +37,7 @@ export const getSessionInfo = api(
     try {
       // Authenticate user
       const authContext = requireAuth();
-      
+
       // Validate session ID
       const validatedSessionId = validateSessionId(sessionId);
 
@@ -49,7 +49,7 @@ export const getSessionInfo = api(
 
       // Get session from store
       const session = await sessionService.getSession(validatedSessionId);
-      
+
       if (!session) {
         log.warn("Session not found", { sessionId: validatedSessionId });
         throw new Error("Session not found");
@@ -80,7 +80,7 @@ export const getSessionInfo = api(
     } catch (err) {
       statusCode = err instanceof Error && 'status' in err ? (err as any).status : 500;
       error = err instanceof Error ? err.message : String(err);
-      
+
       log.error("Error getting session info", {
         error,
         sessionId,
@@ -125,7 +125,7 @@ export const clearSession = api(
     try {
       // Authenticate user
       const authContext = requireAuth();
-      
+
       // Validate session ID
       const validatedSessionId = validateSessionId(sessionId);
 
@@ -137,14 +137,14 @@ export const clearSession = api(
 
       // Get session first to validate ownership
       const session = await sessionService.getSession(validatedSessionId);
-      
+
       if (session) {
         // Validate ownership
         validateSessionOwnership(authContext, session.user_id, session.tenant_id);
-        
+
         // Delete the session
         await sessionService.deleteSession(validatedSessionId);
-        
+
         log.info("Session cleared successfully", {
           userId: authContext.userId,
           sessionId: validatedSessionId,
@@ -164,7 +164,7 @@ export const clearSession = api(
     } catch (err) {
       statusCode = err instanceof Error && 'status' in err ? (err as any).status : 500;
       error = err instanceof Error ? err.message : String(err);
-      
+
       log.error("Error clearing session", {
         error,
         sessionId,
@@ -214,7 +214,7 @@ export const updateSessionContext = api(
     try {
       // Authenticate user
       const authContext = requireAuth();
-      
+
       // Validate session ID
       const validatedSessionId = validateSessionId(request.sessionId);
 
@@ -228,7 +228,7 @@ export const updateSessionContext = api(
 
       // Get session first to validate ownership
       const session = await sessionService.getSession(validatedSessionId);
-      
+
       if (!session) {
         log.warn("Session not found for update", { sessionId: validatedSessionId });
         throw new Error("Session not found");
@@ -239,7 +239,7 @@ export const updateSessionContext = api(
 
       // Prepare updates
       const updates: any = {};
-      
+
       if (request.context) {
         updates.context = {
           ...session.context,
@@ -249,7 +249,7 @@ export const updateSessionContext = api(
 
       // Update session
       const updatedSession = await sessionService.updateSession(validatedSessionId, updates);
-      
+
       if (!updatedSession) {
         throw new Error("Failed to update session");
       }
@@ -275,7 +275,7 @@ export const updateSessionContext = api(
     } catch (err) {
       statusCode = err instanceof Error && 'status' in err ? (err as any).status : 500;
       error = err instanceof Error ? err.message : String(err);
-      
+
       log.error("Error updating session context", {
         error,
         sessionId: request?.sessionId,
@@ -328,7 +328,7 @@ export const listUserSessions = api(
     try {
       // Authenticate user
       const authContext = requireAuth();
-      
+
       const limit = request.limit || 50;
       const statusFilter = request.status;
 
@@ -341,10 +341,10 @@ export const listUserSessions = api(
 
       // In a real implementation, this would query the session store
       // For now, we'll return mock data showing the expected structure
-      
+
       // Get active session count
       const activeCount = await sessionService.getActiveSessionCount();
-      
+
       // Mock session data (in real implementation, fetch from store)
       const sessions: SessionInfoResponseDto[] = [
         {
@@ -374,7 +374,7 @@ export const listUserSessions = api(
       ];
 
       // Filter by status if provided
-      const filteredSessions = statusFilter 
+      const filteredSessions = statusFilter
         ? sessions.filter(s => s.status === statusFilter)
         : sessions;
 
@@ -400,7 +400,7 @@ export const listUserSessions = api(
     } catch (err) {
       statusCode = err instanceof Error && 'status' in err ? (err as any).status : 500;
       error = err instanceof Error ? err.message : String(err);
-      
+
       log.error("Error listing user sessions", {
         error,
         processingTime: Date.now() - startTime,
@@ -474,7 +474,7 @@ export const cleanupSessions = api(
     } catch (err) {
       statusCode = err instanceof Error && 'status' in err ? (err as any).status : 500;
       error = err instanceof Error ? err.message : String(err);
-      
+
       log.error("Error during session cleanup", {
         error,
         processingTime: Date.now() - startTime,

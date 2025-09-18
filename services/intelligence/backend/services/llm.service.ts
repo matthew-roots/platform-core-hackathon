@@ -67,6 +67,7 @@ export interface LLMServiceStreamResponse {
   stream: AsyncIterableIterator<LLMServiceStreamChunk>;
   model: string;
   provider: 'anthropic' | 'openai';
+  content: string; // TODO
   metadata: {
     requestId: string;
     fromCache: boolean;
@@ -113,7 +114,7 @@ export class LLMService {
     if (request.stream) {
       return this.generateStreamingCompletion(request);
     }
-    
+
     return this.generateNonStreamingCompletion(request);
   }
 
@@ -128,13 +129,13 @@ export class LLMService {
       // Check cache first
       const cacheKey = request.cacheKey || this.generateCacheKey(request);
       const cached = this.cache.get(cacheKey);
-      
+
       if (cached) {
-        log.debug('LLM response served from cache', { 
-          cacheKey, 
-          sessionId: request.sessionId 
+        log.debug('LLM response served from cache', {
+          cacheKey,
+          sessionId: request.sessionId
         });
-        
+
         return {
           ...cached,
           metadata: {
@@ -164,7 +165,7 @@ export class LLMService {
       };
 
       const llmResponse = await this.llmClient.generateCompletion(llmRequest) as LLMResponse;
-      
+
       // Calculate cost
       const estimatedCost = this.calculateCost(llmResponse);
       this.totalCost += estimatedCost;
@@ -223,18 +224,18 @@ export class LLMService {
   async generateStreamingCompletion(request: LLMServiceRequest): Promise<LLMServiceStreamResponse> {
     const startTime = Date.now();
     this.streamingRequestCount++;
-    
+
     try {
       // Check cache first - for streaming, we only serve cached final results as non-streaming
       const cacheKey = request.cacheKey || this.generateCacheKey(request);
       const cached = this.cache.get(cacheKey);
-      
+
       if (cached) {
-        log.debug('LLM streaming response served from cache as complete response', { 
-          cacheKey, 
-          sessionId: request.sessionId 
+        log.debug('LLM streaming response served from cache as complete response', {
+          cacheKey,
+          sessionId: request.sessionId
         });
-        
+
         // Convert cached response to streaming format with single complete chunk
         const metadata = {
           requestId: cached.metadata.requestId,
@@ -284,7 +285,7 @@ export class LLMService {
       };
 
       const llmStreamResponse = await this.llmClient.generateStreamingCompletion(llmRequest);
-      
+
       // Track final response for caching and cost calculation
       let finalContent = '';
       let inputTokens = 0;
@@ -306,7 +307,7 @@ export class LLMService {
         try {
           for await (const chunk of llmStreamResponse.stream) {
             finalContent = chunk.content;
-            
+
             // Estimate tokens for final chunk if it's finished
             if (chunk.finished) {
               const tokenEstimate = TokenCounter.estimateTokens(finalContent);
@@ -314,7 +315,7 @@ export class LLMService {
               outputTokens = tokenEstimate.tokens;
               totalTokens = inputTokens + outputTokens;
               finalFinishReason = chunk.finishReason || 'unknown';
-              
+
               // Calculate estimated cost
               estimatedCost = self.calculateCostFromTokens(
                 inputTokens,
@@ -425,10 +426,10 @@ export class LLMService {
       const structuredRequest = { ...request, prompt: structuredPrompt };
 
       const response = await this.generateNonStreamingCompletion(structuredRequest);
-      
+
       // Parse JSON response
       const parsed = this.parseJsonResponse<T>(response.content);
-      
+
       return {
         data: parsed.data,
         confidence: parsed.confidence,
@@ -437,7 +438,7 @@ export class LLMService {
       };
     } catch (error) {
       if (error instanceof LLMError) throw error;
-      
+
       throw new LLMError(
         LLM_ERRORS.INVALID_REQUEST,
         `Failed to generate structured response: ${error instanceof Error ? error.message : String(error)}`,
@@ -461,7 +462,7 @@ export class LLMService {
       const structuredRequest = { ...request, prompt: structuredPrompt, stream: true };
 
       const streamResponse = await this.generateStreamingCompletion(structuredRequest);
-      
+
       let accumulatedContent = '';
       let latestParsed: T | null = null;
       let confidence = 0;
@@ -470,7 +471,7 @@ export class LLMService {
       const structuredStreamIterator = async function* () {
         for await (const chunk of streamResponse.stream) {
           accumulatedContent = chunk.content;
-          
+
           // Try to parse JSON on each chunk if we have content
           if (chunk.content && chunk.content.trim()) {
             try {
@@ -539,14 +540,14 @@ export class LLMService {
           }
         }
       };
-      
+
       return {
         stream: structuredStreamIterator(),
         metadata: streamResponse.metadata,
       };
     } catch (error) {
       if (error instanceof LLMError) throw error;
-      
+
       throw new LLMError(
         LLM_ERRORS.INVALID_REQUEST,
         `Failed to generate structured streaming response: ${error instanceof Error ? error.message : String(error)}`,
@@ -566,7 +567,7 @@ export class LLMService {
     options: Partial<LLMServiceRequest> = {}
   ): Promise<LLMServiceResponse | LLMServiceStreamResponse> {
     const template = this.getTemplatePrompt(templateType, context);
-    
+
     const request: LLMServiceRequest = {
       prompt: template,
       systemPrompt: PromptTemplates.getSystemPrompt(),
@@ -588,7 +589,7 @@ export class LLMService {
     options: Partial<LLMServiceRequest> = {}
   ): Promise<LLMServiceStreamResponse> {
     const template = this.getTemplatePrompt(templateType, context);
-    
+
     const request: LLMServiceRequest = {
       prompt: template,
       systemPrompt: PromptTemplates.getSystemPrompt(),
@@ -613,12 +614,12 @@ export class LLMService {
 
     for (let i = 0; i < requests.length; i += batchSize) {
       const batch = requests.slice(i, i + batchSize);
-      
-      const batchPromises = batch.map(request => 
+
+      const batchPromises = batch.map(request =>
         this.generateNonStreamingCompletion(request).catch(error => {
-          log.error('Batch request failed', { 
-            index: i + batch.indexOf(request), 
-            error: error instanceof Error ? error.message : String(error) 
+          log.error('Batch request failed', {
+            index: i + batch.indexOf(request),
+            error: error instanceof Error ? error.message : String(error)
           });
           return null;
         })
@@ -647,12 +648,12 @@ export class LLMService {
 
     for (let i = 0; i < requests.length; i += batchSize) {
       const batch = requests.slice(i, i + batchSize);
-      
-      const batchPromises = batch.map(request => 
+
+      const batchPromises = batch.map(request =>
         this.generateStreamingCompletion({ ...request, stream: true }).catch(error => {
-          log.error('Batch streaming request failed', { 
-            index: i + batch.indexOf(request), 
-            error: error instanceof Error ? error.message : String(error) 
+          log.error('Batch streaming request failed', {
+            index: i + batch.indexOf(request),
+            error: error instanceof Error ? error.message : String(error)
           });
           return null;
         })
@@ -698,7 +699,7 @@ export class LLMService {
     };
 
     const llmResponse = await this.llmClient.generateCompletion(llmRequest) as LLMResponse;
-    
+
     return {
       content: llmResponse.content,
       model: llmResponse.model,
@@ -742,7 +743,7 @@ export class LLMService {
     };
 
     const llmStreamResponse = await this.llmClient.generateStreamingCompletion(llmRequest);
-    
+
     const serviceMetadata = {
       requestId: llmStreamResponse.requestId,
       fromCache: false,
@@ -765,7 +766,7 @@ export class LLMService {
         yield serviceChunk;
       }
     };
-    
+
     // Adapt LLMStreamResponse to LLMServiceStreamResponse by adding metadata
     return {
       stream: transformedStream(),
@@ -785,7 +786,7 @@ export class LLMService {
 
     // Check prompt token count
     const promptTokens = TokenCounter.estimateTokens(request.prompt);
-    const systemTokens = request.systemPrompt ? 
+    const systemTokens = request.systemPrompt ?
       TokenCounter.estimateTokens(request.systemPrompt) : { tokens: 0 };
 
     const totalInputTokens = promptTokens.tokens + systemTokens.tokens;
@@ -841,9 +842,9 @@ export class LLMService {
       case 'intent':
         return PromptTemplates.getIntentAnalysisPrompt(context);
       case 'recommendation':
-        return PromptTemplates.getRecommendationPrompt(context);
+        return PromptTemplates.getRecommendationPrompt(context); // TODO
       case 'synthesis':
-        return PromptTemplates.getSynthesisPrompt(context);
+        return PromptTemplates.getSynthesisPrompt(context); // TODO
       default:
         return context.userMessage;
     }
@@ -854,7 +855,7 @@ export class LLMService {
    */
   private addJsonInstructions(prompt: string, schema?: Record<string, any>): string {
     let instructions = '\n\nPlease respond with valid JSON only. Do not include any other text or explanations outside the JSON object.';
-    
+
     if (schema) {
       instructions += `\n\nExpected JSON schema:\n${JSON.stringify(schema, null, 2)}`;
     }
@@ -873,7 +874,7 @@ export class LLMService {
     try {
       // Clean up response content
       let cleanContent = content.trim();
-      
+
       // Remove markdown code blocks if present
       if (cleanContent.startsWith('```json')) {
         cleanContent = cleanContent.replace(/^```json\s*/, '').replace(/\s*```$/, '');
@@ -882,7 +883,7 @@ export class LLMService {
       }
 
       const parsed = JSON.parse(cleanContent);
-      
+
       return {
         data: parsed,
         confidence: parsed.confidence || 0.8,
@@ -890,7 +891,7 @@ export class LLMService {
       };
     } catch (parseError) {
       log.warn('Failed to parse JSON response, attempting repair', { content, parseError });
-      
+
       // Try to extract JSON from the response
       const jsonMatch = content.match(/\{[\s\S]*\}/);
       if (jsonMatch) {

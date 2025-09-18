@@ -2,11 +2,13 @@ import { useEffect, useRef, useCallback } from "react";
 import { clsx } from "clsx";
 import { User, Bot, Loader2 } from "lucide-react";
 import { IntelligenceMessage } from "../lib/intelligence-stream-client";
+import MarkdownViewer from "@/components/base/markdown-viewer";
 
 interface MessageListProps {
   messages: IntelligenceMessage[];
   isLoading?: boolean;
   className?: string;
+  onSend: (message: string) => Promise<void>;
 }
 
 interface MessageItemProps {
@@ -24,7 +26,7 @@ function MessageItem({ message, isLatest }: MessageItemProps) {
         message.isStreamComplete ? "message-complete" : "message-streaming"
       }
       className={clsx(
-        "flex space-x-3 p-4",
+        "flex space-x-3 py-2 px-3",
         isUser ? "justify-end" : "justify-start",
       )}
     >
@@ -38,14 +40,19 @@ function MessageItem({ message, isLatest }: MessageItemProps) {
 
       <div
         className={clsx(
-          "max-w-[80%] rounded-lg px-4 py-2 text-sm",
-          isUser
-            ? "bg-primary-vibrant text-white"
-            : "bg-gray-100 text-gray-900",
+          "max-w-[80%] rounded-3xl px-4 py-2 text-sm",
+          isUser ? "bg-purple-light text-white" : "bg-gray-100 text-gray-900",
+          // Make AI messages wider for better code block display
+          !isUser && "max-w-[90%]",
         )}
       >
-        <div className="whitespace-pre-wrap break-words">
-          {message.content}
+        <div className="break-words">
+          {isUser ? (
+            // Simple text for user messages
+            <span className="whitespace-pre-wrap">{message.content}</span>
+          ) : (
+            <MarkdownViewer content={message.content} />
+          )}
           {isStreaming && (
             <span className="inline-block ml-1">
               <span className="animate-pulse">|</span>
@@ -113,10 +120,54 @@ function EmptyState() {
   );
 }
 
+const helperOptions: string[] = [
+  "Add a new node",
+  "Create a sub flow",
+  "Handle exceptions",
+  "Test the workflow",
+];
+
+function HelperMessage({
+  onSend,
+}: {
+  onSend: (message: string) => Promise<void>;
+}) {
+  return (
+    <div className={clsx("flex space-x-3 py-1 px-3", "justify-start")}>
+      <div className="flex-shrink-0">
+        <div className="w-8 h-8 bg-primary-vibrant rounded-full flex items-center justify-center">
+          <Bot className="w-4 h-4 text-white" />
+        </div>
+      </div>
+      <div className="flex-1 flex flex-col justify-between p-4 bg-(--bg-light) rounded-2xl">
+        <h3 className="text-md font-bold text-gray-800 mb-4">
+          I'll help you start building your workflow
+        </h3>
+        <p className="text-sm font-medium text-gray-800">
+          What do you need help with?
+        </p>
+        <div className="flex-col justify-between space-y-2 mt-4">
+          {helperOptions.map((option) => (
+            <button
+              key={option}
+              role="button"
+              className="py-2 w-full bg-white border border-(--primary-dark) rounded-full text-sm text-gray-700 font-bold text-center cursor-pointer hover:bg-gray-50 transition"
+              onClick={() => onSend(option)}
+            >
+              {option}
+            </button>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export function MessageList({
   messages,
   isLoading = false,
   className,
+  onSend,
 }: MessageListProps) {
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -148,12 +199,16 @@ export function MessageList({
     <div
       ref={containerRef}
       data-testid="message-list"
-      className={clsx("flex-1 overflow-y-auto", className)}
+      className={clsx("flex-1 overflow-y-auto pt-4", className)}
     >
       {!hasMessages ? (
-        <EmptyState />
+        <div className={className}>
+          <EmptyState />
+          <HelperMessage onSend={onSend} />
+        </div>
       ) : (
         <div className="min-h-full">
+          <HelperMessage onSend={onSend} />
           {messages.map((message, index) => (
             <div
               key={message.id}

@@ -6,11 +6,11 @@ import {
   Wifi,
   WifiOff,
   AlertCircle,
+  Minus,
 } from "lucide-react";
 import { MessageList } from "./MessageList";
 import { MessageInput } from "./MessageInput";
 import { IntelligenceMessage } from "../lib/intelligence-stream-client";
-import { AgentIcon } from "@/components/foundation/agent-icon";
 
 interface ChatSidebarProps {
   messages: IntelligenceMessage[];
@@ -98,7 +98,7 @@ export function ChatSidebar({
     <div
       data-testid="chat-sidebar"
       className={clsx(
-        "flex flex-col h-full bg-white border-r border-gray-200",
+        "flex flex-col h-full bg-white rounded-3xl border-1 border-[#2126271F]",
         className,
       )}
     >
@@ -111,25 +111,35 @@ export function ChatSidebar({
               AI Assistant
             </h2>
           </div>
-          <div onClick={handleToggleOpen} className="cursor-pointer">
-            <AgentIcon />
-          </div>
-
-          {hasMessages && (
-            <button
-              data-testid="clear-chat"
-              onClick={handleClearChat}
-              disabled={!canInteract}
+          <div className="flex items-baseline justify-end">
+            <div
+              onClick={handleToggleOpen}
               className={clsx(
-                "p-1 rounded text-gray-400 hover:text-gray-600 hover:bg-gray-100",
+                "h-[24px] w-[24px] cursor-pointer relative rounded text-gray-400 hover:text-gray-600 hover:bg-gray-100",
                 "transition-colors duration-200",
                 "disabled:opacity-50 disabled:cursor-not-allowed",
               )}
-              title="Clear chat"
+              title="Minimize window"
             >
-              <Trash2 className="w-4 h-4" />
-            </button>
-          )}
+              <Minus className="absolute left-0 right-0 -bottom-1" />
+            </div>
+
+            {hasMessages && (
+              <button
+                data-testid="clear-chat"
+                onClick={handleClearChat}
+                disabled={!canInteract}
+                className={clsx(
+                  "p-1 rounded cursor-pointer text-gray-400 hover:text-gray-600 hover:bg-gray-100",
+                  "transition-colors duration-200",
+                  "disabled:opacity-50 disabled:cursor-not-allowed",
+                )}
+                title="Clear chat"
+              >
+                <Trash2 className="w-4 h-4" />
+              </button>
+            )}
+          </div>
         </div>
 
         <div className="flex items-center justify-between">
@@ -146,6 +156,7 @@ export function ChatSidebar({
       <MessageList
         messages={messages}
         isLoading={isConnecting}
+        onSend={onSendMessage}
         className="flex-1"
       />
 

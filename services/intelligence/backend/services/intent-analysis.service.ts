@@ -33,7 +33,7 @@ export interface IntentPattern {
 export class IntentAnalysisService {
   private llmService = new LLMService();
   private entityExtractor = new EntityExtractor();
-  private intentPatterns: Map<string, IntentPattern>;
+  private intentPatterns: Map<string, IntentPattern> = new Map();
   private analysisCount = 0;
   private fallbackCount = 0;
 
@@ -122,7 +122,7 @@ export class IntentAnalysisService {
     try {
       // First try LLM-based analysis
       const llmResult = await this.analyzeLLMIntent(request);
-      
+
       if (llmResult) {
         log.info('Intent analysis completed with LLM', {
           intent: llmResult.primaryIntent,
@@ -133,8 +133,8 @@ export class IntentAnalysisService {
         return this.convertToDto(llmResult);
       }
     } catch (error) {
-      log.warn('LLM intent analysis failed, using fallback', { 
-        error: error instanceof Error ? error.message : String(error) 
+      log.warn('LLM intent analysis failed, using fallback', {
+        error: error instanceof Error ? error.message : String(error)
       });
     }
 
@@ -209,7 +209,7 @@ export class IntentAnalysisService {
 
     // Score each intent pattern
     const intentScores = new Map<string, number>();
-    
+
     for (const [intentName, pattern] of this.intentPatterns) {
       let score = 0;
 
@@ -230,7 +230,7 @@ export class IntentAnalysisService {
       // Normalize score
       const maxPossibleScore = pattern.keywords.length + (pattern.phrases.length * 2);
       const normalizedScore = maxPossibleScore > 0 ? score / maxPossibleScore : 0;
-      
+
       if (normalizedScore > 0) {
         intentScores.set(intentName, normalizedScore * pattern.confidence);
       }
@@ -288,21 +288,21 @@ export class IntentAnalysisService {
   async batchAnalyzeIntent(
     messages: string[],
     context?: Record<string, any>
-  ): Promise<IntentAnalysisResult[]> {
+  ): Promise<(IntentAnalysisResult | null)[]> { // TODO: (IntentAnalysisResult | null)[] nulls
     const requests = messages.map(message => ({
       message,
       context,
       analysis_type: 'batch',
     }));
 
-    const results: IntentAnalysisResult[] = [];
+    const results: (IntentAnalysisResult | null)[] = [];
 
     // Process in small batches to avoid overwhelming the system
     const batchSize = 5;
     for (let i = 0; i < requests.length; i += batchSize) {
       const batch = requests.slice(i, i + batchSize);
-      
-      const batchPromises = batch.map(request => 
+
+      const batchPromises = batch.map(request =>
         this.analyzeLLMIntent(request).catch(() => this.analyzeFallbackIntent(request))
       );
 
@@ -417,25 +417,25 @@ export class IntentAnalysisService {
   private isWorkflowRelated(intent: string, message: string): boolean {
     const workflowIntents = ['create_workflow', 'modify_workflow', 'deploy_workflow'];
     const workflowKeywords = ['workflow', 'process', 'automation', 'pipeline', 'flow'];
-    
-    return workflowIntents.includes(intent) || 
-           workflowKeywords.some(keyword => message.includes(keyword));
+
+    return workflowIntents.includes(intent) ||
+      workflowKeywords.some(keyword => message.includes(keyword));
   }
 
   private isAnalyticsRelated(intent: string, message: string): boolean {
     const analyticsIntents = ['analyze_data'];
     const analyticsKeywords = ['analytics', 'report', 'data', 'metrics', 'dashboard', 'insights'];
-    
-    return analyticsIntents.includes(intent) || 
-           analyticsKeywords.some(keyword => message.includes(keyword));
+
+    return analyticsIntents.includes(intent) ||
+      analyticsKeywords.some(keyword => message.includes(keyword));
   }
 
   private requiresContext(intent: string, message: string): boolean {
     const contextRequiredIntents = ['modify_workflow', 'troubleshoot', 'provide_feedback'];
     const contextIndicators = ['this', 'that', 'it', 'current', 'existing', 'previous'];
-    
-    return contextRequiredIntents.includes(intent) || 
-           contextIndicators.some(indicator => message.includes(indicator));
+
+    return contextRequiredIntents.includes(intent) ||
+      contextIndicators.some(indicator => message.includes(indicator));
   }
 
   /**

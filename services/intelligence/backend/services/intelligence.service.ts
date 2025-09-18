@@ -53,7 +53,7 @@ export class IntelligenceService implements IIntelligenceService {
     this.contextManager = new ContextManager();
     this.cache = new ResponseCache();
     this.langGraphStateManager = getLangGraphStateManager();
-    
+
     this.config = this.getDefaultConfig();
     this.initialize();
   }
@@ -169,7 +169,7 @@ export class IntelligenceService implements IIntelligenceService {
       });
 
       const processingTime = Date.now() - startTime;
-      
+
       log.info('✅ LangGraph request processed successfully', {
         sessionId: request.session_id,
         intent: response.conversation_context.intent,
@@ -182,7 +182,7 @@ export class IntelligenceService implements IIntelligenceService {
     } catch (error) {
       this.errorCount++;
       const processingTime = Date.now() - startTime;
-      
+
       log.error('Intelligence request processing failed', {
         sessionId: request.session_id,
         error: error instanceof Error ? error.message : String(error),
@@ -209,7 +209,7 @@ export class IntelligenceService implements IIntelligenceService {
 
       // Log workflow context if present
       const hasCurrentWorkflow = !!request.context?.currentWorkflow;
-      
+
       log.info('Processing streaming intelligence request', {
         sessionId: request.session_id,
         tenantId: request.tenant_id,
@@ -217,8 +217,8 @@ export class IntelligenceService implements IIntelligenceService {
         conversationStep: request.conversation_step,
         messageLength: request.message.length,
         hasCurrentWorkflow,
-        currentWorkflowId: request.context?.currentWorkflow?.id,
-        currentWorkflowName: request.context?.currentWorkflow?.name,
+        currentWorkflowId: request.context?.currentWorkflow?.workflowId,
+        currentWorkflowName: request.context?.currentWorkflow?.metadata?.name,
         requestId,
       });
 
@@ -268,7 +268,7 @@ export class IntelligenceService implements IIntelligenceService {
     } catch (error) {
       this.errorCount++;
       const processingTime = Date.now() - startTime;
-      
+
       log.error('Streaming intelligence request processing failed', {
         sessionId: request.session_id,
         error: error instanceof Error ? error.message : String(error),
@@ -278,7 +278,7 @@ export class IntelligenceService implements IIntelligenceService {
 
       // Return error as streaming response
       const errorStream = this.generateErrorStream(request, error, requestId, startTime);
-      
+
       return {
         stream: errorStream,
         sessionId: request.session_id,
@@ -320,7 +320,7 @@ export class IntelligenceService implements IIntelligenceService {
    */
   async getCapabilities(): Promise<CapabilitiesResponseDto> {
     const llmHealth = await this.llmService.healthCheck();
-    
+
     return {
       features: [
         'conversational_ai',
@@ -357,7 +357,7 @@ export class IntelligenceService implements IIntelligenceService {
       ]);
 
       const healthy = (llmHealth.anthropic || llmHealth.openai) && sessionHealth;
-      
+
       return {
         healthy,
         details: {

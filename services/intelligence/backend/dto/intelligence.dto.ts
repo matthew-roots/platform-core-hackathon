@@ -12,6 +12,13 @@ export interface ProcessContextDto {
   conversationHistory?: Array<{ role: string; content: string; timestamp?: string }>;
   projectId?: string;
   metadata?: Record<string, any>;
+  source?: string;
+  timestamp?: string;
+  preferences?: {
+    detailed_explanations?: boolean;
+    include_code_examples?: boolean;
+  };
+  // Enhanced refinement context for workflow refinements
   refinementContext?: {
     targetVersion?: number; // Target version for refinement
     baseRevision?: WorkflowRevisionInfoDto; // Base revision being refined
@@ -73,6 +80,8 @@ export interface ProcessResponseDto {
     step: string;
     intent?: string;
     confidence: number;
+    topic?: string;
+    enriched?: boolean;
   };
   ready_to_deploy?: boolean;
   revisionContext?: {
@@ -90,7 +99,12 @@ export interface ProcessStreamChunkDto {
   delta?: string;
   finished?: boolean;
   done?: boolean;
-  
+  currentVersion?: number;
+  newVersion?: number;
+  timestamp?: number;
+  preserveElements?: string[];
+
+  workflowId?: string;
   // Action and workflow data
   action?: string;
   workflowRevision?: WorkflowRevisionInfoDto; // Workflow revision information (replaces deprecated workflowSpec)
@@ -103,7 +117,7 @@ export interface ProcessStreamChunkDto {
   };
   readyToDeploy?: boolean;
   finishReason?: string;
-  
+
   // Metadata for enrichment
   metadata?: Record<string, any>;
   processingTime?: number;

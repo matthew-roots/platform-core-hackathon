@@ -3,7 +3,10 @@
  * Handles session state with Redis + in-memory fallback
  */
 
-import { getRedisConfig, REDIS_KEYS } from "../config/redis.config";
+import {
+  getRedisConfig,
+  // REDIS_KEYS 
+} from "../config/redis.config";
 import { SessionState } from "../dto";
 import log from "encore.dev/log";
 
@@ -79,13 +82,13 @@ class InMemorySessionStore implements SessionStore {
   async cleanup(): Promise<number> {
     const now = Date.now();
     const initialSize = this.sessions.size;
-    
+
     for (const [sessionId, entry] of this.sessions.entries()) {
       if (now > entry.expires) {
         this.sessions.delete(sessionId);
       }
     }
-    
+
     this.updateMemoryUsage();
     return initialSize - this.sessions.size;
   }
@@ -115,7 +118,7 @@ class RedisSessionStore implements SessionStore {
       // In a real implementation, you would initialize Redis client here
       // For now, we'll simulate Redis unavailability and use fallback
       const config = getRedisConfig();
-      
+
       // Simulate connection attempt
       if (config.retryAttempts === 0) {
         throw new Error("Redis configuration not available");
@@ -123,7 +126,7 @@ class RedisSessionStore implements SessionStore {
 
       // In reality: this.redis = new Redis(config);
       // await this.redis.ping();
-      
+
       log.info("Redis session store initialized", { host: config.host, port: config.port });
       this.isRedisAvailable = true;
     } catch (error) {
@@ -143,7 +146,7 @@ class RedisSessionStore implements SessionStore {
       // Redis implementation would go here
       // const data = await this.redis.get(REDIS_KEYS.SESSION(sessionId));
       // return data ? JSON.parse(data) : null;
-      
+
       // For now, fallback to in-memory
       return this.fallback.get(sessionId);
     } catch (error) {
@@ -160,7 +163,7 @@ class RedisSessionStore implements SessionStore {
     try {
       // Redis implementation would go here
       // await this.redis.setex(REDIS_KEYS.SESSION(sessionId), ttl, JSON.stringify(session));
-      
+
       // For now, fallback to in-memory
       return this.fallback.set(sessionId, session, ttl);
     } catch (error) {
@@ -254,20 +257,20 @@ export class SessionService {
     };
 
     await this.store.set(sessionId, session, 3600); // 1 hour TTL
-    
+
     log.info("Session created", { sessionId, tenantId, userId });
     return session;
   }
 
   async getSession(sessionId: string): Promise<SessionState | null> {
     const session = await this.store.get(sessionId);
-    
+
     if (session) {
       // Update status based on activity
       const lastActivity = new Date(session.last_activity);
       const now = new Date();
       const minutesSinceActivity = (now.getTime() - lastActivity.getTime()) / (1000 * 60);
-      
+
       if (minutesSinceActivity > 30) {
         session.status = "idle";
       } else {
@@ -323,7 +326,7 @@ export class SessionService {
     totalCreated: number;
   }> {
     const activeCount = await this.getActiveSessionCount();
-    
+
     // In a real implementation, you'd track these metrics over time
     return {
       activeCount,

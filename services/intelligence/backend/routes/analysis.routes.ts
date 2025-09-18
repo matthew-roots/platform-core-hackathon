@@ -7,10 +7,11 @@ import { api } from "encore.dev/api";
 import log from "encore.dev/log";
 import { IntentAnalysisRequestDto, IntentAnalysisResponseDto } from "../dto";
 import { getAuthData } from "~encore/auth";
-import { 
-  handleError, 
-  validateRequired, 
-  validateString, 
+import { requireAuth } from "../middleware/auth.middleware";
+import {
+  handleError,
+  validateRequired,
+  validateString,
   sanitizeInput,
   isValidAnalysisType,
 } from "../middleware/error.middleware";
@@ -41,13 +42,13 @@ export const analyzeIntent = api(
     try {
       // Authenticate user
       const authContext = requireAuth();
-      
+
       // Validate required fields
       validateRequired(request.message, "message");
 
       // Validate and sanitize input
       const message = sanitizeInput(validateString(request.message, "message"));
-      
+
       // Validate analysis type if provided
       if (request.analysis_type && !isValidAnalysisType(request.analysis_type)) {
         throw new Error("Invalid analysis type. Must be one of: intent, entity, sentiment, workflow, analytics, general");
@@ -82,7 +83,7 @@ export const analyzeIntent = api(
     } catch (err) {
       statusCode = err instanceof Error && 'status' in err ? (err as any).status : 500;
       error = err instanceof Error ? err.message : String(err);
-      
+
       log.error("Error analyzing intent", {
         error,
         messageLength: request?.message?.length,
@@ -141,14 +142,14 @@ export const analyzeText = api(
     try {
       // Authenticate user
       const authContext = requireAuth();
-      
+
       // Validate required fields
       validateRequired(request.text, "text");
       validateRequired(request.analysis_types, "analysis_types");
 
       // Validate and sanitize input
       const text = sanitizeInput(validateString(request.text, "text"));
-      
+
       if (!Array.isArray(request.analysis_types)) {
         throw new Error("analysis_types must be an array");
       }
@@ -191,12 +192,12 @@ export const analyzeText = api(
         processingTime: Date.now() - startTime,
       });
 
-      return response;
+      return response; // TODO
 
     } catch (err) {
       statusCode = err instanceof Error && 'status' in err ? (err as any).status : 500;
       error = err instanceof Error ? err.message : String(err);
-      
+
       log.error("Error analyzing text", {
         error,
         textLength: request?.text?.length,
@@ -252,7 +253,7 @@ export const extractStructuredData = api(
     try {
       // Authenticate user
       const authContext = requireAuth();
-      
+
       // Validate required fields
       validateRequired(request.text, "text");
       validateRequired(request.extraction_type, "extraction_type");
@@ -274,7 +275,7 @@ export const extractStructuredData = api(
       });
 
       // Mock extraction - in real implementation, this would use LLM with structured output
-      const mockExtraction = this.generateMockStructuredData(request.extraction_type);
+      const mockExtraction = this.generateMockStructuredData(request.extraction_type); // TODO
 
       const response = {
         structured_data: mockExtraction.data,
@@ -298,7 +299,7 @@ export const extractStructuredData = api(
     } catch (err) {
       statusCode = err instanceof Error && 'status' in err ? (err as any).status : 500;
       error = err instanceof Error ? err.message : String(err);
-      
+
       log.error("Error extracting structured data", {
         error,
         extractionType: request?.extraction_type,
@@ -325,7 +326,8 @@ export const extractStructuredData = api(
 );
 
 // Helper function for mock data generation
-function generateMockStructuredData(extractionType: string) {
+type ExtractionType = "requirements" | "specifications" | "steps" | "general";
+function generateMockStructuredData(extractionType: ExtractionType) {
   const mockData = {
     requirements: {
       data: {

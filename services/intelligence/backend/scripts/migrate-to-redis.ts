@@ -12,47 +12,47 @@ import type { RunnableConfig } from "@langchain/core/runnables";
 
 async function migrateCheckpoints() {
   log.info("🚀 Starting checkpoint migration to hybrid storage");
-  
+
   try {
     // Get stats from in-memory checkpointer
     const inMemoryCheckpointer = new PersistentCheckpointer();
     const stats = inMemoryCheckpointer.getStats();
-    
+
     log.info("📊 Found sessions to migrate", {
       totalSessions: stats.totalSessions,
       sessions: stats.sessions,
     });
-    
+
     if (stats.totalSessions === 0) {
       log.info("✅ No sessions to migrate");
       return;
     }
-    
+
     let successCount = 0;
     let errorCount = 0;
-    
+
     // Migrate each session
     for (const sessionId of stats.sessions) {
       try {
         const config: RunnableConfig = {
           configurable: { thread_id: sessionId },
         };
-        
+
         // Get checkpoint from in-memory store
         const checkpoint = await inMemoryCheckpointer.getTuple(config);
-        
+
         if (checkpoint) {
           const [checkpointData, metadata] = checkpoint;
-          
+
           // Save to hybrid store (Redis + PostgreSQL)
           await hybridCheckpointer.put(config, checkpointData, {
             ...metadata,
-            migrated: true,
+            migrated: true, // TODO
             migratedAt: new Date().toISOString(),
           });
-          
+
           successCount++;
-          
+
           log.info("✅ Migrated session", {
             sessionId,
             hasWorkflowDrafts: !!(checkpointData.channel_values as any)?.workflowDrafts,
@@ -67,18 +67,18 @@ async function migrateCheckpoints() {
         });
       }
     }
-    
+
     log.info("🎉 Migration completed", {
       totalSessions: stats.totalSessions,
       successCount,
       errorCount,
       successRate: `${((successCount / stats.totalSessions) * 100).toFixed(2)}%`,
     });
-    
+
     // Verify migration
     const hybridStats = await hybridCheckpointer.getStats();
     log.info("📊 Hybrid storage stats after migration", hybridStats);
-    
+
   } catch (error) {
     log.error("❌ Migration failed", {
       error: error instanceof Error ? error.message : String(error),

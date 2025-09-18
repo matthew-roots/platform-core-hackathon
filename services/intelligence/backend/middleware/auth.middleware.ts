@@ -17,15 +17,15 @@ export interface AuthContext {
 export function requireAuth(): AuthContext {
   try {
     const authData = getAuthData();
-    
+
     if (!authData) {
       throw APIError.unauthenticated("Authentication required");
     }
 
     // Extract user information from auth data
-    const userId = authData.userID || authData.user_id;
-    const tenantId = authData.tenantID || authData.tenant_id;
-    
+    const userId = authData.userID; // TODO || authData.user_id;
+    const tenantId = authData.tenantId; // TODO || authData.tenant_id;
+
     if (!userId) {
       throw APIError.unauthenticated("Invalid authentication data: missing user ID");
     }
@@ -37,7 +37,7 @@ export function requireAuth(): AuthContext {
     const context: AuthContext = {
       userId,
       tenantId,
-      roles: authData.roles || [],
+      roles: authData.roles || [], // TODO
       permissions: authData.permissions || [],
     };
 
@@ -61,7 +61,7 @@ export function requireAuth(): AuthContext {
 
 export function requirePermission(permission: string): AuthContext {
   const context = requireAuth();
-  
+
   if (!context.permissions.includes(permission) && !context.roles.includes("admin")) {
     log.warn("Permission denied", {
       userId: context.userId,
@@ -69,7 +69,7 @@ export function requirePermission(permission: string): AuthContext {
       requiredPermission: permission,
       userPermissions: context.permissions,
     });
-    
+
     throw APIError.permissionDenied(`Permission required: ${permission}`);
   }
 
@@ -83,7 +83,7 @@ export function requirePermission(permission: string): AuthContext {
 
 export function requireRole(role: string): AuthContext {
   const context = requireAuth();
-  
+
   if (!context.roles.includes(role) && !context.roles.includes("admin")) {
     log.warn("Role required", {
       userId: context.userId,
@@ -91,7 +91,7 @@ export function requireRole(role: string): AuthContext {
       requiredRole: role,
       userRoles: context.roles,
     });
-    
+
     throw APIError.permissionDenied(`Role required: ${role}`);
   }
 
@@ -119,7 +119,7 @@ export function validateTenantAccess(context: AuthContext, requestedTenantId: st
       userTenantId: context.tenantId,
       requestedTenantId,
     });
-    
+
     throw APIError.permissionDenied("Access denied to requested tenant");
   }
 }
@@ -138,7 +138,7 @@ export function validateSessionOwnership(
         sessionUserId,
         sessionTenantId,
       });
-      
+
       throw APIError.permissionDenied("Access denied to requested session");
     }
   }

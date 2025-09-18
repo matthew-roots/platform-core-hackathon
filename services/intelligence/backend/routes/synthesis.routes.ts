@@ -7,10 +7,10 @@ import { api } from "encore.dev/api";
 import log from "encore.dev/log";
 import { SynthesisRequestDto, SynthesisResponseDto } from "../dto";
 import { requireAuth } from "../middleware/auth.middleware";
-import { 
-  handleError, 
-  validateRequired, 
-  validateObject, 
+import {
+  handleError,
+  validateRequired,
+  validateObject,
   validateString,
   isValidResponseType,
 } from "../middleware/error.middleware";
@@ -41,7 +41,7 @@ export const synthesizeResponse = api(
     try {
       // Authenticate user
       const authContext = requireAuth();
-      
+
       // Validate required fields
       validateRequired(request.conversation_context, "conversation_context");
       validateRequired(request.analytics_data, "analytics_data");
@@ -98,7 +98,7 @@ export const synthesizeResponse = api(
     } catch (err) {
       statusCode = err instanceof Error && 'status' in err ? (err as any).status : 500;
       error = err instanceof Error ? err.message : String(err);
-      
+
       log.error("Error synthesizing response", {
         error,
         responseType: request?.response_type,
@@ -172,7 +172,7 @@ export const generateComprehensiveReport = api(
     try {
       // Authenticate user
       const authContext = requireAuth();
-      
+
       // Validate required fields
       validateRequired(request.report_type, "report_type");
       validateRequired(request.data_sources, "data_sources");
@@ -207,7 +207,7 @@ export const generateComprehensiveReport = api(
       // Generate mock report content based on type
       const reportContent = generateMockReportContent(request.report_type, request.format);
       const insights = generateMockInsights(request.report_type);
-      const recommendations = request.include_recommendations 
+      const recommendations = request.include_recommendations
         ? generateMockRecommendations(request.report_type)
         : undefined;
       const visualizations = generateMockVisualizations(request.report_type);
@@ -241,7 +241,7 @@ export const generateComprehensiveReport = api(
     } catch (err) {
       statusCode = err instanceof Error && 'status' in err ? (err as any).status : 500;
       error = err instanceof Error ? err.message : String(err);
-      
+
       log.error("Error generating report", {
         error,
         reportType: request?.report_type,
@@ -316,18 +316,18 @@ export const generateNextSteps = api(
     try {
       // Authenticate user
       const authContext = requireAuth();
-      
+
       // Validate required fields
       validateRequired(request.current_context, "current_context");
       validateRequired(request.user_goals, "user_goals");
       validateRequired(request.completed_actions, "completed_actions");
 
       const currentContext = validateObject(request.current_context, "current_context");
-      
+
       if (!Array.isArray(request.user_goals)) {
         throw new Error("user_goals must be an array");
       }
-      
+
       if (!Array.isArray(request.completed_actions)) {
         throw new Error("completed_actions must be an array");
       }
@@ -435,7 +435,7 @@ export const generateNextSteps = api(
     } catch (err) {
       statusCode = err instanceof Error && 'status' in err ? (err as any).status : 500;
       error = err instanceof Error ? err.message : String(err);
-      
+
       log.error("Error generating next steps", {
         error,
         processingTime: Date.now() - startTime,
@@ -460,8 +460,10 @@ export const generateNextSteps = api(
 );
 
 // Helper functions for mock content generation
+type ReportType = "performance" | "usage" | "insights" | "summary";
+type FormType = "markdown" | "html" | "pdf" | "json";
 
-function generateMockReportContent(reportType: string, format: string): string {
+function generateMockReportContent(reportType: ReportType, format: FormType): string {
   const content = {
     performance: {
       markdown: `# Performance Report\n\n## Executive Summary\nSystem performance has improved by 15% over the last month.\n\n## Key Metrics\n- Average response time: 250ms\n- Throughput: 1,000 requests/minute\n- Error rate: 0.1%\n\n## Analysis\nThe performance improvements are primarily due to recent optimizations...`,
@@ -492,7 +494,7 @@ function generateMockReportContent(reportType: string, format: string): string {
   return content[reportType]?.[format] || content.summary[format];
 }
 
-function generateMockInsights(reportType: string): string[] {
+function generateMockInsights(reportType: ReportType): string[] {
   const insights = {
     performance: [
       "Response times have improved by 15% due to caching optimizations",
@@ -519,7 +521,7 @@ function generateMockInsights(reportType: string): string[] {
   return insights[reportType] || insights.summary;
 }
 
-function generateMockRecommendations(reportType: string): Array<{
+function generateMockRecommendations(reportType: ReportType): Array<{
   type: string;
   description: string;
   priority: "low" | "medium" | "high";

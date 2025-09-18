@@ -250,7 +250,7 @@ export class RecommendationService {
 
     try {
       const parsed = JSON.parse(llmResponse.content);
-      
+
       return (parsed.recommendations || []).map((rec: any, index: number) => ({
         id: `llm_rec_${index + 1}`,
         title: rec.title || 'LLM Recommendation',
@@ -459,7 +459,7 @@ Please provide a complete workflow specification in JSON format with:
       });
 
       const parsed = JSON.parse(llmResponse.content);
-      
+
       return {
         name: parsed.name || 'Generated Workflow',
         description: parsed.description || 'Auto-generated workflow specification',
@@ -575,7 +575,7 @@ Please provide a complete workflow specification in JSON format with:
   private mergeAndRankRecommendations(recommendations: Recommendation[]): Recommendation[] {
     // Remove duplicates based on title similarity
     const deduped = this.deduplicateRecommendations(recommendations);
-    
+
     // Calculate priority scores and sort
     return deduped
       .map(rec => ({
@@ -728,7 +728,7 @@ Please provide a complete workflow specification in JSON format with:
     if (recommendations.length > 0) {
       const topRec = recommendations[0];
       steps.push(`Start with: ${topRec.title}`);
-      
+
       if (topRec.prerequisites.length > 0) {
         steps.push(`Ensure prerequisites: ${topRec.prerequisites.slice(0, 2).join(', ')}`);
       }
@@ -752,8 +752,8 @@ Please provide a complete workflow specification in JSON format with:
     if (recommendations.length === 0) return 0.3;
 
     const avgRecConfidence = recommendations.reduce((sum, r) => sum + r.confidence, 0) / recommendations.length;
-    const patternConfidence = patternAnalysis.detectedPatterns.length > 0 
-      ? patternAnalysis.detectedPatterns[0].confidence 
+    const patternConfidence = patternAnalysis.detectedPatterns.length > 0
+      ? patternAnalysis.detectedPatterns[0].confidence
       : 0.5;
 
     return (avgRecConfidence * 0.7) + (patternConfidence * 0.3);
@@ -845,7 +845,7 @@ Please provide a complete workflow specification in JSON format with:
         category: r.category,
         metadata: r.metadata,
       })),
-      workflow_specification: result.workflowSpecification,
+      workflow_specification: result.workflowSpecification, // TODO specification v. revision
       confidence: result.confidence,
       reasoning: result.reasoning,
       alternatives: result.alternatives,

@@ -142,7 +142,7 @@ export class IntelligenceStreamClient {
 
     this.ws.onmessage = (event) => {
       try {
-        console.log('WebSocket message received:', event.data);
+        // console.log('WebSocket message received:', event.data);
         const data = JSON.parse(event.data);
         this.handleStreamChunk(data);
       } catch (error) {

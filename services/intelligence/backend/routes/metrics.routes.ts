@@ -25,7 +25,7 @@ export const getMetrics = api(
     path: "/intelligence/metrics",
     auth: true,
   },
-  async (): Promise<MetricsResponseDto> => {
+  async (): Promise<MetricsResponseDto> => { // TODO undefined return
     const startTime = Date.now();
     let statusCode = 200;
     let error: string | undefined;
@@ -58,7 +58,7 @@ export const getMetrics = api(
     } catch (err) {
       statusCode = err instanceof Error && 'status' in err ? (err as any).status : 500;
       error = err instanceof Error ? err.message : String(err);
-      
+
       log.error("Error getting metrics", {
         error,
         processingTime: Date.now() - startTime,
@@ -110,8 +110,8 @@ export const getPerformanceMetrics = api(
     };
     endpoints: Array<{
       endpoint: string;
-      request_count: number;
-      average_response_time: number;
+      count: number;
+      avgTime: number;
       error_rate: number;
     }>;
     trends?: Array<{
@@ -146,13 +146,13 @@ export const getPerformanceMetrics = api(
       // Calculate percentiles (mock implementation)
       const responseTimes = detailedMetrics.recentRequests.map(r => r.processingTime);
       const sortedTimes = responseTimes.sort((a, b) => a - b);
-      
+
       const p95Index = Math.floor(sortedTimes.length * 0.95);
       const p99Index = Math.floor(sortedTimes.length * 0.99);
-      
+
       const summary = {
         total_requests: detailedMetrics.recentRequests.length,
-        average_response_time: responseTimes.length > 0 
+        average_response_time: responseTimes.length > 0
           ? Math.round(responseTimes.reduce((a, b) => a + b, 0) / responseTimes.length)
           : 0,
         p95_response_time: sortedTimes[p95Index] || 0,
@@ -180,12 +180,12 @@ export const getPerformanceMetrics = api(
         processingTime: Date.now() - startTime,
       });
 
-      return response;
+      return response; // TODO
 
     } catch (err) {
       statusCode = err instanceof Error && 'status' in err ? (err as any).status : 500;
       error = err instanceof Error ? err.message : String(err);
-      
+
       log.error("Error getting performance metrics", {
         error,
         processingTime: Date.now() - startTime,
@@ -316,7 +316,7 @@ export const getUsageAnalytics = api(
     } catch (err) {
       statusCode = err instanceof Error && 'status' in err ? (err as any).status : 500;
       error = err instanceof Error ? err.message : String(err);
-      
+
       log.error("Error getting usage analytics", {
         error,
         processingTime: Date.now() - startTime,
@@ -391,7 +391,7 @@ export const resetMetrics = api(
     } catch (err) {
       statusCode = err instanceof Error && 'status' in err ? (err as any).status : 500;
       error = err instanceof Error ? err.message : String(err);
-      
+
       log.error("Error resetting metrics", {
         error,
         processingTime: Date.now() - startTime,
@@ -457,7 +457,7 @@ export const exportMetrics = api(
           // Convert to CSV format
           const csvRows = [
             "endpoint,method,status_code,processing_time,timestamp",
-            ...detailedMetrics.recentRequests.map(r => 
+            ...detailedMetrics.recentRequests.map(r =>
               `${r.endpoint},${r.method},${r.statusCode},${r.processingTime},${new Date(r.timestamp).toISOString()}`
             )
           ];
@@ -523,7 +523,7 @@ export const exportMetrics = api(
     } catch (err) {
       statusCode = err instanceof Error && 'status' in err ? (err as any).status : 500;
       error = err instanceof Error ? err.message : String(err);
-      
+
       log.error("Error exporting metrics", {
         error,
         format: request?.format,

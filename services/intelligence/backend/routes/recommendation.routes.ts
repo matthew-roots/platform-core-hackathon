@@ -7,10 +7,10 @@ import { api } from "encore.dev/api";
 import log from "encore.dev/log";
 import { RecommendationRequestDto, RecommendationResponseDto } from "../dto";
 import { requireAuth, validateTenantAccess } from "../middleware/auth.middleware";
-import { 
-  handleError, 
-  validateRequired, 
-  validateObject, 
+import {
+  handleError,
+  validateRequired,
+  validateObject,
   validateTenantId,
 } from "../middleware/error.middleware";
 import { MetricsService, RequestMetric } from "../services/metrics.service";
@@ -32,7 +32,7 @@ export const generateRecommendations = api(
     path: "/intelligence/generate-recommendations",
     auth: true,
   },
-  async (request: RecommendationRequestDto): Promise<RecommendationResponseDto> => {
+  async (request: RecommendationRequestDto): Promise<RecommendationResponseDto> => { // TODO undefined return added for no return in catch/finally blocks
     const startTime = Date.now();
     let statusCode = 200;
     let error: string | undefined;
@@ -40,7 +40,7 @@ export const generateRecommendations = api(
     try {
       // Authenticate and validate access
       const authContext = requireAuth();
-      
+
       // Validate required fields
       validateRequired(request.requirements, "requirements");
       validateRequired(request.similar_workflows, "similar_workflows");
@@ -49,8 +49,8 @@ export const generateRecommendations = api(
 
       // Validate types
       const requirements = validateObject(request.requirements, "requirements");
-      const similarWorkflows = Array.isArray(request.similar_workflows) 
-        ? request.similar_workflows 
+      const similarWorkflows = Array.isArray(request.similar_workflows)
+        ? request.similar_workflows
         : [];
       const userContext = validateObject(request.user_context, "user_context");
       const tenantId = validateTenantId(request.tenant_id);
@@ -80,7 +80,7 @@ export const generateRecommendations = api(
         recommendationCount: response.recommendations.length,
         confidence: response.confidence,
         complexity: response.complexity,
-        hasWorkflowSpec: !!response.workflow_specification,
+        hasWorkflowSpec: !!response.workflowRevision?.specification, // unsure on usage here since workflow_specification is deprecated
         processingTime: Date.now() - startTime,
       });
 
@@ -89,7 +89,7 @@ export const generateRecommendations = api(
     } catch (err) {
       statusCode = err instanceof Error && 'status' in err ? (err as any).status : 500;
       error = err instanceof Error ? err.message : String(err);
-      
+
       log.error("Error generating recommendations", {
         error,
         tenantId: request?.tenant_id,
@@ -157,7 +157,7 @@ export const getOptimizationSuggestions = api(
     try {
       // Authenticate and validate access
       const authContext = requireAuth();
-      
+
       // Validate required fields
       validateRequired(request.workflow_spec, "workflow_spec");
       validateRequired(request.tenant_id, "tenant_id");
@@ -251,7 +251,7 @@ export const getOptimizationSuggestions = api(
     } catch (err) {
       statusCode = err instanceof Error && 'status' in err ? (err as any).status : 500;
       error = err instanceof Error ? err.message : String(err);
-      
+
       log.error("Error generating optimization suggestions", {
         error,
         tenantId: request?.tenant_id,
@@ -321,7 +321,7 @@ export const getTemplateRecommendations = api(
     try {
       // Authenticate and validate access
       const authContext = requireAuth();
-      
+
       // Validate required fields
       validateRequired(request.use_case, "use_case");
       validateRequired(request.complexity_preference, "complexity_preference");
@@ -401,9 +401,9 @@ export const getTemplateRecommendations = api(
       // Filter templates based on complexity preference and use case
       const filteredTemplates = templates.filter(template => {
         const complexityMatch = template.complexity === request.complexity_preference ||
-                               (request.complexity_preference === "advanced" && template.complexity !== "simple");
-        const useCaseMatch = template.use_cases.some(uc => 
-          uc.includes(request.use_case.toLowerCase()) || 
+          (request.complexity_preference === "advanced" && template.complexity !== "simple");
+        const useCaseMatch = template.use_cases.some(uc =>
+          uc.includes(request.use_case.toLowerCase()) ||
           request.use_case.toLowerCase().includes(uc)
         );
         return complexityMatch && useCaseMatch;
@@ -446,7 +446,7 @@ export const getTemplateRecommendations = api(
     } catch (err) {
       statusCode = err instanceof Error && 'status' in err ? (err as any).status : 500;
       error = err instanceof Error ? err.message : String(err);
-      
+
       log.error("Error getting template recommendations", {
         error,
         tenantId: request?.tenant_id,

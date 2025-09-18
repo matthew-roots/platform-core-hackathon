@@ -8,7 +8,7 @@ import {
   ReactFlow,
   Background,
   Controls,
-  MiniMap,
+  // MiniMap,
   BackgroundVariant,
   type Connection,
   type OnNodesChange,
@@ -175,7 +175,7 @@ export default function Canvas() {
         >
           <DebugControls />
           <Controls />
-          <MiniMap />
+          {/* <MiniMap /> */}
           <Background variant={BackgroundVariant.Dots} gap={20} size={1} />
         </ReactFlow>
       </div>

@@ -5,14 +5,18 @@
 
 import { api } from "encore.dev/api";
 import log from "encore.dev/log";
-import { ProcessRequestDto, ProcessStreamChunkDto, CurrentWorkflowStateDto } from "../dto";
-import { getAuthDataFromApiKey } from "@/identity/backend/services/api-key.service";
-import { 
-  handleError, 
-  validateRequired, 
-  validateString, 
-  validateSessionId, 
-  validateTenantId, 
+import {
+  ProcessRequestDto,
+  ProcessStreamChunkDto,
+  // CurrentWorkflowStateDto
+} from "../dto";
+import { getAuthDataFromApiKey } from "@/api-key/api-key.service";
+import {
+  // handleError,
+  validateRequired,
+  validateString,
+  validateSessionId,
+  validateTenantId,
   validateUserId,
   sanitizeInput,
 } from "../middleware/error.middleware";
@@ -49,23 +53,23 @@ export const processWebSocketStream = api.streamOut<ProcessRequestDto, ProcessSt
     try {
       // Extract API key from query params (passed by the client)
       const apiKey = request.api_key;
-      
+
       if (!apiKey) {
         throw new Error("API key required in query parameters");
       }
 
       // Validate API key and get auth data
       const authData = await getAuthDataFromApiKey({ apiKey });
-      
+
       if (!authData) {
         throw new Error("Invalid API key");
       }
-      
+
       log.info("WebSocket auth successful", {
         tenantId: authData.tenantId,
-        userId: authData.userId,
+        userId: authData.userID,
       });
-      
+
       // Validate required fields
       validateRequired(request.session_id, "session_id");
       validateRequired(request.tenant_id, "tenant_id");
@@ -133,7 +137,7 @@ export const processWebSocketStream = api.streamOut<ProcessRequestDto, ProcessSt
           conversationStep,
         });
       }
-      
+
       // Create streaming request with proper session context
       const streamingRequest: ProcessRequestDto = {
         session_id: sessionId,
@@ -160,7 +164,7 @@ export const processWebSocketStream = api.streamOut<ProcessRequestDto, ProcessSt
       let finalChunk: any = null;
       for await (const chunk of streamResponse.stream) {
         await stream.send(chunk);
-        
+
         if (chunk.finished) {
           finalChunk = chunk;
           log.info("WebSocket streaming workflow processing completed", {
@@ -175,11 +179,11 @@ export const processWebSocketStream = api.streamOut<ProcessRequestDto, ProcessSt
       }
 
       // Update session with final context
-      if (streamResponse.finalContext) {
+      if (streamResponse) { // streamResponse.finalContext ?
         await sessionService.updateSession(sessionId, {
           context: {
             ...session.context,
-            ...streamResponse.finalContext,
+            ...streamResponse, // streamResponse.finalContext ?
           },
         });
       }
@@ -193,7 +197,7 @@ export const processWebSocketStream = api.streamOut<ProcessRequestDto, ProcessSt
     } catch (err) {
       statusCode = err instanceof Error && 'status' in err ? (err as any).status : 500;
       error = err instanceof Error ? err.message : String(err);
-      
+
       log.error("Error processing WebSocket streaming request", {
         error,
         sessionId: request?.session_id,
@@ -212,7 +216,7 @@ export const processWebSocketStream = api.streamOut<ProcessRequestDto, ProcessSt
           confidence: 0.1,
         },
       };
-      
+
       try {
         await stream.send(errorChunk);
       } catch (sendError) {

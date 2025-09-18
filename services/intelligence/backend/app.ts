@@ -1,4 +1,4 @@
-import { service } from "encore.dev/service";
+// import { Service } from "encore.dev/service";
 import { initializeLangSmithTracing } from "./config/tracing.config";
 import log from "encore.dev/log";
 
@@ -12,7 +12,7 @@ try {
   });
 }
 
-export default service("intelligence");
+// export default new Service("intelligence");
 
 // Export the API routes - Intelligence Service Architecture
 export * from "./routes/process.routes";          // Main processing endpoint

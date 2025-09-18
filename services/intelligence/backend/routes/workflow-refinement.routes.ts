@@ -9,9 +9,9 @@ import { CurrentWorkflowStateDto, ProcessRequestDto, ProcessStreamChunkDto } fro
 import type { WorkflowStreamingRequestDto } from "../dto/workflow-streaming.dto";
 import { workflow } from "~encore/clients";
 import { getAuthData } from "~encore/auth";
-import { 
-  validateRequired, 
-  validateString, 
+import {
+  validateRequired,
+  validateString,
   validateTenantId,
   validateSessionId,
   validateUserId,
@@ -65,11 +65,11 @@ export const getWorkflowForRefinement = api(
       log.info("Retrieving workflow for refinement", {
         workflowId,
         tenantId,
-        userId: authData.userId,
+        userId: authData.userID,
       });
 
       // Get workflow from workflow service
-      const workflowResponse = await workflow.getWorkflowById({
+      const workflowResponse = await workflow.getWorkflowById({ // TODO
         workflowId,
         tenantId,
       });
@@ -121,7 +121,7 @@ export const getWorkflowForRefinement = api(
     } catch (err) {
       statusCode = err instanceof Error && 'status' in err ? (err as any).status : 500;
       error = err instanceof Error ? err.message : String(err);
-      
+
       log.error("Error retrieving workflow for refinement", {
         workflowId: params?.workflowId,
         error,
@@ -216,20 +216,20 @@ export const startWorkflowRefinement = api.streamOut<WorkflowStreamingRequestDto
       // Send initial status
       await stream.send({
         type: 'refinement_started',
-        workflowId,
-        currentVersion: currentWorkflow.versionInfo.currentVersion,
-        preserveElements: request.preserveElements || [],
+        workflowId: request.currentWorkflow?.workflowId,
+        currentVersion: request.currentWorkflow?.versionInfo.currentVersion,
+        preserveElements: request.refinementContext?.preserveElements || [],
         timestamp: Date.now(),
       });
 
       // TODO: Integrate with LangGraph workflow refinement system
       // This would use the intelligence service to stream refinement updates
-      
+
       // Send completion
       await stream.send({
         type: 'refinement_complete',
-        workflowId,
-        newVersion: currentWorkflow.versionInfo.currentVersion + 1,
+        workflowId: request.currentWorkflow?.workflowId,
+        newVersion: ((request.currentWorkflow?.versionInfo.currentVersion ?? 0) + 1),
         processingTime: Date.now() - startTime,
         timestamp: Date.now(),
       });
@@ -237,9 +237,9 @@ export const startWorkflowRefinement = api.streamOut<WorkflowStreamingRequestDto
     } catch (err) {
       statusCode = err instanceof Error && 'status' in err ? (err as any).status : 500;
       error = err instanceof Error ? err.message : String(err);
-      
+
       log.error("Error in workflow refinement session", {
-        workflowId: request?.workflowId,
+        workflowId: request.currentWorkflow?.workflowId,
         error,
         processingTime: Date.now() - startTime,
       });

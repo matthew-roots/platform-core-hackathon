@@ -47,7 +47,7 @@ export class MetricsService {
 
   recordRequest(metric: RequestMetric): void {
     this.metrics.push(metric);
-    
+
     // Cleanup old metrics to prevent memory issues
     if (this.metrics.length > this.maxMetricsHistory) {
       this.metrics = this.metrics.slice(-this.maxMetricsHistory);
@@ -78,11 +78,11 @@ export class MetricsService {
   }): SystemMetrics {
     const now = Date.now();
     const recentMetrics = this.metrics.filter(m => now - m.timestamp < 3600000); // Last hour
-    
+
     const totalRequests = recentMetrics.length;
     const successfulRequests = recentMetrics.filter(m => m.statusCode < 400).length;
     const successRate = totalRequests > 0 ? successfulRequests / totalRequests : 1;
-    
+
     const processingTimes = recentMetrics.map(m => m.processingTime);
     const averageProcessingTime = processingTimes.length > 0
       ? processingTimes.reduce((a, b) => a + b, 0) / processingTimes.length
@@ -131,13 +131,13 @@ export class MetricsService {
   } {
     const now = Date.now();
     const uptime = Math.round((now - this.startTime) / 1000);
-    
+
     const recentMetrics = this.metrics.filter(m => now - m.timestamp < 300000); // Last 5 minutes
     const requestRate = recentMetrics.length / 5; // Requests per minute
-    
+
     const errorCount = recentMetrics.filter(m => m.statusCode >= 400).length;
     const errorRate = recentMetrics.length > 0 ? errorCount / recentMetrics.length : 0;
-    
+
     const processingTimes = recentMetrics.map(m => m.processingTime);
     const averageResponseTime = processingTimes.length > 0
       ? processingTimes.reduce((a, b) => a + b, 0) / processingTimes.length
@@ -169,7 +169,7 @@ export class MetricsService {
 
   getDetailedMetrics(): {
     recentRequests: RequestMetric[];
-    topEndpoints: Array<{ endpoint: string; count: number; avgTime: number }>;
+    topEndpoints: Array<{ endpoint: string; count: number; avgTime: number; error_rate: number }>;
     errorDistribution: Record<string, number>;
     performanceTrends: Array<{ hour: number; avgTime: number; requests: number }>;
   } {
@@ -192,6 +192,7 @@ export class MetricsService {
         endpoint,
         count: stats.count,
         avgTime: Math.round(stats.totalTime / stats.count),
+        error_rate: recentMetrics.filter(m => `${m.method} ${m.endpoint}` === endpoint && m.statusCode >= 400).length / stats.count, // TODO: ? added this to fix type errors, copilot generated the rest
       }))
       .sort((a, b) => b.count - a.count)
       .slice(0, 10);
@@ -211,7 +212,7 @@ export class MetricsService {
       const hourMetrics = this.metrics.filter(
         m => m.timestamp >= hourStart && m.timestamp < hourEnd
       );
-      
+
       const avgTime = hourMetrics.length > 0
         ? hourMetrics.reduce((sum, m) => sum + m.processingTime, 0) / hourMetrics.length
         : 0;
