@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach, vi, afterEach } from "vitest";
+import { describe, it, expect, beforeEach, vi } from "vitest";
 import { Entity } from "@roots-ai/platform-types/base-models";
 
 // Test entities for testing
@@ -97,6 +97,7 @@ describe("@ApiPermission decorator", () => {
           return "test";
         }
       }
+      new InvalidActionService();
     }).toThrow("Invalid action: invalid-action for entity: test-entity");
   });
 
@@ -148,6 +149,7 @@ describe("@ApiPermission decorator", () => {
           return "test";
         }
       }
+      new NoActionService();
     }).toThrow("Invalid action: undefined for entity: test-entity");
   });
 
@@ -159,6 +161,7 @@ describe("@ApiPermission decorator", () => {
           return "test";
         }
       }
+      new InvalidActionService();
     }).toThrow("Invalid action: invalid-action for entity: test-entity");
   });
 });
