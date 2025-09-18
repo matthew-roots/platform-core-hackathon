@@ -1,5 +1,5 @@
 import { useState, useCallback, KeyboardEvent, useRef, useEffect } from "react";
-import { Send, Loader2 } from "lucide-react";
+import { Send, Loader2, Plus, AudioLines } from "lucide-react";
 import { clsx } from "clsx";
 
 interface MessageInputProps {
@@ -65,6 +65,60 @@ export function MessageInput({
   const canSend =
     message.trim().length > 0 && !isSending && !disabled && !isLoading;
 
+  const PlusButton = () => (
+    <button
+      data-testid="plus-input-button"
+      onClick={() => console.debug("Plus icon clicked")}
+      disabled={!canSend}
+      className={clsx(
+        "p-2 rounded-lg transition-all duration-200",
+        "focus:outline-none focus:ring-2 focus:ring-primary-vibrant focus:ring-offset-2",
+        "hover:bg-primary-dark hover:shadow cursor-pointer",
+      )}
+      aria-label="Voice input"
+    >
+      <Plus className="w-4 h-4" />
+    </button>
+  );
+
+  const DictateButton = () => (
+    <button
+      data-testid="voice-input-button"
+      onClick={() => console.debug("Voice input clicked")}
+      disabled={!canSend}
+      className={clsx(
+        "p-2 rounded-lg transition-all duration-200",
+        "focus:outline-none focus:ring-2 focus:ring-primary-vibrant focus:ring-offset-2",
+        "hover:bg-primary-dark hover:shadow cursor-pointer",
+      )}
+      aria-label="Voice input"
+    >
+      <AudioLines className="w-4 h-4" />
+    </button>
+  );
+
+  const SendButton = () => (
+    <button
+      data-testid="send-button"
+      onClick={handleSend}
+      disabled={!canSend}
+      className={clsx(
+        "p-2 rounded-lg transition-all duration-200",
+        "focus:outline-none focus:ring-2 focus:ring-primary-vibrant focus:ring-offset-2",
+        canSend
+          ? "bg-primary-vibrant text-white hover:bg-primary-dark shadow-sm hover:shadow cursor-pointer"
+          : "bg-gray-100 text-gray-400 cursor-not-allowed",
+      )}
+      aria-label="Send message"
+    >
+      {isSending || isLoading ? (
+        <Loader2 className="w-4 h-4 animate-spin" />
+      ) : (
+        <Send className="w-4 h-4" />
+      )}
+    </button>
+  );
+
   return (
     <div
       className={clsx(
@@ -72,6 +126,8 @@ export function MessageInput({
         className,
       )}
     >
+      <PlusButton />
+
       <div className={`flex-1 relative ${message.length > 500 ? "pb-3" : ""}`}>
         <textarea
           ref={textareaRef}
@@ -102,25 +158,8 @@ export function MessageInput({
           </div>
         )}
       </div>
-      <button
-        data-testid="send-button"
-        onClick={handleSend}
-        disabled={!canSend}
-        className={clsx(
-          "p-2 rounded-lg transition-all duration-200",
-          "focus:outline-none focus:ring-2 focus:ring-primary-vibrant focus:ring-offset-2",
-          canSend
-            ? "bg-primary-vibrant text-white hover:bg-primary-dark shadow-sm hover:shadow cursor-pointer"
-            : "bg-gray-100 text-gray-400 cursor-not-allowed",
-        )}
-        aria-label="Send message"
-      >
-        {isSending || isLoading ? (
-          <Loader2 className="w-4 h-4 animate-spin" />
-        ) : (
-          <Send className="w-4 h-4" />
-        )}
-      </button>
+      <DictateButton />
+      <SendButton />
     </div>
   );
 }

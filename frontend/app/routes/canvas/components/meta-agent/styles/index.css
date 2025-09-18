@@ -11,6 +11,7 @@
   --gradient-dark: linear-gradient(135deg, #321660 0%, #24076f 100%);
   --gradient-main: linear-gradient(135deg, #482a7d 0%, #2a0b56 100%);
   --gradient-light: linear-gradient(135deg, #f5dbba 0%, #aed7e8 100%);
+  --linear2: linear-gradient(135deg, #a424fc 0%, #667eea 100%);
   --text-primary: #ffffff;
   --text-secondary: #f3f3ff;
   --text-dark: #321660;
@@ -62,7 +63,9 @@
 }
 
 .agent-window-shadow {
-  box-shadow: 0 4px 8px -1px rgba(0, 0, 0, 0.06);
+  box-shadow:
+    0 4px 8px -1px rgba(0, 0, 0, 0.15),
+    0 10px 15px -3px rgba(0, 0, 0, 0.1);
 }
 
 .horizontal-scroll-fade-mask,

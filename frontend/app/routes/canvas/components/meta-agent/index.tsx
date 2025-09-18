@@ -2,8 +2,9 @@ import React, { useEffect, useState, useCallback } from "react";
 import { ChatSidebar } from "./chat/ChatSidebar";
 import { useIntelligenceStream } from "./hooks/useIntelligenceStream";
 import { useProgressiveWorkflow } from "./hooks/useProgressiveWorkflow";
-import { AgentIcon } from "@/components/foundation/agent-icon";
+import { Sparkles } from "lucide-react";
 import "./styles/index.css";
+import clsx from "clsx";
 
 // const DEFAULT_CONFIG = {
 //   // Don't specify apiUrl - let it use the current host for proxy to work
@@ -151,6 +152,7 @@ function MetaAgent() {
         "states:",
         displayWorkflow.states?.length,
       );
+      console.log({ displayWorkflow });
     }
   }, [
     hasProgressiveWorkflow,
@@ -205,9 +207,17 @@ function MetaAgent() {
       ) : (
         <div
           onClick={handleToggleOpen}
-          className="absolute bottom-3 right-3 cursor-pointer"
+          style={{
+            borderRadius: 999,
+            background: "linear-gradient(90deg, #A424FC 0%, #667EEA 100%)",
+          }}
+          className={clsx(
+            "agent-window-shadow absolute bottom-5 right-5 cursor-pointer rounded-full",
+            "flex items-center justify-center w-14 h-14",
+            "hover:scale-105 transition-transform",
+          )}
         >
-          <AgentIcon />
+          <Sparkles className="w-6 h-6 text-white" />
         </div>
       )}
     </ErrorBoundary>

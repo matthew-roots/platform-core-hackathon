@@ -50,9 +50,7 @@ function MarkdownViewer({ content }: { content: string }) {
             <ul className="list-disc list-inside my-2 space-y-1">{children}</ul>
           ),
           ol: ({ children }) => (
-            <ol className="list-decimal list-inside my-2 space-y-1">
-              {children}
-            </ol>
+            <ol className="list-none list-inside my-2 space-y-1">{children}</ol>
           ),
           li: ({ children }) => (
             <li className="text-sm text-gray-700">{children}</li>

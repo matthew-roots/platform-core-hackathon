@@ -39,6 +39,7 @@ catalog:
   "@xyflow/react": ^12.8.4
   clsx: ^2.0.0
   encore.dev: ^1.50.0
+  highlight.js: ^11.11.1
   idb-keyval: ^6.2.2
   launchdarkly-react-client-sdk: ^3.8.1
   lucide-react: ^0.303.0
@@ -47,8 +48,10 @@ catalog:
   react-aria: ^3.43.1
   react-aria-components: ^1.12.1
   react-dom: ^19.1.1
+  react-markdown: ^10.1.0
   react-router: ^7.7.1
   reactflow: ^11.11.4
+  rehype-highlight: ^7.0.2
   storybook: ^9.1.2
   tailwind-merge: ^3.3.1
   tailwindcss: ^4.1.13

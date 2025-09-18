@@ -24,14 +24,6 @@ interface UseIntelligenceStreamReturn {
   onWorkflowChunk: (handler: (chunk: any) => void) => () => void;
 }
 
-const defaultMessage: IntelligenceMessage = {
-  id: 'default',
-  role: 'assistant',
-  content: 'What do you need help with?',
-  isStreamComplete: true,
-  timestamp: new Date()
-};
-
 export function useIntelligenceStream(options: UseIntelligenceStreamOptions): UseIntelligenceStreamReturn {
   const [messages, setMessages] = useState<IntelligenceMessage[]>([]);
   const [workflows, setWorkflows] = useState<WorkflowSpecification[]>([]);
