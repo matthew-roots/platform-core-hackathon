@@ -19,7 +19,7 @@ dispatch_workflow_bp = func.Blueprint()
 
 
 @dispatch_workflow_bp.route("dispatch_workflow", methods=["POST"], auth_level=func.AuthLevel.ANONYMOUS)
-async def dispatch_workflow(req: func.HttpRequest) -> func.HttpResponse:
+async def dispatch_workflow(req: func.HttpRequest, context: func.Context) -> func.HttpResponse:
     try:
         params = RequestParams(**req.params)
     except ValidationError as exc:
@@ -43,7 +43,7 @@ async def dispatch_workflow(req: func.HttpRequest) -> func.HttpResponse:
     timestamp = datetime.now(tz=UTC).isoformat()
 
     function_context = FunctionContext(
-        invocation_id=params.invocation_id,
+        invocation_id=context.invocation_id,
         function_name=params.function_name,
         trigger_type="Http",
     )
