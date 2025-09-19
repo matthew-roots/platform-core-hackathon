@@ -32,7 +32,7 @@ The token has the following properties:
 - [`sub`](types/token.ts:12): Subject, a colon-separated pair of values. The first part is the [`SubjectType`](types/subject.ts:1) (`user` or `apikey`), and the second is the ID of the user or API key.
 - [`imp`](types/token.ts:13): (Optional) Impersonated user, reflecting the ID of the user being impersonated. Only a user can impersonate another user.
 - [`aud`](types/token.ts:14): Audience, reflecting the targeted scope of the token, which is always `https://platform.rootsautomation.com`. This value allows us to verify that the token is intended for the Platform.
-- [`tid`](types/token.ts:15): Tenant ID, limiting access to the tenant for which the token is issued.
+- [`tid`](types/token.ts:15): Organization ID, limiting access to the organization for which the token is issued.
 - [`pids`](types/token.ts:16): Project IDs, a list of project IDs for which the token is issued.
 - [`scp`](types/token.ts:17): Scopes, a list of permission keys granted by the token.
 - [`iat`](types/token.ts:18): Issued at, a timestamp indicating when the token was issued.
@@ -89,14 +89,14 @@ An access token can be obtained by making a `POST` request to the `/token/authen
 
 ### Illustration of Identity Provider Token Exchange
 
-Exchange an identity provider (IDP) token for a Platform access token. This requires the `token` from the IDP and the `tenantId` you want to access.
+Exchange an identity provider (IDP) token for a Platform access token. This requires the `token` from the IDP and the `organizationId` you want to access.
 
 ```curl
 curl -X POST https://api.platform.rootsautomation.com/identity/token/authenticate \
   -H "Content-Type: application/json" \
   -d '{
     "token": "idp-token-goes-here",
-    "tenantId": "tenant-id-goes-here"
+    "organizationId": "organization-id-goes-here"
   }'
 ```
 

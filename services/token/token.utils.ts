@@ -64,7 +64,7 @@ export function authDataToAccessToken(authData: AuthData): Token {
     iss: issuer,
     aud: audience,
     sub: `${authData.userType}:${authData.userID}`,
-    tid: authData.tenantId,
+    tid: authData.organizationId,
     pids: authData.projectIds,
     scp: authData.permissions,
     iat: now,

@@ -5,17 +5,16 @@ import log from "encore.dev/log";
 import { faker } from "@faker-js/faker";
 import { ItemStatus, FileCategory } from "@/db/client/enums";
 import { PrismaClient } from "@/db/client/client";
-import { TenantModel, ProjectModel, UserModel, OrgModel } from "@/db/client/models";
+import { OrganizationModel, ProjectModel, UserModel } from "@/db/client/models";
 import { BaseSeeder } from "./base-seeder";
 import type { SeedConfig } from "./config";
 
 // Status values for work items (now using enum)
 
 export class WorkItemSeeder extends BaseSeeder {
-  private tenants: TenantModel[] = [];
+  private organizations: OrganizationModel[] = [];
   private projects: ProjectModel[] = [];
   private users: UserModel[] = [];
-  private orgs: OrgModel[] = [];
   private workspaces: any[] = [];
   private projectUserMap: Map<string, UserModel[]> = new Map();
   private seedLogger = log.with({ component: "work-item-seeder" });
@@ -26,10 +25,10 @@ export class WorkItemSeeder extends BaseSeeder {
   }
 
   /**
-   * Set tenants from other seeders
+   * Set organizations from other seeders
    */
-  setTenants(tenants: TenantModel[]): void {
-    this.tenants = tenants;
+  setOrganizations(organizations: OrganizationModel[]): void {
+    this.organizations = organizations;
   }
 
   /**
@@ -44,13 +43,6 @@ export class WorkItemSeeder extends BaseSeeder {
    */
   setUsers(users: UserModel[]): void {
     this.users = users;
-  }
-
-  /**
-   * Set organizations from other seeders
-   */
-  setOrgs(orgs: OrgModel[]): void {
-    this.orgs = orgs;
   }
 
   /**
@@ -81,19 +73,18 @@ export class WorkItemSeeder extends BaseSeeder {
 
     // Use data passed from orchestrator instead of loading from DB
     if (
-      this.tenants.length === 0 ||
+      this.organizations.length === 0 ||
       this.projects.length === 0 ||
       this.users.length === 0 ||
-      this.orgs.length === 0 ||
+      this.organizations.length === 0 ||
       this.workspaces.length === 0
     ) {
       this.seedLogger.warn(
-        "Missing required data - ensure tenants, projects, users, organizations, and workspaces are set before seeding work items",
+        "Missing required data - ensure organizations, projects, users, organizations, and workspaces are set before seeding work items",
         {
-          tenants: this.tenants.length,
+          organizations: this.organizations.length,
           projects: this.projects.length,
           users: this.users.length,
-          orgs: this.orgs.length,
           workspaces: this.workspaces.length,
         },
       );
@@ -107,7 +98,7 @@ export class WorkItemSeeder extends BaseSeeder {
 
     this.seedLogger.info("Work item seeding completed", {
       workItemsCreated: workItems.length,
-      tenantsUsed: this.tenants.length,
+      organizationsUsed: this.organizations.length,
       projectsUsed: this.projects.length,
       usersUsed: this.users.length,
     });
@@ -168,7 +159,7 @@ export class WorkItemSeeder extends BaseSeeder {
           // Ensure at least 2 items per project are QUEUED for testing getNextItem
           const forceQueued = i < 2;
           const workItem = await this.createWorkItem(
-            project as ProjectModel & { tenant: TenantModel },
+            project as ProjectModel & { organization: OrganizationModel },
             forceQueued,
           );
           workItems.push(workItem);
@@ -203,7 +194,7 @@ export class WorkItemSeeder extends BaseSeeder {
   }
 
   private async createWorkItem(
-    project: ProjectModel & { tenant: TenantModel },
+    project: ProjectModel & { organization: OrganizationModel },
     forceQueued: boolean = false,
   ) {
     const projectUsers = this.projectUserMap.get(project.id) || [];
@@ -236,8 +227,8 @@ export class WorkItemSeeder extends BaseSeeder {
       // Get or create project counter
       const counter = await tx.projectCounter.upsert({
         where: {
-          tenantId_projectId: {
-            tenantId: project.tenantId,
+          organizationId_projectId: {
+            organizationId: project.organizationId,
             projectId: project.id,
           },
         },
@@ -247,7 +238,7 @@ export class WorkItemSeeder extends BaseSeeder {
           },
         },
         create: {
-          tenantId: project.tenantId,
+          organizationId: project.organizationId,
           projectId: project.id,
           lastValue: 1,
         },
@@ -256,8 +247,7 @@ export class WorkItemSeeder extends BaseSeeder {
       // Create the work item
       const workItem = await tx.item.create({
         data: {
-          tenantId: project.tenantId,
-          orgId: this.orgs[0].id, // Use first available organization
+          organizationId: project.organizationId,
           displayId: counter.lastValue,
           projectId: project.id,
           assignedTo: assignedTo.id,
@@ -285,7 +275,7 @@ export class WorkItemSeeder extends BaseSeeder {
     for (let i = 0; i < tagCount; i++) {
       await this.prisma.itemTag.create({
         data: {
-          tenantId: workItem.tenantId,
+          organizationId: workItem.organizationId,
           itemId: workItem.id,
           value: faker.helpers.arrayElement(tagValues),
         },
@@ -295,15 +285,15 @@ export class WorkItemSeeder extends BaseSeeder {
 
   private async createDocumentsForWorkItem(workItem: any): Promise<void> {
     const docCount = faker.number.int({ min: 0, max: 2 });
-    
+
     // Find a workspace that belongs to the same organization
-    const orgWorkspace = this.workspaces.find(ws => ws.orgId === this.orgs[0].id);
-    const workspaceId = orgWorkspace ? orgWorkspace.id : this.workspaces[0]?.id || faker.string.uuid();
+    const organizationWorkspace = this.workspaces.find(ws => ws.organizationId === this.organizations[0].id);
+    const workspaceId = organizationWorkspace ? organizationWorkspace.id : this.workspaces[0]?.id || faker.string.uuid();
 
     for (let i = 0; i < docCount; i++) {
       await this.prisma.file.create({
         data: {
-          orgId: this.orgs[0].id, // Use first available organization
+          organizationId: this.organizations[0].id, // Use first available organization
           workspaceId: workspaceId, // Use appropriate workspace
           filename: faker.system.fileName(),
           category: FileCategory.DOCUMENT_PROCESSING,
@@ -312,7 +302,7 @@ export class WorkItemSeeder extends BaseSeeder {
           fileSize: BigInt(faker.number.int({ min: 1000, max: 1000000 })),
           metadata: {},
           createdBy: faker.string.uuid(), // Required field - using a random UUID
-          itemTenantId: workItem.tenantId,
+          itemOrganizationId: workItem.organizationId,
           itemId: workItem.id,
         },
       });

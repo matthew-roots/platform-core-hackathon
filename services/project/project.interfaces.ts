@@ -1,9 +1,9 @@
 import { Query } from "encore.dev/api";
-import { tenantId } from "@roots-ai/platform-types/base-models";
+import { organizationId } from "@roots-ai/platform-types/base-models";
 import {
   List,
   ListDto,
-  StandardServiceWithTenantId,
+  StandardServiceWithOrganizationId,
 } from "@/types/service-interfaces";
 import { IsUUID } from "@/types/validations";
 import { UserProjectDto } from "./dto/user-project.dto";
@@ -12,8 +12,18 @@ export interface ListProjectsDto extends ListDto {
   userId?: Query<string & IsUUID>;
 }
 
-export interface ProjectService<T> extends StandardServiceWithTenantId<T> {
-  findMany(tenantId: tenantId, options: ListProjectsDto): Promise<List<T>>;
-  addUser(tenantId: tenantId, data: UserProjectDto): Promise<boolean>;
-  removeUser(tenantId: tenantId, data: UserProjectDto): Promise<boolean>;
+export interface ProjectService<T>
+  extends StandardServiceWithOrganizationId<T> {
+  findMany(
+    organizationId: organizationId,
+    options: ListProjectsDto,
+  ): Promise<List<T>>;
+  addUser(
+    organizationId: organizationId,
+    data: UserProjectDto,
+  ): Promise<boolean>;
+  removeUser(
+    organizationId: organizationId,
+    data: UserProjectDto,
+  ): Promise<boolean>;
 }

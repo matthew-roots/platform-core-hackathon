@@ -8,26 +8,29 @@ export interface TagRepository {
   // Operations on embedded tags within items
   addTagToItem(
     itemId: string,
-    tenantId: string,
+    organizationId: string,
     tagName: string,
   ): Promise<EmbeddedTag[]>;
   removeTagsFromItem(
     itemId: string,
-    tenantId: string,
+    organizationId: string,
     tagIds: string[],
   ): Promise<EmbeddedTag[]>;
-  getTagsForItem(itemId: string, tenantId: string): Promise<EmbeddedTag[]>;
+  getTagsForItem(
+    itemId: string,
+    organizationId: string,
+  ): Promise<EmbeddedTag[]>;
 
   // Project-level tag aggregation
   getProjectTags(
     projectId: string,
-    tenantId: string,
+    organizationId: string,
   ): Promise<ProjectTagSummary[]>;
 
   // Search and filtering
   findItemsByTag(
     tagValue: string,
     projectId: string,
-    tenantId: string,
+    organizationId: string,
   ): Promise<string[]>; // Returns item IDs
 }

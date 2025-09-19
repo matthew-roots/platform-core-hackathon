@@ -39,7 +39,7 @@ import { ApiKeyWithHashAndPermissionsResponseDto } from "./dto/api-key-with-hash
 
 const apiKeySelect: ApiKeySelect = {
   id: true,
-  tenantId: true,
+  organizationId: true,
   projectIds: true,
   apiKeyPrefix: true,
   apiKeyHash: false, // Don't return the hashed key
@@ -52,9 +52,9 @@ const notDeleted = {
 };
 
 export const apiKeyService: ApiKeyService<ApiKeyResponseDto> = {
-  findMany: async (tenantId, { page = 1 }: ListApiKeysDto) => {
+  findMany: async (organizationId, { page = 1 }: ListApiKeysDto) => {
     const where: ApiKeyWhereInput = {
-      tenantId,
+      organizationId,
       ...notDeleted,
     };
 
@@ -81,9 +81,9 @@ export const apiKeyService: ApiKeyService<ApiKeyResponseDto> = {
     };
   },
 
-  findById: async (tenantId, id) => {
+  findById: async (organizationId, id) => {
     const [apiKey, { data: roles }, { data: permissions }] = await Promise.all([
-      _getApiKey({ id, tenantId }),
+      _getApiKey({ id, organizationId }),
       Role.listRoles({ apiKeyId: id }),
       Permission.listPermissions({ apiKeyId: id }),
     ]);
@@ -95,14 +95,14 @@ export const apiKeyService: ApiKeyService<ApiKeyResponseDto> = {
     };
   },
 
-  create: async (tenantId, data: CreateApiKeyDto) => {
+  create: async (organizationId, data: CreateApiKeyDto) => {
     const authData = getAuthDataOrThrow();
     const { apiKey, apiKeyHash, apiKeyPrefix } = await generateApiKeyData();
     const { expiresAt } = data;
 
     const apiKeyData = await prisma.apiKey.create({
       data: {
-        tenantId,
+        organizationId,
         apiKeyHash,
         apiKeyPrefix,
         createdBy: authData.userID,
@@ -124,13 +124,13 @@ export const apiKeyService: ApiKeyService<ApiKeyResponseDto> = {
     );
   },
 
-  delete: async (tenantId, id): Promise<ApiKeyResponseDto> => {
+  delete: async (organizationId, id): Promise<ApiKeyResponseDto> => {
     const authData = getAuthDataOrThrow();
 
     return await prisma.apiKey.update({
       data: { deletedAt: new Date(), deletedBy: authData.userID },
       where: {
-        apiKeyId: { id, tenantId },
+        apiKeyId: { id, organizationId },
         ...notDeleted,
       } as ApiKeyWhereUniqueInput,
       select: apiKeySelect,
@@ -143,13 +143,13 @@ export const apiKeyService: ApiKeyService<ApiKeyResponseDto> = {
  * to avoid leaking sensitive data like apiKeyHash when not needed.
  */
 async function _getApiKey(
-  apiKey: Pick<ApiKey, "id" | "tenantId">,
+  apiKey: Pick<ApiKey, "id" | "organizationId">,
 ): Promise<ApiKeyResponseDto>;
 async function _getApiKey(
   apiKey: Pick<ApiKey, "apiKeyPrefix">,
 ): Promise<ApiKeyWithHashAndPermissionsResponseDto>;
 async function _getApiKey(
-  apiKey: Pick<ApiKey, "id" | "tenantId"> | Pick<ApiKey, "apiKeyPrefix">,
+  apiKey: Pick<ApiKey, "id" | "organizationId"> | Pick<ApiKey, "apiKeyPrefix">,
 ): Promise<ApiKeyResponseDto | ApiKeyWithHashAndPermissionsResponseDto> {
   const includeHash = "apiKeyPrefix" in apiKey;
   const select: ApiKeySelect = {
@@ -175,12 +175,12 @@ async function _getApiKey(
 
   // Destructure the data to control what is returned
   // and avoid leaking sensitive information like apiKeyHash
-  const { id, apiKeyPrefix, tenantId, projectIds, expiresAt } = data;
+  const { id, apiKeyPrefix, organizationId, projectIds, expiresAt } = data;
 
   return {
     id,
     apiKeyPrefix,
-    tenantId,
+    organizationId,
     projectIds,
     expiresAt,
     isExpired: isExpired(expiresAt),
@@ -207,7 +207,7 @@ export async function getAuthDataFromApiKey({
     const {
       id: userID,
       apiKeyHash,
-      tenantId,
+      organizationId,
       projectIds,
       expiresAt,
     } = apiKeyData;
@@ -222,7 +222,7 @@ export async function getAuthDataFromApiKey({
     return {
       userID,
       userType: SubjectType.ApiKey,
-      tenantId,
+      organizationId,
       projectIds,
       permissions,
     };

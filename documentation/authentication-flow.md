@@ -12,7 +12,7 @@ Most API requests require authentication.
   - [Common Workflows](#common-workflows)
     - [User Sign-in](#user-sign-in)
     - [API Key Authentication](#api-key-authentication)
-    - [Tenant Selection and Token Exchange](#tenant-selection-and-token-exchange)
+    - [Organization Selection and Token Exchange](#organization-selection-and-token-exchange)
   - [Client SDK](#client-sdk)
   - [See Also](#see-also)
 
@@ -110,19 +110,19 @@ sequenceDiagram
     end
 ```
 
-### Tenant Selection and Token Exchange
+### Organization Selection and Token Exchange
 
-After a user signs in, they receive an identity provider (IDP) token. To access a specific tenant, the user's client application must exchange this IDP token for a Platform-specific access token.
+After a user signs in, they receive an identity provider (IDP) token. To access a specific organization, the user's client application must exchange this IDP token for a Platform-specific access token.
 
 ```mermaid
 sequenceDiagram
     participant User
     participant PlatformCore as Platform Core
 
-    User->>PlatformCore: Selects tenant and requests token exchange
-    PlatformCore->>PlatformCore: Call identity.authenticate(token, tenantId)
-    PlatformCore->>PlatformCore: Validate IDP token and user's tenant access
-    PlatformCore->>PlatformCore: Fetch projects and permissions for user in tenant
+    User->>PlatformCore: Selects organization and requests token exchange
+    PlatformCore->>PlatformCore: Call identity.authenticate(token, organizationId)
+    PlatformCore->>PlatformCore: Validate IDP token and user's organization access
+    PlatformCore->>PlatformCore: Fetch projects and permissions for user in organization
     PlatformCore->>PlatformCore: Generate new Platform Access Token
     PlatformCore-->>User: Return Platform Access Token
 ```
@@ -130,25 +130,25 @@ sequenceDiagram
 ```yaml
 arazzo: '1.0.0'
 info:
-  title: Tenant Selection and Token Exchange
+  title: Organization Selection and Token Exchange
   version: '1.0.0'
-  description: A workflow for a user to select a tenant and exchange their SSO access token for a Platform access token.
+  description: A workflow for a user to select a organization and exchange their SSO access token for a Platform access token.
 sourceDescriptions:
   - name: Identity
     url: ./openapi/identity.yaml
 workflows:
-  - workflowId: tenant-selection-and-token-exchange
-    summary: Tenant Selection and Token Exchange
+  - workflowId: organization-selection-and-token-exchange
+    summary: Organization Selection and Token Exchange
     steps:
       - stepId: exchange-token
-        description: Exchange the SSO access token for a Platform-specific access token for the selected tenant.
+        description: Exchange the SSO access token for a Platform-specific access token for the selected organization.
         operationId: Identity_Authenticate
         parameters:
           - name: body
             in: body
             value:
               token: $inputs.ssoAccessToken
-              tenantId: $inputs.tenantId
+              organizationId: $inputs.organizationId
 ```
 
 ## Client SDK
@@ -166,7 +166,7 @@ const client = new Client(Local);
 // Exchange the user's SSO access token for an auth access token
 const authToken = await client.identity.authenticate({
   token: '...',
-  tenantId: tenant.id,
+  organizationId: organization.id,
 });
 ```
 

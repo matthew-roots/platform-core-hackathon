@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import type { AuthData } from "@roots-ai/platform-types/auth";
-import { tenantEntity } from "./entities";
+import { organizationEntity } from "./entities";
 import { hasPermissionTo } from "./has-permission-to";
 import { authData } from "!tests/mocks/authData";
 
@@ -12,37 +12,37 @@ describe("hasPermissionTo", () => {
 
     mockAuthData = {
       ...authData,
-      permissions: ["tenant:read"],
+      permissions: ["organization:read"],
     };
   });
 
   it("should throw error when action is invalid", async () => {
     expect(() =>
-      hasPermissionTo(mockAuthData, "invalidAction", tenantEntity),
+      hasPermissionTo(mockAuthData, "invalidAction", organizationEntity),
     ).toThrow();
   });
 
   it("should allow action when user has direct permission", async () => {
     expect(() =>
-      hasPermissionTo(mockAuthData, "read", tenantEntity),
+      hasPermissionTo(mockAuthData, "read", organizationEntity),
     ).not.toThrow();
   });
 
   it("should throw error when user lacks permission", async () => {
     expect(() =>
-      hasPermissionTo(mockAuthData, "delete", tenantEntity),
+      hasPermissionTo(mockAuthData, "delete", organizationEntity),
     ).toThrow();
   });
 
   it("should return true when user has direct permission", async () => {
-    expect(hasPermissionTo(mockAuthData, "read", tenantEntity, false)).toBe(
-      true,
-    );
+    expect(
+      hasPermissionTo(mockAuthData, "read", organizationEntity, false),
+    ).toBe(true);
   });
 
   it("should return false when user lacks permission", async () => {
-    expect(hasPermissionTo(mockAuthData, "delete", tenantEntity, false)).toBe(
-      false,
-    );
+    expect(
+      hasPermissionTo(mockAuthData, "delete", organizationEntity, false),
+    ).toBe(false);
   });
 });

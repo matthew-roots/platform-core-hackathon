@@ -2,7 +2,7 @@ import { identityProviderService } from "@roots-ai/platform-services/identity-pr
 import { faker } from "@faker-js/faker";
 
 export async function createTestIdentityProvider(
-  tenantId: string,
+  organizationId: string,
   overrides?: {
     name?: string;
     domainHint?: string;
@@ -11,7 +11,7 @@ export async function createTestIdentityProvider(
 ) {
   const domain = faker.internet.domainName();
   const data = {
-    tenantId,
+    organizationId,
     name: faker.company.name(),
     domainHint: faker.string.alphanumeric(10),
     hostnames: [domain],

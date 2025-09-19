@@ -19,11 +19,10 @@ export class ItemRequestMapper {
    */
   static toCreateInput(
     dto: CreateItemRequestDto,
-    tenantId: string,
+    organizationId: string,
   ): CreateItemInput {
     return {
-      tenantId: tenantId,
-      orgId: dto.orgId,
+      organizationId: organizationId,
       projectId: dto.projectId,
       assignedTo: dto.assignedTo,
       assignedBy: dto.assignedBy,
@@ -57,7 +56,7 @@ export class ItemRequestMapper {
     }
 
     return {
-      tenantId: dto.tenantId,
+      organizationId: dto.organizationId,
       projectId: dto.projectId,
       status: dto.status,
       assignedTo: dto.assignedTo,

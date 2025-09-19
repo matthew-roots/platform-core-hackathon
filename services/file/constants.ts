@@ -36,7 +36,7 @@ export const AZURE_CONFIG = {
   /** Blob container access level */
   CONTAINER_ACCESS_LEVEL: 'blob',
   /** Container name prefix for organizations */
-  ORG_CONTAINER_PREFIX: 'org-',
+  ORGANIZATION_CONTAINER_PREFIX: 'organization-',
   /** Path prefix within containers for uploads */
   UPLOAD_PATH_PREFIX: 'uploads',
   /** Presigned URL expiration time in minutes */

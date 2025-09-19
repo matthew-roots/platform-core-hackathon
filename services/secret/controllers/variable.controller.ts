@@ -30,9 +30,9 @@ export class VariableController {
     req: UpsertVariableRequestDto,
   ): Promise<VariableResponseDto> {
     try {
-      // Extract auth data for tenantId
+      // Extract auth data for organizationId
       const authData = getAuthDataOrThrow();
-      const tenantId = authData.tenantId;
+      const organizationId = authData.organizationId;
 
       // Initialize dependencies
       const tableClient = new AzureTableStorageClient();
@@ -44,7 +44,7 @@ export class VariableController {
       });
 
       // Validate environment ID format and existence
-      await validateEnvironmentId(tenantId, req.environmentId, tableClient);
+      await validateEnvironmentId(organizationId, req.environmentId, tableClient);
 
       // Validate variable key format
       validateVariableKey(req.key);
@@ -103,9 +103,9 @@ export class VariableController {
 
       // Create the variable entity with simplified RowKey format
       const variable: EnvVariableEntity = {
-        PartitionKey: tenantId,
+        PartitionKey: organizationId,
         RowKey: `${req.environmentId}:${req.scope}:${req.key}`,
-        TenantId: tenantId,
+        OrganizationId: organizationId,
         EnvironmentId: req.environmentId,
         VarId: IdGenerator.generateId(),
         Scope: req.scope,
@@ -166,9 +166,9 @@ export class VariableController {
     req: ListVariablesRequestDto,
   ): Promise<PaginatedListResponse<VariableResponseDto>> {
     try {
-      // Extract auth data for tenantId
+      // Extract auth data for organizationId
       const authData = getAuthDataOrThrow();
-      const tenantId = authData.tenantId;
+      const organizationId = authData.organizationId;
 
       // Initialize table client
       const tableClient = new AzureTableStorageClient();
@@ -184,10 +184,10 @@ export class VariableController {
       });
 
       // Validate environment ID format and existence
-      await validateEnvironmentId(tenantId, req.environmentId, tableClient);
+      await validateEnvironmentId(organizationId, req.environmentId, tableClient);
 
       const result = await tableClient.listVariablesPaginated(
-        tenantId,
+        organizationId,
         req.environmentId,
         req.scope,
         page,
@@ -251,9 +251,9 @@ export class VariableController {
     flowId?: string;
   }): Promise<ResolveVariablesResponseDto> {
     try {
-      // Extract auth data for tenantId
+      // Extract auth data for organizationId
       const authData = getAuthDataOrThrow();
-      const tenantId = authData.tenantId;
+      const organizationId = authData.organizationId;
 
       // Initialize dependencies
       const tableClient = new AzureTableStorageClient();
@@ -267,7 +267,7 @@ export class VariableController {
       });
 
       // Validate environment ID format and existence
-      await validateEnvironmentId(tenantId, req.environmentId, tableClient);
+      await validateEnvironmentId(organizationId, req.environmentId, tableClient);
 
       // Validate hierarchical requirements for IDs
       if (req.flowId) {
@@ -301,7 +301,7 @@ export class VariableController {
       }
 
       const request: ResolveVariablesRequestDto = {
-        tenantId,
+        organizationId,
         environmentId: req.environmentId,
         workspaceId: req.workspaceId,
         projectId: req.projectId,
@@ -338,9 +338,9 @@ export class VariableController {
     req: GetVariableVersionRequestDto,
   ): Promise<VariableVersionResponseDto> {
     try {
-      // Extract auth data for tenantId
+      // Extract auth data for organizationId
       const authData = getAuthDataOrThrow();
-      const tenantId = authData.tenantId;
+      const organizationId = authData.organizationId;
 
       // Initialize dependencies
       const tableClient = new AzureTableStorageClient();
@@ -352,7 +352,7 @@ export class VariableController {
       });
 
       // Validate environment ID format and existence
-      await validateEnvironmentId(tenantId, req.environmentId, tableClient);
+      await validateEnvironmentId(organizationId, req.environmentId, tableClient);
 
       // Validate varId format (should be UUID)
       validateIdField(req.varId, "varId");
@@ -366,7 +366,7 @@ export class VariableController {
 
       // Get the variable version from version table
       const versionEntity = await tableClient.getVariableVersion(
-        tenantId,
+        organizationId,
         req.varId,
         req.version,
       );
@@ -379,7 +379,7 @@ export class VariableController {
 
       // Get the current variable metadata to include in response
       const currentVariable = await tableClient.getVariableByVarId(
-        tenantId,
+        organizationId,
         req.varId,
       );
 

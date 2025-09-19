@@ -140,7 +140,7 @@ class AzureBlobService {
           originalFilename: metadata.originalFilename,
           uploadedBy: metadata.uploadedBy,
           category: metadata.category,
-          orgId: metadata.orgId,
+          organizationId: metadata.organizationId,
           workspaceId: metadata.workspaceId,
           uploadId: metadata.uploadId,
         },

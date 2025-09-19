@@ -12,9 +12,9 @@ export class ListProjectTagsUseCase {
    */
   async execute(
     projectId: string,
-    tenantId: string,
+    organizationId: string,
   ): Promise<ProjectTagSummary[]> {
     // Get project tags using repository
-    return this.tagRepository.getProjectTags(projectId, tenantId);
+    return this.tagRepository.getProjectTags(projectId, organizationId);
   }
 }

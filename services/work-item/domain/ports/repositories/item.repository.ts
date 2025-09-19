@@ -12,15 +12,19 @@ import { ItemStatus } from "@/db/client/enums";
 export interface ItemRepository {
   // CRUD operations
   create(data: CreateItemInput): Promise<Item>;
-  findById(id: string, tenantId: string): Promise<Item | null>;
+  findById(id: string, organizationId: string): Promise<Item | null>;
   findByDisplayId(
     projectId: string,
     displayId: number,
-    tenantId: string,
+    organizationId: string,
   ): Promise<Item | null>;
   findAll(filters?: ItemFilters): Promise<ItemPaginated>;
-  update(id: string, data: UpdateItemInput, tenantId: string): Promise<Item>;
-  delete(id: string, tenantId: string): Promise<void>;
+  update(
+    id: string,
+    data: UpdateItemInput,
+    organizationId: string,
+  ): Promise<Item>;
+  delete(id: string, organizationId: string): Promise<void>;
 
   // Specialized operations
   findByProjectId(
@@ -31,13 +35,13 @@ export interface ItemRepository {
     id: string,
     assignedTo: string,
     assignedBy: string,
-    tenantId?: string,
+    organizationId?: string,
   ): Promise<Item>;
 }
 
 // Pagination and filtering interfaces
 export interface ItemFilters {
-  tenantId?: string;
+  organizationId?: string;
   projectId?: string;
   status?: ItemStatus;
   assignedTo?: string;
@@ -54,7 +58,7 @@ export interface ItemPaginated {
 }
 
 export interface NextItemFilters {
-  tenantId: string;
+  organizationId: string;
   projectId: string;
   itemId?: string; // Optional specific item ID
   tagsInclude?: string[];

@@ -1,4 +1,4 @@
-import type { tenantId } from "@roots-ai/platform-types/base-models";
+import type { organizationId } from "@roots-ai/platform-types/base-models";
 import type { Permission } from "@roots-ai/platform-types/permission";
 
 export interface PermissionResponseDto {
@@ -8,5 +8,5 @@ export interface PermissionResponseDto {
   key: Permission["key"];
   createdAt: Permission["createdAt"];
   createdBy: Permission["createdBy"];
-  tenantId?: tenantId;
+  organizationId?: organizationId;
 }

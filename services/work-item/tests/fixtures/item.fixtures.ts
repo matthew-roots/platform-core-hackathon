@@ -35,7 +35,7 @@ export const createTestStatus = (overrides?: Partial<Status>): Status => ({
   id: 1,
   name: "To Do",
   description: "Item is waiting to be processed",
-  tenantId: TEST_UUIDS.TENANT_1,
+  organizationId: TEST_UUIDS.ORGANIZATION_1,
   createdAt: new Date(),
   updatedAt: new Date(),
   ...overrides,
@@ -44,7 +44,7 @@ export const createTestStatus = (overrides?: Partial<Status>): Status => ({
 export const createTestTag = (overrides?: Partial<Tag>): Tag => ({
   id: TEST_TAG_IDS.TAG_URGENT,
   name: "urgent",
-  tenantId: TEST_UUIDS.TENANT_1,
+  organizationId: TEST_UUIDS.ORGANIZATION_1,
   createdAt: new Date(),
   updatedAt: new Date(),
   ...overrides,
@@ -76,8 +76,7 @@ export const createTestDocument = (
 
 export const createTestItem = (overrides?: Partial<Item>): Item => ({
   id: TEST_ITEM_IDS.ITEM_1,
-  tenantId: TEST_UUIDS.TENANT_1 as string & IsUUID,
-  orgId: TEST_UUIDS.ORG_1 as string & IsUUID,
+  organizationId: TEST_UUIDS.ORGANIZATION_1 as string & IsUUID,
   projectId: TEST_UUIDS.PROJECT_1 as string & IsUUID,
   displayId: 1,
   assignedTo: TEST_UUIDS.USER_1 as string & IsUUID,
@@ -93,8 +92,7 @@ export const createTestItem = (overrides?: Partial<Item>): Item => ({
 export const createTestItemInput = (
   overrides?: Partial<CreateItemInput>,
 ): CreateItemInput => ({
-  tenantId: TEST_UUIDS.TENANT_1 as string & IsUUID,
-  orgId: TEST_UUIDS.ORG_1 as string & IsUUID,
+  organizationId: TEST_UUIDS.ORGANIZATION_1 as string & IsUUID,
   projectId: TEST_UUIDS.PROJECT_1 as string & IsUUID,
   assignedTo: TEST_UUIDS.USER_1 as string & IsUUID,
   assignedBy: TEST_UUIDS.USER_1 as string & IsUUID,

@@ -35,7 +35,7 @@ describe("CreateItemUseCase", () => {
 
     it("should create item with minimal required fields", async () => {
       const input = createTestItemInput({
-        tenantId: TEST_UUIDS.TENANT_1,
+        organizationId: TEST_UUIDS.ORGANIZATION_1,
         projectId: TEST_UUIDS.PROJECT_1,
         status: ItemStatus.QUEUED,
         assignedTo: undefined,
@@ -68,11 +68,11 @@ describe("CreateItemUseCase", () => {
 
     it("should handle different project scenarios", async () => {
       const input = createTestItemInput({
-        tenantId: TEST_UUIDS.generateTestId("tenant", 2),
+        organizationId: TEST_UUIDS.generateTestId("organization", 2),
         projectId: TEST_UUIDS.generateTestId("project", 3),
       });
       const expectedItem = createTestItem({
-        tenantId: input.tenantId,
+        organizationId: input.organizationId,
         projectId: input.projectId,
       });
 
@@ -81,7 +81,7 @@ describe("CreateItemUseCase", () => {
       const result = await useCase.execute(input);
 
       expect(mockItemService.createItem).toHaveBeenCalledWith(input);
-      expect(result.tenantId).toBe(input.tenantId);
+      expect(result.organizationId).toBe(input.organizationId);
       expect(result.projectId).toBe(input.projectId);
     });
 

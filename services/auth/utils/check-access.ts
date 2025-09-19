@@ -1,13 +1,13 @@
 import { APIError } from "encore.dev/api";
 import { getAuthData } from "~encore/auth";
-import { tenantId } from "@roots-ai/platform-types/base-models";
+import { organizationId } from "@roots-ai/platform-types/base-models";
 
-export function checkTenantAccess(tenantId: tenantId) {
+export function checkOrganizationAccess(organizationId: organizationId) {
   const authData = getAuthDataOrThrow();
 
-  if (tenantId !== authData.tenantId) {
+  if (organizationId !== authData.organizationId) {
     throw APIError.permissionDenied(
-      "You are not allowed to access this tenant",
+      "You are not allowed to access this organization",
     );
   }
 }

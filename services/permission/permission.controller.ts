@@ -10,7 +10,7 @@ import {
 import { SubjectType } from "@roots-ai/platform-types/subject";
 import {
   getAuthDataOrThrow,
-  checkTenantAccess,
+  checkOrganizationAccess,
 } from "@/auth/utils/check-access";
 import { permissionService } from "@/permission/permission.service";
 import type { PermissionResponseDto } from "./dto/permission-response.dto";
@@ -76,10 +76,10 @@ export class PermissionController {
 
   @ApiPermission(permissionEntity, "grant")
   static async assignPermissionsToUser(data: UserPermissionsDto) {
-    checkTenantAccess(data.tenantId);
+    checkOrganizationAccess(data.organizationId);
 
     const assignments = await permissionService.assignToUser(
-      data.tenantId,
+      data.organizationId,
       data.userId,
       data.permissionIds,
     );
@@ -89,10 +89,10 @@ export class PermissionController {
 
   @ApiPermission(permissionEntity, "revoke")
   static async removePermissionsFromUser(data: UserPermissionsDto) {
-    checkTenantAccess(data.tenantId);
+    checkOrganizationAccess(data.organizationId);
 
     await permissionService.removeFromUser(
-      data.tenantId,
+      data.organizationId,
       data.userId,
       data.permissionIds,
     );

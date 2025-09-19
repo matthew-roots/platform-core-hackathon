@@ -20,9 +20,9 @@ export class EnvironmentController {
     req: CreateEnvironmentRequestDto,
   ): Promise<{ success: boolean; environmentId: string }> {
     try {
-      // Extract auth data for tenantId and createdBy
+      // Extract auth data for organizationId and createdBy
       const authData = getAuthDataOrThrow();
-      const tenantId = authData.tenantId;
+      const organizationId = authData.organizationId;
       const createdBy = authData.userID;
 
       // Initialize table client
@@ -37,7 +37,7 @@ export class EnvironmentController {
 
       // Validation 2: Check that the name is unique
       const isNameUnique = await tableClient.isEnvironmentNameUnique(
-        tenantId,
+        organizationId,
         req.name,
       );
       if (!isNameUnique) {
@@ -55,9 +55,9 @@ export class EnvironmentController {
       });
 
       await tableClient.createEnvironment({
-        PartitionKey: tenantId,
-        RowKey: `${tenantId}:${environmentId}`,
-        TenantId: tenantId,
+        PartitionKey: organizationId,
+        RowKey: `${organizationId}:${environmentId}`,
+        OrganizationId: organizationId,
         EnvironmentId: environmentId,
         Name: req.name,
         CreatedBy: createdBy,
@@ -94,9 +94,9 @@ export class EnvironmentController {
     req: ListEnvironmentsRequestDto,
   ): Promise<PaginatedListResponse<EnvironmentResponseDto>> {
     try {
-      // Extract auth data for tenantId
+      // Extract auth data for organizationId
       const authData = getAuthDataOrThrow();
-      const tenantId = authData.tenantId;
+      const organizationId = authData.organizationId;
 
       // Initialize table client
       const tableClient = new AzureTableStorageClient();
@@ -110,7 +110,7 @@ export class EnvironmentController {
       });
 
       const result = await tableClient.listEnvironmentsPaginated(
-        tenantId,
+        organizationId,
         page,
         PER_PAGE,
       );
@@ -153,9 +153,9 @@ export class EnvironmentController {
   static async getEnvironment(
     environmentId: string,
   ): Promise<EnvironmentResponseDto> {
-    // Extract auth data for tenantId
+    // Extract auth data for organizationId
     const authData = getAuthDataOrThrow();
-    const tenantId = authData.tenantId;
+    const organizationId = authData.organizationId;
 
     // Validate environment ID format
     if (!environmentId || environmentId.trim() === "") {
@@ -164,7 +164,7 @@ export class EnvironmentController {
 
     const tableClient = new AzureTableStorageClient();
     const environment = await tableClient.getEnvironment(
-      tenantId,
+      organizationId,
       environmentId,
     );
 
@@ -193,9 +193,9 @@ export class EnvironmentController {
     environmentId: string,
     dto: UpdateEnvironmentRequestDto,
   ): Promise<EnvironmentResponseDto> {
-    // Extract auth data for tenantId
+    // Extract auth data for organizationId
     const authData = getAuthDataOrThrow();
-    const tenantId = authData.tenantId;
+    const organizationId = authData.organizationId;
 
     // Validate environment ID format
     if (!environmentId || environmentId.trim() === "") {
@@ -206,7 +206,7 @@ export class EnvironmentController {
 
     // Check if environment exists
     const existingEnvironment = await tableClient.getEnvironment(
-      tenantId,
+      organizationId,
       environmentId,
     );
     if (!existingEnvironment) {
@@ -216,7 +216,7 @@ export class EnvironmentController {
     // Check name uniqueness if name is being updated
     if (dto.name && dto.name !== existingEnvironment.Name) {
       const nameExists = await tableClient.isEnvironmentNameUnique(
-        tenantId,
+        organizationId,
         dto.name,
       );
       if (!nameExists) {
@@ -231,7 +231,7 @@ export class EnvironmentController {
     const updatedEntity: EnvironmentEntity = {
       PartitionKey: existingEnvironment.PartitionKey,
       RowKey: existingEnvironment.RowKey,
-      TenantId: existingEnvironment.TenantId,
+      OrganizationId: existingEnvironment.OrganizationId,
       EnvironmentId: existingEnvironment.EnvironmentId,
       Name: dto.name || existingEnvironment.Name,
       Description:
@@ -262,9 +262,9 @@ export class EnvironmentController {
    * Delete an environment
    */
   static async deleteEnvironment(environmentId: string): Promise<void> {
-    // Extract auth data for tenantId
+    // Extract auth data for organizationId
     const authData = getAuthDataOrThrow();
-    const tenantId = authData.tenantId;
+    const organizationId = authData.organizationId;
 
     // Validate environment ID format
     if (!environmentId || environmentId.trim() === "") {
@@ -275,13 +275,13 @@ export class EnvironmentController {
 
     // Check if environment exists
     const existingEnvironment = await tableClient.getEnvironment(
-      tenantId,
+      organizationId,
       environmentId,
     );
     if (!existingEnvironment) {
       throw new APIError(ErrCode.NotFound, "Environment not found");
     }
 
-    await tableClient.deleteEnvironment(tenantId, environmentId);
+    await tableClient.deleteEnvironment(organizationId, environmentId);
   }
 }

@@ -23,11 +23,14 @@ export interface JwtPayload {
 
 export interface TokenService {
   getAccessTokenFromAuthData: (authData: AuthData) => string;
-  getAuthDataFromToken: (token: string, tenantId: string) => Promise<AuthData>;
+  getAuthDataFromToken: (
+    token: string,
+    organizationId: string,
+  ) => Promise<AuthData>;
   getAuthDataFromAccessToken: (token: JwtPayload | string) => TokenAuthData;
   getAuthDataFromUserToken: (
     payload: JwtPayload,
-    tenantId: string,
+    organizationId: string,
   ) => Promise<AuthData>;
 }
 

@@ -2,7 +2,7 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import { MiddlewareRequest, Next } from "encore.dev/api";
 import { hasPermissionTo } from "@roots-ai/platform-libraries/permissions/has-permission-to";
 import { entityServiceMap } from "@roots-ai/platform-libraries/permissions/entity-service-map";
-import { tenantEntity } from "@roots-ai/platform-libraries/permissions/entities";
+import { organizationEntity } from "@roots-ai/platform-libraries/permissions/entities";
 import { getAuthDataOrThrow } from "@/auth/utils/check-access";
 import { authData } from "!tests/mocks/authData";
 
@@ -80,7 +80,7 @@ describe("permission middleware callback", () => {
   });
 
   it("should call getAuthDataOrThrow when entity:action is found", async () => {
-    entityServiceMap["testEndpoint"] = [tenantEntity, "read"];
+    entityServiceMap["testEndpoint"] = [organizationEntity, "read"];
 
     await callback(mockRequest, mockNext);
 
@@ -88,19 +88,19 @@ describe("permission middleware callback", () => {
   });
 
   it("should call hasPermissionTo with correct parameters when entity:action is found", async () => {
-    entityServiceMap["testEndpoint"] = [tenantEntity, "read"];
+    entityServiceMap["testEndpoint"] = [organizationEntity, "read"];
 
     await callback(mockRequest, mockNext);
 
     expect(vi.mocked(hasPermissionTo)).toHaveBeenCalledWith(
       authData,
       "read",
-      tenantEntity,
+      organizationEntity,
     );
   });
 
   it("should throw error when hasPermissionTo throws", async () => {
-    entityServiceMap["testEndpoint"] = [tenantEntity, "read"];
+    entityServiceMap["testEndpoint"] = [organizationEntity, "read"];
     const permissionError = new Error("Permission denied");
     vi.mocked(hasPermissionTo).mockImplementation(() => {
       throw permissionError;
@@ -124,7 +124,7 @@ describe("permission middleware callback", () => {
     vi.mocked(getAuthDataOrThrow).mockReturnValue(authData);
     vi.mocked(hasPermissionTo).mockReturnValue(true);
     mockNext.mockResolvedValue({ status: 200 });
-    entityServiceMap["testEndpoint"] = [tenantEntity, "read"];
+    entityServiceMap["testEndpoint"] = [organizationEntity, "read"];
 
     await callback(mockRequest, mockNext);
     expect(mockNext).toHaveBeenCalledTimes(1);

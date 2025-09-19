@@ -7,7 +7,7 @@ export function flattenRolePermissions(
   return roles.map(({ role }) => ({
     id: role.id,
     name: role.name,
-    tenantId: role.tenantId,
+    organizationId: role.organizationId,
     permissions: flattenPermissions(role.permissions),
   }));
 }
