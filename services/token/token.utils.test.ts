@@ -38,7 +38,7 @@ const mockToken: Token = {
   iss: "https://platform.rootsautomation.com",
   aud: "https://platform.rootsautomation.com",
   sub: `${SubjectType.User}:${TEST_UUIDS.USER_1}` as Token["sub"],
-  tid: TEST_UUIDS.TENANT_1,
+  tid: TEST_UUIDS.ORGANIZATION_1,
   pids: [TEST_UUIDS.PROJECT_1, TEST_UUIDS.PROJECT_2],
   scp: ["read", "write"],
   iat: 1640995200, // 2022-01-01T00:00:00Z
@@ -49,7 +49,7 @@ const mockJwtPayload: JwtPayload = {
   iss: "https://platform.rootsautomation.com",
   aud: "https://platform.rootsautomation.com",
   sub: `${SubjectType.User}:${TEST_UUIDS.USER_1}`,
-  tid: TEST_UUIDS.TENANT_1,
+  tid: TEST_UUIDS.ORGANIZATION_1,
   pids: [TEST_UUIDS.PROJECT_1, TEST_UUIDS.PROJECT_2],
   scp: ["read", "write"],
   iat: 1640995200,
@@ -85,7 +85,7 @@ describe("Identity/token/utils", () => {
         iss: "https://platform.rootsautomation.com",
         aud: "https://platform.rootsautomation.com",
         sub: `${SubjectType.User}:${mockAuthData.userID}`,
-        tid: mockAuthData.tenantId,
+        tid: mockAuthData.organizationId,
         pids: [...mockAuthData.projectIds],
         scp: [...mockAuthData.permissions],
         iat: expect.any(Number),
@@ -309,7 +309,7 @@ describe("Identity/token/utils", () => {
 
     it("should return 'app' for Azure Managed Identity tokens", () => {
       const payload: JwtPayload = {
-        iss: "https://sts.windows.net/tenant-id/",
+        iss: "https://sts.windows.net/organization-id/",
         aud: "api://app-id",
         idtyp: "app",
       };
@@ -320,7 +320,7 @@ describe("Identity/token/utils", () => {
 
     it("should return 'user' for B2C tokens without idtyp", () => {
       const payload: JwtPayload = {
-        iss: "https://auth.rootsautomation.com/tenant/v2.0/",
+        iss: "https://auth.rootsautomation.com/organization/v2.0/",
         aud: "app-id",
       };
 

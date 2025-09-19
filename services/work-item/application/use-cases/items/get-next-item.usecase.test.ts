@@ -25,7 +25,7 @@ describe("GetNextItemUseCase", () => {
       const testData = createGetNextItemTestData();
       const nextItem = testData.priorityItems[2]; // Highest priority item
       const filters = {
-        tenantId: TEST_UUIDS.TENANT_1,
+        organizationId: TEST_UUIDS.ORGANIZATION_1,
         projectId: TEST_UUIDS.PROJECT_1,
         statusIds: [1],
       };
@@ -45,7 +45,7 @@ describe("GetNextItemUseCase", () => {
 
     it("should throw NotFound error when no items are available", async () => {
       const filters = {
-        tenantId: TEST_UUIDS.TENANT_1,
+        organizationId: TEST_UUIDS.ORGANIZATION_1,
         projectId: TEST_UUIDS.PROJECT_1,
         statusIds: [1],
       };
@@ -63,7 +63,7 @@ describe("GetNextItemUseCase", () => {
       const testData = createGetNextItemTestData();
       const nextItem = testData.tagFilterItems[2]; // Item with both urgent and bug tags
       const filters = {
-        tenantId: TEST_UUIDS.TENANT_1,
+        organizationId: TEST_UUIDS.ORGANIZATION_1,
         projectId: TEST_UUIDS.PROJECT_1,
         statusIds: [1],
         includeTags: ["urgent", "bug"],
@@ -85,7 +85,7 @@ describe("GetNextItemUseCase", () => {
     it("should filter by client ID when provided", async () => {
       const item = createTestItem({ clientId: "specific-client" });
       const filters = {
-        tenantId: TEST_UUIDS.TENANT_1,
+        organizationId: TEST_UUIDS.ORGANIZATION_1,
         projectId: TEST_UUIDS.PROJECT_1,
         clientId: "specific-client",
         statusIds: [1, 2],
@@ -106,7 +106,7 @@ describe("GetNextItemUseCase", () => {
     it("should filter by specific item ID when provided", async () => {
       const item = createTestItem();
       const filters = {
-        tenantId: TEST_UUIDS.TENANT_1,
+        organizationId: TEST_UUIDS.ORGANIZATION_1,
         projectId: TEST_UUIDS.PROJECT_1,
         itemId: item.id,
         statusIds: [1, 2],
@@ -128,7 +128,7 @@ describe("GetNextItemUseCase", () => {
       const testData = createGetNextItemTestData();
       const item = testData.statusFilterItems[1]; // In Progress status
       const filters = {
-        tenantId: TEST_UUIDS.TENANT_1,
+        organizationId: TEST_UUIDS.ORGANIZATION_1,
         projectId: TEST_UUIDS.PROJECT_1,
         statusIds: [1, 2, 3], // To Do, In Progress, Review
       };
@@ -149,7 +149,7 @@ describe("GetNextItemUseCase", () => {
       const testData = createGetNextItemTestData();
       const item = testData.tagFilterItems[0]; // Item with only "urgent" tag
       const filters = {
-        tenantId: TEST_UUIDS.TENANT_1,
+        organizationId: TEST_UUIDS.ORGANIZATION_1,
         projectId: TEST_UUIDS.PROJECT_1,
         includeTags: ["urgent"],
         excludeTags: ["bug"],
@@ -173,7 +173,7 @@ describe("GetNextItemUseCase", () => {
       const testData = createGetNextItemTestData();
       const item = testData.tagFilterItems[2]; // Item with both "urgent" and "bug" tags
       const filters = {
-        tenantId: TEST_UUIDS.TENANT_1,
+        organizationId: TEST_UUIDS.ORGANIZATION_1,
         projectId: TEST_UUIDS.PROJECT_1,
         includeTags: ["urgent", "bug"],
         matchAllIncludeTags: true, // Must have all tags
@@ -198,7 +198,7 @@ describe("GetNextItemUseCase", () => {
       // mixedLockItems[1] is the only unlocked item
       const unlockedItem = testData.mixedLockItems[1];
       const filters = {
-        tenantId: TEST_UUIDS.TENANT_1,
+        organizationId: TEST_UUIDS.ORGANIZATION_1,
         projectId: TEST_UUIDS.PROJECT_1,
         statusIds: [1, 2],
       };
@@ -216,7 +216,7 @@ describe("GetNextItemUseCase", () => {
       // Should return the highest priority item (priority 10)
       const highPriorityItem = testData.priorityItems[2];
       const filters = {
-        tenantId: TEST_UUIDS.TENANT_1,
+        organizationId: TEST_UUIDS.ORGANIZATION_1,
         projectId: TEST_UUIDS.PROJECT_1,
         statusIds: [1, 2],
       };
@@ -234,7 +234,7 @@ describe("GetNextItemUseCase", () => {
     it("should handle empty filters", async () => {
       const item = createTestItem();
       const filters = {
-        tenantId: TEST_UUIDS.TENANT_1,
+        organizationId: TEST_UUIDS.ORGANIZATION_1,
         projectId: TEST_UUIDS.PROJECT_1,
         statusIds: [1, 2],
       };
@@ -245,7 +245,7 @@ describe("GetNextItemUseCase", () => {
       const result = await useCase.execute(filters, userId);
 
       expect(mockItemService.findNextItem).toHaveBeenCalledWith({
-        tenantId: TEST_UUIDS.TENANT_1,
+        organizationId: TEST_UUIDS.ORGANIZATION_1,
         projectId: TEST_UUIDS.PROJECT_1,
         statusIds: [1, 2],
         lastUpdatedBy: userId,
@@ -261,7 +261,7 @@ describe("GetNextItemUseCase", () => {
         lockedBy: TEST_UUIDS.USER_1,
       });
       const filters = {
-        tenantId: TEST_UUIDS.TENANT_1,
+        organizationId: TEST_UUIDS.ORGANIZATION_1,
         projectId: TEST_UUIDS.PROJECT_1,
         statusIds: [1, 2],
       };
@@ -278,7 +278,7 @@ describe("GetNextItemUseCase", () => {
     it("should always return previousStatus as 1 (QUEUED)", async () => {
       const item = createTestItem();
       const filters = {
-        tenantId: TEST_UUIDS.TENANT_1,
+        organizationId: TEST_UUIDS.ORGANIZATION_1,
         projectId: TEST_UUIDS.PROJECT_1,
         statusIds: [1, 2],
       };
@@ -295,7 +295,7 @@ describe("GetNextItemUseCase", () => {
   describe("error handling", () => {
     it("should propagate service errors", async () => {
       const filters = {
-        tenantId: TEST_UUIDS.TENANT_1,
+        organizationId: TEST_UUIDS.ORGANIZATION_1,
         projectId: TEST_UUIDS.PROJECT_1,
         statusIds: [1, 2],
       };
@@ -311,7 +311,7 @@ describe("GetNextItemUseCase", () => {
 
     it("should handle concurrent access scenarios", async () => {
       const filters = {
-        tenantId: TEST_UUIDS.TENANT_1,
+        organizationId: TEST_UUIDS.ORGANIZATION_1,
         projectId: TEST_UUIDS.PROJECT_1,
         statusIds: [1, 2],
       };

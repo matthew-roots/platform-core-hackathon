@@ -9,13 +9,13 @@ async function main() {
     id: databaseId,
   });
 
-  // Main work items container - partitioned by tenantId for multi-tenancy
+  // Main work items container - partitioned by organizationId for multi-tenancy
   // Contains work items with embedded project info, status, tags, and documents
   await database.containers.createIfNotExists({
     id: "Items",
     partitionKey: {
       kind: PartitionKeyKind.MultiHash,
-      paths: ["/tenantId", "/projectId", "/id"],
+      paths: ["/organizationId", "/projectId", "/id"],
       version: 2,
     },
     indexingPolicy: {
@@ -28,48 +28,48 @@ async function main() {
       compositeIndexes: [
         // Query by project and status
         [
-          { path: "/tenantId", order: "ascending" },
+          { path: "/organizationId", order: "ascending" },
           { path: "/project/projectId", order: "ascending" },
           { path: "/status/statusId", order: "ascending" },
         ],
         // Query by assignee and creation date
         [
-          { path: "/tenantId", order: "ascending" },
+          { path: "/organizationId", order: "ascending" },
           { path: "/assignedTo", order: "ascending" },
           { path: "/createdAt", order: "descending" },
         ],
         // Query by priority and last update
         [
-          { path: "/tenantId", order: "ascending" },
+          { path: "/organizationId", order: "ascending" },
           { path: "/priority", order: "descending" },
           { path: "/updatedAt", order: "descending" },
         ],
-        // Query by status across tenant
+        // Query by status across organization
         [
-          { path: "/tenantId", order: "ascending" },
+          { path: "/organizationId", order: "ascending" },
           { path: "/status/statusName", order: "ascending" },
           { path: "/updatedAt", order: "descending" },
         ],
         // Query by project name
         [
-          { path: "/tenantId", order: "ascending" },
+          { path: "/organizationId", order: "ascending" },
           { path: "/projectName", order: "ascending" },
           { path: "/createdAt", order: "descending" },
         ],
         // Query by project name and displayId (for seeder sample queries)
         [
-          { path: "/tenantId", order: "ascending" },
+          { path: "/organizationId", order: "ascending" },
           { path: "/projectName", order: "ascending" },
           { path: "/displayId", order: "ascending" },
         ],
         [
-          { path: "/tenantId", order: "ascending" },
+          { path: "/organizationId", order: "ascending" },
           { path: "/priority", order: "descending" },
           { path: "/nextReviewDate", order: "descending" },
         ],
         // Support for getNextItem query - priority and creation date ordering
         [
-          { path: "/tenantId", order: "ascending" },
+          { path: "/organizationId", order: "ascending" },
           { path: "/projectId", order: "ascending" },
           { path: "/locked", order: "ascending" },
           { path: "/priority", order: "ascending" },
@@ -77,7 +77,7 @@ async function main() {
         ],
         // Support for getNextItem query with status filtering
         [
-          { path: "/tenantId", order: "ascending" },
+          { path: "/organizationId", order: "ascending" },
           { path: "/projectId", order: "ascending" },
           { path: "/status/statusId", order: "ascending" },
           { path: "/locked", order: "ascending" },
@@ -86,7 +86,7 @@ async function main() {
         ],
         // Support for getNextItem query with nextReviewDate filtering
         [
-          { path: "/tenantId", order: "ascending" },
+          { path: "/organizationId", order: "ascending" },
           { path: "/projectId", order: "ascending" },
           { path: "/nextReviewDate", order: "ascending" },
           { path: "/priority", order: "ascending" },

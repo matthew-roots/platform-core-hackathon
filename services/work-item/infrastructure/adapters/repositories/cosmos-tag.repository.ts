@@ -50,20 +50,20 @@ export class CosmosTagRepository implements TagRepository {
 
   /**
    * Build partition key for item operations
-   * Uses hierarchical partition keys in both environments: [tenantId, projectId, id]
+   * Uses hierarchical partition keys in both environments: [organizationId, projectId, id]
    * vnext:preview emulator now supports hierarchical partition keys
    */
   private buildPartitionKey(
     itemId: string,
-    tenantId: string,
+    organizationId: string,
     projectId?: string,
   ): any {
     // Both local and deployed environments use hierarchical partition keys
-    // Must match the container definition: ["/tenantId", "/projectId", "/id"]
+    // Must match the container definition: ["/organizationId", "/projectId", "/id"]
     if (!projectId) {
       throw new Error("projectId is required for hierarchical partition keys");
     }
-    return [tenantId, projectId, itemId];
+    return [organizationId, projectId, itemId];
   }
 
   /**
@@ -72,7 +72,7 @@ export class CosmosTagRepository implements TagRepository {
    */
   private async getItemReference(
     itemId: string,
-    tenantId: string,
+    organizationId: string,
     projectId?: string,
   ) {
     // Both environments use hierarchical partition keys
@@ -80,10 +80,10 @@ export class CosmosTagRepository implements TagRepository {
       // Query to get the projectId if not provided
       const querySpec = {
         query:
-          "SELECT * FROM c WHERE c.id = @id AND c.tenantId = @tenantId AND NOT IS_DEFINED(c.deletedAt)",
+          "SELECT * FROM c WHERE c.id = @id AND c.organizationId = @organizationId AND NOT IS_DEFINED(c.deletedAt)",
         parameters: [
           { name: "@id", value: itemId },
-          { name: "@tenantId", value: tenantId },
+          { name: "@organizationId", value: organizationId },
         ],
       };
       const { resources: docs } = await this.itemsContainer.items
@@ -95,7 +95,11 @@ export class CosmosTagRepository implements TagRepository {
       projectId = docs[0].projectId;
     }
 
-    const partitionKey = this.buildPartitionKey(itemId, tenantId, projectId);
+    const partitionKey = this.buildPartitionKey(
+      itemId,
+      organizationId,
+      projectId,
+    );
     return this.itemsContainer.item(itemId, partitionKey);
   }
 
@@ -128,7 +132,7 @@ export class CosmosTagRepository implements TagRepository {
    */
   async addTagToItem(
     itemId: string & IsUUID,
-    tenantId: string & IsUUID,
+    organizationId: string & IsUUID,
     tagName: string,
   ): Promise<EmbeddedTag[]> {
     // Validate tag name
@@ -138,7 +142,7 @@ export class CosmosTagRepository implements TagRepository {
     }
 
     // Get the current item using proper partition key
-    const itemRef = await this.getItemReference(itemId, tenantId);
+    const itemRef = await this.getItemReference(itemId, organizationId);
     const { resource: item } = await itemRef.read();
     if (!item || item.deletedAt) {
       throw new Error(`Item with ID ${itemId} not found`);
@@ -205,11 +209,11 @@ export class CosmosTagRepository implements TagRepository {
    */
   async removeTagsFromItem(
     itemId: string & IsUUID,
-    tenantId: string & IsUUID,
+    organizationId: string & IsUUID,
     tagIds: string[],
   ): Promise<EmbeddedTag[]> {
     // Get the current item using proper partition key
-    const itemRef = await this.getItemReference(itemId, tenantId);
+    const itemRef = await this.getItemReference(itemId, organizationId);
     const { resource: item } = await itemRef.read();
     if (!item || item.deletedAt) {
       throw new Error(`Item with ID ${itemId} not found`);
@@ -257,9 +261,9 @@ export class CosmosTagRepository implements TagRepository {
    */
   async getTagsForItem(
     itemId: string & IsUUID,
-    tenantId: string & IsUUID,
+    organizationId: string & IsUUID,
   ): Promise<EmbeddedTag[]> {
-    const itemRef = await this.getItemReference(itemId, tenantId);
+    const itemRef = await this.getItemReference(itemId, organizationId);
     const { resource: item } = await itemRef.read();
     if (!item || item.deletedAt) {
       throw new Error(`Item with ID ${itemId} not found`);
@@ -273,20 +277,20 @@ export class CosmosTagRepository implements TagRepository {
    */
   async getProjectTags(
     projectId: string & IsUUID,
-    tenantId: string & IsUUID,
+    organizationId: string & IsUUID,
   ): Promise<ProjectTagSummary[]> {
     const querySpec = {
       query: `
         SELECT c.tags 
         FROM c 
-        WHERE c.tenantId = @tenantId 
+        WHERE c.organizationId = @organizationId 
         AND c.projectId = @projectId 
         AND NOT IS_DEFINED(c.deletedAt)
         AND IS_DEFINED(c.tags)
         AND ARRAY_LENGTH(c.tags) > 0
       `,
       parameters: [
-        { name: "@tenantId", value: tenantId },
+        { name: "@organizationId", value: organizationId },
         { name: "@projectId", value: projectId },
       ],
     };
@@ -308,7 +312,7 @@ export class CosmosTagRepository implements TagRepository {
   async findItemsByTag(
     tagValue: string,
     projectId: string & IsUUID,
-    tenantId: string & IsUUID,
+    organizationId: string & IsUUID,
   ): Promise<string[]> {
     // Try with bracket notation for property access
     const querySpec = {
@@ -316,13 +320,13 @@ export class CosmosTagRepository implements TagRepository {
         SELECT DISTINCT c["id"]
         FROM c
         JOIN tag IN c["tags"]
-        WHERE c["tenantId"] = @tenantId 
+        WHERE c["organizationId"] = @organizationId 
         AND c["projectId"] = @projectId 
         AND NOT IS_DEFINED(c["deletedAt"])
         AND tag["value"] = @tagValue
       `,
       parameters: [
-        { name: "@tenantId", value: tenantId },
+        { name: "@organizationId", value: organizationId },
         { name: "@projectId", value: projectId },
         { name: "@tagValue", value: tagValue },
       ],

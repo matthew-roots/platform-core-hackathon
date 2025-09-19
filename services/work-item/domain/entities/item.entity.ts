@@ -16,7 +16,7 @@ export interface EmbeddedTag {
 
 export interface Item {
   id: string & IsUUID;
-  tenantId: string & IsUUID;
+  organizationId: string & IsUUID;
   displayId?: number;
   projectId: string & IsUUID;
   automationId: string & IsUUID;
@@ -42,7 +42,7 @@ export interface Item {
  * Input for creating a new Item
  */
 export interface CreateItemInput {
-  tenantId: string & IsUUID;
+  organizationId: string & IsUUID;
   projectId: string & IsUUID;
   automationId?: string & IsUUID;
   clientId?: string;

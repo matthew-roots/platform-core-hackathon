@@ -22,10 +22,10 @@ export class ItemRequestMapper {
    */
   static toCreateInput(
     dto: CreateItemRequestDto,
-    tenantId: string,
+    organizationId: string,
   ): CreateItemInput {
     return {
-      tenantId: tenantId,
+      organizationId: organizationId,
       projectId: dto.projectId,
       automationId: dto.automationId,
       clientId: dto.clientId || "",
@@ -70,7 +70,7 @@ export class ItemRequestMapper {
     }
 
     return {
-      tenantId: dto.tenantId,
+      organizationId: dto.organizationId,
       projectId: dto.projectId,
       statusId: dto.statusId,
       assignedTo: dto.assignedTo,
@@ -85,7 +85,7 @@ export class ItemRequestMapper {
    */
   static toNextItemFilters(
     dto: GetNextItemRequestDto,
-    tenantId: string,
+    organizationId: string,
   ): NextItemFilters {
     const nextItemStatusIds = [
       WorkItemStatus.QUEUED,
@@ -94,7 +94,7 @@ export class ItemRequestMapper {
     ];
 
     return {
-      tenantId,
+      organizationId,
       projectId: dto.projectId,
       itemId: dto.itemId,
       clientId: dto.clientId,

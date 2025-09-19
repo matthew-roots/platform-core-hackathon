@@ -7,10 +7,10 @@ import {
   PermissionSeeder,
   RoleSeeder,
   UserSeeder,
-  TenantSeeder,
+  OrganizationSeeder,
   ProjectSeeder,
   ApiKeySeeder,
-  UserTenantSeeder,
+  UserOrganizationSeeder,
   CosmosSeeder,
 } from "./seeders";
 
@@ -56,37 +56,41 @@ export class SeedOrchestrator {
       await userSeeder.run();
       const allUsers = userSeeder.getUsers(); // Get all users including base ones
 
-      // 4. Tenants (needed for tenant-specific data)
-      const tenantSeeder = new TenantSeeder(this.prisma, config);
-      const { test: tenants } = await tenantSeeder.run();
+      // 4. Organizations (needed for organization-specific data)
+      const organizationSeeder = new OrganizationSeeder(this.prisma, config);
+      const { test: organizations } = await organizationSeeder.run();
 
-      // 5. Roles (needs permissions and tenants)
+      // 5. Roles (needs permissions and organizations)
       const roleSeeder = new RoleSeeder(this.prisma, config);
       roleSeeder.setPermissions(permissions);
-      roleSeeder.setTenants(tenants);
+      roleSeeder.setOrganizations(organizations);
       const { base: baseRoles, test: testRoles } = await roleSeeder.run();
       const allRoles = [...baseRoles, ...testRoles];
 
-      // 6. Projects (needs tenants)
+      // 6. Projects (needs organizations)
       const projectSeeder = new ProjectSeeder(this.prisma, config);
-      projectSeeder.setTenants(tenants);
+      projectSeeder.setOrganizations(organizations);
       projectSeeder.setUsers(allUsers);
       const { test: projects } = await projectSeeder.run();
 
-      // 7. API Keys (needs tenants, projects, and permissions)
+      // 7. API Keys (needs organizations, projects, and permissions)
       const apiKeySeeder = new ApiKeySeeder(this.prisma, config);
-      apiKeySeeder.setTenants(tenants);
+      apiKeySeeder.setOrganizations(organizations);
       apiKeySeeder.setProjects(projects);
       apiKeySeeder.setPermissions(permissions);
       const { test: apiKeys } = await apiKeySeeder.run();
 
-      // 8. User-Tenant relationships (needs users, tenants, permissions, and roles)
-      const userTenantSeeder = new UserTenantSeeder(this.prisma, config);
-      userTenantSeeder.setUsers(allUsers);
-      userTenantSeeder.setTenants(tenants);
-      userTenantSeeder.setPermissions(permissions);
-      userTenantSeeder.setRoles(allRoles);
-      const { test: userTenantRelations } = await userTenantSeeder.run();
+      // 8. User-Organization relationships (needs users, organizations, permissions, and roles)
+      const userOrganizationSeeder = new UserOrganizationSeeder(
+        this.prisma,
+        config,
+      );
+      userOrganizationSeeder.setUsers(allUsers);
+      userOrganizationSeeder.setOrganizations(organizations);
+      userOrganizationSeeder.setPermissions(permissions);
+      userOrganizationSeeder.setRoles(allRoles);
+      const { test: userOrganizationRelations } =
+        await userOrganizationSeeder.run();
 
       // 9. Cosmos DB work items (needs all PostgreSQL data to be seeded first)
       let cosmosWorkItems: any[] = [];
@@ -110,11 +114,11 @@ export class SeedOrchestrator {
           identityProviders: allProviders.length,
           permissions: permissions.length,
           users: allUsers.length,
-          tenants: tenants.length,
+          organizations: organizations.length,
           roles: allRoles.length,
           projects: projects.length,
           apiKeys: apiKeys.length,
-          userTenantRelations: userTenantRelations.length,
+          userOrganizationRelations: userOrganizationRelations.length,
           cosmosWorkItems: cosmosWorkItems.length,
         },
       });
@@ -132,14 +136,14 @@ export class SeedOrchestrator {
 
     try {
       // Delete in reverse dependency order
-      await this.prisma.userTenantRole.deleteMany({});
-      await this.prisma.userTenantPermission.deleteMany({});
+      await this.prisma.userOrganizationRole.deleteMany({});
+      await this.prisma.userOrganizationPermission.deleteMany({});
       await this.prisma.projectUser.deleteMany({});
       await this.prisma.apiKey.deleteMany({});
       await this.prisma.project.deleteMany({});
       await this.prisma.rolePermissions.deleteMany({});
       await this.prisma.role.deleteMany({});
-      await this.prisma.tenant.deleteMany({});
+      await this.prisma.organization.deleteMany({});
       await this.prisma.userIdentity.deleteMany({});
       await this.prisma.user.deleteMany({});
       await this.prisma.permission.deleteMany({});

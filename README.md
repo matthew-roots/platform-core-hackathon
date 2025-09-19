@@ -32,7 +32,7 @@ The application is divided into the following domains:
   - **API Keys**: For programmatic access.
   - **Users**: For user accounts.
 - **Roles and Permissions**: Manages user roles and their associated permissions.
-- **Tenant and Project management**: Manages tenants and their projects.
+- **Organization and Project management**: Manages organizations and their projects.
 - **Work Item management**: Manages flows associated with processed documents.
 
 ### API Principles
@@ -40,8 +40,8 @@ The application is divided into the following domains:
 The API is designed with the following principles in mind:
 
 - **JSON API-compliant**: The API follows many of the principles of the [JSON API specification](https://jsonapi.org/), including standardized response structures for resources, relationships, and errors.
-- **Tenant-aware**: API endpoints are tenant-aware, meaning that they operate within the context of a specific tenant.
-- **Single Tenant Access**: Each request is scoped to a single tenant.
+- **Organization-aware**: API endpoints are organization-aware, meaning that they operate within the context of a specific organization.
+- **Single Organization Access**: Each request is scoped to a single organization.
 - **Authenticated**: All operations require proper authentication. Other services can implement authentication via token provided by Identity service.
 - **Authorization:** All requests must be authorized to operate on a given resource.
 
@@ -176,15 +176,15 @@ const client = new Client(Local);
 // or to a specific deployed environment
 // const client = new Client(Environment("staging"));
 
-// Create a tenant
-const tenant = await client.tenant.createTenant({
-  name: 'My Tenant',
+// Create a organization
+const organization = await client.organization.createOrganization({
+  name: 'My Organization',
 });
 
 // Create a project
-const project = await client.tenant.createProject({
+const project = await client.organization.createProject({
   name: 'My Project',
-  tenantId: tenant.id,
+  organizationId: organization.id,
 });
 
 // Create a user
@@ -193,7 +193,7 @@ const user = await client.identity.createUser({
 });
 
 // Associate the user with the project
-await client.tenant.addUserToProject({
+await client.organization.addUserToProject({
   userId: user.id,
   projectId: project.id,
   role: 'annotator',
@@ -207,6 +207,6 @@ const identityProvider = await client.identity.listIdentityProviders({
 // Exchange the user's SSO access token for an auth access token
 const authToken = await client.identity.authenticate({
   token: '...',
-  tenantId: tenant.id,
+  organizationId: organization.id,
 });
 ```

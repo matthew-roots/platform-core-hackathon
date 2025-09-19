@@ -1,5 +1,5 @@
 import { List, StandardService } from "@/types/service-interfaces";
-import { ListTenantsDto } from "./dto/list-tenants.dto";
+import { ListOrganizationsDto } from "./dto/list-organizations.dto";
 
 export interface DecisionTreeCustomer {
   id: string;
@@ -10,6 +10,6 @@ export interface CreateDecisionTreeCustomerResponse {
   createCustomer: DecisionTreeCustomer;
 }
 
-export interface TenantService<T> extends StandardService<T> {
-  findMany(options: ListTenantsDto): Promise<List<T>>;
+export interface OrganizationService<T> extends StandardService<T> {
+  findMany(options: ListOrganizationsDto): Promise<List<T>>;
 }

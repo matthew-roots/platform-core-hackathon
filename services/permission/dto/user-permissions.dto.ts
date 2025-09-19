@@ -1,5 +1,5 @@
 export interface UserPermissionsDto {
   userId: string;
-  tenantId: string;
+  organizationId: string;
   permissionIds: string[];
 }

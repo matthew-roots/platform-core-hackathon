@@ -21,7 +21,7 @@ describe("TagFilteringService", () => {
       ];
 
       const filters = {
-        tenantId: TEST_UUIDS.TENANT_1,
+        organizationId: TEST_UUIDS.ORGANIZATION_1,
         projectId: TEST_UUIDS.PROJECT_1,
         statusIds: [1, 2],
       };
@@ -52,7 +52,7 @@ describe("TagFilteringService", () => {
       ];
 
       const filters = {
-        tenantId: TEST_UUIDS.TENANT_1,
+        organizationId: TEST_UUIDS.ORGANIZATION_1,
         projectId: TEST_UUIDS.PROJECT_1,
         statusIds: [1, 2],
         tagsInclude: ["urgent", "bug"],
@@ -81,7 +81,7 @@ describe("TagFilteringService", () => {
       ];
 
       const filters = {
-        tenantId: TEST_UUIDS.TENANT_1,
+        organizationId: TEST_UUIDS.ORGANIZATION_1,
         projectId: TEST_UUIDS.PROJECT_1,
         statusIds: [1, 2],
         tagsExclude: ["bug"],
@@ -124,7 +124,7 @@ describe("TagFilteringService", () => {
       ];
 
       const filters = {
-        tenantId: TEST_UUIDS.TENANT_1,
+        organizationId: TEST_UUIDS.ORGANIZATION_1,
         projectId: TEST_UUIDS.PROJECT_1,
         statusIds: [1, 2],
         tagsInclude: ["urgent"], // Must have urgent
@@ -159,7 +159,7 @@ describe("TagFilteringService", () => {
       ];
 
       const filters = {
-        tenantId: TEST_UUIDS.TENANT_1,
+        organizationId: TEST_UUIDS.ORGANIZATION_1,
         projectId: TEST_UUIDS.PROJECT_1,
         statusIds: [1, 2],
         tagsInclude: ["urgent"],
@@ -187,7 +187,7 @@ describe("TagFilteringService", () => {
       ];
 
       const filters = {
-        tenantId: TEST_UUIDS.TENANT_1,
+        organizationId: TEST_UUIDS.ORGANIZATION_1,
         projectId: TEST_UUIDS.PROJECT_1,
         statusIds: [1, 2],
         tagsInclude: ["client*"], // Wildcard pattern
@@ -222,7 +222,7 @@ describe("TagFilteringService", () => {
       ];
 
       const filters = {
-        tenantId: TEST_UUIDS.TENANT_1,
+        organizationId: TEST_UUIDS.ORGANIZATION_1,
         projectId: TEST_UUIDS.PROJECT_1,
         statusIds: [1, 2],
         tagsExclude: ["*ready"], // Exclude anything ending with "ready"
@@ -248,7 +248,7 @@ describe("TagFilteringService", () => {
       ];
 
       const filters = {
-        tenantId: TEST_UUIDS.TENANT_1,
+        organizationId: TEST_UUIDS.ORGANIZATION_1,
         projectId: TEST_UUIDS.PROJECT_1,
         statusIds: [1, 2],
         tagsInclude: ["urgent"], // lowercase filter
@@ -270,7 +270,7 @@ describe("TagFilteringService", () => {
       ];
 
       const filters = {
-        tenantId: TEST_UUIDS.TENANT_1,
+        organizationId: TEST_UUIDS.ORGANIZATION_1,
         projectId: TEST_UUIDS.PROJECT_1,
         statusIds: [1, 2],
         tagsInclude: ["urgent", "critical"], // Item doesn't have both
@@ -310,7 +310,7 @@ describe("TagFilteringService", () => {
       ];
 
       const filters = {
-        tenantId: TEST_UUIDS.TENANT_1,
+        organizationId: TEST_UUIDS.ORGANIZATION_1,
         projectId: TEST_UUIDS.PROJECT_1,
         statusIds: [1, 2],
         tagsInclude: ["backend", "api"], // Must have both backend and api
@@ -492,7 +492,7 @@ describe("TagFilteringService", () => {
       ];
 
       const filters = {
-        tenantId: TEST_UUIDS.TENANT_1,
+        organizationId: TEST_UUIDS.ORGANIZATION_1,
         projectId: TEST_UUIDS.PROJECT_1,
         statusIds: [1, 2],
         tagsInclude: ["*automation*"], // Contains pattern
@@ -527,7 +527,7 @@ describe("TagFilteringService", () => {
       ];
 
       const filters = {
-        tenantId: TEST_UUIDS.TENANT_1,
+        organizationId: TEST_UUIDS.ORGANIZATION_1,
         projectId: TEST_UUIDS.PROJECT_1,
         statusIds: [1, 2],
         tagsInclude: ["client*"], // Starts with pattern
@@ -562,7 +562,7 @@ describe("TagFilteringService", () => {
       ];
 
       const filters = {
-        tenantId: TEST_UUIDS.TENANT_1,
+        organizationId: TEST_UUIDS.ORGANIZATION_1,
         projectId: TEST_UUIDS.PROJECT_1,
         statusIds: [1, 2],
         tagsInclude: ["*ready"], // Ends with pattern
@@ -597,7 +597,7 @@ describe("TagFilteringService", () => {
       ];
 
       const filters = {
-        tenantId: TEST_UUIDS.TENANT_1,
+        organizationId: TEST_UUIDS.ORGANIZATION_1,
         projectId: TEST_UUIDS.PROJECT_1,
         statusIds: [1, 2],
         tagsInclude: ["urgent"], // Exact match only

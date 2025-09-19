@@ -8,14 +8,14 @@ import {
 import {
   CreateDecisionTreeCustomerResponse,
   DecisionTreeCustomer,
-} from "@/tenant/tenant.interfaces";
+} from "@/organization/organization.interfaces";
 
 const config = await getConfig();
 const DECISION_TREE_GQL_URL = config.DECISION_TREE_GQL_URL;
 const DECISION_TREE_SUBSCRIPTION_KEY = secret("DECISION_TREE_SUBSCRIPTION_KEY");
 
 export async function createDecisionTreeCustomer(data: {
-  tenantId: string;
+  organizationId: string;
   name: string;
 }): Promise<DecisionTreeCustomer> {
   const createDecisionTreeCustomerMutation = gql`
@@ -32,7 +32,7 @@ export async function createDecisionTreeCustomer(data: {
     createDecisionTreeCustomerMutation,
     {
       input: {
-        tenantId: data.tenantId,
+        organizationId: data.organizationId,
         name: data.name,
       },
     },

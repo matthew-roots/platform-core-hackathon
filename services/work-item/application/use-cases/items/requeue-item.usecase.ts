@@ -12,11 +12,11 @@ export class RequeueItemUseCase {
   /**
    * Execute the requeue use case
    */
-  async execute(automationId: string, tenantId: string): Promise<Item> {
+  async execute(automationId: string, organizationId: string): Promise<Item> {
     // Find the existing item by automation ID
     const existingItem = await this.itemService.findItemByAutomationId(
       automationId,
-      tenantId,
+      organizationId,
     );
     if (!existingItem) {
       throw new APIError(
@@ -27,7 +27,7 @@ export class RequeueItemUseCase {
 
     // Create a new item based on the existing one with reset status
     const createInput = {
-      tenantId: existingItem.tenantId,
+      organizationId: existingItem.organizationId,
       projectId: existingItem.projectId,
       automationId: existingItem.automationId,
       clientId: existingItem.clientId,

@@ -1,23 +1,23 @@
 import { describe, it, expect } from "vitest";
 import { graphql, HttpResponse } from "msw";
-import { DecisionTreeCustomer } from "@/tenant/tenant.interfaces";
+import { DecisionTreeCustomer } from "@/organization/organization.interfaces";
 import { getConfig } from "@/config";
 import { generateTestUUID } from "!tests/utils/uuid-helpers";
-import { createDecisionTreeCustomer } from "@/tenant/utils/tenant.utils";
+import { createDecisionTreeCustomer } from "@/organization/utils/organization.utils";
 import { startMockServer } from "!tests/utils/mock-server";
 
 const config = await getConfig();
 const mockServer = startMockServer(config);
 
-describe("Tenant/tenant/utils", () => {
+describe("Organization/organization/utils", () => {
   describe("createDecisionTreeCustomer", () => {
     const mockInput = {
-      tenantId: generateTestUUID(),
+      organizationId: generateTestUUID(),
       name: "Test Customer Name",
     };
 
     const mockDecisionTreeCustomer: DecisionTreeCustomer = {
-      id: mockInput.tenantId,
+      id: mockInput.organizationId,
       name: mockInput.name,
     };
 
@@ -29,11 +29,11 @@ describe("Tenant/tenant/utils", () => {
 
     it("should handle different customer names", async () => {
       const differentInput = {
-        tenantId: "different-created-id",
+        organizationId: "different-created-id",
         name: "Different Customer Name",
       };
       const differentCustomer: DecisionTreeCustomer = {
-        id: differentInput.tenantId,
+        id: differentInput.organizationId,
         name: differentInput.name,
       };
 
@@ -107,11 +107,11 @@ describe("Tenant/tenant/utils", () => {
     it("should return the customer data from GraphQL response", async () => {
       // Arrange
       const mockInput = {
-        tenantId: "custom-id-123",
+        organizationId: "custom-id-123",
         name: "Custom Customer Name",
       };
       const mockCustomer = {
-        id: mockInput.tenantId,
+        id: mockInput.organizationId,
         name: mockInput.name,
       };
 

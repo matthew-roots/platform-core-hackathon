@@ -81,7 +81,7 @@ export function generateTestUUIDForIdentifier(identifier: string): string {
 /**
  * Generate a test ID for a specific entity type and number
  * Useful for creating predictable test IDs
- * 
+ *
  * @param prefix Entity type prefix (e.g., "item", "tag", "doc")
  * @param number Sequential number for the entity
  * @returns A deterministic UUID with test prefix
@@ -95,7 +95,7 @@ export function generateTestId(prefix: string, number: number): string {
  */
 export const TEST_UUIDS = {
   SYSTEM_USER: getTestSystemUserId(),
-  DEFAULT_TENANT: generateTestUUIDForIdentifier("default-tenant"),
+  DEFAULT_ORGANIZATION: generateTestUUIDForIdentifier("default-organization"),
   DEFAULT_PROJECT: generateTestUUIDForIdentifier("default-project"),
   DEFAULT_API_KEY: generateTestUUIDForIdentifier("default-api-key"),
   DEFAULT_PERMISSION: generateTestUUIDForIdentifier("default-permission"),
@@ -105,8 +105,8 @@ export const TEST_UUIDS = {
   ),
   USER_1: generateTestUUIDForIdentifier("user-1"),
   USER_2: generateTestUUIDForIdentifier("user-2"),
-  TENANT_1: generateTestUUIDForIdentifier("tenant-1"),
-  TENANT_2: generateTestUUIDForIdentifier("tenant-2"),
+  ORGANIZATION_1: generateTestUUIDForIdentifier("organization-1"),
+  ORGANIZATION_2: generateTestUUIDForIdentifier("organization-2"),
   PROJECT_1: generateTestUUIDForIdentifier("project-1"),
   PROJECT_2: generateTestUUIDForIdentifier("project-2"),
   generateTestId,

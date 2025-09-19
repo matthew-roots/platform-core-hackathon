@@ -1,12 +1,12 @@
 // db/seeders/cosmos-seeder.ts
-// Cosmos DB seeder that leverages existing tenant, project, and user data from PostgreSQL seeders
+// Cosmos DB seeder that leverages existing organization, project, and user data from PostgreSQL seeders
 
 import log from "encore.dev/log";
 import { faker } from "@faker-js/faker";
 import { WorkItemStatus } from "@roots-ai/platform-types/work-item-status";
 import { getCosmosConfig } from "@/work-item/infrastructure/config/cosmos.config";
 import { PrismaClient } from "@/db/client/client";
-import { TenantModel, ProjectModel, UserModel } from "@/db/client/models";
+import { OrganizationModel, ProjectModel, UserModel } from "@/db/client/models";
 import { BaseSeeder } from "./base-seeder";
 import { createSeedConfig } from "./config";
 import type { SeedConfig } from "./config";
@@ -34,7 +34,7 @@ const statusMap = new Map([
 
 // Document type for work items with embedded data
 interface WorkItemDocument {
-  tenantId: string;
+  organizationId: string;
   documentType: "Item";
   displayId?: number;
   projectId: string;
@@ -75,7 +75,7 @@ interface WorkItemDocument {
 
 export class CosmosSeeder extends BaseSeeder {
   private cosmosDatabase: any;
-  private tenants: TenantModel[] = [];
+  private organizations: OrganizationModel[] = [];
   private projects: ProjectModel[] = [];
   private users: UserModel[] = [];
   private projectUserMap: Map<string, UserModel[]> = new Map();
@@ -120,9 +120,9 @@ export class CosmosSeeder extends BaseSeeder {
     );
     await this.loadPostgreSQLData();
 
-    if (this.tenants.length === 0) {
+    if (this.organizations.length === 0) {
       this.seedLogger.warn(
-        "No tenants found in PostgreSQL - skipping Cosmos seeding",
+        "No organizations found in PostgreSQL - skipping Cosmos seeding",
       );
       return [];
     }
@@ -132,7 +132,7 @@ export class CosmosSeeder extends BaseSeeder {
 
     this.seedLogger.info("Cosmos DB seeding completed", {
       workItemsCreated: workItems.length,
-      tenantsUsed: this.tenants.length,
+      organizationsUsed: this.organizations.length,
       projectsUsed: this.projects.length,
       usersUsed: this.users.length,
     });
@@ -144,13 +144,13 @@ export class CosmosSeeder extends BaseSeeder {
     this.seedLogger.info("Loading PostgreSQL data for consistency...");
 
     try {
-      this.tenants = await this.prisma.tenant.findMany({
+      this.organizations = await this.prisma.organization.findMany({
         where: { deletedAt: null },
       });
 
       this.projects = await this.prisma.project.findMany({
         where: { deletedAt: null },
-        include: { tenant: true },
+        include: { organization: true },
       });
 
       this.users = await this.prisma.user.findMany({
@@ -177,14 +177,14 @@ export class CosmosSeeder extends BaseSeeder {
       }
 
       this.seedLogger.info("PostgreSQL data loaded", {
-        tenants: this.tenants.length,
+        organizations: this.organizations.length,
         projects: this.projects.length,
         users: this.users.length,
         projectUserMappings: this.projectUserMap.size,
       });
 
       if (
-        this.tenants.length === 0 ||
+        this.organizations.length === 0 ||
         this.projects.length === 0 ||
         this.users.length === 0
       ) {
@@ -212,7 +212,7 @@ export class CosmosSeeder extends BaseSeeder {
   }
 
   private async createWorkItem(
-    project: ProjectModel & { tenant: TenantModel },
+    project: ProjectModel & { organization: OrganizationModel },
   ): Promise<WorkItemDocument> {
     const projectUsers = this.projectUserMap.get(project.id) || [];
     const allUsers = projectUsers.length > 0 ? projectUsers : this.users;
@@ -287,7 +287,7 @@ export class CosmosSeeder extends BaseSeeder {
     }
 
     return {
-      tenantId: project.tenantId,
+      organizationId: project.organizationId,
       documentType: "Item",
       displayId,
       projectId: project.id,
@@ -350,7 +350,7 @@ export class CosmosSeeder extends BaseSeeder {
       for (let i = 0; i < itemsPerProject; i++) {
         try {
           const workItem = await this.createWorkItem(
-            project as ProjectModel & { tenant: TenantModel },
+            project as ProjectModel & { organization: OrganizationModel },
           );
           await workItemsContainer.items.create(workItem);
           workItems.push(workItem);
@@ -473,21 +473,26 @@ export class CosmosSeeder extends BaseSeeder {
       },
     );
 
-    if (this.tenants.length > 0) {
-      const firstTenant = this.tenants[0];
-      const { resources: tenantItems } = await workItemsContainer.items
+    if (this.organizations.length > 0) {
+      const firstOrganization = this.organizations[0];
+      const { resources: organizationItems } = await workItemsContainer.items
         .query({
           query:
-            "SELECT c.displayId, c.projectName, c.status.statusName FROM c WHERE c.tenantId = @tenantId",
-          parameters: [{ name: "@tenantId", value: firstTenant.id }],
+            "SELECT c.displayId, c.projectName, c.status.statusName FROM c WHERE c.organizationId = @organizationId",
+          parameters: [
+            { name: "@organizationId", value: firstOrganization.id },
+          ],
         })
         .fetchAll();
 
-      this.seedLogger.info(`Items for tenant "${firstTenant.name}"`, {
-        tenantId: firstTenant.id,
-        itemCount: tenantItems.length,
-        items: tenantItems,
-      });
+      this.seedLogger.info(
+        `Items for organization "${firstOrganization.name}"`,
+        {
+          organizationId: firstOrganization.id,
+          itemCount: organizationItems.length,
+          items: organizationItems,
+        },
+      );
     }
 
     const projectCounters = this.cosmosDatabase.container("ProjectCounter");

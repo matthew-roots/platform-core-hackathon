@@ -29,7 +29,7 @@ const SYSTEM_USER_ID = "00000000-0000-7000-8000-000000000000";
  */
 interface CosmosItemDocument {
   id: string & IsUUID;
-  tenantId: string & IsUUID;
+  organizationId: string & IsUUID;
   displayId?: number;
   projectId: string & IsUUID;
   automationId?: string & IsUUID;
@@ -100,7 +100,7 @@ export class CosmosItemRepository implements ItemRepository {
 
     const cosmosDoc: CosmosItemDocument = {
       id: itemId,
-      tenantId: data.tenantId,
+      organizationId: data.organizationId,
       displayId,
       projectId: data.projectId,
       automationId: data.automationId,
@@ -128,7 +128,7 @@ export class CosmosItemRepository implements ItemRepository {
     // Create item with proper partition key for hierarchical partition keys
     const partitionKey = this.buildPartitionKey(
       itemId,
-      data.tenantId,
+      data.organizationId,
       data.projectId,
     );
     const { resource: createdDoc } = await this.itemsContainer.items.create(
@@ -142,17 +142,17 @@ export class CosmosItemRepository implements ItemRepository {
   /**
    * Find item by ID
    */
-  async findById(id: string, tenantId: string): Promise<Item | null> {
+  async findById(id: string, organizationId: string): Promise<Item | null> {
     try {
-      if (tenantId) {
+      if (organizationId) {
         // For hierarchical partition keys, we need to do a cross-partition query first
         // since we don't know the projectId
         const querySpec = {
           query:
-            "SELECT * FROM c WHERE c.id = @id AND c.tenantId = @tenantId AND NOT IS_DEFINED(c.deletedAt)",
+            "SELECT * FROM c WHERE c.id = @id AND c.organizationId = @organizationId AND NOT IS_DEFINED(c.deletedAt)",
           parameters: [
             { name: "@id", value: id },
-            { name: "@tenantId", value: tenantId },
+            { name: "@organizationId", value: organizationId },
           ],
         };
 
@@ -161,7 +161,7 @@ export class CosmosItemRepository implements ItemRepository {
           .fetchAll();
         return docs.length > 0 ? this.mapToItemEntity(docs[0]) : null;
       } else {
-        // Cross-partition query when tenantId is not provided
+        // Cross-partition query when organizationId is not provided
         const querySpec = {
           query:
             "SELECT * FROM c WHERE c.id = @id AND NOT IS_DEFINED(c.deletedAt)",
@@ -182,20 +182,20 @@ export class CosmosItemRepository implements ItemRepository {
   }
 
   /**
-   * Find item by project ID and display ID with tenant filtering
+   * Find item by project ID and display ID with organization filtering
    */
   async findByDisplayId(
     projectId: string,
     displayId: number,
-    tenantId: string,
+    organizationId: string,
   ): Promise<Item | null> {
     const querySpec = {
       query:
-        "SELECT * FROM c WHERE c.projectId = @projectId AND c.displayId = @displayId AND c.tenantId = @tenantId AND NOT IS_DEFINED(c.deletedAt)",
+        "SELECT * FROM c WHERE c.projectId = @projectId AND c.displayId = @displayId AND c.organizationId = @organizationId AND NOT IS_DEFINED(c.deletedAt)",
       parameters: [
         { name: "@projectId", value: projectId },
         { name: "@displayId", value: displayId },
-        { name: "@tenantId", value: tenantId },
+        { name: "@organizationId", value: organizationId },
       ],
     };
 
@@ -207,14 +207,14 @@ export class CosmosItemRepository implements ItemRepository {
 
   async findByAutomationId(
     automationId: string,
-    tenantId: string,
+    organizationId: string,
   ): Promise<Item | null> {
     const querySpec = {
       query:
-        "SELECT * FROM c WHERE c.automationId = @automationId AND c.tenantId = @tenantId AND NOT IS_DEFINED(c.deletedAt)",
+        "SELECT * FROM c WHERE c.automationId = @automationId AND c.organizationId = @organizationId AND NOT IS_DEFINED(c.deletedAt)",
       parameters: [
         { name: "@automationId", value: automationId },
-        { name: "@tenantId", value: tenantId },
+        { name: "@organizationId", value: organizationId },
       ],
     };
 
@@ -235,9 +235,12 @@ export class CosmosItemRepository implements ItemRepository {
     let whereClause = "WHERE NOT IS_DEFINED(c.deletedAt)";
     const parameters: Array<{ name: string; value: any }> = [];
 
-    if (filters?.tenantId) {
-      whereClause += " AND c.tenantId = @tenantId";
-      parameters.push({ name: "@tenantId", value: filters.tenantId });
+    if (filters?.organizationId) {
+      whereClause += " AND c.organizationId = @organizationId";
+      parameters.push({
+        name: "@organizationId",
+        value: filters.organizationId,
+      });
     }
 
     if (filters?.projectId) {
@@ -316,11 +319,11 @@ export class CosmosItemRepository implements ItemRepository {
   async update(
     id: string,
     data: UpdateItemInput,
-    tenantId: string,
+    organizationId: string,
   ): Promise<Item> {
     try {
       // Get the item reference with proper partition key
-      const itemRef = await this.getItemReference(id, tenantId);
+      const itemRef = await this.getItemReference(id, organizationId);
 
       // Read current item with etag for optimistic concurrency
       const { resource: existingDoc, etag } = await itemRef.read();
@@ -401,11 +404,11 @@ export class CosmosItemRepository implements ItemRepository {
   /**
    * Delete an item (soft delete) with optimistic concurrency control
    */
-  async delete(id: string, tenantId: string): Promise<void> {
-    log.info("REPOSITORY DELETE CALLED", { id, tenantId });
+  async delete(id: string, organizationId: string): Promise<void> {
+    log.info("REPOSITORY DELETE CALLED", { id, organizationId });
 
     // First check if item exists using our own findById method
-    const existingItem = await this.findById(id, tenantId);
+    const existingItem = await this.findById(id, organizationId);
     if (!existingItem) {
       log.error("REPOSITORY ITEM NOT FOUND", { id });
       throw new Error(`Item with ID ${id} not found`);
@@ -415,7 +418,7 @@ export class CosmosItemRepository implements ItemRepository {
 
     try {
       // Get the item reference with proper partition key
-      const itemRef = await this.getItemReference(id, tenantId);
+      const itemRef = await this.getItemReference(id, organizationId);
 
       // Read current item with etag for optimistic concurrency
       const { resource: existingDoc, etag } = await itemRef.read();
@@ -476,9 +479,9 @@ export class CosmosItemRepository implements ItemRepository {
     id: string,
     assignedTo: string,
     assignedBy: string,
-    tenantId: string,
+    organizationId: string,
   ): Promise<Item> {
-    const existingItem = await this.findById(id, tenantId);
+    const existingItem = await this.findById(id, organizationId);
     if (!existingItem) {
       throw new Error(`Item with ID ${id} not found`);
     }
@@ -488,7 +491,7 @@ export class CosmosItemRepository implements ItemRepository {
     // Get the item reference with proper partition key
     const itemRef = await this.getItemReference(
       id,
-      existingItem.tenantId,
+      existingItem.organizationId,
       existingItem.projectId,
     );
 
@@ -509,9 +512,9 @@ export class CosmosItemRepository implements ItemRepository {
   async lockItem(
     id: string,
     lockedBy: string,
-    tenantId: string,
+    organizationId: string,
   ): Promise<Item> {
-    const existingItem = await this.findById(id, tenantId);
+    const existingItem = await this.findById(id, organizationId);
     if (!existingItem) {
       throw new Error(`Item with ID ${id} not found`);
     }
@@ -521,7 +524,7 @@ export class CosmosItemRepository implements ItemRepository {
     // Get the item reference with proper partition key
     const itemRef = await this.getItemReference(
       id,
-      existingItem.tenantId,
+      existingItem.organizationId,
       existingItem.projectId,
     );
 
@@ -539,8 +542,8 @@ export class CosmosItemRepository implements ItemRepository {
   /**
    * Unlock an item
    */
-  async unlockItem(id: string, tenantId: string): Promise<Item> {
-    const existingItem = await this.findById(id, tenantId);
+  async unlockItem(id: string, organizationId: string): Promise<Item> {
+    const existingItem = await this.findById(id, organizationId);
     if (!existingItem) {
       throw new Error(`Item with ID ${id} not found`);
     }
@@ -550,7 +553,7 @@ export class CosmosItemRepository implements ItemRepository {
     // Get the item reference with proper partition key
     const itemRef = await this.getItemReference(
       id,
-      existingItem.tenantId,
+      existingItem.organizationId,
       existingItem.projectId,
     );
 
@@ -590,20 +593,20 @@ export class CosmosItemRepository implements ItemRepository {
 
   /**
    * Build partition key for item operations
-   * Uses hierarchical partition keys in both environments: [tenantId, projectId, id]
+   * Uses hierarchical partition keys in both environments: [organizationId, projectId, id]
    * vnext:preview emulator now supports hierarchical partition keys
    */
   private buildPartitionKey(
     itemId: string,
-    tenantId: string,
+    organizationId: string,
     projectId?: string,
   ): any {
     // Both local and deployed environments use hierarchical partition keys
-    // Must match the container definition: ["/tenantId", "/projectId", "/id"]
+    // Must match the container definition: ["/organizationId", "/projectId", "/id"]
     if (!projectId) {
       throw new Error("projectId is required for hierarchical partition keys");
     }
-    return [tenantId, projectId, itemId];
+    return [organizationId, projectId, itemId];
   }
 
   /**
@@ -612,20 +615,24 @@ export class CosmosItemRepository implements ItemRepository {
    */
   private async getItemReference(
     itemId: string,
-    tenantId: string,
+    organizationId: string,
     projectId?: string,
   ) {
     // Both environments use hierarchical partition keys
     if (!projectId) {
       // If projectId is not provided, we need to query to get it
-      const item = await this.findById(itemId, tenantId);
+      const item = await this.findById(itemId, organizationId);
       if (!item) {
         throw new Error(`Item with ID ${itemId} not found`);
       }
       projectId = item.projectId;
     }
 
-    const partitionKey = this.buildPartitionKey(itemId, tenantId, projectId);
+    const partitionKey = this.buildPartitionKey(
+      itemId,
+      organizationId,
+      projectId,
+    );
     return this.itemsContainer.item(itemId, partitionKey);
   }
 
@@ -642,7 +649,7 @@ export class CosmosItemRepository implements ItemRepository {
 
     let query = `
       SELECT * FROM c 
-      WHERE c.tenantId = @tenantId 
+      WHERE c.organizationId = @organizationId 
       AND c.projectId = @projectId
       AND c.locked = false
       AND (${statusConditions})
@@ -650,7 +657,7 @@ export class CosmosItemRepository implements ItemRepository {
     `;
 
     const parameters: any[] = [
-      { name: "@tenantId", value: filters.tenantId },
+      { name: "@organizationId", value: filters.organizationId },
       { name: "@projectId", value: filters.projectId },
     ];
 
@@ -709,12 +716,15 @@ export class CosmosItemRepository implements ItemRepository {
       while (retryCount < maxRetries) {
         // If a specific item ID is provided, return that item if it matches criteria
         if (filters.itemId) {
-          const item = await this.findById(filters.itemId, filters.tenantId);
+          const item = await this.findById(
+            filters.itemId,
+            filters.organizationId,
+          );
           if (item && this.isItemAvailableForNext(item, filters, now)) {
             // Try to atomically lock this specific item
             const lockedItem = await this.atomicLockItem(
               item.id,
-              filters.tenantId,
+              filters.organizationId,
               filters.lastUpdatedBy,
             );
             return lockedItem;
@@ -730,7 +740,7 @@ export class CosmosItemRepository implements ItemRepository {
 
         let query = `
           SELECT * FROM c 
-          WHERE c.tenantId = @tenantId 
+          WHERE c.organizationId = @organizationId 
           AND c.projectId = @projectId
           AND c.locked = false
           AND (${statusConditions})
@@ -739,7 +749,7 @@ export class CosmosItemRepository implements ItemRepository {
         `;
 
         const parameters: any[] = [
-          { name: "@tenantId", value: filters.tenantId },
+          { name: "@organizationId", value: filters.organizationId },
           { name: "@projectId", value: filters.projectId },
           { name: "@now", value: now.toISOString() },
         ];
@@ -787,7 +797,7 @@ export class CosmosItemRepository implements ItemRepository {
           try {
             const lockedItem = await this.atomicLockItem(
               item.id,
-              filters.tenantId,
+              filters.organizationId,
               filters.lastUpdatedBy,
             );
             if (lockedItem) {
@@ -824,12 +834,12 @@ export class CosmosItemRepository implements ItemRepository {
 
   async atomicLockItem(
     itemId: string,
-    tenantId: string,
+    organizationId: string,
     lockedBy?: string,
   ): Promise<Item | null> {
     try {
       // Get the item reference with proper partition key
-      const itemRef = await this.getItemReference(itemId, tenantId);
+      const itemRef = await this.getItemReference(itemId, organizationId);
 
       // Read the current item with etag for optimistic concurrency
       const { resource: currentDoc, etag } = await itemRef.read();
@@ -1071,7 +1081,7 @@ export class CosmosItemRepository implements ItemRepository {
   private mapToItemEntity(cosmosDoc: CosmosItemDocument): Item {
     return {
       id: cosmosDoc.id,
-      tenantId: cosmosDoc.tenantId,
+      organizationId: cosmosDoc.organizationId,
       displayId: cosmosDoc.displayId,
       projectId: cosmosDoc.projectId,
       automationId: cosmosDoc.automationId || "",

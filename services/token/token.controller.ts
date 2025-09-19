@@ -13,18 +13,18 @@ import { IntrospectRequestDto } from "@/token/dto/introspect-request.dto";
 export class TokenController {
   static async authenticate({
     token,
-    tenantId,
+    organizationId,
     apiKey,
   }: AuthenticateRequestDto) {
     let authData: AuthData;
 
     // Authenticate with identity token provided by SSO or Managed Identity
     if (token) {
-      if (!tenantId) {
-        throw APIError.failedPrecondition("Missing tenantId");
+      if (!organizationId) {
+        throw APIError.failedPrecondition("Missing organizationId");
       }
 
-      authData = await tokenService.getAuthDataFromToken(token, tenantId);
+      authData = await tokenService.getAuthDataFromToken(token, organizationId);
     }
     // Authenticate with API key
     else if (apiKey) {
@@ -41,7 +41,7 @@ export class TokenController {
       data: {
         accessToken,
         expiresIn: 3600, // 1 hour
-        tenantId: authData.tenantId,
+        organizationId: authData.organizationId,
       },
     });
   }
@@ -80,7 +80,7 @@ export class TokenController {
     const data = {
       subjectType: tokenAuthData.userType,
       subjectId: tokenAuthData.userID,
-      tenantId: tokenAuthData.tenantId,
+      organizationId: tokenAuthData.organizationId,
       projectIds: tokenAuthData.projectIds,
       permissions: tokenAuthData.permissions,
       expires: tokenAuthData.expires,

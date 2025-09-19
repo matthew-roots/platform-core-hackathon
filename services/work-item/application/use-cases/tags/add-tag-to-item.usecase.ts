@@ -18,7 +18,7 @@ export class AddTagToItemUseCase {
    */
   async execute(
     itemId: string,
-    tenantId: string,
+    organizationId: string,
     tagName: string,
   ): Promise<EmbeddedTag[]> {
     // Validate tag name
@@ -32,12 +32,12 @@ export class AddTagToItemUseCase {
     }
 
     // Ensure item exists
-    const item = await this.itemRepository.findById(itemId, tenantId);
+    const item = await this.itemRepository.findById(itemId, organizationId);
     if (!item) {
-      throw new ItemNotFoundError(itemId, tenantId);
+      throw new ItemNotFoundError(itemId, organizationId);
     }
 
     // Add tag using repository
-    return this.tagRepository.addTagToItem(itemId, tenantId, tagName);
+    return this.tagRepository.addTagToItem(itemId, organizationId, tagName);
   }
 }

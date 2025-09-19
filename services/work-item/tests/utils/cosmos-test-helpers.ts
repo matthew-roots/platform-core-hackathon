@@ -70,7 +70,7 @@ export class CosmosTestHelper {
       {
         id: "Items",
         partitionKey: {
-          paths: ["/tenantId", "/projectId", "/id"],
+          paths: ["/organizationId", "/projectId", "/id"],
           version: 2,
           kind: "MultiHash" as any,
         },
@@ -96,7 +96,7 @@ export class CosmosTestHelper {
 
     try {
       // Delete all test items (items with test UUID prefix)
-      const query = `SELECT c.id, c.tenantId, c.projectId FROM c WHERE STARTSWITH(c.tenantId, '${TEST_UUIDS.TENANT_1.substring(0, 8)}')`;
+      const query = `SELECT c.id, c.organizationId, c.projectId FROM c WHERE STARTSWITH(c.organizationId, '${TEST_UUIDS.ORGANIZATION_1.substring(0, 8)}')`;
 
       if (this.itemsContainer) {
         const { resources: items } = await this.itemsContainer.items
@@ -106,7 +106,7 @@ export class CosmosTestHelper {
         for (const item of items) {
           try {
             await this.itemsContainer
-              .item(item.id, [item.tenantId, item.projectId, item.id])
+              .item(item.id, [item.organizationId, item.projectId, item.id])
               .delete();
           } catch (deleteError: any) {
             // Skip not found errors during cleanup
@@ -161,7 +161,7 @@ export class CosmosTestHelper {
 
   async getItemById(
     id: string,
-    tenantId: string,
+    organizationId: string,
     projectId: string,
   ): Promise<any> {
     if (!this.itemsContainer) {
@@ -169,7 +169,7 @@ export class CosmosTestHelper {
     }
 
     const { resource } = await this.itemsContainer
-      .item(id, [tenantId, projectId, id])
+      .item(id, [organizationId, projectId, id])
       .read();
     return resource;
   }

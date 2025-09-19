@@ -36,8 +36,8 @@ export const projectEntity: Entity = {
   public: true,
 } as const;
 
-export const tenantEntity: Entity = {
-  scope: "tenant",
+export const organizationEntity: Entity = {
+  scope: "organization",
   actions: ["list", "create", "read", "update", "delete"],
   public: true,
 } as const;

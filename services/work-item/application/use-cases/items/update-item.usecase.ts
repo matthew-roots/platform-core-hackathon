@@ -13,10 +13,14 @@ export class UpdateItemUseCase {
    */
   async execute(
     id: string,
-    tenantId: string,
+    organizationId: string,
     input: UpdateItemInput,
   ): Promise<Item> {
-    const updatedItem = await this.itemService.updateItem(id, tenantId, input);
+    const updatedItem = await this.itemService.updateItem(
+      id,
+      organizationId,
+      input,
+    );
     if (!updatedItem) {
       throw new APIError(ErrCode.NotFound, `Item with ID ${id} not found`);
     }

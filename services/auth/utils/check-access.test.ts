@@ -30,32 +30,34 @@ describe("auth/utils/check-access", () => {
     });
   });
 
-  describe("checkTenantAccess", () => {
+  describe("checkOrganizationAccess", () => {
     beforeEach(() => {
       vi.clearAllMocks();
     });
 
-    it("should pass when tenantId matches auth data", async () => {
-      const mockAuthData = { ...authData, tenantId: "tenant-123" };
+    it("should pass when organizationId matches auth data", async () => {
+      const mockAuthData = { ...authData, organizationId: "organization-123" };
 
       const { getAuthData } = await import("~encore/auth");
       vi.mocked(getAuthData).mockReturnValue(mockAuthData);
 
-      const { checkTenantAccess } = await import("./check-access");
+      const { checkOrganizationAccess } = await import("./check-access");
 
-      expect(() => checkTenantAccess("tenant-123")).not.toThrow();
+      expect(() => checkOrganizationAccess("organization-123")).not.toThrow();
     });
 
-    it("should throw permission denied when tenantId does not match", async () => {
-      const mockAuthData = { ...authData, tenantId: "tenant-123" };
+    it("should throw permission denied when organizationId does not match", async () => {
+      const mockAuthData = { ...authData, organizationId: "organization-123" };
 
       const { getAuthData } = await import("~encore/auth");
       vi.mocked(getAuthData).mockReturnValue(mockAuthData);
 
-      const { checkTenantAccess } = await import("./check-access");
+      const { checkOrganizationAccess } = await import("./check-access");
 
-      expect(() => checkTenantAccess("different-tenant")).toThrow(
-        APIError.permissionDenied("You are not allowed to access this tenant"),
+      expect(() => checkOrganizationAccess("different-organization")).toThrow(
+        APIError.permissionDenied(
+          "You are not allowed to access this organization",
+        ),
       );
     });
   });

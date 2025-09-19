@@ -1,7 +1,7 @@
 export CORE_DB_URL := $(shell encore db conn-uri core)
 export CORE_DB_URL_SHADOW := $(shell encore db conn-uri core --shadow)
 
-.PHONY: db-generate db-env db-migrate db-reset db-seed db-status db-studio db-url db-url-shadow openapi-identity openapi-permissions openapi-tenant
+.PHONY: db-generate db-env db-migrate db-reset db-seed db-status db-studio db-url db-url-shadow openapi-identity openapi-permissions openapi-organization
 
 .PHONY: setup
 setup: pnpm-install local-secrets db-generate db-env db-migrate docker-compose cosmos-init
@@ -101,9 +101,9 @@ openapi-identity:
 openapi-permissions:
 	encore gen client --lang=openapi --services=Permissions -o ./docs/generated/api-catalog/permissions.json && npx json2yaml ./docs/generated/api-catalog/permissions.json > ./docs/generated/api-catalog/permissions.yaml
 
-.PHONY: openapi-tenant
-openapi-tenant:
-	encore gen client --lang=openapi --services=Tenant -o ./docs/generated/api-catalog/tenant.json && npx json2yaml ./docs/generated/api-catalog/tenant.json > ./docs/generated/api-catalog/tenant.yaml
+.PHONY: openapi-organization
+openapi-organization:
+	encore gen client --lang=openapi --services=Organization -o ./docs/generated/api-catalog/organization.json && npx json2yaml ./docs/generated/api-catalog/organization.json > ./docs/generated/api-catalog/organization.yaml
 
 .PHONY: openapi-work-item
 openapi-work-item:

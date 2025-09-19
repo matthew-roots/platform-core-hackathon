@@ -1,8 +1,8 @@
 import { IsUUID } from "@/types/validations";
-import { tenantId } from "@roots-ai/platform-types/base-models";
+import { organizationId } from "@roots-ai/platform-types/base-models";
 
 export interface CreateRoleDto {
-  tenantId: tenantId & IsUUID;
+  organizationId: organizationId & IsUUID;
   name: string;
   permissionIds: (string & IsUUID)[];
 }

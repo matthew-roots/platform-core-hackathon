@@ -1,12 +1,13 @@
 # Cosmos DB Seeder
 
-The Cosmos DB seeder creates work items in Cosmos DB using consistent data from the PostgreSQL seeders. This ensures that tenants, projects, and users are consistent across both databases.
+The Cosmos DB seeder creates work items in Cosmos DB using consistent data from the PostgreSQL seeders. This ensures that organizations, projects, and users are consistent across both databases.
 
 ## Overview
 
 The Cosmos seeder:
-- ✅ Uses existing PostgreSQL tenant, project, and user data for consistency
-- ✅ Maintains the proper hierarchy: users belong to projects and tenants, projects to tenants, work items to projects
+
+- ✅ Uses existing PostgreSQL organization, project, and user data for consistency
+- ✅ Maintains the proper hierarchy: users belong to projects and organizations, projects to organizations, work items to projects
 - ✅ Creates realistic work items with embedded project information (NoSQL optimized)
 - ✅ Uses the atomic display ID allocation stored procedure
 - ✅ Supports different data amounts based on environment (test/development/production)
@@ -15,8 +16,9 @@ The Cosmos seeder:
 ## Architecture
 
 ### Data Hierarchy
+
 ```
-Tenants (PostgreSQL) 
+Organizations (PostgreSQL) 
 ├── Projects (PostgreSQL)
 │   ├── Users (PostgreSQL via ProjectUser)
 │   └── WorkItems (Cosmos DB)
@@ -28,11 +30,12 @@ Tenants (PostgreSQL)
 ```
 
 ### Document Structure
+
 Work items in Cosmos DB contain embedded data for optimal NoSQL performance:
 
 ```typescript
 interface WorkItemDocument {
-  tenantId: string;           // Partition key
+  organizationId: string;           // Partition key
   documentType: "Item";       // Document type discriminator
   displayId: number;          // Auto-allocated via stored procedure
   projectId: string;          // Reference to PostgreSQL project
@@ -50,6 +53,7 @@ interface WorkItemDocument {
 ## Usage
 
 ### 1. Via Seed Orchestrator (Recommended)
+
 The Cosmos seeder is automatically included in the main seed orchestrator:
 
 ```bash
@@ -58,6 +62,7 @@ encore exec -- npx tsx ./services/db/seed.ts
 ```
 
 ### 2. Standalone Cosmos Seeding
+
 If you only want to seed Cosmos DB (requires existing PostgreSQL data):
 
 ```bash
@@ -69,6 +74,7 @@ encore exec -- npx tsx ./db/seeders/cosmos-seeder.ts
 ```
 
 ### 3. Programmatic Usage
+
 ```typescript
 import { CosmosSeeder, createSeedConfig } from './services/db/seeders';
 import { PrismaClient } from './services/db/client/client';
@@ -94,7 +100,7 @@ The seeder respects environment-based configuration:
 
 The seeder ensures consistency by:
 
-1. **Loading PostgreSQL Data First**: Reads existing tenants, projects, and users
+1. **Loading PostgreSQL Data First**: Reads existing organizations, projects, and users
 2. **Respecting Project-User Relationships**: Only assigns users who are actually members of each project
 3. **Using Same Faker Seed**: Ensures reproducible data generation across runs
 4. **Proper Error Handling**: Gracefully handles missing PostgreSQL data
@@ -102,17 +108,22 @@ The seeder ensures consistency by:
 ## Prerequisites
 
 ### 1. PostgreSQL Data
+
 Ensure PostgreSQL has been seeded first:
+
 ```bash
 encore exec -- npx tsx ./services/db/seed.ts
 ```
 
 ### 2. Cosmos DB Setup
+
 - **Local Development**: Cosmos DB emulator running on `https://localhost:8081`
 - **Production**: Azure Cosmos DB with proper authentication configured
 
 ### 3. Cosmos DB Initialization
+
 Initialize containers and stored procedures:
+
 ```bash
 encore exec -- npx tsx ./initCosmos.ts
 ```
@@ -121,30 +132,38 @@ encore exec -- npx tsx ./initCosmos.ts
 
 ### Common Issues
 
-#### 1. "No tenants found in PostgreSQL"
+#### 1. "No organizations found in PostgreSQL"
+
 **Solution**: Run the PostgreSQL seeder first:
+
 ```bash
 encore exec -- npx tsx ./services/db/seed.ts
 ```
 
 #### 2. "ECONNREFUSED" - Cosmos DB Connection Failed
+
 **Solutions**:
+
 - **Local**: Start Cosmos DB emulator
 - **Cloud**: Check Azure Cosmos DB accessibility and credentials
 - **Environment**: Verify `ENVIRONMENT` variable is set correctly
 
 #### 3. "Failed to allocate display ID"
+
 **Solution**: Ensure Cosmos DB is initialized with the stored procedure:
+
 ```bash
 encore exec -- npx tsx ./initCosmos.ts
 ```
 
 #### 4. "Work item already exists (409)"
+
 **Solution**: This is normal behavior - the seeder skips existing items gracefully
 
 ### Debugging
 
 Enable detailed logging by checking the console output. The seeder provides comprehensive logging for:
+
 - PostgreSQL data loading
 - Work item creation progress
 - Error details with context
@@ -165,15 +184,16 @@ const config = createSeedConfig();
 ## Performance Considerations
 
 - **Batch Operations**: The seeder creates items sequentially to respect display ID allocation
-- **Partition Keys**: All work items use `tenantId` as partition key for optimal querying
+- **Partition Keys**: All work items use `organizationId` as partition key for optimal querying
 - **Embedded Data**: Project and status information is embedded to avoid joins
 - **Indexing**: Uses composite indexes for common query patterns
 
 ## Monitoring
 
 The seeder provides detailed metrics:
+
 - Total work items created
-- Items per project/tenant
+- Items per project/organization
 - Success/failure rates
 - Performance timing
 - Sample data verification

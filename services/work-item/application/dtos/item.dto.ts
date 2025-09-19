@@ -33,7 +33,7 @@ export interface UpdateItemRequestDto {
 }
 
 export interface GetItemsRequestDto {
-  tenantId: string & IsUUID;
+  organizationId: string & IsUUID;
   projectId: string & IsUUID;
   statusId?: number;
   assignedTo?: string & IsUUID;
@@ -58,7 +58,7 @@ export interface GetNextItemRequestDto {
 // Response DTOs
 export interface ItemResponseDto {
   id: string & IsUUID;
-  tenantId: string & IsUUID;
+  organizationId: string & IsUUID;
   displayId?: number;
   projectId: string & IsUUID;
   automationId: string & IsUUID;

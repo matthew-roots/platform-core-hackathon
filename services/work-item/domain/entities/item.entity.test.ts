@@ -12,7 +12,7 @@ describe("Item Entity", () => {
       const item = createTestItem();
 
       expect(item.id).toBeDefined();
-      expect(item.tenantId).toBe(TEST_UUIDS.TENANT_1);
+      expect(item.organizationId).toBe(TEST_UUIDS.ORGANIZATION_1);
       expect(item.projectId).toBe(TEST_UUIDS.PROJECT_1);
       expect(item.displayId).toBe(1);
       expect(item.priority).toBe(5);

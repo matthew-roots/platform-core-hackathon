@@ -1,7 +1,7 @@
 datasource db {
   provider = "postgresql"
   url      = env("CORE_DB_URL_SHADOW")
-  schemas  = ["identity", "permissions", "tenant"]
+  schemas  = ["identity", "permissions", "organization"]
 }
 
 generator client {
@@ -17,12 +17,12 @@ generator dbml {
 }
 
 model ApiKey {
-  id           String    @default(uuid(7)) @db.Uuid
-  tenantId     String    @map("tenant_id") @db.Uuid
-  apiKeyPrefix String    @map("api_key_prefix") @db.VarChar(8)
-  apiKeyHash   String    @map("api_key_hash") @db.VarChar(60)
-  projectIds   String[]  @map("project_ids")
-  expiresAt    DateTime? @map("expires_at") @db.Timestamptz(6)
+  id             String    @default(uuid(7)) @db.Uuid
+  organizationId String    @map("organization_id") @db.Uuid
+  apiKeyPrefix   String    @map("api_key_prefix") @db.VarChar(8)
+  apiKeyHash     String    @map("api_key_hash") @db.VarChar(60)
+  projectIds     String[]  @map("project_ids")
+  expiresAt      DateTime? @map("expires_at") @db.Timestamptz(6)
 
   createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
   createdBy String    @map("created_by") @db.Uuid
@@ -32,41 +32,41 @@ model ApiKey {
   permissions ApiKeyPermission[]
   roles       ApiKeyRole[]
 
-  @@id(name: "apiKeyId", [tenantId, id])
+  @@id(name: "apiKeyId", [organizationId, id])
   @@index([deletedAt, apiKeyPrefix, apiKeyHash], name: "IX_api_key_Lookup")
-  @@index([tenantId], name: "IX_api_keys_tenant")
+  @@index([organizationId], name: "IX_api_keys_organization")
   @@map("api_keys")
   @@schema("identity")
 }
 
 model ApiKeyPermission {
-  apiKeyId     String @map("api_key_id") @db.Uuid
-  permissionId String @map("permission_id") @db.Uuid
-  tenantId     String @map("tenant_id") @db.Uuid
+  apiKeyId       String @map("api_key_id") @db.Uuid
+  permissionId   String @map("permission_id") @db.Uuid
+  organizationId String @map("organization_id") @db.Uuid
 
   createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
   createdBy String   @map("created_by") @db.Uuid
 
-  apiKey     ApiKey     @relation(fields: [tenantId, apiKeyId], references: [tenantId, id], onDelete: Cascade)
+  apiKey     ApiKey     @relation(fields: [organizationId, apiKeyId], references: [organizationId, id], onDelete: Cascade)
   permission Permission @relation(fields: [permissionId], references: [id], onDelete: Cascade)
 
-  @@id([apiKeyId, tenantId, permissionId])
+  @@id([apiKeyId, organizationId, permissionId])
   @@map("api_key_permissions")
   @@schema("permissions")
 }
 
 model ApiKeyRole {
-  apiKeyId String @map("api_key_id") @db.Uuid
-  tenantId String @map("tenant_id") @db.Uuid
-  roleId   String @map("role_id") @db.Uuid
+  apiKeyId       String @map("api_key_id") @db.Uuid
+  organizationId String @map("organization_id") @db.Uuid
+  roleId         String @map("role_id") @db.Uuid
 
   createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
   createdBy String   @map("created_by") @db.Uuid
 
-  apiKey ApiKey @relation(fields: [tenantId, apiKeyId], references: [tenantId, id], onDelete: Cascade)
+  apiKey ApiKey @relation(fields: [organizationId, apiKeyId], references: [organizationId, id], onDelete: Cascade)
   role   Role   @relation(fields: [roleId], references: [id], onDelete: Cascade)
 
-  @@id([apiKeyId, tenantId, roleId])
+  @@id([apiKeyId, organizationId, roleId])
   @@map("api_key_roles")
   @@schema("permissions")
 }
@@ -101,7 +101,7 @@ model Permission {
   createdBy String   @map("created_by") @db.Uuid
 
   roles             RolePermissions[]
-  userPermissions   UserTenantPermission[]
+  userPermissions   UserOrganizationPermission[]
   apiKeyPermissions ApiKeyPermission[]
 
   @@unique([scope, action])
@@ -110,9 +110,9 @@ model Permission {
 }
 
 model Role {
-  id       String  @id @default(uuid(7)) @db.Uuid
-  tenantId String? @map("tenant_id") @db.Uuid
-  name     String  @db.VarChar(255)
+  id             String  @id @default(uuid(7)) @db.Uuid
+  organizationId String? @map("organization_id") @db.Uuid
+  name           String  @db.VarChar(255)
 
   createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
   createdBy String    @map("created_by") @db.Uuid
@@ -122,19 +122,19 @@ model Role {
   deletedBy String?   @map("deleted_by") @db.Uuid
 
   permissions RolePermissions[]
-  userRoles   UserTenantRole[]
+  userRoles   UserOrganizationRole[]
   apiKeyRoles ApiKeyRole[]
 
-  @@unique(name: "roleId", [tenantId, id])
+  @@unique(name: "roleId", [organizationId, id])
   @@map("roles")
   @@schema("permissions")
 }
 
 model RolePermissions {
-  id           String  @default(uuid(7)) @db.Uuid
-  roleId       String  @map("role_id") @db.Uuid
-  tenantId     String? @map("tenant_id") @db.Uuid
-  permissionId String  @map("permission_id") @db.Uuid
+  id             String  @default(uuid(7)) @db.Uuid
+  roleId         String  @map("role_id") @db.Uuid
+  organizationId String? @map("organization_id") @db.Uuid
+  permissionId   String  @map("permission_id") @db.Uuid
 
   createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
   createdBy String   @map("created_by") @db.Uuid
@@ -143,7 +143,7 @@ model RolePermissions {
   permission Permission @relation(fields: [permissionId], references: [id], onDelete: Cascade)
 
   @@id([id, roleId, permissionId])
-  @@unique([tenantId, roleId, permissionId])
+  @@unique([organizationId, roleId, permissionId])
   @@map("role_permissions")
   @@schema("permissions")
 }
@@ -164,8 +164,8 @@ model User {
   deletedBy String?   @map("deleted_by") @db.Uuid
 
   identities  UserIdentity[]
-  permissions UserTenantPermission[]
-  roles       UserTenantRole[]
+  permissions UserOrganizationPermission[]
+  roles       UserOrganizationRole[]
 
   @@unique([email, status, deletedAt], name: "userEmailUnique")
   @@map("users")
@@ -199,41 +199,41 @@ model UserIdentity {
   @@schema("identity")
 }
 
-model UserTenantPermission {
-  userId       String @map("user_id") @db.Uuid
-  tenantId     String @map("tenant_id") @db.Uuid
-  permissionId String @map("permission_id") @db.Uuid
+model UserOrganizationPermission {
+  userId         String @map("user_id") @db.Uuid
+  organizationId String @map("organization_id") @db.Uuid
+  permissionId   String @map("permission_id") @db.Uuid
 
   user       User       @relation(fields: [userId], references: [id])
   permission Permission @relation(fields: [permissionId], references: [id])
-  // tenant     UserTenant @relation(fields: [userId, tenantId], references: [userId, tenantId])
+  // organization     UserOrganization @relation(fields: [userId, organizationId], references: [userId, organizationId])
 
   createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
   createdBy String   @map("created_by") @db.Uuid
 
-  @@id([userId, tenantId, permissionId])
-  @@map("user_tenant_permissions")
+  @@id([userId, organizationId, permissionId])
+  @@map("user_organization_permissions")
   @@schema("permissions")
 }
 
-model UserTenantRole {
-  userId   String @map("user_id") @db.Uuid
-  tenantId String @map("tenant_id") @db.Uuid
-  roleId   String @map("role_id") @db.Uuid
+model UserOrganizationRole {
+  userId         String @map("user_id") @db.Uuid
+  organizationId String @map("organization_id") @db.Uuid
+  roleId         String @map("role_id") @db.Uuid
 
   user User @relation(fields: [userId], references: [id])
   role Role @relation(fields: [roleId], references: [id])
-  // tenant UserTenant @relation(fields: [userId, tenantId], references: [userId, tenantId])
+  // organization UserOrganization @relation(fields: [userId, organizationId], references: [userId, organizationId])
 
   createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
   createdBy String   @map("created_by") @db.Uuid
 
-  @@id([userId, tenantId, roleId])
-  @@map("user_tenant_roles")
+  @@id([userId, organizationId, roleId])
+  @@map("user_organization_roles")
   @@schema("permissions")
 }
 
-model Tenant {
+model Organization {
   id        String    @id @default(uuid(7)) @db.Uuid
   name      String    @db.VarChar(255)
   createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
@@ -246,35 +246,35 @@ model Tenant {
   projects Project[]
   users    ProjectUser[]
 
-  @@unique(name: "tenantNameUnique", [name, deletedAt], map: "tenants_name_unique")
-  @@map("tenants")
-  @@schema("tenant")
+  @@unique(name: "organizationNameUnique", [name, deletedAt], map: "organizations_name_unique")
+  @@map("organizations")
+  @@schema("organization")
 }
 
 model Project {
-  id        String    @default(uuid(7)) @db.Uuid
-  tenantId  String    @map("tenant_id") @db.Uuid
-  name      String    @db.VarChar(255)
-  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
-  createdBy String    @map("created_by") @db.Uuid
-  updatedAt DateTime? @updatedAt @map("updated_at") @db.Timestamptz(6)
-  updatedBy String?   @map("updated_by") @db.Uuid
-  deletedAt DateTime? @map("deleted_at") @db.Timestamptz(6)
-  deletedBy String?   @map("deleted_by") @db.Uuid
+  id             String    @default(uuid(7)) @db.Uuid
+  organizationId String    @map("organization_id") @db.Uuid
+  name           String    @db.VarChar(255)
+  createdAt      DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy      String    @map("created_by") @db.Uuid
+  updatedAt      DateTime? @updatedAt @map("updated_at") @db.Timestamptz(6)
+  updatedBy      String?   @map("updated_by") @db.Uuid
+  deletedAt      DateTime? @map("deleted_at") @db.Timestamptz(6)
+  deletedBy      String?   @map("deleted_by") @db.Uuid
 
-  tenant Tenant        @relation(fields: [tenantId], references: [id])
-  users  ProjectUser[]
+  organization Organization  @relation(fields: [organizationId], references: [id])
+  users        ProjectUser[]
 
-  @@id(name: "projectId", [tenantId, id])
-  @@unique([tenantId, name, deletedAt], name: "projectNameUnique", map: "projects_name_unique")
+  @@id(name: "projectId", [organizationId, id])
+  @@unique([organizationId, name, deletedAt], name: "projectNameUnique", map: "projects_name_unique")
   @@map("projects")
-  @@schema("tenant")
+  @@schema("organization")
 }
 
 model ProjectUser {
-  tenantId  String @map("tenant_id") @db.Uuid
-  projectId String @map("project_ids") @db.Uuid
-  userId    String @map("user_id") @db.Uuid
+  organizationId String @map("organization_id") @db.Uuid
+  projectId      String @map("project_ids") @db.Uuid
+  userId         String @map("user_id") @db.Uuid
 
   createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
   createdBy String    @map("created_by") @db.Uuid
@@ -283,12 +283,12 @@ model ProjectUser {
   deletedAt DateTime? @map("deleted_at") @db.Timestamptz(6)
   deletedBy String?   @map("deleted_by") @db.Uuid
 
-  tenant  Tenant  @relation(fields: [tenantId], references: [id])
-  project Project @relation(fields: [tenantId, projectId], references: [tenantId, id], onDelete: Cascade)
+  organization Organization @relation(fields: [organizationId], references: [id])
+  project      Project      @relation(fields: [organizationId, projectId], references: [organizationId, id], onDelete: Cascade)
 
-  @@id([tenantId, projectId, userId], name: "projectUserId")
-  @@index([tenantId, projectId])
+  @@id([organizationId, projectId, userId], name: "projectUserId")
+  @@index([organizationId, projectId])
   @@index([userId])
   @@map("project_users")
-  @@schema("tenant")
+  @@schema("organization")
 }

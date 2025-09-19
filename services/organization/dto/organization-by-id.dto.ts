@@ -1,5 +1,5 @@
 import { IsUUID } from "@/types/validations";
 
-export interface TenantByIdDto {
+export interface OrganizationByIdDto {
   id: string & IsUUID;
 }

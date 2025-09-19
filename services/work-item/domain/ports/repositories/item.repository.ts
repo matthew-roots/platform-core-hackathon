@@ -11,15 +11,19 @@ import {
 export interface ItemRepository {
   // CRUD operations
   create(data: CreateItemInput): Promise<Item>;
-  findById(id: string, tenantId: string): Promise<Item | null>;
+  findById(id: string, organizationId: string): Promise<Item | null>;
   findByDisplayId(
     projectId: string,
     displayId: number,
-    tenantId: string,
+    organizationId: string,
   ): Promise<Item | null>;
   findAll(filters?: ItemFilters): Promise<ItemPaginated>;
-  update(id: string, data: UpdateItemInput, tenantId: string): Promise<Item>;
-  delete(id: string, tenantId: string): Promise<void>;
+  update(
+    id: string,
+    data: UpdateItemInput,
+    organizationId: string,
+  ): Promise<Item>;
+  delete(id: string, organizationId: string): Promise<void>;
 
   // Specialized operations
   findByProjectId(
@@ -28,17 +32,17 @@ export interface ItemRepository {
   ): Promise<ItemPaginated>;
   findByAutomationId(
     automationId: string,
-    tenantId: string,
+    organizationId: string,
   ): Promise<Item | null>;
   findNextItem(filters: NextItemFilters): Promise<Item | null>;
   assignItem(
     id: string,
     assignedTo: string,
     assignedBy: string,
-    tenantId?: string,
+    organizationId?: string,
   ): Promise<Item>;
-  lockItem(id: string, lockedBy: string, tenantId: string): Promise<Item>;
-  unlockItem(id: string, tenantId?: string): Promise<Item>;
+  lockItem(id: string, lockedBy: string, organizationId: string): Promise<Item>;
+  unlockItem(id: string, organizationId?: string): Promise<Item>;
 
   // Repository capabilities
   getCapabilities(): ItemRepositoryCapabilities;
@@ -51,14 +55,14 @@ export interface ItemRepository {
   // Atomic locking method for use by domain service
   atomicLockItem(
     itemId: string,
-    tenantId: string,
+    organizationId: string,
     lockedBy: string,
   ): Promise<Item | null>;
 }
 
 // Pagination and filtering interfaces
 export interface ItemFilters {
-  tenantId?: string;
+  organizationId?: string;
   projectId?: string;
   statusId?: number;
   assignedTo?: string;
@@ -76,7 +80,7 @@ export interface ItemPaginated {
 }
 
 export interface NextItemFilters {
-  tenantId: string;
+  organizationId: string;
   projectId: string;
   itemId?: string; // Optional specific item ID
   clientId?: string; // Optional client ID filter

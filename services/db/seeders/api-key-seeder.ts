@@ -1,7 +1,7 @@
 import { faker } from "@faker-js/faker";
 import {
   ApiKeyModel,
-  TenantModel,
+  OrganizationModel,
   ProjectModel,
   PermissionModel,
   RoleModel,
@@ -10,7 +10,7 @@ import { BaseSeeder } from "./base-seeder";
 import { generateApiKeyData } from "@/api-key/api-key.service";
 
 export class ApiKeySeeder extends BaseSeeder {
-  private tenants: TenantModel[] = [];
+  private organizations: OrganizationModel[] = [];
   private projects: ProjectModel[] = [];
   private permissions: PermissionModel[] = [];
   private roles: RoleModel[] = [];
@@ -20,10 +20,10 @@ export class ApiKeySeeder extends BaseSeeder {
   }
 
   /**
-   * Set tenants for API key creation
+   * Set organizations for API key creation
    */
-  setTenants(tenants: TenantModel[]): void {
-    this.tenants = tenants;
+  setOrganizations(organizations: OrganizationModel[]): void {
+    this.organizations = organizations;
   }
 
   /**
@@ -48,30 +48,30 @@ export class ApiKeySeeder extends BaseSeeder {
   }
 
   async seedBaseData(): Promise<ApiKeyModel[]> {
-    // No base API keys required - all are tenant-specific
+    // No base API keys required - all are organization-specific
     return [];
   }
 
   async seedTestData(): Promise<ApiKeyModel[]> {
     const { apiKeys: count } = this.config.dataAmounts;
-    if (count === 0 || this.tenants.length === 0) return [];
+    if (count === 0 || this.organizations.length === 0) return [];
 
     const apiKeys: ApiKeyModel[] = [];
 
     for (let i = 0; i < count; i++) {
       try {
         const { apiKey, apiKeyHash, apiKeyPrefix } = await generateApiKeyData();
-        const tenant = faker.helpers.arrayElement(this.tenants);
+        const organization = faker.helpers.arrayElement(this.organizations);
 
-        // Get projects for this tenant
-        const tenantProjects = this.projects.filter(
-          (p) => p.tenantId === tenant.id,
+        // Get projects for this organization
+        const organizationProjects = this.projects.filter(
+          (p) => p.organizationId === organization.id,
         );
         const selectedProjects =
-          tenantProjects.length > 0
-            ? faker.helpers.arrayElements(tenantProjects, {
+          organizationProjects.length > 0
+            ? faker.helpers.arrayElements(organizationProjects, {
                 min: 1,
-                max: Math.min(3, tenantProjects.length),
+                max: Math.min(3, organizationProjects.length),
               })
             : [];
 
@@ -87,7 +87,7 @@ export class ApiKeySeeder extends BaseSeeder {
 
         const apiKeyData = {
           id: this.generateUUID(),
-          tenantId: tenant.id,
+          organizationId: organization.id,
           apiKeyPrefix,
           apiKeyHash,
           projectIds: selectedProjects.map((p) => p.id),
@@ -107,7 +107,7 @@ export class ApiKeySeeder extends BaseSeeder {
           await this.prisma.apiKeyPermission.createMany({
             data: selectedPermissions.map((permission) => ({
               apiKeyId: createdApiKey.id,
-              tenantId: tenant.id,
+              organizationId: organization.id,
               permissionId: permission.id,
               ...this.created(),
             })),
@@ -119,7 +119,7 @@ export class ApiKeySeeder extends BaseSeeder {
           await this.prisma.apiKeyRole.createMany({
             data: selectedRoles.map((role) => ({
               apiKeyId: createdApiKey.id,
-              tenantId: tenant.id,
+              organizationId: organization.id,
               roleId: role.id,
               ...this.created(),
             })),
@@ -133,7 +133,7 @@ export class ApiKeySeeder extends BaseSeeder {
           {
             apiKey: apiKey,
             id: createdApiKey.id,
-            tenantId: tenant.id,
+            organizationId: organization.id,
             permissionsCount: selectedPermissions.length,
             rolesCount: selectedRoles.length,
             roles: selectedRoles.map((r) => r.name),
