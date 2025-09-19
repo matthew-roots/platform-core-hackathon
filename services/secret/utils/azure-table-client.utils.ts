@@ -35,7 +35,7 @@ export class AzureTableStorageClient {
     // Get environment metadata to determine if we're in local development
     const environment = appMeta().environment;
     const isLocalDevelopment =
-      environment.type === "development" && environment.cloud === "local";
+      environment.type === "test" || environment.name === "local";
 
     // Get table names with fallback defaults for local development
     let envTableName;
