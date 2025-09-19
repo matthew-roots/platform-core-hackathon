@@ -7,26 +7,35 @@ import azure.functions as func
 from pydantic import ValidationError
 from temporalio.client import WorkflowHandle
 
+from .clients.temporal_client import TEMPORAL_CLUSTER_TASK_QUEUE, get_temporal_client
 from .dto.agent import (
     FunctionContext,
     PlatformWorkflowInput,
     RequestParams,
     UnifiedEventWrapper,
 )
-from .clients.temporal_client import TEMPORAL_TASK_QUEUE, RootsTemporalClient
 from .dto.resolver import resolve_event_model, resolve_event_source_type
 
 dispatch_workflow_bp = func.Blueprint()
 
 
-@dispatch_workflow_bp.route("dispatch_workflow", methods=["POST"], auth_level=func.AuthLevel.ANONYMOUS)
-async def dispatch_workflow(req: func.HttpRequest, context: func.Context) -> func.HttpResponse:
+@dispatch_workflow_bp.route(
+    "dispatch_workflow", methods=["POST"], auth_level=func.AuthLevel.ANONYMOUS
+)
+async def dispatch_workflow(
+    req: func.HttpRequest, context: func.Context
+) -> func.HttpResponse:
     try:
         params = RequestParams(**req.params)
     except ValidationError as exc:
         logging.error(f"Invalid params received: {exc}")
         return func.HttpResponse(
-            json.dumps({"error": "Invalid params received.", "detail": str(exc)})
+            json.dumps(
+                {
+                    "error": "Invalid params received.",
+                    "detail": str(exc),
+                }
+            )
         )
 
     try:
@@ -61,23 +70,23 @@ async def dispatch_workflow(req: func.HttpRequest, context: func.Context) -> fun
         function_context=function_context,
     )
 
-    temporal_client = await RootsTemporalClient.connect()
+    temporal_client = await get_temporal_client()
 
     workflow_handle: WorkflowHandle = await temporal_client.start_workflow(
-        id=uuid4().hex,
         workflow="TriggerWorkflow",
-        task_queue=TEMPORAL_TASK_QUEUE,
-        args=platform_workflow_input.model_dump_json(),
+        arg=platform_workflow_input.model_dump(),
+        id=str(uuid4()),
+        task_queue=TEMPORAL_CLUSTER_TASK_QUEUE,
     )
 
     return func.HttpResponse(
         json.dumps(
             dict(
                 workflow=dict(
-                    first_execution_id=workflow_handle.first_execution_id,
+                    # first_execution_id=workflow_handle.first_execution_id, # could not get this until workflow has been picked up by a worker
                     id=workflow_handle.id,
-                    result_run_id=workflow_handle.result_run_id,
-                    run_id=workflow_handle.run_id,
+                    # result_run_id=workflow_handle.result_run_id, # could not get this until workflow has completed
+                    # run_id=workflow_handle.run_id, # could not get this until workflow has been picked up by a worker
                 )
             )
         ),
