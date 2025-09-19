@@ -18,7 +18,7 @@ from .dto.resolver import resolve_event_model, resolve_event_source_type
 dispatch_workflow_bp = func.Blueprint()
 
 
-@dispatch_workflow_bp.route("dispatch_workflow", methods=["POST"])
+@dispatch_workflow_bp.route("dispatch_workflow", methods=["POST"], auth_level=func.AuthLevel.ANONYMOUS)
 async def dispatch_workflow(req: func.HttpRequest) -> func.HttpResponse:
     try:
         params = RequestParams(**req.params)
