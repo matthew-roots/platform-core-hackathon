@@ -1,3 +1,4 @@
+from base64 import b64encode
 import json
 from datetime import UTC, datetime
 from uuid import uuid4
@@ -5,10 +6,9 @@ from uuid import uuid4
 import azure.functions as func
 from temporalio.client import WorkflowHandle
 
-from agent.interfaces import SourceType
-
 from .clients.temporal_client import TEMPORAL_CLUSTER_TASK_QUEUE, get_temporal_client
 from .dto.agent import (
+    SourceType,
     FunctionContext,
     HttpTriggerEvent,
     PlatformWorkflowInput,
@@ -26,18 +26,24 @@ dispatch_workflow_bp = func.Blueprint()
 async def dispatch_workflow(
     req: func.HttpRequest, context: func.Context
 ) -> func.HttpResponse:
-    correlation_id = req.headers.get("correlation-id", str(uuid4()))
-    function_name = req.params.get("function_name", "")
-    tenant_id = req.params.get("tenant_id", "")
+    correlation_id = req.params.get("correlationId", str(uuid4()))
+    function_name = req.params.get("functionName", "")
+    tenant_id = req.params.get("tenantId", "")
 
     timestamp = datetime.now(tz=UTC).isoformat()
+
+    if req.get_body():
+        body = b64encode(req.get_body()).decode("utf-8")
+    else:
+        body = None
 
     event = HttpTriggerEvent(
         method=req.method,
         url=req.url,
         headers=req.headers,
-        query_params=req.params,
-        body=req.get_body().decode("utf-8") if req.get_body() else None,
+        params=req.route_params,
+        query=req.params,
+        body=body,
     )
 
     function_context = FunctionContext(
