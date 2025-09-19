@@ -129,7 +129,7 @@ services:
       TEMPORAL_CLUSTER_URL: temporal:7233
       TEMPORAL_CLUSTER_TASK_QUEUE: local-task-queue
       AZURE_STORAGE_CONNECTION_STRING: DefaultEndpointsProtocol=http;AccountKey=Eby8vdM02xNOcqFlqUwJPLlmEtlCDXJ1OUzFT50uSRZ6IFsuFq2UVErCz4I6tq/K1SZFPTOtr/KBHBeksoGMGw==;AccountName=devstoreaccount1;BlobEndpoint=http://platform-azurite:10000/devstoreaccount1;QueueEndpoint=http://platform-azurite:10001/devstoreaccount1;TableEndpoint=http://platform-azurite:10002/devstoreaccount1
-      ENCORE_API_URL: ${ENCORE_API_URL:-http://host.docker.internal:4000}
+      ENCORE_API_URL: http://host.docker.internal:4000
       ENCORE_API_KEY: ${ENCORE_API_KEY}
       PLATFORM_ENVIRONMENT_ID: ${PLATFORM_ENVIRONMENT_ID}
     depends_on:
@@ -161,7 +161,7 @@ services:
       TEXTRACT_REGION: ${TEXTRACT_REGION}
       ORGANIZATION_ID: ${ORGANIZATION_ID}
       WORKSPACE_ID: ${WORKSPACE_ID}
-      ENCORE_API_URL: ${ENCORE_API_URL}
+      ENCORE_API_URL: http://host.docker.internal:4000
       CREATED_BY: ${CREATED_BY}
     depends_on:
       - temporal
@@ -210,7 +210,7 @@ services:
       - 9080:80
     environment:
       AzureWebJobsStorage: DefaultEndpointsProtocol=http;AccountKey=Eby8vdM02xNOcqFlqUwJPLlmEtlCDXJ1OUzFT50uSRZ6IFsuFq2UVErCz4I6tq/K1SZFPTOtr/KBHBeksoGMGw==;AccountName=devstoreaccount1;BlobEndpoint=http://platform-azurite:10000/devstoreaccount1;QueueEndpoint=http://platform-azurite:10001/devstoreaccount1;TableEndpoint=http://platform-azurite:10002/devstoreaccount1
-      ENCORE_API_BASE_URL: ${ENCORE_API_BASE_URL:-http://host.docker.internal:4000}
+      ENCORE_API_BASE_URL: http://host.docker.internal:4000
       TEMPORAL_CLUSTER_URL: temporal:7233
       TEMPORAL_CLUSTER_NAMESPACE: ${TEMPORAL_CLUSTER_NAMESPACE:-default}
       TEMPORAL_CLUSTER_TASK_QUEUE: local-task-queue
