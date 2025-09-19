@@ -37,10 +37,57 @@ class EventBaseModel(Base):
     pass
 
 
+class EmailAddress(BaseModel):
+    name: str = Field(..., alias="Name")
+    address: str = Field(..., alias="Address")
+
+
+class EmailRecipient(BaseModel):
+    email_address: EmailAddress = Field(..., alias="EmailAddress")
+
+
+class FromRecipient(BaseModel):
+    email_address: EmailAddress = Field(..., alias="EmailAddress")
+
+
+class ResourceData(BaseModel):
+    id: str = Field(..., alias="Id")
+    odata_etag: str = Field(..., alias="@odata.etag")
+    odata_id: str = Field(..., alias="@odata.id")
+    odata_type: str = Field(..., alias="@odata.type")
+    subject: str | None = Field(None, alias="Subject")
+    body_preview: str | None = Field(None, alias="BodyPreview")
+    from_recipient: FromRecipient | None = Field(None, alias="From")
+    to_recipients: list[EmailRecipient] | None = Field(None, alias="ToRecipients")
+    received_date_time: str | None = Field(None, alias="ReceivedDateTime")
+    has_attachments: bool | None = Field(None, alias="HasAttachments")
+
+
+class GraphMessageData(BaseModel):
+    odata_type: str = Field(..., alias="@odata.type")
+    id: str | None = Field(..., alias="Id")
+    subscription_expiration_date_time: str = Field(
+        ..., alias="SubscriptionExpirationDateTime"
+    )
+    change_type: Literal["created", "updated", "deleted"] = Field(
+        ..., alias="ChangeType"
+    )
+    subscription_id: str = Field(..., alias="subscriptionId")
+    resource: str
+    client_state: str | None = Field(None, alias="clientState")
+    tenant_id: str = Field(..., alias="tenantId")
+    resource_data: ResourceData = Field(..., alias="resourceData")
+
+
+class TestEvent(EventBaseModel):
+    pass
+
+
 class GraphMessageEvent(EventBaseModel):
     """
-    // Microsoft Graph Message Event (Email) - Event Grid Schema
-    // Source: https://learn.microsoft.com/en-us/azure/event-grid/outlook-events
+    Microsoft Graph Message Event (Email) - Event Grid Schema
+    Source: https://learn.microsoft.com/en-us/azure/event-grid/outlook-events
+
     export interface GraphMessageEvent {
         id: string;
         topic: string;  // /tenants/{tenant-id}/applications/{app-id}
@@ -84,7 +131,18 @@ class GraphMessageEvent(EventBaseModel):
     }
     """
 
-    pass
+    id: str
+    topic: str  # /tenants/{tenant-id}/applications/{app-id}
+    subject: str  # Users/{user-id}/Messages/{message-id}
+    event_type: Literal[
+        "Microsoft.Graph.MessageCreated",
+        "Microsoft.Graph.MessageUpdated",
+        "Microsoft.Graph.MessageDeleted",
+    ] = Field(..., alias="eventType")
+    event_time: str = Field(..., alias="eventTime")
+    data: GraphMessageData
+    data_version: str = Field(..., alias="dataVersion")
+    metadata_version: str = Field(..., alias="metadataVersion")
 
 
 class HttpTriggerEvent(EventBaseModel):
@@ -124,8 +182,33 @@ class HttpTriggerEvent(EventBaseModel):
         return method
 
 
+class StorageDiagnostics(BaseModel):
+    batch_id: str = Field(..., alias="batchId")
+
+
+class StorageSftpData(BaseModel):
+    api: Literal["SftpCreate", "SftpWrite", "SftpCommit", "SftpRename", "SftpRemove"]
+    request_id: str = Field(..., alias="requestId")
+    e_tag: str = Field(..., alias="eTag")
+    content_type: str = Field(
+        ..., alias="contentType"
+    )  # Default for SFTP: "application/octet-stream"
+    content_length: int = Field(..., alias="contentLength")
+    content_offset: int = Field(..., alias="contentOffset")
+    blob_type: Literal["BlockBlob"] = Field(..., alias="blobType")
+    url: str
+    sequencer: str
+    identity: str  # SFTP local user used for authentication
+    storage_diagnostics: StorageDiagnostics | None = Field(
+        None, alias="storageDiagnostics"
+    )
+
+
 class StorageSftpEvent(EventBaseModel):
     """
+    Azure Storage SFTP Event - Event Grid Schema
+    Source: https://learn.microsoft.com/en-us/azure/event-grid/event-schema-blob-storage
+
     // Azure Storage SFTP Event - Event Grid Schema
     // Source: https://learn.microsoft.com/en-us/azure/event-grid/event-schema-blob-storage
     export interface StorageSftpEvent {
@@ -154,7 +237,20 @@ class StorageSftpEvent(EventBaseModel):
     }
     """
 
-    pass
+    id: str
+    topic: str  # /subscriptions/{sub-id}/resourceGroups/{rg}/providers/Microsoft.Storage/storageAccounts/{account}
+    subject: str  # /blobServices/default/containers/{container}/blobs/{filename}
+    event_type: Literal[
+        "Microsoft.Storage.BlobCreated",
+        "Microsoft.Storage.BlobDeleted",
+        "Microsoft.Storage.BlobRenamed",
+    ] = Field(..., alias="eventType")
+    event_time: str = Field(..., alias="eventTime")
+    data: StorageSftpData
+    data_version: Literal["3"] = Field(
+        ..., alias="dataVersion"
+    )  # Version 3 for SFTP events
+    metadata_version: Literal["1"] = Field(..., alias="metadataVersion")
 
 
 TriggerEvents = HttpTriggerEvent | GraphMessageEvent | StorageSftpEvent

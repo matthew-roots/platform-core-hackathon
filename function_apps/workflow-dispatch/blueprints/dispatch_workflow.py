@@ -7,6 +7,8 @@ import azure.functions as func
 from pydantic import ValidationError
 from temporalio.client import WorkflowHandle
 
+from agent.interfaces import SourceType
+
 from .clients.temporal_client import TEMPORAL_CLUSTER_TASK_QUEUE, get_temporal_client
 from .dto.agent import (
     FunctionContext,
@@ -59,7 +61,7 @@ async def dispatch_workflow(
     )
     unified_event_wrapper = UnifiedEventWrapper(
         tenant_id=params.tenant_id,
-        source_type=resolve_event_source_type(model_name),
+        source_type=SourceType.HTTP_DIRECT,
         original_event=event,
         extracted_metadata=dict(timestamp=timestamp),
     )
