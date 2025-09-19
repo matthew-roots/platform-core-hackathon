@@ -1,23 +1,23 @@
 services:
-  cosmos:
-    image: mcr.microsoft.com/cosmosdb/linux/azure-cosmos-emulator:vnext-preview
-    container_name: cosmos-emulator
-    environment:
-      - ENABLE_EXPLORER=true # Enable the data explorer
-      - EXPLORER_PORT=1234 # Port for data explorer
-      - DATA_PATH=/data # Persistence path
-      - LOG_LEVEL=debug # Increased logging for troubleshooting
-    ports:
-      - "8081:8081" # Cosmos DB endpoint
-      - "1234:1234" # Data explorer
-    volumes:
-      - cosmos-data:/data
-    healthcheck:
-      test: ["CMD", "curl", "-f", "-k", "https://localhost:8081/"]
-      interval: 30s
-      timeout: 10s
-      retries: 5
-      start_period: 60s
+  # cosmos:
+  #   image: mcr.microsoft.com/cosmosdb/linux/azure-cosmos-emulator:vnext-preview
+  #   container_name: cosmos-emulator
+  #   environment:
+  #     - ENABLE_EXPLORER=true # Enable the data explorer
+  #     - EXPLORER_PORT=1234 # Port for data explorer
+  #     - DATA_PATH=/data # Persistence path
+  #     - LOG_LEVEL=debug # Increased logging for troubleshooting
+  #   ports:
+  #     - "8081:8081" # Cosmos DB endpoint
+  #     - "1234:1234" # Data explorer
+  #   volumes:
+  #     - cosmos-data:/data
+  #   healthcheck:
+  #     test: ["CMD", "curl", "-f", "-k", "https://localhost:8081/"]
+  #     interval: 30s
+  #     timeout: 10s
+  #     retries: 5
+  #     start_period: 60s
 
   temporal-postgresql:
     container_name: temporal-postgresql
@@ -129,7 +129,7 @@ services:
       TEMPORAL_CLUSTER_URL: temporal:7233
       TEMPORAL_CLUSTER_TASK_QUEUE: local-task-queue
       AZURE_STORAGE_CONNECTION_STRING: DefaultEndpointsProtocol=http;AccountKey=Eby8vdM02xNOcqFlqUwJPLlmEtlCDXJ1OUzFT50uSRZ6IFsuFq2UVErCz4I6tq/K1SZFPTOtr/KBHBeksoGMGw==;AccountName=devstoreaccount1;BlobEndpoint=http://platform-azurite:10000/devstoreaccount1;QueueEndpoint=http://platform-azurite:10001/devstoreaccount1;TableEndpoint=http://platform-azurite:10002/devstoreaccount1
-      ENCORE_API_URL: http://host.docker.internal:4000
+      ENCORE_API_URL: http://host.docker.internal:4000/
       ENCORE_API_KEY: ${ENCORE_API_KEY}
       PLATFORM_ENVIRONMENT_ID: ${PLATFORM_ENVIRONMENT_ID}
     depends_on:
@@ -138,6 +138,8 @@ services:
     networks:
       - temporal-network
       - platform-network
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
 
   worker-docprep:
     build:
@@ -161,7 +163,7 @@ services:
       TEXTRACT_REGION: ${TEXTRACT_REGION}
       ORGANIZATION_ID: ${ORGANIZATION_ID}
       WORKSPACE_ID: ${WORKSPACE_ID}
-      ENCORE_API_URL: http://host.docker.internal:4000
+      ENCORE_API_URL: http://host.docker.internal:4000/
       CREATED_BY: ${CREATED_BY}
     depends_on:
       - temporal
@@ -169,6 +171,8 @@ services:
     networks:
       - temporal-network
       - platform-network
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
 
   worker-extraction:
     build:
@@ -210,7 +214,7 @@ services:
       - 9080:80
     environment:
       AzureWebJobsStorage: DefaultEndpointsProtocol=http;AccountKey=Eby8vdM02xNOcqFlqUwJPLlmEtlCDXJ1OUzFT50uSRZ6IFsuFq2UVErCz4I6tq/K1SZFPTOtr/KBHBeksoGMGw==;AccountName=devstoreaccount1;BlobEndpoint=http://platform-azurite:10000/devstoreaccount1;QueueEndpoint=http://platform-azurite:10001/devstoreaccount1;TableEndpoint=http://platform-azurite:10002/devstoreaccount1
-      ENCORE_API_BASE_URL: http://host.docker.internal:4000
+      ENCORE_API_BASE_URL: http://host.docker.internal:4000/
       TEMPORAL_CLUSTER_URL: temporal:7233
       TEMPORAL_CLUSTER_NAMESPACE: ${TEMPORAL_CLUSTER_NAMESPACE:-default}
       TEMPORAL_CLUSTER_TASK_QUEUE: local-task-queue
@@ -221,6 +225,8 @@ services:
     networks:
       - temporal-network
       - platform-network
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
 
 volumes:
   cosmos-data:
