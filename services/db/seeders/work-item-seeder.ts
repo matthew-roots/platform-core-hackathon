@@ -76,7 +76,6 @@ export class WorkItemSeeder extends BaseSeeder {
       this.organizations.length === 0 ||
       this.projects.length === 0 ||
       this.users.length === 0 ||
-      this.organizations.length === 0 ||
       this.workspaces.length === 0
     ) {
       this.seedLogger.warn(
