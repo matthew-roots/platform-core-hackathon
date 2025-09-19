@@ -1,22 +1,27 @@
+FROM python:3.13-slim AS build
+
+COPY --from=ghcr.io/astral-sh/uv:latest /uv /uvx /bin/
+
+ENV VIRTUAL_ENV=/home/packages/.venv \
+    PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1
+
+COPY requirements.txt .
+
+RUN uv venv $VIRTUAL_ENV && \
+    uv pip install --no-cache -r requirements.txt
+
 FROM mcr.microsoft.com/azure-functions/python:4-python3.13
 
 ENV AzureWebJobsScriptRoot=/home/site/wwwroot \
     AzureFunctionsJobHost__Logging__Console__IsEnabled=true \
-    PYTHON_ISOLATE_WORKER_DEPENDENCIES=1 \
-    FUNCTIONS_WORKER_RUNTIME=python
+    AzureWebJobsFeatureFlags=EnableWorkerIndexing
 
-RUN apt-get update && apt-get install -y \
-    build-essential \
-    curl \
-    && rm -rf /var/lib/apt/lists/* 
+RUN mkdir -p /home/site/wwwroot/.python_packages/lib/site-packages
 
 WORKDIR /home/site/wwwroot
 
+COPY --from=build /home/packages/.venv/lib/python3.13/site-packages \
+    /home/site/wwwroot/.python_packages/lib/site-packages
+
 COPY . .
-
-RUN pip --no-cache-dir install -r requirements.txt
-
-HEALTHCHECK --interval=30s --timeout=10s --start-period=40s --retries=3 \
-  CMD curl -f http://localhost:80/api/health || exit 1
-
-EXPOSE 80
