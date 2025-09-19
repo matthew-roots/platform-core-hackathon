@@ -1,7 +1,7 @@
 import { useEffect, useRef, useCallback } from "react";
 import { clsx } from "clsx";
 import { User, Bot, Loader2 } from "lucide-react";
-import { IntelligenceMessage } from "../lib/intelligence-stream-client";
+import { IntelligenceMessage } from "../lib/types";
 import MarkdownViewer from "@/components/base/markdown-viewer";
 
 interface MessageListProps {

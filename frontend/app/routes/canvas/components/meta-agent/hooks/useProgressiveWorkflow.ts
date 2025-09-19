@@ -1,5 +1,5 @@
 import { useState, useCallback, useRef } from 'react';
-import { WorkflowSpecification } from '../lib/intelligence-stream-client';
+import { WorkflowSpecification } from '../lib/types';
 
 export interface WorkflowChunk {
   type: 'workflow_chunk';

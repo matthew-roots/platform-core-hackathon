@@ -1,68 +1,16 @@
+import {
+  IntelligenceStreamOptions,
+  IntelligenceMessage,
+  WorkflowSpecification,
+  WorkflowChunk,
+  CanvasContext
+} from "./types";
+
 /**
  * WebSocket streaming client for the Intelligence service
  * This is a thin wrapper around WebSocket since the Encore-generated client
  * doesn't include the intelligence service endpoints yet.
  */
-
-export interface IntelligenceMessage {
-  id: string;
-  content: string;
-  role: 'user' | 'assistant';
-  timestamp: Date;
-  isStreamComplete?: boolean;
-}
-
-export interface WorkflowChunk {
-  type: 'workflow_chunk';
-  phase: 'metadata' | 'skeleton' | 'states' | 'functions' | 'validation' | 'complete';
-  component: string;
-  data: any;
-  partialSpec: Partial<WorkflowSpecification>;
-  progress: number;
-  isValid: boolean;
-  timestamp: number;
-}
-
-export interface WorkflowSpecification {
-  id: string;
-  name: string;
-  description?: string;
-  start?: string;
-  specVersion?: string;
-  version?: string;
-  states: Array<{
-    name: string;
-    type: 'operation' | 'switch' | 'parallel' | 'foreach' | 'event' | 'callback' | 'inject';
-    description?: string;
-    transition?: string;
-    branches?: any[];
-    actions?: any[];
-    conditions?: any[];
-    dataConditions?: any[];
-    eventConditions?: any[];
-    defaultCondition?: any;
-    onErrors?: any[];
-    end?: boolean;
-  }>;
-  functions?: Array<{
-    name: string;
-    operation: string;
-    type: string;
-  }>;
-  onErrors?: Array<{
-    errorFilter?: string;
-    transition?: string;
-  }>;
-}
-
-export interface IntelligenceStreamOptions {
-  apiUrl?: string;
-  tenantId: string;
-  userId: string;
-  apiKey: string;
-  sessionId?: string;
-}
-
 export class IntelligenceStreamClient {
   private ws: WebSocket | null = null;
   private options: Required<IntelligenceStreamOptions>;
@@ -93,7 +41,13 @@ export class IntelligenceStreamClient {
     return `session_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
   }
 
-  public sendMessage(content: string, conversationStep: string = 'refinement', workflowId?: string): void {
+  public sendMessage(
+    content: string,
+    conversationStep: string = 'refinement',
+    workflowId?: string,
+    canvasContext?: CanvasContext,
+    attachments?: File[]
+  ): void {
     // Close existing connection if any
     if (this.ws) {
       this.ws.close();

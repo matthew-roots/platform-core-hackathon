@@ -10,7 +10,7 @@ import {
 } from "lucide-react";
 import { MessageList } from "./MessageList";
 import { MessageInput } from "./MessageInput";
-import { IntelligenceMessage } from "../lib/intelligence-stream-client";
+import { IntelligenceMessage } from "../lib/types";
 
 interface ChatSidebarProps {
   messages: IntelligenceMessage[];

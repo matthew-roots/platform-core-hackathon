@@ -1,7 +1,8 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
-import { IntelligenceStreamClient, IntelligenceMessage, WorkflowSpecification } from '../lib/intelligence-stream-client';
+import { IntelligenceStreamClient } from '../lib/intelligence-stream-client';
+import { IntelligenceMessage, WorkflowSpecification } from '../lib/types';
 
-interface UseIntelligenceStreamOptions {
+export interface UseIntelligenceStreamOptions {
   apiUrl?: string;
   tenantId: string;
   userId: string;
