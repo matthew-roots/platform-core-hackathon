@@ -1,9 +1,9 @@
 """
-Secrets Service Helper for Integration Tests
-==========================================
+Secrets Service Integration Test Helper
+======================================
 
-Helper to manage mock secrets service for agent workflow integration tests.
-Uses the existing MockSecretService from agent/mocks/secretservice.py.
+Test orchestration helper that sets up MockSecretService and patches EncoreActivities
+for agent workflow integration tests. This focuses on test setup/teardown only.
 """
 
 from typing import Dict, Optional
@@ -12,17 +12,25 @@ from unittest.mock import patch, AsyncMock
 from ...mocks.secretservice import MockSecretService
 
 
+# Default test secrets - can be overridden per test
+DEFAULT_TEST_SECRETS = {
+    "MSGRAPH_CLIENT_SECRET": "mock-msgraph-secret-value-12345",
+    "TEST_SECRET": "mock-test-secret-value-67890",
+    "GUIDEWIRE_MOCK": "mock-guidewire-api-key-abcdef",
+    "API_KEY": "mock-api-key-value-xyz789",
+    "WORKFLOW_TEST_SECRET": "mock-workflow-secret-123",
+}
+
+
 class SecretsServiceHelper:
+    """
+    Helper that sets up MockSecretService and patches EncoreActivities for integration tests.
+    Delegates actual secret operations to MockSecretService directly.
+    """
+
     def __init__(self):
         self.mock_service: Optional[MockSecretService] = None
         self.default_namespace = "test-environment"
-        self.mock_secrets = {
-            "MSGRAPH_CLIENT_SECRET": "mock-msgraph-secret-value-12345",
-            "TEST_SECRET": "mock-test-secret-value-67890",
-            "GUIDEWIRE_MOCK": "mock-guidewire-api-key-abcdef",
-            "API_KEY": "mock-api-key-value-xyz789",
-            "WORKFLOW_TEST_SECRET": "mock-workflow-secret-123",
-        }
 
     @asynccontextmanager
     async def setup_mock_secrets_service(
@@ -40,7 +48,7 @@ class SecretsServiceHelper:
         test_namespace = namespace or self.default_namespace
 
         # Merge default and custom secrets
-        all_secrets = self.mock_secrets.copy()
+        all_secrets = DEFAULT_TEST_SECRETS.copy()
         if custom_secrets:
             all_secrets.update(custom_secrets)
 
@@ -49,7 +57,8 @@ class SecretsServiceHelper:
         try:
             async with self.mock_service:
                 # Populate the mock service with test secrets
-                await self._populate_secrets(test_namespace, all_secrets)
+                for key, value in all_secrets.items():
+                    await self.mock_service.set_secret(test_namespace, key, value)
 
                 # Create mock functions that return the expected format
                 async def mock_secrets_list_variables(token: str = None) -> dict:
@@ -94,48 +103,27 @@ class SecretsServiceHelper:
         finally:
             self.mock_service = None
 
-    async def _populate_secrets(self, namespace: str, secrets: Dict[str, str]) -> None:
-        """Populate the mock service with test secrets."""
-        for key, value in secrets.items():
-            await self.mock_service.set_secret(namespace, key, value)
+    @property
+    def secrets_service(self) -> MockSecretService:
+        """
+        Direct access to the MockSecretService for test operations.
 
-    async def add_secret(
-        self, key: str, value: str, namespace: Optional[str] = None
-    ) -> None:
-        """Add a secret to the mock service during testing."""
+        Example:
+            async with orchestrator.setup_mock_secrets_service() as helper:
+                # Direct access to MockSecretService methods
+                await helper.secrets_service.set_secret("namespace", "key", "value")
+                value = await helper.secrets_service.get_secret("namespace", "key")
+                await helper.secrets_service.delete_secret("namespace", "key")
+        """
         if not self.mock_service:
             raise RuntimeError(
                 "Mock service not initialized. Use within setup_mock_secrets_service context."
             )
-
-        test_namespace = namespace or self.default_namespace
-        await self.mock_service.set_secret(test_namespace, key, value)
-
-    async def get_secret(
-        self, key: str, namespace: Optional[str] = None
-    ) -> Optional[str]:
-        """Get a secret from the mock service."""
-        if not self.mock_service:
-            raise RuntimeError(
-                "Mock service not initialized. Use within setup_mock_secrets_service context."
-            )
-
-        test_namespace = namespace or self.default_namespace
-        return await self.mock_service.get_secret(test_namespace, key)
-
-    async def remove_secret(self, key: str, namespace: Optional[str] = None) -> None:
-        """Remove a secret from the mock service."""
-        if not self.mock_service:
-            raise RuntimeError(
-                "Mock service not initialized. Use within setup_mock_secrets_service context."
-            )
-
-        test_namespace = namespace or self.default_namespace
-        await self.mock_service.delete_secret(test_namespace, key)
+        return self.mock_service
 
     def get_available_secrets(self) -> Dict[str, str]:
-        """Get the current set of available mock secrets."""
-        return self.mock_secrets.copy()
+        """Get the current set of default test secrets."""
+        return DEFAULT_TEST_SECRETS.copy()
 
 
 # Convenience functions for direct use in tests
@@ -147,8 +135,8 @@ async def setup_test_secrets(
 
     Usage:
         async with setup_test_secrets({"CUSTOM_KEY": "custom_value"}) as helper:
-            # Your test code here
-            pass
+            # Access MockSecretService directly: helper.secrets_service
+            await helper.secrets_service.set_secret("test", "KEY", "value")
     """
     helper = SecretsServiceHelper()
     return helper.setup_mock_secrets_service(custom_secrets, namespace)
