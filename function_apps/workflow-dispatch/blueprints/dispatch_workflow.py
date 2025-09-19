@@ -15,10 +15,10 @@ from .dto.agent import (
 from .clients.temporal_client import TEMPORAL_TASK_QUEUE, RootsTemporalClient
 from .dto.resolver import resolve_event_model, resolve_event_source_type
 
-trigger_dispatch_bp = func.Blueprint()
+dispatch_workflow_bp = func.Blueprint()
 
 
-@trigger_dispatch_bp.route("dispatch_workflow", methods=["POST"])
+@dispatch_workflow_bp.route("dispatch_workflow", methods=["POST"])
 async def dispatch_workflow(req: func.HttpRequest) -> func.HttpResponse:
     try:
         params = RequestParams(**req.params)

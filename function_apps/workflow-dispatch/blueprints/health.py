@@ -5,7 +5,7 @@ import azure.functions as func
 health_bp = func.Blueprint()
 
 
-@health_bp.route("health", methods=["GET"])
+@health_bp.route("health", methods=["GET"], auth_level=func.AuthLevel.ANONYMOUS)
 async def health(req: func.HttpRequest) -> func.HttpResponse:
     return json.dumps(
         dict(
