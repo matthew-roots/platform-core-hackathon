@@ -114,7 +114,7 @@ export class WorkspaceSeeder extends BaseSeeder {
           data: {
             id: this.generateUUID(),
             organizationId: organization.id,
-            name: `${name} ${i + 1}`, // Ensure unique name withinorganization
+            name: `${name} ${i + 1}`, // Ensure unique name within organization
             description,
             createdAt: faker.date.past({ years: 1 }),
           },
