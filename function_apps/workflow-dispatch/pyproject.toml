@@ -3,17 +3,16 @@ name = "workflow-dispatch"
 version = "1.0.0"
 description = "Roots Platform Workflow Dispatcher"
 readme = "README.md"
-requires-python = ">=3.13,<3.14"
+requires-python = ">=3.12,<3.13"
 dependencies = [
     "azure-functions>=1.23.0",
-    # "roots-ai-platform",
     "pydantic>=2.11.9",
     "temporalio>=1.17.0",
 ]
 
 [tool.ruff]
 line-length = 88
-target-version = "py313"
+target-version = "py312"
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "N", "W", "UP"]
