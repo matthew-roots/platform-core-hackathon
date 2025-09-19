@@ -253,7 +253,7 @@ class StorageSftpEvent(EventBaseModel):
     metadata_version: Literal["1"] = Field(..., alias="metadataVersion")
 
 
-TriggerEvents = TestEvent, HttpTriggerEvent | GraphMessageEvent | StorageSftpEvent
+TriggerEvents = TestEvent | HttpTriggerEvent | GraphMessageEvent | StorageSftpEvent
 
 
 class UnifiedEventWrapper(Base):

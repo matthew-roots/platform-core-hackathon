@@ -1,10 +1,8 @@
 import json
-import logging
 from datetime import UTC, datetime
 from uuid import uuid4
 
 import azure.functions as func
-from pydantic import ValidationError
 from temporalio.client import WorkflowHandle
 
 from agent.interfaces import SourceType
@@ -12,63 +10,51 @@ from agent.interfaces import SourceType
 from .clients.temporal_client import TEMPORAL_CLUSTER_TASK_QUEUE, get_temporal_client
 from .dto.agent import (
     FunctionContext,
+    HttpTriggerEvent,
     PlatformWorkflowInput,
-    RequestParams,
     UnifiedEventWrapper,
 )
-from .dto.resolver import resolve_event_model, resolve_event_source_type
 
 dispatch_workflow_bp = func.Blueprint()
 
 
 @dispatch_workflow_bp.route(
-    "dispatch_workflow", methods=["POST"], auth_level=func.AuthLevel.ANONYMOUS
+    "dispatch_workflow",
+    methods=["GET", "POST", "PUT", "DELETE", "PATCH"],
+    auth_level=func.AuthLevel.ANONYMOUS,
 )
 async def dispatch_workflow(
     req: func.HttpRequest, context: func.Context
 ) -> func.HttpResponse:
-    try:
-        params = RequestParams(**req.params)
-    except ValidationError as exc:
-        logging.error(f"Invalid params received: {exc}")
-        return func.HttpResponse(
-            json.dumps(
-                {
-                    "error": "Invalid params received.",
-                    "detail": str(exc),
-                }
-            )
-        )
-
-    try:
-        payload = req.get_json()
-        model_name, event = resolve_event_model(payload)
-        logging.debug(f"Received payload: {payload}")
-
-    except (ValidationError, ValueError) as exc:
-        logging.error(f"Invalid payload received: {exc}")
-        return func.HttpResponse(
-            json.dumps({"error": "Invalid payload received.", "detail": str(exc)}),
-            status_code=400,
-        )
+    correlation_id = req.headers.get("correlation-id", str(uuid4()))
+    function_name = req.params.get("function_name", "")
+    tenant_id = req.params.get("tenant_id", "")
 
     timestamp = datetime.now(tz=UTC).isoformat()
 
+    event = HttpTriggerEvent(
+        method=req.method,
+        url=req.url,
+        headers=req.headers,
+        query_params=req.params,
+        body=req.get_body().decode("utf-8") if req.get_body() else None,
+    )
+
     function_context = FunctionContext(
         invocation_id=context.invocation_id,
-        function_name=params.function_name,
+        function_name=function_name,
         trigger_type="Http",
     )
     unified_event_wrapper = UnifiedEventWrapper(
-        tenant_id=params.tenant_id,
+        tenant_id=tenant_id,
         source_type=SourceType.HTTP_DIRECT,
         original_event=event,
         extracted_metadata=dict(timestamp=timestamp),
     )
     platform_workflow_input = PlatformWorkflowInput(
-        tenant_id=params.tenant_id,
+        tenant_id=tenant_id,
         event=unified_event_wrapper,
-        correlation_id=params.correlation_id,
+        correlation_id=correlation_id,
         function_context=function_context,
     )
 
@@ -85,10 +71,7 @@ async def dispatch_workflow(
         json.dumps(
             dict(
                 workflow=dict(
-                    # first_execution_id=workflow_handle.first_execution_id, # could not get this until workflow has been picked up by a worker
                     id=workflow_handle.id,
-                    # result_run_id=workflow_handle.result_run_id, # could not get this until workflow has completed
-                    # run_id=workflow_handle.run_id, # could not get this until workflow has been picked up by a worker
                 )
             )
         ),
