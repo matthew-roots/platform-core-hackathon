@@ -63,7 +63,7 @@ async def dispatch_workflow(req: func.HttpRequest, context: func.Context) -> fun
 
     temporal_client = await RootsTemporalClient.connect()
 
-    workflow_handle: WorkflowHandle = temporal_client.start_workflow(
+    workflow_handle: WorkflowHandle = await temporal_client.start_workflow(
         id=uuid4().hex,
         workflow="TriggerWorkflow",
         task_queue=TEMPORAL_TASK_QUEUE,

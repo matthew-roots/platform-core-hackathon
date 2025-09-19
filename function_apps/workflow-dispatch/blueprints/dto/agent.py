@@ -262,7 +262,6 @@ class PlatformWorkflowInput(Base):
 class RequestParams(BaseModel):
     tenant_id: str = Field(..., alias="tenantId")
     correlation_id: str = Field(..., alias="correlationId")
-    invocation_id: str = Field(..., alias="invocationId")
     function_name: str = Field(..., alias="functionName")
 
 
