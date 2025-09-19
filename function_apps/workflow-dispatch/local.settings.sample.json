@@ -1,0 +1,16 @@
+{
+  "IsEncrypted": false,
+  "Values": {
+    "AzureWebJobsStorage": "UseDevelopmentStorage=true",
+    "FUNCTIONS_WORKER_RUNTIME": "python",
+    "FUNCTIONS_EXTENSION_VERSION": "~4",
+    "ENCORE_API_BASE_URL": "http://localhost:4000",
+    "TEMPORAL_CLUSTER_URL": "<temporal_server_url>",
+    "TEMPORAL_CLUSTER_NAMESPACE": "<temporal_namespace>",
+    "TEMPORAL_CLUSTER_API_KEY": "<temporal_api_key>",
+    "TEMPORAL_TASK_QUEUE": "<task_queue_name>",
+    "AZURE_TENANT_ID": "",
+    "AZURE_CLIENT_ID": "",
+    "AZURE_CLIENT_SECRET": ""
+  }
+}

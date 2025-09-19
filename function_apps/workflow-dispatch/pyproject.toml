@@ -1,0 +1,24 @@
+[project]
+name = "workflow-dispatch"
+version = "1.0.0"
+description = "Roots Platform Workflow Dispatcher"
+readme = "README.md"
+requires-python = ">=3.13,<3.14"
+dependencies = [
+    "azure-functions>=1.23.0",
+    # "roots-ai-platform",
+    "pydantic>=2.11.9",
+    "temporalio>=1.17.0",
+]
+
+[tool.ruff]
+line-length = 88
+target-version = "py313"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "N", "W", "UP"]
+ignore = ["E203", "E501"]
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"

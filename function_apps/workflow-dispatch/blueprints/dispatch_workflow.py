@@ -1,0 +1,84 @@
+import json
+import logging
+from datetime import UTC, datetime
+
+import azure.functions as func
+from pydantic import ValidationError
+from temporalio.client import WorkflowHandle
+
+from .dto.agent import (
+    FunctionContext,
+    PlatformWorkflowInput,
+    RequestParams,
+    UnifiedEventWrapper,
+)
+from .clients.temporal_client import TEMPORAL_TASK_QUEUE, RootsTemporalClient
+from .dto.resolver import resolve_event_model, resolve_event_source_type
+
+trigger_dispatch_bp = func.Blueprint()
+
+
+@trigger_dispatch_bp.route("dispatch_workflow", methods=["POST"])
+async def dispatch_workflow(req: func.HttpRequest) -> func.HttpResponse:
+    try:
+        params = RequestParams(**req.params)
+    except ValidationError as exc:
+        logging.error(f"Invalid params received: {exc}")
+        return func.HttpResponse(
+            json.dumps({"error": "Invalid params received.", "detail": str(exc)})
+        )
+
+    try:
+        payload = req.get_json()
+        model_name, event = resolve_event_model(payload)
+        logging.debug(f"Received payload: {payload}")
+
+    except (ValidationError, ValueError) as exc:
+        logging.error(f"Invalid payload received: {exc}")
+        return func.HttpResponse(
+            json.dumps({"error": "Invalid payload received.", "detail": str(exc)}),
+            status_code=400,
+        )
+
+    timestamp = datetime.now(tz=UTC).isoformat()
+
+    function_context = FunctionContext(
+        invocation_id=params.invocation_id,
+        function_name=params.function_name,
+        trigger_type="Http",
+    )
+    unified_event_wrapper = UnifiedEventWrapper(
+        tenant_id=params.tenant_id,
+        source_type=resolve_event_source_type(model_name),
+        original_event=event,
+        extracted_metadata=dict(timestamp=timestamp),
+    )
+    platform_workflow_input = PlatformWorkflowInput(
+        tenant_id=params.tenant_id,
+        event=unified_event_wrapper,
+        correlation_id=params.correlation_id,
+        function_context=function_context,
+    )
+
+    temporal_client = await RootsTemporalClient.connect()
+
+    workflow_handle: WorkflowHandle = temporal_client.start_workflow(
+        id=params.invocation_id,
+        workflow="TriggerWorkflow",
+        task_queue=TEMPORAL_TASK_QUEUE,
+        args=platform_workflow_input.model_dump_json(),
+    )
+
+    return func.HttpResponse(
+        json.dumps(
+            dict(
+                workflow=dict(
+                    first_execution_id=workflow_handle.first_execution_id,
+                    id=workflow_handle.id,
+                    result_run_id=workflow_handle.result_run_id,
+                    run_id=workflow_handle.run_id,
+                )
+            )
+        ),
+        mimetype="application/json",
+    )
