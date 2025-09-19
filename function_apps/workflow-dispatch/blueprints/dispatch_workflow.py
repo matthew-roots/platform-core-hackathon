@@ -1,6 +1,7 @@
 import json
 import logging
 from datetime import UTC, datetime
+from uuid import uuid4
 
 import azure.functions as func
 from pydantic import ValidationError
@@ -63,7 +64,7 @@ async def dispatch_workflow(req: func.HttpRequest, context: func.Context) -> fun
     temporal_client = await RootsTemporalClient.connect()
 
     workflow_handle: WorkflowHandle = temporal_client.start_workflow(
-        id=params.invocation_id,
+        id=uuid4().hex,
         workflow="TriggerWorkflow",
         task_queue=TEMPORAL_TASK_QUEUE,
         args=platform_workflow_input.model_dump_json(),
