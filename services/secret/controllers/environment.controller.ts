@@ -61,6 +61,7 @@ export class EnvironmentController {
         EnvironmentId: environmentId,
         Name: req.name,
         CreatedBy: createdBy,
+        Description: req.description || "",
         CreatedAt: new Date(),
       });
 
