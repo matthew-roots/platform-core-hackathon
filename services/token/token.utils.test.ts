@@ -127,6 +127,10 @@ describe("Identity/token/utils", () => {
   describe("decodeAccessToken", () => {
     beforeEach(() => {
       vi.mocked(verifySync).mockReturnValue(mockToken);
+
+      vi.mock("encore.dev/config", () => ({
+        secret: vi.fn((name) => () => `mock-${name}`),
+      }));
     });
 
     it("should successfully decode a valid access token", () => {

@@ -95,7 +95,7 @@ export class VariableEncryption {
       // Check if we're in local development mode
       const environment = appMeta().environment;
       const isLocalMode =
-        environment.type === "development" && environment.cloud === "local";
+        environment.type === "test" || environment.name === "local";
 
       if (isLocalMode) {
         // Use mock encryption key from secrets.local.cue

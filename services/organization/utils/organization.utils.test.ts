@@ -1,4 +1,4 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi } from "vitest";
 import { graphql, HttpResponse } from "msw";
 import { DecisionTreeCustomer } from "@/organization/organization.interfaces";
 import { getConfig } from "@/config";
@@ -88,6 +88,11 @@ describe("Organization/organization/utils", () => {
 
     it("should include subscription key in headers", async () => {
       let capturedHeaders: Record<string, string> = {};
+
+      vi.mock("encore.dev/config", () => ({
+        secret: vi.fn((name) => () => `mock-${name}`),
+      }));
+
       mockServer.use(
         graphql.mutation("createCustomer", ({ request }) => {
           request.headers.forEach((value, key) => {
