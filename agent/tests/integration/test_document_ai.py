@@ -8,12 +8,14 @@ Tests realistic production scenarios with external service calls using mocked de
 
 import os
 import pytest
+import pytest_asyncio
 import yaml
 import asyncio
 from pathlib import Path
 from uuid import uuid4
 from temporalio.testing import WorkflowEnvironment
 from temporalio.worker import Worker
+from temporalio.contrib.pydantic import pydantic_data_converter
 
 # Set required environment variables before importing activities
 os.environ.setdefault("ORGANIZATION_ID", "test-org-id")
@@ -35,22 +37,30 @@ from custom_steps.llm_extraction.workflows import LLMExtractionWorkflow
 class TestDocumentAI:
     """Integration tests for document AI workflows."""
 
-    @pytest.fixture
+    @pytest_asyncio.fixture(scope="function")
     async def workflow_env(self):
-        """Setup isolated Temporal test environment."""
-        async with await WorkflowEnvironment.start_local() as env:
+        """Setup isolated Temporal test environment with Pydantic v2 support."""
+        env = await WorkflowEnvironment.start_local(
+            data_converter=pydantic_data_converter
+        )
+        try:
             yield env
+        finally:
+            await env.shutdown()
 
-    @pytest.fixture
+    @pytest_asyncio.fixture(scope="function")
     async def dsl_activities(self, workflow_env):
         """Setup DSL activities for testing."""
         import aiohttp
 
         client = workflow_env.client
 
-        async with aiohttp.ClientSession() as session:
+        session = aiohttp.ClientSession()
+        try:
             activities = DSLActivities(client=client, session=session)
             yield activities
+        finally:
+            await session.close()
 
     @pytest.fixture
     def doc_ai_workflow_data(self):
