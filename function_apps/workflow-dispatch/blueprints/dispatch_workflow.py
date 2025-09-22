@@ -1,5 +1,5 @@
-from base64 import b64encode
 import json
+from base64 import b64encode
 from datetime import UTC, datetime
 from uuid import uuid4
 
@@ -8,10 +8,10 @@ from temporalio.client import WorkflowHandle
 
 from .clients.temporal_client import TEMPORAL_CLUSTER_TASK_QUEUE, get_temporal_client
 from .dto.agent import (
-    SourceType,
     FunctionContext,
     HttpTriggerEvent,
     PlatformWorkflowInput,
+    SourceType,
     UnifiedEventWrapper,
 )
 
@@ -28,7 +28,8 @@ async def dispatch_workflow(
 ) -> func.HttpResponse:
     correlation_id = req.params.get("correlationId", str(uuid4()))
     function_name = req.params.get("functionName", "")
-    tenant_id = req.params.get("tenantId", "")
+    # TODO: change all references from tenant_id to organization_id
+    tenant_id = req.params.get("tenantId") or req.params.get("organizationId", "")
 
     timestamp = datetime.now(tz=UTC).isoformat()
 
