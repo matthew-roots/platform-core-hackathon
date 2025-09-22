@@ -35,8 +35,7 @@
     "tailwind-merge": "catalog:",
     "tailwindcss": "catalog:",
     "tailwindcss-animate": "catalog:",
-    "tailwindcss-react-aria-components": "catalog:",
-    "xstate": "catalog:"
+    "tailwindcss-react-aria-components": "catalog:"
   },
   "devDependencies": {
     "@biomejs/biome": "catalog:",

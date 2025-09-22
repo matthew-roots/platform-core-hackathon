@@ -1,0 +1,51 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "HTTP Request",
+  "input": {
+    "type": "object",
+    "properties": {
+      "method": {
+        "type": "string",
+        "title": "HTTP Method",
+        "enum": ["GET", "POST", "PUT", "PATCH", "DELETE"],
+        "default": "GET"
+      },
+      "endpoint": {
+        "type": "string",
+        "title": "Endpoint URL",
+        "description": "The URL to make the request to"
+      },
+      "headers": {
+        "type": "object",
+        "title": "Headers",
+        "description": "HTTP headers to include",
+        "additionalProperties": {
+          "type": "string"
+        }
+      },
+      "body": {
+        "type": ["string", "object"],
+        "title": "Request Body",
+        "description": "The request body"
+      }
+    },
+    "required": ["method", "endpoint"]
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "content": {
+        "type": ["string", "object"],
+        "description": "The response content"
+      },
+      "status": {
+        "type": "number",
+        "description": "HTTP status code"
+      },
+      "headers": {
+        "type": "object",
+        "description": "Response headers"
+      }
+    }
+  }
+}
