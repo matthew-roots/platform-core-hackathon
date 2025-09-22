@@ -5,5 +5,5 @@ import { IsUUID } from "@/types/validations";
 export interface ListRolesDto extends ListDto {
   apiKeyId?: Query<string & IsUUID>;
   userId?: Query<string & IsUUID>;
-  tenantId?: Query<string & IsUUID>;
+  organizationId?: Query<string & IsUUID>;
 }

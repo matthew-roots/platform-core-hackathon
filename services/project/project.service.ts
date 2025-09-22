@@ -25,9 +25,9 @@ const notDeleted = {
 };
 
 export const projectService: ProjectService<ProjectResponseDto> = {
-  findMany: async (tenantId, { page = 1, userId }: ListProjectsDto) => {
+  findMany: async (organizationId, { page = 1, userId }: ListProjectsDto) => {
     const where: ProjectWhereInput = {
-      tenantId,
+      organizationId,
       ...notDeleted,
     };
 
@@ -57,23 +57,23 @@ export const projectService: ProjectService<ProjectResponseDto> = {
     };
   },
 
-  findById: async (tenantId, id) => {
+  findById: async (organizationId, id) => {
     return await prisma.project.findUnique({
       where: {
-        projectId: { tenantId, id },
+        projectId: { organizationId, id },
         ...notDeleted,
       } satisfies ProjectWhereUniqueInput,
     });
   },
 
-  create: async (tenantId, data: CreateProjectDto) => {
+  create: async (organizationId, data: CreateProjectDto) => {
     const authData = getAuthDataOrThrow();
 
     try {
       const project = await prisma.$transaction(async (tx) => {
         const existingProject = await tx.project.findFirst({
           where: {
-            tenantId,
+            organizationId,
             name: data.name,
             ...notDeleted,
           },
@@ -86,7 +86,7 @@ export const projectService: ProjectService<ProjectResponseDto> = {
         return await tx.project.create({
           data: {
             ...data,
-            tenantId,
+            organizationId,
             createdBy: authData.userID,
           } satisfies ProjectCreateManyInput,
         });
@@ -114,14 +114,14 @@ export const projectService: ProjectService<ProjectResponseDto> = {
     }
   },
 
-  update: async (tenantId, id, data: UpdateProjectDto) => {
+  update: async (organizationId, id, data: UpdateProjectDto) => {
     const authData = getAuthDataOrThrow();
 
-    // Check for duplicate project name within the same tenant (excluding current project)
+    // Check for duplicate project name within the same organization (excluding current project)
     if (data.name) {
       const existingProject = await prisma.project.findFirst({
         where: {
-          tenantId,
+          organizationId,
           name: data.name,
           id: { not: id }, // Exclude the current project
           ...notDeleted,
@@ -136,7 +136,7 @@ export const projectService: ProjectService<ProjectResponseDto> = {
     // Check if project exists before updating
     const existingProject = await prisma.project.findUnique({
       where: {
-        projectId: { tenantId, id },
+        projectId: { organizationId, id },
         ...notDeleted,
       },
     });
@@ -147,25 +147,25 @@ export const projectService: ProjectService<ProjectResponseDto> = {
 
     return await prisma.project.update({
       where: {
-        projectId: { tenantId, id },
+        projectId: { organizationId, id },
         ...notDeleted,
       } satisfies ProjectWhereUniqueInput,
       data: {
         ...data,
         id,
-        tenantId,
+        organizationId,
         updatedBy: authData.userID,
       } satisfies ProjectUncheckedUpdateInput,
     });
   },
 
-  delete: async (tenantId, id) => {
+  delete: async (organizationId, id) => {
     const authData = getAuthDataOrThrow();
 
     // Check if project exists before deleting
     const existingProject = await prisma.project.findUnique({
       where: {
-        projectId: { tenantId, id },
+        projectId: { organizationId, id },
         ...notDeleted,
       },
     });
@@ -176,7 +176,7 @@ export const projectService: ProjectService<ProjectResponseDto> = {
 
     return await prisma.project.update({
       where: {
-        projectId: { tenantId, id },
+        projectId: { organizationId, id },
         ...notDeleted,
       } satisfies ProjectWhereUniqueInput,
       data: {
@@ -186,13 +186,13 @@ export const projectService: ProjectService<ProjectResponseDto> = {
     });
   },
 
-  addUser: async (tenantId, data) => {
+  addUser: async (organizationId, data) => {
     const authData = getAuthDataOrThrow();
 
     const { projectId, userId } = data;
     await prisma.projectUser.create({
       data: {
-        tenantId,
+        organizationId,
         projectId,
         userId,
         createdBy: authData.userID,
@@ -202,14 +202,14 @@ export const projectService: ProjectService<ProjectResponseDto> = {
     return true;
   },
 
-  removeUser: async (tenantId, data) => {
+  removeUser: async (organizationId, data) => {
     const authData = getAuthDataOrThrow();
 
     const { projectId, userId } = data;
     await prisma.projectUser.update({
       where: {
         projectUserId: {
-          tenantId,
+          organizationId,
           projectId,
           userId,
         },

@@ -5,7 +5,7 @@ export interface Status {
   id: number;
   name: string;
   description?: string;
-  tenantId: string;
+  organizationId: string;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -16,7 +16,7 @@ export interface Status {
 export interface CreateStatusInput {
   name: string;
   description?: string;
-  tenantId: string;
+  organizationId: string;
 }
 
 /**

@@ -9,7 +9,7 @@ import {
 import { SubjectType } from "@roots-ai/platform-types/subject";
 import {
   getAuthDataOrThrow,
-  checkTenantAccess,
+  checkOrganizationAccess,
 } from "@/auth/utils/check-access";
 import { roleService } from "@/role/role.service";
 import type { RoleResponseDto } from "@/role/dto/role-response.dto";
@@ -25,7 +25,7 @@ export class RoleController {
     page = 1,
     apiKeyId,
     userId,
-    tenantId,
+    organizationId,
   }: ListRolesDto) {
     const authData = getAuthDataOrThrow();
 
@@ -39,15 +39,18 @@ export class RoleController {
       hasPermissionTo(authData, "list", roleEntity);
     }
 
-    if (tenantId) {
-      checkTenantAccess(tenantId);
+    if (organizationId) {
+      checkOrganizationAccess(organizationId);
     }
 
-    const { data, total } = await roleService.findMany(authData.tenantId, {
-      page,
-      apiKeyId,
-      userId,
-    });
+    const { data, total } = await roleService.findMany(
+      authData.organizationId,
+      {
+        page,
+        apiKeyId,
+        userId,
+      },
+    );
 
     const response = { data, total, page };
     return paginatedResponse<RoleResponseDto>(response);
@@ -55,26 +58,26 @@ export class RoleController {
 
   @ApiPermission(roleEntity, "create")
   static async createRole(data: CreateRoleDto) {
-    checkTenantAccess(data.tenantId);
+    checkOrganizationAccess(data.organizationId);
 
     if (data.permissionIds.length === 0) {
       throw APIError.invalidArgument("Role must have at least one permission");
     }
 
-    const role = await roleService.create(data.tenantId, data);
+    const role = await roleService.create(data.organizationId, data);
 
     return singleResponse<RoleResponseDto>({ data: role });
   }
 
   @ApiPermission(roleEntity, "update")
   static async updateRole(data: UpdateRoleDto) {
-    checkTenantAccess(data.tenantId);
+    checkOrganizationAccess(data.organizationId);
 
     if (data.permissionIds.length === 0) {
       throw APIError.invalidArgument("Role must have at least one permission");
     }
 
-    const role = await roleService.update(data.tenantId, data.id, data);
+    const role = await roleService.update(data.organizationId, data.id, data);
 
     return singleResponse<RoleResponseDto>({ data: role });
   }
@@ -83,7 +86,7 @@ export class RoleController {
   static async deleteRole({ id }: RoleByIdDto) {
     const authData = getAuthDataOrThrow();
 
-    const data = await roleService.delete(authData.tenantId, id);
+    const data = await roleService.delete(authData.organizationId, id);
     if (!data) {
       throw APIError.notFound("Role not found");
     }
@@ -93,14 +96,14 @@ export class RoleController {
 
   @ApiPermission(roleEntity, "grant")
   static async assignRolesToUser(data: UserRolesDto) {
-    checkTenantAccess(data.tenantId);
+    checkOrganizationAccess(data.organizationId);
 
     if (data.roleIds.length === 0) {
       throw APIError.invalidArgument("At least one role must be specified");
     }
 
     const assignments = await roleService.grant(
-      data.tenantId,
+      data.organizationId,
       data.userId,
       data.roleIds,
     );
@@ -110,13 +113,13 @@ export class RoleController {
 
   @ApiPermission(roleEntity, "revoke")
   static async removeRolesFromUser(data: UserRolesDto) {
-    checkTenantAccess(data.tenantId);
+    checkOrganizationAccess(data.organizationId);
 
     if (data.roleIds.length === 0) {
       throw APIError.invalidArgument("At least one role must be specified");
     }
 
-    await roleService.revoke(data.tenantId, data.userId, data.roleIds);
+    await roleService.revoke(data.organizationId, data.userId, data.roleIds);
 
     return singleResponse({ data: { success: true } });
   }

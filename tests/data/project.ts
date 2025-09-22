@@ -2,7 +2,7 @@ import { projectService } from "@roots-ai/platform-services/project/project.serv
 import { faker } from "@faker-js/faker";
 
 export async function createTestProject(
-  tenantId: string,
+  organizationId: string,
   overrides?: { name?: string },
 ) {
   const data = {
@@ -10,9 +10,12 @@ export async function createTestProject(
     ...overrides,
   };
 
-  return projectService.create(tenantId, data);
+  return projectService.create(organizationId, data);
 }
 
-export async function deleteTestProject(tenantId: string, projectId: string) {
-  return projectService.delete(tenantId, projectId);
+export async function deleteTestProject(
+  organizationId: string,
+  projectId: string,
+) {
+  return projectService.delete(organizationId, projectId);
 }

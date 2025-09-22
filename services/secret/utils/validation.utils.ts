@@ -13,7 +13,7 @@ import { IdGenerator } from "./id-generator.utils";
  * Validate environment ID format and existence
  */
 export async function validateEnvironmentId(
-  tenantId: string,
+  organizationId: string,
   environmentId: string,
   tableClient: AzureTableStorageClient,
 ): Promise<void> {
@@ -25,7 +25,7 @@ export async function validateEnvironmentId(
   }
 
   // 2. Validate environment exists
-  const environment = await tableClient.getEnvironment(tenantId, environmentId);
+  const environment = await tableClient.getEnvironment(organizationId, environmentId);
   if (!environment) {
     throw APIError.notFound(`Environment ${environmentId} not found.`);
   }

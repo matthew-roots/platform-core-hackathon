@@ -80,7 +80,7 @@ export class VariablePrecedenceResolver {
       // Variables from higher precedence levels override lower ones
       for (const scope of scopes) {
         const variables = await this.getVariablesForScope(
-          request.tenantId, // Add tenantId parameter
+          request.organizationId, // Add organizationId parameter
           request.environmentId,
           scope as VariableScope,
           request.workspaceId,
@@ -124,7 +124,7 @@ export class VariablePrecedenceResolver {
   // Private methods for resolution logic
 
   private async getVariablesForScope(
-    tenantId: string,
+    organizationId: string,
     environmentId: string,
     scope: VariableScope,
     workspaceId?: string,
@@ -133,7 +133,7 @@ export class VariablePrecedenceResolver {
   ): Promise<ResolvedVariableWithId[]> {
     try {
       const variables = await this.tableClient.listVariablesByScope(
-        tenantId,
+        organizationId,
         environmentId,
         scope as VariableScope,
       );

@@ -12,7 +12,7 @@ export class PostgresCounterService implements CounterService {
    */
   async allocateDisplayId(
     projectId: string & IsUUID,
-    tenantId: string & IsUUID,
+    organizationId: string & IsUUID,
   ): Promise<number> {
     try {
       // Use transaction to ensure atomicity
@@ -20,7 +20,7 @@ export class PostgresCounterService implements CounterService {
         // Try to increment existing counter
         const updated = await tx.projectCounter.updateMany({
           where: {
-            tenantId,
+            organizationId,
             projectId,
           },
           data: {
@@ -34,7 +34,7 @@ export class PostgresCounterService implements CounterService {
           // Counter doesn't exist, create it with value 1
           await tx.projectCounter.create({
             data: {
-              tenantId,
+              organizationId,
               projectId,
               lastValue: 1,
             },
@@ -44,8 +44,8 @@ export class PostgresCounterService implements CounterService {
           // Get the updated value
           const counter = await tx.projectCounter.findUnique({
             where: {
-              tenantId_projectId: {
-                tenantId,
+              organizationId_projectId: {
+                organizationId,
                 projectId,
               },
             },

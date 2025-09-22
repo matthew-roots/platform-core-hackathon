@@ -14,7 +14,7 @@ import { ProjectTagSummary } from "@/work-item/domain/services/tag.service";
 import { getDependencyContainer } from "@/work-item/infrastructure/config/dependencies";
 import {
   getAuthDataOrThrow,
-  checkTenantAccess,
+  checkOrganizationAccess,
   checkProjectAccess,
 } from "@/auth/utils/check-access";
 
@@ -43,12 +43,12 @@ export const createTag = api<
   ): Promise<SingleResponse<TagResponseDto>> => {
     try {
       const auth = getAuthDataOrThrow();
-      checkTenantAccess(auth.tenantId);
+      checkOrganizationAccess(auth.organizationId);
       checkProjectAccess(params.projectId);
       // Add tag to the specified item
       const updatedTags = await addTagToItemUseCase.execute(
         params.itemId,
-        auth.tenantId,
+        auth.organizationId,
         params.name,
       );
 
@@ -92,7 +92,7 @@ export const listTags = api<
   ): Promise<PaginatedListResponse<ProjectTagSummary>> => {
     try {
       const auth = getAuthDataOrThrow();
-      checkTenantAccess(auth.tenantId);
+      checkOrganizationAccess(auth.organizationId);
       checkProjectAccess(params.projectId);
       const page = params.page || 1;
       const limit = params.limit || 20;
@@ -100,7 +100,7 @@ export const listTags = api<
       // Get all project tags
       const allTags = await listProjectTagsUseCase.execute(
         params.projectId,
-        auth.tenantId,
+        auth.organizationId,
       );
 
       // Apply pagination
@@ -150,12 +150,12 @@ export const addTagToItem = api<
   }): Promise<SingleResponse<TagResponseDto[]>> => {
     try {
       const auth = getAuthDataOrThrow();
-      checkTenantAccess(auth.tenantId);
+      checkOrganizationAccess(auth.organizationId);
       checkProjectAccess(projectId);
 
       const updatedTags = await addTagToItemUseCase.execute(
         itemId,
-        auth.tenantId,
+        auth.organizationId,
         tagName,
       );
 
@@ -192,12 +192,12 @@ export const removeTagFromItem = api<
   }): Promise<SingleResponse<TagResponseDto[]>> => {
     try {
       const auth = getAuthDataOrThrow();
-      checkTenantAccess(auth.tenantId);
+      checkOrganizationAccess(auth.organizationId);
       checkProjectAccess(projectId);
 
       const updatedTags = await removeTagsFromItemUseCase.execute(
         itemId,
-        auth.tenantId,
+        auth.organizationId,
         tagIds,
       );
 
@@ -230,10 +230,13 @@ export const getTagsForItem = api<
   async ({ itemId, projectId }): Promise<SingleResponse<TagResponseDto[]>> => {
     try {
       const auth = getAuthDataOrThrow();
-      checkTenantAccess(auth.tenantId);
+      checkOrganizationAccess(auth.organizationId);
       checkProjectAccess(projectId);
 
-      const tags = await getTagsForItemUseCase.execute(itemId, auth.tenantId);
+      const tags = await getTagsForItemUseCase.execute(
+        itemId,
+        auth.organizationId,
+      );
 
       return {
         data: tags.map((tag) => ({
@@ -268,13 +271,13 @@ export const getItemsByTag = api<
   async ({ projectId, tagValue }): Promise<SingleResponse<string[]>> => {
     try {
       const auth = getAuthDataOrThrow();
-      checkTenantAccess(auth.tenantId);
+      checkOrganizationAccess(auth.organizationId);
       checkProjectAccess(projectId);
 
       const itemIds = await findItemsByTagUseCase.execute(
         tagValue,
         projectId,
-        auth.tenantId,
+        auth.organizationId,
       );
 
       return {

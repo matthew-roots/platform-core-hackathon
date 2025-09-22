@@ -2,16 +2,16 @@
 
 ## 0 · Meta
 
-| Field | Value |
-|-------|-------|
-| Component | Schedule Service |
-| Author(s) | Igor Mesterovic |
-| Approver | [name] |
-| Created | 2025-08-21 |
-| Updated | 2025-09-17 |
-| Status | **Implemented** ✅ |
+| Field         | Value                       |
+| ------------- | --------------------------- |
+| Component     | Schedule Service            |
+| Author(s)     | Igor Mesterovic             |
+| Approver      | [name]                      |
+| Created       | 2025-08-21                  |
+| Updated       | 2025-09-17                  |
+| Status        | **Implemented** ✅          |
 | Related Epics | E-001 (Platform Automation) |
-| Docs / PRs | `/services/schedule/` |
+| Docs / PRs    | `/services/schedule/`       |
 
 ## 1 · Purpose
 
@@ -57,7 +57,7 @@ sequenceDiagram
     participant Temporal as Temporal Server
     participant Worker as Workflow Worker
     participant Secrets as Encore Secrets
-    
+
     UI->>API: createSchedule()
     API->>Secrets: DSLWorkflowType()
     Secrets-->>API: "DSLWorkflow"
@@ -70,12 +70,12 @@ sequenceDiagram
     Temporal-->>API: scheduleId
     API->>DB: COMMIT TRANSACTION
     API-->>UI: { scheduleId, status }
-    
+
     Note over Temporal: Schedule triggers at configured time
     Temporal->>Worker: startWorkflow()
     Worker->>Worker: execute workflow logic
     Worker-->>Temporal: workflow completed
-    
+
     UI->>API: getSchedule(scheduleId)
     API->>DB: SELECT FROM schedule
     DB-->>API: schedule configuration
@@ -99,7 +99,7 @@ CREATE TABLE schedule (
     created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
     updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
     created_by UUID NOT NULL, -- User/system that created the schedule
-    
+
     INDEX idx_schedule_flow_id (flow_id),
     INDEX idx_schedule_active (is_active),
     INDEX idx_schedule_temporal_name (temporal_name)
@@ -112,10 +112,10 @@ The `configuration` JSONB field stores the complete schedule definition:
 
 ```typescript
 interface ScheduleConfiguration {
-  spec: ScheduleSpec;           // When to run (intervals, cron, calendar)
-  action: ScheduleAction;       // What to execute (args only, type/queue from env)
-  policies?: SchedulePolicies;  // Retry, overlap, catchup policies
-  memo?: Record<string, any>;   // User-defined metadata
+  spec: ScheduleSpec; // When to run (intervals, cron, calendar)
+  action: ScheduleAction; // What to execute (args only, type/queue from env)
+  policies?: SchedulePolicies; // Retry, overlap, catchup policies
+  memo?: Record<string, any>; // User-defined metadata
   searchAttributes?: Record<string, any>; // Temporal search attributes
 }
 ```
@@ -126,7 +126,7 @@ interface ScheduleConfiguration {
 // Core schedule creation request
 export interface CreateScheduleRequest {
   scheduleId: string;
-  flowId: string;              // Reference to flow being scheduled
+  flowId: string; // Reference to flow being scheduled
   spec: ScheduleSpec;
   action: ScheduleAction;
   policies?: SchedulePolicies;
@@ -137,21 +137,21 @@ export interface CreateScheduleRequest {
 // Schedule specification (when to run)
 export interface ScheduleSpec {
   intervals?: Array<{
-    every: string;        // "30s", "5m", "1h", "1d"
-    offset?: string;      // Offset from interval start
+    every: string; // "30s", "5m", "1h", "1d"
+    offset?: string; // Offset from interval start
   }>;
-  cronExpressions?: string[];     // Standard cron expressions
-  calendars?: CalendarSpec[];     // Complex calendar-based scheduling
-  skip?: SkipSpec[];             // Skip certain executions
-  startAt?: string;              // ISO timestamp
-  endAt?: string;                // ISO timestamp
-  jitter?: string;               // Random delay
-  timezone?: string;             // IANA timezone
+  cronExpressions?: string[]; // Standard cron expressions
+  calendars?: CalendarSpec[]; // Complex calendar-based scheduling
+  skip?: SkipSpec[]; // Skip certain executions
+  startAt?: string; // ISO timestamp
+  endAt?: string; // ISO timestamp
+  jitter?: string; // Random delay
+  timezone?: string; // IANA timezone
 }
 
 // What to execute (environment-driven)
 export interface ScheduleAction {
-  args?: any[];  // workflowType and taskQueue are environment-driven
+  args?: any[]; // workflowType and taskQueue are environment-driven
 }
 
 // Schedule management operations
@@ -170,12 +170,12 @@ export interface ScheduleDetailsResponse {
   action: ScheduleAction;
   policies: SchedulePolicies;
   memo: Record<string, any>;
-  info: ScheduleInfo;           // From Temporal (execution history, next runs)
-  state: ScheduleState;         // From Temporal (current state)
+  info: ScheduleInfo; // From Temporal (execution history, next runs)
+  state: ScheduleState; // From Temporal (current state)
   createdAt: string;
   updatedAt: string;
   createdBy: string;
-  temporalName?: string;        // Temporal schedule ID
+  temporalName?: string; // Temporal schedule ID
 }
 ```
 
@@ -191,7 +191,7 @@ Defines **when** the schedule should execute:
 - **`intervals`**: Array of interval-based schedules (e.g., `[{every: "30m", offset: "5m"}]`)
 - **`calendars`**: Array of calendar-based schedules with specific dates/times
 - **`startAt`**: ISO string for schedule start time
-- **`endAt`**: ISO string for schedule end time  
+- **`endAt`**: ISO string for schedule end time
 - **`jitter`**: Random delay to add/subtract from scheduled time (e.g., `"5m"`)
 - **`timezone`**: Timezone for schedule execution (e.g., `"America/New_York"`)
 
@@ -224,14 +224,14 @@ Defines **initial state** and **execution limits**:
 
 Controls what happens when a new scheduled execution would start while a previous one is still running:
 
-| Policy | Behavior | Use Case |
-|--------|----------|----------|
-| `SKIP` | Skip new execution if previous is running | Data processing that shouldn't run concurrently |
-| `BUFFER_ONE` | Queue one execution, skip further ones | Ensure at most one execution is queued |
-| `BUFFER_ALL` | Queue all executions | All executions must eventually run |
-| `CANCEL_OTHER` | Cancel running execution, start new one | Always run latest version |
-| `TERMINATE_OTHER` | Terminate running execution, start new one | Forcefully ensure latest execution |
-| `ALLOW_ALL` | Allow unlimited concurrent executions | Independent parallel processing |
+| Policy            | Behavior                                   | Use Case                                        |
+| ----------------- | ------------------------------------------ | ----------------------------------------------- |
+| `SKIP`            | Skip new execution if previous is running  | Data processing that shouldn't run concurrently |
+| `BUFFER_ONE`      | Queue one execution, skip further ones     | Ensure at most one execution is queued          |
+| `BUFFER_ALL`      | Queue all executions                       | All executions must eventually run              |
+| `CANCEL_OTHER`    | Cancel running execution, start new one    | Always run latest version                       |
+| `TERMINATE_OTHER` | Terminate running execution, start new one | Forcefully ensure latest execution              |
+| `ALLOW_ALL`       | Allow unlimited concurrent executions      | Independent parallel processing                 |
 
 #### 4.3.3 Advanced Configuration Options
 
@@ -288,7 +288,7 @@ temporal operator search-attribute create --name priority --type Int
   "environment": "production",
   "priority": 3,
   "isUrgent": true,
-  "tenantId": "tenant-123"
+  "organizationId": "organization-123"
 }
 ```
 
@@ -301,8 +301,8 @@ temporal workflow list --query 'environment = "production"'
 # Find high-priority schedules
 temporal workflow list --query 'priority >= 3'
 
-# Find schedules by tenant
-temporal workflow list --query 'tenantId = "tenant-123"'
+# Find schedules by organization
+temporal workflow list --query 'organizationId = "organization-123"'
 ```
 
 #### 4.3.4 Policy Details
@@ -322,7 +322,7 @@ temporal workflow list --query 'tenantId = "tenant-123"'
 **Use Cases**:
 
 - **Data processing**: `"6h"` - catch up on recent data
-- **Notifications**: `"1h"` - don't spam with old notifications  
+- **Notifications**: `"1h"` - don't spam with old notifications
 - **Reports**: `"24h"` - ensure daily reports are generated
 
 ##### Pause on Failure (`pauseOnFailure`)
@@ -365,7 +365,7 @@ temporal workflow list --query 'tenantId = "tenant-123"'
 ```json
 {
   "spec": {
-    "intervals": [{"every": "2h"}],
+    "intervals": [{ "every": "2h" }],
     "timezone": "UTC"
   },
   "state": {
@@ -390,7 +390,7 @@ temporal workflow list --query 'tenantId = "tenant-123"'
 ```json
 {
   "spec": {
-    "intervals": [{"every": "1h"}]
+    "intervals": [{ "every": "1h" }]
   },
   "state": {
     "remainingActions": 1,
@@ -408,18 +408,18 @@ temporal workflow list --query 'tenantId = "tenant-123"'
 
 ### 4.3.5 Environment Variables
 
-| Variable | Default | Description |
-|----------|---------|-------------|
-| `DSLWorkflowType` | `DSLWorkflow` | Temporal workflow type for scheduled executions |
-| `DSLTaskQueue` | `schedule-task-queue` | Temporal task queue for workflow workers |
-| `TemporalEndpoint` | `localhost:7233` | Temporal server connection string |
-| Temporal Namespace | `default` (hardcoded) | Currently uses default namespace; will be tenant-specific in future |
+| Variable           | Default               | Description                                                               |
+| ------------------ | --------------------- | ------------------------------------------------------------------------- |
+| `DSLWorkflowType`  | `DSLWorkflow`         | Temporal workflow type for scheduled executions                           |
+| `DSLTaskQueue`     | `schedule-task-queue` | Temporal task queue for workflow workers                                  |
+| `TemporalEndpoint` | `localhost:7233`      | Temporal server connection string                                         |
+| Temporal Namespace | `default` (hardcoded) | Currently uses default namespace; will be organization-specific in future |
 
 ### 4.4 Failure Modes & Mitigations
 
-| Failure | Detection | Mitigation | Alert |
-|---------|-----------|------------|-------|
-| Temporal Server Down | Connection timeout | Transaction rollback, retry logic | Critical alert |
+| Failure                  | Detection               | Mitigation                             | Alert               |
+| ------------------------ | ----------------------- | -------------------------------------- | ------------------- |
+| Temporal Server Down     | Connection timeout      | Transaction rollback, retry logic      | Critical alert      |
 | Database Connection Lost | Prisma connection error | Transaction rollback, connection retry | High priority alert |
 
 ### 4.5 Security & Compliance
@@ -451,7 +451,7 @@ temporal workflow list --query 'tenantId = "tenant-123"'
 {
   "level": "info",
   "message": "schedule created successfully",
-  "scheduleId": "tenant-123-daily-report",
+  "scheduleId": "organization-123-daily-report",
   "workflowType": "DSLWorkflow",
   "taskQueue": "schedule-task-queue",
   "trace_id": "abc123def456",
@@ -469,19 +469,21 @@ temporal workflow list --query 'tenantId = "tenant-123"'
 
 ## 5 · Alternatives Considered
 
-| Option | Pros | Cons |
-|--------|------|------|
+| Option              | Pros                                  | Cons                          |
+| ------------------- | ------------------------------------- | ----------------------------- |
 | Schedule Django App | Separate app, already almost finished | Separated from whole monorepo |
 
 ## 6 · Rollout Plan
 
 1. **Phase 1**: Core CRUD operations with transaction safety ✅ **COMPLETED**
+
    - Database schema implementation
    - Prisma transaction handling for all operations
    - Basic API endpoints (create, read, update, delete, pause, unpause)
    - Temporal integration with proper error handling
 
 2. **Phase 2**: Enhanced features and monitoring ✅ **COMPLETED**
+
    - Schedule synchronization improvements
    - Enhanced API endpoints (`?includeTemporal=true`, `/sync`)
    - Comprehensive error handling and retry logic
@@ -490,26 +492,26 @@ temporal workflow list --query 'tenantId = "tenant-123"'
 3. **Phase 3**: Production readiness and optimization (Future)
    - Performance monitoring and alerting
    - Advanced analytics and optimization recommendations
-   - Multi-tenant Temporal namespace support
+   - Multi-organization Temporal namespace support
 
 ## 7 · High-Level Milestones
 
-| Milestone | Description | Owner | Status | Completion Date |
-|-----------|-------------|-------|--------|-----------------|
-| M1 – Database Schema | Design and implement schedule persistence layer | Backend Team | ✅ **Completed** | 2025-09-01 |
-| M2 – Dual Persistence API | Complete CRUD operations with database + Temporal sync | Backend Team | ✅ **Completed** | 2025-09-15 |
+| Milestone                 | Description                                            | Owner        | Status           | Completion Date |
+| ------------------------- | ------------------------------------------------------ | ------------ | ---------------- | --------------- |
+| M1 – Database Schema      | Design and implement schedule persistence layer        | Backend Team | ✅ **Completed** | 2025-09-01      |
+| M2 – Dual Persistence API | Complete CRUD operations with database + Temporal sync | Backend Team | ✅ **Completed** | 2025-09-15      |
 
 ## 8 · Open Questions & Future Work
 
 **Open Questions:**
 
 - ~~Should we support custom retry policies per schedule?~~ → **Resolved**: Using Temporal's built-in retry policies
-- Multi-tenant namespace strategy for production deployments
+- Multi-organization namespace strategy for production deployments
 
 **Future Work:**
 
 - **Enhanced Testing**: Comprehensive test coverage for transaction scenarios and failure modes
-- **Input Validation**: Advanced validation for schedule configurations and parameters  
+- **Input Validation**: Advanced validation for schedule configurations and parameters
 - **Advanced Analytics**: Schedule performance analytics and optimization recommendations
 - **Internal Operations**: Internal operations, like daily emails will use Encore Schedules: <https://encore.dev/docs/ts/primitives/cron-jobs>
 - **Production Configuration**: Environment-specific Temporal endpoints and TLS configuration

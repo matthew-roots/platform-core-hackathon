@@ -1,17 +1,23 @@
-import { List, StandardServiceWithTenantId } from "@/types/service-interfaces";
-import { tenantId } from "@roots-ai/platform-types/base-models";
+import {
+  List,
+  StandardServiceWithOrganizationId,
+} from "@/types/service-interfaces";
+import { organizationId } from "@roots-ai/platform-types/base-models";
 import { ListRolesDto } from "./dto/list-roles.dto";
 
-export interface RoleService<T> extends StandardServiceWithTenantId<T> {
-  findMany(tenantId: tenantId, options: ListRolesDto): Promise<List<T>>;
+export interface RoleService<T> extends StandardServiceWithOrganizationId<T> {
+  findMany(
+    organizationId: organizationId,
+    options: ListRolesDto,
+  ): Promise<List<T>>;
 
   grant(
-    tenantId: tenantId,
+    organizationId: organizationId,
     userId: string,
     roleIds: string[],
   ): Promise<boolean>;
   revoke(
-    tenantId: tenantId,
+    organizationId: organizationId,
     userId: string,
     roleIds: string[],
   ): Promise<boolean>;

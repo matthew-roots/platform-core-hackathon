@@ -5,13 +5,13 @@ export interface PermissionService<T> extends StandardService<T> {
   findMany(options: ListPermissionsDto): Promise<List<T>>;
 
   assignToUser(
-    tenantId: string,
+    organizationId: string,
     userId: string,
     permissionIds: string[],
   ): Promise<boolean>;
 
   removeFromUser(
-    tenantId: string,
+    organizationId: string,
     userId: string,
     permissionIds: string[],
   ): Promise<boolean>;

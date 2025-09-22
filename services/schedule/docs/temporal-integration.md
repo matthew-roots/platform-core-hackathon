@@ -15,7 +15,7 @@ The schedule service now operates on two levels:
 
 - Schedule definitions are stored in the database for persistence and querying
 - Active schedules are automatically created/updated/deleted in Temporal
-- Temporal schedules use the format: `schedule-{tenantId}-{scheduleId}`
+- Temporal schedules use the format: `schedule-{organizationId}-{scheduleId}`
 
 ### Automatic Synchronization
 
@@ -42,7 +42,7 @@ The `configuration` field in the database contains the full Temporal schedule sp
   },
   "action": {
     "workflowType": "ProcessDataWorkflow",
-    "taskQueue": "data-processing-queue", 
+    "taskQueue": "data-processing-queue",
     "args": ["daily-report"]
   },
   "policies": {
@@ -99,25 +99,25 @@ const schedule = {
   configuration: {
     spec: {
       cronExpressions: ["0 9 * * MON-FRI"],
-      timezone: "America/New_York"
+      timezone: "America/New_York",
     },
     action: {
       workflowType: "GenerateReportWorkflow",
       taskQueue: "report-queue",
-      args: ["daily", { format: "pdf" }]
+      args: ["daily", { format: "pdf" }],
     },
     policies: {
       overlap: "SKIP",
-      pauseOnFailure: false
-    }
-  }
+      pauseOnFailure: false,
+    },
+  },
 };
 
 // This will create the schedule in both database and Temporal
-const response = await fetch('/schedule', {
-  method: 'POST',
-  headers: { 'Content-Type': 'application/json' },
-  body: JSON.stringify(schedule)
+const response = await fetch("/schedule", {
+  method: "POST",
+  headers: { "Content-Type": "application/json" },
+  body: JSON.stringify(schedule),
 });
 ```
 
@@ -222,44 +222,44 @@ const syncStatus = await fetch('/schedule/123/sync', {
 
 #### Core Fields
 
-| Field | Type | Required | Description |
-|-------|------|----------|-------------|
-| `spec` | `ScheduleSpec` | Yes | When to execute the schedule |
-| `action` | `ScheduleAction` | No | What workflow to execute (uses defaults if omitted) |
-| `policies` | `SchedulePolicies` | No | How the schedule behaves (overlap, catchup, failure handling) |
-| `memo` | `Record<string, any>` | No | User-defined metadata for business context |
-| `searchAttributes` | `Record<string, string\|number\|boolean>` | No | Temporal-indexed fields for querying |
+| Field              | Type                                      | Required | Description                                                   |
+| ------------------ | ----------------------------------------- | -------- | ------------------------------------------------------------- |
+| `spec`             | `ScheduleSpec`                            | Yes      | When to execute the schedule                                  |
+| `action`           | `ScheduleAction`                          | No       | What workflow to execute (uses defaults if omitted)           |
+| `policies`         | `SchedulePolicies`                        | No       | How the schedule behaves (overlap, catchup, failure handling) |
+| `memo`             | `Record<string, any>`                     | No       | User-defined metadata for business context                    |
+| `searchAttributes` | `Record<string, string\|number\|boolean>` | No       | Temporal-indexed fields for querying                          |
 
 #### Schedule Spec Options
 
-| Field | Type | Description | Example |
-|-------|------|-------------|---------|
-| `cronExpressions` | `string[]` | Cron expressions for timing | `["0 9 * * MON-FRI"]` |
-| `intervals` | `{every: string, offset?: string}[]` | Interval-based timing | `[{every: "30m", offset: "5m"}]` |
-| `calendars` | `CalendarSpec[]` | Calendar-based timing | See calendar examples |
-| `startAt` | `string` | ISO start time | `"2024-01-01T00:00:00Z"` |
-| `endAt` | `string` | ISO end time | `"2024-12-31T23:59:59Z"` |
-| `jitter` | `string` | Random delay | `"5m"` |
-| `timezone` | `string` | Timezone | `"America/New_York"` |
+| Field             | Type                                 | Description                 | Example                          |
+| ----------------- | ------------------------------------ | --------------------------- | -------------------------------- |
+| `cronExpressions` | `string[]`                           | Cron expressions for timing | `["0 9 * * MON-FRI"]`            |
+| `intervals`       | `{every: string, offset?: string}[]` | Interval-based timing       | `[{every: "30m", offset: "5m"}]` |
+| `calendars`       | `CalendarSpec[]`                     | Calendar-based timing       | See calendar examples            |
+| `startAt`         | `string`                             | ISO start time              | `"2024-01-01T00:00:00Z"`         |
+| `endAt`           | `string`                             | ISO end time                | `"2024-12-31T23:59:59Z"`         |
+| `jitter`          | `string`                             | Random delay                | `"5m"`                           |
+| `timezone`        | `string`                             | Timezone                    | `"America/New_York"`             |
 
 #### Schedule Policies Detailed
 
-| Field | Type | Default | Description |
-|-------|------|---------|-------------|
-| `overlap` | `OverlapPolicy` | `"SKIP"` | How to handle overlapping executions |
-| `catchupWindow` | `string` | No limit | How far back to catch up missed executions |
-| `pauseOnFailure` | `boolean` | `false` | Whether to pause schedule on workflow failure |
+| Field            | Type            | Default  | Description                                   |
+| ---------------- | --------------- | -------- | --------------------------------------------- |
+| `overlap`        | `OverlapPolicy` | `"SKIP"` | How to handle overlapping executions          |
+| `catchupWindow`  | `string`        | No limit | How far back to catch up missed executions    |
+| `pauseOnFailure` | `boolean`       | `false`  | Whether to pause schedule on workflow failure |
 
 ##### Overlap Policy Behaviors
 
-| Policy | Behavior | Use Case |
-|--------|----------|----------|
-| `SKIP` | Skip new execution if previous running | Data processing that shouldn't overlap |
-| `BUFFER_ONE` | Queue one execution, skip others | Ensure at most one queued |
-| `BUFFER_ALL` | Queue all executions sequentially | All executions must run |
-| `CANCEL_OTHER` | Cancel running, start new | Always run latest |
-| `TERMINATE_OTHER` | Terminate running, start new | Force latest execution |
-| `ALLOW_ALL` | Allow unlimited concurrent | Independent parallel processing |
+| Policy            | Behavior                               | Use Case                               |
+| ----------------- | -------------------------------------- | -------------------------------------- |
+| `SKIP`            | Skip new execution if previous running | Data processing that shouldn't overlap |
+| `BUFFER_ONE`      | Queue one execution, skip others       | Ensure at most one queued              |
+| `BUFFER_ALL`      | Queue all executions sequentially      | All executions must run                |
+| `CANCEL_OTHER`    | Cancel running, start new              | Always run latest                      |
+| `TERMINATE_OTHER` | Terminate running, start new           | Force latest execution                 |
+| `ALLOW_ALL`       | Allow unlimited concurrent             | Independent parallel processing        |
 
 ### Advanced Configuration Examples
 
@@ -302,7 +302,7 @@ const syncStatus = await fetch('/schedule/123/sync', {
 temporal operator search-attribute create --name department --type Keyword
 temporal operator search-attribute create --name priority --type Int
 temporal operator search-attribute create --name environment --type Keyword
-temporal operator search-attribute create --name tenantId --type Keyword
+temporal operator search-attribute create --name organizationId --type Keyword
 ```
 
 **Custom Attributes** (require setup):
@@ -318,7 +318,7 @@ temporal operator search-attribute create --name priority --type Int
 {
   "configuration": {
     "spec": {
-      "intervals": [{"every": "6h"}]
+      "intervals": [{ "every": "6h" }]
     },
     "action": {
       "args": ["data-sync", "customer-data"]
@@ -327,7 +327,7 @@ temporal operator search-attribute create --name priority --type Int
       "department": "engineering",
       "priority": 3,
       "environment": "production",
-      "tenantId": "tenant-abc-123",
+      "organizationId": "organization-abc-123",
       "region": "us-east-1",
       "isUrgent": false
     }
@@ -361,8 +361,8 @@ temporal workflow list --query 'department = "finance"'
 # Find high-priority production schedules
 temporal workflow list --query 'environment = "production" AND priority >= 3'
 
-# Find schedules for specific tenant
-temporal workflow list --query 'tenantId = "tenant-abc-123"'
+# Find schedules for specific organization
+temporal workflow list --query 'organizationId = "organization-abc-123"'
 
 # Find urgent schedules that are currently running
 temporal workflow list --query 'isUrgent = true AND ExecutionStatus = "Running"'
@@ -412,6 +412,7 @@ temporal workflow list --query 'isUrgent = true AND ExecutionStatus = "Running"'
 The Temporal integration consists of several key components:
 
 #### 1. Temporal Client (`temporal/client.ts`)
+
 - **Purpose**: Manages connection to Temporal server
 - **Features**:
   - Singleton client pattern
@@ -419,6 +420,7 @@ The Temporal integration consists of several key components:
   - Proper connection cleanup
 
 #### 2. Temporal Operations (`temporal/operations.ts`)
+
 - **Purpose**: Core Temporal schedule operations
 - **Features**:
   - Create/Update/Delete schedules in Temporal
@@ -428,6 +430,7 @@ The Temporal integration consists of several key components:
   - Handle overlap policies and advanced configurations
 
 #### 3. Temporal Service Layer (`temporal/service.ts`)
+
 - **Purpose**: High-level integration between database and Temporal
 - **Features**:
   - Generate consistent Temporal schedule IDs
@@ -436,6 +439,7 @@ The Temporal integration consists of several key components:
   - Health checking and reconciliation
 
 #### 4. Enhanced Main Service (`schedule.service.ts`)
+
 - **Features**:
   - Automatic Temporal schedule creation when DB schedule is created
   - Bidirectional state synchronization (pause/unpause)

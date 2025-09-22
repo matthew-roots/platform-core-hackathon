@@ -6,7 +6,7 @@ import { APIError } from "encore.dev/api";
 
 // Encore secrets for encryption configuration
 const localMockEncryptionKey = secret("SECRETSVC_LOCAL_MOCK_KEY"); // For local development
-const orgEncryptionKey = secret("SECRETSVC_ORG_ENCRYPTION_KEY"); // Production encryption key
+const organizationEncryptionKey = secret("SECRETSVC_ORGANIZATION_ENCRYPTION_KEY"); // Production encryption key
 
 export class VariableEncryption {
   public static readonly ALGORITHM = "aes-256-gcm";
@@ -87,7 +87,7 @@ export class VariableEncryption {
 
   /**
    * Get service encryption key
-   * In production: from SECRETSVC_ORG_ENCRYPTION_KEY environment variable
+   * In production: from SECRETSVC_ORGANIZATION_ENCRYPTION_KEY environment variable
    * In local development: from SECRETSVC_LOCAL_MOCK_KEY in secrets.local.cue
    */
   private static async getEncryptionKey(): Promise<Buffer> {
@@ -95,7 +95,7 @@ export class VariableEncryption {
       // Check if we're in local development mode
       const environment = appMeta().environment;
       const isLocalMode =
-        environment.type === "development" && environment.cloud === "local";
+        environment.type === "test" || environment.name === "local";
 
       if (isLocalMode) {
         // Use mock encryption key from secrets.local.cue
@@ -119,9 +119,9 @@ export class VariableEncryption {
       }
 
       // Production: Get from environment variable
-      const prodKey = orgEncryptionKey();
+      const prodKey = organizationEncryptionKey();
       if (!prodKey) {
-        throw new Error("SECRETSVC_ORG_ENCRYPTION_KEY not configured");
+        throw new Error("SECRETSVC_ORGANIZATION_ENCRYPTION_KEY not configured");
       }
 
       // Convert hex string to buffer if needed, or handle as base64/utf8

@@ -9,7 +9,7 @@ import {
 } from "@roots-ai/platform-libraries/utils/utils";
 import {
   getAuthDataOrThrow,
-  checkTenantAccess,
+  checkOrganizationAccess,
 } from "@/auth/utils/check-access";
 import { apiKeyService } from "@/api-key/api-key.service";
 import type { ListApiKeysDto } from "./dto/list-api-keys.dto";
@@ -22,9 +22,12 @@ export class ApiKeyController {
   static async listApiKeys({ page = 1 }: ListApiKeysDto) {
     const authData = getAuthDataOrThrow();
 
-    const { data, total } = await apiKeyService.findMany(authData.tenantId, {
-      page,
-    });
+    const { data, total } = await apiKeyService.findMany(
+      authData.organizationId,
+      {
+        page,
+      },
+    );
 
     const response = { data, total, page };
     return paginatedResponse<ApiKeyResponseDto>(response);
@@ -32,9 +35,9 @@ export class ApiKeyController {
 
   @ApiPermission(apiKeyEntity, "create")
   static async createApiKey(data: CreateApiKeyDto) {
-    checkTenantAccess(data.tenantId);
+    checkOrganizationAccess(data.organizationId);
 
-    const apiKey = await apiKeyService.create(data.tenantId, data);
+    const apiKey = await apiKeyService.create(data.organizationId, data);
 
     return singleResponse<ApiKeyResponseDto>({ data: apiKey });
   }
@@ -49,7 +52,7 @@ export class ApiKeyController {
       hasPermissionTo(authData, "list", apiKeyEntity);
     }
 
-    const data = await apiKeyService.findById(authData.tenantId, id);
+    const data = await apiKeyService.findById(authData.organizationId, id);
 
     return singleResponse<ApiKeyResponseDto>({ data });
   }
@@ -58,7 +61,7 @@ export class ApiKeyController {
   static async deactivateApiKey({ id }: ApiKeyByIdDto) {
     const authData = getAuthDataOrThrow();
 
-    const data = await apiKeyService.delete(authData.tenantId, id);
+    const data = await apiKeyService.delete(authData.organizationId, id);
     if (!data) {
       throw APIError.notFound("API key not found");
     }

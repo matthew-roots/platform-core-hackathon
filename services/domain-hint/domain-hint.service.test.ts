@@ -1,12 +1,8 @@
+import { beforeAll, afterAll, describe, expect, test } from "vitest";
 import {
-  beforeAll,
-  afterAll,
-  beforeEach,
-  describe,
-  expect,
-  test,
-} from "vitest";
-import { createTestTenant, deleteTestTenant } from "!tests/data/tenant";
+  createTestOrganization,
+  deleteTestOrganization,
+} from "!tests/data/organization";
 import {
   createTestIdentityProvider,
   deleteTestIdentityProvider,
@@ -21,21 +17,21 @@ import { mockAuthDataWithOverrides } from "!tests/utils/mock-auth-data-with-over
 import { domainHintService } from "./domain-hint.service";
 
 describe("Domain Hint Service", () => {
-  let tenantId: string = "";
+  let organizationId: string = "";
   let testIdentityProviderId: string = "";
   let testDomain: string = "";
   let testDomainHint: string = "";
 
   beforeAll(async () => {
-    const tenant = await createTestTenant({
-      name: `Test Tenant for Domain Hint Service Tests ${Date.now()}`,
+    const organization = await createTestOrganization({
+      name: `Test Organization for Domain Hint Service Tests ${Date.now()}`,
     });
-    tenantId = tenant.id;
+    organizationId = organization.id;
 
     testDomain = "test-domain.com";
     testDomainHint = "test-domain-hint";
 
-    const identityProvider = await createTestIdentityProvider(tenantId, {
+    const identityProvider = await createTestIdentityProvider(organizationId, {
       name: `Test Provider for ${testDomain}`,
       domainHint: testDomainHint,
       hostnames: [testDomain],
@@ -43,13 +39,13 @@ describe("Domain Hint Service", () => {
     testIdentityProviderId = identityProvider.id;
 
     await mockAuthDataWithOverrides({
-      tenantId,
+      organizationId,
     });
   });
 
   afterAll(async () => {
     await deleteTestIdentityProvider(testIdentityProviderId);
-    await deleteTestTenant(tenantId);
+    await deleteTestOrganization(organizationId);
   });
 
   test("findByEmail should extract hostname correctly from email", async () => {
@@ -68,11 +64,14 @@ describe("Domain Hint Service", () => {
     const multiDomain2 = "multi-hostname-test2.com";
     const multiDomainHint = "multi-hostname-hint";
 
-    const multiIdentityProvider = await createTestIdentityProvider(tenantId, {
-      name: `Test Provider for ${multiDomain}`,
-      domainHint: multiDomainHint,
-      hostnames: [multiDomain, multiDomain2],
-    });
+    const multiIdentityProvider = await createTestIdentityProvider(
+      organizationId,
+      {
+        name: `Test Provider for ${multiDomain}`,
+        domainHint: multiDomainHint,
+        hostnames: [multiDomain, multiDomain2],
+      },
+    );
 
     try {
       const testEmail = generateTestEmailForDomain(multiDomain);
@@ -110,11 +109,14 @@ describe("Domain Hint Service", () => {
   test("findByEmail should throw APIError.notFound for deleted identity providers", async () => {
     // Create and then delete an identity provider
     const tempDomain = "temp-deleted-test.com";
-    const tempIdentityProvider = await createTestIdentityProvider(tenantId, {
-      name: `Test Provider for ${tempDomain}`,
-      domainHint: "temp-deleted-test-hint",
-      hostnames: [tempDomain],
-    });
+    const tempIdentityProvider = await createTestIdentityProvider(
+      organizationId,
+      {
+        name: `Test Provider for ${tempDomain}`,
+        domainHint: "temp-deleted-test-hint",
+        hostnames: [tempDomain],
+      },
+    );
 
     // First verify it works before deletion
     const tempEmail = generateTestEmailForDomain(tempDomain);
@@ -169,11 +171,14 @@ describe("Domain Hint Service", () => {
 
     // Create a custom identity provider for a different domain
     const customDomain = "custom-test-domain.com";
-    const customIdentityProvider = await createTestIdentityProvider(tenantId, {
-      name: `Custom Provider for ${customDomain}`,
-      domainHint: "custom-domain-hint",
-      hostnames: [customDomain], // Different hostname to avoid unique constraint violation
-    });
+    const customIdentityProvider = await createTestIdentityProvider(
+      organizationId,
+      {
+        name: `Custom Provider for ${customDomain}`,
+        domainHint: "custom-domain-hint",
+        hostnames: [customDomain], // Different hostname to avoid unique constraint violation
+      },
+    );
 
     try {
       // Link user to the custom identity providerq

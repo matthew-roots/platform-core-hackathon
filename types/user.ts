@@ -16,9 +16,9 @@ export interface User extends BaseModel {
   activatedAt?: Date | null;
   // emails?: UserEmail[];
   identities?: UserIdentity[];
-  permissions?: UserTenantPermission[];
-  roles?: UserTenantRole[];
-  tenants?: UserTenant[];
+  permissions?: UserOrganizationPermission[];
+  roles?: UserOrganizationRole[];
+  organizations?: UserOrganization[];
 }
 
 // export interface UserEmail extends BaseModel {
@@ -26,9 +26,9 @@ export interface User extends BaseModel {
 //   email: string;
 // }
 
-export interface UserTenant {
+export interface UserOrganization {
   userId: string;
-  tenantId: string;
+  organizationId: string;
   projectIds: string[];
   createdAt: Date;
   createdBy: string;
@@ -38,17 +38,17 @@ export interface UserTenant {
   deletedBy?: string | null;
 }
 
-export interface UserTenantPermission {
+export interface UserOrganizationPermission {
   userId: string;
-  tenantId: string;
+  organizationId: string;
   permissionId: string;
   createdAt: Date;
   createdBy: string;
 }
 
-export interface UserTenantRole {
+export interface UserOrganizationRole {
   userId: string;
-  tenantId: string;
+  organizationId: string;
   roleId: string;
   createdAt: Date;
   createdBy: string;
