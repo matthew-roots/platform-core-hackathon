@@ -23,7 +23,7 @@ const database = secret("CORE_DB_NAME");
 
 const user = secret("CORE_DB_USER");
 
-let adapter: PrismaPg | undefined;
+let adapter: PrismaPg;
 
 if (environment.type !== "test" && environment.name !== "local") {
   // For production-like environments, use Azure AD token for authentication.
@@ -62,7 +62,7 @@ if (environment.type !== "test" && environment.name !== "local") {
     name: environment.name,
     connectionString,
   });
-  adapter = undefined; // Don't use adapter for local environments
+  adapter = new PrismaPg({ connectionString });
 }
 
 // What wouldn't you do to get 100% coverage with conditional logic that you can't test?
@@ -74,7 +74,7 @@ const errorTarget: Record<string, "stdout" | "event"> = {
 };
 
 const prisma = new PrismaClient({
-  ...(adapter && { adapter }),
+  adapter,
   errorFormat: "pretty",
   log: [
     {

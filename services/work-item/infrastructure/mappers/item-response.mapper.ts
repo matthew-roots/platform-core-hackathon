@@ -11,8 +11,7 @@ export class ItemResponseMapper {
   static toResponseDto(item: Item): ItemResponseDto {
     return {
       id: item.id,
-      tenantId: item.tenantId,
-      orgId: item.orgId,
+      organizationId: item.organizationId,
       displayId: item.displayId,
       projectId: item.projectId,
       assignedTo: item.assignedTo,

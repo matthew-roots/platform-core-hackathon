@@ -20,7 +20,7 @@ export interface ValidationResult {
   };
   workspace?: {
     id: string;
-    orgId: string;
+    organizationId: string;
     name: string;
   };
 }
@@ -79,7 +79,7 @@ export async function validateUploadRequest(
 
   try {
     // Validate organization exists
-    const organization = await prisma.org.findUnique({
+    const organization = await prisma.organization.findUnique({
       where: { id: fields.organizationId },
       select: { id: true, name: true },
     });
@@ -95,7 +95,7 @@ export async function validateUploadRequest(
     // Validate workspace exists
     const workspace = await prisma.workspace.findUnique({
       where: { id: fields.workspaceId },
-      select: { id: true, orgId: true, name: true },
+      select: { id: true, organizationId: true, name: true },
     });
 
     if (!workspace) {
@@ -107,11 +107,11 @@ export async function validateUploadRequest(
     }
 
     // Validate workspace belongs to organization
-    if (workspace.orgId !== fields.organizationId) {
+    if (workspace.organizationId !== fields.organizationId) {
       logger.warn("Workspace does not belong to organization", {
         workspaceId: fields.workspaceId,
-        workspaceOrgId: workspace.orgId,
-        requestedOrgId: fields.organizationId,
+        workspaceOrganizationId: workspace.organizationId,
+        requestedOrganizationId: fields.organizationId,
       });
       throw new APIError(
         ErrCode.InvalidArgument,

@@ -47,8 +47,8 @@ export function extractFileExtension(filename: string): string {
 /**
  * Creates Azure blob configuration for a file
  */
-export function createBlobConfig(orgId: string, fileId: string, fileExtension: string): BlobConfig {
-  const containerName = `${AZURE_CONFIG.ORG_CONTAINER_PREFIX}${orgId}`;
+export function createBlobConfig(organizationId: string, fileId: string, fileExtension: string): BlobConfig {
+  const containerName = `${AZURE_CONFIG.ORGANIZATION_CONTAINER_PREFIX}${organizationId}`;
   const blobPath = `${AZURE_CONFIG.UPLOAD_PATH_PREFIX}/${fileId}${fileExtension}`;
 
   return {
@@ -63,7 +63,7 @@ export function createBlobConfig(orgId: string, fileId: string, fileExtension: s
  */
 export function createUploadMetadata(
   context: FileProcessingContext,
-  orgId: string,
+  organizationId: string,
   workspaceId: string,
   createdBy: string,
   category: string
@@ -72,7 +72,7 @@ export function createUploadMetadata(
     originalFilename: context.filename,
     uploadedBy: createdBy,
     category,
-    orgId,
+    organizationId,
     workspaceId,
     uploadId: context.fileId,
   };

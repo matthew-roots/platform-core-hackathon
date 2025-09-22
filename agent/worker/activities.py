@@ -302,12 +302,13 @@ class DSLActivities:
         # Use EncoreActivities as normal python class, not temporal activity
         # which is fine since it is a single http call, and you can't call an activity inside another
         # if there are any request failures, the calling DSLActivities.task activity will be retried
-        async with aiohttp.ClientSession() as session:
-            encore = EncoreActivities(session)
-            resolved_secrets = await encore.secrets_resolve_variables()
         original_secrets = copy.deepcopy(state.secrets)
-        for key, _ in original_secrets.items():
-            state.secrets[key] = resolved_secrets.get(key)
+        if state.secrets:
+            async with aiohttp.ClientSession() as session:
+                encore = EncoreActivities(session)
+                resolved_secrets = await encore.secrets_resolve_variables()
+            for key, _ in original_secrets.items():
+                state.secrets[key] = resolved_secrets.get(key)
 
         try:
             # Pre-task actions
@@ -424,14 +425,14 @@ class EncoreActivities:
 
     @activity.defn
     async def secrets_list_variables(self, token: str = None) -> dict:
-        """GET /environments/:environmentId/variables"""
+        """GET /environment/:environmentId/variables"""
         params = {
             "scope": "environment",
             "includeSecrets": "true",
         }
         variables = await self.encore_request(
             method=HTTPMethod.GET,
-            endpoint=f"/environments/{self.environment}/variables",
+            endpoint=f"/environment/{self.environment}/variables",
             api_key=self.api_key,
             token=token,
             params=params,
@@ -440,20 +441,21 @@ class EncoreActivities:
 
     @activity.defn
     async def secrets_resolve_variables(self, token: str = None) -> dict:
-        """GET /environments/:environmentId/resolve"""
+        """GET /environment/:environmentId/resolve"""
         params = {
-            "workspaceId": "",
-            "projectId": "",
-            "flowId": "",
+            # TODO: provide once given to worker
+            # "workspaceId": "",
+            # "projectId": "",
+            # "flowId": "",
         }
         results = await self.encore_request(
             method=HTTPMethod.GET,
-            endpoint=f"/environments/{self.environment}/resolve",
+            endpoint=f"/environment/{self.environment}/resolve",
             api_key=self.api_key,
             token=token,
             params=params,
         )
-        assert results.get("envId") == str(self.environment)
+        assert results.get("environmentId") == str(self.environment)
         # unpack results and return as key-value pairs {"name": "resolvedValue"}
         secrets = {}
         for _, var in results.get("resolved", {}).items():

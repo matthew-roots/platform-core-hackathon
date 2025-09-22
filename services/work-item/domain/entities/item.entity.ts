@@ -17,9 +17,8 @@ export interface EmbeddedTag {
 
 export interface Item {
   id: string & IsUUID;
-  tenantId: string & IsUUID;
-  orgId: string & IsUUID;
-  displayId: number;
+  organizationId: string & IsUUID;
+  displayId?: number;
   projectId: string & IsUUID;
   assignedTo: string & IsUUID;
   assignedBy: string & IsUUID;
@@ -35,8 +34,7 @@ export interface Item {
  * Input for creating a new Item
  */
 export interface CreateItemInput {
-  tenantId: string & IsUUID;
-  orgId: string & IsUUID;
+  organizationId: string & IsUUID;
   projectId: string & IsUUID;
   flowExecutionId: string & IsUUID;
   assignedTo?: string & IsUUID;

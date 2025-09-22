@@ -1,4 +1,4 @@
 export interface IdentityTokenDto {
   token: string;
-  tenantId: string;
+  organizationId: string;
 }

@@ -23,7 +23,7 @@ class MockEncoreActivities:
 
     @activity.defn(name="secrets_list_variables")
     async def secrets_list_variables(self, token: str = None) -> dict:
-        return {"variables": [{"key": k} for k in self.secrets.keys()]}
+        return {"data": [{"key": k} for k in self.secrets.keys()]}
 
     @activity.defn(name="secrets_resolve_variables")
     async def secrets_resolve_variables(self, token: str = None) -> dict:

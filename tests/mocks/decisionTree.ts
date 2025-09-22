@@ -10,7 +10,7 @@ export function getDecisionTreeHandlers(config: Config) {
       return HttpResponse.json({
         data: {
           createCustomer: {
-            id: variables.input.tenantId,
+            id: variables.input.organizationId,
             name: variables.input.name,
           },
         },

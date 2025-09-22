@@ -1,10 +1,14 @@
 import { faker } from "@faker-js/faker";
-import { RoleModel, PermissionModel, TenantModel } from "@/db/client/models";
+import {
+  RoleModel,
+  PermissionModel,
+  OrganizationModel,
+} from "@/db/client/models";
 import { BaseSeeder } from "./base-seeder";
 
 export class RoleSeeder extends BaseSeeder {
   private permissions: PermissionModel[] = [];
-  private tenants: TenantModel[] = [];
+  private organizations: OrganizationModel[] = [];
 
   get name(): string {
     return "Role";
@@ -18,10 +22,10 @@ export class RoleSeeder extends BaseSeeder {
   }
 
   /**
-   * Set tenants for tenant-specific roles
+   * Set organizations for organization-specific roles
    */
-  setTenants(tenants: TenantModel[]): void {
-    this.tenants = tenants;
+  setOrganizations(organizations: OrganizationModel[]): void {
+    this.organizations = organizations;
   }
 
   async seedBaseData(): Promise<RoleModel[]> {
@@ -32,14 +36,14 @@ export class RoleSeeder extends BaseSeeder {
       // Check if role already exists
       const exists = await this.recordExists(this.prisma.role, {
         name,
-        tenantId: null,
+        organizationId: null,
       });
 
       if (!exists) {
         const role = await this.prisma.role.create({
           data: {
             id: this.generateUUID(),
-            tenantId: null, // Global roles
+            organizationId: null, // Global roles
             name,
             ...this.created(true),
             ...this.updated(0),
@@ -53,7 +57,7 @@ export class RoleSeeder extends BaseSeeder {
       } else {
         // Get existing role
         const existing = await this.prisma.role.findFirst({
-          where: { name, tenantId: null },
+          where: { name, organizationId: null },
         });
         if (existing) {
           roles.push(existing);
@@ -65,15 +69,16 @@ export class RoleSeeder extends BaseSeeder {
   }
 
   async seedTestData(): Promise<RoleModel[]> {
-    const { maxRolesPerTenant } = this.config.dataAmounts;
-    if (maxRolesPerTenant === 0 || this.tenants.length === 0) return [];
+    const { maxRolesPerOrganization } = this.config.dataAmounts;
+    if (maxRolesPerOrganization === 0 || this.organizations.length === 0)
+      return [];
 
     const roles: RoleModel[] = [];
 
-    for (const tenant of this.tenants) {
+    for (const organization of this.organizations) {
       const roleCount = faker.helpers.rangeToNumber({
         min: 0,
-        max: maxRolesPerTenant,
+        max: maxRolesPerOrganization,
       });
 
       for (let i = 0; i < roleCount; i++) {
@@ -83,7 +88,7 @@ export class RoleSeeder extends BaseSeeder {
 
         const role = {
           id: this.generateUUID(),
-          tenantId: tenant.id,
+          organizationId: organization.id,
           name: roleName,
           ...this.created(),
           ...this.updated(),
@@ -103,7 +108,7 @@ export class RoleSeeder extends BaseSeeder {
         } catch (error) {
           this.logger.error("Failed to create test role", {
             error,
-            tenantId: tenant.id,
+            organizationId: organization.id,
             roleName,
           });
         }
@@ -127,7 +132,8 @@ export class RoleSeeder extends BaseSeeder {
       case "ADMIN":
         permissionsForRole = this.permissions.filter(
           (permission) =>
-            permission.scope !== "tenant" && permission.action !== "delete",
+            permission.scope !== "organization" &&
+            permission.action !== "delete",
         );
         break;
 
@@ -156,16 +162,16 @@ export class RoleSeeder extends BaseSeeder {
         const exists = await this.recordExists(this.prisma.rolePermissions, {
           roleId: role.id,
           permissionId: permission.id,
-          tenantId: role.tenantId,
+          organizationId: role.organizationId,
         });
 
         if (!exists) {
           await this.prisma.rolePermissions.create({
             data: {
               roleId: role.id,
-              tenantId: role.tenantId,
+              organizationId: role.organizationId,
               permissionId: permission.id,
-              ...this.created(role.tenantId === null),
+              ...this.created(role.organizationId === null),
             },
           });
         }

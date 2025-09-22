@@ -1,0 +1,53 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "IGPT: Police Reports",
+  "input": {
+    "type": "object",
+    "properties": {
+      "documents": { 
+        "type": "string",
+        "title": "Police Reports",
+        "description": "Input police reports to analyze (PDF, images, scanned documents)"
+      },
+      "prompt": { 
+        "type": "string",
+        "title": "Extraction Prompt",
+        "description": "The prompt to use for police report analysis and data extraction"
+      },
+      "fields": {
+        "type": "array",
+        "title": "Fields to Extract",
+        "description": "Define the specific fields you want to extract from police reports",
+        "items": {
+          "type": "object",
+          "properties": {
+            "key": { 
+              "type": "string",
+              "title": "Field Name"
+            },
+            "description": { 
+              "type": "string",
+              "title": "Description"
+            },
+            "field_type": { 
+              "type": "string",
+              "title": "Field Type",
+              "enum": ["string", "number", "boolean", "date", "location", "citation", "object", "array"]
+            }
+          },
+          "required": ["key", "description", "field_type"]
+        }
+      }
+    },
+    "required": ["documents", "prompt", "fields"]
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "extracted_data": {
+        "type": "object",
+        "description": "Dynamic fields based on user configuration"
+      }
+    }
+  }
+}

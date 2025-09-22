@@ -11,8 +11,8 @@ import {
   RoleUpdateInput,
   RoleWhereInput,
   RoleWhereUniqueInput,
-  UserTenantRoleCreateManyInput,
-  UserTenantRoleWhereInput,
+  UserOrganizationRoleCreateManyInput,
+  UserOrganizationRoleWhereInput,
 } from "@/db/client/models";
 import { permissionsSelect } from "@/permission/permission.constants";
 import { flattenPermissions } from "@/permission/permission.utils";
@@ -29,27 +29,30 @@ const notDeleted = {
 
 const roleSelect: RoleSelect = {
   id: true,
-  tenantId: true,
+  organizationId: true,
   name: true,
   createdAt: true,
   updatedAt: true,
   permissions: permissionsSelect,
 };
 
-function whereTenantId(tenantId: string) {
-  return { OR: [{ tenantId }, { tenantId: null }] };
+function whereOrganizationId(organizationId: string) {
+  return { OR: [{ organizationId }, { organizationId: null }] };
 }
 
 export const roleService: RoleService<RoleResponseDto> = {
   /**
    * There are two ways to use this method:
-   * 1. List all roles for a tenant.
+   * 1. List all roles for a organization.
    * 2. List all roles for a specific API key or user.
    */
-  findMany: async (tenantId, { page = 1, apiKeyId, userId }: ListRolesDto) => {
+  findMany: async (
+    organizationId,
+    { page = 1, apiKeyId, userId }: ListRolesDto,
+  ) => {
     const where: RoleWhereInput = {
       ...notDeleted,
-      ...(apiKeyId || userId ? {} : whereTenantId(tenantId)),
+      ...(apiKeyId || userId ? {} : whereOrganizationId(organizationId)),
     };
 
     if (apiKeyId) {
@@ -93,11 +96,11 @@ export const roleService: RoleService<RoleResponseDto> = {
     };
   },
 
-  findById: async (tenantId, id) => {
+  findById: async (organizationId, id) => {
     const data = await prisma.role.findUnique({
       select: roleSelect,
       where: {
-        ...whereTenantId(tenantId),
+        ...whereOrganizationId(organizationId),
         id,
         ...notDeleted,
       } satisfies RoleWhereUniqueInput,
@@ -113,14 +116,14 @@ export const roleService: RoleService<RoleResponseDto> = {
     };
   },
 
-  create: async (tenantId, roleData: CreateRoleDto) => {
+  create: async (organizationId, roleData: CreateRoleDto) => {
     const authData = getAuthDataOrThrow();
 
     const role = await prisma.$transaction(async (tx) => {
       // Create the role
       const role = await tx.role.create({
         data: {
-          tenantId: tenantId,
+          organizationId: organizationId,
           name: roleData.name,
           createdBy: authData.userID,
         } satisfies RoleCreateManyInput,
@@ -132,7 +135,7 @@ export const roleService: RoleService<RoleResponseDto> = {
           data: roleData.permissionIds.map(
             (permissionId): RolePermissionsCreateManyInput => ({
               roleId: role.id,
-              tenantId: tenantId,
+              organizationId: organizationId,
               permissionId,
               createdBy: authData.userID,
             }),
@@ -161,7 +164,7 @@ export const roleService: RoleService<RoleResponseDto> = {
 
   // To simplify the update logic, we do not allow updating the role name.
   // Instead, we only update permissions.
-  update: async (tenantId, id, roleData: UpdateRoleDto) => {
+  update: async (organizationId, id, roleData: UpdateRoleDto) => {
     const authData = getAuthDataOrThrow();
 
     const role = await prisma.$transaction(async (tx) => {
@@ -172,7 +175,7 @@ export const roleService: RoleService<RoleResponseDto> = {
         } satisfies RoleUpdateInput,
         where: {
           roleId: {
-            tenantId,
+            organizationId,
             id,
           },
           ...notDeleted,
@@ -183,7 +186,7 @@ export const roleService: RoleService<RoleResponseDto> = {
       await tx.rolePermissions.deleteMany({
         where: {
           roleId: role.id,
-          tenantId,
+          organizationId,
         } satisfies RolePermissionsWhereInput,
       });
 
@@ -192,7 +195,7 @@ export const roleService: RoleService<RoleResponseDto> = {
         data: roleData.permissionIds.map(
           (permissionId): RolePermissionsCreateManyInput => ({
             roleId: role.id,
-            tenantId,
+            organizationId,
             permissionId,
             createdBy: authData.userID,
           }),
@@ -218,12 +221,12 @@ export const roleService: RoleService<RoleResponseDto> = {
     };
   },
 
-  delete: async (tenantId, id) => {
+  delete: async (organizationId, id) => {
     const authData = getAuthDataOrThrow();
 
     const roleWhere: RoleWhereUniqueInput = {
       roleId: {
-        tenantId,
+        organizationId,
         id,
       },
       ...notDeleted,
@@ -255,13 +258,13 @@ export const roleService: RoleService<RoleResponseDto> = {
     };
   },
 
-  grant: async (tenantId, userId, roleIds) => {
+  grant: async (organizationId, userId, roleIds) => {
     const authData = getAuthDataOrThrow();
 
-    const { count } = await prisma.userTenantRole.createMany({
+    const { count } = await prisma.userOrganizationRole.createMany({
       data: roleIds.map(
-        (roleId): UserTenantRoleCreateManyInput => ({
-          tenantId,
+        (roleId): UserOrganizationRoleCreateManyInput => ({
+          organizationId,
           userId,
           roleId,
           createdBy: authData.userID,
@@ -272,15 +275,15 @@ export const roleService: RoleService<RoleResponseDto> = {
     return count === roleIds.length;
   },
 
-  revoke: async (tenantId, userId, roleIds) => {
-    const { count } = await prisma.userTenantRole.deleteMany({
+  revoke: async (organizationId, userId, roleIds) => {
+    const { count } = await prisma.userOrganizationRole.deleteMany({
       where: {
-        tenantId,
+        organizationId,
         userId,
         roleId: {
           in: roleIds,
         },
-      } satisfies UserTenantRoleWhereInput,
+      } satisfies UserOrganizationRoleWhereInput,
     });
 
     return count === roleIds.length;

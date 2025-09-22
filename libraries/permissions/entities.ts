@@ -42,8 +42,8 @@ export const projectEntity: Entity = {
   public: true,
 } as const;
 
-export const tenantEntity: Entity = {
-  scope: "tenant",
+export const organizationEntity: Entity = {
+  scope: "organization",
   actions: ["list", "create", "read", "update", "delete"],
   public: true,
 } as const;
@@ -91,5 +91,17 @@ export const workItemsEntity: Entity = {
     "delete",
     "list",
   ],
+  public: true,
+} as const;
+
+export const environmentEntity: Entity = {
+  scope: "environment",
+  actions: ["list", "create", "read", "update", "delete"],
+  public: true,
+} as const;
+
+export const variableEntity: Entity = {
+  scope: "variable",
+  actions: ["upsert", "list", "resolve"],
   public: true,
 } as const;

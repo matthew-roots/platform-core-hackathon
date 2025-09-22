@@ -11,14 +11,14 @@ describe("Tag Entity", () => {
       const tag: Tag = {
         id: TEST_TAG_IDS.TAG_URGENT,
         name: "urgent",
-        tenantId: "test-tenant-id",
+        organizationId: "test-organization-id",
         createdAt: new Date(),
         updatedAt: new Date(),
       };
 
       expect(tag.id).toBe(TEST_TAG_IDS.TAG_URGENT);
       expect(tag.name).toBe("urgent");
-      expect(tag.tenantId).toBe("test-tenant-id");
+      expect(tag.organizationId).toBe("test-organization-id");
     });
 
     it("should create tags with different names", () => {

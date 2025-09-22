@@ -7,14 +7,13 @@ import {
   PermissionSeeder,
   RoleSeeder,
   UserSeeder,
-  TenantSeeder,
+  OrganizationSeeder,
   ProjectSeeder,
   FlowSeeder,
   ApiKeySeeder,
-  UserTenantSeeder,
-  PersistenceSeeder,
+  UserOrganizationSeeder,
+  // PersistenceSeeder,
   WorkItemSeeder,
-  OrgSeeder,
   WorkspaceSeeder,
 } from "./seeders";
 
@@ -60,90 +59,71 @@ export class SeedOrchestrator {
       await userSeeder.run();
       const allUsers = userSeeder.getUsers(); // Get all users including base ones
 
-      // 4. Organizations (independent entities)
-      const orgSeeder = new OrgSeeder(this.prisma, config);
-      const { base: baseOrgs, test: testOrgs } = await orgSeeder.run();
-      const allOrgs = [...baseOrgs, ...testOrgs];
+      // 4. Organizations (needed for organization-specific data)
+      const organizationSeeder = new OrganizationSeeder(this.prisma, config);
+      const { base: baseOrganizations, test: organizations } = await organizationSeeder.run();
+      const allOrganizations = [...baseOrganizations, ...organizations];
 
       // 5. Workspaces (depend on organizations)
       const workspaceSeeder = new WorkspaceSeeder(this.prisma, config);
-      workspaceSeeder.setOrgs(allOrgs);
+      workspaceSeeder.setOrganizations(organizations);
       const { base: baseWorkspaces, test: testWorkspaces } = await workspaceSeeder.run();
       const allWorkspaces = [...baseWorkspaces, ...testWorkspaces];
 
-      // 6. Tenants (needed for tenant-specific data)
-      const tenantSeeder = new TenantSeeder(this.prisma, config);
-      const { test: tenants } = await tenantSeeder.run();
-
-      // 7. Roles (needs permissions and tenants)
+      // 6. Roles (needs permissions and organizations)
       const roleSeeder = new RoleSeeder(this.prisma, config);
       roleSeeder.setPermissions(permissions);
-      roleSeeder.setTenants(tenants);
+      roleSeeder.setOrganizations(organizations);
       const { base: baseRoles, test: testRoles } = await roleSeeder.run();
       const allRoles = [...baseRoles, ...testRoles];
 
-      // 8. Projects (needs tenants)
+      // 7. Projects (needs organizations)
       const projectSeeder = new ProjectSeeder(this.prisma, config);
-      projectSeeder.setTenants(tenants);
+      projectSeeder.setOrganizations(organizations);
       projectSeeder.setUsers(allUsers);
       const { test: projects } = await projectSeeder.run();
 
-      // 9. API Keys (needs tenants, projects, and permissions)
-      // 7. Flows (needs tenants and projects)
+      // 7. Flows (needs organizations and projects)
       const flowSeeder = new FlowSeeder(this.prisma, config);
-      flowSeeder.setTenants(tenants);
+      flowSeeder.setTenants(organizations);
       flowSeeder.setProjects(projects);
       const { base: flows, test: testFlows } = await flowSeeder.run();
       const allFlows = [...flows, ...testFlows];
 
-      // 8. API Keys (needs tenants, projects, and permissions)
+      // 8. API Keys (needs organizations, projects, and permissions)
       const apiKeySeeder = new ApiKeySeeder(this.prisma, config);
-      apiKeySeeder.setTenants(tenants);
+      apiKeySeeder.setOrganizations(organizations);
       apiKeySeeder.setProjects(projects);
       apiKeySeeder.setPermissions(permissions);
       const { test: apiKeys } = await apiKeySeeder.run();
 
-      // 10. User-Tenant relationships (needs users, tenants, permissions, and roles)
-      // 9. User-Tenant relationships (needs users, tenants, permissions, and roles)
-      const userTenantSeeder = new UserTenantSeeder(this.prisma, config);
-      userTenantSeeder.setUsers(allUsers);
-      userTenantSeeder.setTenants(tenants);
-      userTenantSeeder.setPermissions(permissions);
-      userTenantSeeder.setRoles(allRoles);
-      const { test: userTenantRelations } = await userTenantSeeder.run();
+      // 9. User-Organization relationships (needs users, organizations, permissions, and roles)
+      const userOrganizationSeeder = new UserOrganizationSeeder(
+        this.prisma,
+        config,
+      );
+      userOrganizationSeeder.setUsers(allUsers);
+      userOrganizationSeeder.setOrganizations(organizations);
+      userOrganizationSeeder.setPermissions(permissions);
+      userOrganizationSeeder.setRoles(allRoles);
+      const { test: userOrganizationRelations } =
 
-      // 10. Persistence layer data (needs tenants and flow execution structures)
-      let persistenceData: any[] = [];
-      try {
-        const persistenceSeeder = new PersistenceSeeder(this.prisma, config);
-        persistenceSeeder.setTenants(tenants);
-        const { test: persistence } = await persistenceSeeder.run();
-        persistenceData = persistence || [];
-      } catch (error) {
-        this.logger.warn(
-          "Persistence layer seeding failed, continuing without persistence data",
-          {
-            error: error instanceof Error ? error.message : error,
-          },
-        );
+        await userOrganizationSeeder.run();
+
+      // 11. Work Items (needs all PostgreSQL data to be seeded first)
+      const workItemSeeder = new WorkItemSeeder(this.prisma, config);
+      workItemSeeder.setOrganizations(organizations);
+      workItemSeeder.setProjects(projects);
+      workItemSeeder.setUsers(allUsers);
+      workItemSeeder.setWorkspaces(allWorkspaces);
+      const { base: baseWorkItemData, test: testWorkItems } =
+        await workItemSeeder.run();
+      const workItemData = [...baseWorkItemData, ...testWorkItems];
+
+      // Log test data for API testing
+      if (organizations.length > 0 && projects.length > 0 && allUsers.length > 0 && allOrganizations.length > 0) {
+        await this.logTestDataTable(organizations, projects, allUsers, apiKeys);
       }
-
-
-      // 9. Work Items (needs all PostgreSQL data to be seeded first)
-      // const workItemSeeder = new WorkItemSeeder(this.prisma, config);
-      // workItemSeeder.setTenants(tenants);
-      // workItemSeeder.setProjects(projects);
-      // workItemSeeder.setUsers(allUsers);
-      // workItemSeeder.setOrgs(allOrgs);
-      // workItemSeeder.setWorkspaces(allWorkspaces);
-      // const { base: baseWorkItemData, test: testWorkItems } =
-      //   await workItemSeeder.run();
-      // const workItemData = [...baseWorkItemData, ...testWorkItems];
-
-      // // Log test data for API testing
-      // if (tenants.length > 0 && projects.length > 0 && allUsers.length > 0 && allOrgs.length > 0) {
-      //   await this.logTestDataTable(tenants, projects, allUsers, allOrgs, apiKeys);
-      // }
 
       // Summary
       this.logger.info("Database seeding completed successfully", {
@@ -152,16 +132,15 @@ export class SeedOrchestrator {
           identityProviders: allProviders.length,
           permissions: permissions.length,
           users: allUsers.length,
-          orgs: allOrgs.length,
+          organizations: organizations.length,
           workspaces: allWorkspaces.length,
-          tenants: tenants.length,
           roles: allRoles.length,
           projects: projects.length,
           flows: allFlows.length,
           apiKeys: apiKeys.length,
-          userTenantRelations: userTenantRelations.length,
-          persistenceData: persistenceData.length,
-          // workItems: workItemData.length,
+          userOrganizationRelations: userOrganizationRelations.length,
+          // persistenceData: persistenceData.length,
+          workItems: workItemData.length,
         },
       });
       if (apiKeys.length > 0) {
@@ -201,15 +180,14 @@ export class SeedOrchestrator {
       // Then core tables
       await this.prisma.file.deleteMany({});
       await this.prisma.workspace.deleteMany({});
-      await this.prisma.org.deleteMany({});
-      await this.prisma.userTenantRole.deleteMany({});
-      await this.prisma.userTenantPermission.deleteMany({});
+      await this.prisma.userOrganizationRole.deleteMany({});
+      await this.prisma.userOrganizationPermission.deleteMany({});
       await this.prisma.projectUser.deleteMany({});
       await this.prisma.apiKey.deleteMany({});
       await this.prisma.project.deleteMany({});
       await this.prisma.rolePermissions.deleteMany({});
       await this.prisma.role.deleteMany({});
-      await this.prisma.tenant.deleteMany({});
+      await this.prisma.organization.deleteMany({});
       await this.prisma.userIdentity.deleteMany({});
       await this.prisma.user.deleteMany({});
       await this.prisma.permission.deleteMany({});
@@ -234,10 +212,9 @@ export class SeedOrchestrator {
    * Log test data table for easy API testing
    */
   private async logTestDataTable(
-    tenants: any[],
+    organizations: any[],
     projects: any[],
     users: any[],
-    orgs: any[],
     apiKeys: any[]
   ): Promise<void> {
     console.log("\n╔═══════════════════════════════════════════════════════╗");
@@ -245,13 +222,9 @@ export class SeedOrchestrator {
     console.log("╚═══════════════════════════════════════════════════════╝");
     console.log("═".repeat(80));
 
-    console.log(`\nSample Tenant:`);
-    console.log(`  ID:   ${tenants[0].id}`);
-    console.log(`  Name: ${tenants[0].name}`);
-
     console.log(`\nSample Organization:`);
-    console.log(`  ID:   ${orgs[0].id}`);
-    console.log(`  Name: ${orgs[0].name}`);
+    console.log(`  ID:   ${organizations[0].id}`);
+    console.log(`  Name: ${organizations[0].name}`);
 
     console.log(`\nSample User:`);
     console.log(`  ID:   ${users[0].id}`);
@@ -260,12 +233,11 @@ export class SeedOrchestrator {
     console.log(`\nSample Project:`);
     console.log(`  ID:        ${projects[0].id}`);
     console.log(`  Name:      ${projects[0].name}`);
-    console.log(`  Tenant ID: ${projects[0].tenantId}`);
+    console.log(`  Organization ID: ${projects[0].organizationId}`);
 
     console.log("\n" + "═".repeat(80));
     console.log("Copy these values for your API test script:\n");
-    console.log(`TENANT_ID="${tenants[0].id}"`);
-    console.log(`ORG_ID="${orgs[0].id}"`);
+    console.log(`ORGANIZATION_ID="${organizations[0].id}"`);
     console.log(`USER_ID="${users[0].id}"`);
     console.log(`PROJECT_ID="${projects[0].id}"`);
     console.log("# API Key will be shown in the detailed API keys table below");
