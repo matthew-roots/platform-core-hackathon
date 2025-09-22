@@ -39,8 +39,8 @@ export class ItemService {
   /**
    * Find item by ID
    */
-  async findItemById(id: string, tenantId: string): Promise<Item | null> {
-    return this.itemRepository.findById(id, tenantId);
+  async findItemById(id: string, organizationId: string): Promise<Item | null> {
+    return this.itemRepository.findById(id, organizationId);
   }
 
   /**
@@ -49,9 +49,9 @@ export class ItemService {
   async findItemByDisplayId(
     projectId: string,
     displayId: number,
-    tenantId: string,
+    organizationId: string,
   ): Promise<Item | null> {
-    return this.itemRepository.findByDisplayId(projectId, displayId, tenantId);
+    return this.itemRepository.findByDisplayId(projectId, displayId, organizationId);
   }
 
   /**
@@ -76,13 +76,13 @@ export class ItemService {
    */
   async updateItem(
     id: string,
-    tenantId: string,
+    organizationId: string,
     data: UpdateItemInput,
   ): Promise<Item> {
     // Ensure the item exists
-    const existingItem = await this.itemRepository.findById(id, tenantId);
+    const existingItem = await this.itemRepository.findById(id, organizationId);
     if (!existingItem) {
-      throw new ItemNotFoundError(id, tenantId);
+      throw new ItemNotFoundError(id, organizationId);
     }
 
     // Update the item
@@ -92,7 +92,7 @@ export class ItemService {
         ...data,
         lastUpdatedBy: data.lastUpdatedBy || existingItem.lastUpdatedBy,
       },
-      existingItem.tenantId,
+      existingItem.organizationId,
     );
 
     return updatedItem;
@@ -101,24 +101,24 @@ export class ItemService {
   /**
    * Delete an item
    */
-  async deleteItem(id: string, tenantId: string): Promise<void> {
-    log.info("ITEM SERVICE DELETE CALLED", { id, tenantId });
+  async deleteItem(id: string, organizationId: string): Promise<void> {
+    log.info("ITEM SERVICE DELETE CALLED", { id, organizationId });
 
     // Ensure the item exists
     log.info("ITEM SERVICE LOOKING FOR ITEM");
-    const existingItem = await this.itemRepository.findById(id, tenantId);
+    const existingItem = await this.itemRepository.findById(id, organizationId);
     log.info("ITEM SERVICE FIND RESULT", {
       found: existingItem ? "found" : "not found",
     });
 
     if (!existingItem) {
       log.error("ITEM SERVICE ITEM NOT FOUND");
-      throw new ItemNotFoundError(id, tenantId);
+      throw new ItemNotFoundError(id, organizationId);
     }
 
     log.info("ITEM SERVICE CALLING REPOSITORY DELETE");
-    // Use the authenticated user's tenantId consistently
-    await this.itemRepository.delete(id, tenantId);
+    // Use the authenticated user's organizationId consistently
+    await this.itemRepository.delete(id, organizationId);
     log.info("ITEM SERVICE DELETE SUCCESS");
   }
 
@@ -129,19 +129,19 @@ export class ItemService {
     id: string,
     assignedTo: string,
     assignedBy: string,
-    tenantId: string,
+    organizationId: string,
   ): Promise<Item> {
-    // Get the item first to ensure it exists and to get tenant ID if not provided
-    const existingItem = await this.itemRepository.findById(id, tenantId);
+    // Get the item first to ensure it exists and to get organization ID if not provided
+    const existingItem = await this.itemRepository.findById(id, organizationId);
     if (!existingItem) {
-      throw new ItemNotFoundError(id, tenantId);
+      throw new ItemNotFoundError(id, organizationId);
     }
 
     const item = await this.itemRepository.assignItem(
       id,
       assignedTo,
       assignedBy,
-      existingItem.tenantId,
+      existingItem.organizationId,
     );
 
     return item;

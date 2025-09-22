@@ -9,13 +9,13 @@ describe("Permissions/permission/utils", () => {
   describe("toPermissionKey", () => {
     it("should create permission key from scope and action", () => {
       const permission = {
-        scope: "tenant" as const,
+        scope: "organization" as const,
         action: "read",
       };
 
       const result = toPermissionKey(permission);
 
-      expect(result).toBe("tenant:read");
+      expect(result).toBe("organization:read");
     });
 
     it("should handle different scopes and actions", () => {
@@ -44,14 +44,14 @@ describe("Permissions/permission/utils", () => {
   describe("combinePermissions", () => {
     it("should combine permissions when roles are empty", () => {
       const permissions = [
-        { scope: "tenant" as const, action: "read" },
+        { scope: "organization" as const, action: "read" },
         { scope: "project" as const, action: "write" },
       ];
       const roles: { permissions?: any[] }[] = [];
 
       const result = combinePermissions(permissions, roles);
 
-      expect(result).toEqual(["tenant:read", "project:write"]);
+      expect(result).toEqual(["organization:read", "project:write"]);
     });
 
     it("should combine permissions when permissions are empty", () => {
@@ -60,18 +60,18 @@ describe("Permissions/permission/utils", () => {
         {
           permissions: [
             { scope: "user" as const, action: "read" },
-            { scope: "tenant" as const, action: "write" },
+            { scope: "organization" as const, action: "write" },
           ],
         },
       ];
 
       const result = combinePermissions(permissions, roles);
 
-      expect(result).toEqual(["user:read", "tenant:write"]);
+      expect(result).toEqual(["user:read", "organization:write"]);
     });
 
     it("should combine permissions from both permissions and roles", () => {
-      const permissions = [{ scope: "tenant" as const, action: "read" }];
+      const permissions = [{ scope: "organization" as const, action: "read" }];
       const roles = [
         {
           permissions: [
@@ -83,15 +83,19 @@ describe("Permissions/permission/utils", () => {
 
       const result = combinePermissions(permissions, roles);
 
-      expect(result).toEqual(["tenant:read", "project:write", "user:delete"]);
+      expect(result).toEqual([
+        "organization:read",
+        "project:write",
+        "user:delete",
+      ]);
     });
 
     it("should deduplicate permissions", () => {
-      const permissions = [{ scope: "tenant" as const, action: "read" }];
+      const permissions = [{ scope: "organization" as const, action: "read" }];
       const roles = [
         {
           permissions: [
-            { scope: "tenant" as const, action: "read" }, // duplicate
+            { scope: "organization" as const, action: "read" }, // duplicate
             { scope: "project" as const, action: "write" },
           ],
         },
@@ -99,7 +103,7 @@ describe("Permissions/permission/utils", () => {
 
       const result = combinePermissions(permissions, roles);
 
-      expect(result).toEqual(["tenant:read", "project:write"]);
+      expect(result).toEqual(["organization:read", "project:write"]);
     });
 
     it("should handle empty permissions and roles", () => {
@@ -112,7 +116,7 @@ describe("Permissions/permission/utils", () => {
     });
 
     it("should handle roles without permissions", () => {
-      const permissions = [{ scope: "tenant" as const, action: "read" }];
+      const permissions = [{ scope: "organization" as const, action: "read" }];
       const roles = [
         {}, // role without permissions
         { permissions: undefined }, // role with undefined permissions
@@ -123,14 +127,14 @@ describe("Permissions/permission/utils", () => {
 
       const result = combinePermissions(permissions, roles);
 
-      expect(result).toEqual(["tenant:read", "project:write"]);
+      expect(result).toEqual(["organization:read", "project:write"]);
     });
 
     it("should handle multiple roles with permissions", () => {
       const permissions: any[] = [];
       const roles = [
         {
-          permissions: [{ scope: "tenant" as const, action: "read" }],
+          permissions: [{ scope: "organization" as const, action: "read" }],
         },
         {
           permissions: [
@@ -142,7 +146,11 @@ describe("Permissions/permission/utils", () => {
 
       const result = combinePermissions(permissions, roles);
 
-      expect(result).toEqual(["tenant:read", "project:write", "user:delete"]);
+      expect(result).toEqual([
+        "organization:read",
+        "project:write",
+        "user:delete",
+      ]);
     });
   });
 
@@ -150,7 +158,7 @@ describe("Permissions/permission/utils", () => {
     const mockDate = new Date("2025-01-01T00:00:00Z");
     const mockPermissionData = {
       id: "550e8400-e29b-41d4-a716-446655440101",
-      scope: "tenant",
+      scope: "organization",
       action: "read",
       createdAt: mockDate,
       createdBy: "550e8400-e29b-41d4-a716-446655440201",
@@ -164,11 +172,11 @@ describe("Permissions/permission/utils", () => {
       expect(result).toEqual([
         {
           id: "550e8400-e29b-41d4-a716-446655440101",
-          scope: "tenant",
+          scope: "organization",
           action: "read",
           createdAt: mockDate,
           createdBy: "550e8400-e29b-41d4-a716-446655440201",
-          key: "tenant:read",
+          key: "organization:read",
         },
       ]);
     });
@@ -185,30 +193,30 @@ describe("Permissions/permission/utils", () => {
       expect(result).toEqual([
         {
           id: "550e8400-e29b-41d4-a716-446655440101",
-          scope: "tenant",
+          scope: "organization",
           action: "read",
           createdAt: mockDate,
           createdBy: "550e8400-e29b-41d4-a716-446655440201",
-          key: "tenant:read",
+          key: "organization:read",
         },
       ]);
     });
 
-    it("should add tenantId when provided", () => {
+    it("should add organizationId when provided", () => {
       const permissions = [mockPermissionData];
-      const tenantId = "550e8400-e29b-41d4-a716-446655440010";
+      const organizationId = "550e8400-e29b-41d4-a716-446655440010";
 
-      const result = flattenPermissions(permissions, undefined, tenantId);
+      const result = flattenPermissions(permissions, undefined, organizationId);
 
       expect(result).toEqual([
         {
           id: "550e8400-e29b-41d4-a716-446655440101",
-          scope: "tenant",
+          scope: "organization",
           action: "read",
           createdAt: mockDate,
           createdBy: "550e8400-e29b-41d4-a716-446655440201",
-          key: "tenant:read",
-          tenantId: "550e8400-e29b-41d4-a716-446655440010",
+          key: "organization:read",
+          organizationId: "550e8400-e29b-41d4-a716-446655440010",
         },
       ]);
     });
@@ -218,8 +226,8 @@ describe("Permissions/permission/utils", () => {
         {
           ...mockPermissionData,
           apiKeyPermissions: [
-            { tenantId: "550e8400-e29b-41d4-a716-446655440011" },
-            { tenantId: "550e8400-e29b-41d4-a716-446655440012" },
+            { organizationId: "550e8400-e29b-41d4-a716-446655440011" },
+            { organizationId: "550e8400-e29b-41d4-a716-446655440012" },
           ],
         },
       ];
@@ -229,21 +237,21 @@ describe("Permissions/permission/utils", () => {
       expect(result).toEqual([
         {
           id: "550e8400-e29b-41d4-a716-446655440101",
-          scope: "tenant",
+          scope: "organization",
           action: "read",
           createdAt: mockDate,
           createdBy: "550e8400-e29b-41d4-a716-446655440201",
-          key: "tenant:read",
-          tenantId: "550e8400-e29b-41d4-a716-446655440011",
+          key: "organization:read",
+          organizationId: "550e8400-e29b-41d4-a716-446655440011",
         },
         {
           id: "550e8400-e29b-41d4-a716-446655440101",
-          scope: "tenant",
+          scope: "organization",
           action: "read",
           createdAt: mockDate,
           createdBy: "550e8400-e29b-41d4-a716-446655440201",
-          key: "tenant:read",
-          tenantId: "550e8400-e29b-41d4-a716-446655440012",
+          key: "organization:read",
+          organizationId: "550e8400-e29b-41d4-a716-446655440012",
         },
       ]);
     });
@@ -253,8 +261,8 @@ describe("Permissions/permission/utils", () => {
         {
           ...mockPermissionData,
           userPermissions: [
-            { tenantId: "550e8400-e29b-41d4-a716-446655440013" },
-            { tenantId: "550e8400-e29b-41d4-a716-446655440014" },
+            { organizationId: "550e8400-e29b-41d4-a716-446655440013" },
+            { organizationId: "550e8400-e29b-41d4-a716-446655440014" },
           ],
         },
       ];
@@ -264,21 +272,21 @@ describe("Permissions/permission/utils", () => {
       expect(result).toEqual([
         {
           id: "550e8400-e29b-41d4-a716-446655440101",
-          scope: "tenant",
+          scope: "organization",
           action: "read",
           createdAt: mockDate,
           createdBy: "550e8400-e29b-41d4-a716-446655440201",
-          key: "tenant:read",
-          tenantId: "550e8400-e29b-41d4-a716-446655440013",
+          key: "organization:read",
+          organizationId: "550e8400-e29b-41d4-a716-446655440013",
         },
         {
           id: "550e8400-e29b-41d4-a716-446655440101",
-          scope: "tenant",
+          scope: "organization",
           action: "read",
           createdAt: mockDate,
           createdBy: "550e8400-e29b-41d4-a716-446655440201",
-          key: "tenant:read",
-          tenantId: "550e8400-e29b-41d4-a716-446655440014",
+          key: "organization:read",
+          organizationId: "550e8400-e29b-41d4-a716-446655440014",
         },
       ]);
     });
@@ -302,11 +310,11 @@ describe("Permissions/permission/utils", () => {
       expect(result).toEqual([
         {
           id: "550e8400-e29b-41d4-a716-446655440101",
-          scope: "tenant",
+          scope: "organization",
           action: "read",
           createdAt: mockDate,
           createdBy: "550e8400-e29b-41d4-a716-446655440201",
-          key: "tenant:read",
+          key: "organization:read",
         },
         {
           id: "550e8400-e29b-41d4-a716-446655440102",
@@ -346,7 +354,7 @@ describe("Permissions/permission/utils", () => {
           permission: {
             ...mockPermissionData,
             userPermissions: [
-              { tenantId: "550e8400-e29b-41d4-a716-446655440015" },
+              { organizationId: "550e8400-e29b-41d4-a716-446655440015" },
             ],
           },
         },
@@ -357,22 +365,22 @@ describe("Permissions/permission/utils", () => {
       expect(result).toEqual([
         {
           id: "550e8400-e29b-41d4-a716-446655440101",
-          scope: "tenant",
+          scope: "organization",
           action: "read",
           createdAt: mockDate,
           createdBy: "550e8400-e29b-41d4-a716-446655440201",
-          key: "tenant:read",
-          tenantId: "550e8400-e29b-41d4-a716-446655440015",
+          key: "organization:read",
+          organizationId: "550e8400-e29b-41d4-a716-446655440015",
         },
       ]);
     });
 
-    it("should prioritize relationField tenantId over parameter tenantId", () => {
+    it("should prioritize relationField organizationId over parameter organizationId", () => {
       const permissions = [
         {
           ...mockPermissionData,
           apiKeyPermissions: [
-            { tenantId: "550e8400-e29b-41d4-a716-446655440016" },
+            { organizationId: "550e8400-e29b-41d4-a716-446655440016" },
           ],
         },
       ];
@@ -386,12 +394,12 @@ describe("Permissions/permission/utils", () => {
       expect(result).toEqual([
         {
           id: "550e8400-e29b-41d4-a716-446655440101",
-          scope: "tenant",
+          scope: "organization",
           action: "read",
           createdAt: mockDate,
           createdBy: "550e8400-e29b-41d4-a716-446655440201",
-          key: "tenant:read",
-          tenantId: "550e8400-e29b-41d4-a716-446655440016",
+          key: "organization:read",
+          organizationId: "550e8400-e29b-41d4-a716-446655440016",
         },
       ]);
     });

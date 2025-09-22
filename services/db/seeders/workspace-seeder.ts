@@ -1,10 +1,10 @@
 import { faker } from "@faker-js/faker";
 import { BaseSeeder } from "./base-seeder";
-import { Workspace, Org } from "@/db/client/client";
+import { Workspace, Organization } from "@/db/client/client";
 
 export class WorkspaceSeeder extends BaseSeeder {
   private workspaces: Workspace[] = [];
-  private orgs: Org[] = [];
+  private organizations: Organization[] = [];
 
   get name(): string {
     return "WorkspaceSeeder";
@@ -18,27 +18,27 @@ export class WorkspaceSeeder extends BaseSeeder {
   }
 
   /**
-   * Set orgs (dependency injection)
+   * Set organizations (dependency injection)
    */
-  setOrgs(orgs: Org[]): void {
-    this.orgs = orgs;
+  setOrganizations(organizations: Organization[]): void {
+    this.organizations = organizations;
   }
 
   /**
    * Seed base data - creates the Test Workspace
    */
   async seedBaseData(): Promise<Workspace[]> {
-    if (this.orgs.length === 0) {
+    if (this.organizations.length === 0) {
       throw new Error("OrganizationSeeder must run before WorkspaceSeeder");
     }
 
     // Find the Test Organization
-    const testOrg = this.orgs.find(org => org.slug === "test-org");
-    if (!testOrg) {
+    const testOrganization = this.organizations[0];
+    if (!testOrganization) {
       throw new Error("Test Organization not found");
     }
 
-    const testWorkspace = await this.createTestWorkspace(testOrg);
+    const testWorkspace = await this.createTestWorkspace(testOrganization);
     return [testWorkspace];
   }
 
@@ -62,19 +62,19 @@ export class WorkspaceSeeder extends BaseSeeder {
   /**
    * Create the Test Workspace for the Test Organization
    */
-  private async createTestWorkspace(testOrg: Org): Promise<Workspace> {
+  private async createTestWorkspace(testOrganization: Organization): Promise<Workspace> {
     // Check if Test Workspace already exists
     const existingWorkspace = await this.prisma.workspace.findFirst({
-      where: { 
-        orgId: testOrg.id,
+      where: {
+        organizationId: testOrganization.id,
         name: "Test Workspace"
       },
     });
 
     if (existingWorkspace) {
-      this.logger.info("Test Workspace already exists", { 
+      this.logger.info("Test Workspace already exists", {
         workspaceId: existingWorkspace.id,
-        orgId: testOrg.id 
+        organizationId: testOrganization.id
       });
       return existingWorkspace;
     }
@@ -82,16 +82,16 @@ export class WorkspaceSeeder extends BaseSeeder {
     const workspace = await this.prisma.workspace.create({
       data: {
         id: this.generateUUID(),
-        orgId: testOrg.id,
+        organizationId: testOrganization.id,
         name: "Test Workspace",
         description: "Default workspace for testing and development",
         createdAt: new Date(),
       },
     });
 
-    this.logger.info("Created Test Workspace", { 
+    this.logger.info("Created Test Workspace", {
       workspaceId: workspace.id,
-      orgId: testOrg.id 
+      organizationId: testOrganization.id
     });
     return workspace;
   }
@@ -102,7 +102,7 @@ export class WorkspaceSeeder extends BaseSeeder {
   private async createTestWorkspaces(): Promise<Workspace[]> {
     const workspaces: Workspace[] = [];
 
-    for (const org of this.orgs) {
+    for (const organization of this.organizations) {
       // Create 1-3 workspaces per organization
       const workspaceCount = faker.number.int({ min: 1, max: 3 });
 
@@ -113,8 +113,8 @@ export class WorkspaceSeeder extends BaseSeeder {
         const workspace = await this.prisma.workspace.create({
           data: {
             id: this.generateUUID(),
-            orgId: org.id,
-            name: `${name} ${i + 1}`, // Ensure unique name within org
+            organizationId: organization.id,
+            name: `${name} ${i + 1}`, // Ensure unique name within organization
             description,
             createdAt: faker.date.past({ years: 1 }),
           },

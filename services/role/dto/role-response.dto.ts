@@ -5,7 +5,7 @@ import { OmitMetadata } from "@roots-ai/platform-types/base-models";
 export interface RoleResponseDto {
   id: Role["id"];
   name: Role["name"];
-  tenantId?: string | undefined | null;
+  organizationId?: string | undefined | null;
   permissions?: OmitMetadata<PermissionResponseDto>[];
   createdAt: Date;
   updatedAt?: Date | undefined | null;

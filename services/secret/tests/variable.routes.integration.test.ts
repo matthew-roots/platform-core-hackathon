@@ -9,18 +9,18 @@ import { cleanupTestEnvironments } from "./azurite.utils";
 import { VariableScope } from "../dto/variable-scope.dto";
 import { mockAuthDataWithOverrides } from "!tests/utils/mock-auth-data-with-overrides";
 
-// Tenant ID is set in the beforeEach hook
-let TEST_TENANT_ID = "";
+// Organization ID is set in the beforeEach hook
+let TEST_ORGANIZATION_ID = "";
 
 describe("Secrets Service Integration Tests - Variable Routes", () => {
   beforeEach(async () => {
     // Clean up any existing test data before each test
-    TEST_TENANT_ID = await cleanupTestEnvironments();
+    TEST_ORGANIZATION_ID = await cleanupTestEnvironments();
 
     // Set up authentication context for tests
     await mockAuthDataWithOverrides({
-      tenantId: TEST_TENANT_ID,
-      userID: TEST_TENANT_ID, // Using same ID for simplicity in tests
+      organizationId: TEST_ORGANIZATION_ID,
+      userID: TEST_ORGANIZATION_ID, // Using same ID for simplicity in tests
     });
   });
 
@@ -96,8 +96,8 @@ describe("Secrets Service Integration Tests - Variable Routes", () => {
         expect(listVariablesResponse.data[0].scope).toBe(variableScope);
         expect(listVariablesResponse.data[0].success).toBe(true);
         expect(listVariablesResponse.data[0].version).toBe(1);
-        expect(listVariablesResponse.data[0].createdBy).toBe(TEST_TENANT_ID);
-        expect(listVariablesResponse.data[0].updatedBy).toBe(TEST_TENANT_ID);
+        expect(listVariablesResponse.data[0].createdBy).toBe(TEST_ORGANIZATION_ID);
+        expect(listVariablesResponse.data[0].updatedBy).toBe(TEST_ORGANIZATION_ID);
 
         expect(listVariablesResponse.meta).toBeDefined();
         expect(listVariablesResponse.meta.total).toBe(1);
@@ -154,8 +154,8 @@ describe("Secrets Service Integration Tests - Variable Routes", () => {
         expect(getVariableVersionResponse.scope).toBe(variableScope);
         expect(getVariableVersionResponse.version).toBe(1);
         expect(getVariableVersionResponse.success).toBeTruthy();
-        expect(getVariableVersionResponse.createdBy).toBe(TEST_TENANT_ID);
-        expect(getVariableVersionResponse.updatedBy).toBe(TEST_TENANT_ID);
+        expect(getVariableVersionResponse.createdBy).toBe(TEST_ORGANIZATION_ID);
+        expect(getVariableVersionResponse.updatedBy).toBe(TEST_ORGANIZATION_ID);
         expect(getVariableVersionResponse.value).toBe("Test Value");
       });
     });

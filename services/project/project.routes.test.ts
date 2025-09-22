@@ -1,5 +1,8 @@
 import { beforeAll, afterAll, describe, expect, test } from "vitest";
-import { createTestTenant, deleteTestTenant } from "!tests/data/tenant";
+import {
+  createTestOrganization,
+  deleteTestOrganization,
+} from "!tests/data/organization";
 import { createTestProject, deleteTestProject } from "!tests/data/project";
 import { authData } from "!tests/mocks/authData";
 import { TEST_UUIDS } from "!tests/utils/uuid-helpers";
@@ -15,36 +18,36 @@ import {
 } from "./project.routes";
 
 describe("Project", () => {
-  const differentTenantId = "11111111-1111-1111-1111-111111111111";
+  const differentOrganizationId = "11111111-1111-1111-1111-111111111111";
   const differentProjectId = "22222222-2222-2222-2222-222222222222";
   const testProjectName = "Test Project";
   let projectCount = 0;
-  let firstTenantId: string = "";
-  let secondTenantId: string = "";
+  let firstOrganizationId: string = "";
+  let secondOrganizationId: string = "";
   let testProjectId: string = "";
 
   beforeAll(async () => {
-    const firstTenant = await createTestTenant({
-      name: "First Tenant for Project Tests",
+    const firstOrganization = await createTestOrganization({
+      name: "First Organization for Project Tests",
     });
-    firstTenantId = firstTenant.id;
+    firstOrganizationId = firstOrganization.id;
 
-    const secondTenant = await createTestTenant({
-      name: "Second Tenant for Project Tests",
+    const secondOrganization = await createTestOrganization({
+      name: "Second Organization for Project Tests",
     });
-    secondTenantId = secondTenant.id;
+    secondOrganizationId = secondOrganization.id;
 
     await mockAuthDataWithOverrides({
-      tenantId: firstTenantId,
+      organizationId: firstOrganizationId,
     });
   });
 
   afterAll(async () => {
-    if (firstTenantId) {
-      await deleteTestTenant(firstTenantId);
+    if (firstOrganizationId) {
+      await deleteTestOrganization(firstOrganizationId);
     }
-    if (secondTenantId) {
-      await deleteTestTenant(secondTenantId);
+    if (secondOrganizationId) {
+      await deleteTestOrganization(secondOrganizationId);
     }
   });
 
@@ -58,13 +61,13 @@ describe("Project", () => {
     expect(response).toHaveProperty("data");
     expect(response.data).toHaveProperty("id");
     expect(response.data.name).toBe(projectData.name);
-    expect(response.data.tenantId).toBe(firstTenantId);
+    expect(response.data.organizationId).toBe(firstOrganizationId);
 
     // Store for testing other operations
     testProjectId = response.data.id;
   });
 
-  test("createProject should throw error for duplicate project name within same tenant", async () => {
+  test("createProject should throw error for duplicate project name within same organization", async () => {
     const projectData = {
       name: testProjectName,
     };
@@ -74,35 +77,35 @@ describe("Project", () => {
     );
   });
 
-  test("createProject should allow same project name in different tenants", async () => {
-    // Mock auth data with the second tenant
+  test("createProject should allow same project name in different organizations", async () => {
+    // Mock auth data with the second organization
     await mockAuthDataWithOverrides({
-      tenantId: secondTenantId,
+      organizationId: secondOrganizationId,
     });
 
     const projectData = {
-      name: testProjectName, // Same name as in first tenant
+      name: testProjectName, // Same name as in first organization
     };
 
     const response = await createProject(projectData);
     expect(response.data.name).toBe(projectData.name);
-    expect(response.data.tenantId).toBe(secondTenantId);
+    expect(response.data.organizationId).toBe(secondOrganizationId);
 
-    // Clean up - delete the project and tenant
+    // Clean up - delete the project and organization
     await mockAuthDataWithOverrides({
-      tenantId: secondTenantId,
+      organizationId: secondOrganizationId,
       projectIds: [...authData.projectIds, response.data.id],
     });
 
     await deleteProject({ id: response.data.id });
     await mockAuthDataWithOverrides({
-      tenantId: firstTenantId,
+      organizationId: firstOrganizationId,
     });
   });
 
   test("listProjects should return a list of projects", async () => {
     await mockAuthDataWithOverrides({
-      tenantId: firstTenantId,
+      organizationId: firstOrganizationId,
       permissions: [...authData.permissions, "platform:admin"],
     });
 
@@ -117,7 +120,7 @@ describe("Project", () => {
     const firstProject = response.data[0];
     expect(firstProject).toHaveProperty("id");
     expect(firstProject).toHaveProperty("name");
-    expect(firstProject).toHaveProperty("tenantId");
+    expect(firstProject).toHaveProperty("organizationId");
   });
 
   test("listProjects should filter by userId when provided", async () => {
@@ -146,7 +149,7 @@ describe("Project", () => {
 
   test("listProjects should support pagination", async () => {
     await mockAuthDataWithOverrides({
-      tenantId: firstTenantId,
+      organizationId: firstOrganizationId,
       permissions: [...authData.permissions, "platform:admin"],
     });
 
@@ -157,7 +160,7 @@ describe("Project", () => {
     const projects = [];
     const newProjectsCount = 10;
     for (let i = 0; i < newProjectsCount; i++) {
-      const project = await createTestProject(firstTenantId);
+      const project = await createTestProject(firstOrganizationId);
       projects.push(project);
     }
 
@@ -170,14 +173,14 @@ describe("Project", () => {
     expect(response.meta.total).toEqual(projectCount + newProjectsCount);
 
     for (const project of projects) {
-      await deleteTestProject(firstTenantId, project.id);
+      await deleteTestProject(firstOrganizationId, project.id);
     }
   });
 
   test("getProjectById should return project", async () => {
     // Mock auth data to include the project in projectIds
     await mockAuthDataWithOverrides({
-      tenantId: firstTenantId,
+      organizationId: firstOrganizationId,
       projectIds: [...authData.projectIds, testProjectId],
     });
 
@@ -185,7 +188,7 @@ describe("Project", () => {
     expect(response).toHaveProperty("data");
     expect(response.data).toHaveProperty("id", testProjectId);
     expect(response.data).toHaveProperty("name", testProjectName);
-    expect(response.data).toHaveProperty("tenantId", firstTenantId);
+    expect(response.data).toHaveProperty("organizationId", firstOrganizationId);
   });
 
   test("getProjectById should throw permission denied for project not in user's projectIds", async () => {
@@ -199,7 +202,7 @@ describe("Project", () => {
 
     // Mock auth data to include the non-existent project in projectIds (to bypass access check)
     await mockAuthDataWithOverrides({
-      tenantId: firstTenantId,
+      organizationId: firstOrganizationId,
       projectIds: [...authData.projectIds, nonExistentProjectId],
     });
 
@@ -216,7 +219,7 @@ describe("Project", () => {
 
     // Mock auth data to include the project in projectIds
     await mockAuthDataWithOverrides({
-      tenantId: firstTenantId,
+      organizationId: firstOrganizationId,
       projectIds: [...authData.projectIds, testProjectId],
     });
 
@@ -229,7 +232,7 @@ describe("Project", () => {
   test("updateProject should throw error for duplicate project name", async () => {
     // First create another project to test against
     await mockAuthDataWithOverrides({
-      tenantId: firstTenantId,
+      organizationId: firstOrganizationId,
     });
     const anotherProject = await createProject({
       name: "Another Test Project",
@@ -243,7 +246,7 @@ describe("Project", () => {
 
     // Mock auth data to include the project in projectIds
     await mockAuthDataWithOverrides({
-      tenantId: firstTenantId,
+      organizationId: firstOrganizationId,
       projectIds: [...authData.projectIds, testProjectId],
     });
 
@@ -253,7 +256,7 @@ describe("Project", () => {
 
     // Clean up the extra project
     await mockAuthDataWithOverrides({
-      tenantId: firstTenantId,
+      organizationId: firstOrganizationId,
       projectIds: [...authData.projectIds, anotherProject.data.id],
     });
     await deleteProject({ id: anotherProject.data.id });
@@ -279,7 +282,7 @@ describe("Project", () => {
 
     // Mock auth data to include the non-existent project in projectIds (to bypass access check)
     await mockAuthDataWithOverrides({
-      tenantId: firstTenantId,
+      organizationId: firstOrganizationId,
       projectIds: [...authData.projectIds, nonExistentProjectId],
     });
 
@@ -291,7 +294,7 @@ describe("Project", () => {
   test("addUserToProject should add user to project", async () => {
     const userProjectData = {
       userId: TEST_UUIDS.USER_2,
-      tenantId: firstTenantId,
+      organizationId: firstOrganizationId,
       projectId: testProjectId,
     };
 
@@ -300,22 +303,22 @@ describe("Project", () => {
     expect(response.data).toBe(true);
   });
 
-  test("addUserToProject should throw error for different tenant", async () => {
+  test("addUserToProject should throw error for different organization", async () => {
     const userProjectData = {
       userId: TEST_UUIDS.USER_2,
-      tenantId: differentTenantId,
+      organizationId: differentOrganizationId,
       projectId: testProjectId,
     };
 
     await expect(addUserToProject(userProjectData)).rejects.toThrow(
-      "You are not allowed to access this tenant",
+      "You are not allowed to access this organization",
     );
   });
 
   test("addUserToProject should handle duplicate user-project relationship", async () => {
     const userProjectData = {
       userId: TEST_UUIDS.USER_2,
-      tenantId: firstTenantId,
+      organizationId: firstOrganizationId,
       projectId: testProjectId,
     };
 
@@ -326,7 +329,7 @@ describe("Project", () => {
   test("removeUserFromProject should remove user from project", async () => {
     const userProjectData = {
       userId: TEST_UUIDS.USER_2,
-      tenantId: firstTenantId,
+      organizationId: firstOrganizationId,
       projectId: testProjectId,
     };
 
@@ -335,22 +338,22 @@ describe("Project", () => {
     expect(response.data).toHaveProperty("success", true);
   });
 
-  test("removeUserFromProject should throw error for different tenant", async () => {
+  test("removeUserFromProject should throw error for different organization", async () => {
     const userProjectData = {
       userId: TEST_UUIDS.USER_2,
-      tenantId: differentTenantId,
+      organizationId: differentOrganizationId,
       projectId: testProjectId,
     };
 
     await expect(removeUserFromProject(userProjectData)).rejects.toThrow(
-      "You are not allowed to access this tenant",
+      "You are not allowed to access this organization",
     );
   });
 
   test("removeUserFromProject should handle non-existent user-project relationship", async () => {
     const userProjectData = {
       userId: TEST_UUIDS.USER_2,
-      tenantId: firstTenantId,
+      organizationId: firstOrganizationId,
       projectId: testProjectId,
     };
 
@@ -361,7 +364,7 @@ describe("Project", () => {
   test("deleteProject should properly delete a project", async () => {
     // Mock auth data to include the project in projectIds
     await mockAuthDataWithOverrides({
-      tenantId: firstTenantId,
+      organizationId: firstOrganizationId,
       projectIds: [...authData.projectIds, testProjectId],
     });
 
@@ -370,7 +373,7 @@ describe("Project", () => {
 
   test("project count should be decremented after deletion", async () => {
     const mockAuthData = await mockAuthDataWithOverrides({
-      tenantId: firstTenantId,
+      organizationId: firstOrganizationId,
     });
 
     const response = await listProjects({ userId: mockAuthData.userID });
@@ -437,7 +440,7 @@ describe("Project", () => {
     test("should handle user with no project access", async () => {
       // Mock auth data with no project IDs
       const mockAuthData = await mockAuthDataWithOverrides({
-        tenantId: firstTenantId,
+        organizationId: firstOrganizationId,
         projectIds: [],
       });
 

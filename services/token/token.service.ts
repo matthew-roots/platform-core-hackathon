@@ -26,7 +26,7 @@ export const tokenService: TokenService = {
     return signToken(token);
   },
 
-  getAuthDataFromToken: async (token, tenantId) => {
+  getAuthDataFromToken: async (token, organizationId) => {
     const payload = await verifyAndDecodeToken(token);
     const tokenType = getTokenType(payload);
 
@@ -34,7 +34,7 @@ export const tokenService: TokenService = {
       case "access":
         return tokenService.getAuthDataFromAccessToken(payload);
       case "user":
-        return tokenService.getAuthDataFromUserToken(payload, tenantId);
+        return tokenService.getAuthDataFromUserToken(payload, organizationId);
       default:
         throw APIError.unauthenticated("Not implemented");
     }
@@ -54,7 +54,7 @@ export const tokenService: TokenService = {
     return {
       userID,
       userType: userType as SubjectType,
-      tenantId: claims.tid,
+      organizationId: claims.tid,
       projectIds: claims.pids,
       permissions: claims.scp,
       expires: new Date(claims.exp * 1000),
@@ -62,7 +62,7 @@ export const tokenService: TokenService = {
     } as TokenAuthData;
   },
 
-  getAuthDataFromUserToken: async (payload, tenantId) => {
+  getAuthDataFromUserToken: async (payload, organizationId) => {
     const claims = await getClaimsFromTokenPayload(payload);
     const { subject } = claims;
 
@@ -79,7 +79,7 @@ export const tokenService: TokenService = {
     const authData: AuthData = {
       userID: userId,
       userType: SubjectType.User,
-      tenantId: tenantId,
+      organizationId: organizationId,
       projectIds: [],
       permissions: [],
     };

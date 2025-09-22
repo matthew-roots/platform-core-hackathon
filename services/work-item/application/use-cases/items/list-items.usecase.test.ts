@@ -36,10 +36,10 @@ describe("ListItemsUseCase", () => {
       expect(result.items).toHaveLength(5);
     });
 
-    it("should list items with tenant filter", async () => {
+    it("should list items with organization filter", async () => {
       const items = createTestItemCollection();
       const filters = {
-        tenantId: TEST_UUIDS.TENANT_1,
+        organizationId: TEST_UUIDS.ORGANIZATION_1,
       };
       const paginatedResult = {
         items,
@@ -53,7 +53,9 @@ describe("ListItemsUseCase", () => {
 
       expect(mockItemService.listItems).toHaveBeenCalledWith(filters);
       expect(
-        result.items.every((item) => item.tenantId === TEST_UUIDS.TENANT_1),
+        result.items.every(
+          (item) => item.organizationId === TEST_UUIDS.ORGANIZATION_1,
+        ),
       ).toBe(true);
     });
 
@@ -173,7 +175,7 @@ describe("ListItemsUseCase", () => {
     it("should combine multiple filters", async () => {
       const items = createTestItemCollection().slice(0, 1);
       const filters = {
-        tenantId: TEST_UUIDS.TENANT_1,
+        organizationId: TEST_UUIDS.ORGANIZATION_1,
         projectId: TEST_UUIDS.PROJECT_1,
         status: ItemStatus.QUEUED,
         locked: false,

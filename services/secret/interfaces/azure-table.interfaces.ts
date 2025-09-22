@@ -3,10 +3,10 @@
 import { VariableScope } from "../dto/variable-scope.dto";
 
 export interface EnvironmentEntity {
-  PartitionKey: string; // tenantId
-  RowKey: string; // "${tenantId}:${environmentId}"
+  PartitionKey: string; // organizationId
+  RowKey: string; // "${organizationId}:${environmentId}"
   EnvironmentId: string; // environmentId for easier querying
-  TenantId: string; // tenantId for easier querying
+  OrganizationId: string; // organizationId for easier querying
   Name: string; // "Dev", "Prod", "Staging"
   Description?: string;
   CreatedBy: string; // userId
@@ -14,10 +14,10 @@ export interface EnvironmentEntity {
 }
 
 export interface EnvVariableEntity {
-  PartitionKey: string; // tenantId
+  PartitionKey: string; // organizationId
   RowKey: string; // "${environmentId}:${scope}:${key}"
   VarId: string; // UUIDv7 for the variable
-  TenantId: string; // tenantId for easier querying
+  OrganizationId: string; // organizationId for easier querying
   EnvironmentId: string; // environmentId for easier querying
   Scope: VariableScope;
   Key: string; // variable key for easier querying

@@ -1,7 +1,7 @@
 import { Query } from "encore.dev/api";
 import { Max, Min } from "encore.dev/validate";
 import { IsUUID } from "./validations";
-import { tenantId } from "@roots-ai/platform-types/base-models";
+import { organizationId } from "@roots-ai/platform-types/base-models";
 
 export interface ListDto {
   page?: Query<number & (Min<1> & Max<100>)>;
@@ -18,13 +18,13 @@ export interface UpdateDto {
   id: string & IsUUID;
 }
 
-export interface CreateDtoWithTenantId {
-  tenantId: tenantId & IsUUID;
+export interface CreateDtoWithOrganizationId {
+  organizationId: organizationId & IsUUID;
 }
 
-export interface UpdateDtoWithTenantId {
+export interface UpdateDtoWithOrganizationId {
   id: string & IsUUID;
-  tenantId: tenantId & IsUUID;
+  organizationId: organizationId & IsUUID;
 }
 
 export interface StandardService<T> {
@@ -35,14 +35,14 @@ export interface StandardService<T> {
   delete(id: string): Promise<T | null>;
 }
 
-export interface StandardServiceWithTenantId<T> {
-  findMany(tenantId: tenantId, options: ListDto): Promise<List<T>>;
-  findById(tenantId: tenantId, id: string): Promise<T | null>;
-  create(tenantId: tenantId, data: Record<string, any>): Promise<T>;
+export interface StandardServiceWithOrganizationId<T> {
+  findMany(organizationId: organizationId, options: ListDto): Promise<List<T>>;
+  findById(organizationId: organizationId, id: string): Promise<T | null>;
+  create(organizationId: organizationId, data: Record<string, any>): Promise<T>;
   update(
-    tenantId: tenantId,
+    organizationId: organizationId,
     id: string,
     data: Record<string, any>,
   ): Promise<T | null>;
-  delete(tenantId: tenantId, id: string): Promise<T | null>;
+  delete(organizationId: organizationId, id: string): Promise<T | null>;
 }

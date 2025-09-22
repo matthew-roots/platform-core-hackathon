@@ -1,4 +1,4 @@
-import type { Entity, tenantId } from "./base-models";
+import type { Entity, organizationId } from "./base-models";
 import type { Permission } from "./permission";
 import type { Project } from "./project";
 import type { Subject } from "./subject";
@@ -11,7 +11,7 @@ export interface Token {
     | "https://staging-platform.rootsautomation.net/";
   sub: `${Subject["type"]}:${Subject["id"]}`;
   aud: Entity["scope"];
-  tid: tenantId;
+  tid: organizationId;
   pids: Project["id"][];
   scp: Permission["key"][];
   iat: number;

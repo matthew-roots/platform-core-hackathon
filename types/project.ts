@@ -1,5 +1,5 @@
-import { TenantBaseModel } from "./base-models";
+import { OrganizationBaseModel } from "./base-models";
 
-export interface Project extends TenantBaseModel {
+export interface Project extends OrganizationBaseModel {
   name: string;
 }
