@@ -57,7 +57,7 @@ export default function App() {
           <Outlet />
         </FeatureFlagProvider>
       </ThemeProvider>
-      {/* <ReactQueryDevtools initialIsOpen={false} /> */}
+      <ReactQueryDevtools initialIsOpen={false} />
     </QueryClientProvider>
   );
 }
@@ -73,7 +73,11 @@ export function ErrorBoundary({ error }: { error: unknown }) {
       error.status === 404
         ? "The requested page could not be found."
         : error.statusText || details;
-  } else if (process.env.NODE_ENV === "development" && error && error instanceof Error) {
+  } else if (
+    process.env.NODE_ENV === "development" &&
+    error &&
+    error instanceof Error
+  ) {
     details = error.message;
     stack = error.stack;
   }
