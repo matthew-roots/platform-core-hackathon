@@ -7,8 +7,8 @@ import {
   PermissionWhereInput,
   PermissionOrderByWithRelationInput,
   PermissionWhereUniqueInput,
-  UserTenantPermissionCreateManyInput,
-  UserTenantPermissionWhereInput,
+  UserOrganizationPermissionCreateManyInput,
+  UserOrganizationPermissionWhereInput,
 } from "@/db/client/models";
 import { PermissionService } from "@/permission/permission.interfaces";
 import type { ListPermissionsDto } from "./dto/list-permissions.dto";
@@ -50,7 +50,7 @@ export const permissionService: PermissionService<PermissionResponseDto> = {
     if (relationField) {
       permissionSelect[relationField] = {
         select: {
-          tenantId: true,
+          organizationId: true,
         },
       };
 
@@ -121,13 +121,13 @@ export const permissionService: PermissionService<PermissionResponseDto> = {
     };
   },
 
-  assignToUser: async (tenantId, userId, permissionIds) => {
+  assignToUser: async (organizationId, userId, permissionIds) => {
     const authData = getAuthDataOrThrow();
 
-    const { count } = await prisma.userTenantPermission.createMany({
+    const { count } = await prisma.userOrganizationPermission.createMany({
       data: permissionIds.map(
-        (permissionId): UserTenantPermissionCreateManyInput => ({
-          tenantId,
+        (permissionId): UserOrganizationPermissionCreateManyInput => ({
+          organizationId,
           userId,
           permissionId,
           createdBy: authData.userID,
@@ -138,16 +138,16 @@ export const permissionService: PermissionService<PermissionResponseDto> = {
     return count === permissionIds.length;
   },
 
-  removeFromUser: async (tenantId, userId, permissionIds) => {
-    const where: UserTenantPermissionWhereInput = {
-      tenantId,
+  removeFromUser: async (organizationId, userId, permissionIds) => {
+    const where: UserOrganizationPermissionWhereInput = {
+      organizationId,
       userId,
       permissionId: {
         in: permissionIds,
       },
     };
 
-    const { count } = await prisma.userTenantPermission.deleteMany({
+    const { count } = await prisma.userOrganizationPermission.deleteMany({
       where,
     });
 

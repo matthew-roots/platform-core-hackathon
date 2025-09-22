@@ -1,9 +1,9 @@
-import type { tenantId } from "@roots-ai/platform-types/base-models";
+import type { organizationId } from "@roots-ai/platform-types/base-models";
 import { IsUUID } from "@/types/validations";
 
 export interface ConfigurationResponseDto {
   id: string & IsUUID;
-  tenantId: tenantId & IsUUID;
+  organizationId: organizationId & IsUUID;
   projectId: string & IsUUID;
   name: string;
   environmentId: string & IsUUID;

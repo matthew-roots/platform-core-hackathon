@@ -78,7 +78,7 @@ export class FileController {
             // TODO: Add permission checks here if authentication is enabled
             // - Check if user has access to the file
             // - Check if user has read permissions for the organization/workspace
-            // - Validate file access based on user's tenant membership
+            // - Validate file access based on user's organization membership
 
             // Delegate to service layer
             const result = await fileService.getFile(params);

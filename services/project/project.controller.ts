@@ -12,7 +12,7 @@ import {
 import {
   getAuthDataOrThrow,
   checkProjectAccess,
-  checkTenantAccess,
+  checkOrganizationAccess,
 } from "@/auth/utils/check-access";
 import { projectService } from "./project.service";
 import { CreateProjectDto } from "./dto/create-project.dto";
@@ -31,10 +31,13 @@ export class ProjectController {
       hasPermissionTo(authData, "admin", platformEntity);
     }
 
-    const { data, total } = await projectService.findMany(authData.tenantId, {
-      page,
-      userId,
-    });
+    const { data, total } = await projectService.findMany(
+      authData.organizationId,
+      {
+        page,
+        userId,
+      },
+    );
 
     const response = { data, total, page };
     return paginatedResponse<ProjectResponseDto>(response);
@@ -44,7 +47,7 @@ export class ProjectController {
   static async createProject(data: CreateProjectDto) {
     const authData = getAuthDataOrThrow();
 
-    const project = await projectService.create(authData.tenantId, data);
+    const project = await projectService.create(authData.organizationId, data);
 
     return singleResponse<ProjectResponseDto>({ data: project });
   }
@@ -55,7 +58,7 @@ export class ProjectController {
 
     checkProjectAccess(id);
 
-    const data = await projectService.findById(authData.tenantId, id);
+    const data = await projectService.findById(authData.organizationId, id);
 
     return singleResponse<ProjectResponseDto>({ data });
   }
@@ -67,7 +70,7 @@ export class ProjectController {
     checkProjectAccess(project.id);
 
     const data = await projectService.update(
-      authData.tenantId,
+      authData.organizationId,
       project.id,
       project,
     );
@@ -81,25 +84,25 @@ export class ProjectController {
 
     checkProjectAccess(id);
 
-    await projectService.delete(authData.tenantId, id);
+    await projectService.delete(authData.organizationId, id);
 
     return noContentResponse();
   }
 
   @ApiPermission(projectEntity, "add")
   static async addUserToProject(data: UserProjectDto) {
-    checkTenantAccess(data.tenantId);
+    checkOrganizationAccess(data.organizationId);
 
-    const membership = await projectService.addUser(data.tenantId, data);
+    const membership = await projectService.addUser(data.organizationId, data);
 
     return singleResponse({ data: membership });
   }
 
   @ApiPermission(projectEntity, "remove")
   static async removeUserFromProject(data: UserProjectDto) {
-    checkTenantAccess(data.tenantId);
+    checkOrganizationAccess(data.organizationId);
 
-    await projectService.removeUser(data.tenantId, data);
+    await projectService.removeUser(data.organizationId, data);
     return singleResponse({ data: { success: true } });
   }
 }

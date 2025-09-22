@@ -1,4 +1,4 @@
-import { tenantId } from "@roots-ai/platform-types/base-models";
+import { organizationId } from "@roots-ai/platform-types/base-models";
 import { IsUUID } from "@/types/validations";
 
 export interface AuthenticateRequestDto {
@@ -6,5 +6,5 @@ export interface AuthenticateRequestDto {
   // OR
 
   token?: string;
-  tenantId?: tenantId & IsUUID;
+  organizationId?: organizationId & IsUUID;
 }

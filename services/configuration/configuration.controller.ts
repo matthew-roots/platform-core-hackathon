@@ -8,7 +8,7 @@ import {
 import {
   getAuthDataOrThrow,
   checkProjectAccess,
-  checkTenantAccess,
+  checkOrganizationAccess,
 } from "@/auth/utils/check-access";
 import { configurationService } from "./configuration.service";
 import { CreateConfigurationDto } from "./dto/create-configuration.dto";
@@ -25,13 +25,13 @@ export class ConfigurationController {
     environmentId,
   }: ListConfigurationsDto) {
     const authData = getAuthDataOrThrow();
-    checkTenantAccess(authData.tenantId);
+    checkOrganizationAccess(authData.organizationId);
 
     if (projectId) {
       checkProjectAccess(projectId);
     }
 
-    const result = await configurationService.findMany(authData.tenantId, {
+    const result = await configurationService.findMany(authData.organizationId, {
       page,
       projectId,
       environmentId,
@@ -44,11 +44,11 @@ export class ConfigurationController {
   @ApiPermission(configurationEntity, "create")
   static async createConfiguration(data: CreateConfigurationDto) {
     const authData = getAuthDataOrThrow();
-    checkTenantAccess(authData.tenantId);
+    checkOrganizationAccess(authData.organizationId);
     checkProjectAccess(data.projectId);
 
     const configuration = await configurationService.create(
-      authData.tenantId,
+      authData.organizationId,
       authData.userID,
       data,
     );
@@ -59,10 +59,10 @@ export class ConfigurationController {
   @ApiPermission(configurationEntity, "read")
   static async getConfiguration({ id }: ConfigurationByIdDto) {
     const authData = getAuthDataOrThrow();
-    checkTenantAccess(authData.tenantId);
+    checkOrganizationAccess(authData.organizationId);
 
     const configuration = await configurationService.findById(
-      authData.tenantId,
+      authData.organizationId,
       id,
     );
 
@@ -79,11 +79,11 @@ export class ConfigurationController {
   @ApiPermission(configurationEntity, "update")
   static async updateConfiguration(data: UpdateConfigurationDto) {
     const authData = getAuthDataOrThrow();
-    checkTenantAccess(authData.tenantId);
+    checkOrganizationAccess(authData.organizationId);
 
     // First get the configuration to check project access
     const existingConfig = await configurationService.findById(
-      authData.tenantId,
+      authData.organizationId,
       data.id,
     );
     if (!existingConfig) {
@@ -93,7 +93,7 @@ export class ConfigurationController {
     checkProjectAccess(existingConfig.projectId);
 
     const configuration = await configurationService.update(
-      authData.tenantId,
+      authData.organizationId,
       authData.userID,
       data,
     );
@@ -104,11 +104,11 @@ export class ConfigurationController {
   @ApiPermission(configurationEntity, "delete")
   static async deleteConfiguration({ id }: ConfigurationByIdDto) {
     const authData = getAuthDataOrThrow();
-    checkTenantAccess(authData.tenantId);
+    checkOrganizationAccess(authData.organizationId);
 
     // First get the configuration to check project access
     const existingConfig = await configurationService.findById(
-      authData.tenantId,
+      authData.organizationId,
       id,
     );
     if (!existingConfig) {
@@ -117,7 +117,7 @@ export class ConfigurationController {
 
     checkProjectAccess(existingConfig.projectId);
 
-    await configurationService.delete(authData.tenantId, authData.userID, id);
+    await configurationService.delete(authData.organizationId, authData.userID, id);
 
     return noContentResponse();
   }

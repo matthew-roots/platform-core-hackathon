@@ -1,4 +1,4 @@
-import { BaseModel, tenantId } from "./base-models";
+import { BaseModel, organizationId } from "./base-models";
 import type { Permission } from "./permission";
 import type { Project } from "./project";
 import type { Role } from "./role";
@@ -6,7 +6,7 @@ import type { Role } from "./role";
 export interface ApiKey extends BaseModel {
   apiKeyPrefix: string;
   apiKeyHash: string;
-  tenantId: tenantId;
+  organizationId: organizationId;
   projectIds: Project["id"][];
   permissions?: Partial<Permission>[];
   roles?: Partial<Role>[];

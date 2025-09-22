@@ -12,9 +12,13 @@ export class FindItemsByTagUseCase {
   async execute(
     tagValue: string,
     projectId: string,
-    tenantId: string,
+    organizationId: string,
   ): Promise<string[]> {
     // Find items by tag using repository
-    return this.tagRepository.findItemsByTag(tagValue, projectId, tenantId);
+    return this.tagRepository.findItemsByTag(
+      tagValue,
+      projectId,
+      organizationId,
+    );
   }
 }

@@ -17,11 +17,11 @@ export interface Entity {
 
 export type Scope = string;
 
-export interface TenantBaseModel extends BaseModel {
-  tenantId: tenantId;
+export interface OrganizationBaseModel extends BaseModel {
+  organizationId: organizationId;
 }
 
-export type tenantId = string;
+export type organizationId = string;
 
 export type OmitMetadata<T> = Omit<
   T,

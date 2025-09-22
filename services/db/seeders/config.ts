@@ -6,11 +6,11 @@ export interface SeedConfig {
   dataAmounts: {
     users: number;
     identityProviders: number;
-    tenants: number;
+    organizations: number;
     projects: { min: number; max: number };
     apiKeys: number;
     maxPermissionsPerUser: number;
-    maxRolesPerTenant: number;
+    maxRolesPerOrganization: number;
   };
   defaults: {
     defaultUserId: string;
@@ -49,11 +49,11 @@ export function createSeedConfig(environment?: Environment): SeedConfig {
     dataAmounts: {
       users: 0,
       identityProviders: 0,
-      tenants: 0,
+      organizations: 0,
       projects: { min: 0, max: 0 },
       apiKeys: 0,
       maxPermissionsPerUser: 0,
-      maxRolesPerTenant: 0,
+      maxRolesPerOrganization: 0,
     },
     defaults: {
       defaultUserId: "00000000-0000-4000-8000-000000000000",
@@ -77,11 +77,11 @@ export function createSeedConfig(environment?: Environment): SeedConfig {
         dataAmounts: {
           users: 5,
           identityProviders: 2,
-          tenants: 3,
+          organizations: 3,
           projects: { min: 1, max: 2 },
           apiKeys: 3,
           maxPermissionsPerUser: 3,
-          maxRolesPerTenant: 2,
+          maxRolesPerOrganization: 2,
         },
       };
 
@@ -95,11 +95,11 @@ export function createSeedConfig(environment?: Environment): SeedConfig {
         dataAmounts: {
           users: 10,
           identityProviders: 5,
-          tenants: 10,
+          organizations: 10,
           projects: { min: 1, max: 5 },
           apiKeys: 10,
           maxPermissionsPerUser: 5,
-          maxRolesPerTenant: 3,
+          maxRolesPerOrganization: 3,
         },
       };
   }
