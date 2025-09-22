@@ -622,10 +622,23 @@ class TriggerWorkflow:
             workflow_json = flow_results.get("configuration", {})
             variables = config_results[0].get("value", {}) if config_results else {}
             id = str(uuid_results[0])
+            dsl_workflow = Workflow.model_validate(workflow_json)
+
+            # try to get trigger inputKey from workflow metadata
+            # inject to variables if found
+            try:
+                trigger_input_key = dsl_workflow.document.metadata["trigger"][
+                    "inputKey"
+                ]
+                variables[trigger_input_key] = input.event.original_event
+            except (AttributeError, KeyError, TypeError):
+                self.logger.warning(
+                    "No trigger inputKey found in workflow metadata, won't pass original event to DSL workflow."
+                )
 
             # prepare DSLInput
             dsl_input = DSLInput(
-                workflow=Workflow.model_validate(workflow_json),
+                workflow=dsl_workflow,
                 variables=variables,
             )
 
