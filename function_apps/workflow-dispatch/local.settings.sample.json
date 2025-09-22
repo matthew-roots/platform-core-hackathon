@@ -8,7 +8,7 @@
     "TEMPORAL_CLUSTER_URL": "<temporal_server_url>",
     "TEMPORAL_CLUSTER_NAMESPACE": "<temporal_namespace>",
     "TEMPORAL_CLUSTER_API_KEY": "<temporal_api_key>",
-    "TEMPORAL_TASK_QUEUE": "<task_queue_name>",
+    "TEMPORAL_CLUSTER_TASK_QUEUE": "<task_queue_name>",
     "AZURE_TENANT_ID": "",
     "AZURE_CLIENT_ID": "",
     "AZURE_CLIENT_SECRET": ""
