@@ -166,31 +166,25 @@ export function ConfigurationModal({
 
   return (
     <ModalOverlay isOpen={isOpen} onOpenChange={onClose}>
-      <Modal className="max-w-7xl h-full max-h-[90vh]">
-        <Dialog className="w-full h-full">
-          <div className="bg-white rounded-xl shadow-2xl w-full h-full overflow-hidden flex flex-col">
+      <Modal className="flex justify-center">
+        <Dialog className="w-full max-w-8xl">
+          <div className="bg-white rounded-xl shadow-xl h-[850px] flex flex-col w-full overflow-hidden">
             {/* Header */}
-            <div className="flex items-center justify-between px-6 py-4 border-b border-gray-200 bg-gray-50 flex-shrink-0">
-              <div className="flex items-center gap-3">
-                {selectedNodeData && nodeDefinition && (
-                  <div className="w-8 h-8 bg-gray-100 rounded-lg flex items-center justify-center">
-                    <span className="text-sm">{nodeDefinition.icon}</span>
-                  </div>
+            <div className="flex items-center justify-between p-6 border-b border-gray-200 flex-shrink-0">
+              <div>
+                <h2 className="text-lg font-semibold text-gray-900">
+                  {selectedNodeData ? nodeDefinition?.title || 'Node Configuration' : 'Workflow Settings'}
+                </h2>
+                {selectedNodeData && (
+                  <p className="text-sm text-gray-600 mt-1">{selectedNodeData.type}</p>
                 )}
-                <div>
-                  <h2 className="text-xl font-semibold text-gray-900">
-                    {selectedNodeData ? nodeDefinition?.title || 'Node Configuration' : 'Workflow Settings'}
-                  </h2>
-                  {selectedNodeData && (
-                    <p className="text-sm text-gray-500">{selectedNodeData.type}</p>
-                  )}
-                </div>
               </div>
               <button
                 onClick={onClose}
-                className="p-2 hover:bg-gray-200 rounded-lg transition-colors"
+                className="p-2 bg-white hover:bg-gray-50 border border-gray-300 rounded transition-colors"
+                title="Close"
               >
-                <X className="h-5 w-5 text-gray-500" />
+                <X className="w-5 h-5" />
               </button>
             </div>
             
@@ -198,98 +192,53 @@ export function ConfigurationModal({
             <div className="flex-1 min-h-0 overflow-hidden flex flex-col">
               {selectedNodeData ? (
                 <>
-                  <div className="flex-1 min-h-0 flex">
-                    {/* Left Sidebar - Available Inputs */}
-                    <div className="w-80 border-r border-gray-200 bg-gray-50/50 flex flex-col">
-                      <div className="p-4 flex-shrink-0 border-b border-gray-200">
-                        <h3 className="text-lg font-semibold text-gray-900">INPUTS</h3>
-                      </div>
-                      <div className="flex-1 min-h-0 overflow-y-auto">
-                        <InputsPanel 
-                          nodeData={selectedNodeData} 
-                          allNodes={allNodes}
-                          allEdges={allEdges}
-                          currentNodeId={selectedNodeId || undefined}
-                        />
-                      </div>
+                  {/* Three Panel Layout */}
+                  <div className="grid grid-cols-3 flex-1 min-h-0">
+                    {/* Inputs Panel */}
+                    <div className="border-r border-gray-200 overflow-auto">
+                      <InputsPanel 
+                        nodeData={selectedNodeData} 
+                        allNodes={allNodes}
+                        allEdges={allEdges}
+                        currentNodeId={selectedNodeId || undefined}
+                      />
                     </div>
 
                     {/* Center - Node Properties Configuration */}
-                    <div className="flex-1 min-h-0 flex flex-col">
-                      <div className="p-4 flex-shrink-0 border-b border-gray-200">
-                        <h3 className="text-lg font-semibold text-gray-900 mb-3">Node Properties</h3>
-                        <div className="flex gap-2">
-                          <button className="px-4 py-2 bg-purple-600 text-white rounded-lg text-sm font-medium">
-                            Configuration
-                          </button>
-                          <div className="ml-auto">
-                            <button className="px-4 py-2 bg-green-600 text-white rounded-lg text-sm font-medium">
-                              Execute Step
-                            </button>
-                          </div>
-                        </div>
-                      </div>
-                      <div className="flex-1 min-h-0 overflow-y-auto p-4">
-                        <FormPanel
-                          nodeData={{...selectedNodeData, config: currentNodeConfig}}
-                          onSave={onSaveNodeConfig}
-                          onPropertyChange={handlePropertyConfigChange}
-                        />
-                      </div>
+                    <div className="border-r border-gray-200 overflow-auto p-4">
+                      <FormPanel
+                        nodeData={{...selectedNodeData, config: currentNodeConfig}}
+                        onSave={onSaveNodeConfig}
+                        onPropertyChange={handlePropertyConfigChange}
+                      />
                     </div>
 
                     {/* Right Sidebar - Node Outputs */}
-                    <div className="w-80 border-l border-gray-200 bg-gray-50/50 flex flex-col">
-                      <div className="p-4 flex-shrink-0 border-b border-gray-200">
-                        <div className="flex items-center justify-between">
-                          <h3 className="text-lg font-semibold text-gray-900">OUTPUTS</h3>
-                          <div className="flex gap-2">
-                            <button 
-                              onClick={() => setOutputViewMode('schema')}
-                              className={`px-3 py-1 rounded text-xs font-medium ${
-                                outputViewMode === 'schema' 
-                                  ? 'bg-purple-600 text-white' 
-                                  : 'bg-gray-200 text-gray-700'
-                              }`}
-                            >
-                              Schema
-                            </button>
-                            <button 
-                              onClick={() => setOutputViewMode('json')}
-                              className={`px-3 py-1 rounded text-xs font-medium ${
-                                outputViewMode === 'json' 
-                                  ? 'bg-purple-600 text-white' 
-                                  : 'bg-gray-200 text-gray-700'
-                              }`}
-                            >
-                              JSON
-                            </button>
-                          </div>
-                        </div>
-                      </div>
-                      <div className="flex-1 min-h-0 overflow-y-auto">
-                        <OutputsPanel 
-                          nodeData={{...selectedNodeData, config: currentNodeConfig}}
-                          viewMode={outputViewMode}
-                        />
-                      </div>
+                    <div className="overflow-auto">
+                      <OutputsPanel 
+                        nodeData={{...selectedNodeData, config: currentNodeConfig}}
+                        viewMode={outputViewMode}
+                      />
                     </div>
                   </div>
                   
                   {/* Footer with Save/Cancel buttons */}
-                  <div className="flex-shrink-0 border-t border-gray-200 bg-gray-50 px-6 py-4">
-                    <div className="flex justify-end gap-3">
+                  <div className="flex items-center justify-between p-6 border-t border-gray-200 flex-shrink-0">
+                    <div>
+                      {/* Could add unsaved changes indicator here */}
+                    </div>
+                    <div className="flex items-center gap-3">
                       <button
                         onClick={onClose}
-                        className="px-4 py-2 text-gray-700 bg-white border border-gray-300 rounded-lg text-sm font-medium hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-purple-500"
+                        className="px-4 py-2 text-gray-700 bg-white border border-gray-300 rounded-lg text-sm font-medium hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-blue-500"
                       >
                         Cancel
                       </button>
                       <button
                         onClick={() => onSaveNodeConfig(currentNodeConfig)}
-                        className="px-4 py-2 bg-purple-600 text-white rounded-lg text-sm font-medium hover:bg-purple-700 focus:outline-none focus:ring-2 focus:ring-purple-500"
+                        className="px-4 py-2 bg-blue-600 text-white rounded-lg text-sm font-medium hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500"
                       >
-                        Save Changes
+                        Save
                       </button>
                     </div>
                   </div>
@@ -304,17 +253,20 @@ export function ConfigurationModal({
                   </div>
                   
                   {/* Footer for Global Settings */}
-                  <div className="flex-shrink-0 border-t border-gray-200 bg-gray-50 px-6 py-4">
-                    <div className="flex justify-end gap-3">
+                  <div className="flex items-center justify-between p-6 border-t border-gray-200 flex-shrink-0">
+                    <div>
+                      {/* Could add unsaved changes indicator here */}
+                    </div>
+                    <div className="flex items-center gap-3">
                       <button
                         onClick={onClose}
-                        className="px-4 py-2 text-gray-700 bg-white border border-gray-300 rounded-lg text-sm font-medium hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-purple-500"
+                        className="px-4 py-2 text-gray-700 bg-white border border-gray-300 rounded-lg text-sm font-medium hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-blue-500"
                       >
                         Cancel
                       </button>
                       <button
                         onClick={() => onSaveGlobalSettings(globalSettings)}
-                        className="px-4 py-2 bg-purple-600 text-white rounded-lg text-sm font-medium hover:bg-purple-700 focus:outline-none focus:ring-2 focus:ring-purple-500"
+                        className="px-4 py-2 bg-blue-600 text-white rounded-lg text-sm font-medium hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500"
                       >
                         Save Settings
                       </button>

@@ -1,5 +1,4 @@
 import React, { useState, useMemo } from 'react';
-import { SearchLg } from '@untitledui/icons';
 import type { NodeData } from '../lib/workflow-transformer';
 import type { Node, Edge } from '@xyflow/react';
 
@@ -181,11 +180,13 @@ export function InputsPanel({ nodeData, allNodes, allEdges, currentNodeId }: Inp
       })
     );
     e.dataTransfer.effectAllowed = 'copy';
-    e.currentTarget.classList.add('opacity-50', 'scale-95');
+    
+    // Add visual feedback
+    e.currentTarget.classList.add('opacity-50');
   };
 
   const handleDragEnd = (e: React.DragEvent) => {
-    e.currentTarget.classList.remove('opacity-50', 'scale-95');
+    e.currentTarget.classList.remove('opacity-50');
   };
 
   // Filter items based on search term
@@ -218,23 +219,35 @@ export function InputsPanel({ nodeData, allNodes, allEdges, currentNodeId }: Inp
 
   return (
     <div className="flex flex-col h-full">
+      {/* Header */}
+      <div className="p-4 border-b border-gray-200">
+        <h3 className="text-sm font-medium text-gray-900 uppercase tracking-wide">
+          INPUTS
+        </h3>
+      </div>
+
       {/* Search */}
       <div className="p-4 border-b border-gray-200">
-        <div className="relative">
-          <SearchLg className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
+        <p className="text-sm text-gray-500">
+          All outputs from previous workflow steps
+        </p>
+        <p className="text-xs text-gray-500">
+          Drag any variable to use as input
+        </p>
+        <div className="relative mt-3">
           <input
             type="text"
-            placeholder="Search variables and outputs..."
+            placeholder="Search variables..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="w-full pl-10 pr-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+            className="w-full px-3 py-2 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500"
           />
         </div>
       </div>
 
       {/* Available Inputs */}
-      <div className="flex-1 overflow-y-auto">
-        <div className="space-y-4 p-4">
+      <div className="flex-1 overflow-y-auto p-4">
+        <div className="space-y-4">
           {/* Preceding Node Outputs */}
           {filteredPrecedingOutputs.map((node) => (
             <div key={node.nodeId}>
@@ -249,17 +262,14 @@ export function InputsPanel({ nodeData, allNodes, allEdges, currentNodeId }: Inp
                 {node.outputs.map((output, index) => (
                   <div
                     key={index}
-                    className="group flex items-center justify-between py-2 px-3 cursor-grab hover:bg-blue-50 rounded-lg border border-transparent hover:border-blue-200 transition-all duration-200 select-none"
                     draggable
                     onDragStart={(e) => handleDragStart(e, output.path, `${node.nodeName}.${output.name}`, output.type)}
                     onDragEnd={handleDragEnd}
+                    className="flex items-center justify-between py-1 px-2 hover:bg-gray-50 rounded cursor-grab active:cursor-grabbing transition-colors"
                     title={output.description || `Output from ${node.nodeName}`}
                   >
-                    <div className="flex items-center gap-2">
-                      <div className="w-2 h-2 bg-blue-400 rounded-full opacity-60 group-hover:opacity-100"></div>
-                      <span className="text-sm text-gray-700 font-medium">{output.name}</span>
-                    </div>
-                    <span className="text-xs text-gray-500 font-mono bg-gray-100 px-2 py-1 rounded">
+                    <span className="text-sm text-gray-600">{output.name}</span>
+                    <span className="text-xs text-gray-400 font-mono">
                       {output.type}
                     </span>
                   </div>

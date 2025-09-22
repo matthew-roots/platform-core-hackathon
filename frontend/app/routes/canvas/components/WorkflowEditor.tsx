@@ -11,7 +11,7 @@ import {
   type OnNodesChange,
   type OnEdgesChange,
 } from '@xyflow/react';
-import { Trash02, Download01, Upload01 } from '@untitledui/icons';
+import { Trash02 } from '@untitledui/icons';
 
 import { workflowMachine } from '../machines/workflowMachine';
 import { Canvas } from './Canvas';
@@ -198,7 +198,6 @@ export function WorkflowEditor() {
             className="flex items-center gap-2 px-3 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-md shadow-md transition-colors"
             title="Save Workflow"
           >
-            <Download01 className="h-4 w-4" />
             Save Workflow
           </button>
         </div>
