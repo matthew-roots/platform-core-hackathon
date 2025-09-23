@@ -15,15 +15,15 @@ from .dto.agent import (
     UnifiedEventWrapper,
 )
 
-dispatch_workflow_bp = func.Blueprint()
+dispatch_http_bp = func.Blueprint()
 
 
-@dispatch_workflow_bp.route(
-    "dispatch_workflow",
+@dispatch_http_bp.route(
+    "dispatch",
     methods=["GET", "POST", "PUT", "DELETE", "PATCH"],
     auth_level=func.AuthLevel.ANONYMOUS,
 )
-async def dispatch_workflow(
+async def dispatch_http(
     req: func.HttpRequest, context: func.Context
 ) -> func.HttpResponse:
     correlation_id = req.params.get("correlationId", str(uuid4()))
