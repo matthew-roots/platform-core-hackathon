@@ -1,8 +1,8 @@
 """
-Agent Workflow Integration Tests
-===============================
+Core DSL Workflow Integration Tests
+==================================
 
-Test suite for end-to-end DSL workflow execution with Temporal.
+Test suite for fundamental DSL workflow execution with Temporal.
 Based on manual execution of workflow6.yaml -> workflow9.yaml flow.
 """
 
@@ -20,8 +20,8 @@ from worker.activities import DSLActivities
 from ..helpers.secret_service_helper import SecretsServiceHelper
 
 
-class TestAgentWorkflowIntegration:
-    """Integration tests for the complete Agent workflow."""
+class TestCoreDSLWorkflow:
+    """Integration tests for core DSL workflow functionality."""
 
     @pytest.fixture
     async def secrets_helper(self):
@@ -305,8 +305,8 @@ class TestAgentWorkflowIntegration:
 
 
 @pytest.mark.asyncio
-class TestAgentSystemHealth:
-    """Health check tests for the Agent system components."""
+class TestDSLSystemHealth:
+    """Health check tests for the DSL system components."""
 
     async def test_simple_environment_creation(self):
         """Test basic environment creation without hanging."""
