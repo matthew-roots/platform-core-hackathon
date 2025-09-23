@@ -5,6 +5,8 @@
     "FUNCTIONS_WORKER_RUNTIME": "python",
     "FUNCTIONS_EXTENSION_VERSION": "~4",
     "ENCORE_API_BASE_URL": "http://localhost:4000",
+    "OUTLOOK_EVENT_HUB_CONNECTION_STRING": "Endpoint=sb://your-eventhub-namespace.servicebus.windows.net/;SharedAccessKeyName=...",
+    "OUTLOOK_EVENT_HUB_NAME": "outlook-events",
     "TEMPORAL_CLUSTER_URL": "<temporal_server_url>",
     "TEMPORAL_CLUSTER_NAMESPACE": "<temporal_namespace>",
     "TEMPORAL_CLUSTER_API_KEY": "<temporal_api_key>",
