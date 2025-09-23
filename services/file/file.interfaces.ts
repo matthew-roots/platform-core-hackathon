@@ -33,7 +33,7 @@ export interface UploadMetadata {
     originalFilename: string;
     uploadedBy: string;
     category: string;
-    orgId: string;
+    organizationId: string;
     workspaceId: string;
     uploadId: string;
 }

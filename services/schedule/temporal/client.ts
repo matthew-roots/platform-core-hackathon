@@ -20,8 +20,8 @@ export async function getTemporalClient(): Promise<Client> {
 
       try {
         host = TemporalHost();
-        // TODO: Make namespace dynamic based on tenant instead of hardcoded value
-        // For now using default namespace, but should be tenant-specific in the future
+        // TODO: Make namespace dynamic based on organization instead of hardcoded value
+        // For now using default namespace, but should be organization-specific in the future
         namespace = "default";
       } catch (error) {
         log.warn("Failed to read Temporal secrets, using defaults", {

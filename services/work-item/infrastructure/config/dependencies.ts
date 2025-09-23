@@ -18,6 +18,7 @@ import { GetItemUseCase } from "@/work-item/application/use-cases/items/get-item
 import { UpdateItemUseCase } from "@/work-item/application/use-cases/items/update-item.usecase";
 import { DeleteItemUseCase } from "@/work-item/application/use-cases/items/delete-item.usecase";
 import { ListItemsUseCase } from "@/work-item/application/use-cases/items/list-items.usecase";
+import { GridSearchItemsUseCase } from "@/work-item/application/use-cases/items/grid-search-items.usecase";
 
 // Use Cases - Tags
 import { AddTagToItemUseCase } from "@/work-item/application/use-cases/tags/add-tag-to-item.usecase";
@@ -43,6 +44,7 @@ export interface DependencyContainer {
   updateItemUseCase: UpdateItemUseCase;
   deleteItemUseCase: DeleteItemUseCase;
   listItemsUseCase: ListItemsUseCase;
+  gridSearchItemsUseCase: GridSearchItemsUseCase;
 
   // Use Cases - Tags
   addTagToItemUseCase: AddTagToItemUseCase;
@@ -70,6 +72,7 @@ export function createDependencyContainer(): DependencyContainer {
   const updateItemUseCase = new UpdateItemUseCase(itemService);
   const deleteItemUseCase = new DeleteItemUseCase(itemService);
   const listItemsUseCase = new ListItemsUseCase(itemService);
+  const gridSearchItemsUseCase = new GridSearchItemsUseCase(itemRepository);
 
   // Create use cases - Tags
   const addTagToItemUseCase = new AddTagToItemUseCase(
@@ -101,6 +104,7 @@ export function createDependencyContainer(): DependencyContainer {
     updateItemUseCase,
     deleteItemUseCase,
     listItemsUseCase,
+    gridSearchItemsUseCase,
 
     // Use Cases - Tags
     addTagToItemUseCase,

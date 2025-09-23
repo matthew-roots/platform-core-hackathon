@@ -1,15 +1,15 @@
 # Configuration Service
 
-A comprehensive configuration management service built with Encore.ts that provides secure, multi-tenant configuration storage with JSON validation and project-level access control.
+A comprehensive configuration management service built with Encore.ts that provides secure, multi-organization configuration storage with JSON validation and project-level access control.
 
 ## Overview
 
-The Configuration service allows you to store and manage configuration data as JSON objects, scoped to specific projects within your tenant. It provides full CRUD operations with built-in validation, authentication, and authorization.
+The Configuration service allows you to store and manage configuration data as JSON objects, scoped to specific projects within your organization. It provides full CRUD operations with built-in validation, authentication, and authorization.
 
 ## Features
 
 - 🏗️ **Full CRUD Operations** - Create, read, update, delete configurations
-- 🔒 **Multi-tenant Security** - Tenant isolation with project-level access control
+- 🔒 **Multi-organization Security** - Organization isolation with project-level access control
 - ✨ **JSON Validation** - Automatic validation of configuration values
 - 📊 **Pagination** - Efficient listing with pagination support
 - 🗄️ **Soft Delete** - Audit trail with soft delete pattern
@@ -43,7 +43,7 @@ GET /configuration?page=1&projectId=01234567-89ab-cdef-0123-456789abcdef&environ
   "data": [
     {
       "id": "01234567-89ab-cdef-0123-456789abcdef",
-      "tenantId": "01234567-89ab-cdef-0123-456789abcdef",
+      "organizationId": "01234567-89ab-cdef-0123-456789abcdef",
       "projectId": "01234567-89ab-cdef-0123-456789abcdef",
       "name": "api-settings",
       "environmentId": "550e8400-e29b-41d4-a716-446655440000",
@@ -111,7 +111,7 @@ curl -X POST "https://your-api.com/configuration" \
 {
   "data": {
     "id": "01234567-89ab-cdef-0123-456789abcdef",
-    "tenantId": "01234567-89ab-cdef-0123-456789abcdef",
+    "organizationId": "01234567-89ab-cdef-0123-456789abcdef",
     "projectId": "01234567-89ab-cdef-0123-456789abcdef",
     "name": "database-config",
     "environmentId": "550e8400-e29b-41d4-a716-446655440000",
@@ -147,7 +147,7 @@ curl -X GET "https://your-api.com/configuration/01234567-89ab-cdef-0123-456789ab
 {
   "data": {
     "id": "01234567-89ab-cdef-0123-456789abcdef",
-    "tenantId": "01234567-89ab-cdef-0123-456789abcdef",
+    "organizationId": "01234567-89ab-cdef-0123-456789abcdef",
     "projectId": "01234567-89ab-cdef-0123-456789abcdef",
     "name": "database-config",
     "environmentId": "550e8400-e29b-41d4-a716-446655440000",
@@ -215,7 +215,7 @@ curl -X PATCH "https://your-api.com/configuration/01234567-89ab-cdef-0123-456789
 {
   "data": {
     "id": "01234567-89ab-cdef-0123-456789abcdef",
-    "tenantId": "01234567-89ab-cdef-0123-456789abcdef",
+    "organizationId": "01234567-89ab-cdef-0123-456789abcdef",
     "projectId": "01234567-89ab-cdef-0123-456789abcdef",
     "name": "database-config",
     "environmentId": "550e8400-e29b-41d4-a716-446655440000",
@@ -258,15 +258,15 @@ HTTP/1.1 204 No Content
 
 ```typescript
 interface ConfigurationResponseDto {
-  id: string & IsUUID;                    // UUID v7
-  tenantId: tenantId & IsUUID;           // UUID of the tenant
-  projectId: string & IsUUID;            // UUID of the project
-  name: string;                          // Configuration name (max 255 chars)
-  environmentId: string & IsUUID;        // Environment UUID
-  description: string | null;           // Optional description (max 1000 chars)
-  value: Record<string, any>;           // JSON configuration data
-  createdAt: Date;                      // ISO timestamp
-  updatedAt: Date | null;               // ISO timestamp of last update
+  id: string & IsUUID; // UUID v7
+  organizationId: organizationId & IsUUID; // UUID of the organization
+  projectId: string & IsUUID; // UUID of the project
+  name: string; // Configuration name (max 255 chars)
+  environmentId: string & IsUUID; // Environment UUID
+  description: string | null; // Optional description (max 1000 chars)
+  value: Record<string, any>; // JSON configuration data
+  createdAt: Date; // ISO timestamp
+  updatedAt: Date | null; // ISO timestamp of last update
 }
 ```
 
@@ -276,11 +276,11 @@ interface ConfigurationResponseDto {
 
 ```typescript
 interface CreateConfigurationDto {
-  projectId: string & IsUUID;           // Required: Project UUID
+  projectId: string & IsUUID; // Required: Project UUID
   name: string & (MinLen<1> & MaxLen<255>); // Required: Configuration name
-  environmentId: string & IsUUID;       // Required: Environment UUID
-  description?: string & MaxLen<1000>;  // Optional: Description
-  value: Record<string, any>;           // Required: JSON configuration data
+  environmentId: string & IsUUID; // Required: Environment UUID
+  description?: string & MaxLen<1000>; // Optional: Description
+  value: Record<string, any>; // Required: JSON configuration data
 }
 ```
 
@@ -289,8 +289,8 @@ interface CreateConfigurationDto {
 ```typescript
 interface ListConfigurationsDto {
   page?: Query<number & (Min<1> & Max<100>)>; // Optional: Page number
-  projectId?: Query<string & IsUUID>;         // Optional: Filter by project
-  environmentId?: Query<string & IsUUID>;     // Optional: Filter by environment
+  projectId?: Query<string & IsUUID>; // Optional: Filter by project
+  environmentId?: Query<string & IsUUID>; // Optional: Filter by environment
 }
 ```
 
@@ -298,11 +298,11 @@ interface ListConfigurationsDto {
 
 ```typescript
 interface UpdateConfigurationDto {
-  id: string & IsUUID;                  // Required: Configuration ID
+  id: string & IsUUID; // Required: Configuration ID
   name: string & (MinLen<1> & MaxLen<255>); // Required: Configuration name
-  environmentId: string & IsUUID;       // Required: Environment UUID
-  description?: string & MaxLen<1000>;  // Optional: Description
-  value: Record<string, any>;           // Required: JSON configuration data
+  environmentId: string & IsUUID; // Required: Environment UUID
+  description?: string & MaxLen<1000>; // Optional: Description
+  value: Record<string, any>; // Required: JSON configuration data
 }
 ```
 
@@ -345,7 +345,7 @@ All ID fields use `IsUUID` validation with the pattern:
 - Required for creation and updates
 - Must be a valid UUID
 - References the environment record
-- Used to enforce tenant isolation and access control
+- Used to enforce organization isolation and access control
 
 ### Description
 
@@ -365,7 +365,7 @@ All ID fields use `IsUUID` validation with the pattern:
 
 ### Unique Constraint
 
-- Configurations are unique by the combination of: tenant + project + name + environmentId
+- Configurations are unique by the combination of: organization + project + name + environmentId
 - This allows the same configuration name to exist in different environments within the same project
 
 ### Project Access
@@ -386,7 +386,7 @@ All ID fields use `IsUUID` validation with the pattern:
 
 ```json
 {
-  "code": "invalid_argument", 
+  "code": "invalid_argument",
   "message": "Invalid UUID format"
 }
 ```
@@ -434,28 +434,28 @@ All ID fields use `IsUUID` validation with the pattern:
 ```javascript
 // Development environment config
 const devConfig = {
-  "projectId": "my-project-id",
-  "name": "env-development",
-  "environmentId": "123e4567-e89b-12d3-a456-426614174000",
-  "description": "Development environment settings",
-  "value": {
-    "apiUrl": "http://localhost:3000",
-    "debugMode": true,
-    "logLevel": "debug"
-  }
+  projectId: "my-project-id",
+  name: "env-development",
+  environmentId: "123e4567-e89b-12d3-a456-426614174000",
+  description: "Development environment settings",
+  value: {
+    apiUrl: "http://localhost:3000",
+    debugMode: true,
+    logLevel: "debug",
+  },
 };
 
 // Production environment config
 const prodConfig = {
-  "projectId": "my-project-id", 
-  "name": "env-production",
-  "environmentId": "550e8400-e29b-41d4-a716-446655440000",
-  "description": "Production environment settings",
-  "value": {
-    "apiUrl": "https://api.myapp.com",
-    "debugMode": false,
-    "logLevel": "error"
-  }
+  projectId: "my-project-id",
+  name: "env-production",
+  environmentId: "550e8400-e29b-41d4-a716-446655440000",
+  description: "Production environment settings",
+  value: {
+    apiUrl: "https://api.myapp.com",
+    debugMode: false,
+    logLevel: "error",
+  },
 };
 ```
 
@@ -463,16 +463,16 @@ const prodConfig = {
 
 ```javascript
 const featureFlags = {
-  "projectId": "my-project-id",
-  "name": "feature-flags",
-  "environmentId": "456e7890-e12f-34g5-h678-901234567890",
-  "description": "Feature toggle configuration",
-  "value": {
-    "newUserInterface": true,
-    "advancedReporting": false,
-    "betaFeatures": true,
-    "maintenanceMode": false
-  }
+  projectId: "my-project-id",
+  name: "feature-flags",
+  environmentId: "456e7890-e12f-34g5-h678-901234567890",
+  description: "Feature toggle configuration",
+  value: {
+    newUserInterface: true,
+    advancedReporting: false,
+    betaFeatures: true,
+    maintenanceMode: false,
+  },
 };
 ```
 
@@ -480,24 +480,24 @@ const featureFlags = {
 
 ```javascript
 const integrationConfig = {
-  "projectId": "my-project-id",
-  "name": "external-services",
-  "environmentId": "550e8400-e29b-41d4-a716-446655440000",
-  "description": "Third-party service configurations",
-  "value": {
-    "emailService": {
-      "provider": "sendgrid",
-      "rateLimit": 1000,
-      "templates": {
-        "welcome": "template-123",
-        "reset": "template-456"
-      }
+  projectId: "my-project-id",
+  name: "external-services",
+  environmentId: "550e8400-e29b-41d4-a716-446655440000",
+  description: "Third-party service configurations",
+  value: {
+    emailService: {
+      provider: "sendgrid",
+      rateLimit: 1000,
+      templates: {
+        welcome: "template-123",
+        reset: "template-456",
+      },
     },
-    "paymentGateway": {
-      "provider": "stripe",
-      "webhookUrl": "https://api.myapp.com/webhooks/stripe"
-    }
-  }
+    paymentGateway: {
+      provider: "stripe",
+      webhookUrl: "https://api.myapp.com/webhooks/stripe",
+    },
+  },
 };
 ```
 
@@ -506,9 +506,9 @@ const integrationConfig = {
 The configuration service uses the following database table:
 
 ```sql
-CREATE TABLE "tenant"."configurations" (
+CREATE TABLE "organization"."configurations" (
     "id" UUID NOT NULL,
-    "tenant_id" UUID NOT NULL,
+    "organization_id" UUID NOT NULL,
     "project_id" UUID NOT NULL,
     "name" VARCHAR(255) NOT NULL,
     "environmentId" UUID NOT NULL,
@@ -520,17 +520,17 @@ CREATE TABLE "tenant"."configurations" (
     "updated_by" UUID,
     "deleted_at" TIMESTAMPTZ(6),
     "deleted_by" UUID,
-    
-    CONSTRAINT "configurations_pkey" PRIMARY KEY ("tenant_id","id")
+
+    CONSTRAINT "configurations_pkey" PRIMARY KEY ("organization_id","id")
 );
 ```
 
 **Indexes:**
 
-- Primary key: `(tenant_id, id)`
-- Unique constraint: `(tenant_id, project_id, name, environmentId, deleted_at)`
-- Performance index: `(tenant_id, project_id)`
-- Environment filter index: `(tenant_id, project_id, environmentId)`
+- Primary key: `(organization_id, id)`
+- Unique constraint: `(organization_id, project_id, name, environmentId, deleted_at)`
+- Performance index: `(organization_id, project_id)`
+- Environment filter index: `(organization_id, project_id, environmentId)`
 
 ## Development
 

@@ -15,14 +15,17 @@ export class GetTagsForItemUseCase {
   /**
    * Get all tags for an item
    */
-  async execute(itemId: string, tenantId: string): Promise<EmbeddedTag[]> {
+  async execute(
+    itemId: string,
+    organizationId: string,
+  ): Promise<EmbeddedTag[]> {
     // Ensure item exists
-    const item = await this.itemRepository.findById(itemId, tenantId);
+    const item = await this.itemRepository.findById(itemId, organizationId);
     if (!item) {
-      throw new ItemNotFoundError(itemId, tenantId);
+      throw new ItemNotFoundError(itemId, organizationId);
     }
 
     // Get tags using repository
-    return this.tagRepository.getTagsForItem(itemId, tenantId);
+    return this.tagRepository.getTagsForItem(itemId, organizationId);
   }
 }

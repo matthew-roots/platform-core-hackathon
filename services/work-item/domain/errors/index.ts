@@ -20,10 +20,10 @@ export abstract class DomainError extends Error {
 export class ItemNotFoundError extends DomainError {
   constructor(
     public readonly itemId: string,
-    public readonly tenantId?: string,
+    public readonly organizationId?: string,
   ) {
     super(
-      `Item with ID ${itemId} not found${tenantId ? ` in tenant ${tenantId}` : ""}`,
+      `Item with ID ${itemId} not found${organizationId ? ` in organization ${organizationId}` : ""}`,
     );
   }
 }

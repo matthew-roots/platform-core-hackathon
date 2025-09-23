@@ -27,10 +27,6 @@ vi.mock("encore.dev/log", () => ({
   },
 }));
 
-vi.mock("encore.dev/config", () => ({
-  secret: vi.fn((name) => () => `mock-${name}`),
-}));
-
 vi.mock("~encore/auth", () => ({
   getAuthData: vi.fn(() => authData),
 }));

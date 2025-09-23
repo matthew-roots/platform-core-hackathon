@@ -1,8 +1,8 @@
 import { IsURL, MinLen } from "encore.dev/validate";
-import { CreateDtoWithTenantId } from "@/types/service-interfaces";
+import { CreateDtoWithOrganizationId } from "@/types/service-interfaces";
 
-export interface CreateIdentityProviderDto extends CreateDtoWithTenantId {
-  // tenantId is already defined in CreateDtoWithTenantId
+export interface CreateIdentityProviderDto extends CreateDtoWithOrganizationId {
+  // organizationId is already defined in CreateDtoWithOrganizationId
   name: string & MinLen<1>;
   domainHint: string & MinLen<1>;
   hostnames: (string & IsURL)[];

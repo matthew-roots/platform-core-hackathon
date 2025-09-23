@@ -7,7 +7,7 @@ Table item {
   createdAt DateTime [default: `now()`, not null]
   updatedAt DateTime [not null]
   deletedAt DateTime
-  tenantId String [not null]
+  organizationId String [not null]
   displayId BigInt
   projectId String [not null]
   automationId String [not null]
@@ -26,7 +26,7 @@ Table item {
   Documents documents [not null]
 
   indexes {
-    (tenantId, id) [pk]
+    (organizationId, id) [pk]
   }
 }
 
@@ -41,7 +41,7 @@ Table tags {
   createdAt DateTime [default: `now()`, not null]
   updatedAt DateTime [not null]
   deletedAt DateTime
-  tenantId String [not null]
+  organizationId String [not null]
   value String [not null]
   itemId String [not null]
   item item [not null]
@@ -56,17 +56,17 @@ Table documents {
   documentId String [not null]
   createdAt DateTime [default: `now()`, not null]
   updatedAt DateTime [not null]
-  tenantId String [not null]
+  organizationId String [not null]
   itemId String [not null]
   item item [not null]
 
   indexes {
-    (tenantId, id) [pk]
+    (organizationId, id) [pk]
   }
 }
 
 Ref: item.statusId > Status.id
 
-Ref: tags.(tenantId, itemId) > item.(tenantId, id)
+Ref: tags.(organizationId, itemId) > item.(organizationId, id)
 
-Ref: documents.(tenantId, itemId) > item.(tenantId, id)
+Ref: documents.(organizationId, itemId) > item.(organizationId, id)

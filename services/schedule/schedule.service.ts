@@ -24,11 +24,11 @@ const notDeleted = {
 
 export const scheduleService: ScheduleService<ScheduleResponseDto> = {
   findMany: async (
-    tenantId,
+    organizationId,
     { page = 1, flowId, isActive }: ListSchedulesDto,
   ) => {
     const where: ScheduleWhereInput = {
-      tenantId,
+      organizationId,
       ...notDeleted,
     };
 
@@ -42,7 +42,7 @@ export const scheduleService: ScheduleService<ScheduleResponseDto> = {
 
     log.info("Schedule findMany query", {
       where,
-      tenantId,
+      organizationId,
       page,
     });
 
@@ -64,7 +64,7 @@ export const scheduleService: ScheduleService<ScheduleResponseDto> = {
       total,
       rawData: data.map((d) => ({
         id: d.id,
-        tenantId: d.tenantId,
+        organizationId: d.organizationId,
         flowId: d.flowId,
       })),
     });
@@ -75,11 +75,11 @@ export const scheduleService: ScheduleService<ScheduleResponseDto> = {
     };
   },
 
-  findById: async (tenantId, id) => {
+  findById: async (organizationId, id) => {
     const schedule = await prisma.schedule.findFirst({
       where: {
         id,
-        tenantId,
+        organizationId,
         ...notDeleted,
       },
     });
@@ -91,12 +91,12 @@ export const scheduleService: ScheduleService<ScheduleResponseDto> = {
     return mapToResponseDto(schedule);
   },
 
-  create: async (tenantId, data: CreateScheduleDto) => {
+  create: async (organizationId, data: CreateScheduleDto) => {
     const authData = getAuthDataOrThrow();
 
     // Note: Types will be updated after Prisma client regeneration
     const createData = {
-      tenantId: tenantId, // Direct field assignment (no relation due to cross-schema limitation)
+      organizationId: organizationId, // Direct field assignment (no relation due to cross-schema limitation)
       flowId: data.flowId,
       // Default to inactive, require explicit activation
       isActive: data.isActive ?? false,
@@ -116,7 +116,7 @@ export const scheduleService: ScheduleService<ScheduleResponseDto> = {
         try {
           const temporalScheduleId =
             await TemporalScheduleService.createSchedule(
-              tenantId,
+              organizationId,
               schedule.id,
               data.configuration,
             );
@@ -125,7 +125,7 @@ export const scheduleService: ScheduleService<ScheduleResponseDto> = {
           const updatedSchedule = await tx.schedule.update({
             where: {
               scheduleId: {
-                tenantId: tenantId,
+                organizationId: organizationId,
                 id: schedule.id,
               },
             },
@@ -134,7 +134,7 @@ export const scheduleService: ScheduleService<ScheduleResponseDto> = {
 
           log.info("Schedule created in both database and Temporal", {
             scheduleId: schedule.id,
-            tenantId,
+            organizationId,
             temporalScheduleId,
           });
 
@@ -144,7 +144,7 @@ export const scheduleService: ScheduleService<ScheduleResponseDto> = {
             "Failed to create schedule in Temporal, rolling back database transaction",
             {
               scheduleId: schedule.id,
-              tenantId,
+              organizationId,
               temporalError:
                 temporalError instanceof Error
                   ? temporalError.message
@@ -162,7 +162,7 @@ export const scheduleService: ScheduleService<ScheduleResponseDto> = {
           "Schedule created in database only (inactive or no configuration)",
           {
             scheduleId: schedule.id,
-            tenantId,
+            organizationId,
           },
         );
 
@@ -171,13 +171,13 @@ export const scheduleService: ScheduleService<ScheduleResponseDto> = {
     });
   },
 
-  update: async (tenantId, id, data: Omit<UpdateScheduleDto, "id">) => {
+  update: async (organizationId, id, data: Omit<UpdateScheduleDto, "id">) => {
     const authData = getAuthDataOrThrow();
 
     const existingSchedule = await prisma.schedule.findFirst({
       where: {
         id,
-        tenantId,
+        organizationId,
         ...notDeleted,
       },
     });
@@ -201,7 +201,7 @@ export const scheduleService: ScheduleService<ScheduleResponseDto> = {
       const schedule = await tx.schedule.update({
         where: {
           scheduleId: {
-            tenantId: tenantId,
+            organizationId: organizationId,
             id: id,
           },
         },
@@ -217,31 +217,31 @@ export const scheduleService: ScheduleService<ScheduleResponseDto> = {
         if (wasActive && !isNowActive) {
           // Schedule was deactivated - pause in Temporal
           await TemporalScheduleService.pauseSchedule(
-            tenantId,
+            organizationId,
             id,
             "Schedule deactivated",
           );
           log.info("Schedule paused in Temporal due to deactivation", {
             scheduleId: id,
-            tenantId,
+            organizationId,
           });
         } else if (!wasActive && isNowActive && newConfiguration) {
           // Schedule was activated - try unpause first, create if needed
           try {
             await TemporalScheduleService.unpauseSchedule(
-              tenantId,
+              organizationId,
               id,
               "Schedule reactivated",
             );
             log.info("Schedule unpaused in Temporal due to reactivation", {
               scheduleId: id,
-              tenantId,
+              organizationId,
             });
           } catch (unpauseError) {
             // If unpause failed, try to create the schedule
             const temporalScheduleId =
               await TemporalScheduleService.createSchedule(
-                tenantId,
+                organizationId,
                 id,
                 newConfiguration,
               );
@@ -251,7 +251,7 @@ export const scheduleService: ScheduleService<ScheduleResponseDto> = {
               await tx.schedule.update({
                 where: {
                   scheduleId: {
-                    tenantId: tenantId,
+                    organizationId: organizationId,
                     id: id,
                   },
                 },
@@ -261,7 +261,7 @@ export const scheduleService: ScheduleService<ScheduleResponseDto> = {
 
             log.info("Schedule created in Temporal due to activation", {
               scheduleId: id,
-              tenantId,
+              organizationId,
               temporalScheduleId,
             });
           }
@@ -269,19 +269,19 @@ export const scheduleService: ScheduleService<ScheduleResponseDto> = {
           // Schedule is active and configuration might have changed - try update first, create if needed
           try {
             await TemporalScheduleService.updateSchedule(
-              tenantId,
+              organizationId,
               id,
               newConfiguration,
             );
             log.info("Schedule updated in Temporal", {
               scheduleId: id,
-              tenantId,
+              organizationId,
             });
           } catch (updateError) {
             // If update failed, try to create the schedule
             const temporalScheduleId =
               await TemporalScheduleService.createSchedule(
-                tenantId,
+                organizationId,
                 id,
                 newConfiguration,
               );
@@ -291,7 +291,7 @@ export const scheduleService: ScheduleService<ScheduleResponseDto> = {
               await tx.schedule.update({
                 where: {
                   scheduleId: {
-                    tenantId: tenantId,
+                    organizationId: organizationId,
                     id: id,
                   },
                 },
@@ -301,20 +301,20 @@ export const scheduleService: ScheduleService<ScheduleResponseDto> = {
 
             log.info("Schedule created in Temporal (was missing)", {
               scheduleId: id,
-              tenantId,
+              organizationId,
               temporalScheduleId,
             });
           }
         }
 
-        log.info("Schedule updated", { scheduleId: schedule.id, tenantId });
+        log.info("Schedule updated", { scheduleId: schedule.id, organizationId });
         return mapToResponseDto(schedule);
       } catch (temporalError) {
         log.error(
           "Failed to sync schedule with Temporal, rolling back database transaction",
           {
             scheduleId: id,
-            tenantId,
+            organizationId,
             temporalError:
               temporalError instanceof Error
                 ? temporalError.message
@@ -330,13 +330,13 @@ export const scheduleService: ScheduleService<ScheduleResponseDto> = {
     });
   },
 
-  delete: async (tenantId, id) => {
+  delete: async (organizationId, id) => {
     const authData = getAuthDataOrThrow();
 
     const existingSchedule = await prisma.schedule.findFirst({
       where: {
         id,
-        tenantId,
+        organizationId,
         ...notDeleted,
       },
     });
@@ -352,7 +352,7 @@ export const scheduleService: ScheduleService<ScheduleResponseDto> = {
         const deletedSchedule = await tx.schedule.update({
           where: {
             scheduleId: {
-              tenantId: tenantId,
+              organizationId: organizationId,
               id: id,
             },
           },
@@ -363,10 +363,10 @@ export const scheduleService: ScheduleService<ScheduleResponseDto> = {
         });
 
         // Delete from Temporal - REQUIRED
-        await TemporalScheduleService.deleteSchedule(tenantId, id);
+        await TemporalScheduleService.deleteSchedule(organizationId, id);
         log.info("Schedule deleted from both database and Temporal", {
           scheduleId: id,
-          tenantId,
+          organizationId,
         });
 
         return mapToResponseDto(deletedSchedule);
@@ -375,7 +375,7 @@ export const scheduleService: ScheduleService<ScheduleResponseDto> = {
           "Failed to delete schedule from Temporal, rolling back database transaction",
           {
             scheduleId: id,
-            tenantId,
+            organizationId,
             temporalError:
               temporalError instanceof Error
                 ? temporalError.message
@@ -391,13 +391,13 @@ export const scheduleService: ScheduleService<ScheduleResponseDto> = {
     });
   },
 
-  pause: async (tenantId, id) => {
+  pause: async (organizationId, id) => {
     const authData = getAuthDataOrThrow();
 
     const schedule = await prisma.schedule.findFirst({
       where: {
         id,
-        tenantId,
+        organizationId,
         ...notDeleted,
       },
     });
@@ -413,7 +413,7 @@ export const scheduleService: ScheduleService<ScheduleResponseDto> = {
         await tx.schedule.update({
           where: {
             scheduleId: {
-              tenantId: tenantId,
+              organizationId: organizationId,
               id: id,
             },
           },
@@ -425,14 +425,14 @@ export const scheduleService: ScheduleService<ScheduleResponseDto> = {
 
         // Pause in Temporal - REQUIRED
         await TemporalScheduleService.pauseSchedule(
-          tenantId,
+          organizationId,
           id,
           "Schedule paused via API",
         );
 
         log.info("Schedule paused in both database and Temporal", {
           scheduleId: id,
-          tenantId,
+          organizationId,
         });
 
         return true;
@@ -441,7 +441,7 @@ export const scheduleService: ScheduleService<ScheduleResponseDto> = {
           "Failed to pause schedule in Temporal, rolling back database transaction",
           {
             scheduleId: id,
-            tenantId,
+            organizationId,
             temporalError:
               temporalError instanceof Error
                 ? temporalError.message
@@ -457,13 +457,13 @@ export const scheduleService: ScheduleService<ScheduleResponseDto> = {
     });
   },
 
-  unpause: async (tenantId, id) => {
+  unpause: async (organizationId, id) => {
     const authData = getAuthDataOrThrow();
 
     const schedule = await prisma.schedule.findFirst({
       where: {
         id,
-        tenantId,
+        organizationId,
         ...notDeleted,
       },
     });
@@ -479,7 +479,7 @@ export const scheduleService: ScheduleService<ScheduleResponseDto> = {
         await tx.schedule.update({
           where: {
             scheduleId: {
-              tenantId: tenantId,
+              organizationId: organizationId,
               id: id,
             },
           },
@@ -493,13 +493,13 @@ export const scheduleService: ScheduleService<ScheduleResponseDto> = {
         // Try to unpause directly first
         try {
           await TemporalScheduleService.unpauseSchedule(
-            tenantId,
+            organizationId,
             id,
             "Schedule unpaused via API",
           );
           log.info("Schedule unpaused in both database and Temporal", {
             scheduleId: id,
-            tenantId,
+            organizationId,
           });
         } catch (unpauseError: any) {
           // If unpause failed, it might be because the schedule doesn't exist
@@ -507,7 +507,7 @@ export const scheduleService: ScheduleService<ScheduleResponseDto> = {
           if (schedule.configuration) {
             const temporalScheduleId =
               await TemporalScheduleService.createSchedule(
-                tenantId,
+                organizationId,
                 id,
                 schedule.configuration as unknown as ScheduleConfiguration,
               );
@@ -517,7 +517,7 @@ export const scheduleService: ScheduleService<ScheduleResponseDto> = {
               await tx.schedule.update({
                 where: {
                   scheduleId: {
-                    tenantId: tenantId,
+                    organizationId: organizationId,
                     id: id,
                   },
                 },
@@ -529,7 +529,7 @@ export const scheduleService: ScheduleService<ScheduleResponseDto> = {
               "Schedule created in Temporal during unpause (was missing)",
               {
                 scheduleId: id,
-                tenantId,
+                organizationId,
                 temporalScheduleId,
               },
             );
@@ -538,7 +538,7 @@ export const scheduleService: ScheduleService<ScheduleResponseDto> = {
               "Failed to unpause schedule in Temporal and no configuration available for recreation",
               {
                 scheduleId: id,
-                tenantId,
+                organizationId,
                 error: unpauseError.message,
               },
             );
@@ -552,7 +552,7 @@ export const scheduleService: ScheduleService<ScheduleResponseDto> = {
           "Failed to unpause schedule, rolling back database transaction",
           {
             scheduleId: id,
-            tenantId,
+            organizationId,
             temporalError:
               temporalError instanceof Error
                 ? temporalError.message
@@ -568,11 +568,11 @@ export const scheduleService: ScheduleService<ScheduleResponseDto> = {
     });
   },
 
-  trigger: async (tenantId, id) => {
+  trigger: async (organizationId, id) => {
     const schedule = await prisma.schedule.findFirst({
       where: {
         id,
-        tenantId,
+        organizationId,
         ...notDeleted,
       },
     });
@@ -582,17 +582,17 @@ export const scheduleService: ScheduleService<ScheduleResponseDto> = {
     }
 
     // Trigger in Temporal - REQUIRED
-    await TemporalScheduleService.triggerSchedule(tenantId, id);
-    log.info("Schedule triggered in Temporal", { scheduleId: id, tenantId });
+    await TemporalScheduleService.triggerSchedule(organizationId, id);
+    log.info("Schedule triggered in Temporal", { scheduleId: id, organizationId });
 
     return true;
   },
 
-  sync: async (tenantId, id) => {
+  sync: async (organizationId, id) => {
     const schedule = await prisma.schedule.findFirst({
       where: {
         id,
-        tenantId,
+        organizationId,
         ...notDeleted,
       },
     });
@@ -603,7 +603,7 @@ export const scheduleService: ScheduleService<ScheduleResponseDto> = {
 
     // Sync state between DB and Temporal
     const syncResult = await TemporalScheduleService.syncScheduleState(
-      tenantId,
+      organizationId,
       id,
       schedule.isActive,
       schedule.configuration as unknown as ScheduleConfiguration,
@@ -611,7 +611,7 @@ export const scheduleService: ScheduleService<ScheduleResponseDto> = {
 
     log.info("Schedule state synchronized", {
       scheduleId: id,
-      tenantId,
+      organizationId,
       syncResult,
     });
 
@@ -622,7 +622,7 @@ export const scheduleService: ScheduleService<ScheduleResponseDto> = {
 function mapToResponseDto(schedule: any): ScheduleResponseDto {
   return {
     id: schedule.id,
-    tenantId: schedule.tenantId,
+    organizationId: schedule.organizationId,
     flowId: schedule.flowId,
     isActive: schedule.isActive,
     temporalName: schedule.temporalName,

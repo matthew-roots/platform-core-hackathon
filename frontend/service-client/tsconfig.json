@@ -30,7 +30,7 @@
     "../../services/work-item/app.ts",
     "../../services/identity/routes/*.ts",
     "../../services/permissions/routes/*.ts",
-    "../../services/tenant/routes/*.ts",
+    "../../services/organization/routes/*.ts",
     "../../services/work-item/infrastructure/controllers/*.ts"
   ],
   "exclude": ["node_modules"]

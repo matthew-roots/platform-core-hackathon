@@ -12,10 +12,10 @@ export class DeleteItemUseCase {
   /**
    * Execute the use case
    */
-  async execute(id: string, tenantId: string): Promise<void> {
-    log.info("DELETE USE CASE CALLED", { id, tenantId });
+  async execute(id: string, organizationId: string): Promise<void> {
+    log.info("DELETE USE CASE CALLED", { id, organizationId });
     try {
-      await this.itemService.deleteItem(id, tenantId);
+      await this.itemService.deleteItem(id, organizationId);
       log.info("DELETE USE CASE SUCCESS", { id });
     } catch (error) {
       // Log the original error for debugging

@@ -168,14 +168,14 @@ console.log(resp.message); // "Hello World!"
     <example_structure name="trello_clone">
     /my-trello-clone
     ├── encore.app
-    ├── trello/             // system
+    ├── trello/            // system
     │   ├── board/         // service
     │   └── card/          // service
     ├── premium/           // system
     │   ├── payment/       // service
     │   └── subscription/  // service
     └── usr/               // system
-        ├── org/           // service
+        ├── organization/  // service
         └── user/          // service
     </example_structure>
   </pattern>

@@ -1,5 +1,6 @@
 import { PrismaClient } from "./client/client";
 import log from "encore.dev/log";
+import { faker } from "@faker-js/faker";
 import {
   createSeedConfig,
   getCurrentEnvironment,
@@ -7,13 +8,15 @@ import {
   PermissionSeeder,
   RoleSeeder,
   UserSeeder,
-  TenantSeeder,
+  OrganizationSeeder,
   ProjectSeeder,
   ApiKeySeeder,
-  UserTenantSeeder,
+  UserOrganizationSeeder,
   WorkItemSeeder,
-  OrgSeeder,
   WorkspaceSeeder,
+  ItemReviewSeeder,
+  DocumentSeeder,
+  FieldExtractionSeeder,
 } from "./seeders";
 
 export class SeedOrchestrator {
@@ -58,63 +61,127 @@ export class SeedOrchestrator {
       await userSeeder.run();
       const allUsers = userSeeder.getUsers(); // Get all users including base ones
 
-      // 4. Organizations (independent entities)
-      const orgSeeder = new OrgSeeder(this.prisma, config);
-      const { base: baseOrgs, test: testOrgs } = await orgSeeder.run();
-      const allOrgs = [...baseOrgs, ...testOrgs];
+      // 4. Organizations (needed for organization-specific data)
+      const organizationSeeder = new OrganizationSeeder(this.prisma, config);
+      const { base: baseOrganizations, test: organizations } = await organizationSeeder.run();
+      const allOrganizations = [...baseOrganizations, ...organizations];
 
       // 5. Workspaces (depend on organizations)
       const workspaceSeeder = new WorkspaceSeeder(this.prisma, config);
-      workspaceSeeder.setOrgs(allOrgs);
+      workspaceSeeder.setOrganizations(organizations);
       const { base: baseWorkspaces, test: testWorkspaces } = await workspaceSeeder.run();
       const allWorkspaces = [...baseWorkspaces, ...testWorkspaces];
 
-      // 6. Tenants (needed for tenant-specific data)
-      const tenantSeeder = new TenantSeeder(this.prisma, config);
-      const { test: tenants } = await tenantSeeder.run();
-
-      // 7. Roles (needs permissions and tenants)
+      // 6. Roles (needs permissions and organizations)
       const roleSeeder = new RoleSeeder(this.prisma, config);
       roleSeeder.setPermissions(permissions);
-      roleSeeder.setTenants(tenants);
+      roleSeeder.setOrganizations(organizations);
       const { base: baseRoles, test: testRoles } = await roleSeeder.run();
       const allRoles = [...baseRoles, ...testRoles];
 
-      // 8. Projects (needs tenants)
+      // 7. Projects (needs organizations)
       const projectSeeder = new ProjectSeeder(this.prisma, config);
-      projectSeeder.setTenants(tenants);
+      projectSeeder.setOrganizations(organizations);
       projectSeeder.setUsers(allUsers);
       const { test: projects } = await projectSeeder.run();
 
-      // 9. API Keys (needs tenants, projects, and permissions)
+      // 8. API Keys (needs organizations, projects, and permissions)
       const apiKeySeeder = new ApiKeySeeder(this.prisma, config);
-      apiKeySeeder.setTenants(tenants);
+      apiKeySeeder.setOrganizations(organizations);
       apiKeySeeder.setProjects(projects);
       apiKeySeeder.setPermissions(permissions);
       const { test: apiKeys } = await apiKeySeeder.run();
 
-      // 10. User-Tenant relationships (needs users, tenants, permissions, and roles)
-      const userTenantSeeder = new UserTenantSeeder(this.prisma, config);
-      userTenantSeeder.setUsers(allUsers);
-      userTenantSeeder.setTenants(tenants);
-      userTenantSeeder.setPermissions(permissions);
-      userTenantSeeder.setRoles(allRoles);
-      const { test: userTenantRelations } = await userTenantSeeder.run();
+      // 9. User-Organization relationships (needs users, organizations, permissions, and roles)
+      const userOrganizationSeeder = new UserOrganizationSeeder(
+        this.prisma,
+        config,
+      );
+      userOrganizationSeeder.setUsers(allUsers);
+      userOrganizationSeeder.setOrganizations(organizations);
+      userOrganizationSeeder.setPermissions(permissions);
+      userOrganizationSeeder.setRoles(allRoles);
+      const { test: userOrganizationRelations } =
 
-      // 9. Work Items (needs all PostgreSQL data to be seeded first)
+        await userOrganizationSeeder.run();
+
+      // 10. Documents (needs workspaces)
+      const documentSeeder = new DocumentSeeder(this.prisma, config);
+      documentSeeder.setWorkspaces(allWorkspaces);
+      const { base: baseDocuments, test: testDocuments } = await documentSeeder.run();
+      const allDocuments = [...baseDocuments, ...testDocuments];
+      const allDocumentVersions = documentSeeder.getDocumentVersions();
+
+      // 11. Work Items (needs all PostgreSQL data to be seeded first)
       const workItemSeeder = new WorkItemSeeder(this.prisma, config);
-      workItemSeeder.setTenants(tenants);
+      workItemSeeder.setOrganizations(organizations);
       workItemSeeder.setProjects(projects);
       workItemSeeder.setUsers(allUsers);
-      workItemSeeder.setOrgs(allOrgs);
       workItemSeeder.setWorkspaces(allWorkspaces);
       const { base: baseWorkItemData, test: testWorkItems } =
         await workItemSeeder.run();
       const workItemData = [...baseWorkItemData, ...testWorkItems];
 
+      // 12. Item Reviews (needs items and files)
+      const itemReviewSeeder = new ItemReviewSeeder(this.prisma, config);
+      itemReviewSeeder.setItems(workItemData); // Pass items to create reviews for
+      // Get files created by work item seeder
+      const files = await this.prisma.file.findMany({ take: 20 });
+      itemReviewSeeder.setFiles(files);
+      const { base: baseItemReviews, test: testItemReviews } = await itemReviewSeeder.run();
+      const allItemReviews = [...baseItemReviews, ...testItemReviews];
+
+      // 13. Field Extractions (needs item reviews)
+      const fieldExtractionSeeder = new FieldExtractionSeeder(this.prisma, config);
+      fieldExtractionSeeder.setItemReviews(allItemReviews);
+      const { base: baseFieldExtractions, test: testFieldExtractions } = await fieldExtractionSeeder.run();
+      const allFieldExtractions = [...baseFieldExtractions, ...testFieldExtractions];
+      const allFieldVersions = fieldExtractionSeeder.getFieldVersions();
+
+      // 14. Optionally link some items to document versions and field versions
+      if (config.generateTestData && workItemData.length > 0) {
+        // Link some items to document versions
+        if (allDocumentVersions.length > 0) {
+          const itemsToUpdate = faker.helpers.arrayElements(workItemData, Math.min(5, workItemData.length));
+          for (let i = 0; i < itemsToUpdate.length && i < allDocumentVersions.length; i++) {
+            await this.prisma.item.update({
+              where: {
+                itemId: {
+                  organizationId: itemsToUpdate[i].organizationId,
+                  id: itemsToUpdate[i].id,
+                },
+              },
+              data: {
+                documentVersionId: allDocumentVersions[i].id,
+                agentSummary: faker.lorem.paragraph(),
+                agentProcessingTime: faker.number.int({ min: 500, max: 5000 }),
+              },
+            });
+          }
+        }
+
+        // Link some other items to field versions
+        if (allFieldVersions.length > 0) {
+          const itemsToUpdate = faker.helpers.arrayElements(workItemData, Math.min(5, workItemData.length));
+          for (let i = 0; i < itemsToUpdate.length && i < allFieldVersions.length; i++) {
+            await this.prisma.item.update({
+              where: {
+                itemId: {
+                  organizationId: itemsToUpdate[i].organizationId,
+                  id: itemsToUpdate[i].id,
+                },
+              },
+              data: {
+                fieldVersionId: allFieldVersions[i].id,
+              },
+            });
+          }
+        }
+      }
+
       // Log test data for API testing
-      if (tenants.length > 0 && projects.length > 0 && allUsers.length > 0 && allOrgs.length > 0) {
-        await this.logTestDataTable(tenants, projects, allUsers, allOrgs, apiKeys);
+      if (organizations.length > 0 && projects.length > 0 && allUsers.length > 0 && allOrganizations.length > 0) {
+        await this.logTestDataTable(organizations, projects, allUsers, apiKeys);
       }
 
       // Summary
@@ -124,14 +191,18 @@ export class SeedOrchestrator {
           identityProviders: allProviders.length,
           permissions: permissions.length,
           users: allUsers.length,
-          orgs: allOrgs.length,
+          organizations: organizations.length,
           workspaces: allWorkspaces.length,
-          tenants: tenants.length,
           roles: allRoles.length,
           projects: projects.length,
           apiKeys: apiKeys.length,
-          userTenantRelations: userTenantRelations.length,
+          userOrganizationRelations: userOrganizationRelations.length,
+          documents: allDocuments.length,
+          documentVersions: allDocumentVersions.length,
           workItems: workItemData.length,
+          itemReviews: allItemReviews.length,
+          fieldExtractions: allFieldExtractions.length,
+          fieldVersions: allFieldVersions.length,
         },
       });
       if (apiKeys.length > 0) {
@@ -151,7 +222,16 @@ export class SeedOrchestrator {
 
     try {
       // Delete in reverse dependency order
-      // Work item related tables first
+      // Field extraction related tables first
+      await this.prisma.fieldVersion.deleteMany({});
+      await this.prisma.fieldExtraction.deleteMany({});
+      await this.prisma.itemReview.deleteMany({});
+
+      // Document related tables
+      await this.prisma.documentVersion.deleteMany({});
+      await this.prisma.document.deleteMany({});
+
+      // Work item related tables
       await this.prisma.itemTag.deleteMany({});
       await this.prisma.item.deleteMany({});
       await this.prisma.projectCounter.deleteMany({});
@@ -159,15 +239,14 @@ export class SeedOrchestrator {
       // Then core tables
       await this.prisma.file.deleteMany({});
       await this.prisma.workspace.deleteMany({});
-      await this.prisma.org.deleteMany({});
-      await this.prisma.userTenantRole.deleteMany({});
-      await this.prisma.userTenantPermission.deleteMany({});
+      await this.prisma.userOrganizationRole.deleteMany({});
+      await this.prisma.userOrganizationPermission.deleteMany({});
       await this.prisma.projectUser.deleteMany({});
       await this.prisma.apiKey.deleteMany({});
       await this.prisma.project.deleteMany({});
       await this.prisma.rolePermissions.deleteMany({});
       await this.prisma.role.deleteMany({});
-      await this.prisma.tenant.deleteMany({});
+      await this.prisma.organization.deleteMany({});
       await this.prisma.userIdentity.deleteMany({});
       await this.prisma.user.deleteMany({});
       await this.prisma.permission.deleteMany({});
@@ -192,10 +271,9 @@ export class SeedOrchestrator {
    * Log test data table for easy API testing
    */
   private async logTestDataTable(
-    tenants: any[],
+    organizations: any[],
     projects: any[],
     users: any[],
-    orgs: any[],
     apiKeys: any[]
   ): Promise<void> {
     console.log("\n╔═══════════════════════════════════════════════════════╗");
@@ -203,13 +281,9 @@ export class SeedOrchestrator {
     console.log("╚═══════════════════════════════════════════════════════╝");
     console.log("═".repeat(80));
 
-    console.log(`\nSample Tenant:`);
-    console.log(`  ID:   ${tenants[0].id}`);
-    console.log(`  Name: ${tenants[0].name}`);
-
     console.log(`\nSample Organization:`);
-    console.log(`  ID:   ${orgs[0].id}`);
-    console.log(`  Name: ${orgs[0].name}`);
+    console.log(`  ID:   ${organizations[0].id}`);
+    console.log(`  Name: ${organizations[0].name}`);
 
     console.log(`\nSample User:`);
     console.log(`  ID:   ${users[0].id}`);
@@ -218,12 +292,11 @@ export class SeedOrchestrator {
     console.log(`\nSample Project:`);
     console.log(`  ID:        ${projects[0].id}`);
     console.log(`  Name:      ${projects[0].name}`);
-    console.log(`  Tenant ID: ${projects[0].tenantId}`);
+    console.log(`  Organization ID: ${projects[0].organizationId}`);
 
     console.log("\n" + "═".repeat(80));
     console.log("Copy these values for your API test script:\n");
-    console.log(`TENANT_ID="${tenants[0].id}"`);
-    console.log(`ORG_ID="${orgs[0].id}"`);
+    console.log(`ORGANIZATION_ID="${organizations[0].id}"`);
     console.log(`USER_ID="${users[0].id}"`);
     console.log(`PROJECT_ID="${projects[0].id}"`);
     console.log("# API Key will be shown in the detailed API keys table below");

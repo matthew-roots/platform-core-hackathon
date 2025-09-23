@@ -8,7 +8,7 @@ import { ItemStatus } from "@/db/client/enums";
 
 export interface CreateItemRequestDto {
   projectId: string & IsUUID;
-  orgId: string & IsUUID;
+  organizationId: string & IsUUID;
   assignedTo?: string & IsUUID;
   assignedBy?: string & IsUUID;
   status: ItemStatus;
@@ -24,7 +24,7 @@ export interface UpdateItemRequestDto {
 }
 
 export interface GetItemsRequestDto {
-  tenantId: string & IsUUID;
+  organizationId: string & IsUUID;
   projectId: string & IsUUID;
   status?: ItemStatus;
   assignedTo?: string & IsUUID;
@@ -40,8 +40,7 @@ export interface AssignItemRequestDto {
 // Response DTOs
 export interface ItemResponseDto {
   id: string & IsUUID;
-  tenantId: string & IsUUID;
-  orgId: string & IsUUID;
+  organizationId: string & IsUUID;
   displayId?: number;
   projectId: string & IsUUID;
   assignedTo: string & IsUUID;

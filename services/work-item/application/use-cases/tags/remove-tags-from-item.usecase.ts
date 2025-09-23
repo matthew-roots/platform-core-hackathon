@@ -17,16 +17,20 @@ export class RemoveTagsFromItemUseCase {
    */
   async execute(
     itemId: string,
-    tenantId: string,
+    organizationId: string,
     tagIds: string[],
   ): Promise<EmbeddedTag[]> {
     // Ensure item exists
-    const item = await this.itemRepository.findById(itemId, tenantId);
+    const item = await this.itemRepository.findById(itemId, organizationId);
     if (!item) {
-      throw new ItemNotFoundError(itemId, tenantId);
+      throw new ItemNotFoundError(itemId, organizationId);
     }
 
     // Remove tags using repository
-    return this.tagRepository.removeTagsFromItem(itemId, tenantId, tagIds);
+    return this.tagRepository.removeTagsFromItem(
+      itemId,
+      organizationId,
+      tagIds,
+    );
   }
 }

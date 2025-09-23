@@ -1,5 +1,8 @@
 import { beforeAll, afterAll, describe, expect, test } from "vitest";
-import { createTestTenant, deleteTestTenant } from "!tests/data/tenant";
+import {
+  createTestOrganization,
+  deleteTestOrganization,
+} from "!tests/data/organization";
 import {
   createTestIdentityProvider,
   deleteTestIdentityProvider,
@@ -9,19 +12,19 @@ import { mockAuthDataWithOverrides } from "!tests/utils/mock-auth-data-with-over
 import { findDomainHintByUserEmail } from "./domain-hint.routes";
 
 describe("Domain Hint", () => {
-  let tenantId: string = "";
+  let organizationId: string = "";
   let testIdentityProviderId: string = "";
   let testDomain: string = "";
   let testEmail: string = "";
 
   beforeAll(async () => {
-    const tenant = await createTestTenant({
-      name: `Test Tenant for Domain Hint Routes Tests ${Date.now()}`,
+    const organization = await createTestOrganization({
+      name: `Test Organization for Domain Hint Routes Tests ${Date.now()}`,
     });
-    tenantId = tenant.id;
+    organizationId = organization.id;
 
     await mockAuthDataWithOverrides({
-      tenantId,
+      organizationId,
     });
   });
 
@@ -29,15 +32,15 @@ describe("Domain Hint", () => {
     if (testIdentityProviderId) {
       await deleteTestIdentityProvider(testIdentityProviderId);
     }
-    if (tenantId) {
-      await deleteTestTenant(tenantId);
+    if (organizationId) {
+      await deleteTestOrganization(organizationId);
     }
   });
 
   test("findDomainHintByUserEmail should return domain hint for valid email domain", async () => {
     // Create a test identity provider with specific domain
     testDomain = "example-test-domain.com";
-    const identityProvider = await createTestIdentityProvider(tenantId, {
+    const identityProvider = await createTestIdentityProvider(organizationId, {
       name: `Test Provider for ${testDomain}`,
       domainHint: "example-test-domain-hint",
       hostnames: [testDomain],
@@ -121,11 +124,14 @@ describe("Domain Hint", () => {
   test("findDomainHintByUserEmail should work with multiple identity providers for same domain", async () => {
     // Create another identity provider with a DIFFERENT domain (since hostnames must be unique)
     const secondDomain = "second-test-domain.com";
-    const secondIdentityProvider = await createTestIdentityProvider(tenantId, {
-      name: `Test Provider for ${secondDomain}`,
-      domainHint: "second-test-domain-hint",
-      hostnames: [secondDomain],
-    });
+    const secondIdentityProvider = await createTestIdentityProvider(
+      organizationId,
+      {
+        name: `Test Provider for ${secondDomain}`,
+        domainHint: "second-test-domain-hint",
+        hostnames: [secondDomain],
+      },
+    );
 
     try {
       // Test with the second domain

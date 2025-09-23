@@ -1,4 +1,4 @@
-import type { tenantId } from "@roots-ai/platform-types/base-models";
+import type { organizationId } from "@roots-ai/platform-types/base-models";
 import type { Permission } from "@roots-ai/platform-types/permission";
 
 export function combinePermissions(
@@ -17,7 +17,7 @@ export function combinePermissions(
 export function flattenPermissions(
   permissions: Record<string, any>[], //Permission[] | { permission: Permission }[],
   relationField?: "apiKeyPermissions" | "userPermissions",
-  tenantId?: tenantId,
+  organizationId?: organizationId,
 ): Permission[] {
   return permissions.flatMap((data) => {
     data = data.permission || data; // Handle both cases where permission is nested
@@ -31,15 +31,17 @@ export function flattenPermissions(
       key: toPermissionKey(data),
     };
 
-    if (tenantId) {
-      permission.tenantId = tenantId;
+    if (organizationId) {
+      permission.organizationId = organizationId;
     }
 
     if (relationField) {
-      return data[relationField].map((tenant: { tenantId: string }) => ({
-        ...permission,
-        tenantId: tenant.tenantId,
-      }));
+      return data[relationField].map(
+        (organization: { organizationId: string }) => ({
+          ...permission,
+          organizationId: organization.organizationId,
+        }),
+      );
     }
 
     return permission;

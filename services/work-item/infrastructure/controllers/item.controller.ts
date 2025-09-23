@@ -5,6 +5,10 @@ import {
   UpdateItemRequestDto,
   ItemResponseDto,
 } from "@/work-item/application/dtos/item.dto";
+import {
+  GridSearchRequestDto,
+  GridSearchResponseDto,
+} from "@/work-item/application/dtos/grid-search.dto";
 import { ItemRequestMapper } from "@/work-item/infrastructure/mappers/item-request.mapper";
 import { ItemResponseMapper } from "@/work-item/infrastructure/mappers/item-response.mapper";
 import {
@@ -19,7 +23,7 @@ import {
 } from "@roots-ai/platform-libraries/utils/utils";
 import {
   getAuthDataOrThrow,
-  checkTenantAccess,
+  checkOrganizationAccess,
   checkProjectAccess,
 } from "@/auth/utils/check-access";
 
@@ -33,6 +37,7 @@ const {
   updateItemUseCase,
   deleteItemUseCase,
   listItemsUseCase,
+  gridSearchItemsUseCase,
 } = container;
 
 /**
@@ -49,11 +54,11 @@ export const createItem = api<
     let auth;
     try {
       auth = getAuthDataOrThrow();
-      checkTenantAccess(auth.tenantId);
+      checkOrganizationAccess(auth.organizationId);
       checkProjectAccess(params.projectId);
       const createInput = ItemRequestMapper.toCreateInput(
         params,
-        auth.tenantId,
+        auth.organizationId,
       );
       const item = await createItemUseCase.execute(createInput);
       return singleResponse<ItemResponseDto>({ data: ItemResponseMapper.toResponseDto(item) });
@@ -63,7 +68,7 @@ export const createItem = api<
       }
       log.error("Failed to create item", {
         error: err,
-        tenantId: auth?.tenantId,
+        organizationId: auth?.organizationId,
       });
       throw new APIError(ErrCode.Internal, "Failed to create item");
     }
@@ -88,13 +93,13 @@ export const getItemById = api<
     let auth;
     try {
       auth = getAuthDataOrThrow();
-      checkTenantAccess(auth.tenantId);
+      checkOrganizationAccess(auth.organizationId);
       checkProjectAccess(projectId);
       log.debug("Getting item by ID", {
         itemId: id,
-        tenantId: auth.tenantId,
+        organizationId: auth.organizationId,
       });
-      const item = await getItemUseCase.executeById(id, auth.tenantId);
+      const item = await getItemUseCase.executeById(id, auth.organizationId);
       return singleResponse<ItemResponseDto>({ data: ItemResponseMapper.toResponseDto(item) });
     } catch (err) {
       if (err instanceof APIError) {
@@ -103,7 +108,7 @@ export const getItemById = api<
       log.error("Failed to get item by ID", {
         error: err,
         itemId: id,
-        tenantId: auth?.tenantId,
+        organizationId: auth?.organizationId,
       });
       throw new APIError(ErrCode.Internal, "Failed to get item");
     }
@@ -126,11 +131,11 @@ export const getItemsByProjectId = api<
     let auth;
     try {
       auth = getAuthDataOrThrow();
-      checkTenantAccess(auth.tenantId);
+      checkOrganizationAccess(auth.organizationId);
       checkProjectAccess(projectId);
 
       const filters = {
-        tenantId: auth.tenantId,
+        organizationId: auth.organizationId,
       };
 
       const result = await listItemsUseCase.executeByProject(
@@ -150,7 +155,7 @@ export const getItemsByProjectId = api<
       log.error("Failed to get items by project ID", {
         error: err,
         projectId,
-        tenantId: auth?.tenantId,
+        organizationId: auth?.organizationId,
       });
       throw new APIError(ErrCode.Internal, "Failed to get items");
     }
@@ -175,12 +180,12 @@ export const updateItem = api<
     try {
       const { id, projectId, ...updateData } = params;
       auth = getAuthDataOrThrow();
-      checkTenantAccess(auth.tenantId);
+      checkOrganizationAccess(auth.organizationId);
       checkProjectAccess(projectId);
       const updateInput = ItemRequestMapper.toUpdateInput(updateData);
       const item = await updateItemUseCase.execute(
         id,
-        auth.tenantId,
+        auth.organizationId,
         updateInput,
       );
       return singleResponse<ItemResponseDto>({ data: ItemResponseMapper.toResponseDto(item) });
@@ -191,7 +196,7 @@ export const updateItem = api<
       log.error("Failed to update item", {
         error: err,
         itemId: params.id,
-        tenantId: auth?.tenantId,
+        organizationId: auth?.organizationId,
       });
       throw new APIError(ErrCode.Internal, "Failed to update item");
     }
@@ -218,14 +223,14 @@ export const deleteItem = api<
     let auth;
     try {
       auth = getAuthDataOrThrow();
-      checkTenantAccess(auth.tenantId);
+      checkOrganizationAccess(auth.organizationId);
       checkProjectAccess(projectId);
       log.info("DELETE CONTROLLER AUTH", {
-        tenantId: auth.tenantId,
+        organizationId: auth.organizationId,
         userId: auth.userID,
         itemId: id,
       });
-      await deleteItemUseCase.execute(id, auth.tenantId);
+      await deleteItemUseCase.execute(id, auth.organizationId);
       log.info("DELETE CONTROLLER SUCCESS", { itemId: id });
     } catch (err) {
       log.error("DELETE CONTROLLER ERROR", err);
@@ -235,9 +240,52 @@ export const deleteItem = api<
       log.error("Failed to delete item", {
         error: err,
         itemId: id,
-        tenantId: auth?.tenantId,
+        organizationId: auth?.organizationId,
       });
       throw new APIError(ErrCode.Internal, "Failed to delete item");
+    }
+  },
+);
+
+/**
+ * Grid search items for AG Grid
+ */
+export const gridSearchItems = api<
+  GridSearchRequestDto,
+  GridSearchResponseDto
+>(
+  { method: "POST", path: "/projects/:projectId/items/grid-search", expose: true },
+  async (params: GridSearchRequestDto): Promise<GridSearchResponseDto> => {
+    let auth;
+    try {
+      auth = getAuthDataOrThrow();
+      checkOrganizationAccess(auth.organizationId);
+      checkProjectAccess(params.projectId);
+
+      log.debug("Grid searching items", {
+        projectId: params.projectId,
+        organizationId: auth.organizationId,
+        startRow: params.startRow,
+        endRow: params.endRow,
+        hasFilters: !!params.filterModel,
+        hasSort: !!params.sortModel,
+      });
+
+      const result = await gridSearchItemsUseCase.execute(params, auth.organizationId);
+
+      return result;
+    } catch (err) {
+      if (err instanceof APIError) {
+        throw err;
+      }
+      log.error("Failed to grid search items", {
+        error: err,
+        projectId: params.projectId,
+        organizationId: auth?.organizationId,
+        startRow: params.startRow,
+        endRow: params.endRow,
+      });
+      throw new APIError(ErrCode.Internal, "Failed to search items");
     }
   },
 );

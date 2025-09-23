@@ -15,7 +15,7 @@ export class PostgresTagRepository implements TagRepository {
    */
   async addTagToItem(
     itemId: string,
-    tenantId: string,
+    organizationId: string,
     tagName: string,
   ): Promise<EmbeddedTag[]> {
     try {
@@ -23,19 +23,19 @@ export class PostgresTagRepository implements TagRepository {
       await prisma.itemTag.create({
         data: {
           id: uuidv7() as string & IsUUID,
-          tenantId: tenantId as string & IsUUID,
+          organizationId: organizationId as string & IsUUID,
           itemId: itemId as string & IsUUID,
           value: tagName.trim().toLowerCase(),
         },
       });
 
       // Return all tags for the item
-      return this.getTagsForItem(itemId, tenantId);
+      return this.getTagsForItem(itemId, organizationId);
     } catch (error) {
       log.error("Failed to add tag to item", {
         error,
         itemId,
-        tenantId,
+        organizationId,
         tagName,
       });
       throw new Error(`Failed to add tag to item: ${error}`);
@@ -47,14 +47,14 @@ export class PostgresTagRepository implements TagRepository {
    */
   async removeTagsFromItem(
     itemId: string,
-    tenantId: string,
+    organizationId: string,
     tagIds: string[],
   ): Promise<EmbeddedTag[]> {
     try {
       // Delete the specified tags
       await prisma.itemTag.deleteMany({
         where: {
-          tenantId: tenantId as string & IsUUID,
+          organizationId: organizationId as string & IsUUID,
           itemId: itemId as string & IsUUID,
           id: {
             in: tagIds.map((id) => id as string & IsUUID),
@@ -63,12 +63,12 @@ export class PostgresTagRepository implements TagRepository {
       });
 
       // Return remaining tags for the item
-      return this.getTagsForItem(itemId, tenantId);
+      return this.getTagsForItem(itemId, organizationId);
     } catch (error) {
       log.error("Failed to remove tags from item", {
         error,
         itemId,
-        tenantId,
+        organizationId,
         tagIds,
       });
       throw new Error(`Failed to remove tags from item: ${error}`);
@@ -80,12 +80,12 @@ export class PostgresTagRepository implements TagRepository {
    */
   async getTagsForItem(
     itemId: string,
-    tenantId: string,
+    organizationId: string,
   ): Promise<EmbeddedTag[]> {
     try {
       const tags = await prisma.itemTag.findMany({
         where: {
-          tenantId: tenantId as string & IsUUID,
+          organizationId: organizationId as string & IsUUID,
           itemId: itemId as string & IsUUID,
         },
         orderBy: {
@@ -100,7 +100,7 @@ export class PostgresTagRepository implements TagRepository {
         updatedAt: tag.updatedAt,
       }));
     } catch (error) {
-      log.error("Failed to get tags for item", { error, itemId, tenantId });
+      log.error("Failed to get tags for item", { error, itemId, organizationId });
       throw new Error(`Failed to get tags for item: ${error}`);
     }
   }
@@ -110,17 +110,17 @@ export class PostgresTagRepository implements TagRepository {
    */
   async getProjectTags(
     projectId: string,
-    tenantId: string,
+    organizationId: string,
   ): Promise<ProjectTagSummary[]> {
     try {
       // Use Prisma's groupBy for efficient aggregation
       const tagGroups = await prisma.itemTag.groupBy({
         by: ['value'],
         where: {
-          tenantId: tenantId as string & IsUUID,
+          organizationId: organizationId as string & IsUUID,
           item: {
             projectId: projectId as string & IsUUID,
-            tenantId: tenantId as string & IsUUID,
+            organizationId: organizationId as string & IsUUID,
             deletedAt: null,
           },
         },
@@ -140,7 +140,7 @@ export class PostgresTagRepository implements TagRepository {
         lastUsed: group._max?.createdAt || new Date(),
       }));
     } catch (error) {
-      log.error("Failed to get project tags", { error, projectId, tenantId });
+      log.error("Failed to get project tags", { error, projectId, organizationId });
       throw new Error(`Failed to get project tags: ${error}`);
     }
   }
@@ -151,16 +151,16 @@ export class PostgresTagRepository implements TagRepository {
   async findItemsByTag(
     tagValue: string,
     projectId: string,
-    tenantId: string,
+    organizationId: string,
   ): Promise<string[]> {
     try {
       const results = await prisma.itemTag.findMany({
         where: {
-          tenantId: tenantId as string & IsUUID,
+          organizationId: organizationId as string & IsUUID,
           value: tagValue.trim().toLowerCase(),
           item: {
             projectId: projectId as string & IsUUID,
-            tenantId: tenantId as string & IsUUID,
+            organizationId: organizationId as string & IsUUID,
             deletedAt: null,
           },
         },
@@ -175,7 +175,7 @@ export class PostgresTagRepository implements TagRepository {
         error,
         tagValue,
         projectId,
-        tenantId,
+        organizationId,
       });
       throw new Error(`Failed to find items by tag: ${error}`);
     }

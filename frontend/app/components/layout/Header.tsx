@@ -36,12 +36,12 @@ export default function Header() {
           </nav>
         </div>
 
-        {/* Right Section - Current Org and User Icon */}
+        {/* Right Section - Current Organization and User Icon */}
         <div className="flex items-center space-x-4 ml-auto">
-          {/* Tenant Selector */}
-          <Tooltip title="Tenant Selector coming soon" placement="bottom">
+          {/* Organization Selector */}
+          <Tooltip title="Organization Selector coming soon" placement="bottom">
             <TooltipTrigger className="px-4 py-2 bg-white border-2 border-gray-200 rounded-lg text-sm text-gray-700 font-mono hover:border-gray-400 hover:bg-gray-50 transition-colors cursor-pointer flex items-center space-x-2">
-              <span>Current Org</span>
+              <span>Current Organization</span>
               <ChevronDown className="w-4 h-4 text-gray-400" />
             </TooltipTrigger>
           </Tooltip>

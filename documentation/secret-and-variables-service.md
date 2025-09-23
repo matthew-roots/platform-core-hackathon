@@ -86,7 +86,7 @@ A focused environment variables management service built with Encore.ts, providi
 
 #### Work Items
 
-- **PartitionKey**: orgId (legacy structure)
+- **PartitionKey**: organizationId (legacy structure)
 - **RowKey**: workItemId
 - Work item tracking with environment association
 
@@ -161,7 +161,7 @@ The service automatically creates and manages the following Azure Tables in Azur
 
 **Azure Tables:**
 
-- **environments** - Environment definitions and configurations  
+- **environments** - Environment definitions and configurations
 - **variables** - Encrypted variable storage with scoping
 - **workitems** - Work item tracking and metadata
 
@@ -204,7 +204,7 @@ Test the service is running correctly by creating an environment and variable:
 **✅ Complete Offline Operation:**
 
 - No Azure Table Storage required
-- No Kubernetes cluster needed  
+- No Kubernetes cluster needed
 - No external dependencies
 
 **✅ Data Persistence:**
@@ -298,20 +298,20 @@ encore logs --env=local
    # Stop Azurite and clear storage
    pkill azurite
    rm -rf /tmp/azurite
-   
+
    # Restart Azurite - service will recreate tables on next startup
    azurite-table --location /tmp/azurite --debug /tmp/azurite-debug.log
    ```
 
 ### 9. Development vs Production Differences
 
-| Feature | Local Development | Production |
-|---------|------------------|------------|
-| **Storage** | Azurite Table Service | Azure Table Storage |
-| **Encryption** | Mock keys (configurable) | Production encryption keys |
-| **Authentication** | Encore dev auth | Full JWT validation |
-| **Persistence** | Azurite storage | Azure cloud storage |
-| **Monitoring** | Local logs only | Full observability stack |
+| Feature            | Local Development        | Production                 |
+| ------------------ | ------------------------ | -------------------------- |
+| **Storage**        | Azurite Table Service    | Azure Table Storage        |
+| **Encryption**     | Mock keys (configurable) | Production encryption keys |
+| **Authentication** | Encore dev auth          | Full JWT validation        |
+| **Persistence**    | Azurite storage          | Azure cloud storage        |
+| **Monitoring**     | Local logs only          | Full observability stack   |
 
 ### 10. Testing API Endpoints
 
@@ -333,7 +333,7 @@ Or use any HTTP client (curl, Postman, etc.) with the base URL `http://127.0.0.1
 const env = await createEnvironment({
   environmentId: "production",
   name: "Production",
-  createdBy: "admin"
+  createdBy: "admin",
 });
 ```
 
@@ -346,7 +346,7 @@ await upsertVariable({
   scope: "workspace",
   key: "API_BASE_URL",
   value: "https://api.acme.com",
-  createdBy: "admin"
+  createdBy: "admin",
 });
 
 // Create agent-specific override
@@ -356,7 +356,7 @@ await upsertVariable({
   key: "API_BASE_URL",
   value: "https://api-v2.acme.com",
   agentId: "data-processor",
-  createdBy: "admin"
+  createdBy: "admin",
 });
 ```
 
@@ -368,7 +368,7 @@ const response = await resolveVariables({
   environmentId: "production",
   workspaceId: "default",
   agentId: "data-processor",
-  flowId: "workflow-123"
+  flowId: "workflow-123",
 });
 
 // Result: API_BASE_URL = "https://api-v2.acme.com" (agent override)
@@ -383,7 +383,7 @@ await upsertVariable({
   scope: "workspace",
   key: "DATABASE_HOST",
   value: "db.acme.com",
-  createdBy: "admin"
+  createdBy: "admin",
 });
 
 await upsertVariable({
@@ -391,14 +391,12 @@ await upsertVariable({
   scope: "workspace",
   key: "DATABASE_URL",
   value: "postgresql://user:pass@${DATABASE_HOST}:5432/mydb",
-  createdBy: "admin"
+  createdBy: "admin",
 });
 
 // Resolution resolves references:
 // DATABASE_URL = "postgresql://user:pass@db.acme.com:5432/mydb"
 ```
-
-
 
 ## Security Considerations
 
