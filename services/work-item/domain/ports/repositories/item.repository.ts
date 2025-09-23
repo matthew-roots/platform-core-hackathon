@@ -4,6 +4,10 @@ import {
   UpdateItemInput,
 } from "@/work-item/domain/entities/item.entity";
 import { ItemStatus } from "@/db/client/enums";
+import {
+  GridSearchFilters,
+  GridSearchPaginated,
+} from "@/work-item/application/dtos/grid-search.dto";
 
 /**
  * Repository interface for Item entity
@@ -37,6 +41,9 @@ export interface ItemRepository {
     assignedBy: string,
     organizationId?: string,
   ): Promise<Item>;
+
+  // Grid search operations
+  searchItemsForGrid(filters: GridSearchFilters): Promise<GridSearchPaginated>;
 }
 
 // Pagination and filtering interfaces

@@ -269,6 +269,13 @@ Table items {
   lastUpdatedByUser users [not null]
   tags item_tags [not null]
   files files [not null]
+  itemReviews item_review [not null]
+  FieldVersion field_version
+  fieldVersionId String
+  DocumentVersion document_version
+  documentVersionId String
+  agentSummary String
+  agentProcessingTime Int
 
   indexes {
     (organizationId, id) [pk]
@@ -288,6 +295,91 @@ Table item_tags {
   indexes {
     (organizationId, id) [pk]
   }
+}
+
+Table item_review {
+  id String [pk]
+  itemOrganizationId String [not null]
+  itemId String [not null]
+  fileId String [not null]
+  flowExecutionId String [not null]
+  temporalActivityId String
+  itemNumber String [not null]
+  status ReviewStatus [not null]
+  agentName String [not null]
+  agentVersion String [not null]
+  totalFields Int [not null]
+  completedFields Int [not null]
+  requiredFields Int [not null]
+  fieldsNeedReview Int [not null]
+  completionPercentage Float [not null]
+  assignedTo String
+  createdAt DateTime [default: `now()`, not null]
+  submittedAt DateTime
+  completedAt DateTime
+  item items [not null]
+  file files [not null]
+  fieldExtractions field_extraction [not null]
+}
+
+Table field_extraction {
+  id String [pk]
+  itemReviewId String [not null]
+  currentVersionId String [unique]
+  temporalActivityId String
+  status FieldStatus [not null]
+  requiresReview Boolean [not null, default: false]
+  createdAt DateTime [default: `now()`, not null]
+  lastUpdated DateTime [not null]
+  itemReview item_review [not null]
+  currentVersion field_version
+  versions field_version [not null]
+}
+
+Table field_version {
+  id String [pk]
+  fieldExtractionId String [not null]
+  status FieldStatus [not null]
+  valueData Json [not null]
+  confidenceScore Float [not null]
+  parentVersionId String
+  createdByType CreatedByType [not null]
+  createdByUser String
+  temporalActivityId String
+  sourceType String
+  sourceMetadata Json
+  changeReason String
+  diffData Json
+  createdAt DateTime [default: `now()`, not null]
+  fieldExtraction field_extraction [not null]
+  currentFieldExtraction field_extraction
+  parentVersion field_version
+  childVersions field_version [not null]
+  items items [not null]
+}
+
+Table document {
+  id String [pk]
+  workspaceId String [not null]
+  name String [not null]
+  description String
+  currentVersionId String [unique]
+  createdAt DateTime [default: `now()`, not null]
+  workspace workspaces [not null]
+  currentVersion document_version
+  versions document_version [not null]
+}
+
+Table document_version {
+  id String [pk]
+  documentId String [not null]
+  versionNumber Int [not null]
+  sourceArtifactId String
+  metadata Json
+  createdAt DateTime [default: `now()`, not null]
+  document document [not null]
+  currentDocument document
+  items items [not null]
 }
 
 Table project_counters {
@@ -333,6 +425,7 @@ Table workspaces {
   description String
   createdAt DateTime [default: `now()`, not null]
   files files [not null]
+  Document document [not null]
 
   indexes {
     (organizationId, name) [unique]
@@ -358,6 +451,7 @@ Table files {
   organization organizations [not null]
   workspace workspaces [not null]
   Item items
+  ItemReview item_review [not null]
 }
 
 Table flows {
@@ -396,16 +490,6 @@ Enum UserStatus {
   DEACTIVATED
 }
 
-Enum ItemStatus {
-  QUEUED
-  IN_PROGRESS
-  DEFERRED
-  REVIEW
-  COMPLETE
-  CLOSED
-  FAILED
-}
-
 Enum FileStatus {
   UPLOADING
   UPLOADED
@@ -420,6 +504,61 @@ Enum FileCategory {
   CONTEXT
   HELPER
   DOCUMENT_PROCESSING
+}
+
+Enum ItemStatus {
+  QUEUED
+  IN_PROGRESS
+  DEFERRED
+  REVIEW
+  COMPLETE
+  CLOSED
+  FAILED
+}
+
+Enum ExecutionStatus {
+  PENDING
+  RUNNING
+  COMPLETED
+  FAILED
+  CANCELLED
+}
+
+Enum ReviewStatus {
+  PENDING
+  IN_PROGRESS
+  SUBMITTED
+  COMPLETED
+  REJECTED
+}
+
+Enum FieldStatus {
+  PENDING
+  EXTRACTED
+  REVIEWED
+  APPROVED
+  REJECTED
+}
+
+Enum CreatedByType {
+  SYSTEM
+  USER
+  AI
+  MANUAL
+}
+
+Enum SourceType {
+  DOCUMENT
+  ARTIFACT
+  STEP_EXECUTION
+  WORK_ITEM
+}
+
+Enum DestinationType {
+  DOCUMENT
+  ARTIFACT
+  STEP_EXECUTION
+  WORK_ITEM
 }
 
 Ref: api_key_permissions.(organizationId, apiKeyId) > api_keys.(organizationId, id) [delete: Cascade]
@@ -462,9 +601,31 @@ Ref: items.assignedBy > users.id
 
 Ref: items.lastUpdatedBy > users.id
 
+Ref: items.fieldVersionId > field_version.id
+
+Ref: items.documentVersionId > document_version.id
+
 Ref: item_tags.organizationId > organizations.id
 
 Ref: item_tags.(organizationId, itemId) > items.(organizationId, id) [delete: Cascade]
+
+Ref: item_review.(itemOrganizationId, itemId) > items.(organizationId, id)
+
+Ref: item_review.fileId > files.id
+
+Ref: field_extraction.itemReviewId > item_review.id
+
+Ref: field_extraction.currentVersionId - field_version.id
+
+Ref: field_version.fieldExtractionId - field_extraction.id
+
+Ref: field_version.parentVersionId - field_version.id
+
+Ref: document.workspaceId > workspaces.id
+
+Ref: document.currentVersionId - document_version.id
+
+Ref: document_version.documentId - document.id
 
 Ref: project_counters.organizationId > organizations.id
 
