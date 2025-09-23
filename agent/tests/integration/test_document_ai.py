@@ -3,7 +3,7 @@ Document AI Integration Tests
 ============================
 
 Integration tests for document processing workflows with OCR and LLM extraction.
-Tests realistic production scenarios with external service calls using mocked dependencies.
+Tests real scenarios with external service calls.
 """
 
 import os
@@ -63,7 +63,7 @@ class TestDocumentAI:
             await session.close()
 
     @pytest.fixture
-    def doc_ai_workflow_data(self):
+    def load_doc_ai_workflow(self):
         """Load doc_ai.yaml workflow."""
         workflow_path = Path(__file__).parent.parent / "data" / "doc_ai.yaml"
         if not workflow_path.exists():
@@ -73,14 +73,14 @@ class TestDocumentAI:
         return Workflow.model_validate(workflow_content)
 
     @pytest.fixture
-    def doc_ai_split_workflow_data(self):
+    def load_doc_ai_split_workflow(self):
         """Load doc_ai_split.yaml workflow."""
         workflow_path = Path(__file__).parent.parent / "data" / "doc_ai_split.yaml"
         workflow_content = yaml.safe_load(workflow_path.read_text())
         return Workflow.model_validate(workflow_content)
 
     @pytest.fixture
-    def hackathon_workflow_data(self):
+    def load_hackathon_workflow(self):
         """Load workflow-hackathon-wk1.yaml workflow."""
         workflow_path = (
             Path(__file__).parent.parent / "data" / "workflow-hackathon-wk1.yaml"
@@ -153,14 +153,14 @@ class TestDocumentAI:
                 pytest.fail(f"HTTP workflow execution failed: {e}")
 
     async def test_multi_file_conditional_workflow(
-        self, workflow_env, dsl_activities, doc_ai_split_workflow_data
+        self, workflow_env, dsl_activities, load_doc_ai_split_workflow
     ):
         """Test multi-file processing with conditional logic using real endpoints (doc_ai_split.yaml)."""
         client = workflow_env.client
         task_queue_name = f"test-doc-ai-split-{uuid4()}"
 
         # Use the real workflow but modify it to use accessible endpoints
-        workflow_dict = doc_ai_split_workflow_data.model_dump()
+        workflow_dict = load_doc_ai_split_workflow.model_dump()
 
         # Find and modify the blob URL to use a test endpoint instead of potentially missing file
         for step in workflow_dict["do"]:
@@ -219,7 +219,7 @@ class TestDocumentAI:
                 # The test succeeds if we get this far - it means the workflow structure is valid
 
     async def test_doc_ai_split_http_endpoints_only(
-        self, workflow_env, dsl_activities, doc_ai_split_workflow_data
+        self, workflow_env, dsl_activities, load_doc_ai_split_workflow
     ):
         """Test just the HTTP endpoints from doc_ai_split.yaml workflow."""
         client = workflow_env.client
@@ -290,7 +290,7 @@ class TestDocumentAI:
             )  # Postman echo response structure
 
     async def test_hackathon_email_processing_workflow(
-        self, workflow_env, dsl_activities, hackathon_workflow_data
+        self, workflow_env, dsl_activities, load_hackathon_workflow
     ):
         """Test the complete email processing workflow structure (workflow-hackathon-wk1.yaml)."""
         client = workflow_env.client
