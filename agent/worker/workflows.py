@@ -7,6 +7,7 @@ import jsonpath
 from temporalio import workflow
 from temporalio.client import WorkflowExecutionStatus
 from temporalio.common import RawValue
+from temporalio.workflow import ParentClosePolicy
 
 with workflow.unsafe.sandbox_unrestricted():
     from custom_steps import MODULE_MANIFEST
@@ -638,6 +639,7 @@ class FlowRunWorkflow:
                 workflow=DSLWorkflow.run,
                 arg=dsl_input,
                 id=id,
+                parent_close_policy=ParentClosePolicy.ABANDON,
             )
 
             self.logger.info(f"Started workflow execution for flow: {flow_id}")
