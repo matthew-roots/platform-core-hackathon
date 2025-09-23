@@ -2181,6 +2181,149 @@ describe('UserDashboard Integration', () => {
   </debugging>
 </cross_cutting_concerns>
 
+<security_and_safety>
+  <overview>
+    <description>Critical security measures and safety guidelines for testing across all components</description>
+    <principle>Security must be built into testing practices, not added as an afterthought</principle>
+  </overview>
+
+  <data_protection>
+    <no_secrets_in_logs>
+      <rule>Never log secrets, API keys, passwords, or tokens in test output</rule>
+      <implementation>Use masked logging or sanitize test outputs before assertions</implementation>
+      <example>
+        <code>
+// Bad - logs secret
+console.log("Testing with secret:", process.env.API_KEY);
+
+// Good - masks secret
+console.log("Testing with secret:", "***MASKED***");
+        </code>
+      </example>
+    </no_secrets_in_logs>
+
+    <no_pii_leakage>
+      <rule>Prevent personally identifiable information (PII) from appearing in test data, logs, or outputs</rule>
+      <implementation>Use fake data generators (faker.js) and sanitize real data</implementation>
+      <test_data>Use synthetic test data that doesn't resemble real user information</test_data>
+      <example>
+        <code>
+// Bad - uses real-looking PII
+const testUser = { email: "john.doe@company.com", ssn: "123-45-6789" };
+
+// Good - uses obviously fake data
+const testUser = { email: "test.user@example.com", ssn: "000-00-0000" };
+        </code>
+      </example>
+    </no_pii_leakage>
+
+    <environment_variable_protection>
+      <rule>Never exfiltrate or expose environment variables in test outputs</rule>
+      <implementation>Mock environment variables instead of reading real ones</implementation>
+      <test_isolation>Ensure tests don't leak environment state between runs</test_isolation>
+      <example>
+        <code>
+// Bad - exposes real env vars
+console.log("All env vars:", process.env);
+
+// Good - mocks specific variables
+vi.mock("process", () => ({
+  env: { NODE_ENV: "test", API_URL: "http://localhost:3000" }
+}));
+        </code>
+      </example>
+    </environment_variable_protection>
+  </data_protection>
+
+  <code_safety>
+    <no_unsafe_code>
+      <rule>Prohibit eval(), Function(), and other dynamic code execution in tests</rule>
+      <implementation>Use static test data and predefined test scenarios</implementation>
+      <validation>Code review must catch dynamic code execution patterns</validation>
+    </no_unsafe_code>
+
+    <no_external_scraping>
+      <rule>Never scrape external websites, APIs, or services without explicit permission</rule>
+      <implementation>Use mocked responses and local test data</implementation>
+      <licensing>Respect robots.txt, terms of service, and API rate limits</licensing>
+    </no_external_scraping>
+
+    <secure_test_data>
+      <rule>Test data must not contain real credentials, licenses, or proprietary information</rule>
+      <implementation>Generate synthetic test data that mimics structure but not content</implementation>
+      <storage>Store test data in version control safely without exposing sensitive patterns</storage>
+    </secure_test_data>
+  </code_safety>
+
+  <network_security>
+    <isolated_testing>
+      <rule>Tests must not make unauthorized network requests to external services</rule>
+      <implementation>Use MSW, nock, or similar tools to intercept and mock network calls</implementation>
+      <verification>CI should block unexpected external network access</verification>
+    </isolated_testing>
+
+    <localhost_only>
+      <rule>Integration tests should only connect to local test services (localhost, test containers)</rule>
+      <implementation>Configure test environments to prevent production system access</implementation>
+      <safeguards>Use network isolation in CI environments</safeguards>
+    </localhost_only>
+  </network_security>
+
+  <compliance_and_auditing>
+    <audit_trail>
+      <rule>Maintain audit trails for test data generation and usage</rule>
+      <implementation>Log test data creation and cleanup operations</implementation>
+      <retention>Follow data retention policies for test environments</retention>
+    </audit_trail>
+
+    <regulatory_compliance>
+      <rule>Ensure testing practices comply with GDPR, CCPA, and other privacy regulations</rule>
+      <implementation>Implement right-to-be-forgotten for test data</implementation>
+      <documentation>Document data handling practices in test environments</documentation>
+    </regulatory_compliance>
+
+    <security_scanning>
+      <rule>Include security scanning in test pipelines (SAST, dependency scanning)</rule>
+      <implementation>Integrate tools like Snyk, SonarQube, or similar in CI/CD</implementation>
+      <thresholds>Set security thresholds that must pass before deployment</thresholds>
+    </security_scanning>
+  </compliance_and_auditing>
+
+  <incident_response>
+    <security_breach_testing>
+      <rule>Test security incident response procedures</rule>
+      <implementation>Include security scenarios in integration tests</implementation>
+      <validation>Verify that security controls work as expected</validation>
+    </security_breach_testing>
+
+    <data_cleanup>
+      <rule>Implement automatic cleanup of test data after test execution</rule>
+      <implementation>Use teardown methods and CI cleanup jobs</implementation>
+      <verification>Verify no test data persists in shared environments</verification>
+    </data_cleanup>
+  </incident_response>
+
+  <best_practices>
+    <security_by_design>
+      <principle>Build security into test design from the beginning</principle>
+      <review>Include security review as part of test code review process</review>
+      <training>Ensure team understands security implications of test code</training>
+    </security_by_design>
+
+    <least_privilege>
+      <principle>Tests should run with minimum required permissions</principle>
+      <implementation>Use separate test accounts with limited access</implementation>
+      <isolation>Isolate test environments from production systems</isolation>
+    </least_privilege>
+
+    <monitoring>
+      <principle>Monitor test environments for security anomalies</principle>
+      <implementation>Set up alerts for unusual test behavior or data access patterns</implementation>
+      <logging>Maintain security-focused logging without exposing sensitive data</logging>
+    </monitoring>
+  </best_practices>
+</security_and_safety>
+
 <tooling_configuration>
   <test_runners>
     <agent>pytest with async support for Python testing</agent>
