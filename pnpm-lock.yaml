@@ -138,6 +138,9 @@ catalogs:
     vitest:
       specifier: ^3.2.4
       version: 3.2.4
+    xstate:
+      specifier: ^5.18.1
+      version: 5.21.0
 
 importers:
 
@@ -257,6 +260,9 @@ importers:
       xlsx:
         specifier: 0.18.5
         version: 0.18.5
+      xstate:
+        specifier: 'catalog:'
+        version: 5.21.0
     devDependencies:
       '@biomejs/biome':
         specifier: 'catalog:'
@@ -11094,8 +11100,7 @@ snapshots:
       wmf: 1.0.2
       word: 0.3.0
 
-  xstate@5.21.0:
-    optional: true
+  xstate@5.21.0: {}
 
   xtend@4.0.2: {}
 
