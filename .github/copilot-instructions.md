@@ -2047,7 +2047,7 @@ describe("Project Service", () => {
     
     <e2e_tests>
       <scope>Critical user journeys, cross-browser compatibility</scope>
-      <tools>Playwright or Cypress for end-to-end testing</tools>
+      <tools>Playwright for end-to-end testing</tools>
     </e2e_tests>
   </test_structure>
 
