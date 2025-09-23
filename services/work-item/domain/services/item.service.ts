@@ -9,16 +9,13 @@ import {
   ItemFilters,
   ItemPaginated,
 } from "@/work-item/domain/ports/repositories/item.repository";
-import {
-  ItemNotFoundError,
-} from "@/work-item/domain/errors";
-
+import { ItemNotFoundError } from "@/work-item/domain/errors";
 
 /**
  * Item service contains core business logic for working with items
  */
 export class ItemService {
-  constructor(private itemRepository: ItemRepository) { }
+  constructor(private itemRepository: ItemRepository) {}
 
   /**
    * Create a new item
@@ -51,7 +48,11 @@ export class ItemService {
     displayId: number,
     organizationId: string,
   ): Promise<Item | null> {
-    return this.itemRepository.findByDisplayId(projectId, displayId, organizationId);
+    return this.itemRepository.findByDisplayId(
+      projectId,
+      displayId,
+      organizationId,
+    );
   }
 
   /**

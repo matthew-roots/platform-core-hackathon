@@ -16,30 +16,31 @@ import { EventSource } from "@/db/client/enums";
 const mapToResponseDto = (rule: any): TriggerRuleResponseDto => {
   return {
     id: rule.id,
-    tenantId: rule.tenantId,
+    organizationId: rule.organizationId,
     workflowId: rule.workflowId,
     eventSource: rule.eventSource,
     eventType: rule.eventType,
     enabled: rule.enabled,
     createdAt: rule.createdAt,
     updatedAt: rule.updatedAt,
-    matchers: rule.matchers?.map((matcher: any) => ({
-      id: matcher.id,
-      field: matcher.field,
-      operator: matcher.operator,
-      value: matcher.value,
-      caseSensitive: matcher.caseSensitive,
-    })) || [],
+    matchers:
+      rule.matchers?.map((matcher: any) => ({
+        id: matcher.id,
+        field: matcher.field,
+        operator: matcher.operator,
+        value: matcher.value,
+        caseSensitive: matcher.caseSensitive,
+      })) || [],
   };
 };
 
 export const triggerService: TriggerService<TriggerRuleResponseDto> = {
   findMany: async (
-    tenantId,
+    organizationId,
     { page = 1, workflowId, eventSource, enabled }: ListTriggerRulesDto,
   ) => {
     const where: TriggerRuleWhereInput = {
-      tenantId,
+      organizationId,
     };
 
     if (workflowId) {
@@ -56,7 +57,7 @@ export const triggerService: TriggerService<TriggerRuleResponseDto> = {
 
     log.info("TriggerRule findMany query", {
       where,
-      tenantId,
+      organizationId,
       page,
     });
 
@@ -82,11 +83,11 @@ export const triggerService: TriggerService<TriggerRuleResponseDto> = {
     };
   },
 
-  findById: async (tenantId, id) => {
+  findById: async (organizationId, id) => {
     const rule = await prisma.triggerRule.findFirst({
       where: {
         id,
-        tenantId,
+        organizationId,
       },
       include: {
         matchers: true,
@@ -100,10 +101,14 @@ export const triggerService: TriggerService<TriggerRuleResponseDto> = {
     return mapToResponseDto(rule);
   },
 
-  findByEventType: async (tenantId, eventSource: EventSource, eventType?) => {
+  findByEventType: async (
+    organizationId,
+    eventSource: EventSource,
+    eventType?,
+  ) => {
     const rules = await prisma.triggerRule.findMany({
       where: {
-        tenantId,
+        organizationId,
         eventSource,
         eventType: eventType || null,
         enabled: true,
@@ -117,7 +122,7 @@ export const triggerService: TriggerService<TriggerRuleResponseDto> = {
     });
 
     log.info("TriggerRule findByEventType", {
-      tenantId,
+      organizationId,
       eventSource,
       eventType,
       rulesFound: rules.length,
@@ -126,16 +131,16 @@ export const triggerService: TriggerService<TriggerRuleResponseDto> = {
     return rules.map(mapToResponseDto);
   },
 
-  create: async (tenantId, data: CreateTriggerRuleDto) => {
+  create: async (organizationId, data: CreateTriggerRuleDto) => {
     const rule = await prisma.triggerRule.create({
       data: {
-        tenantId,
+        organizationId,
         workflowId: data.workflowId,
         eventSource: data.eventSource,
         eventType: data.eventType,
         enabled: data.enabled ?? true,
         matchers: {
-          create: data.matchers.map(matcher => ({
+          create: data.matchers.map((matcher) => ({
             field: matcher.field,
             operator: matcher.operator,
             value: matcher.value,
@@ -150,18 +155,18 @@ export const triggerService: TriggerService<TriggerRuleResponseDto> = {
 
     log.info("TriggerRule created", {
       ruleId: rule.id,
-      tenantId,
+      organizationId,
       workflowId: rule.workflowId,
     });
 
     return mapToResponseDto(rule);
   },
 
-  update: async (tenantId, id, data: UpdateTriggerRuleDto) => {
+  update: async (organizationId, id, data: UpdateTriggerRuleDto) => {
     const existingRule = await prisma.triggerRule.findFirst({
       where: {
         id,
-        tenantId,
+        organizationId,
       },
     });
 
@@ -193,7 +198,7 @@ export const triggerService: TriggerService<TriggerRuleResponseDto> = {
       });
 
       updateData.matchers = {
-        create: data.matchers.map(matcher => ({
+        create: data.matchers.map((matcher) => ({
           field: matcher.field!,
           operator: matcher.operator!,
           value: matcher.value!,
@@ -214,17 +219,17 @@ export const triggerService: TriggerService<TriggerRuleResponseDto> = {
 
     log.info("TriggerRule updated", {
       ruleId: id,
-      tenantId,
+      organizationId,
     });
 
     return mapToResponseDto(updatedRule);
   },
 
-  delete: async (tenantId, id) => {
+  delete: async (organizationId, id) => {
     const rule = await prisma.triggerRule.findFirst({
       where: {
         id,
-        tenantId,
+        organizationId,
       },
       include: {
         matchers: true,
@@ -243,17 +248,17 @@ export const triggerService: TriggerService<TriggerRuleResponseDto> = {
 
     log.info("TriggerRule deleted", {
       ruleId: id,
-      tenantId,
+      organizationId,
     });
 
     return mapToResponseDto(rule);
   },
 
-  toggleStatus: async (tenantId, id, enabled) => {
+  toggleStatus: async (organizationId, id, enabled) => {
     const rule = await prisma.triggerRule.findFirst({
       where: {
         id,
-        tenantId,
+        organizationId,
       },
     });
 
@@ -275,7 +280,7 @@ export const triggerService: TriggerService<TriggerRuleResponseDto> = {
 
     log.info("TriggerRule status toggled", {
       ruleId: id,
-      tenantId,
+      organizationId,
       enabled,
     });
 

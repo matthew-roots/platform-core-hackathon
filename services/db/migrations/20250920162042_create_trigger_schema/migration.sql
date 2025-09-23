@@ -7,7 +7,7 @@ CREATE TYPE "workflow"."MatchOperator" AS ENUM ('EQUALS', 'CONTAINS', 'REGEX', '
 -- CreateTable
 CREATE TABLE "workflow"."trigger_rules" (
     "id" UUID NOT NULL,
-    "tenant_id" UUID NOT NULL,
+    "organization_id" UUID NOT NULL,
     "workflow_id" UUID NOT NULL,
     "event_source" "workflow"."EventSource" NOT NULL,
     "event_type" VARCHAR(255),
@@ -31,7 +31,7 @@ CREATE TABLE "workflow"."trigger_rule_matchers" (
 );
 
 -- CreateIndex
-CREATE INDEX "trigger_rules_tenant_id_idx" ON "workflow"."trigger_rules"("tenant_id");
+CREATE INDEX "trigger_rules_organization_id_idx" ON "workflow"."trigger_rules"("organization_id");
 
 -- CreateIndex
 CREATE INDEX "trigger_rules_enabled_idx" ON "workflow"."trigger_rules"("enabled");

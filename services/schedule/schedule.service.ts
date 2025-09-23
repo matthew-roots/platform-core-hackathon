@@ -307,7 +307,10 @@ export const scheduleService: ScheduleService<ScheduleResponseDto> = {
           }
         }
 
-        log.info("Schedule updated", { scheduleId: schedule.id, organizationId });
+        log.info("Schedule updated", {
+          scheduleId: schedule.id,
+          organizationId,
+        });
         return mapToResponseDto(schedule);
       } catch (temporalError) {
         log.error(
@@ -583,7 +586,10 @@ export const scheduleService: ScheduleService<ScheduleResponseDto> = {
 
     // Trigger in Temporal - REQUIRED
     await TemporalScheduleService.triggerSchedule(organizationId, id);
-    log.info("Schedule triggered in Temporal", { scheduleId: id, organizationId });
+    log.info("Schedule triggered in Temporal", {
+      scheduleId: id,
+      organizationId,
+    });
 
     return true;
   },

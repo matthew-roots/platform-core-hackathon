@@ -11,7 +11,7 @@ export class AddTagToItemUseCase {
   constructor(
     private tagRepository: TagRepository,
     private itemRepository: ItemRepository,
-  ) { }
+  ) {}
 
   /**
    * Add a tag to an item

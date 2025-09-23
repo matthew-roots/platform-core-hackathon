@@ -44,7 +44,11 @@ export class VariableController {
       });
 
       // Validate environment ID format and existence
-      await validateEnvironmentId(organizationId, req.environmentId, tableClient);
+      await validateEnvironmentId(
+        organizationId,
+        req.environmentId,
+        tableClient,
+      );
 
       // Validate variable key format
       validateVariableKey(req.key);
@@ -184,7 +188,11 @@ export class VariableController {
       });
 
       // Validate environment ID format and existence
-      await validateEnvironmentId(organizationId, req.environmentId, tableClient);
+      await validateEnvironmentId(
+        organizationId,
+        req.environmentId,
+        tableClient,
+      );
 
       const result = await tableClient.listVariablesPaginated(
         organizationId,
@@ -267,7 +275,11 @@ export class VariableController {
       });
 
       // Validate environment ID format and existence
-      await validateEnvironmentId(organizationId, req.environmentId, tableClient);
+      await validateEnvironmentId(
+        organizationId,
+        req.environmentId,
+        tableClient,
+      );
 
       // Validate hierarchical requirements for IDs
       if (req.flowId) {
@@ -352,16 +364,18 @@ export class VariableController {
       });
 
       // Validate environment ID format and existence
-      await validateEnvironmentId(organizationId, req.environmentId, tableClient);
+      await validateEnvironmentId(
+        organizationId,
+        req.environmentId,
+        tableClient,
+      );
 
       // Validate varId format (should be UUID)
       validateIdField(req.varId, "varId");
 
       // Validate version (should be positive integer)
       if (!Number.isInteger(req.version) || req.version <= 0) {
-        throw APIError.invalidArgument(
-          "Version must be a positive integer",
-        );
+        throw APIError.invalidArgument("Version must be a positive integer");
       }
 
       // Get the variable version from version table

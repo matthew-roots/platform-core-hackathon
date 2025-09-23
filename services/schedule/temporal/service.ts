@@ -299,7 +299,10 @@ export class TemporalScheduleService {
     const actions: string[] = [];
 
     try {
-      let temporalDetails = await this.getScheduleDetails(organizationId, scheduleId);
+      let temporalDetails = await this.getScheduleDetails(
+        organizationId,
+        scheduleId,
+      );
       let temporalIsActive = temporalDetails
         ? !temporalDetails.state.paused
         : null;
@@ -316,7 +319,10 @@ export class TemporalScheduleService {
           actions.push("created_temporal_schedule");
 
           // Re-fetch details after creation
-          temporalDetails = await this.getScheduleDetails(organizationId, scheduleId);
+          temporalDetails = await this.getScheduleDetails(
+            organizationId,
+            scheduleId,
+          );
           temporalIsActive = temporalDetails
             ? !temporalDetails.state.paused
             : null;

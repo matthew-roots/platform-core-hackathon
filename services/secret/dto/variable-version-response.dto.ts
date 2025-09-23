@@ -5,5 +5,5 @@ import type { VariableResponseDto } from "./variable-response.dto";
  * Extends VariableResponseDto with cleartext value field
  */
 export interface VariableVersionResponseDto extends VariableResponseDto {
-    value: string; // Cleartext decrypted value
+  value: string; // Cleartext decrypted value
 }

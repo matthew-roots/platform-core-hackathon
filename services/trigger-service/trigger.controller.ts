@@ -17,26 +17,35 @@ import { GetByEventTypeDto } from "./dto/get-by-event-type.dto";
 
 export class TriggerController {
   @ApiPermission(triggerEntity, "list")
-  static async listTriggerRules({ tenantId, page = 1, workflowId, eventSource, enabled }: ListTriggerRulesDto) {
+  static async listTriggerRules({
+    organizationId,
+    page = 1,
+    workflowId,
+    eventSource,
+    enabled,
+  }: ListTriggerRulesDto) {
     const authData = getAuthDataOrThrow();
-    const effectiveTenantId = tenantId || authData.tenantId;
+    const effectiveOrganizationId = organizationId || authData.organizationId;
 
     log.info("List trigger rules request", {
-      tenantId: effectiveTenantId,
-      providedTenantId: tenantId,
-      authTenantId: authData.tenantId,
+      organizationId: effectiveOrganizationId,
+      providedOrganizationId: organizationId,
+      authOrganizationId: authData.organizationId,
       page,
       workflowId,
       eventSource,
       enabled,
     });
 
-    const { data, total } = await triggerService.findMany(effectiveTenantId, {
-      page,
-      workflowId,
-      eventSource,
-      enabled,
-    });
+    const { data, total } = await triggerService.findMany(
+      effectiveOrganizationId,
+      {
+        page,
+        workflowId,
+        eventSource,
+        enabled,
+      },
+    );
 
     log.info("List trigger rules response", {
       dataCount: data.length,
@@ -50,25 +59,25 @@ export class TriggerController {
 
   @ApiPermission(triggerEntity, "list")
   static async getTriggerRulesByEventType({
-    tenantId,
+    organizationId,
     eventSource,
-    eventType
+    eventType,
   }: GetByEventTypeDto) {
     const authData = getAuthDataOrThrow();
-    const effectiveTenantId = tenantId || authData.tenantId;
+    const effectiveOrganizationId = organizationId || authData.organizationId;
 
     log.info("Get trigger rules by event type request", {
-      tenantId: effectiveTenantId,
-      providedTenantId: tenantId,
-      authTenantId: authData.tenantId,
+      organizationId: effectiveOrganizationId,
+      providedOrganizationId: organizationId,
+      authOrganizationId: authData.organizationId,
       eventSource,
       eventType,
     });
 
     const rules = await triggerService.findByEventType(
-      effectiveTenantId,
+      effectiveOrganizationId,
       eventSource,
-      eventType
+      eventType,
     );
 
     log.info("Get trigger rules by event type response", {
@@ -81,33 +90,40 @@ export class TriggerController {
   @ApiPermission(triggerEntity, "create")
   static async createTriggerRule(data: CreateTriggerRuleDto) {
     const authData = getAuthDataOrThrow();
-    const effectiveTenantId = data.tenantId || authData.tenantId;
+    const effectiveOrganizationId =
+      data.organizationId || authData.organizationId;
 
     log.info("Create trigger rule request", {
-      tenantId: effectiveTenantId,
-      providedTenantId: data.tenantId,
-      authTenantId: authData.tenantId,
+      organizationId: effectiveOrganizationId,
+      providedOrganizationId: data.organizationId,
+      authOrganizationId: authData.organizationId,
       workflowId: data.workflowId,
       eventSource: data.eventSource,
     });
 
-    const rule = await triggerService.create(effectiveTenantId, data);
+    const rule = await triggerService.create(effectiveOrganizationId, data);
     return singleResponse<TriggerRuleResponseDto>({ data: rule });
   }
 
   @ApiPermission(triggerEntity, "read")
-  static async getTriggerRule({ tenantId, id }: { tenantId?: string; id: string }) {
+  static async getTriggerRule({
+    organizationId,
+    id,
+  }: {
+    organizationId?: string;
+    id: string;
+  }) {
     const authData = getAuthDataOrThrow();
-    const effectiveTenantId = tenantId || authData.tenantId;
+    const effectiveOrganizationId = organizationId || authData.organizationId;
 
     log.info("Get trigger rule request", {
-      tenantId: effectiveTenantId,
-      providedTenantId: tenantId,
-      authTenantId: authData.tenantId,
+      organizationId: effectiveOrganizationId,
+      providedOrganizationId: organizationId,
+      authOrganizationId: authData.organizationId,
       ruleId: id,
     });
 
-    const rule = await triggerService.findById(effectiveTenantId, id);
+    const rule = await triggerService.findById(effectiveOrganizationId, id);
 
     if (!rule) {
       throw APIError.notFound("Trigger rule not found");
@@ -117,19 +133,27 @@ export class TriggerController {
   }
 
   @ApiPermission(triggerEntity, "update")
-  static async updateTriggerRule({ id, ...data }: UpdateTriggerRuleDto & { id: string }) {
+  static async updateTriggerRule({
+    id,
+    ...data
+  }: UpdateTriggerRuleDto & { id: string }) {
     const authData = getAuthDataOrThrow();
-    const effectiveTenantId = data.tenantId || authData.tenantId;
+    const effectiveOrganizationId =
+      data.organizationId || authData.organizationId;
 
     log.info("Update trigger rule request", {
-      tenantId: effectiveTenantId,
-      providedTenantId: data.tenantId,
-      authTenantId: authData.tenantId,
+      organizationId: effectiveOrganizationId,
+      providedOrganizationId: data.organizationId,
+      authOrganizationId: authData.organizationId,
       ruleId: id,
     });
 
-    const { tenantId: _, ...updateData } = data;
-    const rule = await triggerService.update(effectiveTenantId, id, updateData);
+    const { organizationId: _, ...updateData } = data;
+    const rule = await triggerService.update(
+      effectiveOrganizationId,
+      id,
+      updateData,
+    );
 
     if (!rule) {
       throw APIError.notFound("Trigger rule not found");
@@ -139,18 +163,24 @@ export class TriggerController {
   }
 
   @ApiPermission(triggerEntity, "delete")
-  static async deleteTriggerRule({ tenantId, id }: { tenantId?: string; id: string }) {
+  static async deleteTriggerRule({
+    organizationId,
+    id,
+  }: {
+    organizationId?: string;
+    id: string;
+  }) {
     const authData = getAuthDataOrThrow();
-    const effectiveTenantId = tenantId || authData.tenantId;
+    const effectiveOrganizationId = organizationId || authData.organizationId;
 
     log.info("Delete trigger rule request", {
-      tenantId: effectiveTenantId,
-      providedTenantId: tenantId,
-      authTenantId: authData.tenantId,
+      organizationId: effectiveOrganizationId,
+      providedOrganizationId: organizationId,
+      authOrganizationId: authData.organizationId,
       ruleId: id,
     });
 
-    const rule = await triggerService.delete(effectiveTenantId, id);
+    const rule = await triggerService.delete(effectiveOrganizationId, id);
 
     if (!rule) {
       throw APIError.notFound("Trigger rule not found");
@@ -161,26 +191,30 @@ export class TriggerController {
 
   @ApiPermission(triggerEntity, "update")
   static async toggleTriggerRuleStatus({
-    tenantId,
+    organizationId,
     id,
-    enabled
+    enabled,
   }: {
-    tenantId?: string;
+    organizationId?: string;
     id: string;
     enabled: boolean;
   }) {
     const authData = getAuthDataOrThrow();
-    const effectiveTenantId = tenantId || authData.tenantId;
+    const effectiveOrganizationId = organizationId || authData.organizationId;
 
     log.info("Toggle trigger rule status request", {
-      tenantId: effectiveTenantId,
-      providedTenantId: tenantId,
-      authTenantId: authData.tenantId,
+      organizationId: effectiveOrganizationId,
+      providedOrganizationId: organizationId,
+      authOrganizationId: authData.organizationId,
       ruleId: id,
       enabled,
     });
 
-    const rule = await triggerService.toggleStatus(effectiveTenantId, id, enabled);
+    const rule = await triggerService.toggleStatus(
+      effectiveOrganizationId,
+      id,
+      enabled,
+    );
 
     if (!rule) {
       throw APIError.notFound("Trigger rule not found");

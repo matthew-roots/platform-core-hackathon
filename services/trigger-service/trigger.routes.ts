@@ -47,7 +47,7 @@ export const getTriggerRulesByEventType = api<
  * Get trigger rule by ID
  */
 export const getTriggerRule = api<
-  { tenantId?: string; id: string },
+  { organizationId?: string; id: string },
   SingleResponse<TriggerRuleResponseDto>
 >(
   {
@@ -94,7 +94,10 @@ export const updateTriggerRule = api<
 /**
  * Delete trigger rule by ID
  */
-export const deleteTriggerRule = api<{ tenantId?: string; id: string }, NoContentResponse>(
+export const deleteTriggerRule = api<
+  { organizationId?: string; id: string },
+  NoContentResponse
+>(
   {
     auth: true,
     expose: true,
@@ -108,7 +111,7 @@ export const deleteTriggerRule = api<{ tenantId?: string; id: string }, NoConten
  * Toggle trigger rule status
  */
 export const toggleTriggerRuleStatus = api<
-  { tenantId?: string; id: string; enabled: boolean },
+  { organizationId?: string; id: string; enabled: boolean },
   SingleResponse<TriggerRuleResponseDto>
 >(
   {

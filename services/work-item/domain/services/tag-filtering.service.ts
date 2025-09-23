@@ -69,5 +69,4 @@ export class TagFilteringService {
       return normalizedTag === normalizedPattern;
     }
   }
-
 }

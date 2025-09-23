@@ -600,18 +600,18 @@ enum MatchOperator {
 }
 
 model TriggerRule {
-  id          String       @id @default(uuid(7)) @db.Uuid
-  tenantId    String       @map("tenant_id") @db.Uuid
-  workflowId  String       @map("workflow_id") @db.Uuid
-  eventSource EventSource  @map("event_source")
-  eventType   String?      @map("event_type") @db.VarChar(255)
-  enabled     Boolean      @default(true)
-  createdAt   DateTime     @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt   DateTime     @updatedAt @map("updated_at") @db.Timestamptz(6)
+  id             String      @id @default(uuid(7)) @db.Uuid
+  organizationId String      @map("organization_id") @db.Uuid
+  workflowId     String      @map("workflow_id") @db.Uuid
+  eventSource    EventSource @map("event_source")
+  eventType      String?     @map("event_type") @db.VarChar(255)
+  enabled        Boolean     @default(true)
+  createdAt      DateTime    @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt      DateTime    @updatedAt @map("updated_at") @db.Timestamptz(6)
 
   matchers TriggerRuleMatcher[]
 
-  @@index([tenantId])
+  @@index([organizationId])
   @@index([enabled])
   @@map("trigger_rules")
   @@schema("workflow")

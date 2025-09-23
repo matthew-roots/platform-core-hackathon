@@ -1,6 +1,6 @@
 export interface TriggerRuleResponseDto {
   id: string;
-  tenantId: string;
+  organizationId: string;
   workflowId: string;
   eventSource: "GRAPH_MESSAGE" | "STORAGE_SFTP" | "HTTP_DIRECT";
   eventType?: string;

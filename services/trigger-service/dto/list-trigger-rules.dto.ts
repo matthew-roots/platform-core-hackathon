@@ -1,7 +1,7 @@
 import { IsUUID } from "@/types/validations";
 
 export interface ListTriggerRulesDto {
-  tenantId?: string & IsUUID;
+  organizationId?: string & IsUUID;
   page?: number;
   workflowId?: string;
   eventSource?: "GRAPH_MESSAGE" | "STORAGE_SFTP" | "HTTP_DIRECT";

@@ -28,8 +28,10 @@ async def dispatch_workflow(
 ) -> func.HttpResponse:
     correlation_id = req.params.get("correlationId", str(uuid4()))
     function_name = req.params.get("functionName", "")
-    # TODO: change all references from tenant_id to organization_id
-    tenant_id = req.params.get("tenantId") or req.params.get("organizationId", "")
+    # TODO: change all references from organization_id to organization_id
+    organization_id = req.params.get("organizationId") or req.params.get(
+        "organizationId", ""
+    )
 
     timestamp = datetime.now(tz=UTC).isoformat()
 
@@ -53,13 +55,13 @@ async def dispatch_workflow(
         trigger_type="Http",
     )
     unified_event_wrapper = UnifiedEventWrapper(
-        tenant_id=tenant_id,
+        organization_id=organization_id,
         source_type=SourceType.HTTP_DIRECT,
         original_event=event,
         extracted_metadata=dict(timestamp=timestamp),
     )
     platform_workflow_input = PlatformWorkflowInput(
-        tenant_id=tenant_id,
+        organization_id=organization_id,
         event=unified_event_wrapper,
         correlation_id=correlation_id,
         function_context=function_context,

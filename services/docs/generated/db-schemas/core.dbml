@@ -392,7 +392,7 @@ Table schedules {
 
 Table trigger_rules {
   id String [pk]
-  tenantId String [not null]
+  organizationId String [not null]
   workflowId String [not null]
   eventSource EventSource [not null]
   eventType String

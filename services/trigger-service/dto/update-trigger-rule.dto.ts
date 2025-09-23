@@ -1,7 +1,7 @@
 import { IsUUID } from "@/types/validations";
 
 export interface UpdateTriggerRuleDto {
-  tenantId?: string & IsUUID;
+  organizationId?: string & IsUUID;
   eventSource?: "GRAPH_MESSAGE" | "STORAGE_SFTP" | "HTTP_DIRECT";
   eventType?: string;
   enabled?: boolean;

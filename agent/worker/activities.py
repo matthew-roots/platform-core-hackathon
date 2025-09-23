@@ -494,7 +494,7 @@ class EncoreActivities:
 
     @activity.defn
     async def list_trigger_rules(
-        self, tenant_id: UUID | str, event_source: str
+        self, organization_id: UUID | str, event_source: str
     ) -> list:
         """GET /trigger-rules"""
         result = await self.encore_request(
@@ -502,7 +502,7 @@ class EncoreActivities:
             endpoint="/trigger-rules",
             api_key=self.api_key,
             params={
-                "tenantId": str(tenant_id),
+                "organizationId": str(organization_id),
                 "eventSource": event_source,
                 "enabled": "true",
             },

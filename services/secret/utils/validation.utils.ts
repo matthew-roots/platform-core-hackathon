@@ -25,7 +25,10 @@ export async function validateEnvironmentId(
   }
 
   // 2. Validate environment exists
-  const environment = await tableClient.getEnvironment(organizationId, environmentId);
+  const environment = await tableClient.getEnvironment(
+    organizationId,
+    environmentId,
+  );
   if (!environment) {
     throw APIError.notFound(`Environment ${environmentId} not found.`);
   }

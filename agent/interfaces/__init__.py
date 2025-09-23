@@ -51,7 +51,7 @@ class GraphMessageEvent(EventBaseModel):
     // Source: https://learn.microsoft.com/en-us/azure/event-grid/outlook-events
     export interface GraphMessageEvent {
         id: string;
-        topic: string;  // /tenants/{tenant-id}/applications/{app-id}
+        topic: string;  // /organizations/{organization-id}/applications/{app-id}
         subject: string; // Users/{user-id}/Messages/{message-id}
         eventType: "Microsoft.Graph.MessageCreated" | "Microsoft.Graph.MessageUpdated" | "Microsoft.Graph.MessageDeleted";
         eventTime: string;
@@ -63,7 +63,7 @@ class GraphMessageEvent(EventBaseModel):
             subscriptionId: string;
             resource: string; // Users/{user-id}/Messages/{message-id}
             clientState?: string;
-            tenantId: string;
+            organizationId: string;
             resourceData: {
             Id: string;  // Message ID
             "@odata.etag": string;
@@ -172,7 +172,7 @@ class UnifiedEventWrapper(Base):
     """
     // Unified Event Wrapper for Azure Function Processing
     export interface UnifiedEventWrapper {
-        tenantId: string;
+        organizationId: string;
         sourceType: "graph-message" | "storage-blob" | "http-direct";
         originalEvent: GraphMessageEvent | StorageBlobEvent | HttpTriggerEvent;
         extractedMetadata: {
@@ -187,7 +187,7 @@ class UnifiedEventWrapper(Base):
     }
     """
 
-    tenant_id: str
+    organization_id: str
     source_type: SourceType
     original_event: TriggerEvents
     extracted_metadata: dict
@@ -205,7 +205,7 @@ class TriggerRule(Base):
     // Trigger DB Schema
     export interface TriggerRule {
         triggerId: string;
-        tenantId: string;
+        organizationId: string;
         workflowId: string;
         eventSource: "graph-message" | "storage-sftp" | "http-direct";
         eventType?: string; // e.g., "Microsoft.Graph.MessageCreated"
@@ -227,7 +227,7 @@ class TriggerRule(Base):
     """
 
     trigger_id: str
-    tenant_id: str
+    organization_id: str
     workflow_id: str | UUID
     # config_id: str | UUID
     event_source: SourceType
@@ -250,7 +250,7 @@ class PlatformWorkflowInput(Base):
     """
     // Platform Workflow Input
     export interface PlatformWorkflowInput {
-        tenantId: string;
+        organizationId: string;
         event: UnifiedEventWrapper;
         correlationId: string;
         functionContext: {
@@ -261,7 +261,7 @@ class PlatformWorkflowInput(Base):
     }
     """
 
-    tenant_id: str
+    organization_id: str
     event: UnifiedEventWrapper
     correlation_id: str
     function_context: FunctionContext

@@ -156,13 +156,24 @@ export class VariablePrecedenceResolver {
         // Check if this variable matches the current scope context
         // For scoped variables, we check if the stored IDs match the requested context
         if (scope === "flow") {
-          if (workspaceId && projectId && flowId && `${workspaceId}/${projectId}/${flowId}` !== `${variable?.WorkspaceId}/${variable?.ProjectId}/${variable?.FlowId}`) {
+          if (
+            workspaceId &&
+            projectId &&
+            flowId &&
+            `${workspaceId}/${projectId}/${flowId}` !==
+              `${variable?.WorkspaceId}/${variable?.ProjectId}/${variable?.FlowId}`
+          ) {
             continue;
           }
         }
 
         if (scope === "project") {
-          if (workspaceId && projectId && `${workspaceId}/${projectId}` !== `${variable?.WorkspaceId}/${variable?.ProjectId}`) {
+          if (
+            workspaceId &&
+            projectId &&
+            `${workspaceId}/${projectId}` !==
+              `${variable?.WorkspaceId}/${variable?.ProjectId}`
+          ) {
             continue;
           }
         }

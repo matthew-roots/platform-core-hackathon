@@ -562,10 +562,10 @@ class TriggerWorkflow:
     async def run(self, input: PlatformWorkflowInput) -> dict:
         # Retrieve routing rules from Trigger Management Service
         trigger_source = input.event.source_type.value
-        tenant_id = input.tenant_id
+        organization_id = input.organization_id
         trigger_rules = await workflow.execute_local_activity_method(
             EncoreActivities.list_trigger_rules,
-            args=[tenant_id, trigger_source],
+            args=[organization_id, trigger_source],
             start_to_close_timeout=timedelta(minutes=1),
         )
         if not trigger_rules:
@@ -585,7 +585,7 @@ class TriggerWorkflow:
             trigger = {
                 "workflow_id": trigger_rule.get("workflowId"),
                 "configuration_id": trigger_rule.get("configurationId"),
-                "tenant_id": trigger_rule.get("tenantId"),
+                "organization_id": trigger_rule.get("organizationId"),
             }
             triggers.append(trigger)
 
@@ -642,7 +642,7 @@ class TriggerWorkflow:
                 variables=variables,
             )
 
-            # Trigger Customer/Tenant Workflow
+            # Trigger Customer/Organization Workflow
             handle = await workflow.start_child_workflow(
                 workflow=DSLWorkflow.run,
                 arg=dsl_input,

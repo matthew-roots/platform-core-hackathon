@@ -88,7 +88,11 @@ export class PostgresItemRepository implements ItemRepository {
       });
       return item ? this.mapToItem(item) : null;
     } catch (error) {
-      log.error("Failed to find work item by ID", { error, id, organizationId });
+      log.error("Failed to find work item by ID", {
+        error,
+        id,
+        organizationId,
+      });
       throw new Error(`Failed to find work item: ${error}`);
     }
   }
@@ -196,17 +200,17 @@ export class PostgresItemRepository implements ItemRepository {
 
       if (data.assignedTo) {
         updateData.assignedToUser = {
-          connect: { id: data.assignedTo }
+          connect: { id: data.assignedTo },
         };
       }
       if (data.assignedBy) {
         updateData.assignedByUser = {
-          connect: { id: data.assignedBy }
+          connect: { id: data.assignedBy },
         };
       }
       if (data.lastUpdatedBy) {
         updateData.lastUpdatedByUser = {
-          connect: { id: data.lastUpdatedBy }
+          connect: { id: data.lastUpdatedBy },
         };
       }
       if (data.status !== undefined) {
@@ -230,7 +234,12 @@ export class PostgresItemRepository implements ItemRepository {
 
       return this.mapToItem(item);
     } catch (error) {
-      log.error("Failed to update work item", { error, id, data, organizationId });
+      log.error("Failed to update work item", {
+        error,
+        id,
+        data,
+        organizationId,
+      });
       throw new Error(`Failed to update work item: ${error}`);
     }
   }
@@ -294,7 +303,6 @@ export class PostgresItemRepository implements ItemRepository {
     );
   }
 
-
   /**
    * Find candidate items for processing (fallback when advanced filtering isn't supported)
    */
@@ -331,14 +339,13 @@ export class PostgresItemRepository implements ItemRepository {
     }
   }
 
-
   /**
    * Map Prisma Item to domain Item entity
    */
   private mapToItem(
     item: Prisma.ItemGetPayload<{
-      include: { tags: true; files: true }
-    }>
+      include: { tags: true; files: true };
+    }>,
   ): Item {
     const tags: EmbeddedTag[] = item.tags.map((tag) => ({
       id: tag.id,
