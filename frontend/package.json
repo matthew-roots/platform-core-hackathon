@@ -36,7 +36,7 @@
     "tailwindcss": "catalog:",
     "tailwindcss-animate": "catalog:",
     "tailwindcss-react-aria-components": "catalog:",
-    "xstate": "catalog:"
+    "xstate": "catalog:",
     "xlsx": "0.18.5"
   },
   "devDependencies": {
