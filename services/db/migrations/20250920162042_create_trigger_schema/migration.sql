@@ -13,7 +13,11 @@ CREATE TABLE "workflow"."trigger_rules" (
     "event_type" VARCHAR(255),
     "enabled" BOOLEAN NOT NULL DEFAULT true,
     "created_at" TIMESTAMPTZ(6) NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    "updated_at" TIMESTAMPTZ(6) NOT NULL,
+    "created_by" UUID,
+    "updated_at" TIMESTAMPTZ(6),
+    "updated_by" UUID,
+    "deleted_at" TIMESTAMPTZ(6),
+    "deleted_by" UUID,
 
     CONSTRAINT "trigger_rules_pkey" PRIMARY KEY ("id")
 );
@@ -26,6 +30,12 @@ CREATE TABLE "workflow"."trigger_rule_matchers" (
     "operator" "workflow"."MatchOperator" NOT NULL,
     "value" TEXT NOT NULL,
     "case_sensitive" BOOLEAN NOT NULL DEFAULT false,
+    "created_at" TIMESTAMPTZ(6) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "created_by" UUID,
+    "updated_at" TIMESTAMPTZ(6),
+    "updated_by" UUID,
+    "deleted_at" TIMESTAMPTZ(6),
+    "deleted_by" UUID,
 
     CONSTRAINT "trigger_rule_matchers_pkey" PRIMARY KEY ("id")
 );

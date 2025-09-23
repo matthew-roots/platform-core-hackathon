@@ -607,7 +607,11 @@ model TriggerRule {
   eventType      String?     @map("event_type") @db.VarChar(255)
   enabled        Boolean     @default(true)
   createdAt      DateTime    @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt      DateTime    @updatedAt @map("updated_at") @db.Timestamptz(6)
+  createdBy      String?     @map("created_by") @db.Uuid
+  updatedAt      DateTime?   @updatedAt @map("updated_at") @db.Timestamptz(6)
+  updatedBy      String?     @map("updated_by") @db.Uuid
+  deletedAt      DateTime?   @map("deleted_at") @db.Timestamptz(6)
+  deletedBy      String?     @map("deleted_by") @db.Uuid
 
   matchers TriggerRuleMatcher[]
 
@@ -624,6 +628,13 @@ model TriggerRuleMatcher {
   operator      MatchOperator
   value         String        @db.Text
   caseSensitive Boolean       @default(false) @map("case_sensitive")
+
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy String?   @map("created_by") @db.Uuid
+  updatedAt DateTime? @updatedAt @map("updated_at") @db.Timestamptz(6)
+  updatedBy String?   @map("updated_by") @db.Uuid
+  deletedAt DateTime? @map("deleted_at") @db.Timestamptz(6)
+  deletedBy String?   @map("deleted_by") @db.Uuid
 
   triggerRule TriggerRule @relation(fields: [triggerRuleId], references: [id], onDelete: Cascade)
 
