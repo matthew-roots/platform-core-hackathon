@@ -265,3 +265,16 @@ class PlatformWorkflowInput(Base):
     event: UnifiedEventWrapper
     correlation_id: str
     function_context: FunctionContext
+
+
+class FlowRunWorkflowInput(Base):
+    """
+    Input for FlowRunWorkflow execution.
+    Contains the specific workflow configuration that triggered this execution.
+    Can be used for both scheduled workflows and direct flow execution.
+    """
+
+    flow_id: str
+    configuration_id: str | None = None
+    organization_id: str | None = None
+    variables: dict | None = None

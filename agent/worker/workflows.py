@@ -7,6 +7,7 @@ import jsonpath
 from temporalio import workflow
 from temporalio.client import WorkflowExecutionStatus
 from temporalio.common import RawValue
+from temporalio.workflow import ParentClosePolicy
 
 with workflow.unsafe.sandbox_unrestricted():
     from custom_steps import MODULE_MANIFEST
@@ -45,6 +46,7 @@ with workflow.unsafe.sandbox_unrestricted():
     )
     from interfaces import (
         PlatformWorkflowInput,
+        FlowRunWorkflowInput,
         MatchingRule,
         TriggerEvents,
         MatchingRuleOperator,
@@ -550,6 +552,102 @@ def evaluate_trigger_matchers(
 
     # if reached this point, all rules have either matched or no rules to evaluate
     return True
+
+
+@workflow.defn
+class FlowRunWorkflow:
+    @workflow.init
+    def __init__(self, input: FlowRunWorkflowInput) -> None:
+        self.logger = workflow.logger
+
+    @workflow.run
+    async def run(self, input: FlowRunWorkflowInput) -> dict:
+        flow_id = input.flow_id
+        config_id = input.configuration_id
+
+        self.logger.info(f"Starting flow execution for flow: {flow_id}")
+
+        # Fetch flow and UUID generation
+        uuid_fut = workflow.execute_local_activity_method(
+            EncoreActivities.uuidgen_next,
+            start_to_close_timeout=timedelta(minutes=1),
+        )
+        flow_fut = workflow.execute_local_activity_method(
+            EncoreActivities.get_flow,
+            arg=flow_id,
+            start_to_close_timeout=timedelta(minutes=1),
+        )
+
+        # Prepare futures list
+        futures = [uuid_fut, flow_fut]
+
+        # If configuration ID provided, fetch configuration
+        if config_id:
+            config_fut = workflow.execute_local_activity_method(
+                EncoreActivities.get_configuration,
+                arg=config_id,
+                start_to_close_timeout=timedelta(minutes=1),
+            )
+            futures.append(config_fut)
+
+        # Gather results
+        results = await asyncio.gather(*futures)
+        uuid_results = results[0]
+        flow_results = results[1]
+        config_results = results[2] if len(results) > 2 else None
+
+        workflow_json = flow_results.get("configuration", {})
+        id = str(uuid_results[0])
+
+        # Merge variables: configuration variables (if any) + request variables
+        # Request variables override configuration variables
+        variables = {}
+        if config_results:
+            # Start with configuration variables
+            config_variables = config_results.get("value", {})
+            variables.update(config_variables)
+            self.logger.info(
+                "Loaded configuration variables",
+                {"configurationId": config_id, "configVariables": config_variables},
+            )
+
+        # Override with request variables
+        if input.variables:
+            variables.update(input.variables)
+        self.logger.info(
+            "Final merged variables",
+            {"requestVariables": input.variables or {}, "mergedVariables": variables},
+        )
+
+        # Add execution metadata to variables
+        variables["$execution"] = {
+            "flowId": flow_id,
+            "configurationId": config_id,
+            "tenantId": input.organization_id,
+            "executedAt": workflow.now().isoformat(),
+        }
+
+        # Prepare DSLInput
+        dsl_input = DSLInput(
+            workflow=Workflow.model_validate(workflow_json),
+            variables=variables,
+        )
+
+        # Execute the DSL workflow
+        try:
+            handle = await workflow.start_child_workflow(
+                workflow=DSLWorkflow.run,
+                arg=dsl_input,
+                id=id,
+                parent_close_policy=ParentClosePolicy.ABANDON,
+            )
+
+            self.logger.info(f"Started workflow execution for flow: {flow_id}")
+            return {"id": handle.id}
+
+        except Exception as e:
+            self.logger.error(f"Error executing workflow for flow {flow_id}: {e}")
+            return {"data": None, "error": str(e)}
 
 
 @workflow.defn

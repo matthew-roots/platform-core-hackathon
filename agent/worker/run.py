@@ -7,7 +7,7 @@ from temporalio.worker import Worker
 
 from worker.client import get_temporal_client
 from worker.activities import DSLActivities, EncoreActivities
-from worker.workflows import DSLWorkflow, TriggerWorkflow
+from worker.workflows import DSLWorkflow, TriggerWorkflow, FlowRunWorkflow
 from config import (
     TEMPORAL_CLUSTER_TASK_QUEUE,
     TEMPORAL_MAX_CONCURRENT_WORKER_ACTIVITIES,
@@ -41,7 +41,7 @@ async def main() -> None:
             async with Worker(
                 client,
                 task_queue=TEMPORAL_CLUSTER_TASK_QUEUE,
-                workflows=[DSLWorkflow, TriggerWorkflow],
+                workflows=[DSLWorkflow, TriggerWorkflow, FlowRunWorkflow],
                 activities=activities,
                 activity_executor=executor,
                 max_concurrent_activities=max_concurrent_activities,
