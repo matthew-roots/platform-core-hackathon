@@ -24,7 +24,7 @@ from .dto.agent import (
     UnifiedEventWrapper,
 )
 
-dispatch_outlook_bp = func.Blueprint()
+dispatch_outlook_event_hub_bp = func.Blueprint()
 
 logger = logging.getLogger(__name__)
 
@@ -32,12 +32,12 @@ OUTLOOK_EVENT_HUB_CONNECTION_STRING = os.getenv("OUTLOOK_EVENT_HUB_CONNECTION_ST
 OUTLOOK_EVENT_HUB_NAME = os.getenv("OUTLOOK_EVENT_HUB_NAME", "outlook-events")
 
 
-@dispatch_outlook_bp.event_hub_message_trigger(
+@dispatch_outlook_event_hub_bp.event_hub_message_trigger(
     arg_name="events",
     event_hub_name=OUTLOOK_EVENT_HUB_NAME,
     connection=OUTLOOK_EVENT_HUB_CONNECTION_STRING,
 )
-async def dispatch_outlook_events(
+async def dispatch_outlook_event_hub_events(
     events: list[func.EventHubEvent], context: func.Context
 ) -> None:
     """

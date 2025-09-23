@@ -5,6 +5,7 @@ description = "Roots Platform Workflow Dispatcher"
 readme = "README.md"
 requires-python = ">=3.12,<3.13"
 dependencies = [
+    "azure-eventgrid>=4.22.0",
     "azure-eventhub>=5.15.0",
     "azure-functions>=1.23.0",
     "azure-identity>=1.25.0",
@@ -23,3 +24,9 @@ ignore = ["E203", "E501"]
 [tool.ruff.format]
 quote-style = "double"
 indent-style = "space"
+
+[dependency-groups]
+dev = [
+    "pytest>=8.4.2",
+    "pytest-asyncio>=1.2.0",
+]
