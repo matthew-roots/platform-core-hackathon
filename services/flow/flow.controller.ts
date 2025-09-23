@@ -1,6 +1,7 @@
 import log from "encore.dev/log";
 import type { CreateFlowDto } from "./dto/create-flow.dto";
 import type { FlowResponseDto } from "./dto/flow-response.dto";
+import type { RunFlowDto } from "./dto/run-flow.dto";
 import { flowService } from "./flow.service";
 import { singleResponse } from "@roots-ai/platform-libraries/utils/utils";
 import type { SingleResponse } from "@roots-ai/platform-types/responses";
@@ -45,6 +46,35 @@ export class FlowController {
       log.error("Failed to fetch flow", {
         error: error instanceof Error ? error.message : "Unknown error",
         flowId,
+      });
+      throw error;
+    }
+  }
+
+  static async runFlow({
+    id,
+    configurationId,
+    variables,
+  }: RunFlowDto): Promise<SingleResponse<{ executionId: string }>> {
+    log.info("Running flow", { flowId: id, configurationId });
+
+    try {
+      const executionId = await flowService.runFlow(id, {
+        configurationId,
+        variables,
+      });
+
+      log.info("Flow execution started successfully", {
+        flowId: id,
+        executionId,
+      });
+
+      return singleResponse({ data: { executionId } });
+    } catch (error) {
+      log.error("Failed to run flow", {
+        error: error instanceof Error ? error.message : "Unknown error",
+        flowId: id,
+        configurationId,
       });
       throw error;
     }

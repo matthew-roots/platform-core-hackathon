@@ -28,3 +28,17 @@ export const getFlowById = api<
   },
   async (req) => FlowController.getFlowById(req.flowId),
 );
+
+// Run flow endpoint
+export const runFlow = api<
+  { id: string; configurationId?: string; variables?: Record<string, any> },
+  SingleResponse<{ executionId: string }>
+>(
+  {
+    method: "POST",
+    path: "/flow/:id/run",
+    auth: true, // Enable authentication for proper organization access
+    expose: true,
+  },
+  FlowController.runFlow,
+);
