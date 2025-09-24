@@ -369,8 +369,8 @@ class PersistenceActivityInterceptor(ActivityInboundInterceptor):
             
             # Get client connection (this is a simplified approach)
             # In a real implementation, you'd want to reuse the client
-            temporal_host = os.getenv("TEMPORAL_HOST", "localhost:7233")
-            client = await Client.connect(temporal_host)
+            TEMPORAL_CLUSTER_URL = os.getenv("TEMPORAL_CLUSTER_URL", "localhost:7233")
+            client = await Client.connect(TEMPORAL_CLUSTER_URL)
             
             signal_data = {
                 "event_type": event_type,
@@ -413,8 +413,8 @@ class PersistenceActivityInterceptor(ActivityInboundInterceptor):
             import os
             
             # Get client connection
-            temporal_host = os.getenv("TEMPORAL_HOST", "localhost:7233")
-            client = await Client.connect(temporal_host)
+            TEMPORAL_CLUSTER_URL = os.getenv("TEMPORAL_CLUSTER_URL", "localhost:7233")
+            client = await Client.connect(TEMPORAL_CLUSTER_URL)
             
             signal_data = {
                 "entities": [

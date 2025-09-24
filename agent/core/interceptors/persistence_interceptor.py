@@ -1037,7 +1037,7 @@ class PersistenceActivityInterceptor(ActivityInboundInterceptor):
             # Check if we're in a test environment
             is_test_env = (
                 "pytest" in os.getenv("_", "") or 
-                "test" in os.getenv("TEMPORAL_HOST", "").lower() or
+                "test" in os.getenv("TEMPORAL_CLUSTER_URL", "").lower() or
                 os.getenv("PYTEST_CURRENT_TEST") is not None or
                 True  # Force test environment mode for now
             )
@@ -1091,8 +1091,8 @@ class PersistenceActivityInterceptor(ActivityInboundInterceptor):
                 # Production: create client connection
                 print(f"🔧 DEBUG: Using production client connection")
                 from temporalio.client import Client
-                temporal_host = os.getenv("TEMPORAL_HOST", "localhost:7233")
-                client = await Client.connect(temporal_host)
+                TEMPORAL_CLUSTER_URL = os.getenv("TEMPORAL_CLUSTER_URL", "localhost:7233")
+                client = await Client.connect(TEMPORAL_CLUSTER_URL)
                 
                 persistence_workflow_id = self.persistence_workflow_id
                 
@@ -1145,7 +1145,7 @@ class PersistenceActivityInterceptor(ActivityInboundInterceptor):
             # Check if we're in a test environment
             is_test_env = (
                 "pytest" in os.getenv("_", "") or 
-                "test" in os.getenv("TEMPORAL_HOST", "").lower() or
+                "test" in os.getenv("TEMPORAL_CLUSTER_URL", "").lower() or
                 os.getenv("PYTEST_CURRENT_TEST") is not None
             )
             
@@ -1184,8 +1184,8 @@ class PersistenceActivityInterceptor(ActivityInboundInterceptor):
             elif not is_test_env:
                 # Production: create client connection
                 from temporalio.client import Client
-                temporal_host = os.getenv("TEMPORAL_HOST", "localhost:7233")
-                client = await Client.connect(temporal_host)
+                TEMPORAL_CLUSTER_URL = os.getenv("TEMPORAL_CLUSTER_URL", "localhost:7233")
+                client = await Client.connect(TEMPORAL_CLUSTER_URL)
                 
                 persistence_workflow_id = self.persistence_workflow_id
                 
@@ -1333,7 +1333,7 @@ async def _signal_persistence_workflow(params: Dict[str, Any]) -> str:
     import os
     is_test_env = (
         "pytest" in os.getenv("_", "") or 
-        "test" in os.getenv("TEMPORAL_HOST", "").lower() or
+        "test" in os.getenv("TEMPORAL_CLUSTER_URL", "").lower() or
         os.getenv("PYTEST_CURRENT_TEST") is not None
     )
     
@@ -1416,8 +1416,8 @@ async def _signal_persistence_workflow(params: Dict[str, Any]) -> str:
         # Production environment - create client connection
         from temporalio.client import Client
         
-        temporal_host = os.getenv("TEMPORAL_HOST", "localhost:7233")
-        client = await Client.connect(temporal_host)
+        TEMPORAL_CLUSTER_URL = os.getenv("TEMPORAL_CLUSTER_URL", "localhost:7233")
+        client = await Client.connect(TEMPORAL_CLUSTER_URL)
         
         try:
             # For production, we also can't easily use signal_with_start without the actual workflow class.

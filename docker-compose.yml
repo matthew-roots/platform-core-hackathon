@@ -119,56 +119,41 @@ services:
     restart: "no"
 
   # TypeScript Persistence Worker
-  persistence-worker:
-    build:
-      context: ./agent/persistence
-      dockerfile: Dockerfile
-      args:
-        # Copy schema from services - this should be automated in CI/CD
-        SCHEMA_CONTENT: |
-          generator client {
-            provider        = "prisma-client"
-            output          = "./client"
-            previewFeatures = ["relationJoins", "typedSql"]
-          }
-
-          datasource db {
-            provider = "postgresql"
-            url      = env("DATABASE_URL")
-            schemas  = ["identity", "permissions", "tenant", "item", "workflow", "workflows"]
-          }
-          // Note: Full schema would be injected here in real deployment
-    container_name: platform-persistence-worker
-    depends_on:
-      temporal:
-        condition: service_healthy
-      postgres:
-        condition: service_healthy
-      redis:
-        condition: service_healthy
-    environment:
-      # Database connection
-      - DATABASE_URL=postgresql://temporal:temporal@postgres:5432/core?sslmode=disable
-      # Temporal configuration
-      - TEMPORAL_ADDRESS=temporal:7233
-      - TEMPORAL_NAMESPACE=default
-      - TASK_QUEUE=persistence-activities
-      # Redis configuration
-      - REDIS_URL=redis://redis:6379
-      # Logging
-      - NODE_ENV=production
-      - LOG_LEVEL=info
-    networks:
-      - platform-network
-    volumes:
-      # Mount schema from services for development
-      - ./services/db/schema.prisma:/app/source-schema.prisma:ro
-    restart: unless-stopped
-    healthcheck:
-      test: ["CMD", "node", "-e", "console.log('Service is running')"]
-      interval: 30s
-      timeout: 10s
-      retries: 3
+  # persistence-worker:
+  #   build:
+  #     context: ./agent/persistence
+  #     dockerfile: Dockerfile
+  #   container_name: platform-persistence-worker
+  #   depends_on:
+  #     temporal:
+  #       condition: service_healthy
+  #     postgres:
+  #       condition: service_healthy
+  #     redis:
+  #       condition: service_healthy
+  #   environment:
+  #     # Database connection
+  #     - DATABASE_URL=postgresql://temporal:temporal@postgres:5432/core?sslmode=disable
+  #     # Temporal configuration
+  #     - TEMPORAL_ADDRESS=temporal:7233
+  #     - TEMPORAL_NAMESPACE=default
+  #     - TASK_QUEUE=persistence-activities
+  #     # Redis configuration
+  #     - REDIS_URL=redis://redis:6379
+  #     # Logging
+  #     - NODE_ENV=production
+  #     - LOG_LEVEL=info
+  #   networks:
+  #     - platform-network
+  #   volumes:
+  #     # Mount schema from services for development
+  #     - ./services/db/schema.prisma:/app/source-schema.prisma:ro
+  #   restart: unless-stopped
+  #   healthcheck:
+  #     test: ["CMD", "node", "-e", "console.log('Service is running')"]
+  #     interval: 30s
+  #     timeout: 10s
+  #     retries: 3
 
   # Python Agent Workers
   python-worker-main:

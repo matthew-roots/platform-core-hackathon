@@ -224,7 +224,7 @@ class PersistenceConfig:
         enabled: bool = True,
         workflow_id: str = "persistence-workflow",
         task_queue: str = "persistence-task-queue",
-        temporal_host: str = "localhost:7233",
+        TEMPORAL_CLUSTER_URL: str = "localhost:7233",
         database_url: Optional[str] = None,
         batch_size: int = 100,
         batch_timeout_seconds: int = 30,
@@ -236,7 +236,7 @@ class PersistenceConfig:
             enabled: Whether persistence is enabled
             workflow_id: ID for the persistence workflow
             task_queue: Task queue for persistence activities
-            temporal_host: Temporal server host
+            TEMPORAL_CLUSTER_URL: Temporal server host
             database_url: Database connection URL
             batch_size: Batch size for entity persistence
             batch_timeout_seconds: Timeout for batching entities
@@ -244,7 +244,7 @@ class PersistenceConfig:
         self.enabled = enabled
         self.workflow_id = workflow_id
         self.task_queue = task_queue
-        self.temporal_host = temporal_host
+        self.TEMPORAL_CLUSTER_URL = TEMPORAL_CLUSTER_URL
         self.database_url = database_url
         self.batch_size = batch_size
         self.batch_timeout_seconds = batch_timeout_seconds
@@ -261,7 +261,7 @@ class PersistenceConfig:
             enabled=os.getenv("PERSISTENCE_ENABLED", "true").lower() == "true",
             workflow_id=os.getenv("PERSISTENCE_WORKFLOW_ID", "persistence-workflow"),
             task_queue=os.getenv("PERSISTENCE_TASK_QUEUE", "persistence-task-queue"),
-            temporal_host=os.getenv("TEMPORAL_HOST", "localhost:7233"),
+            TEMPORAL_CLUSTER_URL=os.getenv("TEMPORAL_CLUSTER_URL", "localhost:7233"),
             database_url=os.getenv("DATABASE_URL"),
             batch_size=int(os.getenv("PERSISTENCE_BATCH_SIZE", "100")),
             batch_timeout_seconds=int(os.getenv("PERSISTENCE_BATCH_TIMEOUT", "30")),
@@ -278,7 +278,7 @@ class PersistenceConfig:
             "enabled": self.enabled,
             "workflow_id": self.workflow_id,
             "task_queue": self.task_queue,
-            "temporal_host": self.temporal_host,
+            "TEMPORAL_CLUSTER_URL": self.TEMPORAL_CLUSTER_URL,
             "database_url": self.database_url,
             "batch_size": self.batch_size,
             "batch_timeout_seconds": self.batch_timeout_seconds,
