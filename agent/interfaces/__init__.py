@@ -8,7 +8,7 @@ from http import HTTPMethod
 from typing import Optional, Literal
 from uuid import UUID
 
-from pydantic import BaseModel, Field, Base64Str, field_validator
+from pydantic import BaseModel, Field, Base64Bytes, field_validator
 
 
 def to_camel_case(string: str) -> str:
@@ -115,7 +115,7 @@ class HttpTriggerEvent(EventBaseModel):
     method: str | HTTPMethod
     url: str
     headers: dict = Field(..., default_factory=dict)
-    body: Optional[Base64Str] = None
+    body: Optional[Base64Bytes] = None
     query: Optional[dict] = Field(..., default_factory=dict)
     params: Optional[dict] = Field(..., default_factory=dict)
     identities: Optional[list[Identity]] = Field(..., default_factory=list)

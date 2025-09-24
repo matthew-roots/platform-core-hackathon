@@ -515,7 +515,7 @@ def evaluate_trigger_matchers(
             matcher = MatchingRule.model_validate(matcher)
 
         # extract target field value using jsonpath
-        match_targets = jsonpath.findall(matcher.field, context.model_dump())
+        match_targets = jsonpath.findall(matcher.field, context.model_dump(mode="json"))
         if not match_targets:
             return False
 
