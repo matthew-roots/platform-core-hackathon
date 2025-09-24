@@ -44,7 +44,7 @@ export const ItemsTable = ({ items }: ItemsTableProps) => {
           return (
             <Table.Row
               key={item.id}
-              onClick={() => handleRowClick(item)}
+              onAction={() => handleRowClick(item)}
               className="cursor-pointer hover:bg-gray-50 transition-colors"
             >
               <Table.Cell>
