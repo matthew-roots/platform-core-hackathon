@@ -58,7 +58,9 @@ export const getVariableVersion = api(
     auth: true,
     expose: true,
   },
-  async (req: GetVariableVersionRequestDto): Promise<VariableVersionResponseDto> => {
+  async (
+    req: GetVariableVersionRequestDto,
+  ): Promise<VariableVersionResponseDto> => {
     return await VariableController.getVariableVersion(req);
   },
 );

@@ -39,7 +39,6 @@ describe("Item Entity", () => {
     });
   });
 
-
   describe("Item Assignment", () => {
     it("should track assigned users", () => {
       const item = createTestItem({

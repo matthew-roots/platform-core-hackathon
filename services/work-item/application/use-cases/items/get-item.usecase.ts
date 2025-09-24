@@ -6,7 +6,7 @@ import { APIError, ErrCode } from "encore.dev/api";
  * Use case for retrieving a specific item
  */
 export class GetItemUseCase {
-  constructor(private itemService: ItemService) { }
+  constructor(private itemService: ItemService) {}
 
   /**
    * Get item by ID

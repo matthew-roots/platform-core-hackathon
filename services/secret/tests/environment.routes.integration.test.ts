@@ -1,8 +1,14 @@
 import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import type { CreateEnvironmentRequestDto } from "../dto/create-environment.dto";
-import type { ListEnvironmentsRequestDto } from "../dto/list-environments.dto"
+import type { ListEnvironmentsRequestDto } from "../dto/list-environments.dto";
 import { AzureTableStorageClient } from "../utils/azure-table-client.utils";
-import { createEnvironment, listEnvironments, getEnvironment, updateEnvironment, deleteEnvironment } from "../routes/environment.routes";
+import {
+  createEnvironment,
+  listEnvironments,
+  getEnvironment,
+  updateEnvironment,
+  deleteEnvironment,
+} from "../routes/environment.routes";
 import { cleanupTestEnvironments } from "./azurite.utils";
 
 describe("Secrets Service Integration Tests - Environment Routes", () => {
@@ -22,12 +28,15 @@ describe("Secrets Service Integration Tests - Environment Routes", () => {
         const tableClient = new AzureTableStorageClient();
 
         // This will test if we can connect to Azurite
-        const response = await tableClient.listEnvironmentsPaginated("test", 1, 1);
+        const response = await tableClient.listEnvironmentsPaginated(
+          "test",
+          1,
+          1,
+        );
 
         expect(response).toBeDefined();
         expect(response.environments).toBeInstanceOf(Array);
         expect(typeof response.total).toBe("number");
-
       } catch (error) {
         console.error("Azurite connection failed:", error);
         if (error instanceof Error) {
@@ -59,7 +68,7 @@ describe("Secrets Service Integration Tests - Environment Routes", () => {
       // Arrange - Create a test environment first
       const createRequest: CreateEnvironmentRequestDto = {
         name: "Test Environment Integration",
-        description: "Created during integration test"
+        description: "Created during integration test",
       };
 
       // Act - Create environment
@@ -89,15 +98,15 @@ describe("Secrets Service Integration Tests - Environment Routes", () => {
       const environmentsToCreate = [
         {
           name: "Test Env 1",
-          description: "First test environment"
+          description: "First test environment",
         },
         {
           name: "Test Env 2",
-          description: "Second test environment"
+          description: "Second test environment",
         },
         {
           name: "Test Env 3",
-          description: "Third test environment"
+          description: "Third test environment",
         },
       ];
 
@@ -116,7 +125,7 @@ describe("Secrets Service Integration Tests - Environment Routes", () => {
       expect(page1Response.meta.perPage).toBe(10);
 
       // Verify all environments were created
-      const environmentNames = page1Response.data.map(env => env.name);
+      const environmentNames = page1Response.data.map((env) => env.name);
       expect(environmentNames).toContain("Test Env 1");
       expect(environmentNames).toContain("Test Env 2");
       expect(environmentNames).toContain("Test Env 3");
@@ -126,14 +135,16 @@ describe("Secrets Service Integration Tests - Environment Routes", () => {
       // Arrange
       const requestParams: CreateEnvironmentRequestDto = {
         name: "Test Environment",
-        description: "Created during integration test"
+        description: "Created during integration test",
       };
 
       // Create an environment
       const createdResponse = await createEnvironment(requestParams);
 
       // Get the created environment by id
-      const response = await getEnvironment({ environmentId: createdResponse.environmentId });
+      const response = await getEnvironment({
+        environmentId: createdResponse.environmentId,
+      });
 
       // Assert getEnvironment response
       expect(response).toBeDefined();
@@ -147,7 +158,7 @@ describe("Secrets Service Integration Tests - Environment Routes", () => {
       // Arrange
       const requestParams: CreateEnvironmentRequestDto = {
         name: "Test Environment",
-        description: "Created during integration test"
+        description: "Created during integration test",
       };
 
       // Create an environment
@@ -163,11 +174,15 @@ describe("Secrets Service Integration Tests - Environment Routes", () => {
       expect(updatedResponse).toBeDefined();
       expect(updatedResponse.id).toBe(createdResponse.environmentId);
       expect(updatedResponse.name).toBe("Updated Test Environment");
-      expect(updatedResponse.description).toBe("Updated during integration test");
+      expect(updatedResponse.description).toBe(
+        "Updated during integration test",
+      );
       expect(typeof updatedResponse.createdAt).toBeTypeOf("string");
 
       // Get the updated environment by id
-      const response = await getEnvironment({ environmentId: createdResponse.environmentId });
+      const response = await getEnvironment({
+        environmentId: createdResponse.environmentId,
+      });
 
       // Assert getEnvironment response
       expect(response).toBeDefined();
@@ -181,14 +196,16 @@ describe("Secrets Service Integration Tests - Environment Routes", () => {
       // Arrange
       const requestParams: CreateEnvironmentRequestDto = {
         name: "Test Environment",
-        description: "Created during integration test"
+        description: "Created during integration test",
       };
 
       // Create an environment
       const createdResponse = await createEnvironment(requestParams);
 
       // Get the updated environment by id
-      const deleteResponse = await deleteEnvironment({ environmentId: createdResponse.environmentId });
+      const deleteResponse = await deleteEnvironment({
+        environmentId: createdResponse.environmentId,
+      });
 
       // Assert getEnvironment response
       expect(deleteResponse).not.toBeDefined();

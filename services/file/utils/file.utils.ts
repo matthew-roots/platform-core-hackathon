@@ -1,6 +1,6 @@
 /**
  * Utility functions for file upload processing
- * 
+ *
  * Contains pure functions and reusable utilities that support
  * the main upload workflow. These functions are designed to be
  * testable, predictable, and side-effect free where possible.
@@ -11,21 +11,20 @@ import type {
   FileProcessingContext,
   BlobConfig,
   UploadMetadata,
-  ErrorContext
+  ErrorContext,
 } from "../file.interfaces";
-import {
-  AZURE_CONFIG,
-  ERROR_MESSAGES,
-  TIMING_CONFIG
-} from "../constants";
+import { AZURE_CONFIG, ERROR_MESSAGES, TIMING_CONFIG } from "../constants";
 import { MAGIC_NUMBERS } from "./file-validation";
 
 /**
  * Normalizes filename for safe storage
  * Ensures filename is valid and provides fallback if needed
  */
-export function createSafeFilename(originalFilename: string | undefined, fileId: string): string {
-  if (!originalFilename || originalFilename.trim() === '') {
+export function createSafeFilename(
+  originalFilename: string | undefined,
+  fileId: string,
+): string {
+  if (!originalFilename || originalFilename.trim() === "") {
     return `upload-${fileId}`;
   }
 
@@ -47,14 +46,18 @@ export function extractFileExtension(filename: string): string {
 /**
  * Creates Azure blob configuration for a file
  */
-export function createBlobConfig(organizationId: string, fileId: string, fileExtension: string): BlobConfig {
+export function createBlobConfig(
+  organizationId: string,
+  fileId: string,
+  fileExtension: string,
+): BlobConfig {
   const containerName = `${AZURE_CONFIG.ORGANIZATION_CONTAINER_PREFIX}${organizationId}`;
   const blobPath = `${AZURE_CONFIG.UPLOAD_PATH_PREFIX}/${fileId}${fileExtension}`;
 
   return {
     containerName,
     blobPath,
-    fullUrl: '', // Will be populated after upload
+    fullUrl: "", // Will be populated after upload
   };
 }
 
@@ -66,7 +69,7 @@ export function createUploadMetadata(
   organizationId: string,
   workspaceId: string,
   createdBy: string,
-  category: string
+  category: string,
 ): UploadMetadata {
   return {
     originalFilename: context.filename,
@@ -85,7 +88,7 @@ export function createUploadMetadata(
 export function validateMagicNumber(
   fileBuffer: Buffer,
   expectedMimeType: string,
-  filename: string
+  filename: string,
 ): { isValid: boolean; error?: string } {
   const magicPattern = MAGIC_NUMBERS[expectedMimeType];
 
@@ -98,18 +101,20 @@ export function validateMagicNumber(
   if (fileBuffer.length < magicPattern.length) {
     return {
       isValid: false,
-      error: `File "${filename}" is too small to validate content type`
+      error: `File "${filename}" is too small to validate content type`,
     };
   }
 
   // Compare magic number bytes
   const fileStart = Array.from(fileBuffer.slice(0, magicPattern.length));
-  const patternMatches = magicPattern.every((byte: number, index: number) => fileStart[index] === byte);
+  const patternMatches = magicPattern.every(
+    (byte: number, index: number) => fileStart[index] === byte,
+  );
 
   if (!patternMatches) {
     return {
       isValid: false,
-      error: `${ERROR_MESSAGES.MAGIC_NUMBER_MISMATCH} Expected ${expectedMimeType}.`
+      error: `${ERROR_MESSAGES.MAGIC_NUMBER_MISMATCH} Expected ${expectedMimeType}.`,
     };
   }
 
@@ -122,7 +127,7 @@ export function validateMagicNumber(
  */
 export function waitForFormData(
   condition: () => boolean,
-  timeoutMs: number = TIMING_CONFIG.FORM_DATA_MAX_WAIT
+  timeoutMs: number = TIMING_CONFIG.FORM_DATA_MAX_WAIT,
 ): Promise<void> {
   return new Promise((resolve, reject) => {
     const startTime = Date.now();
@@ -154,7 +159,7 @@ export function waitForFormData(
 export function createLogContext(
   operation: string,
   fileContext?: Partial<FileProcessingContext>,
-  additionalContext?: Record<string, any>
+  additionalContext?: Record<string, any>,
 ): Record<string, any> {
   const context: Record<string, any> = {
     operation,
@@ -177,7 +182,7 @@ export function createLogContext(
 export function logError(
   message: string,
   errorContext: ErrorContext,
-  error?: Error
+  error?: Error,
 ): void {
   const logData: any = {
     ...errorContext,
@@ -197,7 +202,7 @@ export function logError(
  */
 export function logSuccess(
   message: string,
-  context: Record<string, any>
+  context: Record<string, any>,
 ): void {
   log.info(message, {
     ...context,

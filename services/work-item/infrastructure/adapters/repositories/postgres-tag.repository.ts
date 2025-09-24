@@ -100,7 +100,11 @@ export class PostgresTagRepository implements TagRepository {
         updatedAt: tag.updatedAt,
       }));
     } catch (error) {
-      log.error("Failed to get tags for item", { error, itemId, organizationId });
+      log.error("Failed to get tags for item", {
+        error,
+        itemId,
+        organizationId,
+      });
       throw new Error(`Failed to get tags for item: ${error}`);
     }
   }
@@ -115,7 +119,7 @@ export class PostgresTagRepository implements TagRepository {
     try {
       // Use Prisma's groupBy for efficient aggregation
       const tagGroups = await prisma.itemTag.groupBy({
-        by: ['value'],
+        by: ["value"],
         where: {
           organizationId: organizationId as string & IsUUID,
           item: {
@@ -128,19 +132,20 @@ export class PostgresTagRepository implements TagRepository {
         _max: {
           createdAt: true,
         },
-        orderBy: [
-          { _count: { value: 'desc' } },
-          { value: 'asc' },
-        ],
+        orderBy: [{ _count: { value: "desc" } }, { value: "asc" }],
       });
 
       return tagGroups.map((group) => ({
         tag: group.value,
-        count: group._count,
+        count: typeof group._count === 'number' ? group._count : 0,
         lastUsed: group._max?.createdAt || new Date(),
       }));
     } catch (error) {
-      log.error("Failed to get project tags", { error, projectId, organizationId });
+      log.error("Failed to get project tags", {
+        error,
+        projectId,
+        organizationId,
+      });
       throw new Error(`Failed to get project tags: ${error}`);
     }
   }

@@ -108,10 +108,8 @@ describe("CreateItemUseCase", () => {
       );
     });
 
-
     it("should handle null and undefined fields properly", async () => {
       const input = createTestItemInput({
-        deletedAt: null,
         assignedTo: undefined,
       });
       const expectedItem = createTestItem({

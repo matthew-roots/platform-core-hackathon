@@ -371,7 +371,9 @@ export class AzureTableStorageClient {
           );
 
         if (existingVar) {
-          log.debug("Existing variable found. Will update.", { key: existingVar.Key });
+          log.debug("Existing variable found. Will update.", {
+            key: existingVar.Key,
+          });
           tableEntity.VarId = existingVar.VarId;
           tableEntity.CreatedAt = existingVar.CreatedAt;
           tableEntity.CreatedBy = existingVar.CreatedBy;
@@ -392,10 +394,12 @@ export class AzureTableStorageClient {
           };
           try {
             await this.variablesVersionsTable.createEntity(varVersionEntity);
-            log.debug("Existing variable version saved.", { key: tableEntity.Key });
+            log.debug("Existing variable version saved.", {
+              key: tableEntity.Key,
+            });
           } catch (error) {
             log.error("Error saving variable version", {
-              varVersionEntity
+              varVersionEntity,
             });
           }
         }
@@ -415,10 +419,12 @@ export class AzureTableStorageClient {
         };
         try {
           await this.variablesVersionsTable.createEntity(varVersionEntity);
-          log.debug("Existing variable version saved.", { key: tableEntity.Key });
+          log.debug("Existing variable version saved.", {
+            key: tableEntity.Key,
+          });
         } catch (error) {
           log.error("Error saving variable version", {
-            varVersionEntity
+            varVersionEntity,
           });
         }
       }
@@ -677,10 +683,11 @@ export class AzureTableStorageClient {
   ): Promise<EnvVariableVersionEntity | null> {
     try {
       const rowKey = `${varId}:${version}`;
-      const entity = await this.variablesVersionsTable.getEntity<EnvVariableVersionEntity>(
-        organizationId,
-        rowKey,
-      );
+      const entity =
+        await this.variablesVersionsTable.getEntity<EnvVariableVersionEntity>(
+          organizationId,
+          rowKey,
+        );
 
       return entity;
     } catch (error: any) {

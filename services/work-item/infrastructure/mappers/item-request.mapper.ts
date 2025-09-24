@@ -7,9 +7,7 @@ import {
   CreateItemInput,
   UpdateItemInput,
 } from "@/work-item/domain/entities/item.entity";
-import {
-  ItemFilters,
-} from "@/work-item/domain/ports/repositories/item.repository";
+import { ItemFilters } from "@/work-item/domain/ports/repositories/item.repository";
 /**
  * Request mappers for converting DTOs to domain input objects
  */
@@ -24,10 +22,10 @@ export class ItemRequestMapper {
     return {
       organizationId: organizationId,
       projectId: dto.projectId,
+      flowExecutionId: dto.flowExecutionId,
       assignedTo: dto.assignedTo,
       assignedBy: dto.assignedBy,
       status: dto.status,
-      deletedAt: dto.deletedAt,
     };
   }
 
@@ -64,5 +62,4 @@ export class ItemRequestMapper {
       limit: dto.limit || 20,
     };
   }
-
 }

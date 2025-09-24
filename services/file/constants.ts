@@ -1,6 +1,6 @@
 /**
  * Upload service configuration constants
- * 
+ *
  * Centralizes all configuration values for the file upload service
  * to improve maintainability and make tuning easier.
  */
@@ -34,31 +34,32 @@ export const TIMING_CONFIG = {
 // Azure Blob Storage configuration
 export const AZURE_CONFIG = {
   /** Blob container access level */
-  CONTAINER_ACCESS_LEVEL: 'blob',
+  CONTAINER_ACCESS_LEVEL: "blob",
   /** Container name prefix for organizations */
-  ORGANIZATION_CONTAINER_PREFIX: 'organization-',
+  ORGANIZATION_CONTAINER_PREFIX: "organization-",
   /** Path prefix within containers for uploads */
-  UPLOAD_PATH_PREFIX: 'uploads',
+  UPLOAD_PATH_PREFIX: "uploads",
   /** Presigned URL expiration time in minutes */
   PRESIGNED_URL_EXPIRY_MINUTES: 15,
 } as const;
 
 // Error messages
 export const ERROR_MESSAGES = {
-  VALIDATION_FAILED: 'Validation failed',
-  UPLOAD_FAILED: 'Upload failed',
-  STREAM_ERROR: 'Stream processing error',
-  TIMEOUT: 'Request timed out',
-  MAGIC_NUMBER_MISMATCH: 'File content does not match expected type. This may indicate a security risk.',
+  VALIDATION_FAILED: "Validation failed",
+  UPLOAD_FAILED: "Upload failed",
+  STREAM_ERROR: "Stream processing error",
+  TIMEOUT: "Request timed out",
+  MAGIC_NUMBER_MISMATCH:
+    "File content does not match expected type. This may indicate a security risk.",
 } as const;
 
 // Logging contexts
 export const LOG_CONTEXTS = {
-  UPLOAD_START: 'upload_start',
-  FILE_PROCESSING: 'file_processing',
-  VALIDATION: 'validation',
-  STREAM_ERROR: 'stream_error',
-  UPLOAD_SUCCESS: 'upload_success',
-  UPLOAD_FAILURE: 'upload_failure',
-  FILE_RETRIEVAL: 'file_retrieval',
+  UPLOAD_START: "upload_start",
+  FILE_PROCESSING: "file_processing",
+  VALIDATION: "validation",
+  STREAM_ERROR: "stream_error",
+  UPLOAD_SUCCESS: "upload_success",
+  UPLOAD_FAILURE: "upload_failure",
+  FILE_RETRIEVAL: "file_retrieval",
 } as const;

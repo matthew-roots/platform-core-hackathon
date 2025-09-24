@@ -28,11 +28,14 @@ export class ScheduleController {
       isActive,
     });
 
-    const { data, total } = await scheduleService.findMany(authData.organizationId, {
-      page,
-      flowId,
-      isActive,
-    });
+    const { data, total } = await scheduleService.findMany(
+      authData.organizationId,
+      {
+        page,
+        flowId,
+        isActive,
+      },
+    );
 
     log.info("List schedules response", {
       dataCount: data.length,
@@ -48,7 +51,10 @@ export class ScheduleController {
   static async createSchedule(data: CreateScheduleDto) {
     const authData = getAuthDataOrThrow();
 
-    const schedule = await scheduleService.create(authData.organizationId, data);
+    const schedule = await scheduleService.create(
+      authData.organizationId,
+      data,
+    );
     return singleResponse<ScheduleResponseDto>({ data: schedule });
   }
 
@@ -56,7 +62,10 @@ export class ScheduleController {
   static async getSchedule({ id, includeTemporal }: ScheduleByIdDto) {
     const authData = getAuthDataOrThrow();
 
-    const schedule = await scheduleService.findById(authData.organizationId, id);
+    const schedule = await scheduleService.findById(
+      authData.organizationId,
+      id,
+    );
 
     if (!schedule) {
       throw APIError.notFound("Schedule not found");
@@ -92,7 +101,11 @@ export class ScheduleController {
   static async updateSchedule({ id, ...data }: UpdateScheduleDto) {
     const authData = getAuthDataOrThrow();
 
-    const schedule = await scheduleService.update(authData.organizationId, id, data);
+    const schedule = await scheduleService.update(
+      authData.organizationId,
+      id,
+      data,
+    );
     return singleResponse<ScheduleResponseDto>({ data: schedule });
   }
 
@@ -131,7 +144,10 @@ export class ScheduleController {
   static async syncScheduleState({ id }: ScheduleByIdDto) {
     const authData = getAuthDataOrThrow();
 
-    const schedule = await scheduleService.findById(authData.organizationId, id);
+    const schedule = await scheduleService.findById(
+      authData.organizationId,
+      id,
+    );
 
     if (!schedule) {
       throw APIError.notFound("Schedule not found");

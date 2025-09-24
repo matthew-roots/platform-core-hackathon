@@ -118,13 +118,15 @@ export const listTags = api<
         links: {
           next:
             endIndex < allTags.length
-              ? `/projects/${params.projectId}/tags?page=${page + 1
-              }&limit=${limit}`
+              ? `/projects/${params.projectId}/tags?page=${
+                  page + 1
+                }&limit=${limit}`
               : undefined,
           prev:
             page > 1
-              ? `/projects/${params.projectId}/tags?page=${page - 1
-              }&limit=${limit}`
+              ? `/projects/${params.projectId}/tags?page=${
+                  page - 1
+                }&limit=${limit}`
               : undefined,
         },
       };

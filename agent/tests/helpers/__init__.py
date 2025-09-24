@@ -2,8 +2,12 @@
 
 from .secret_service_helper import (
     SecretsServiceHelper,
-    setup_test_secrets,
-    DEFAULT_TEST_SECRETS,
+    setup_integration_secrets,
+    INTEGRATION_SECRETS,
 )
 
-__all__ = ["SecretsServiceHelper", "setup_test_secrets", "DEFAULT_TEST_SECRETS"]
+__all__ = [
+    "SecretsServiceHelper",
+    "setup_integration_secrets",
+    "INTEGRATION_SECRETS",
+]

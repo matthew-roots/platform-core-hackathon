@@ -7,7 +7,7 @@ import { DomainError } from "@/work-item/domain/errors";
  * Use case for deleting an item
  */
 export class DeleteItemUseCase {
-  constructor(private itemService: ItemService) { }
+  constructor(private itemService: ItemService) {}
 
   /**
    * Execute the use case
