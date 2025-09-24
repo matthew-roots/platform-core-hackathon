@@ -1,13 +1,50 @@
 # Temporal Integration Guide
 
-This document explains how the schedule service integrates with Temporal for actual schedule execution.
+This document explains how the schedule service integrates with the centralized Temporal service for schedule execution.
 
-## Overview
+## Architecture Overview
 
-The schedule service now operates on two levels:
+The platform uses a clean separation of concerns between database operations and temporal orchestration:
 
-1. **Database Layer**: Stores schedule metadata, configuration, and state
-2. **Temporal Layer**: Handles actual schedule execution and workflow orchestration
+1. **Schedule Service** (`/services/schedule/`) - Database operations, business logic, REST API endpoints
+2. **Temporal Service** (`/services/temporal/`) - Temporal client management, schedule orchestration, workflow execution
+
+## Integration Pattern
+
+```text
+┌─────────────────────┐    ┌─────────────────────┐    ┌─────────────────────┐
+│   REST API Client   │───▶│  Schedule Service   │───▶│  Temporal Service   │
+│                     │    │  (Database Layer)   │    │ (Orchestration)     │
+└─────────────────────┘    └─────────────────────┘    └─────────────────────┘
+                                     │                          │
+                                     ▼                          ▼
+                            ┌─────────────────────┐    ┌─────────────────────┐
+                            │    PostgreSQL       │    │   Temporal Server   │
+                            │    (Schedules)      │    │   (Executions)      │
+                            └─────────────────────┘    └─────────────────────┘
+```
+
+## Key Integration Points
+
+### Service Imports
+
+The schedule service imports temporal functionality:
+
+```typescript
+import { TemporalScheduleService } from "../temporal/schedule-service";
+```
+
+### Schedule ID Generation
+
+Temporal schedules use a standardized naming convention:
+
+```typescript
+// Format: schedule-{organizationId}-{scheduleId}  
+const temporalScheduleId = TemporalScheduleService.generateTemporalScheduleId(
+  organizationId, 
+  scheduleId
+);
+```
 
 ## Key Features
 

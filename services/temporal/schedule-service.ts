@@ -5,7 +5,10 @@
  */
 
 import log from "encore.dev/log";
-import { ScheduleConfiguration } from "../dto/create-schedule.dto";
+import type {
+  ScheduleConfiguration,
+  TemporalScheduleDetails,
+} from "./schedule-operations";
 import {
   createTemporalSchedule,
   updateTemporalSchedule,
@@ -14,8 +17,7 @@ import {
   unpauseTemporalSchedule,
   triggerTemporalSchedule,
   getTemporalScheduleDetails,
-  TemporalScheduleDetails,
-} from "./operations";
+} from "./schedule-operations";
 
 export class TemporalScheduleService {
   /**
@@ -26,7 +28,6 @@ export class TemporalScheduleService {
   static generateTemporalScheduleId(
     organizationId: string,
     scheduleId: string,
-    flowId?: string,
   ): string {
     return `schedule-${organizationId}-${scheduleId}`;
   }
@@ -392,3 +393,5 @@ export class TemporalScheduleService {
     }
   }
 }
+
+export type { ScheduleConfiguration, TemporalScheduleDetails };

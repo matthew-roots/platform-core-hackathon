@@ -10,7 +10,7 @@ import {
 import { ListSchedulesDto } from "./dto/list-schedules.dto";
 import { UpdateScheduleDto } from "./dto/update-schedule.dto";
 import { ScheduleResponseDto } from "./dto/schedule-response.dto";
-import { TemporalScheduleService } from "./temporal/service";
+import { TemporalScheduleService } from "../temporal/schedule-service";
 import { getAuthDataOrThrow } from "@/auth/utils/check-access";
 import {
   ScheduleOrderByWithRelationInput,

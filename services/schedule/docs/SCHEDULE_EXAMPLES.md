@@ -261,7 +261,7 @@ Calendar schedules run at specific times based on calendar specifications.
 
 Cron schedules use traditional cron expressions for flexible scheduling.
 
-### 3.1 Weekday Mornings
+### 3.1 Monday Mornings
 
 ```json
 {

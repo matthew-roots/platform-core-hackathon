@@ -140,24 +140,3 @@ export const syncScheduleState = api<ScheduleByIdDto, SingleResponse<any>>(
   },
   ScheduleController.syncScheduleState,
 );
-
-/**
- * Test Temporal connection
- */
-export const testTemporalConnection = api(
-  {
-    auth: true,
-    expose: true,
-    method: "GET",
-    path: "/temporal/test-connection",
-  },
-  async (): Promise<{ status: string; message: string }> => {
-    // TODO: Implement actual Temporal connection test
-    // For now, return a placeholder response
-    return {
-      status: "success",
-      message:
-        "Temporal connection test not yet implemented - database layer ready",
-    };
-  },
-);

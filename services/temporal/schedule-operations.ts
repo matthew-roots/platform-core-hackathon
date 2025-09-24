@@ -8,70 +8,15 @@ import { getTemporalClient } from "./client";
 import { ScheduleOverlapPolicy } from "@temporalio/client";
 import log from "encore.dev/log";
 import { secret } from "encore.dev/config";
-import { ScheduleConfiguration } from "../dto/create-schedule.dto";
+import type { ScheduleConfiguration } from "../schedule/dto/create-schedule.dto";
+import type { TemporalScheduleDetails } from "../schedule/dto/schedule-response.dto";
 
 // Configuration from secrets
 const DSLWorkflowType = secret("DSLWorkflowType");
 const DSLTaskQueue = secret("DSLTaskQueue");
 
-export interface TemporalScheduleDetails {
-  scheduleId: string;
-  spec: {
-    intervals?: Array<{
-      every?: string;
-      offset?: string;
-    }>;
-    calendars?: Array<{
-      hour?: number[];
-      dayOfWeek?: string[]; // "MONDAY", "TUESDAY", etc.
-      dayOfMonth?: number[];
-      month?: number[];
-      year?: number[];
-      comment?: string;
-    }>;
-    cronExpressions?: string[];
-    startAt?: string;
-    endAt?: string;
-    jitter?: string;
-    timezone?: string;
-  };
-  action: {
-    workflowType: string;
-    workflowId?: string;
-    taskQueue: string;
-    args?: any[];
-    memo?: Record<string, any>;
-    searchAttributes?: Record<string, any>;
-  };
-  policies: {
-    overlapPolicy: string;
-    catchupWindow?: string;
-    pauseOnFailure?: boolean;
-  };
-  state: {
-    paused: boolean;
-    note?: string;
-    remainingActions?: number;
-  };
-  info: {
-    nextActionTimes: string[]; // ISO date strings for next 5 scheduled runs
-    recentActions: Array<{
-      scheduledAt: string;
-      takenAt: string;
-      action: {
-        type: string;
-        workflowId?: string;
-        runId?: string;
-      };
-    }>;
-    numActionsTaken: number;
-    numActionsMissedCatchupWindow: number;
-    numActionsSkippedOverlap: number;
-    createdAt: string;
-    lastUpdatedAt?: string;
-  };
-}
-
+// Re-export types from the schedule service for convenience
+export type { ScheduleConfiguration, TemporalScheduleDetails };
 /**
  * Convert string overlap policy to Temporal enum
  */
@@ -417,47 +362,19 @@ export async function getTemporalScheduleDetails(
 
     return {
       scheduleId,
-      spec: {
-        // Using any for Temporal's complex internal types that aren't fully exported
-        intervals: description.spec.intervals?.map((interval: any) => ({
-          every: interval.every,
-          offset: interval.offset,
-        })),
-        calendars: description.spec.calendars?.map((cal: any) => ({
-          hour: cal.hour,
-          dayOfWeek: cal.dayOfWeek,
-          dayOfMonth: cal.dayOfMonth,
-          month: cal.month,
-          year: cal.year,
-          comment: cal.comment,
-        })),
-        // Temporal's ScheduleSpec type doesn't expose cronExpressions in TypeScript
-        cronExpressions: (description.spec as any).cronExpressions || [],
-        startAt: description.spec.startAt?.toISOString(),
-        endAt: description.spec.endAt?.toISOString(),
-        jitter: description.spec.jitter?.toString(),
-        timezone: description.spec.timezone || "UTC",
-      },
-      action: {
-        // Temporal's action type is complex and not fully exported
-        workflowType: (description.action as any)?.workflowType || "unknown",
-        workflowId: (description.action as any)?.workflowId,
-        taskQueue: (description.action as any)?.taskQueue || "unknown",
-        args: (description.action as any)?.args,
-        memo: (description.action as any)?.memo,
-        searchAttributes: (description.action as any)?.searchAttributes,
-      },
-      policies: {
-        overlapPolicy: description.policies.overlap?.toString() || "SKIP",
-        catchupWindow: description.policies.catchupWindow?.toString(),
-        pauseOnFailure: description.policies.pauseOnFailure || false,
-      },
       state: {
         paused: description.state.paused || false,
         note: description.state.note,
         remainingActions: description.state.remainingActions
           ? Number(description.state.remainingActions)
           : undefined,
+      },
+      runtimeSpec: description.spec, // Store the full Temporal spec
+      runtimePolicies: description.policies, // Store the full Temporal policies
+      workflowDetails: {
+        workflowId: (description.action as any)?.workflowId || "unknown",
+        workflowType: (description.action as any)?.workflowType || "unknown",
+        taskQueue: (description.action as any)?.taskQueue || "unknown",
       },
       info: {
         nextActionTimes: (description.info?.nextActionTimes || []).map(

@@ -14,22 +14,16 @@ let temporalConnection: Connection | null = null;
 export async function getTemporalClient(): Promise<Client> {
   if (!temporalClient || !temporalConnection) {
     try {
-      // Load Temporal connection values from secrets with fallbacks
-      let host: string;
-      let namespace: string;
+      // Load Temporal connection values from secrets - these are REQUIRED
+      const host = TemporalHost();
 
-      try {
-        host = TemporalHost();
-        // TODO: Make namespace dynamic based on organization instead of hardcoded value
-        // For now using default namespace, but should be organization-specific in the future
-        namespace = "default";
-      } catch (error) {
-        log.warn("Failed to read Temporal secrets, using defaults", {
-          error: error instanceof Error ? error.message : "Unknown error",
-        });
-        host = "localhost:7233";
-        namespace = "default";
+      if (!host) {
+        throw new Error("TemporalHost secret is required but not configured");
       }
+
+      // TODO: Make namespace dynamic based on organization instead of hardcoded value
+      // For now using default namespace, but should be organization-specific in the future
+      const namespace = "default";
 
       log.info("Creating new Temporal connection", { host, namespace });
 
@@ -65,16 +59,15 @@ export async function getTemporalClient(): Promise<Client> {
  * Check if the current client is still healthy
  */
 export async function isClientHealthy(): Promise<boolean> {
-  if (!temporalClient) {
-    return false;
-  }
-
   try {
+    // Try to get/create a client first
+    const client = await getTemporalClient();
+
     // Quick health check
-    await temporalClient.workflowService.getSystemInfo({});
+    await client.workflowService.getSystemInfo({});
     return true;
   } catch {
-    // Connection is stale, clear it
+    // Connection failed, clear it
     temporalClient = null;
     temporalConnection = null;
     return false;
@@ -91,4 +84,12 @@ export async function closeTemporalClient(): Promise<void> {
   }
   temporalClient = null;
   temporalConnection = null;
+}
+
+/**
+ * Get system information from Temporal server
+ */
+export async function getSystemInfo(): Promise<any> {
+  const client = await getTemporalClient();
+  return await client.workflowService.getSystemInfo({});
 }

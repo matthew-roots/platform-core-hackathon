@@ -9,7 +9,7 @@ import { getAuthDataOrThrow } from "@/auth/utils/check-access";
 import { APIError } from "encore.dev/api";
 import log from "encore.dev/log";
 import { scheduleService } from "./schedule.service";
-import { TemporalScheduleService } from "./temporal/service";
+import { TemporalScheduleService } from "../temporal/schedule-service";
 import { CreateScheduleDto } from "./dto/create-schedule.dto";
 import { ListSchedulesDto } from "./dto/list-schedules.dto";
 import { UpdateScheduleDto } from "./dto/update-schedule.dto";
@@ -82,13 +82,9 @@ export class ScheduleController {
         schedule.temporal = {
           scheduleId: temporalDetails.scheduleId,
           state: temporalDetails.state,
-          runtimeSpec: temporalDetails.spec,
-          runtimePolicies: temporalDetails.policies,
-          workflowDetails: {
-            workflowId: temporalDetails.action.args?.[0]?.workflowId || "",
-            workflowType: temporalDetails.action.workflowType || "",
-            taskQueue: temporalDetails.action.taskQueue || "",
-          },
+          runtimeSpec: temporalDetails.runtimeSpec,
+          runtimePolicies: temporalDetails.runtimePolicies,
+          workflowDetails: temporalDetails.workflowDetails,
           info: temporalDetails.info,
         };
       }
