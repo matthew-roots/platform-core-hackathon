@@ -1652,6 +1652,701 @@ https://github.com/encoredev/examples/tree/main/ts/uptime
 
 </encore_ts_domain_knowledge>
 
+<testing_guidelines>
+
+<overview>
+  <description>Comprehensive testing strategy for the platform-core monorepo covering agent/, services/, and frontend/ components</description>
+  <philosophy>Use unit tests for complex logic with many branches. Mock external dependencies extensively. Integration tests should test integration with other services, the datastore, as well as the overall workflow execution. </philosophy>
+</overview>
+
+<agent_testing>
+  <scope>DSL workflow engine, Temporal integration, custom activities</scope>
+  <location>agent/tests/</location>
+  
+  <test_structure>
+    <integration_tests>
+      <location>agent/tests/integration/</location>
+      <purpose>Test complete DSL workflow execution with Temporal</purpose>
+      <key_components>
+        <component>UnsandboxedWorkflowRunner for workflow testing</component>
+        <component>Worker configuration with all activities</component>
+        <component>YAML workflow definitions in agent/tests/data/</component>
+      </key_components>
+    </integration_tests>
+    
+    <unit_tests>
+      <location>agent/tests/worker_tests/</location>
+      <purpose>Test individual activities and complex logic components</purpose>
+      <focus>DSL expression evaluation, runtime transformations, error handling</focus>
+    </unit_tests>
+    
+    <test_data>
+      <location>agent/tests/data/</location>
+      <content>YAML workflow definitions for integration testing</content>
+      <naming>workflow{N}.yaml pattern for test workflows</naming>
+    </test_data>
+  </test_structure>
+
+  <best_practices>
+    <temporal_testing>
+      <setup>Use UnsandboxedWorkflowRunner for deterministic testing</setup>
+      <worker_config>Register all required activities before testing</worker_config>
+      <assertions>Validate both workflow completion and output content</assertions>
+    </temporal_testing>
+    
+    <dsl_workflows>
+      <variable_scoping>Use input scope ($input.var) for reliable variable access</variable_scoping>
+      <multi_field_outputs>Test both individual fields and combined outputs</multi_field_outputs>
+      <error_scenarios>Test invalid YAML, missing activities, runtime errors</error_scenarios>
+    </dsl_workflows>
+    
+    <mocking>
+      <external_services>Mock all external API calls and third-party integrations</external_services>
+      <secret_service>Use agent/mocks/secretservice.py for credential testing</secret_service>
+      <file_operations>Mock file I/O operations for consistent testing</file_operations>
+    </mocking>
+  </best_practices>
+
+  <example_patterns>
+    <integration_test>
+      <code_example>
+@pytest.mark.asyncio
+async def test_complete_workflow_execution(workflow_env, dsl_activities, sample_workflow_data):
+    """Test complete workflow integration."""
+    client = workflow_env.client
+    # Use unique task queue for this test to avoid conflicts
+    task_queue_name = f"test-complete-workflow-{uuid4()}"
+
+    # Setup worker using the test environment
+    async with Worker(
+        client,
+        task_queue=task_queue_name,
+        workflows=[DSLWorkflow],
+        activities=[
+            dsl_activities.task,
+            dsl_activities.runtime_expression,
+            dsl_activities.get_child_workflow,
+        ],
+    ):
+        dsl_input = DSLInput(
+            workflow=sample_workflow_data,
+            variables={
+                "example_variable": "test_value",
+                "numbers": [5, 4, 3, 2],
+            },
+        )
+
+        # Execute workflow with timeout to prevent hanging test
+        workflow_id = str(uuid4())
+        try:
+            result = await asyncio.wait_for(
+                client.execute_workflow(
+                    DSLWorkflow.run,
+                    dsl_input,
+                    id=workflow_id,
+                    task_queue=task_queue_name,
+                ),
+                timeout=30.0,
+            )
+
+            # Assert - Verify execution results
+            assert result is not None
+            assert isinstance(result, dict)
+        except asyncio.TimeoutError:
+            pytest.fail("Workflow execution timed out after 30 seconds")
+        except Exception as e:
+            pytest.fail(f"Workflow execution failed: {e}")
+      </code_example>
+    </integration_test>
+    
+    <activity_test>
+      <code_example>
+@pytest.mark.asyncio 
+async def test_custom_activity():
+    result = await custom_activity(test_input)
+    assert result.status == "success"
+    assert result.data == expected_output
+      </code_example>
+    </activity_test>
+  </example_patterns>
+</agent_testing>
+
+<services_testing>
+  <scope>Encore.ts backend services, API endpoints, database operations</scope>
+  <location>services/</location>
+  
+  <test_structure>
+    <service_tests>
+      <location>Each service directory (auth/, workflow/, etc.)</location>
+      <naming>*.test.ts files alongside source code</naming>
+      <focus>API endpoint behavior, business logic, service integration</focus>
+    </service_tests>
+    
+    <integration_tests>
+      <scope>Cross-service communication, database transactions</scope>
+      <database>Use test database instances for integration testing</database>
+      <api_calls>Test service-to-service calls using ~encore/clients</api_calls>
+    </integration_tests>
+  </test_structure>
+
+  <encore_patterns>
+    <unit_testing>
+      <controller_functions>Test individual controller methods in isolation</controller_functions>
+      <business_logic>Test pure functions and business logic without external dependencies</business_logic>
+      <validation_logic>Test input validation and error handling scenarios</validation_logic>
+      <utility_functions>Test helper functions and utilities independently</utility_functions>
+      <example>
+        <description>Testing EnvironmentController.createEnvironment function</description>
+        <code>
+import { describe, it, expect, vi } from "vitest";
+import { EnvironmentController } from "../controllers/environment.controller";
+import { AzureTableStorageClient } from "../utils/azure-table-client.utils";
+
+vi.mock("../utils/azure-table-client.utils");
+vi.mock("@/auth/utils/check-access");
+
+describe("EnvironmentController.createEnvironment", () => {
+  it("should validate environment name uniqueness", async () => {
+    const mockTableClient = vi.mocked(AzureTableStorageClient);
+    mockTableClient.prototype.isEnvironmentNameUnique.mockResolvedValue(false);
+    
+    await expect(
+      EnvironmentController.createEnvironment({
+        name: "Duplicate Name",
+        description: "Test environment"
+      })
+    ).rejects.toThrow("Environment name 'Duplicate Name' already exists");
+  });
+});
+        </code>
+      </example>
+    </unit_testing>
+
+    <integration_testing>
+      <service_dependencies>Test service integrated with actual datastores and external services</service_dependencies>
+      <end_to_end_routes>Test complete request-response flow through route handlers</end_to_end_routes>
+      <database_integration>Test with real database connections (Azure Table Storage, Prisma, etc.)</database_integration>
+      <external_services>Test integration with external APIs and services</external_services>
+      <example>
+        <description>Testing environment routes with Azure Table Storage</description>
+        <code>
+import { describe, it, expect, beforeEach, afterEach } from "vitest";
+import { createEnvironment, listEnvironments } from "../routes/environment.routes";
+import { cleanupTestEnvironments } from "./azurite.utils";
+
+describe("Environment Routes Integration", () => {
+  beforeEach(async () => {
+    await cleanupTestEnvironments();
+  });
+
+  afterEach(async () => {
+    await cleanupTestEnvironments();
+  });
+
+  it("should create and list environments with real storage", async () => {
+    const createResponse = await createEnvironment({
+      name: "Test Environment",
+      description: "Integration test environment"
+    });
+
+    const listResponse = await listEnvironments({});
+
+    expect(createResponse.success).toBe(true);
+    expect(listResponse.data).toHaveLength(1);
+    expect(listResponse.data[0].name).toBe("Test Environment");
+  });
+});
+        </code>
+      </example>
+    </integration_testing>
+
+    <api_testing>
+      <endpoint_validation>Test request/response schemas and validation</endpoint_validation>
+      <authentication>Test both authenticated and unauthenticated scenarios</authentication>
+      <error_handling>Validate proper APIError usage and error codes</error_handling>
+    </api_testing>
+    
+    <database_testing>
+      <prisma_transactions>Test Prisma $transaction() calls for atomic operations</prisma_transactions>
+      <migrations>Verify Prisma schema changes don't break existing functionality</migrations>
+      <queries>Test complex Prisma queries, relations, and edge cases</queries>
+      <error_handling>Test Prisma error types (PrismaClientKnownRequestError, etc.)</error_handling>
+      <test_data>Use test helper functions from !tests/data/ for consistent test data creation</test_data>
+    </database_testing>
+    
+    <service_communication>
+      <client_imports>Test imports from ~encore/clients work correctly</client_imports>
+      <type_safety>Verify compile-time type checking for service calls</type_safety>
+      <error_propagation>Test error handling across service boundaries</error_propagation>
+      <mocking_services>Mock external service calls using vi.mock("~encore/clients")</mocking_services>
+      <example>
+        <description>Testing service-to-service communication</description>
+        <code>
+import { describe, it, expect, vi } from "vitest";
+import { db, work_item } from "~encore/clients";
+import { check } from "./health";
+
+vi.mock("~encore/clients", () => ({
+  db: {
+    healthCheck: vi.fn(),
+  },
+  work_item: {
+    healthCheck: vi.fn(),
+  },
+}));
+
+describe("Health Check Service Communication", () => {
+  it("should call dependent services and aggregate results", async () => {
+    const mockDb = vi.mocked(db);
+    const mockWorkItem = vi.mocked(work_item);
+    
+    mockDb.healthCheck.mockResolvedValue({ status: "healthy" });
+    mockWorkItem.healthCheck.mockResolvedValue({ status: "healthy" });
+
+    const result = await check(mockRequest, mockResponse);
+
+    expect(mockDb.healthCheck).toHaveBeenCalled();
+    expect(mockWorkItem.healthCheck).toHaveBeenCalled();
+    expect(result.status).toBe("healthy");
+  });
+});
+        </code>
+      </example>
+    </service_communication>
+    </service_communication>
+  </encore_patterns>
+
+  <best_practices>
+    <test_isolation>
+      <database>Use separate test databases or transactions that rollback</database>
+      <mocking>Mock external dependencies and third-party services</mocking>
+      <state>Ensure tests don't depend on external state or previous test runs</state>
+    </test_isolation>
+    
+    <encore_specifics>
+      <secrets>Mock secret values for testing, don't use production secrets</secrets>
+      <pubsub>Test pub/sub message handling with test topics</pubsub>
+      <cron_jobs>Test cron job logic separately from scheduling</cron_jobs>
+    </encore_specifics>
+  </best_practices>
+
+  <example_patterns>
+    <api_test>
+      <code_example>
+import { describe, expect, test } from "vitest";
+import { testClient } from "../test-utils";
+
+describe("Auth API", () => {
+  test("should authenticate valid user", async () => {
+    const response = await testClient.auth.login({
+      email: "test@example.com",
+      password: "validpassword"
+    });
+    
+    expect(response.token).toBeDefined();
+    expect(response.user.email).toBe("test@example.com");
+  });
+  
+  test("should reject invalid credentials", async () => {
+    await expect(
+      testClient.auth.login({
+        email: "test@example.com", 
+        password: "invalid"
+      })
+    ).rejects.toThrow("Unauthenticated");
+  });
+});
+      </code_example>
+    </api_test>
+    
+    <database_test>
+      <code_example>
+import { describe, expect, test, beforeEach, afterAll } from "vitest";
+import { prisma } from "@/db/connection";
+import { projectService } from "./project.service";
+import { createTestOrganization, deleteTestOrganization } from "!tests/data/organization";
+
+describe("Project Service", () => {
+  let organizationId: string;
+
+  beforeAll(async () => {
+    const organization = await createTestOrganization({
+      name: "Test Organization for Project Tests",
+    });
+    organizationId = organization.id;
+  });
+
+  afterAll(async () => {
+    if (organizationId) {
+      await deleteTestOrganization(organizationId);
+    }
+  });
+  
+  test("should create project with valid data", async () => {
+    const projectData = {
+      name: "Test Project",
+      description: "A test project"
+    };
+
+    const project = await projectService.create(organizationId, projectData);
+    
+    expect(project.id).toBeDefined();
+    expect(project.name).toBe("Test Project");
+    expect(project.organizationId).toBe(organizationId);
+
+    // Clean up
+    await projectService.delete(organizationId, project.id);
+  });
+
+  test("should handle Prisma transaction errors", async () => {
+    // Test duplicate project name constraint
+    const projectData = { name: "Duplicate Name" };
+    
+    await projectService.create(organizationId, projectData);
+    
+    await expect(
+      projectService.create(organizationId, projectData)
+    ).rejects.toThrow("Project with this name already exists");
+  });
+
+  test("should use Prisma transactions for complex operations", async () => {
+    const projectData = { name: "Transaction Test" };
+    
+    // Test that service methods use Prisma transactions internally
+    const project = await projectService.create(organizationId, projectData);
+    
+    // Verify the project was created atomically
+    const foundProject = await prisma.project.findUnique({
+      where: { id: project.id }
+    });
+    
+    expect(foundProject).toBeTruthy();
+    expect(foundProject?.name).toBe("Transaction Test");
+  });
+});
+      </code_example>
+    </database_test>
+  </example_patterns>
+</services_testing>
+
+<frontend_testing>
+  <scope>React/Next.js frontend application, components, user interactions</scope>
+  <location>frontend/</location>
+  
+  <test_structure>
+    <component_tests>
+      <location>Alongside component files or __tests__ directories</location>
+      <naming>*.test.tsx or *.test.ts files</naming>
+      <focus>Component rendering, user interactions, state management</focus>
+    </component_tests>
+    
+    <integration_tests>
+      <scope>Page-level functionality, API integration, user flows</scope>
+      <tools>React Testing Library, MSW for API mocking</tools>
+    </integration_tests>
+    
+    <e2e_tests>
+      <scope>Critical user journeys, cross-browser compatibility</scope>
+      <tools>Playwright for end-to-end testing</tools>
+    </e2e_tests>
+  </test_structure>
+
+  <react_patterns>
+    <component_testing>
+      <rendering>Test component renders with different props and states</rendering>
+      <interactions>Test user interactions (clicks, form submissions, etc.)</interactions>
+      <hooks>Test custom hooks in isolation and within components</hooks>
+    </component_testing>
+    
+    <state_management>
+      <context>Test React Context providers and consumers</context>
+      <state_updates>Verify state changes trigger correct re-renders</state_updates>
+      <side_effects>Test useEffect and other side effect hooks</side_effects>
+    </state_management>
+    
+    <api_integration>
+      <mocking>Use MSW (Mock Service Worker) for API request mocking</mocking>
+      <error_states>Test loading, error, and success states</error_states>
+      <caching>Test data fetching and caching behavior</caching>
+    </api_integration>
+  </react_patterns>
+
+  <best_practices>
+    <testing_library>
+      <queries>Use semantic queries (getByRole, getByLabelText) over test IDs</queries>
+      <user_events>Use @testing-library/user-event for realistic interactions</user_events>
+      <accessibility>Test components work with screen readers and keyboard navigation</accessibility>
+    </testing_library>
+    
+    <mocking_strategy>
+      <api_calls>Mock all backend API calls using MSW</api_calls>
+      <third_party>Mock external services and libraries</third_party>
+      <browser_apis>Mock browser APIs like localStorage, fetch, etc.</browser_apis>
+    </mocking_strategy>
+    
+    <test_organization>
+      <describe_blocks>Group related tests with descriptive describe blocks</describe_blocks>
+      <setup_cleanup>Use beforeEach/afterEach for test setup and cleanup</setup_cleanup>
+      <test_data>Create reusable test data factories for consistent testing</test_data>
+    </test_organization>
+  </best_practices>
+
+  <example_patterns>
+    <component_test>
+      <code_example>
+import { render, screen, fireEvent } from '@testing-library/react';
+import { describe, expect, test, vi } from 'vitest';
+// Alternative Jest imports:
+// import { describe, expect, test, jest } from '@jest/globals';
+import { UserProfile } from './UserProfile';
+
+describe('UserProfile', () => {
+  test('should display user information', () => {
+    const mockUser = { 
+      id: '1', 
+      name: 'John Doe', 
+      email: 'john@example.com' 
+    };
+    
+    render(<UserProfile user={mockUser} />);
+    
+    expect(screen.getByText('John Doe')).toBeInTheDocument();
+    expect(screen.getByText('john@example.com')).toBeInTheDocument();
+  });
+  
+  test('should call onEdit when edit button clicked', () => {
+    const mockOnEdit = vi.fn(); // or jest.fn() when using Jest
+    const mockUser = { id: '1', name: 'John Doe' };
+    
+    render(<UserProfile user={mockUser} onEdit={mockOnEdit} />);
+    
+    fireEvent.click(screen.getByRole('button', { name: /edit/i }));
+    
+    expect(mockOnEdit).toHaveBeenCalledWith(mockUser);
+  });
+});
+      </code_example>
+    </component_test>
+    
+    <integration_test>
+      <code_example>
+import { render, screen, waitFor } from '@testing-library/react';
+import { rest } from 'msw';
+import { setupServer } from 'msw/node';
+import { UserDashboard } from './UserDashboard';
+
+const server = setupServer(
+  rest.get('/api/users/me', (req, res, ctx) => {
+    return res(ctx.json({ id: '1', name: 'John Doe' }));
+  })
+);
+
+beforeAll(() => server.listen());
+afterEach(() => server.resetHandlers());
+afterAll(() => server.close());
+
+describe('UserDashboard Integration', () => {
+  test('should load and display user data', async () => {
+    render(<UserDashboard />);
+    
+    expect(screen.getByText('Loading...')).toBeInTheDocument();
+    
+    await waitFor(() => {
+      expect(screen.getByText('John Doe')).toBeInTheDocument();
+    });
+  });
+});
+      </code_example>
+    </integration_test>
+  </example_patterns>
+</frontend_testing>
+
+<cross_cutting_concerns>
+  <test_data_management>
+    <factories>Create data factories for consistent test data across all layers</factories>
+    <fixtures>Use fixture files for complex test scenarios</fixtures>
+    <cleanup>Implement proper test data cleanup between test runs</cleanup>
+  </test_data_management>
+  
+  <ci_cd_integration>
+    <test_commands>Ensure all test commands work in CI environment</test_commands>
+    <coverage>Set up code coverage reporting across all components</coverage>
+    <performance>Include performance testing for critical paths</performance>
+  </ci_cd_integration>
+  
+  <debugging>
+    <test_debugging>Use debugger and console.log judiciously in tests</test_debugging>
+    <isolated_runs>Support running individual tests for faster debugging</isolated_runs>
+    <verbose_output>Configure verbose test output for CI troubleshooting</verbose_output>
+  </debugging>
+</cross_cutting_concerns>
+
+<security_and_safety>
+  <overview>
+    <description>Critical security measures and safety guidelines for testing across all components</description>
+    <principle>Security must be built into testing practices, not added as an afterthought</principle>
+  </overview>
+
+  <data_protection>
+    <no_secrets_in_logs>
+      <rule>Never log secrets, API keys, passwords, or tokens in test output</rule>
+      <implementation>Use masked logging or sanitize test outputs before assertions</implementation>
+      <example>
+        <code>
+// Bad - logs secret
+console.log("Testing with secret:", process.env.API_KEY);
+
+// Good - masks secret
+console.log("Testing with secret:", "***MASKED***");
+        </code>
+      </example>
+    </no_secrets_in_logs>
+
+    <no_pii_leakage>
+      <rule>Prevent personally identifiable information (PII) from appearing in test data, logs, or outputs</rule>
+      <implementation>Use fake data generators (faker.js) and sanitize real data</implementation>
+      <test_data>Use synthetic test data that doesn't resemble real user information</test_data>
+      <example>
+        <code>
+// Bad - uses real-looking PII
+const testUser = { email: "john.doe@company.com", ssn: "123-45-6789" };
+
+// Good - uses obviously fake data
+const testUser = { email: "test.user@example.com", ssn: "000-00-0000" };
+        </code>
+      </example>
+    </no_pii_leakage>
+
+    <environment_variable_protection>
+      <rule>Never exfiltrate or expose environment variables in test outputs</rule>
+      <implementation>Mock environment variables instead of reading real ones</implementation>
+      <test_isolation>Ensure tests don't leak environment state between runs</test_isolation>
+      <example>
+        <code>
+// Bad - exposes real env vars
+console.log("All env vars:", process.env);
+
+// Good - mocks specific variables
+vi.mock("process", () => ({
+  env: { NODE_ENV: "test", API_URL: "http://localhost:3000" }
+}));
+        </code>
+      </example>
+    </environment_variable_protection>
+  </data_protection>
+
+  <code_safety>
+    <no_unsafe_code>
+      <rule>Prohibit eval(), Function(), and other dynamic code execution in tests</rule>
+      <implementation>Use static test data and predefined test scenarios</implementation>
+      <validation>Code review must catch dynamic code execution patterns</validation>
+    </no_unsafe_code>
+
+    <no_external_scraping>
+      <rule>Never scrape external websites, APIs, or services without explicit permission</rule>
+      <implementation>Use mocked responses and local test data</implementation>
+      <licensing>Respect robots.txt, terms of service, and API rate limits</licensing>
+    </no_external_scraping>
+
+    <secure_test_data>
+      <rule>Test data must not contain real credentials, licenses, or proprietary information</rule>
+      <implementation>Generate synthetic test data that mimics structure but not content</implementation>
+      <storage>Store test data in version control safely without exposing sensitive patterns</storage>
+    </secure_test_data>
+  </code_safety>
+
+  <network_security>
+    <isolated_testing>
+      <rule>Tests must not make unauthorized network requests to external services</rule>
+      <implementation>Use MSW, nock, or similar tools to intercept and mock network calls</implementation>
+      <verification>CI should block unexpected external network access</verification>
+    </isolated_testing>
+
+    <localhost_only>
+      <rule>Integration tests should only connect to local test services (localhost, test containers)</rule>
+      <implementation>Configure test environments to prevent production system access</implementation>
+      <safeguards>Use network isolation in CI environments</safeguards>
+    </localhost_only>
+  </network_security>
+
+  <compliance_and_auditing>
+    <audit_trail>
+      <rule>Maintain audit trails for test data generation and usage</rule>
+      <implementation>Log test data creation and cleanup operations</implementation>
+      <retention>Follow data retention policies for test environments</retention>
+    </audit_trail>
+
+    <regulatory_compliance>
+      <rule>Ensure testing practices comply with GDPR, CCPA, and other privacy regulations</rule>
+      <implementation>Implement right-to-be-forgotten for test data</implementation>
+      <documentation>Document data handling practices in test environments</documentation>
+    </regulatory_compliance>
+
+    <security_scanning>
+      <rule>Include security scanning in test pipelines (SAST, dependency scanning)</rule>
+      <implementation>Integrate tools like Snyk, SonarQube, or similar in CI/CD</implementation>
+      <thresholds>Set security thresholds that must pass before deployment</thresholds>
+    </security_scanning>
+  </compliance_and_auditing>
+
+  <incident_response>
+    <security_breach_testing>
+      <rule>Test security incident response procedures</rule>
+      <implementation>Include security scenarios in integration tests</implementation>
+      <validation>Verify that security controls work as expected</validation>
+    </security_breach_testing>
+
+    <data_cleanup>
+      <rule>Implement automatic cleanup of test data after test execution</rule>
+      <implementation>Use teardown methods and CI cleanup jobs</implementation>
+      <verification>Verify no test data persists in shared environments</verification>
+    </data_cleanup>
+  </incident_response>
+
+  <best_practices>
+    <security_by_design>
+      <principle>Build security into test design from the beginning</principle>
+      <review>Include security review as part of test code review process</review>
+      <training>Ensure team understands security implications of test code</training>
+    </security_by_design>
+
+    <least_privilege>
+      <principle>Tests should run with minimum required permissions</principle>
+      <implementation>Use separate test accounts with limited access</implementation>
+      <isolation>Isolate test environments from production systems</isolation>
+    </least_privilege>
+
+    <monitoring>
+      <principle>Monitor test environments for security anomalies</principle>
+      <implementation>Set up alerts for unusual test behavior or data access patterns</implementation>
+      <logging>Maintain security-focused logging without exposing sensitive data</logging>
+    </monitoring>
+  </best_practices>
+</security_and_safety>
+
+<tooling_configuration>
+  <test_runners>
+    <agent>pytest with async support for Python testing</agent>
+    <services>vitest for TypeScript/Encore.ts testing</services>
+    <frontend>vitest or Jest + @testing-library/react for React testing</frontend>
+  </test_runners>
+  
+  <coverage_tools>
+    <agent>pytest-cov for Python code coverage</agent>
+    <typescript>vitest coverage for TypeScript components</typescript>
+    <frontend>vitest coverage or Jest coverage for React components</frontend>
+    <reporting>Unified coverage reporting across all components</reporting>
+  </coverage_tools>
+  
+  <mocking_libraries>
+    <agent>unittest.mock and pytest fixtures</agent>
+    <services>vitest.mock() for service mocking</services>
+    <frontend>MSW for API mocking, vitest.mock() or jest.mock() for modules</frontend>
+  </mocking_libraries>
+</tooling_configuration>
+
+</testing_guidelines>
+
 <encore_cli_reference>
 <execution_commands>
 <run>
