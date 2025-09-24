@@ -10,7 +10,7 @@ export default [
     route("projects", "routes/projects/route.tsx"),
     ...prefix("items", [
       index("routes/items/route.tsx"),
-      route(":itemId", "routes/items/components/item/index.tsx"),
+      route(":itemId", "routes/items/item/index.tsx"),
     ]),
     route("user-management", "routes/user-management/route.tsx"),
   ]),
