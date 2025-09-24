@@ -46,7 +46,7 @@ with workflow.unsafe.sandbox_unrestricted():
     )
     from interfaces import (
         PlatformWorkflowInput,
-        FlowRunWorkflowInput,
+        EncoreRunWorkflowInput,
         MatchingRule,
         TriggerEvents,
         MatchingRuleOperator,
@@ -555,13 +555,13 @@ def evaluate_trigger_matchers(
 
 
 @workflow.defn
-class FlowRunWorkflow:
+class EncoreRunWorkflow:
     @workflow.init
-    def __init__(self, input: FlowRunWorkflowInput) -> None:
+    def __init__(self, input: EncoreRunWorkflowInput) -> None:
         self.logger = workflow.logger
 
     @workflow.run
-    async def run(self, input: FlowRunWorkflowInput) -> dict:
+    async def run(self, input: EncoreRunWorkflowInput) -> dict:
         flow_id = input.flow_id
         config_id = input.configuration_id
 

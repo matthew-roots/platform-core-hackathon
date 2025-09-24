@@ -267,9 +267,9 @@ class PlatformWorkflowInput(Base):
     function_context: FunctionContext
 
 
-class FlowRunWorkflowInput(Base):
+class EncoreRunWorkflowInput(Base):
     """
-    Input for FlowRunWorkflow execution.
+    Input for EncoreRunWorkflow execution.
     Contains the specific workflow configuration that triggered this execution.
     Can be used for both scheduled workflows and direct flow execution.
     """

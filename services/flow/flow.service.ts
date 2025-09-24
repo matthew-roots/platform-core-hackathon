@@ -91,7 +91,7 @@ export const flowService = {
       const client = await getTemporalClient();
 
       // Start DSL workflow via Temporal using configured workflow type
-      // Pass variables and configurationId separately - let FlowRunWorkflow handle merging
+      // Pass variables and configurationId separately - let EncoreRunWorkflow handle merging
       const handle = await client.workflow.start(DSLWorkflowType(), {
         args: [{
           flow_id: flowId,
