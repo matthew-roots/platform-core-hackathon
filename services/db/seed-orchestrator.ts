@@ -10,8 +10,10 @@ import {
   UserSeeder,
   OrganizationSeeder,
   ProjectSeeder,
+  FlowSeeder,
   ApiKeySeeder,
   UserOrganizationSeeder,
+  PersistenceSeeder,
   WorkItemSeeder,
   WorkspaceSeeder,
   ItemReviewSeeder,
@@ -86,6 +88,13 @@ export class SeedOrchestrator {
       projectSeeder.setOrganizations(organizations);
       projectSeeder.setUsers(allUsers);
       const { test: projects } = await projectSeeder.run();
+
+      // 7. Flows (needs organizations and projects)
+      const flowSeeder = new FlowSeeder(this.prisma, config);
+      flowSeeder.setTenants(organizations);
+      flowSeeder.setProjects(projects);
+      const { base: flows, test: testFlows } = await flowSeeder.run();
+      const allFlows = [...flows, ...testFlows];
 
       // 8. API Keys (needs organizations, projects, and permissions)
       const apiKeySeeder = new ApiKeySeeder(this.prisma, config);
@@ -201,8 +210,10 @@ export class SeedOrchestrator {
           workspaces: allWorkspaces.length,
           roles: allRoles.length,
           projects: projects.length,
+          flows: allFlows.length,
           apiKeys: apiKeys.length,
           userOrganizationRelations: userOrganizationRelations.length,
+          persistenceData: persistenceData.length,
           documents: allDocuments.length,
           documentVersions: allDocumentVersions.length,
           workItems: workItemData.length,
@@ -228,6 +239,17 @@ export class SeedOrchestrator {
 
     try {
       // Delete in reverse dependency order
+      // First, clear persistence layer data
+      await this.prisma.checkpoint.deleteMany({});
+      await this.prisma.artifact.deleteMany({});
+      await this.prisma.item.deleteMany({});
+      await this.prisma.stepExecution.deleteMany({});
+      await this.prisma.flowExecution.deleteMany({});
+
+      await this.prisma.flow.deleteMany({});
+
+      // Then clear existing data
+      // Work item related tables first
       // Field extraction related tables first
       await this.prisma.fieldVersion.deleteMany({});
       await this.prisma.fieldExtraction.deleteMany({});

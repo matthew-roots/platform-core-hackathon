@@ -23,19 +23,29 @@ with workflow.unsafe.imports_passed_through():
         WorkflowNotFoundError,
     )
     from dsl.models import (
+        CallAsyncAPI,
         CallFunction,
+        CallGrpc,
         CallHttp,
+        CallOpenApi,
+        DoTask,
+        EmitTask,
+        ForkTask,
+        ForTask,
         HttpOutput,
         HttpRequest,
         HttpResponse,
+        ListenTask,
         ProcessResult,
-        DoTask,
+        ProcessReturnType,
+        RaiseTask,
         RunScript,
         RunTask,
         RuntimeExpression,
-        ProcessReturnType,
         SetTask,
+        SwitchTask,
         Task,
+        TryTask,
         WaitTask,
         Workflow,
     )
@@ -270,11 +280,68 @@ class DSLActivities:
         """
         return resolve_task_parameters(task.set, state.variables)
 
+    def _reconstruct_task(self, task_data: dict) -> Task:
+        """
+        Reconstruct a Task model from a dictionary.
+        Determines the correct Task subclass based on the dictionary content.
+        """
+        # Check for each task type by its unique field
+        if "do" in task_data:
+            return DoTask(**task_data)
+        elif "set" in task_data:
+            return SetTask(**task_data)
+        elif "call" in task_data:
+            # Handle call task types
+            call_data = task_data["call"]
+            if "http" in call_data:
+                return CallHttp(**task_data)
+            elif "grpc" in call_data:
+                return CallGrpc(**task_data)
+            elif "asyncapi" in call_data:
+                return CallAsyncAPI(**task_data)
+            elif "openapi" in call_data:
+                return CallOpenApi(**task_data)
+            elif "function" in call_data:
+                return CallFunction(**task_data)
+            else:
+                # Generic call task fallback
+                return CallHttp(**task_data)
+        elif "run" in task_data:
+            return RunTask(**task_data)
+        elif "switch" in task_data:
+            return SwitchTask(**task_data)
+        elif "for" in task_data:
+            return ForTask(**task_data)
+        elif "fork" in task_data:
+            return ForkTask(**task_data)
+        elif "emit" in task_data:
+            return EmitTask(**task_data)
+        elif "listen" in task_data:
+            return ListenTask(**task_data)
+        elif "raise" in task_data:
+            return RaiseTask(**task_data)
+        elif "try" in task_data:
+            return TryTask(**task_data)
+        elif "wait" in task_data:
+            return WaitTask(**task_data)
+        else:
+            # If we can't determine the type, try to create a generic Task
+            # This shouldn't happen in normal flow but provides a fallback
+            self.logger.warning(f"Unknown task type for data: {task_data.keys()}")
+            return Task(**task_data)
+
     @activity.defn
     async def task(self, ref: str, task: Task, state: State) -> State:
         """
         Evaluated on Transformed task input
         """
+        # Handle Temporal serialization - reconstruct models if they arrive as dicts
+        if isinstance(task, dict):
+            task = self._reconstruct_task(task)
+        
+        if isinstance(state, dict):
+            state = State(**state)
+        
         # https://github.com/serverlessworkflow/specification/blob/main/dsl.md#runtime-expression-arguments
         allowed_arguments = {  # noqa
             RuntimeExpressionArg.CONTEXT,
@@ -342,6 +409,10 @@ class DSLActivities:
     @activity.defn
     async def runtime_expression(self, ref: str, expression: str, state: State) -> Any:
         """Evaluates a runtime expression using jq."""
+        # Handle Temporal serialization - reconstruct State if it arrives as dict
+        if isinstance(state, dict):
+            state = State(**state)
+        
         result = evaluate_runtime_expression(expression, state.variables)
         return result
 
@@ -349,6 +420,13 @@ class DSLActivities:
     async def get_child_workflow(
         self, ref: str, task: RunTask, state: State
     ) -> Workflow:
+        # Handle Temporal serialization - reconstruct models if they arrive as dicts
+        if isinstance(task, dict):
+            task = RunTask(**task)
+        
+        if isinstance(state, dict):
+            state = State(**state)
+        
         workflow = task.run.workflow
         try:
             yaml_content = Path(f"tests/data/{workflow.name}.yaml").read_text()

@@ -55,7 +55,8 @@ db-env: ## Set database environment variables
 db-generate: ## Generate Prisma client
 	npx prisma generate
 
-db-migrate: db-env ## Run database migrations
+db-migrate: db-env ## Run database migrationsmake db-env
+
 	npx prisma migrate dev --skip-generate --skip-seed
 
 db-migrate-new: db-env ## Run database migrations

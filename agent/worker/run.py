@@ -5,6 +5,7 @@ from concurrent.futures import ThreadPoolExecutor
 import aiohttp
 from temporalio.worker import Worker
 
+from core.base_worker import create_persistence_enabled_worker
 from worker.client import get_temporal_client
 from worker.activities import DSLActivities, EncoreActivities
 from worker.workflows import DSLWorkflow, TriggerWorkflow, EncoreRunWorkflow
@@ -38,13 +39,18 @@ async def main() -> None:
                 encore_activities.get_configuration,
                 encore_activities.list_trigger_rules,
             ]
-            async with Worker(
+            async with create_persistence_enabled_worker(
                 client,
                 task_queue=TEMPORAL_CLUSTER_TASK_QUEUE,
                 workflows=[DSLWorkflow, TriggerWorkflow, EncoreRunWorkflow],
                 activities=activities,
                 activity_executor=executor,
                 max_concurrent_activities=max_concurrent_activities,
+                persistence_workflow_id="persistence-workflow",
+                persistence_workflow_class="PersistenceCollectorWorkflow",
+                persistence_workflow_task_queue="persistence-queue",
+                enable_entity_detection=True,
+                enable_lifecycle_tracking=True,
             ):
                 # Wait until interrupted
                 logger.warning("Worker started, ctrl+c to exit")

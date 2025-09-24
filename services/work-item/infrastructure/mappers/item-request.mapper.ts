@@ -22,10 +22,10 @@ export class ItemRequestMapper {
     return {
       organizationId: organizationId,
       projectId: dto.projectId,
+      flowExecutionId: dto.flowExecutionId,
       assignedTo: dto.assignedTo,
       assignedBy: dto.assignedBy,
       status: dto.status,
-      deletedAt: dto.deletedAt,
     };
   }
 

@@ -12,7 +12,6 @@ export interface CreateItemRequestDto {
   assignedTo?: string & IsUUID;
   assignedBy?: string & IsUUID;
   status: ItemStatus;
-  deletedAt?: Date;
 }
 
 export interface UpdateItemRequestDto {
