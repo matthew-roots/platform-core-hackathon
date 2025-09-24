@@ -1,10 +1,11 @@
+
 //TODO: Refactor this to use the updated file upload service. Understand how this will interact with the trigger service.
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { FileUpload } from "@/components/application/file-upload/file-upload-base";
-import { getAppContext, getApiBaseUrl } from "@/utils/app-context";
+import { useFileUpload, type FileUploadItem } from "@/hooks/use-file-upload";
 
-// Define the UploadedFile interface
+// Define the UploadedFile interface for the component state
 interface UploadedFile {
   id: string;
   name: string;
@@ -12,97 +13,21 @@ interface UploadedFile {
   type: string;
   progress: number;
   failed?: boolean;
-  uploadResult?: UploadResponse; // Store the successful upload result
-  errorMessage?: string; // Store error message for failed uploads
-  originalFile?: File; // Store original file for retry functionality
+  uploadResult?: {
+    id?: string;
+    filename: string;
+    storageId?: string;
+    success: boolean;
+  };
+  errorMessage?: string;
+  originalFile?: File;
 }
-
-// Define the upload request/response types based on the service
-interface UploadRequest {
-  filename: string;
-  fileData: string;
-  mimeType?: string;
-  organizationId: string;
-  workspaceId: string;
-  category?: string;
-}
-
-interface UploadResponse {
-  success: boolean;
-  fileId: string;
-  filename: string;
-  storageUri: string;
-  publicUrl: string;
-  fileSize: number;
-  checksum: string;
-  message: string;
-}
-
-// Helper function to convert file to base64
-const fileToBase64 = (file: File): Promise<string> => {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.readAsDataURL(file);
-    reader.onload = () => {
-      const result = reader.result as string;
-      // Remove the data:mime;base64, prefix
-      const base64 = result.split(",")[1];
-      resolve(base64);
-    };
-    reader.onerror = (error) => reject(error);
-  });
-};
-
-const uploadFile = async (
-  file: File,
-  onProgress: (progress: number) => void,
-): Promise<UploadResponse> => {
-  try {
-    // Convert file to base64
-    const fileData = await fileToBase64(file);
-
-    // Get app context for organization and workspace IDs
-    const { organizationId, workspaceId } = getAppContext();
-
-    const uploadRequest: UploadRequest = {
-      filename: file.name,
-      fileData,
-      mimeType: file.type,
-      organizationId,
-      workspaceId,
-      category: "DOCUMENT_PROCESSING",
-    };
-
-    // Make the request to the upload service
-    const apiUrl = `${getApiBaseUrl()}/files/upload`;
-    const response = await fetch(apiUrl, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify(uploadRequest),
-    });
-
-    if (!response.ok) {
-      throw new Error(`Upload failed: ${response.statusText}`);
-    }
-
-    const result: UploadResponse = await response.json();
-
-    // Simulate progress for user feedback
-    onProgress(100);
-
-    return result;
-  } catch (error) {
-    console.error("Upload error:", error);
-    throw error;
-  }
-};
 
 export const FileUploader = (props: { isDisabled?: boolean }) => {
   const [uploadedFiles, setUploadedFiles] = useState<UploadedFile[]>([]);
+  const { uploadFiles, isUploading, progress, error, reset } = useFileUpload();
 
-  const handleDropFiles = (files: FileList) => {
+  const handleDropFiles = async (files: FileList) => {
     const newFiles = Array.from(files);
     const newFilesWithIds = newFiles.map((file) => ({
       id: Math.random().toString(),
@@ -110,70 +35,90 @@ export const FileUploader = (props: { isDisabled?: boolean }) => {
       size: file.size,
       type: file.type,
       progress: 0,
-      originalFile: file, // Store the original file
+      originalFile: file,
     }));
 
     setUploadedFiles([...newFilesWithIds, ...uploadedFiles]);
 
-    // Handle each file upload
-    newFilesWithIds.forEach(async ({ id, originalFile }) => {
-      try {
-        // Start upload with progress simulation
-        let currentProgress = 0;
-        const progressInterval = setInterval(() => {
-          currentProgress += 10;
-          if (currentProgress < 90) {
-            setUploadedFiles((prev) =>
-              prev.map((uploadedFile) =>
-                uploadedFile.id === id
-                  ? { ...uploadedFile, progress: currentProgress }
-                  : uploadedFile,
-              ),
-            );
-          }
-        }, 200);
+    // Prepare files for the hook
+    const filesToUpload: FileUploadItem[] = newFilesWithIds.map(
+      ({ id, originalFile }) => ({
+        id,
+        file: originalFile!,
+      }),
+    );
 
-        // Perform actual upload
-        const result = await uploadFile(originalFile, (progress) => {
-          clearInterval(progressInterval);
-          setUploadedFiles((prev) =>
-            prev.map((uploadedFile) =>
-              uploadedFile.id === id
-                ? { ...uploadedFile, progress }
-                : uploadedFile,
-            ),
+    try {
+      // Use the hook to upload files
+      const result = await uploadFiles(filesToUpload);
+
+      // Update uploaded files with results
+      setUploadedFiles((prev) =>
+        prev.map((uploadedFile) => {
+          const fileResult = result.files.find(
+            (r) => r.originalFileId === uploadedFile.id,
           );
-        });
 
-        // Store the successful upload result
-        setUploadedFiles((prev) =>
-          prev.map((uploadedFile) =>
-            uploadedFile.id === id
-              ? { ...uploadedFile, uploadResult: result }
-              : uploadedFile,
-          ),
-        );
+          if (fileResult) {
+            return {
+              ...uploadedFile,
+              progress: fileResult.success ? 100 : 0,
+              failed: !fileResult.success,
+              uploadResult: fileResult,
+              errorMessage: fileResult.error,
+            };
+          }
 
+          return uploadedFile;
+        }),
+      );
+
+      if (result.success) {
         console.log("Upload successful:", result);
-      } catch (error) {
-        console.error("Upload failed:", error);
-        const errorMessage =
-          error instanceof Error ? error.message : "Unknown error occurred";
-        setUploadedFiles((prev) =>
-          prev.map((uploadedFile) =>
-            uploadedFile.id === id
-              ? {
-                  ...uploadedFile,
-                  failed: true,
-                  progress: 0,
-                  errorMessage,
-                }
-              : uploadedFile,
-          ),
-        );
+      } else {
+        console.error("Upload failed:", result.message);
       }
-    });
+    } catch (error) {
+      console.error("Upload failed:", error);
+      const errorMessage =
+        error instanceof Error ? error.message : "Unknown error occurred";
+
+      // Mark all new files as failed
+      setUploadedFiles((prev) =>
+        prev.map((uploadedFile) => {
+          if (
+            newFilesWithIds.some((newFile) => newFile.id === uploadedFile.id)
+          ) {
+            return {
+              ...uploadedFile,
+              failed: true,
+              progress: 0,
+              errorMessage,
+            };
+          }
+          return uploadedFile;
+        }),
+      );
+    }
   };
+
+  // Sync hook progress with component state
+  useEffect(() => {
+    setUploadedFiles((prev) =>
+      prev.map((uploadedFile) => {
+        const fileProgress = progress[uploadedFile.id];
+        if (fileProgress) {
+          return {
+            ...uploadedFile,
+            progress: fileProgress.progress,
+            failed: !!fileProgress.error,
+            errorMessage: fileProgress.error,
+          };
+        }
+        return uploadedFile;
+      }),
+    );
+  }, [progress]);
 
   const handleDeleteFile = (id: string) => {
     setUploadedFiles((prev) => prev.filter((file) => file.id !== id));
@@ -201,47 +146,40 @@ export const FileUploader = (props: { isDisabled?: boolean }) => {
     );
 
     try {
-      // Start upload with progress simulation
-      let currentProgress = 0;
-      const progressInterval = setInterval(() => {
-        currentProgress += 10;
-        if (currentProgress < 90) {
-          setUploadedFiles((prev) =>
-            prev.map((uploadedFile) =>
-              uploadedFile.id === id
-                ? { ...uploadedFile, progress: currentProgress }
-                : uploadedFile,
-            ),
-          );
-        }
-      }, 200);
+      // Prepare file for retry
+      const fileToUpload: FileUploadItem = {
+        id: file.id,
+        file: file.originalFile,
+      };
 
-      // Perform actual upload with the original file
-      const result = await uploadFile(file.originalFile, (progress) => {
-        clearInterval(progressInterval);
+      // Use the hook to retry upload
+      const result = await uploadFiles([fileToUpload]);
+      const fileResult = result.files[0];
+
+      if (fileResult) {
         setUploadedFiles((prev) =>
           prev.map((uploadedFile) =>
             uploadedFile.id === id
-              ? { ...uploadedFile, progress }
+              ? {
+                  ...uploadedFile,
+                  progress: fileResult.success ? 100 : 0,
+                  failed: !fileResult.success,
+                  uploadResult: fileResult,
+                  errorMessage: fileResult.error,
+                }
               : uploadedFile,
           ),
         );
-      });
 
-      // Store the successful upload result
-      setUploadedFiles((prev) =>
-        prev.map((uploadedFile) =>
-          uploadedFile.id === id
-            ? { ...uploadedFile, uploadResult: result }
-            : uploadedFile,
-        ),
-      );
-
-      console.log("Retry upload successful:", result);
+        if (fileResult.success) {
+          console.log("Retry upload successful:", fileResult);
+        }
+      }
     } catch (error) {
       console.error("Retry failed:", error);
       const errorMessage =
         error instanceof Error ? error.message : "Unknown error occurred";
+
       setUploadedFiles((prev) =>
         prev.map((uploadedFile) =>
           uploadedFile.id === id
