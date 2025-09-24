@@ -31,11 +31,14 @@ export class ConfigurationController {
       checkProjectAccess(projectId);
     }
 
-    const result = await configurationService.findMany(authData.organizationId, {
-      page,
-      projectId,
-      environmentId,
-    });
+    const result = await configurationService.findMany(
+      authData.organizationId,
+      {
+        page,
+        projectId,
+        environmentId,
+      },
+    );
 
     const response = { data: result.data, total: result.total, page };
     return paginatedResponse<ConfigurationResponseDto>(response);
@@ -117,7 +120,11 @@ export class ConfigurationController {
 
     checkProjectAccess(existingConfig.projectId);
 
-    await configurationService.delete(authData.organizationId, authData.userID, id);
+    await configurationService.delete(
+      authData.organizationId,
+      authData.userID,
+      id,
+    );
 
     return noContentResponse();
   }

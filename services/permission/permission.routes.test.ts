@@ -155,7 +155,7 @@ describe("Permission Routes Controller Integration", () => {
       // but the import should succeed
       expect(
         typeof routesModule.listPermissions === "function" ||
-        routesModule.listPermissions === undefined,
+          routesModule.listPermissions === undefined,
       ).toBe(true);
     });
   });

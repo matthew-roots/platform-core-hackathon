@@ -28,6 +28,6 @@ export class ItemResponseMapper {
    * Map array of Item domain entities to array of ItemResponseDto
    */
   static toResponseDtoArray(items: Item[]): ItemResponseDto[] {
-    return items.map(item => this.toResponseDto(item));
+    return items.map((item) => this.toResponseDto(item));
   }
 }

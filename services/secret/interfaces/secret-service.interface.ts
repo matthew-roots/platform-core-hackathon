@@ -9,22 +9,31 @@ import type { ListVariablesRequestDto } from "../dto/list-variables.dto";
 import type { ResolveVariablesResponseDto } from "../dto/resolve-variables-response.dto";
 
 export interface SecretService {
-    // Environment operations
-    createEnvironment(req: CreateEnvironmentRequestDto): Promise<{ success: boolean; environmentId: string }>;
-    listEnvironments(req: ListEnvironmentsRequestDto): Promise<PaginatedListResponse<EnvironmentResponseDto>>;
-    getEnvironment(environmentId: string): Promise<EnvironmentResponseDto>;
-    updateEnvironment(environmentId: string, req: UpdateEnvironmentRequestDto): Promise<EnvironmentResponseDto>;
-    deleteEnvironment(environmentId: string): Promise<void>;
+  // Environment operations
+  createEnvironment(
+    req: CreateEnvironmentRequestDto,
+  ): Promise<{ success: boolean; environmentId: string }>;
+  listEnvironments(
+    req: ListEnvironmentsRequestDto,
+  ): Promise<PaginatedListResponse<EnvironmentResponseDto>>;
+  getEnvironment(environmentId: string): Promise<EnvironmentResponseDto>;
+  updateEnvironment(
+    environmentId: string,
+    req: UpdateEnvironmentRequestDto,
+  ): Promise<EnvironmentResponseDto>;
+  deleteEnvironment(environmentId: string): Promise<void>;
 
-    // Variable operations
-    upsertVariable(req: UpsertVariableRequestDto): Promise<VariableResponseDto>;
-    listVariables(req: ListVariablesRequestDto): Promise<PaginatedListResponse<VariableResponseDto>>;
+  // Variable operations
+  upsertVariable(req: UpsertVariableRequestDto): Promise<VariableResponseDto>;
+  listVariables(
+    req: ListVariablesRequestDto,
+  ): Promise<PaginatedListResponse<VariableResponseDto>>;
 
-    // Custom resolve operation (preserving special functionality)
-    resolveVariables(req: {
-        environmentId: string;
-        workspaceId?: string;
-        projectId?: string;
-        flowId?: string;
-    }): Promise<ResolveVariablesResponseDto>;
+  // Custom resolve operation (preserving special functionality)
+  resolveVariables(req: {
+    environmentId: string;
+    workspaceId?: string;
+    projectId?: string;
+    flowId?: string;
+  }): Promise<ResolveVariablesResponseDto>;
 }

@@ -81,7 +81,9 @@ export class WorkItemSeeder extends BaseSeeder {
   }
 
   async seedBaseData(): Promise<any[]> {
-    this.seedLogger.info("Work item statuses are now enum-based, no base data seeding required");
+    this.seedLogger.info(
+      "Work item statuses are now enum-based, no base data seeding required",
+    );
     return [];
   }
 
@@ -244,7 +246,6 @@ export class WorkItemSeeder extends BaseSeeder {
       status = faker.helpers.arrayElement(availableStatuses);
     }
 
-
     // Use transaction to ensure displayId is allocated atomically
     return await this.prisma.$transaction(async (tx) => {
       // Get or create project counter
@@ -310,8 +311,12 @@ export class WorkItemSeeder extends BaseSeeder {
     const docCount = faker.number.int({ min: 0, max: 2 });
 
     // Find a workspace that belongs to the same organization
-    const organizationWorkspace = this.workspaces.find(ws => ws.organizationId === this.organizations[0].id);
-    const workspaceId = organizationWorkspace ? organizationWorkspace.id : this.workspaces[0]?.id || faker.string.uuid();
+    const organizationWorkspace = this.workspaces.find(
+      (ws) => ws.organizationId === this.organizations[0].id,
+    );
+    const workspaceId = organizationWorkspace
+      ? organizationWorkspace.id
+      : this.workspaces[0]?.id || faker.string.uuid();
 
     for (let i = 0; i < docCount; i++) {
       await this.prisma.file.create({
@@ -320,7 +325,7 @@ export class WorkItemSeeder extends BaseSeeder {
           workspaceId: workspaceId, // Use appropriate workspace
           filename: faker.system.fileName(),
           category: FileCategory.DOCUMENT_PROCESSING,
-          mimeType: 'application/pdf',
+          mimeType: "application/pdf",
           storageId: faker.internet.url(), // Changed from storageUri to storageId
           fileSize: BigInt(faker.number.int({ min: 1000, max: 1000000 })),
           metadata: {},

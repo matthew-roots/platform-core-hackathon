@@ -50,7 +50,10 @@ export class WorkflowController {
     } catch (error) {
       log.error("Failed to start workflow", {
         error: error instanceof Error ? error.message : "Unknown error",
-        requestData: { hasWorkflowJson: !!request.workflowJson, hasVariables: !!request.variables },
+        requestData: {
+          hasWorkflowJson: !!request.workflowJson,
+          hasVariables: !!request.variables,
+        },
       });
       const message = error instanceof Error ? error.message : "Unknown error";
       throw new Error(`Failed to start workflow: ${message}`);

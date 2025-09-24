@@ -484,6 +484,38 @@ Table schedules {
   }
 }
 
+Table trigger_rules {
+  id String [pk]
+  organizationId String [not null]
+  workflowId String [not null]
+  eventSource EventSource [not null]
+  eventType String
+  enabled Boolean [not null, default: true]
+  createdAt DateTime [default: `now()`, not null]
+  createdBy String
+  updatedAt DateTime
+  updatedBy String
+  deletedAt DateTime
+  deletedBy String
+  matchers trigger_rule_matchers [not null]
+}
+
+Table trigger_rule_matchers {
+  id String [pk]
+  triggerRuleId String [not null]
+  field String [not null]
+  operator MatchOperator [not null]
+  value String [not null]
+  caseSensitive Boolean [not null, default: false]
+  createdAt DateTime [default: `now()`, not null]
+  createdBy String
+  updatedAt DateTime
+  updatedBy String
+  deletedAt DateTime
+  deletedBy String
+  triggerRule trigger_rules [not null]
+}
+
 Enum UserStatus {
   INVITED
   ACTIVE
@@ -504,6 +536,20 @@ Enum FileCategory {
   CONTEXT
   HELPER
   DOCUMENT_PROCESSING
+}
+
+Enum EventSource {
+  GRAPH_MESSAGE
+  STORAGE_SFTP
+  HTTP_DIRECT
+}
+
+Enum MatchOperator {
+  EQUALS
+  CONTAINS
+  REGEX
+  STARTS_WITH
+  ENDS_WITH
 }
 
 Enum ItemStatus {
@@ -640,3 +686,5 @@ Ref: files.organizationId > organizations.id
 Ref: files.workspaceId > workspaces.id
 
 Ref: files.(itemOrganizationId, itemId) > items.(organizationId, id)
+
+Ref: trigger_rule_matchers.triggerRuleId > trigger_rules.id [delete: Cascade]
