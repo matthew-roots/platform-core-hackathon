@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState } from "react";
 import {
   ChevronDown,
   ChevronRight,
@@ -14,9 +14,7 @@ import {
   Upload01,
   Copy01,
   RefreshCcw01,
-  FileCode01,
   HelpCircle,
-  Shuffle01,
   Repeat01,
   PauseSquare,
   Shield01,
@@ -25,7 +23,7 @@ import {
   Mail01,
   Clock,
 } from "@untitledui/icons";
-import { getNodesByCategory } from '../lib/nodeRegistry';
+import { getNodesByCategory } from "../lib/nodeRegistry";
 
 // Get category icon based on category name
 const getCategoryIcon = (categoryKey: string): string => {
@@ -38,6 +36,8 @@ const getCategoryIcon = (categoryKey: string): string => {
       return "GitBranch01";
     case "actions":
       return "Upload01";
+    case "execution":
+      return "Settings01";
     default:
       return "FileText";
   }
@@ -54,6 +54,8 @@ const getCategoryDisplayName = (categoryKey: string): string => {
       return "Logic";
     case "actions":
       return "Actions";
+    case "execution":
+      return "Execution";
     default:
       return categoryKey.charAt(0).toUpperCase() + categoryKey.slice(1);
   }
@@ -102,9 +104,13 @@ interface StepsLibraryProps {
   onToggle?: () => void;
 }
 
-export function StepsLibrary({ onAddNode, isOpen = true, onToggle }: StepsLibraryProps) {
+export function StepsLibrary({
+  onAddNode,
+  isOpen = true,
+  onToggle,
+}: StepsLibraryProps) {
   const [expandedCategories, setExpandedCategories] = useState<Set<string>>(
-    new Set(['triggers', 'processing', 'logic', 'actions']) // Start with all categories expanded
+    new Set(["triggers", "processing", "logic", "actions", "execution"]), // Start with all categories expanded
   );
   const [searchQuery, setSearchQuery] = useState("");
 
@@ -127,7 +133,7 @@ export function StepsLibrary({ onAddNode, isOpen = true, onToggle }: StepsLibrar
       nodes: nodes.filter(
         ({ type, definition }) =>
           definition.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-          type.toLowerCase().includes(searchQuery.toLowerCase())
+          type.toLowerCase().includes(searchQuery.toLowerCase()),
       ),
     }))
     .filter((category) => category.nodes.length > 0);
@@ -253,6 +259,8 @@ function CategorySection({
         return "text-orange-600 bg-orange-50";
       case "actions":
         return "text-green-600 bg-green-50";
+      case "execution":
+        return "text-red-600 bg-red-50";
       default:
         return "text-gray-600 bg-gray-50";
     }
@@ -322,6 +330,8 @@ function NodeItem({ nodeType, definition, onAdd, categoryId }: NodeItemProps) {
         return "text-orange-600 bg-orange-50";
       case "actions":
         return "text-green-600 bg-green-50";
+      case "execution":
+        return "text-red-600 bg-red-50";
       default:
         return "text-gray-600 bg-gray-50";
     }
@@ -332,17 +342,33 @@ function NodeItem({ nodeType, definition, onAdd, categoryId }: NodeItemProps) {
       onClick={onAdd}
       className="w-full flex items-center space-x-3 p-3 pl-12 hover:bg-white transition-colors text-left border-b border-gray-100 last:border-b-0"
     >
-      <div 
+      <div
         className={`flex-shrink-0 w-6 h-6 rounded flex items-center justify-center text-xs ${getNodeColor(categoryId)}`}
-        style={{ 
-          backgroundColor: categoryId === 'processing' ? 'rgb(250 245 255)' :
-                          categoryId === 'logic' ? 'rgb(255 247 237)' :
-                          categoryId === 'actions' ? 'rgb(240 253 244)' :
-                          categoryId === 'triggers' ? 'rgb(239 246 255)' : 'rgb(249 250 251)',
-          color: categoryId === 'processing' ? 'rgb(147 51 234)' :
-                 categoryId === 'logic' ? 'rgb(234 88 12)' :
-                 categoryId === 'actions' ? 'rgb(22 163 74)' :
-                 categoryId === 'triggers' ? 'rgb(37 99 235)' : 'rgb(75 85 99)'
+        style={{
+          backgroundColor:
+            categoryId === "processing"
+              ? "rgb(250 245 255)"
+              : categoryId === "logic"
+                ? "rgb(255 247 237)"
+                : categoryId === "actions"
+                  ? "rgb(240 253 244)"
+                  : categoryId === "triggers"
+                    ? "rgb(239 246 255)"
+                    : categoryId === "execution"
+                      ? "rgb(254 242 242)"
+                      : "rgb(249 250 251)",
+          color:  
+            categoryId === "processing"
+              ? "rgb(147 51 234)"
+              : categoryId === "logic"
+                ? "rgb(234 88 12)"
+                : categoryId === "actions"
+                  ? "rgb(22 163 74)"
+                  : categoryId === "triggers"
+                    ? "rgb(37 99 235)"
+                    : categoryId === "execution"
+                      ? "rgb(220 38 38)"
+                      : "rgb(75 85 99)",
         }}
       >
         {(() => {

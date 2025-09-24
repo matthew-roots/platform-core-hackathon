@@ -32,6 +32,7 @@ export function NodeWrapper({ id, data, selected }: CustomNodeProps) {
   }
 
   const isSwitch = nodeDefinition.controlFlow === 'switch';
+  const isIf = nodeDefinition.controlFlow === 'if';
   const categoryClass = categoryColors[nodeDefinition.category as keyof typeof categoryColors] || categoryColors.default;
   const selectedClass = selected ? 'ring-2 ring-blue-500' : '';
 
@@ -47,7 +48,29 @@ export function NodeWrapper({ id, data, selected }: CustomNodeProps) {
       <Handle type="target" position={Position.Left} />
       
       {/* Output handles */}
-      {isSwitch ? (
+      {isIf ? (
+        // Two named handles for if nodes (true/false)
+        <div className="absolute right-0 top-0 h-full flex flex-col justify-around">
+          <Handle
+            type="source"
+            position={Position.Right}
+            id="true"
+            style={{ 
+              top: '30%',
+              transform: 'translateY(-50%)'
+            }}
+          />
+          <Handle
+            type="source"
+            position={Position.Right}
+            id="false"
+            style={{ 
+              top: '70%',
+              transform: 'translateY(-50%)'
+            }}
+          />
+        </div>
+      ) : isSwitch ? (
         // Multiple named handles for switch nodes
         <div className="absolute right-0 top-0 h-full flex flex-col justify-around">
           {data.config?.cases?.map((caseItem: any, index: number) => (

@@ -49,7 +49,7 @@ export const workflowMachine = createMachine({
 
             const nodeId = generateNodeId();
             const stepName = event.nodeType.split('/').pop()?.split('@')[0] || nodeId;
-            
+
             // Calculate position
             let xPosition = 100;
             if (context.latestNodeId) {
@@ -72,6 +72,9 @@ export const workflowMachine = createMachine({
                   properties: {},
                   cases: nodeDefinition.controlFlow === 'switch' ? [
                     { name: 'default', condition: 'true' }
+                  ] : nodeDefinition.controlFlow === 'if' ? [
+                    { name: 'true', condition: 'true' },
+                    { name: 'false', condition: 'false' }
                   ] : undefined
                 }
               }

@@ -1,0 +1,26 @@
+{
+  "type": "object",
+  "input": {
+    "type": "object",
+    "properties": {
+      "leftOperand": {
+        "type": "string",
+        "title": "Left Value",
+        "description": "The value or variable to compare (e.g., {{extractionResults}} or a literal value)"
+      },
+      "operator": {
+        "type": "string",
+        "title": "Operator",
+        "enum": ["equals", "not_equals"],
+        "enumNames": ["Equals", "Not Equals"],
+        "default": "equals"
+      },
+      "rightOperand": {
+        "type": "string",
+        "title": "Right Value",
+        "description": "The value to compare against (e.g., '5' or another variable)"
+      }
+    },
+    "required": ["leftOperand", "operator", "rightOperand"]
+  }
+}

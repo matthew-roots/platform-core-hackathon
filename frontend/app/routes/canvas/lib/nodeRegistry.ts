@@ -14,6 +14,12 @@ import httpSchema from '../steps/http@1.0.0/schema.json';
 import conditionalSwitchManifest from '../steps/control/conditional_switch@1.0.0/manifest';
 import conditionalSwitchSchema from '../steps/control/conditional_switch@1.0.0/schema.json';
 
+import ifManifest from '../steps/control/if@1.0.0/manifest';
+import ifSchema from '../steps/control/if@1.0.0/schema.json';
+
+import humanInLoopManifest from '../steps/execution/human_in_loop@1.0.0/manifest';
+import humanInLoopSchema from '../steps/execution/human_in_loop@1.0.0/schema.json';
+
 export interface NodeDefinition {
   title: string;
   icon: string;
@@ -37,6 +43,16 @@ export const nodeRegistry: NodeRegistry = {
     ...conditionalSwitchManifest,
     schema: conditionalSwitchSchema,
     category: 'logic'
+  },
+  'control/if@1.0.0': {
+    ...ifManifest,
+    schema: ifSchema,
+    category: 'logic'
+  },
+  'execution/human_in_loop@1.0.0': {
+    ...humanInLoopManifest,
+    schema: humanInLoopSchema,
+    category: 'execution'
   },
   // IGPT Nodes - Document Processing
   'igpt/fnol_data_extraction@1.0.0': {
