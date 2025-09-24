@@ -6,7 +6,9 @@ import { APIError } from "encore.dev/api";
 
 // Encore secrets for encryption configuration
 const localMockEncryptionKey = secret("SECRETSVC_LOCAL_MOCK_KEY"); // For local development
-const organizationEncryptionKey = secret("SECRETSVC_ORGANIZATION_ENCRYPTION_KEY"); // Production encryption key
+const organizationEncryptionKey = secret(
+  "SECRETSVC_ORGANIZATION_ENCRYPTION_KEY",
+); // Production encryption key
 
 export class VariableEncryption {
   public static readonly ALGORITHM = "aes-256-gcm";

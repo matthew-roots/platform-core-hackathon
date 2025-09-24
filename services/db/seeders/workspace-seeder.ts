@@ -62,19 +62,21 @@ export class WorkspaceSeeder extends BaseSeeder {
   /**
    * Create the Test Workspace for the Test Organization
    */
-  private async createTestWorkspace(testOrganization: Organization): Promise<Workspace> {
+  private async createTestWorkspace(
+    testOrganization: Organization,
+  ): Promise<Workspace> {
     // Check if Test Workspace already exists
     const existingWorkspace = await this.prisma.workspace.findFirst({
       where: {
         organizationId: testOrganization.id,
-        name: "Test Workspace"
+        name: "Test Workspace",
       },
     });
 
     if (existingWorkspace) {
       this.logger.info("Test Workspace already exists", {
         workspaceId: existingWorkspace.id,
-        organizationId: testOrganization.id
+        organizationId: testOrganization.id,
       });
       return existingWorkspace;
     }
@@ -91,7 +93,7 @@ export class WorkspaceSeeder extends BaseSeeder {
 
     this.logger.info("Created Test Workspace", {
       workspaceId: workspace.id,
-      organizationId: testOrganization.id
+      organizationId: testOrganization.id,
     });
     return workspace;
   }

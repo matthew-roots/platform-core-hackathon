@@ -6,7 +6,7 @@ import { APIError, ErrCode } from "encore.dev/api";
  * Use case for updating an existing item
  */
 export class UpdateItemUseCase {
-  constructor(private itemService: ItemService) { }
+  constructor(private itemService: ItemService) {}
 
   /**
    * Execute the use case

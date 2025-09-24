@@ -10,7 +10,7 @@ export class GetTagsForItemUseCase {
   constructor(
     private tagRepository: TagRepository,
     private itemRepository: ItemRepository,
-  ) { }
+  ) {}
 
   /**
    * Get all tags for an item

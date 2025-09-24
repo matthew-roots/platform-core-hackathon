@@ -8,6 +8,7 @@ from http import HTTPMethod
 from pathlib import Path
 from typing import Any, Callable
 from urllib.parse import urljoin
+from uuid import UUID
 
 from temporalio import activity, workflow
 from temporalio.client import Client
@@ -539,3 +540,49 @@ class EncoreActivities:
         for _, var in results.get("resolved", {}).items():
             secrets[var.get("name")] = var.get("resolvedValue")
         return secrets
+
+    @activity.defn
+    async def uuidgen_next(self, count: int = 1) -> list[UUID | str]:
+        """GET /uuidgen/next"""
+        results = await self.encore_request(
+            method=HTTPMethod.GET,
+            endpoint="/uuidgen/next",
+            params={"count": count},
+        )
+        return results.get("uuids", [])
+
+    @activity.defn
+    async def get_flow(self, flow_id: UUID | str) -> dict:
+        """GET /flow/:flowId"""
+        result = await self.encore_request(
+            method=HTTPMethod.GET,
+            endpoint=f"/flow/{flow_id}",
+        )
+        return result.get("data", {})
+
+    @activity.defn
+    async def get_configuration(self, configuration_id: UUID | str) -> dict:
+        """GET /configuration/:id"""
+        result = await self.encore_request(
+            method=HTTPMethod.GET,
+            endpoint=f"/configuration/{configuration_id}",
+            api_key=self.api_key,
+        )
+        return result.get("data", {})
+
+    @activity.defn
+    async def list_trigger_rules(
+        self, organization_id: UUID | str, event_source: str
+    ) -> list:
+        """GET /trigger-rules"""
+        result = await self.encore_request(
+            method=HTTPMethod.GET,
+            endpoint="/trigger-rules",
+            api_key=self.api_key,
+            params={
+                "organizationId": str(organization_id),
+                "eventSource": event_source,
+                "enabled": "true",
+            },
+        )
+        return result.get("data", {})

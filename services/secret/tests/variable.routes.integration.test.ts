@@ -4,7 +4,12 @@ import type { ListVariablesRequestDto } from "../dto/list-variables.dto";
 import type { UpsertVariableRequestDto } from "../dto/upsert-variable.dto";
 import type { GetVariableVersionRequestDto } from "../dto/get-variable-version.dto";
 import { createEnvironment } from "../routes/environment.routes";
-import { upsertVariable, listVariables, resolveVariables, getVariableVersion } from "../routes/variable.routes";
+import {
+  upsertVariable,
+  listVariables,
+  resolveVariables,
+  getVariableVersion,
+} from "../routes/variable.routes";
 import { cleanupTestEnvironments } from "./azurite.utils";
 import { VariableScope } from "../dto/variable-scope.dto";
 import { mockAuthDataWithOverrides } from "!tests/utils/mock-auth-data-with-overrides";
@@ -31,13 +36,18 @@ describe("Secrets Service Integration Tests - Variable Routes", () => {
 
   describe("Variable CRUD operations", () => {
     // Test all variable scopes
-    const variableScopes: VariableScope[] = ["environment", "workspace", "project", "flow"];
+    const variableScopes: VariableScope[] = [
+      "environment",
+      "workspace",
+      "project",
+      "flow",
+    ];
 
     describe.each(variableScopes)("for %s scope", (variableScope) => {
       it(`should upsert, list, resolve, and get a variable at the ${variableScope} scope`, async () => {
         const createRequest: CreateEnvironmentRequestDto = {
           name: `Test Environment Integration ${variableScope}`,
-          description: `Created during integration test for ${variableScope} scope`
+          description: `Created during integration test for ${variableScope} scope`,
         };
 
         const createResponse = await createEnvironment(createRequest);
@@ -48,15 +58,17 @@ describe("Secrets Service Integration Tests - Variable Routes", () => {
           key: "test",
           value: "Test Value",
           // Add required fields based on scope
-          ...(variableScope === "workspace" && { workspaceId: "test-workspace-id" }),
+          ...(variableScope === "workspace" && {
+            workspaceId: "test-workspace-id",
+          }),
           ...(variableScope === "project" && {
             workspaceId: "test-workspace-id",
-            projectId: "test-project-id"
+            projectId: "test-project-id",
           }),
           ...(variableScope === "flow" && {
             workspaceId: "test-workspace-id",
             projectId: "test-project-id",
-            flowId: "test-flow-id"
+            flowId: "test-flow-id",
           }),
         };
 
@@ -76,15 +88,17 @@ describe("Secrets Service Integration Tests - Variable Routes", () => {
           includeSecrets: true,
           page: 1,
           // Add required fields based on scope
-          ...(variableScope === "workspace" && { workspaceId: "test-workspace-id" }),
+          ...(variableScope === "workspace" && {
+            workspaceId: "test-workspace-id",
+          }),
           ...(variableScope === "project" && {
             workspaceId: "test-workspace-id",
-            projectId: "test-project-id"
+            projectId: "test-project-id",
           }),
           ...(variableScope === "flow" && {
             workspaceId: "test-workspace-id",
             projectId: "test-project-id",
-            flowId: "test-flow-id"
+            flowId: "test-flow-id",
           }),
         };
 
@@ -96,8 +110,12 @@ describe("Secrets Service Integration Tests - Variable Routes", () => {
         expect(listVariablesResponse.data[0].scope).toBe(variableScope);
         expect(listVariablesResponse.data[0].success).toBe(true);
         expect(listVariablesResponse.data[0].version).toBe(1);
-        expect(listVariablesResponse.data[0].createdBy).toBe(TEST_ORGANIZATION_ID);
-        expect(listVariablesResponse.data[0].updatedBy).toBe(TEST_ORGANIZATION_ID);
+        expect(listVariablesResponse.data[0].createdBy).toBe(
+          TEST_ORGANIZATION_ID,
+        );
+        expect(listVariablesResponse.data[0].updatedBy).toBe(
+          TEST_ORGANIZATION_ID,
+        );
 
         expect(listVariablesResponse.meta).toBeDefined();
         expect(listVariablesResponse.meta.total).toBe(1);
@@ -106,19 +124,26 @@ describe("Secrets Service Integration Tests - Variable Routes", () => {
 
         // RESOLVE variables in the environment and assert the response
         const resolveVariablesResponse = await resolveVariables({
-          environmentId: createResponse.environmentId
+          environmentId: createResponse.environmentId,
         });
 
         expect(resolveVariablesResponse).toBeDefined();
-        expect(resolveVariablesResponse.environmentId).toBe(createResponse.environmentId);
+        expect(resolveVariablesResponse.environmentId).toBe(
+          createResponse.environmentId,
+        );
         expect(resolveVariablesResponse.resolved).toBeDefined();
         expect(resolveVariablesResponse.precedence).toBeDefined();
 
         expect(Array.isArray(resolveVariablesResponse.precedence)).toBe(true);
-        expect(resolveVariablesResponse.precedence).toEqual(['flow', 'project', 'workspace', 'environment']);
+        expect(resolveVariablesResponse.precedence).toEqual([
+          "flow",
+          "project",
+          "workspace",
+          "environment",
+        ]);
 
         const resolvedVariables = resolveVariablesResponse.resolved;
-        expect(typeof resolvedVariables).toBe('object');
+        expect(typeof resolvedVariables).toBe("object");
 
         // We should have exactly one resolved variable with the ID we created
         const variableIds = Object.keys(resolvedVariables);
@@ -126,16 +151,20 @@ describe("Secrets Service Integration Tests - Variable Routes", () => {
         expect(variableIds).toContain(upsertResponse.id);
 
         const resolvedVariable = resolvedVariables[upsertResponse.id];
-        console.log('Resolved Variable: ', resolvedVariable);
+        console.log("Resolved Variable: ", resolvedVariable);
         expect(resolvedVariable).toBeDefined();
-        expect(resolvedVariable.name).toBe('test'); // matches our upsert request
-        expect(resolvedVariable.resolvedValue).toBe('Test Value'); // matches our upsert request
+        expect(resolvedVariable.name).toBe("test"); // matches our upsert request
+        expect(resolvedVariable.resolvedValue).toBe("Test Value"); // matches our upsert request
         expect(resolvedVariable.resolvedScope).toBe(variableScope); // matches our variable scope
         expect(resolvedVariable.isSecret).toBe(true);
-        if (variableScope === 'environment') {
-          expect(resolvedVariable.resolvedScopeId).toBe(createResponse.environmentId);
+        if (variableScope === "environment") {
+          expect(resolvedVariable.resolvedScopeId).toBe(
+            createResponse.environmentId,
+          );
         } else {
-          expect(resolvedVariable.resolvedScopeId).toBe(`test-${variableScope}-id`);
+          expect(resolvedVariable.resolvedScopeId).toBe(
+            `test-${variableScope}-id`,
+          );
         }
         expect(resolvedVariable.resolvedVersion).toBe(1); // first version
 
@@ -146,7 +175,9 @@ describe("Secrets Service Integration Tests - Variable Routes", () => {
         };
 
         // GET the variable version  and assert the response
-        const getVariableVersionResponse = await getVariableVersion(getVariableVersionRequest);
+        const getVariableVersionResponse = await getVariableVersion(
+          getVariableVersionRequest,
+        );
 
         expect(getVariableVersionResponse).toBeDefined();
         expect(getVariableVersionResponse.id).toBe(upsertResponse.id);

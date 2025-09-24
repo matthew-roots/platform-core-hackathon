@@ -1047,8 +1047,8 @@ model Flow {
   updatedBy String?   @map("updated_by") @db.Uuid
   deletedAt DateTime? @map("deleted_at") @db.Timestamptz(6)
   deletedBy String?   @map("deleted_by") @db.Uuid
-
-  // Relations
+  
+   // Relations
   flowExecutions FlowExecution[]
   flowLogs       flow_logs[]
   logMetrics     log_metrics[]
@@ -1059,6 +1059,70 @@ model Flow {
   @@unique([organizationId, name, version, deletedAt])
   @@index([organizationId, projectId])
   @@map("flows")
+  
+}
+
+enum EventSource {
+  GRAPH_MESSAGE
+  STORAGE_SFTP
+  HTTP_DIRECT
+
+  @@schema("workflow")
+}
+
+enum MatchOperator {
+  EQUALS
+  CONTAINS
+  REGEX
+  STARTS_WITH
+  ENDS_WITH
+
+  @@schema("workflow")
+}
+
+model TriggerRule {
+  id             String      @id @default(uuid(7)) @db.Uuid
+  organizationId String      @map("organization_id") @db.Uuid
+  workflowId     String      @map("workflow_id") @db.Uuid
+  eventSource    EventSource @map("event_source")
+  eventType      String?     @map("event_type") @db.VarChar(255)
+  enabled        Boolean     @default(true)
+  createdAt      DateTime    @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy      String?     @map("created_by") @db.Uuid
+  updatedAt      DateTime?   @updatedAt @map("updated_at") @db.Timestamptz(6)
+  updatedBy      String?     @map("updated_by") @db.Uuid
+  deletedAt      DateTime?   @map("deleted_at") @db.Timestamptz(6)
+  deletedBy      String?     @map("deleted_by") @db.Uuid
+
+  matchers TriggerRuleMatcher[]
+
+  @@index([organizationId])
+  @@index([enabled])
+  @@map("trigger_rules")
+  @@schema("workflow")
+}
+
+model TriggerRuleMatcher {
+  id            String        @id @default(uuid(7)) @db.Uuid
+  triggerRuleId String        @map("trigger_rule_id") @db.Uuid
+  field         String        @db.VarChar(255)
+  operator      MatchOperator
+  value         String        @db.Text
+  caseSensitive Boolean       @default(false) @map("case_sensitive")
+
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy String?   @map("created_by") @db.Uuid
+  updatedAt DateTime? @updatedAt @map("updated_at") @db.Timestamptz(6)
+  updatedBy String?   @map("updated_by") @db.Uuid
+  deletedAt DateTime? @map("deleted_at") @db.Timestamptz(6)
+  deletedBy String?   @map("deleted_by") @db.Uuid
+
+  triggerRule TriggerRule @relation(fields: [triggerRuleId], references: [id], onDelete: Cascade)
+
+  @@index([triggerRuleId])
+  @@map("trigger_rule_matchers")
+  @@schema("workflow")
+}
 
 enum ItemStatus {
   QUEUED

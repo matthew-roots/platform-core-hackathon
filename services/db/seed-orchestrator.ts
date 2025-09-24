@@ -65,13 +65,15 @@ export class SeedOrchestrator {
 
       // 4. Organizations (needed for organization-specific data)
       const organizationSeeder = new OrganizationSeeder(this.prisma, config);
-      const { base: baseOrganizations, test: organizations } = await organizationSeeder.run();
+      const { base: baseOrganizations, test: organizations } =
+        await organizationSeeder.run();
       const allOrganizations = [...baseOrganizations, ...organizations];
 
       // 5. Workspaces (depend on organizations)
       const workspaceSeeder = new WorkspaceSeeder(this.prisma, config);
       workspaceSeeder.setOrganizations(organizations);
-      const { base: baseWorkspaces, test: testWorkspaces } = await workspaceSeeder.run();
+      const { base: baseWorkspaces, test: testWorkspaces } =
+        await workspaceSeeder.run();
       const allWorkspaces = [...baseWorkspaces, ...testWorkspaces];
 
       // 6. Roles (needs permissions and organizations)
@@ -111,7 +113,6 @@ export class SeedOrchestrator {
       userOrganizationSeeder.setPermissions(permissions);
       userOrganizationSeeder.setRoles(allRoles);
       const { test: userOrganizationRelations } =
-
         await userOrganizationSeeder.run();
 
       // 10. Documents (needs workspaces)
@@ -189,7 +190,12 @@ export class SeedOrchestrator {
       }
 
       // Log test data for API testing
-      if (organizations.length > 0 && projects.length > 0 && allUsers.length > 0 && allOrganizations.length > 0) {
+      if (
+        organizations.length > 0 &&
+        projects.length > 0 &&
+        allUsers.length > 0 &&
+        allOrganizations.length > 0
+      ) {
         await this.logTestDataTable(organizations, projects, allUsers, apiKeys);
       }
 
@@ -296,7 +302,7 @@ export class SeedOrchestrator {
     organizations: any[],
     projects: any[],
     users: any[],
-    apiKeys: any[]
+    apiKeys: any[],
   ): Promise<void> {
     console.log("\n╔═══════════════════════════════════════════════════════╗");
     console.log("║           TEST DATA FOR API TESTING                 ║");
@@ -309,7 +315,7 @@ export class SeedOrchestrator {
 
     console.log(`\nSample User:`);
     console.log(`  ID:   ${users[0].id}`);
-    console.log(`  Name: ${users[0].firstName} ${users[0].lastName || ''}`);
+    console.log(`  Name: ${users[0].firstName} ${users[0].lastName || ""}`);
 
     console.log(`\nSample Project:`);
     console.log(`  ID:        ${projects[0].id}`);

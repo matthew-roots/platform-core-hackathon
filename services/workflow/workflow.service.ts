@@ -77,16 +77,16 @@ export const workflowService = {
 
     // Clone the workflow JSON to avoid mutating the original
     const workflowJson = JSON.parse(JSON.stringify(request.workflowJson));
-    
+
     // Inject setBlobUrl task at the beginning of the do array
     const setBlobUrlTask = {
       setBlobUrl: {
         set: {
-          blob_url: request.variables.blob_url
-        }
-      }
+          blob_url: request.variables.blob_url,
+        },
+      },
     };
-    
+
     // Ensure do array exists and prepend the setBlobUrl task
     if (!workflowJson.do) {
       workflowJson.do = [];

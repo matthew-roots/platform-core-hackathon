@@ -16,7 +16,6 @@ export const getItemsByProjectId = itemController.getItemsByProjectId;
 export const updateItem = itemController.updateItem;
 export const deleteItem = itemController.deleteItem;
 
-
 // Export API endpoints - Tag Management
 export const createTag = tagController.createTag;
 export const listTags = tagController.listTags;

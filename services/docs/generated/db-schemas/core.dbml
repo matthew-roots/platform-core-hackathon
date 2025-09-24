@@ -752,6 +752,7 @@ Table flows {
   updatedBy String
   deletedAt DateTime
   deletedBy String
+  
   flowExecutions flow_executions [not null]
   flowLogs flow_logs [not null]
   logMetrics log_metrics [not null]
@@ -762,6 +763,39 @@ Table flows {
     (organizationId, id) [pk]
     (organizationId, name, version, deletedAt) [unique]
   }
+}
+
+Table trigger_rules {
+  id String [pk]
+  organizationId String [not null]
+  workflowId String [not null]
+  eventSource EventSource [not null]
+  eventType String
+  enabled Boolean [not null, default: true]
+  createdAt DateTime [default: `now()`, not null]
+  createdBy String
+  updatedAt DateTime
+  updatedBy String
+  deletedAt DateTime
+  deletedBy String
+
+  matchers trigger_rule_matchers [not null]
+}
+
+Table trigger_rule_matchers {
+  id String [pk]
+  triggerRuleId String [not null]
+  field String [not null]
+  operator MatchOperator [not null]
+  value String [not null]
+  caseSensitive Boolean [not null, default: false]
+  createdAt DateTime [default: `now()`, not null]
+  createdBy String
+  updatedAt DateTime
+  updatedBy String
+  deletedAt DateTime
+  deletedBy String
+  triggerRule trigger_rules [not null]
 }
 
 Enum FileStatus {
@@ -792,7 +826,22 @@ Enum LogLevel {
   WARNING
   ERROR
   CRITICAL
-=======
+}
+
+Enum EventSource {
+  GRAPH_MESSAGE
+  STORAGE_SFTP
+  HTTP_DIRECT
+}
+
+Enum MatchOperator {
+  EQUALS
+  CONTAINS
+  REGEX
+  STARTS_WITH
+  ENDS_WITH
+}
+
 Enum ItemStatus {
   QUEUED
   IN_PROGRESS
@@ -992,3 +1041,5 @@ Ref: flows.organizationId > organizations.id
 Ref: flows.(organizationId, projectId) > projects.(organizationId, id)
 
 Ref: files.(itemOrganizationId, itemId) > items.(organizationId, id)
+
+Ref: trigger_rule_matchers.triggerRuleId > trigger_rules.id [delete: Cascade]

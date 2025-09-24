@@ -1,6 +1,6 @@
 /**
  * File Service - Business Logic Layer
- * 
+ *
  * Contains core business logic for file operations including upload processing,
  * validation orchestration, Azure integration, and database operations.
  */
@@ -10,7 +10,10 @@ import { randomUUID } from "crypto";
 import { APIError, ErrCode } from "encore.dev/api";
 import { prisma } from "@/db/connection";
 import { FileCategory } from "@/db/client/enums";
-import { BlobServiceClient, StorageSharedKeyCredential } from "@azure/storage-blob";
+import {
+  BlobServiceClient,
+  StorageSharedKeyCredential,
+} from "@azure/storage-blob";
 import { secret } from "encore.dev/config";
 import busboy from "busboy";
 
@@ -32,7 +35,10 @@ import type {
 } from "./file.interfaces";
 import type { UploadFileDto } from "./dto/upload-file.dto";
 import type { GetFileDto } from "./dto/get-file.dto";
-import type { UploadFileResponseDto, GetFileResponseDto } from "./dto/file-response.dto";
+import type {
+  UploadFileResponseDto,
+  GetFileResponseDto,
+} from "./dto/file-response.dto";
 
 // Azure configuration
 const accountName = secret("AZURE_STORAGE_ACCOUNT_NAME");
@@ -52,14 +58,19 @@ const blobServiceClient = new BlobServiceClient(
  * Azure service integration
  */
 class AzureBlobService {
-  async generatePresignedUrl(storageId: string, filename: string): Promise<string> {
+  async generatePresignedUrl(
+    storageId: string,
+    filename: string,
+  ): Promise<string> {
     try {
       const url = new URL(storageId);
-      const pathParts = url.pathname.split('/').filter(part => part.length > 0);
+      const pathParts = url.pathname
+        .split("/")
+        .filter((part) => part.length > 0);
 
       // For Azurite, skip the account name (devstoreaccount1) and get the actual container
       const containerName = pathParts.length > 1 ? pathParts[1] : pathParts[0];
-      const blobPath = pathParts.slice(2).join('/');
+      const blobPath = pathParts.slice(2).join("/");
 
       log.info("Parsing storage URL", {
         storageId,
@@ -68,7 +79,8 @@ class AzureBlobService {
         blobPath,
       });
 
-      const containerClient = blobServiceClient.getContainerClient(containerName);
+      const containerClient =
+        blobServiceClient.getContainerClient(containerName);
       const blockBlobClient = containerClient.getBlockBlobClient(blobPath);
 
       const exists = await blockBlobClient.exists();
@@ -101,13 +113,13 @@ async function uploadToAzure(
   validatedMimeType: string,
   safeFilename: string,
   fields: UploadFormFields,
-  fileId: string
+  fileId: string,
 ): Promise<string> {
   const fileContainer = blobServiceClient.getContainerClient(containerName);
   const blockBlobClient = fileContainer.getBlockBlobClient(blobPath);
 
   await fileContainer.createIfNotExists({
-    access: 'blob',
+    access: "blob",
   });
 
   const fileBuffer = Buffer.concat(chunks);
@@ -134,17 +146,21 @@ async function validateMagicNumber(
   chunks: Buffer[],
   validatedMimeType: string,
   safeFilename: string,
-  fileId: string
+  fileId: string,
 ): Promise<void> {
   const fileBuffer = Buffer.concat(chunks);
   const magicPattern = MAGIC_NUMBERS[validatedMimeType];
 
   if (magicPattern && magicPattern.length > 0) {
     const fileStart = Array.from(fileBuffer.slice(0, magicPattern.length));
-    const patternMatches = magicPattern.every((byte: number, index: number) => fileStart[index] === byte);
+    const patternMatches = magicPattern.every(
+      (byte: number, index: number) => fileStart[index] === byte,
+    );
 
     if (!patternMatches) {
-      throw new Error(`File content does not match expected type ${validatedMimeType}. This may indicate a security risk.`);
+      throw new Error(
+        `File content does not match expected type ${validatedMimeType}. This may indicate a security risk.`,
+      );
     }
 
     log.info("Magic number validation passed", {
@@ -158,7 +174,7 @@ async function validateMagicNumber(
 async function processUploadResults(
   uploadResults: StreamingUploadResult[],
   validationResult: any,
-  fields: UploadFormFields
+  fields: UploadFormFields,
 ): Promise<UploadFileResponseDto> {
   const results = [];
   let hasErrors = false;
@@ -172,7 +188,9 @@ async function processUploadResults(
             organizationId: validationResult.organization!.id,
             workspaceId: validationResult.workspace!.id,
             filename: uploadResult.filename,
-            category: (fields.category as FileCategory) || FileCategory.DOCUMENT_PROCESSING,
+            category:
+              (fields.category as FileCategory) ||
+              FileCategory.DOCUMENT_PROCESSING,
             mimeType: uploadResult.mimeType,
             storageId: uploadResult.storageId,
             fileSize: BigInt(uploadResult.fileSize),
@@ -212,11 +230,12 @@ async function processUploadResults(
     }
   }
 
-  const successCount = results.filter(r => r.success).length;
+  const successCount = results.filter((r) => r.success).length;
   let message = `Upload completed: ${successCount} of ${results.length} files processed successfully`;
 
   if (hasErrors) {
-    message += ". Some files failed - check individual file results for details.";
+    message +=
+      ". Some files failed - check individual file results for details.";
   }
 
   return {
@@ -233,7 +252,10 @@ export const fileService = {
   /**
    * Upload files with streaming processing and validation
    */
-  async uploadFiles(uploadData: UploadFileDto, request: any): Promise<UploadFileResponseDto> {
+  async uploadFiles(
+    uploadData: UploadFileDto,
+    request: any,
+  ): Promise<UploadFileResponseDto> {
     const requestId = randomUUID().slice(0, 8);
 
     try {
@@ -267,7 +289,7 @@ export const fileService = {
         log.info("Processing form field", {
           requestId,
           fieldname,
-          valueLength: val.length
+          valueLength: val.length,
         });
 
         switch (fieldname) {
@@ -317,7 +339,8 @@ export const fileService = {
             fileSize: 0,
             mimeType: mimeType || "application/octet-stream",
             success: false,
-            error: (fileValidationError as any).message || "File validation failed",
+            error:
+              (fileValidationError as any).message || "File validation failed",
           } as StreamingUploadResult);
 
           activeUploads.push(failedUpload);
@@ -330,91 +353,98 @@ export const fileService = {
         const chunks: Buffer[] = [];
         let streamEnded = false;
 
-        stream.on('data', (chunk) => {
+        stream.on("data", (chunk) => {
           fileSize += chunk.length;
           chunks.push(chunk);
         });
 
-        stream.on('end', () => {
+        stream.on("end", () => {
           streamEnded = true;
         });
 
-        stream.on('error', (error) => {
+        stream.on("error", (error) => {
           log.error("File stream error", {
             requestId,
             fileId,
             filename: safeFilename,
-            error: error.message
+            error: error.message,
           });
         });
 
         // Create upload promise
-        const uploadPromise = new Promise<StreamingUploadResult>(async (resolve) => {
-          try {
-            // Wait for stream completion using a proper event-based approach
-            const waitForStream = () => {
-              return new Promise<void>((resolveStream) => {
-                if (streamEnded && fields.organizationId) {
-                  resolveStream();
-                } else {
-                  const checkCondition = () => {
-                    if (streamEnded && fields.organizationId) {
-                      resolveStream();
-                    } else {
-                      setTimeout(checkCondition, 10);
-                    }
-                  };
-                  checkCondition();
-                }
+        const uploadPromise = new Promise<StreamingUploadResult>(
+          async (resolve) => {
+            try {
+              // Wait for stream completion using a proper event-based approach
+              const waitForStream = () => {
+                return new Promise<void>((resolveStream) => {
+                  if (streamEnded && fields.organizationId) {
+                    resolveStream();
+                  } else {
+                    const checkCondition = () => {
+                      if (streamEnded && fields.organizationId) {
+                        resolveStream();
+                      } else {
+                        setTimeout(checkCondition, 10);
+                      }
+                    };
+                    checkCondition();
+                  }
+                });
+              };
+
+              await waitForStream();
+
+              const containerName = `organization-${fields.organizationId}`;
+              const blobPath = `uploads / ${fileId}${fileExtension}`;
+
+              // Upload to Azure
+              const storageId = await uploadToAzure(
+                containerName,
+                blobPath,
+                chunks,
+                validatedMimeType,
+                safeFilename,
+                fields,
+                fileId,
+              );
+
+              // Validate magic number
+              await validateMagicNumber(
+                chunks,
+                validatedMimeType,
+                safeFilename,
+                fileId,
+              );
+
+              resolve({
+                fileId,
+                filename: safeFilename,
+                storageId,
+                fileSize,
+                mimeType: validatedMimeType,
+                success: true,
+              } as StreamingUploadResult);
+            } catch (uploadError: any) {
+              log.error("File upload failed", {
+                requestId,
+                fileId,
+                filename: safeFilename,
+                error: uploadError.message,
               });
-            };
 
-            await waitForStream();
-
-            const containerName = `organization-${fields.organizationId}`;
-            const blobPath = `uploads / ${fileId}${fileExtension}`;
-
-            // Upload to Azure
-            const storageId = await uploadToAzure(
-              containerName,
-              blobPath,
-              chunks,
-              validatedMimeType,
-              safeFilename,
-              fields,
-              fileId
-            );
-
-            // Validate magic number
-            await validateMagicNumber(chunks, validatedMimeType, safeFilename, fileId);
-
-            resolve({
-              fileId,
-              filename: safeFilename,
-              storageId,
-              fileSize,
-              mimeType: validatedMimeType,
-              success: true,
-            } as StreamingUploadResult);
-          } catch (uploadError: any) {
-            log.error("File upload failed", {
-              requestId,
-              fileId,
-              filename: safeFilename,
-              error: uploadError.message,
-            });
-
-            resolve({
-              fileId,
-              filename: safeFilename,
-              storageId: "",
-              fileSize,
-              mimeType: validatedMimeType,
-              success: false,
-              error: uploadError.message || "Upload failed",
-            } as StreamingUploadResult);
-          }
-        });
+              resolve({
+                fileId,
+                filename: safeFilename,
+                storageId: "",
+                fileSize,
+                mimeType: validatedMimeType,
+                success: false,
+                error: uploadError.message || "Upload failed",
+              } as StreamingUploadResult);
+            }
+          },
+        );
 
         activeUploads.push(uploadPromise);
       });
@@ -430,14 +460,19 @@ export const fileService = {
               category: fields.category as FileCategory,
               createdBy: fields.createdBy,
             };
-            const validationResult = await validateUploadRequest(validationFields);
+            const validationResult =
+              await validateUploadRequest(validationFields);
             validateFileCount(activeUploads.length);
 
             // Wait for all uploads
             const uploadResults = await Promise.all(activeUploads);
 
             // Save to database and prepare response
-            const response = await processUploadResults(uploadResults, validationResult, fields);
+            const response = await processUploadResults(
+              uploadResults,
+              validationResult,
+              fields,
+            );
             resolve(response);
           } catch (error: any) {
             reject(error);
@@ -446,7 +481,6 @@ export const fileService = {
 
         request.pipe(bb);
       });
-
     } catch (error: any) {
       log.error("File upload processing error", {
         requestId,
@@ -474,7 +508,7 @@ export const fileService = {
       // Generate presigned URL
       const downloadUrl = await azureBlobService.generatePresignedUrl(
         file.storageId,
-        file.filename
+        file.filename,
       );
 
       log.info("File retrieval completed", {
@@ -499,7 +533,6 @@ export const fileService = {
           metadata: file.metadata,
         },
       };
-
     } catch (error: any) {
       if (error.code) {
         log.warn("File retrieval validation failed", {
@@ -517,7 +550,10 @@ export const fileService = {
         error: error.message,
       });
 
-      throw new APIError(ErrCode.Internal, `File retrieval failed: ${error.message}`);
+      throw new APIError(
+        ErrCode.Internal,
+        `File retrieval failed: ${error.message}`,
+      );
     }
   },
 };

@@ -61,7 +61,9 @@ export const createItem = api<
         auth.organizationId,
       );
       const item = await createItemUseCase.execute(createInput);
-      return singleResponse<ItemResponseDto>({ data: ItemResponseMapper.toResponseDto(item) });
+      return singleResponse<ItemResponseDto>({
+        data: ItemResponseMapper.toResponseDto(item),
+      });
     } catch (err) {
       if (err instanceof APIError) {
         throw err;
@@ -100,7 +102,9 @@ export const getItemById = api<
         organizationId: auth.organizationId,
       });
       const item = await getItemUseCase.executeById(id, auth.organizationId);
-      return singleResponse<ItemResponseDto>({ data: ItemResponseMapper.toResponseDto(item) });
+      return singleResponse<ItemResponseDto>({
+        data: ItemResponseMapper.toResponseDto(item),
+      });
     } catch (err) {
       if (err instanceof APIError) {
         throw err;
@@ -188,7 +192,9 @@ export const updateItem = api<
         auth.organizationId,
         updateInput,
       );
-      return singleResponse<ItemResponseDto>({ data: ItemResponseMapper.toResponseDto(item) });
+      return singleResponse<ItemResponseDto>({
+        data: ItemResponseMapper.toResponseDto(item),
+      });
     } catch (err) {
       if (err instanceof APIError) {
         throw err;

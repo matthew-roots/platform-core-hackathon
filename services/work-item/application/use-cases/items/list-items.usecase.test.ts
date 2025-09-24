@@ -98,7 +98,9 @@ describe("ListItemsUseCase", () => {
       const result = await useCase.execute(filters);
 
       expect(mockItemService.listItems).toHaveBeenCalledWith(filters);
-      expect(result.items.every((item) => item.status === ItemStatus.QUEUED)).toBe(true);
+      expect(
+        result.items.every((item) => item.status === ItemStatus.QUEUED),
+      ).toBe(true);
     });
 
     it("should list items with assignment filter", async () => {

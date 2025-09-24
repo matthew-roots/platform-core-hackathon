@@ -5,7 +5,7 @@ import { CreateItemInput, Item } from "@/work-item/domain/entities/item.entity";
  * Use case for creating a new item
  */
 export class CreateItemUseCase {
-  constructor(private itemService: ItemService) { }
+  constructor(private itemService: ItemService) {}
 
   /**
    * Execute the use case

@@ -1,9 +1,13 @@
+import asyncio
+import re
 from datetime import timedelta
 from typing import Any, Sequence
 
+import jsonpath
 from temporalio import workflow
 from temporalio.client import WorkflowExecutionStatus
 from temporalio.common import RawValue
+from temporalio.workflow import ParentClosePolicy
 
 with workflow.unsafe.sandbox_unrestricted():
     from custom_steps import MODULE_MANIFEST
@@ -39,6 +43,13 @@ with workflow.unsafe.sandbox_unrestricted():
         handle_task_input,
         handle_task_output,
         handle_task_export,
+    )
+    from interfaces import (
+        PlatformWorkflowInput,
+        EncoreRunWorkflowInput,
+        MatchingRule,
+        TriggerEvents,
+        MatchingRuleOperator,
     )
 
 
@@ -493,3 +504,260 @@ class DSLWorkflow:
         if task.then:
             self.logger.info(f"Executing `then` directive -> {task.then}")
             raise_directive(task.then)
+
+
+# TODO: move to utils or own activity
+def evaluate_trigger_matchers(
+    matchers: list[MatchingRule | dict], context: TriggerEvents
+) -> bool:
+    for matcher in matchers:
+        if isinstance(matcher, dict):
+            matcher = MatchingRule.model_validate(matcher)
+
+        # extract target field value using jsonpath
+        match_targets = jsonpath.findall(matcher.field, context.model_dump(mode="json"))
+        if not match_targets:
+            return False
+
+        match_target: str = match_targets[0]  # only get the 1st match
+
+        # handle case sensitivity
+        if not matcher.case_sensitive:
+            match_target = match_target.lower()
+            matcher.value = matcher.value.lower()
+
+        # if rule matches, continue to next rule
+        # if any rule does not match, return False
+        if matcher.operator == MatchingRuleOperator.EQUALS and (
+            match_target == matcher.value
+        ):
+            continue
+        elif matcher.operator == MatchingRuleOperator.CONTAINS and (
+            matcher.value in match_target
+        ):
+            continue
+        elif matcher.operator == MatchingRuleOperator.REGEX and re.match(
+            matcher.value, match_target
+        ):
+            continue
+        elif matcher.operator == MatchingRuleOperator.STARTS_WITH and (
+            match_target.startswith(matcher.value)
+        ):
+            continue
+        elif matcher.operator == MatchingRuleOperator.ENDS_WITH and (
+            match_target.endswith(matcher.value)
+        ):
+            continue
+        return False
+
+    # if reached this point, all rules have either matched or no rules to evaluate
+    return True
+
+
+@workflow.defn
+class EncoreRunWorkflow:
+    @workflow.init
+    def __init__(self, input: EncoreRunWorkflowInput) -> None:
+        self.logger = workflow.logger
+
+    @workflow.run
+    async def run(self, input: EncoreRunWorkflowInput) -> dict:
+        flow_id = input.flow_id
+        config_id = input.configuration_id
+
+        self.logger.info(f"Starting flow execution for flow: {flow_id}")
+
+        # Fetch flow and UUID generation
+        uuid_fut = workflow.execute_local_activity_method(
+            EncoreActivities.uuidgen_next,
+            start_to_close_timeout=timedelta(minutes=1),
+        )
+        flow_fut = workflow.execute_local_activity_method(
+            EncoreActivities.get_flow,
+            arg=flow_id,
+            start_to_close_timeout=timedelta(minutes=1),
+        )
+
+        # Prepare futures list
+        futures = [uuid_fut, flow_fut]
+
+        # If configuration ID provided, fetch configuration
+        if config_id:
+            config_fut = workflow.execute_local_activity_method(
+                EncoreActivities.get_configuration,
+                arg=config_id,
+                start_to_close_timeout=timedelta(minutes=1),
+            )
+            futures.append(config_fut)
+
+        # Gather results
+        results = await asyncio.gather(*futures)
+        uuid_results = results[0]
+        flow_results = results[1]
+        config_results = results[2] if len(results) > 2 else None
+
+        workflow_json = flow_results.get("configuration", {})
+        id = str(uuid_results[0])
+
+        # Merge variables: configuration variables (if any) + request variables
+        # Request variables override configuration variables
+        variables = {}
+        if config_results:
+            # Start with configuration variables
+            config_variables = config_results.get("value", {})
+            variables.update(config_variables)
+            self.logger.info(
+                "Loaded configuration variables",
+                {"configurationId": config_id, "configVariables": config_variables},
+            )
+
+        # Override with request variables
+        if input.variables:
+            variables.update(input.variables)
+        self.logger.info(
+            "Final merged variables",
+            {"requestVariables": input.variables or {}, "mergedVariables": variables},
+        )
+
+        # Add execution metadata to variables
+        variables["$execution"] = {
+            "flowId": flow_id,
+            "configurationId": config_id,
+            "tenantId": input.organization_id,
+            "executedAt": workflow.now().isoformat(),
+        }
+
+        # Prepare DSLInput
+        dsl_input = DSLInput(
+            workflow=Workflow.model_validate(workflow_json),
+            variables=variables,
+        )
+
+        # Execute the DSL workflow
+        try:
+            handle = await workflow.start_child_workflow(
+                workflow=DSLWorkflow.run,
+                arg=dsl_input,
+                id=id,
+                parent_close_policy=ParentClosePolicy.ABANDON,
+            )
+
+            self.logger.info(f"Started workflow execution for flow: {flow_id}")
+            return {"id": handle.id}
+
+        except Exception as e:
+            self.logger.error(f"Error executing workflow for flow {flow_id}: {e}")
+            return {"data": None, "error": str(e)}
+
+
+@workflow.defn
+class TriggerWorkflow:
+    @workflow.init
+    def __init__(self, input: PlatformWorkflowInput) -> None:
+        self.logger = workflow.logger
+
+    @workflow.run
+    async def run(self, input: PlatformWorkflowInput) -> dict:
+        # Retrieve routing rules from Trigger Management Service
+        trigger_source = input.event.source_type.value
+        organization_id = input.organization_id
+        trigger_rules = await workflow.execute_local_activity_method(
+            EncoreActivities.list_trigger_rules,
+            args=[organization_id, trigger_source],
+            start_to_close_timeout=timedelta(minutes=1),
+        )
+        if not trigger_rules:
+            self.logger.info(
+                f"No trigger rules found for source type: {trigger_source}"
+            )
+            return {"data": []}
+
+        # Evaluate list of trigger rules
+        triggers = []
+        match_context = input.event.original_event
+        for trigger_rule in trigger_rules:
+            matchers = trigger_rule.get("matchers")
+            is_match = evaluate_trigger_matchers(matchers, match_context)
+            if not is_match:
+                continue
+            trigger = {
+                "workflow_id": trigger_rule.get("workflowId"),
+                "configuration_id": trigger_rule.get("configurationId"),
+                "organization_id": trigger_rule.get("organizationId"),
+            }
+            triggers.append(trigger)
+
+        if not triggers:
+            self.logger.info("No matching trigger rules found.")
+            return {"data": []}
+
+        # For each trigger, execute the associated workflow
+        handles = []
+        for trigger in triggers:
+            flow_id = trigger.get("workflow_id")
+            config_id = trigger.get("configuration_id")
+            # fetch flow and config from encore
+            uuid_fut = workflow.execute_local_activity_method(
+                EncoreActivities.uuidgen_next,
+                start_to_close_timeout=timedelta(minutes=1),
+            )
+            flow_fut = workflow.execute_local_activity_method(
+                EncoreActivities.get_flow,
+                arg=flow_id,
+                start_to_close_timeout=timedelta(minutes=1),
+            )
+            futures = [uuid_fut, flow_fut]
+            if config_id:
+                config_fut = workflow.execute_local_activity_method(
+                    EncoreActivities.get_configuration,
+                    arg=config_id,
+                    start_to_close_timeout=timedelta(minutes=1),
+                )
+                futures.append(config_fut)
+
+            # gather and unpack results
+            uuid_results, flow_results, *config_results = await asyncio.gather(*futures)
+            workflow_json = flow_results.get("configuration", {})
+            variables = config_results[0].get("value", {}) if config_results else {}
+            id = str(uuid_results[0])
+            dsl_workflow = Workflow.model_validate(workflow_json)
+
+            # try to get trigger inputKey from workflow metadata
+            # inject to variables if found
+            try:
+                trigger_input_key = dsl_workflow.document.metadata["trigger"][
+                    "inputKey"
+                ]
+                variables[trigger_input_key] = input.event.original_event
+            except (AttributeError, KeyError, TypeError):
+                self.logger.warning(
+                    "No trigger inputKey found in workflow metadata, won't pass original event to DSL workflow."
+                )
+
+            # prepare DSLInput
+            dsl_input = DSLInput(
+                workflow=dsl_workflow,
+                variables=variables,
+            )
+
+            # Trigger Customer/Organization Workflow
+            handle = await workflow.start_child_workflow(
+                workflow=DSLWorkflow.run,
+                arg=dsl_input,
+                id=id,
+            )
+            handles.append(handle)
+
+            # Get status of Workflow run
+            # [handles] in the workflow context could not directly fetch status
+            # this could only be done via signals from the child workflow to update the parent
+            # or create an activity that would describe the workflow handle
+
+        # Step 4. Collect results and update billing/usage records
+        results = await asyncio.gather(*handles)
+
+        # could get results from the handle after awaiting
+        for handle in handles:
+            self.logger.info(f"Child workflow {handle.id} has state: {handle._state}")
+
+        return {"data": results}
