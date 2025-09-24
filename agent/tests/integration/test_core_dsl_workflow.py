@@ -27,8 +27,8 @@ class TestCoreDSLWorkflow:
     async def secrets_helper(self):
         """Setup secrets service helper for testing."""
         helper = SecretsServiceHelper()
-        async with helper.setup_mock_secrets_service() as mock_helper:
-            yield mock_helper
+        async with helper.setup_integration_secrets():
+            yield helper
 
     @pytest.fixture
     async def workflow_env(self):
