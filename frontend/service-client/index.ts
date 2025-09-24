@@ -17,7 +17,7 @@ export const Local: BaseURL = "http://localhost:4000"
  * Environment returns a BaseURL for calling the cloud environment with the given name.
  */
 export function Environment(name: string): BaseURL {
-    return `https://${name}-8tod4.encr.app`
+    return `https://${name}-cxp7c.encr.app`
 }
 
 /**
@@ -30,20 +30,27 @@ export function PreviewEnv(pr: number | string): BaseURL {
 const BROWSER = typeof globalThis === "object" && ("window" in globalThis);
 
 /**
- * Client is an API client for the 8tod4 Encore application.
+ * Client is an API client for the cxp7c Encore application.
  */
 export default class Client {
     public readonly api_key: api_key.ServiceClient
+    public readonly configuration: configuration.ServiceClient
     public readonly domain_hint: domain_hint.ServiceClient
+    public readonly file: file.ServiceClient
+    public readonly flow: flow.ServiceClient
     public readonly identity_provider: identity_provider.ServiceClient
     public readonly organization: organization.ServiceClient
     public readonly permission: permission.ServiceClient
     public readonly project: project.ServiceClient
     public readonly role: role.ServiceClient
+    public readonly schedule: schedule.ServiceClient
+    public readonly secret: secret.ServiceClient
     public readonly token: token.ServiceClient
     public readonly user: user.ServiceClient
     public readonly user_identity: user_identity.ServiceClient
+    public readonly uuidgen: uuidgen.ServiceClient
     public readonly work_item: work_item.ServiceClient
+    public readonly workflow: workflow.ServiceClient
     private readonly options: ClientOptions
     private readonly target: string
 
@@ -59,16 +66,23 @@ export default class Client {
         this.options = options ?? {}
         const base = new BaseClient(this.target, this.options)
         this.api_key = new api_key.ServiceClient(base)
+        this.configuration = new configuration.ServiceClient(base)
         this.domain_hint = new domain_hint.ServiceClient(base)
+        this.file = new file.ServiceClient(base)
+        this.flow = new flow.ServiceClient(base)
         this.identity_provider = new identity_provider.ServiceClient(base)
         this.organization = new organization.ServiceClient(base)
         this.permission = new permission.ServiceClient(base)
         this.project = new project.ServiceClient(base)
         this.role = new role.ServiceClient(base)
+        this.schedule = new schedule.ServiceClient(base)
+        this.secret = new secret.ServiceClient(base)
         this.token = new token.ServiceClient(base)
         this.user = new user.ServiceClient(base)
         this.user_identity = new user_identity.ServiceClient(base)
+        this.uuidgen = new uuidgen.ServiceClient(base)
         this.work_item = new work_item.ServiceClient(base)
+        this.workflow = new workflow.ServiceClient(base)
     }
 
     /**
@@ -168,6 +182,78 @@ export namespace api_key {
 /**
  * Import the endpoint handlers to derive the types for the client.
  */
+import {
+    createConfiguration as api_configuration_configuration_routes_createConfiguration,
+    deleteConfiguration as api_configuration_configuration_routes_deleteConfiguration,
+    getConfiguration as api_configuration_configuration_routes_getConfiguration,
+    listConfigurations as api_configuration_configuration_routes_listConfigurations,
+    updateConfiguration as api_configuration_configuration_routes_updateConfiguration
+} from "~backend/configuration/configuration.routes";
+
+export namespace configuration {
+
+    export class ServiceClient {
+        private baseClient: BaseClient
+
+        constructor(baseClient: BaseClient) {
+            this.baseClient = baseClient
+            this.createConfiguration = this.createConfiguration.bind(this)
+            this.deleteConfiguration = this.deleteConfiguration.bind(this)
+            this.getConfiguration = this.getConfiguration.bind(this)
+            this.listConfigurations = this.listConfigurations.bind(this)
+            this.updateConfiguration = this.updateConfiguration.bind(this)
+        }
+
+        public async createConfiguration(params: RequestType<typeof api_configuration_configuration_routes_createConfiguration>): Promise<ResponseType<typeof api_configuration_configuration_routes_createConfiguration>> {
+            // Now make the actual call to the API
+            const resp = await this.baseClient.callTypedAPI(`/configuration`, {method: "POST", body: JSON.stringify(params)})
+            return JSON.parse(await resp.text(), dateReviver) as ResponseType<typeof api_configuration_configuration_routes_createConfiguration>
+        }
+
+        public async deleteConfiguration(params: { id: string }): Promise<ResponseType<typeof api_configuration_configuration_routes_deleteConfiguration>> {
+            // Now make the actual call to the API
+            const resp = await this.baseClient.callTypedAPI(`/configuration/${encodeURIComponent(params.id)}`, {method: "DELETE", body: undefined})
+            return JSON.parse(await resp.text(), dateReviver) as ResponseType<typeof api_configuration_configuration_routes_deleteConfiguration>
+        }
+
+        public async getConfiguration(params: { id: string }): Promise<ResponseType<typeof api_configuration_configuration_routes_getConfiguration>> {
+            // Now make the actual call to the API
+            const resp = await this.baseClient.callTypedAPI(`/configuration/${encodeURIComponent(params.id)}`, {method: "GET", body: undefined})
+            return JSON.parse(await resp.text(), dateReviver) as ResponseType<typeof api_configuration_configuration_routes_getConfiguration>
+        }
+
+        public async listConfigurations(params: RequestType<typeof api_configuration_configuration_routes_listConfigurations>): Promise<ResponseType<typeof api_configuration_configuration_routes_listConfigurations>> {
+            // Convert our params into the objects we need for the request
+            const query = makeRecord<string, string | string[]>({
+                environmentId: params.environmentId,
+                page:          params.page === undefined ? undefined : String(params.page),
+                projectId:     params.projectId,
+            })
+
+            // Now make the actual call to the API
+            const resp = await this.baseClient.callTypedAPI(`/configuration`, {query, method: "GET", body: undefined})
+            return JSON.parse(await resp.text(), dateReviver) as ResponseType<typeof api_configuration_configuration_routes_listConfigurations>
+        }
+
+        public async updateConfiguration(params: RequestType<typeof api_configuration_configuration_routes_updateConfiguration>): Promise<ResponseType<typeof api_configuration_configuration_routes_updateConfiguration>> {
+            // Construct the body with only the fields which we want encoded within the body (excluding query string or header fields)
+            const body: Record<string, any> = {
+                description:   params.description,
+                environmentId: params.environmentId,
+                name:          params.name,
+                value:         params.value,
+            }
+
+            // Now make the actual call to the API
+            const resp = await this.baseClient.callTypedAPI(`/configuration/${encodeURIComponent(params.id)}`, {method: "PATCH", body: JSON.stringify(body)})
+            return JSON.parse(await resp.text(), dateReviver) as ResponseType<typeof api_configuration_configuration_routes_updateConfiguration>
+        }
+    }
+}
+
+/**
+ * Import the endpoint handlers to derive the types for the client.
+ */
 import { findDomainHintByUserEmail as api_domain_hint_domain_hint_routes_findDomainHintByUserEmail } from "~backend/domain-hint/domain-hint.routes";
 
 export namespace domain_hint {
@@ -184,6 +270,82 @@ export namespace domain_hint {
             // Now make the actual call to the API
             const resp = await this.baseClient.callTypedAPI(`/domain-hint`, {method: "POST", body: JSON.stringify(params)})
             return JSON.parse(await resp.text(), dateReviver) as ResponseType<typeof api_domain_hint_domain_hint_routes_findDomainHintByUserEmail>
+        }
+    }
+}
+
+/**
+ * Import the endpoint handlers to derive the types for the client.
+ */
+import { getFile as api_file_file_routes_getFile } from "~backend/file/file.routes";
+
+export namespace file {
+
+    export class ServiceClient {
+        private baseClient: BaseClient
+
+        constructor(baseClient: BaseClient) {
+            this.baseClient = baseClient
+            this.getFile = this.getFile.bind(this)
+            this.uploadFiles = this.uploadFiles.bind(this)
+        }
+
+        /**
+         * Get file endpoint
+         * Retrieves file metadata and generates presigned download URL
+         */
+        public async getFile(params: { fileId: string }): Promise<ResponseType<typeof api_file_file_routes_getFile>> {
+            // Now make the actual call to the API
+            const resp = await this.baseClient.callTypedAPI(`/files/${encodeURIComponent(params.fileId)}`, {method: "GET", body: undefined})
+            return JSON.parse(await resp.text(), dateReviver) as ResponseType<typeof api_file_file_routes_getFile>
+        }
+
+        /**
+         * Upload files endpoint
+         * Handles multipart file uploads with validation and Azure storage
+         */
+        public async uploadFiles(options: PickMethods<"POST"> = {}): Promise<globalThis.Response> {
+            options.method ||= "POST";
+            return this.baseClient.callAPI(`/files`, options)
+        }
+    }
+}
+
+/**
+ * Import the endpoint handlers to derive the types for the client.
+ */
+import {
+    createFlow as api_flow_flow_routes_createFlow,
+    getFlowById as api_flow_flow_routes_getFlowById
+} from "~backend/flow/flow.routes";
+
+export namespace flow {
+
+    export class ServiceClient {
+        private baseClient: BaseClient
+
+        constructor(baseClient: BaseClient) {
+            this.baseClient = baseClient
+            this.createFlow = this.createFlow.bind(this)
+            this.getFlowById = this.getFlowById.bind(this)
+        }
+
+        /**
+         * Flow creation endpoint
+         */
+        public async createFlow(params: RequestType<typeof api_flow_flow_routes_createFlow>): Promise<ResponseType<typeof api_flow_flow_routes_createFlow>> {
+            // Now make the actual call to the API
+            const resp = await this.baseClient.callTypedAPI(`/flow/create`, {method: "POST", body: JSON.stringify(params)})
+            return JSON.parse(await resp.text(), dateReviver) as ResponseType<typeof api_flow_flow_routes_createFlow>
+        }
+
+        /**
+         * Get flow by ID endpoint
+         */
+        public async getFlowById(params: { flowId: string }): Promise<ResponseType<typeof api_flow_flow_routes_getFlowById>> {
+            // Now make the actual call to the API
+            const resp = await this.baseClient.callTypedAPI(`/flow/${encodeURIComponent(params.flowId)}`, {method: "GET", body: undefined})
+            return JSON.parse(await resp.text(), dateReviver) as ResponseType<typeof api_flow_flow_routes_getFlowById>
         }
     }
 }
@@ -525,6 +687,311 @@ export namespace role {
  * Import the endpoint handlers to derive the types for the client.
  */
 import {
+    createSchedule as api_schedule_schedule_routes_createSchedule,
+    deleteSchedule as api_schedule_schedule_routes_deleteSchedule,
+    getSchedule as api_schedule_schedule_routes_getSchedule,
+    listSchedules as api_schedule_schedule_routes_listSchedules,
+    pauseSchedule as api_schedule_schedule_routes_pauseSchedule,
+    syncScheduleState as api_schedule_schedule_routes_syncScheduleState,
+    testTemporalConnection as api_schedule_schedule_routes_testTemporalConnection,
+    triggerSchedule as api_schedule_schedule_routes_triggerSchedule,
+    unpauseSchedule as api_schedule_schedule_routes_unpauseSchedule,
+    updateSchedule as api_schedule_schedule_routes_updateSchedule
+} from "~backend/schedule/schedule.routes";
+
+export namespace schedule {
+
+    export class ServiceClient {
+        private baseClient: BaseClient
+
+        constructor(baseClient: BaseClient) {
+            this.baseClient = baseClient
+            this.createSchedule = this.createSchedule.bind(this)
+            this.deleteSchedule = this.deleteSchedule.bind(this)
+            this.getSchedule = this.getSchedule.bind(this)
+            this.listSchedules = this.listSchedules.bind(this)
+            this.pauseSchedule = this.pauseSchedule.bind(this)
+            this.syncScheduleState = this.syncScheduleState.bind(this)
+            this.testTemporalConnection = this.testTemporalConnection.bind(this)
+            this.triggerSchedule = this.triggerSchedule.bind(this)
+            this.unpauseSchedule = this.unpauseSchedule.bind(this)
+            this.updateSchedule = this.updateSchedule.bind(this)
+        }
+
+        /**
+         * Create a new schedule
+         */
+        public async createSchedule(params: RequestType<typeof api_schedule_schedule_routes_createSchedule>): Promise<ResponseType<typeof api_schedule_schedule_routes_createSchedule>> {
+            // Now make the actual call to the API
+            const resp = await this.baseClient.callTypedAPI(`/schedule`, {method: "POST", body: JSON.stringify(params)})
+            return JSON.parse(await resp.text(), dateReviver) as ResponseType<typeof api_schedule_schedule_routes_createSchedule>
+        }
+
+        /**
+         * Delete schedule by ID
+         */
+        public async deleteSchedule(params: RequestType<typeof api_schedule_schedule_routes_deleteSchedule>): Promise<ResponseType<typeof api_schedule_schedule_routes_deleteSchedule>> {
+            // Convert our params into the objects we need for the request
+            const query = makeRecord<string, string | string[]>({
+                includeTemporal: params.includeTemporal === undefined ? undefined : String(params.includeTemporal),
+            })
+
+            // Now make the actual call to the API
+            const resp = await this.baseClient.callTypedAPI(`/schedule/${encodeURIComponent(params.id)}`, {query, method: "DELETE", body: undefined})
+            return JSON.parse(await resp.text(), dateReviver) as ResponseType<typeof api_schedule_schedule_routes_deleteSchedule>
+        }
+
+        /**
+         * Get schedule by ID
+         * Optional query parameter: ?includeTemporal=true to include Temporal runtime state
+         */
+        public async getSchedule(params: RequestType<typeof api_schedule_schedule_routes_getSchedule>): Promise<ResponseType<typeof api_schedule_schedule_routes_getSchedule>> {
+            // Convert our params into the objects we need for the request
+            const query = makeRecord<string, string | string[]>({
+                includeTemporal: params.includeTemporal === undefined ? undefined : String(params.includeTemporal),
+            })
+
+            // Now make the actual call to the API
+            const resp = await this.baseClient.callTypedAPI(`/schedule/${encodeURIComponent(params.id)}`, {query, method: "GET", body: undefined})
+            return JSON.parse(await resp.text(), dateReviver) as ResponseType<typeof api_schedule_schedule_routes_getSchedule>
+        }
+
+        /**
+         * List schedules
+         */
+        public async listSchedules(params: RequestType<typeof api_schedule_schedule_routes_listSchedules>): Promise<ResponseType<typeof api_schedule_schedule_routes_listSchedules>> {
+            // Convert our params into the objects we need for the request
+            const query = makeRecord<string, string | string[]>({
+                flowId:   params.flowId,
+                isActive: params.isActive === undefined ? undefined : String(params.isActive),
+                page:     params.page === undefined ? undefined : String(params.page),
+            })
+
+            // Now make the actual call to the API
+            const resp = await this.baseClient.callTypedAPI(`/schedule`, {query, method: "GET", body: undefined})
+            return JSON.parse(await resp.text(), dateReviver) as ResponseType<typeof api_schedule_schedule_routes_listSchedules>
+        }
+
+        /**
+         * Pause a schedule
+         */
+        public async pauseSchedule(params: RequestType<typeof api_schedule_schedule_routes_pauseSchedule>): Promise<ResponseType<typeof api_schedule_schedule_routes_pauseSchedule>> {
+            // Convert our params into the objects we need for the request
+            const query = makeRecord<string, string | string[]>({
+                includeTemporal: params.includeTemporal === undefined ? undefined : String(params.includeTemporal),
+            })
+
+            // Now make the actual call to the API
+            const resp = await this.baseClient.callTypedAPI(`/schedule/${encodeURIComponent(params.id)}/pause`, {query, method: "POST", body: undefined})
+            return JSON.parse(await resp.text(), dateReviver) as ResponseType<typeof api_schedule_schedule_routes_pauseSchedule>
+        }
+
+        /**
+         * Sync schedule state between database and Temporal
+         */
+        public async syncScheduleState(params: RequestType<typeof api_schedule_schedule_routes_syncScheduleState>): Promise<ResponseType<typeof api_schedule_schedule_routes_syncScheduleState>> {
+            // Convert our params into the objects we need for the request
+            const query = makeRecord<string, string | string[]>({
+                includeTemporal: params.includeTemporal === undefined ? undefined : String(params.includeTemporal),
+            })
+
+            // Now make the actual call to the API
+            const resp = await this.baseClient.callTypedAPI(`/schedule/${encodeURIComponent(params.id)}/sync`, {query, method: "POST", body: undefined})
+            return JSON.parse(await resp.text(), dateReviver) as ResponseType<typeof api_schedule_schedule_routes_syncScheduleState>
+        }
+
+        /**
+         * Test Temporal connection
+         */
+        public async testTemporalConnection(): Promise<ResponseType<typeof api_schedule_schedule_routes_testTemporalConnection>> {
+            // Now make the actual call to the API
+            const resp = await this.baseClient.callTypedAPI(`/temporal/test-connection`, {method: "GET", body: undefined})
+            return JSON.parse(await resp.text(), dateReviver) as ResponseType<typeof api_schedule_schedule_routes_testTemporalConnection>
+        }
+
+        /**
+         * Trigger a schedule manually
+         */
+        public async triggerSchedule(params: RequestType<typeof api_schedule_schedule_routes_triggerSchedule>): Promise<ResponseType<typeof api_schedule_schedule_routes_triggerSchedule>> {
+            // Convert our params into the objects we need for the request
+            const query = makeRecord<string, string | string[]>({
+                includeTemporal: params.includeTemporal === undefined ? undefined : String(params.includeTemporal),
+            })
+
+            // Now make the actual call to the API
+            const resp = await this.baseClient.callTypedAPI(`/schedule/${encodeURIComponent(params.id)}/trigger`, {query, method: "POST", body: undefined})
+            return JSON.parse(await resp.text(), dateReviver) as ResponseType<typeof api_schedule_schedule_routes_triggerSchedule>
+        }
+
+        /**
+         * Unpause a schedule
+         */
+        public async unpauseSchedule(params: RequestType<typeof api_schedule_schedule_routes_unpauseSchedule>): Promise<ResponseType<typeof api_schedule_schedule_routes_unpauseSchedule>> {
+            // Convert our params into the objects we need for the request
+            const query = makeRecord<string, string | string[]>({
+                includeTemporal: params.includeTemporal === undefined ? undefined : String(params.includeTemporal),
+            })
+
+            // Now make the actual call to the API
+            const resp = await this.baseClient.callTypedAPI(`/schedule/${encodeURIComponent(params.id)}/unpause`, {query, method: "POST", body: undefined})
+            return JSON.parse(await resp.text(), dateReviver) as ResponseType<typeof api_schedule_schedule_routes_unpauseSchedule>
+        }
+
+        /**
+         * Update schedule by ID
+         */
+        public async updateSchedule(params: RequestType<typeof api_schedule_schedule_routes_updateSchedule>): Promise<ResponseType<typeof api_schedule_schedule_routes_updateSchedule>> {
+            // Construct the body with only the fields which we want encoded within the body (excluding query string or header fields)
+            const body: Record<string, any> = {
+                configuration: params.configuration,
+                flowId:        params.flowId,
+                isActive:      params.isActive,
+            }
+
+            // Now make the actual call to the API
+            const resp = await this.baseClient.callTypedAPI(`/schedule/${encodeURIComponent(params.id)}`, {method: "PUT", body: JSON.stringify(body)})
+            return JSON.parse(await resp.text(), dateReviver) as ResponseType<typeof api_schedule_schedule_routes_updateSchedule>
+        }
+    }
+}
+
+/**
+ * Import the endpoint handlers to derive the types for the client.
+ */
+import {
+    createEnvironment as api_secret_environment_routes_createEnvironment,
+    deleteEnvironment as api_secret_environment_routes_deleteEnvironment,
+    getEnvironment as api_secret_environment_routes_getEnvironment,
+    listEnvironments as api_secret_environment_routes_listEnvironments,
+    updateEnvironment as api_secret_environment_routes_updateEnvironment
+} from "~backend/routes/environment.routes";
+import {
+    getVariableVersion as api_secret_variable_routes_getVariableVersion,
+    listVariables as api_secret_variable_routes_listVariables,
+    resolveVariables as api_secret_variable_routes_resolveVariables,
+    upsertVariable as api_secret_variable_routes_upsertVariable
+} from "~backend/routes/variable.routes";
+
+export namespace secret {
+
+    export class ServiceClient {
+        private baseClient: BaseClient
+
+        constructor(baseClient: BaseClient) {
+            this.baseClient = baseClient
+            this.createEnvironment = this.createEnvironment.bind(this)
+            this.deleteEnvironment = this.deleteEnvironment.bind(this)
+            this.getEnvironment = this.getEnvironment.bind(this)
+            this.getVariableVersion = this.getVariableVersion.bind(this)
+            this.listEnvironments = this.listEnvironments.bind(this)
+            this.listVariables = this.listVariables.bind(this)
+            this.resolveVariables = this.resolveVariables.bind(this)
+            this.updateEnvironment = this.updateEnvironment.bind(this)
+            this.upsertVariable = this.upsertVariable.bind(this)
+        }
+
+        public async createEnvironment(params: RequestType<typeof api_secret_environment_routes_createEnvironment>): Promise<ResponseType<typeof api_secret_environment_routes_createEnvironment>> {
+            // Now make the actual call to the API
+            const resp = await this.baseClient.callTypedAPI(`/environment`, {method: "POST", body: JSON.stringify(params)})
+            return JSON.parse(await resp.text(), dateReviver) as ResponseType<typeof api_secret_environment_routes_createEnvironment>
+        }
+
+        /**
+         * Delete an environment
+         */
+        public async deleteEnvironment(params: { environmentId: string }): Promise<void> {
+            await this.baseClient.callTypedAPI(`/environment/${encodeURIComponent(params.environmentId)}`, {method: "DELETE", body: undefined})
+        }
+
+        /**
+         * Get a single environment
+         */
+        public async getEnvironment(params: { environmentId: string }): Promise<ResponseType<typeof api_secret_environment_routes_getEnvironment>> {
+            // Now make the actual call to the API
+            const resp = await this.baseClient.callTypedAPI(`/environment/${encodeURIComponent(params.environmentId)}`, {method: "GET", body: undefined})
+            return JSON.parse(await resp.text(), dateReviver) as ResponseType<typeof api_secret_environment_routes_getEnvironment>
+        }
+
+        public async getVariableVersion(params: { environmentId: string, varId: string, version: number }): Promise<ResponseType<typeof api_secret_variable_routes_getVariableVersion>> {
+            // Now make the actual call to the API
+            const resp = await this.baseClient.callTypedAPI(`/environment/${encodeURIComponent(params.environmentId)}/variable/${encodeURIComponent(params.varId)}/version/${encodeURIComponent(params.version)}`, {method: "GET", body: undefined})
+            return JSON.parse(await resp.text(), dateReviver) as ResponseType<typeof api_secret_variable_routes_getVariableVersion>
+        }
+
+        public async listEnvironments(params: RequestType<typeof api_secret_environment_routes_listEnvironments>): Promise<ResponseType<typeof api_secret_environment_routes_listEnvironments>> {
+            // Convert our params into the objects we need for the request
+            const query = makeRecord<string, string | string[]>({
+                page: params.page === undefined ? undefined : String(params.page),
+            })
+
+            // Now make the actual call to the API
+            const resp = await this.baseClient.callTypedAPI(`/environment`, {query, method: "GET", body: undefined})
+            return JSON.parse(await resp.text(), dateReviver) as ResponseType<typeof api_secret_environment_routes_listEnvironments>
+        }
+
+        public async listVariables(params: RequestType<typeof api_secret_variable_routes_listVariables>): Promise<ResponseType<typeof api_secret_variable_routes_listVariables>> {
+            // Convert our params into the objects we need for the request
+            const query = makeRecord<string, string | string[]>({
+                includeSecrets: params.includeSecrets === undefined ? undefined : String(params.includeSecrets),
+                page:           params.page === undefined ? undefined : String(params.page),
+                scope:          params.scope === undefined ? undefined : String(params.scope),
+            })
+
+            // Now make the actual call to the API
+            const resp = await this.baseClient.callTypedAPI(`/environment/${encodeURIComponent(params.environmentId)}/variables`, {query, method: "GET", body: undefined})
+            return JSON.parse(await resp.text(), dateReviver) as ResponseType<typeof api_secret_variable_routes_listVariables>
+        }
+
+        public async resolveVariables(params: RequestType<typeof api_secret_variable_routes_resolveVariables>): Promise<ResponseType<typeof api_secret_variable_routes_resolveVariables>> {
+            // Convert our params into the objects we need for the request
+            const query = makeRecord<string, string | string[]>({
+                flowId:      params.flowId,
+                projectId:   params.projectId,
+                workspaceId: params.workspaceId,
+            })
+
+            // Now make the actual call to the API
+            const resp = await this.baseClient.callTypedAPI(`/environment/${encodeURIComponent(params.environmentId)}/resolve`, {query, method: "GET", body: undefined})
+            return JSON.parse(await resp.text(), dateReviver) as ResponseType<typeof api_secret_variable_routes_resolveVariables>
+        }
+
+        /**
+         * Update an environment
+         */
+        public async updateEnvironment(params: RequestType<typeof api_secret_environment_routes_updateEnvironment>): Promise<ResponseType<typeof api_secret_environment_routes_updateEnvironment>> {
+            // Construct the body with only the fields which we want encoded within the body (excluding query string or header fields)
+            const body: Record<string, any> = {
+                description: params.description,
+                name:        params.name,
+            }
+
+            // Now make the actual call to the API
+            const resp = await this.baseClient.callTypedAPI(`/environment/${encodeURIComponent(params.environmentId)}`, {method: "PUT", body: JSON.stringify(body)})
+            return JSON.parse(await resp.text(), dateReviver) as ResponseType<typeof api_secret_environment_routes_updateEnvironment>
+        }
+
+        public async upsertVariable(params: RequestType<typeof api_secret_variable_routes_upsertVariable>): Promise<ResponseType<typeof api_secret_variable_routes_upsertVariable>> {
+            // Construct the body with only the fields which we want encoded within the body (excluding query string or header fields)
+            const body: Record<string, any> = {
+                flowId:      params.flowId,
+                key:         params.key,
+                projectId:   params.projectId,
+                scope:       params.scope,
+                value:       params.value,
+                workspaceId: params.workspaceId,
+            }
+
+            // Now make the actual call to the API
+            const resp = await this.baseClient.callTypedAPI(`/environment/${encodeURIComponent(params.environmentId)}/variable`, {method: "PUT", body: JSON.stringify(body)})
+            return JSON.parse(await resp.text(), dateReviver) as ResponseType<typeof api_secret_variable_routes_upsertVariable>
+        }
+    }
+}
+
+/**
+ * Import the endpoint handlers to derive the types for the client.
+ */
+import {
     authenticate as api_token_token_routes_authenticate,
     introspect as api_token_token_routes_introspect,
     validate as api_token_token_routes_validate
@@ -687,14 +1154,43 @@ export namespace user_identity {
 /**
  * Import the endpoint handlers to derive the types for the client.
  */
+import { next as api_uuidgen_api_next } from "~backend/uuidgen/api";
+
+export namespace uuidgen {
+
+    export class ServiceClient {
+        private baseClient: BaseClient
+
+        constructor(baseClient: BaseClient) {
+            this.baseClient = baseClient
+            this.next = this.next.bind(this)
+        }
+
+        /**
+         * Generate UUID v7 strings
+         */
+        public async next(params: RequestType<typeof api_uuidgen_api_next>): Promise<ResponseType<typeof api_uuidgen_api_next>> {
+            // Convert our params into the objects we need for the request
+            const query = makeRecord<string, string | string[]>({
+                count: params.count === undefined ? undefined : String(params.count),
+            })
+
+            // Now make the actual call to the API
+            const resp = await this.baseClient.callTypedAPI(`/uuidgen/next`, {query, method: "GET", body: undefined})
+            return JSON.parse(await resp.text(), dateReviver) as ResponseType<typeof api_uuidgen_api_next>
+        }
+    }
+}
+
+/**
+ * Import the endpoint handlers to derive the types for the client.
+ */
 import {
     createItem as api_work_item_item_controller_createItem,
     deleteItem as api_work_item_item_controller_deleteItem,
-    getItemByAutomationId as api_work_item_item_controller_getItemByAutomationId,
     getItemById as api_work_item_item_controller_getItemById,
     getItemsByProjectId as api_work_item_item_controller_getItemsByProjectId,
-    getNextItem as api_work_item_item_controller_getNextItem,
-    requeueItem as api_work_item_item_controller_requeueItem,
+    gridSearchItems as api_work_item_item_controller_gridSearchItems,
     updateItem as api_work_item_item_controller_updateItem
 } from "~backend/controllers/item.controller";
 import {
@@ -718,16 +1214,14 @@ export namespace work_item {
             this.createItem = this.createItem.bind(this)
             this.createTag = this.createTag.bind(this)
             this.deleteItem = this.deleteItem.bind(this)
-            this.getItemByAutomationId = this.getItemByAutomationId.bind(this)
             this.getItemById = this.getItemById.bind(this)
             this.getItemsByProjectId = this.getItemsByProjectId.bind(this)
             this.getItemsByTag = this.getItemsByTag.bind(this)
-            this.getNextItem = this.getNextItem.bind(this)
             this.getTagsForItem = this.getTagsForItem.bind(this)
+            this.gridSearchItems = this.gridSearchItems.bind(this)
             this.healthCheck = this.healthCheck.bind(this)
             this.listTags = this.listTags.bind(this)
             this.removeTagFromItem = this.removeTagFromItem.bind(this)
-            this.requeueItem = this.requeueItem.bind(this)
             this.updateItem = this.updateItem.bind(this)
         }
 
@@ -777,20 +1271,6 @@ export namespace work_item {
         }
 
         /**
-         * Get item by automation ID
-         */
-        public async getItemByAutomationId(params: RequestType<typeof api_work_item_item_controller_getItemByAutomationId>): Promise<ResponseType<typeof api_work_item_item_controller_getItemByAutomationId>> {
-            // Convert our params into the objects we need for the request
-            const query = makeRecord<string, string | string[]>({
-                projectId: params.projectId,
-            })
-
-            // Now make the actual call to the API
-            const resp = await this.baseClient.callTypedAPI(`/items/automation/${encodeURIComponent(params.automationId)}`, {query, method: "GET", body: undefined})
-            return JSON.parse(await resp.text(), dateReviver) as ResponseType<typeof api_work_item_item_controller_getItemByAutomationId>
-        }
-
-        /**
          * Get item by ID
          */
         public async getItemById(params: RequestType<typeof api_work_item_item_controller_getItemById>): Promise<ResponseType<typeof api_work_item_item_controller_getItemById>> {
@@ -823,15 +1303,6 @@ export namespace work_item {
         }
 
         /**
-         * Get next item in queue
-         */
-        public async getNextItem(params: RequestType<typeof api_work_item_item_controller_getNextItem>): Promise<ResponseType<typeof api_work_item_item_controller_getNextItem>> {
-            // Now make the actual call to the API
-            const resp = await this.baseClient.callTypedAPI(`/items/next`, {method: "POST", body: JSON.stringify(params)})
-            return JSON.parse(await resp.text(), dateReviver) as ResponseType<typeof api_work_item_item_controller_getNextItem>
-        }
-
-        /**
          * Get all tags for a specific item
          */
         public async getTagsForItem(params: RequestType<typeof api_work_item_tag_controller_getTagsForItem>): Promise<ResponseType<typeof api_work_item_tag_controller_getTagsForItem>> {
@@ -843,6 +1314,30 @@ export namespace work_item {
             // Now make the actual call to the API
             const resp = await this.baseClient.callTypedAPI(`/items/${encodeURIComponent(params.itemId)}/tags`, {query, method: "GET", body: undefined})
             return JSON.parse(await resp.text(), dateReviver) as ResponseType<typeof api_work_item_tag_controller_getTagsForItem>
+        }
+
+        /**
+         * Grid search items for AG Grid
+         */
+        public async gridSearchItems(params: RequestType<typeof api_work_item_item_controller_gridSearchItems>): Promise<ResponseType<typeof api_work_item_item_controller_gridSearchItems>> {
+            // Construct the body with only the fields which we want encoded within the body (excluding query string or header fields)
+            const body: Record<string, any> = {
+                endRow:       params.endRow,
+                filterModel:  params.filterModel,
+                globalFilter: params.globalFilter,
+                groupKeys:    params.groupKeys,
+                pivotCols:    params.pivotCols,
+                pivotMode:    params.pivotMode,
+                rowGroupCols: params.rowGroupCols,
+                searchText:   params.searchText,
+                sortModel:    params.sortModel,
+                startRow:     params.startRow,
+                valueCols:    params.valueCols,
+            }
+
+            // Now make the actual call to the API
+            const resp = await this.baseClient.callTypedAPI(`/projects/${encodeURIComponent(params.projectId)}/items/grid-search`, {method: "POST", body: JSON.stringify(body)})
+            return JSON.parse(await resp.text(), dateReviver) as ResponseType<typeof api_work_item_item_controller_gridSearchItems>
         }
 
         /**
@@ -885,37 +1380,55 @@ export namespace work_item {
         }
 
         /**
-         * Requeue a work item by automation ID
-         */
-        public async requeueItem(params: RequestType<typeof api_work_item_item_controller_requeueItem>): Promise<ResponseType<typeof api_work_item_item_controller_requeueItem>> {
-            // Now make the actual call to the API
-            const resp = await this.baseClient.callTypedAPI(`/items/requeue`, {method: "POST", body: JSON.stringify(params)})
-            return JSON.parse(await resp.text(), dateReviver) as ResponseType<typeof api_work_item_item_controller_requeueItem>
-        }
-
-        /**
          * Update item
          */
         public async updateItem(params: RequestType<typeof api_work_item_item_controller_updateItem>): Promise<ResponseType<typeof api_work_item_item_controller_updateItem>> {
             // Construct the body with only the fields which we want encoded within the body (excluding query string or header fields)
             const body: Record<string, any> = {
-                assignedBy:     params.assignedBy,
-                assignedTo:     params.assignedTo,
-                attempts:       params.attempts,
-                data:           params.data,
-                deletedAt:      params.deletedAt,
-                lastUpdatedBy:  params.lastUpdatedBy,
-                locked:         params.locked,
-                lockedBy:       params.lockedBy,
-                nextReviewDate: params.nextReviewDate,
-                priority:       params.priority,
-                projectId:      params.projectId,
-                statusId:       params.statusId,
+                assignedBy:    params.assignedBy,
+                assignedTo:    params.assignedTo,
+                deletedAt:     params.deletedAt,
+                lastUpdatedBy: params.lastUpdatedBy,
+                projectId:     params.projectId,
+                status:        params.status,
             }
 
             // Now make the actual call to the API
             const resp = await this.baseClient.callTypedAPI(`/items/${encodeURIComponent(params.id)}`, {method: "PATCH", body: JSON.stringify(body)})
             return JSON.parse(await resp.text(), dateReviver) as ResponseType<typeof api_work_item_item_controller_updateItem>
+        }
+    }
+}
+
+/**
+ * Import the endpoint handlers to derive the types for the client.
+ */
+import {
+    executeWorkflow as api_workflow_workflow_routes_executeWorkflow,
+    getWorkflowStatus as api_workflow_workflow_routes_getWorkflowStatus
+} from "~backend/workflow/workflow.routes";
+
+export namespace workflow {
+
+    export class ServiceClient {
+        private baseClient: BaseClient
+
+        constructor(baseClient: BaseClient) {
+            this.baseClient = baseClient
+            this.executeWorkflow = this.executeWorkflow.bind(this)
+            this.getWorkflowStatus = this.getWorkflowStatus.bind(this)
+        }
+
+        public async executeWorkflow(params: RequestType<typeof api_workflow_workflow_routes_executeWorkflow>): Promise<ResponseType<typeof api_workflow_workflow_routes_executeWorkflow>> {
+            // Now make the actual call to the API
+            const resp = await this.baseClient.callTypedAPI(`/workflow/execute`, {method: "POST", body: JSON.stringify(params)})
+            return JSON.parse(await resp.text(), dateReviver) as ResponseType<typeof api_workflow_workflow_routes_executeWorkflow>
+        }
+
+        public async getWorkflowStatus(params: { workflowId: string }): Promise<ResponseType<typeof api_workflow_workflow_routes_getWorkflowStatus>> {
+            // Now make the actual call to the API
+            const resp = await this.baseClient.callTypedAPI(`/workflow/${encodeURIComponent(params.workflowId)}`, {method: "GET", body: undefined})
+            return JSON.parse(await resp.text(), dateReviver) as ResponseType<typeof api_workflow_workflow_routes_getWorkflowStatus>
         }
     }
 }
@@ -1199,7 +1712,7 @@ class BaseClient {
         // Add User-Agent header if the script is running in the server
         // because browsers do not allow setting User-Agent headers to requests
         if (!BROWSER) {
-            this.headers["User-Agent"] = "8tod4-Generated-TS-Client (Encore/v1.50.0)";
+            this.headers["User-Agent"] = "cxp7c-Generated-TS-Client (Encore/v1.50.0)";
         }
 
         this.requestInit = options.requestInit ?? {};
