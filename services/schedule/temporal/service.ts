@@ -20,27 +20,27 @@ import {
 export class TemporalScheduleService {
   /**
    * Generate a unique temporal schedule ID based on our database schedule UUID
-   * Format: schedule-{tenantId}-{scheduleId}
-   * This ensures uniqueness across tenants and prevents ID collisions
+   * Format: schedule-{organizationId}-{scheduleId}
+   * This ensures uniqueness across organizations and prevents ID collisions
    */
   static generateTemporalScheduleId(
-    tenantId: string,
+    organizationId: string,
     scheduleId: string,
     flowId?: string,
   ): string {
-    return `schedule-${tenantId}-${scheduleId}`;
+    return `schedule-${organizationId}-${scheduleId}`;
   }
 
   /**
    * Create a schedule both in database and Temporal
    */
   static async createSchedule(
-    tenantId: string,
+    organizationId: string,
     scheduleId: string,
     configuration: ScheduleConfiguration,
   ): Promise<string> {
     const temporalScheduleId = this.generateTemporalScheduleId(
-      tenantId,
+      organizationId,
       scheduleId,
     );
 
@@ -48,7 +48,7 @@ export class TemporalScheduleService {
       await createTemporalSchedule(temporalScheduleId, configuration);
 
       log.info("Temporal schedule successfully created", {
-        tenantId,
+        organizationId,
         scheduleId,
         temporalScheduleId,
       });
@@ -57,7 +57,7 @@ export class TemporalScheduleService {
       return temporalScheduleId;
     } catch (error: any) {
       log.error("Failed to create Temporal schedule", {
-        tenantId,
+        organizationId,
         scheduleId,
         temporalScheduleId,
         error: error.message,
@@ -72,12 +72,12 @@ export class TemporalScheduleService {
    * Update a schedule in Temporal
    */
   static async updateSchedule(
-    tenantId: string,
+    organizationId: string,
     scheduleId: string,
     configuration: ScheduleConfiguration,
   ): Promise<void> {
     const temporalScheduleId = this.generateTemporalScheduleId(
-      tenantId,
+      organizationId,
       scheduleId,
     );
 
@@ -85,13 +85,13 @@ export class TemporalScheduleService {
       await updateTemporalSchedule(temporalScheduleId, configuration);
 
       log.info("Temporal schedule successfully updated", {
-        tenantId,
+        organizationId,
         scheduleId,
         temporalScheduleId,
       });
     } catch (error: any) {
       log.error("Failed to update Temporal schedule", {
-        tenantId,
+        organizationId,
         scheduleId,
         temporalScheduleId,
         error: error.message,
@@ -105,11 +105,11 @@ export class TemporalScheduleService {
    * Delete a schedule from Temporal
    */
   static async deleteSchedule(
-    tenantId: string,
+    organizationId: string,
     scheduleId: string,
   ): Promise<void> {
     const temporalScheduleId = this.generateTemporalScheduleId(
-      tenantId,
+      organizationId,
       scheduleId,
     );
 
@@ -117,13 +117,13 @@ export class TemporalScheduleService {
       await deleteTemporalSchedule(temporalScheduleId);
 
       log.info("Temporal schedule successfully deleted", {
-        tenantId,
+        organizationId,
         scheduleId,
         temporalScheduleId,
       });
     } catch (error: any) {
       log.error("Failed to delete Temporal schedule", {
-        tenantId,
+        organizationId,
         scheduleId,
         temporalScheduleId,
         error: error.message,
@@ -138,12 +138,12 @@ export class TemporalScheduleService {
    * Pause a schedule in Temporal
    */
   static async pauseSchedule(
-    tenantId: string,
+    organizationId: string,
     scheduleId: string,
     note?: string,
   ): Promise<void> {
     const temporalScheduleId = this.generateTemporalScheduleId(
-      tenantId,
+      organizationId,
       scheduleId,
     );
 
@@ -151,13 +151,13 @@ export class TemporalScheduleService {
       await pauseTemporalSchedule(temporalScheduleId, note);
 
       log.info("Temporal schedule successfully paused", {
-        tenantId,
+        organizationId,
         scheduleId,
         temporalScheduleId,
       });
     } catch (error: any) {
       log.error("Failed to pause Temporal schedule", {
-        tenantId,
+        organizationId,
         scheduleId,
         temporalScheduleId,
         error: error.message,
@@ -171,12 +171,12 @@ export class TemporalScheduleService {
    * Unpause a schedule in Temporal
    */
   static async unpauseSchedule(
-    tenantId: string,
+    organizationId: string,
     scheduleId: string,
     note?: string,
   ): Promise<void> {
     const temporalScheduleId = this.generateTemporalScheduleId(
-      tenantId,
+      organizationId,
       scheduleId,
     );
 
@@ -184,13 +184,13 @@ export class TemporalScheduleService {
       await unpauseTemporalSchedule(temporalScheduleId, note);
 
       log.info("Temporal schedule successfully unpaused", {
-        tenantId,
+        organizationId,
         scheduleId,
         temporalScheduleId,
       });
     } catch (error: any) {
       log.error("Failed to unpause Temporal schedule", {
-        tenantId,
+        organizationId,
         scheduleId,
         temporalScheduleId,
         error: error.message,
@@ -204,11 +204,11 @@ export class TemporalScheduleService {
    * Trigger a schedule immediately in Temporal
    */
   static async triggerSchedule(
-    tenantId: string,
+    organizationId: string,
     scheduleId: string,
   ): Promise<void> {
     const temporalScheduleId = this.generateTemporalScheduleId(
-      tenantId,
+      organizationId,
       scheduleId,
     );
 
@@ -216,13 +216,13 @@ export class TemporalScheduleService {
       await triggerTemporalSchedule(temporalScheduleId);
 
       log.info("Temporal schedule successfully triggered", {
-        tenantId,
+        organizationId,
         scheduleId,
         temporalScheduleId,
       });
     } catch (error: any) {
       log.error("Failed to trigger Temporal schedule", {
-        tenantId,
+        organizationId,
         scheduleId,
         temporalScheduleId,
         error: error.message,
@@ -236,11 +236,11 @@ export class TemporalScheduleService {
    * Get schedule details from Temporal
    */
   static async getScheduleDetails(
-    tenantId: string,
+    organizationId: string,
     scheduleId: string,
   ): Promise<TemporalScheduleDetails | null> {
     const temporalScheduleId = this.generateTemporalScheduleId(
-      tenantId,
+      organizationId,
       scheduleId,
     );
 
@@ -249,7 +249,7 @@ export class TemporalScheduleService {
 
       if (details) {
         log.info("Temporal schedule details retrieved", {
-          tenantId,
+          organizationId,
           scheduleId,
           temporalScheduleId,
         });
@@ -258,7 +258,7 @@ export class TemporalScheduleService {
       return details;
     } catch (error: any) {
       log.error("Failed to get Temporal schedule details", {
-        tenantId,
+        organizationId,
         scheduleId,
         temporalScheduleId,
         error: error.message,
@@ -272,10 +272,10 @@ export class TemporalScheduleService {
    * Check if a Temporal schedule exists and is reachable
    */
   static async scheduleExists(
-    tenantId: string,
+    organizationId: string,
     scheduleId: string,
   ): Promise<boolean> {
-    const details = await this.getScheduleDetails(tenantId, scheduleId);
+    const details = await this.getScheduleDetails(organizationId, scheduleId);
     return details !== null;
   }
 
@@ -286,7 +286,7 @@ export class TemporalScheduleService {
    * - Syncing pause/unpause states between DB and Temporal
    */
   static async syncScheduleState(
-    tenantId: string,
+    organizationId: string,
     scheduleId: string,
     dbIsActive: boolean,
     configuration?: ScheduleConfiguration,
@@ -299,7 +299,7 @@ export class TemporalScheduleService {
     const actions: string[] = [];
 
     try {
-      let temporalDetails = await this.getScheduleDetails(tenantId, scheduleId);
+      let temporalDetails = await this.getScheduleDetails(organizationId, scheduleId);
       let temporalIsActive = temporalDetails
         ? !temporalDetails.state.paused
         : null;
@@ -308,21 +308,21 @@ export class TemporalScheduleService {
       if (!temporalDetails && configuration) {
         try {
           log.info("Creating missing Temporal schedule", {
-            tenantId,
+            organizationId,
             scheduleId,
           });
 
-          await this.createSchedule(tenantId, scheduleId, configuration);
+          await this.createSchedule(organizationId, scheduleId, configuration);
           actions.push("created_temporal_schedule");
 
           // Re-fetch details after creation
-          temporalDetails = await this.getScheduleDetails(tenantId, scheduleId);
+          temporalDetails = await this.getScheduleDetails(organizationId, scheduleId);
           temporalIsActive = temporalDetails
             ? !temporalDetails.state.paused
             : null;
         } catch (error) {
           log.error("Failed to create missing Temporal schedule", {
-            tenantId,
+            organizationId,
             scheduleId,
             error: (error as Error).message,
           });
@@ -334,12 +334,12 @@ export class TemporalScheduleService {
       if (temporalDetails && temporalIsActive !== null) {
         if (dbIsActive && temporalDetails.state.paused) {
           try {
-            await this.unpauseSchedule(tenantId, scheduleId);
+            await this.unpauseSchedule(organizationId, scheduleId);
             temporalIsActive = true;
             actions.push("unpaused_temporal_schedule");
           } catch (error) {
             log.error("Failed to unpause Temporal schedule", {
-              tenantId,
+              organizationId,
               scheduleId,
               error: (error as Error).message,
             });
@@ -347,12 +347,12 @@ export class TemporalScheduleService {
           }
         } else if (!dbIsActive && !temporalDetails.state.paused) {
           try {
-            await this.pauseSchedule(tenantId, scheduleId);
+            await this.pauseSchedule(organizationId, scheduleId);
             temporalIsActive = false;
             actions.push("paused_temporal_schedule");
           } catch (error) {
             log.error("Failed to pause Temporal schedule", {
-              tenantId,
+              organizationId,
               scheduleId,
               error: (error as Error).message,
             });
@@ -372,7 +372,7 @@ export class TemporalScheduleService {
       };
     } catch (error: any) {
       log.error("Failed to sync schedule state", {
-        tenantId,
+        organizationId,
         scheduleId,
         error: error.message,
       });

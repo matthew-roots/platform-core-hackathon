@@ -11,12 +11,12 @@ describe("Permissions/role/utils", () => {
           role: {
             id: "550e8400-e29b-41d4-a716-446655440001",
             name: "Admin",
-            tenantId: "550e8400-e29b-41d4-a716-446655440010",
+            organizationId: "550e8400-e29b-41d4-a716-446655440010",
             permissions: [
               {
                 permission: {
                   id: "550e8400-e29b-41d4-a716-446655440101",
-                  scope: "tenant",
+                  scope: "organization",
                   action: "read",
                   createdAt: mockDate,
                   createdBy: "550e8400-e29b-41d4-a716-446655440201",
@@ -38,7 +38,7 @@ describe("Permissions/role/utils", () => {
           role: {
             id: "550e8400-e29b-41d4-a716-446655440002",
             name: "User",
-            tenantId: "550e8400-e29b-41d4-a716-446655440020",
+            organizationId: "550e8400-e29b-41d4-a716-446655440020",
             permissions: [
               {
                 permission: {
@@ -60,15 +60,15 @@ describe("Permissions/role/utils", () => {
         {
           id: "550e8400-e29b-41d4-a716-446655440001",
           name: "Admin",
-          tenantId: "550e8400-e29b-41d4-a716-446655440010",
+          organizationId: "550e8400-e29b-41d4-a716-446655440010",
           permissions: [
             {
               id: "550e8400-e29b-41d4-a716-446655440101",
-              scope: "tenant",
+              scope: "organization",
               action: "read",
               createdAt: mockDate,
               createdBy: "550e8400-e29b-41d4-a716-446655440201",
-              key: "tenant:read",
+              key: "organization:read",
             },
             {
               id: "550e8400-e29b-41d4-a716-446655440102",
@@ -83,7 +83,7 @@ describe("Permissions/role/utils", () => {
         {
           id: "550e8400-e29b-41d4-a716-446655440002",
           name: "User",
-          tenantId: "550e8400-e29b-41d4-a716-446655440020",
+          organizationId: "550e8400-e29b-41d4-a716-446655440020",
           permissions: [
             {
               id: "550e8400-e29b-41d4-a716-446655440103",
@@ -104,7 +104,7 @@ describe("Permissions/role/utils", () => {
           role: {
             id: "550e8400-e29b-41d4-a716-446655440003",
             name: "Empty Role",
-            tenantId: "550e8400-e29b-41d4-a716-446655440030",
+            organizationId: "550e8400-e29b-41d4-a716-446655440030",
             permissions: [],
           },
         },
@@ -116,7 +116,7 @@ describe("Permissions/role/utils", () => {
         {
           id: "550e8400-e29b-41d4-a716-446655440003",
           name: "Empty Role",
-          tenantId: "550e8400-e29b-41d4-a716-446655440030",
+          organizationId: "550e8400-e29b-41d4-a716-446655440030",
           permissions: [],
         },
       ]);
@@ -130,11 +130,11 @@ describe("Permissions/role/utils", () => {
           role: {
             id: "550e8400-e29b-41d4-a716-446655440004",
             name: "Direct Permissions Role",
-            tenantId: "550e8400-e29b-41d4-a716-446655440040",
+            organizationId: "550e8400-e29b-41d4-a716-446655440040",
             permissions: [
               {
                 id: "550e8400-e29b-41d4-a716-446655440104",
-                scope: "tenant",
+                scope: "organization",
                 action: "read",
                 createdAt: mockDate,
                 createdBy: "550e8400-e29b-41d4-a716-446655440203",
@@ -150,22 +150,22 @@ describe("Permissions/role/utils", () => {
         {
           id: "550e8400-e29b-41d4-a716-446655440004",
           name: "Direct Permissions Role",
-          tenantId: "550e8400-e29b-41d4-a716-446655440040",
+          organizationId: "550e8400-e29b-41d4-a716-446655440040",
           permissions: [
             {
               id: "550e8400-e29b-41d4-a716-446655440104",
-              scope: "tenant",
+              scope: "organization",
               action: "read",
               createdAt: mockDate,
               createdBy: "550e8400-e29b-41d4-a716-446655440203",
-              key: "tenant:read",
+              key: "organization:read",
             },
           ],
         },
       ]);
     });
 
-    it("should handle roles without tenantId", () => {
+    it("should handle roles without organizationId", () => {
       const mockDate = new Date("2025-01-01T00:00:00Z");
 
       const roles = [
@@ -173,12 +173,12 @@ describe("Permissions/role/utils", () => {
           role: {
             id: "550e8400-e29b-41d4-a716-446655440005",
             name: "Global Role",
-            tenantId: null,
+            organizationId: null,
             permissions: [
               {
                 permission: {
                   id: "550e8400-e29b-41d4-a716-446655440105",
-                  scope: "tenant",
+                  scope: "organization",
                   action: "read",
                   createdAt: mockDate,
                   createdBy: "550e8400-e29b-41d4-a716-446655440204",
@@ -195,15 +195,15 @@ describe("Permissions/role/utils", () => {
         {
           id: "550e8400-e29b-41d4-a716-446655440005",
           name: "Global Role",
-          tenantId: null,
+          organizationId: null,
           permissions: [
             {
               id: "550e8400-e29b-41d4-a716-446655440105",
-              scope: "tenant",
+              scope: "organization",
               action: "read",
               createdAt: mockDate,
               createdBy: "550e8400-e29b-41d4-a716-446655440204",
-              key: "tenant:read",
+              key: "organization:read",
             },
           ],
         },

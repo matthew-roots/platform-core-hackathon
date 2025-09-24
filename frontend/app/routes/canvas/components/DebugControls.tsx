@@ -8,7 +8,7 @@ import { ButtonUtility } from "@/components/base/buttons/button-utility";
 import { useState, useRef, useCallback, useEffect } from "react";
 
 export const DebugControls = () => {
-  const [position, setPosition] = useState({ x: 50, y: 50 }); // top-8 left-8 = 32px
+  const [position, setPosition] = useState({ x: 80, y: 50 }); // top-8 left-8 = 32px
   const [isDragging, setIsDragging] = useState(false);
   const dragRef = useRef<{
     startX: number;
@@ -69,7 +69,9 @@ export const DebugControls = () => {
 
   return (
     <div
-      className={`absolute z-50 inline-flex items-center gap-3 border border-gray-300 p-3 rounded-lg bg-white shadow-sm select-none ${isDragging ? "cursor-grabbing" : "cursor-grab"}`}
+      className={`absolute z-50 inline-flex items-center gap-3 border border-gray-300 p-3 rounded-lg bg-white shadow-sm select-none ${
+        isDragging ? "cursor-grabbing" : "cursor-grab"
+      }`}
       style={{ left: position.x, top: position.y }}
       onMouseDown={handleMouseDown}
     >

@@ -5,7 +5,7 @@
 export interface Tag {
   id: string;
   name: string;
-  tenantId: string;
+  organizationId: string;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -15,5 +15,5 @@ export interface Tag {
  */
 export interface CreateTagInput {
   name: string;
-  tenantId: string;
+  organizationId: string;
 }

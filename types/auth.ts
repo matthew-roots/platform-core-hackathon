@@ -1,4 +1,4 @@
-import { Entity, tenantId } from "./base-models";
+import { Entity, organizationId } from "./base-models";
 import type { Permission } from "./permission";
 import type { Project } from "./project";
 import type { Subject } from "./subject";
@@ -6,7 +6,7 @@ import type { Subject } from "./subject";
 export interface AuthData {
   userID: Subject["id"];
   userType: Subject["type"];
-  tenantId: tenantId;
+  organizationId: organizationId;
   projectIds: Project["id"][];
   permissions: Permission["key"][];
 }

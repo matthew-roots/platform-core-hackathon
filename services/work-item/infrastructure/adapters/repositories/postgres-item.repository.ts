@@ -40,19 +40,18 @@ export class PostgresItemRepository implements ItemRepository {
   async create(data: CreateItemInput): Promise<Item> {
     try {
       const id = uuidv7() as string & IsUUID;
-      const tenantId = data.tenantId;
+      const organizationId = data.organizationId;
 
       // Get next display ID for the project
       const displayId = await this.counterService.allocateDisplayId(
         data.projectId,
-        tenantId,
+        organizationId,
       );
 
       const workItem = await prisma.item.create({
         data: {
           id,
-          tenantId,
-          orgId: data.orgId,
+          organizationId,
           displayId,
           projectId: data.projectId,
           assignedTo: data.assignedTo || (SYSTEM_USER_ID as string & IsUUID),
@@ -77,12 +76,12 @@ export class PostgresItemRepository implements ItemRepository {
   /**
    * Find work item by ID
    */
-  async findById(id: string, tenantId: string): Promise<Item | null> {
+  async findById(id: string, organizationId: string): Promise<Item | null> {
     try {
       const item = await prisma.item.findUnique({
         where: {
           itemId: {
-            tenantId: tenantId as string & IsUUID,
+            organizationId: organizationId as string & IsUUID,
             id: id as string & IsUUID,
           },
         },
@@ -92,7 +91,7 @@ export class PostgresItemRepository implements ItemRepository {
       });
       return item ? this.mapToItem(item as ItemWithTags) : null;
     } catch (error) {
-      log.error("Failed to find work item by ID", { error, id, tenantId });
+      log.error("Failed to find work item by ID", { error, id, organizationId });
       throw new Error(`Failed to find work item: ${error}`);
     }
   }
@@ -103,12 +102,12 @@ export class PostgresItemRepository implements ItemRepository {
   async findByDisplayId(
     projectId: string,
     displayId: number,
-    tenantId: string,
+    organizationId: string,
   ): Promise<Item | null> {
     try {
       const item = await prisma.item.findFirst({
         where: {
-          tenantId: tenantId as string & IsUUID,
+          organizationId: organizationId as string & IsUUID,
           projectId: projectId as string & IsUUID,
           displayId,
         },
@@ -123,7 +122,7 @@ export class PostgresItemRepository implements ItemRepository {
         error,
         projectId,
         displayId,
-        tenantId,
+        organizationId,
       });
       throw new Error(`Failed to find work item: ${error}`);
     }
@@ -142,8 +141,8 @@ export class PostgresItemRepository implements ItemRepository {
         deletedAt: null,
       };
 
-      if (filters?.tenantId) {
-        where.tenantId = filters.tenantId as string & IsUUID;
+      if (filters?.organizationId) {
+        where.organizationId = filters.organizationId as string & IsUUID;
       }
       if (filters?.projectId) {
         where.projectId = filters.projectId as string & IsUUID;
@@ -191,7 +190,7 @@ export class PostgresItemRepository implements ItemRepository {
   async update(
     id: string,
     data: UpdateItemInput,
-    tenantId: string,
+    organizationId: string,
   ): Promise<Item> {
     try {
       const updateData: Prisma.ItemUpdateInput = {};
@@ -221,7 +220,7 @@ export class PostgresItemRepository implements ItemRepository {
       const item = await prisma.item.update({
         where: {
           itemId: {
-            tenantId: tenantId as string & IsUUID,
+            organizationId: organizationId as string & IsUUID,
             id: id as string & IsUUID,
           },
         },
@@ -233,7 +232,7 @@ export class PostgresItemRepository implements ItemRepository {
 
       return this.mapToItem(item as ItemWithTags);
     } catch (error) {
-      log.error("Failed to update work item", { error, id, data, tenantId });
+      log.error("Failed to update work item", { error, id, data, organizationId });
       throw new Error(`Failed to update work item: ${error}`);
     }
   }
@@ -241,12 +240,12 @@ export class PostgresItemRepository implements ItemRepository {
   /**
    * Soft delete a work item
    */
-  async delete(id: string, tenantId: string): Promise<void> {
+  async delete(id: string, organizationId: string): Promise<void> {
     try {
       await prisma.item.update({
         where: {
           itemId: {
-            tenantId: tenantId as string & IsUUID,
+            organizationId: organizationId as string & IsUUID,
             id: id as string & IsUUID,
           },
         },
@@ -255,7 +254,7 @@ export class PostgresItemRepository implements ItemRepository {
         },
       });
     } catch (error) {
-      log.error("Failed to delete work item", { error, id, tenantId });
+      log.error("Failed to delete work item", { error, id, organizationId });
       throw new Error(`Failed to delete work item: ${error}`);
     }
   }
@@ -280,10 +279,10 @@ export class PostgresItemRepository implements ItemRepository {
     id: string,
     assignedTo: string,
     assignedBy: string,
-    tenantId?: string,
+    organizationId?: string,
   ): Promise<Item> {
-    if (!tenantId) {
-      throw new Error("tenantId is required for assignment");
+    if (!organizationId) {
+      throw new Error("organizationId is required for assignment");
     }
 
     return this.update(
@@ -293,7 +292,7 @@ export class PostgresItemRepository implements ItemRepository {
         assignedBy: assignedBy as string & IsUUID,
         lastUpdatedBy: assignedBy as string & IsUUID,
       },
-      tenantId,
+      organizationId,
     );
   }
 
@@ -306,7 +305,7 @@ export class PostgresItemRepository implements ItemRepository {
   ): Promise<Item[]> {
     try {
       const where: Prisma.ItemWhereInput = {
-        tenantId: filters.tenantId as string & IsUUID,
+        organizationId: filters.organizationId as string & IsUUID,
         projectId: filters.projectId as string & IsUUID,
         status: { in: filters.statuses },
         deletedAt: null,
@@ -349,8 +348,7 @@ export class PostgresItemRepository implements ItemRepository {
 
     return {
       id: item.id as string & IsUUID,
-      tenantId: item.tenantId as string & IsUUID,
-      orgId: item.orgId as string & IsUUID,
+      organizationId: item.organizationId as string & IsUUID,
       displayId: item.displayId,
       projectId: item.projectId as string & IsUUID,
       assignedTo: item.assignedTo as string & IsUUID,

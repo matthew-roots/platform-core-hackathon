@@ -11,8 +11,8 @@ export class GetItemUseCase {
   /**
    * Get item by ID
    */
-  async executeById(id: string, tenantId: string): Promise<Item> {
-    const item = await this.itemService.findItemById(id, tenantId);
+  async executeById(id: string, organizationId: string): Promise<Item> {
+    const item = await this.itemService.findItemById(id, organizationId);
     if (!item) {
       throw new APIError(ErrCode.NotFound, `Item with ID ${id} not found`);
     }
@@ -26,12 +26,12 @@ export class GetItemUseCase {
   async executeByDisplayId(
     projectId: string,
     displayId: number,
-    tenantId: string,
+    organizationId: string,
   ): Promise<Item> {
     const item = await this.itemService.findItemByDisplayId(
       projectId,
       displayId,
-      tenantId,
+      organizationId,
     );
     if (!item) {
       throw new APIError(

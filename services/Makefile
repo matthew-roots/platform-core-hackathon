@@ -97,8 +97,8 @@ openapi-identity:
 openapi-permissions: ## Generate Permissions service OpenAPI
 	encore gen client --lang=openapi --services=Permissions -o ./docs/generated/api-catalog/permissions.json && npx json2yaml ./docs/generated/api-catalog/permissions.json > ./docs/generated/api-catalog/permissions.yaml
 
-openapi-tenant: ## Generate Tenant service OpenAPI
-	encore gen client --lang=openapi --services=Tenant -o ./docs/generated/api-catalog/tenant.json && npx json2yaml ./docs/generated/api-catalog/tenant.json > ./docs/generated/api-catalog/tenant.yaml
+openapi-organization:
+	encore gen client --lang=openapi --services=Organization -o ./docs/generated/api-catalog/organization.json && npx json2yaml ./docs/generated/api-catalog/organization.json > ./docs/generated/api-catalog/organization.yaml
 
 openapi-work-item: ## Generate Work Item service OpenAPI
 	encore gen client --lang=openapi --services=work-item -o ./docs/generated/api-catalog/work-item.json && npx json2yaml ./docs/generated/api-catalog/work-item.json > ./docs/generated/api-catalog/work-item.yaml

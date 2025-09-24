@@ -2,7 +2,7 @@ import { ScheduleConfiguration } from "./create-schedule.dto";
 
 export interface ScheduleResponseDto {
   id: string;
-  tenantId: string;
+  organizationId: string;
   flowId?: string;
   isActive: boolean;
   temporalName?: string;

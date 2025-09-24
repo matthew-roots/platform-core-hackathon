@@ -205,7 +205,7 @@ Calendar schedules run at specific times based on calendar specifications.
           "variables": {}
         }
       ]
-    },
+    }
   }
 }
 ```
@@ -252,7 +252,7 @@ Calendar schedules run at specific times based on calendar specifications.
           "variables": {}
         }
       ]
-    },
+    }
   }
 }
 ```
@@ -295,7 +295,7 @@ Cron schedules use traditional cron expressions for flexible scheduling.
           "variables": {}
         }
       ]
-    },
+    }
   }
 }
 ```
@@ -312,7 +312,7 @@ Schedules can be configured to run only a specific number of times using `remain
   "isActive": true,
   "configuration": {
     "spec": {
-      "intervals": [{"every": "1h"}],
+      "intervals": [{ "every": "1h" }],
       "timezone": "UTC"
     },
     "action": {
@@ -360,7 +360,7 @@ Schedules can be configured to run only a specific number of times using `remain
   "isActive": true,
   "configuration": {
     "spec": {
-      "intervals": [{"every": "2h"}],
+      "intervals": [{ "every": "2h" }],
       "timezone": "America/New_York"
     },
     "action": {
@@ -412,7 +412,7 @@ Schedules can be configured to run only a specific number of times using `remain
   "isActive": true,
   "configuration": {
     "spec": {
-      "intervals": [{"every": "30s"}],
+      "intervals": [{ "every": "30s" }],
       "timezone": "UTC"
     },
     "action": {
@@ -521,7 +521,7 @@ curl -X DELETE http://localhost:4000/schedule/SCHEDULE_ID \
 The schedule service provides these endpoints:
 
 - `GET /schedule` - List all schedules
-- `POST /schedule` - Create a new schedule  
+- `POST /schedule` - Create a new schedule
 - `GET /schedule/:id` - Get a specific schedule
 - `PUT /schedule/:id` - Update a schedule
 - `DELETE /schedule/:id` - Delete a schedule
@@ -545,14 +545,14 @@ Overlap policies control what happens when a new scheduled execution would start
 
 #### Policy Types
 
-| Policy | Behavior | Best For |
-|--------|----------|----------|
-| `SKIP` | Skip new execution if previous is running | Data processing that shouldn't run concurrently |
-| `BUFFER_ONE` | Queue one execution, skip further ones | Ensure at most one execution is queued |
-| `BUFFER_ALL` | Queue all executions to run sequentially | All executions must eventually run |
-| `CANCEL_OTHER` | Cancel running execution, start new one | Always run latest version |
-| `TERMINATE_OTHER` | Terminate running execution, start new one | Forcefully ensure latest execution |
-| `ALLOW_ALL` | Allow unlimited concurrent executions | Independent parallel processing |
+| Policy            | Behavior                                   | Best For                                        |
+| ----------------- | ------------------------------------------ | ----------------------------------------------- |
+| `SKIP`            | Skip new execution if previous is running  | Data processing that shouldn't run concurrently |
+| `BUFFER_ONE`      | Queue one execution, skip further ones     | Ensure at most one execution is queued          |
+| `BUFFER_ALL`      | Queue all executions to run sequentially   | All executions must eventually run              |
+| `CANCEL_OTHER`    | Cancel running execution, start new one    | Always run latest version                       |
+| `TERMINATE_OTHER` | Terminate running execution, start new one | Forcefully ensure latest execution              |
+| `ALLOW_ALL`       | Allow unlimited concurrent executions      | Independent parallel processing                 |
 
 #### Examples with Scenarios
 
@@ -640,7 +640,7 @@ temporal operator search-attribute create --name environment --type Keyword
 **Built-in Generic Search Attributes** (work immediately):
 
 - `CustomKeywordField`: For exact string matches
-- `CustomIntField`: For numeric values  
+- `CustomIntField`: For numeric values
 - `CustomBoolField`: For boolean values
 - `CustomStringField`: For text search
 - `CustomDatetimeField`: For date/time values
@@ -656,7 +656,7 @@ temporal operator search-attribute create --name environment --type Keyword
       "environment": "production",
       "priority": 3,
       "isUrgent": false,
-      "tenantId": "tenant-123",
+      "organizationId": "organization-123",
       "region": "us-east-1"
     }
   }
@@ -685,11 +685,11 @@ temporal operator search-attribute create --name environment --type Keyword
 # Find all production schedules
 temporal workflow list --query 'environment = "production"'
 
-# Find high-priority schedules  
+# Find high-priority schedules
 temporal workflow list --query 'priority >= 3'
 
-# Find schedules by tenant
-temporal workflow list --query 'tenantId = "tenant-123"'
+# Find schedules by organization
+temporal workflow list --query 'organizationId = "organization-123"'
 
 # Complex queries
 temporal workflow list --query 'environment = "production" AND priority >= 2'
@@ -751,22 +751,20 @@ To skip **all possible times** on a specific day, you must specify all hours, mi
           "month": ["DECEMBER"],
           "dayOfMonth": [25],
           "hour": [
-            0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15,
-            16, 17, 18, 19, 20, 21, 22, 23
+            0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18,
+            19, 20, 21, 22, 23
           ],
           "minute": [
-            0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15,
-            16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29,
-            30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43,
-            44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57,
-            58, 59
+            0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18,
+            19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35,
+            36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52,
+            53, 54, 55, 56, 57, 58, 59
           ],
           "second": [
-            0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15,
-            16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29,
-            30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43,
-            44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57,
-            58, 59
+            0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18,
+            19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35,
+            36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52,
+            53, 54, 55, 56, 57, 58, 59
           ],
           "comment": "Christmas Day - skip entire day"
         }
@@ -826,7 +824,7 @@ For specific dates that should only be excluded once, include the `year` field:
 **Skip Date Examples:**
 
 - **US Holidays**: Skip major US holidays in business schedules
-- **Maintenance Windows**: Skip during planned system maintenance  
+- **Maintenance Windows**: Skip during planned system maintenance
 - **Custom Blackouts**: Skip during company-specific events
 
 **Skip Fields:**
@@ -859,7 +857,7 @@ curl -H "X-API-Key: YOUR_API_KEY" \
 
 The enhanced response includes:
 
-- Database metadata (id, tenantId, createdAt, etc.)
+- Database metadata (id, organizationId, createdAt, etc.)
 - Original configuration as stored
 - **Temporal runtime state** (when `includeTemporal=true`):
   - Current paused/active state

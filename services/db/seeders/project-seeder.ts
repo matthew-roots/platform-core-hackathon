@@ -1,9 +1,9 @@
 import { faker } from "@faker-js/faker";
-import { ProjectModel, TenantModel, UserModel } from "@/db/client/models";
+import { ProjectModel, OrganizationModel, UserModel } from "@/db/client/models";
 import { BaseSeeder } from "./base-seeder";
 
 export class ProjectSeeder extends BaseSeeder {
-  private tenants: TenantModel[] = [];
+  private organizations: OrganizationModel[] = [];
   private users: UserModel[] = [];
 
   get name(): string {
@@ -11,10 +11,10 @@ export class ProjectSeeder extends BaseSeeder {
   }
 
   /**
-   * Set tenants for project creation
+   * Set organizations for project creation
    */
-  setTenants(tenants: TenantModel[]): void {
-    this.tenants = tenants;
+  setOrganizations(organizations: OrganizationModel[]): void {
+    this.organizations = organizations;
   }
 
   /**
@@ -25,17 +25,17 @@ export class ProjectSeeder extends BaseSeeder {
   }
 
   async seedBaseData(): Promise<ProjectModel[]> {
-    // No base projects required - all projects are tenant-specific
+    // No base projects required - all projects are organization-specific
     return [];
   }
 
   async seedTestData(): Promise<ProjectModel[]> {
-    if (this.tenants.length === 0) return [];
+    if (this.organizations.length === 0) return [];
 
     const projects: ProjectModel[] = [];
     const { projects: projectConfig } = this.config.dataAmounts;
 
-    for (const tenant of this.tenants) {
+    for (const organization of this.organizations) {
       const projectCount = faker.helpers.rangeToNumber({
         min: projectConfig.min,
         max: projectConfig.max,
@@ -45,7 +45,7 @@ export class ProjectSeeder extends BaseSeeder {
         const projectData = {
           id: this.generateUUID(),
           name: `${faker.company.name()} Project`,
-          tenantId: tenant.id,
+          organizationId: organization.id,
           ...this.created(),
           ...this.updated(),
           ...this.deleted(),
@@ -58,7 +58,7 @@ export class ProjectSeeder extends BaseSeeder {
           projects.push(project);
 
           // Assign users to project
-          await this.createProjectUsers(project, tenant);
+          await this.createProjectUsers(project, organization);
         } catch (error) {
           this.logger.error("Failed to create test project", {
             error,
@@ -73,7 +73,7 @@ export class ProjectSeeder extends BaseSeeder {
 
   private async createProjectUsers(
     project: ProjectModel,
-    tenant: TenantModel,
+    organization: OrganizationModel,
   ): Promise<void> {
     if (this.users.length === 0) return;
 
@@ -88,7 +88,7 @@ export class ProjectSeeder extends BaseSeeder {
         // Check if project user already exists
         const exists = await this.recordExists(this.prisma.projectUser, {
           userId: user.id,
-          tenantId: tenant.id,
+          organizationId: organization.id,
           projectId: project.id,
         });
 
@@ -96,7 +96,7 @@ export class ProjectSeeder extends BaseSeeder {
           await this.prisma.projectUser.create({
             data: {
               userId: user.id,
-              tenantId: tenant.id,
+              organizationId: organization.id,
               projectId: project.id,
               ...this.created(),
               ...this.updated(),
@@ -109,7 +109,7 @@ export class ProjectSeeder extends BaseSeeder {
           error,
           userId: user.id,
           projectId: project.id,
-          tenantId: tenant.id,
+          organizationId: organization.id,
         });
       }
     }

@@ -1,36 +1,53 @@
 {
   "$schema": "https://json.schemastore.org/tsconfig",
-  "exclude": ["coverage/**"],
+  "exclude": [
+    "coverage/**"
+  ],
   "compilerOptions": {
     /* Basic Options */
-    "lib": ["esnext"],
+    "lib": [
+      "esnext"
+    ],
     "target": "ES2022",
     "module": "ES2022",
-    "types": ["node"],
+    "types": [
+      "node"
+    ],
     "paths": {
-      "!tests/*": ["./tests/*"],
-      "@roots-ai/platform-types/*": ["./types/*"],
-      "@roots-ai/platform-libraries/*": ["./libraries/*"]
+      "~encore/*": [
+        "./encore.gen/*"
+      ],
+      "!tests/*": [
+        "./tests/*"
+      ],
+      "@roots-ai/platform-types/*": [
+        "./types/*"
+      ],
+      "@roots-ai/platform-libraries/*": [
+        "./libraries/*"
+      ]
     },
-
     /* Workspace Settings */
     "composite": true,
-
     /* Strict Type-Checking Options */
     "strict": true,
-
     /* Module Resolution Options */
     "moduleResolution": "bundler",
     "allowSyntheticDefaultImports": true,
     "isolatedModules": true,
     "sourceMap": true,
-
     "declaration": true,
-    "noUnusedLocals": true,
-
     /* Advanced Options */
     "forceConsistentCasingInFileNames": true,
     "skipLibCheck": true,
     "experimentalDecorators": true
-  }
+  },
+  "references": [
+    {
+      "path": "./frontend"
+    },
+    {
+      "path": "./services"
+    }
+  ]
 }

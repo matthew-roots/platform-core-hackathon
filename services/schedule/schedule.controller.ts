@@ -22,13 +22,13 @@ export class ScheduleController {
     const authData = getAuthDataOrThrow();
 
     log.info("List schedules request", {
-      tenantId: authData.tenantId,
+      organizationId: authData.organizationId,
       page,
       flowId,
       isActive,
     });
 
-    const { data, total } = await scheduleService.findMany(authData.tenantId, {
+    const { data, total } = await scheduleService.findMany(authData.organizationId, {
       page,
       flowId,
       isActive,
@@ -48,7 +48,7 @@ export class ScheduleController {
   static async createSchedule(data: CreateScheduleDto) {
     const authData = getAuthDataOrThrow();
 
-    const schedule = await scheduleService.create(authData.tenantId, data);
+    const schedule = await scheduleService.create(authData.organizationId, data);
     return singleResponse<ScheduleResponseDto>({ data: schedule });
   }
 
@@ -56,7 +56,7 @@ export class ScheduleController {
   static async getSchedule({ id, includeTemporal }: ScheduleByIdDto) {
     const authData = getAuthDataOrThrow();
 
-    const schedule = await scheduleService.findById(authData.tenantId, id);
+    const schedule = await scheduleService.findById(authData.organizationId, id);
 
     if (!schedule) {
       throw APIError.notFound("Schedule not found");
@@ -65,7 +65,7 @@ export class ScheduleController {
     // If temporal details are requested, fetch and add them
     if (includeTemporal) {
       const temporalDetails = await TemporalScheduleService.getScheduleDetails(
-        authData.tenantId,
+        authData.organizationId,
         id,
       );
 
@@ -92,7 +92,7 @@ export class ScheduleController {
   static async updateSchedule({ id, ...data }: UpdateScheduleDto) {
     const authData = getAuthDataOrThrow();
 
-    const schedule = await scheduleService.update(authData.tenantId, id, data);
+    const schedule = await scheduleService.update(authData.organizationId, id, data);
     return singleResponse<ScheduleResponseDto>({ data: schedule });
   }
 
@@ -100,7 +100,7 @@ export class ScheduleController {
   static async deleteSchedule({ id }: ScheduleByIdDto) {
     const authData = getAuthDataOrThrow();
 
-    await scheduleService.delete(authData.tenantId, id);
+    await scheduleService.delete(authData.organizationId, id);
     return noContentResponse();
   }
 
@@ -108,7 +108,7 @@ export class ScheduleController {
   static async pauseSchedule({ id }: ScheduleByIdDto) {
     const authData = getAuthDataOrThrow();
 
-    await scheduleService.pause(authData.tenantId, id);
+    await scheduleService.pause(authData.organizationId, id);
     return noContentResponse();
   }
 
@@ -116,7 +116,7 @@ export class ScheduleController {
   static async unpauseSchedule({ id }: ScheduleByIdDto) {
     const authData = getAuthDataOrThrow();
 
-    await scheduleService.unpause(authData.tenantId, id);
+    await scheduleService.unpause(authData.organizationId, id);
     return noContentResponse();
   }
 
@@ -124,21 +124,21 @@ export class ScheduleController {
   static async triggerSchedule({ id }: ScheduleByIdDto) {
     const authData = getAuthDataOrThrow();
 
-    await scheduleService.trigger(authData.tenantId, id);
+    await scheduleService.trigger(authData.organizationId, id);
     return noContentResponse();
   }
 
   static async syncScheduleState({ id }: ScheduleByIdDto) {
     const authData = getAuthDataOrThrow();
 
-    const schedule = await scheduleService.findById(authData.tenantId, id);
+    const schedule = await scheduleService.findById(authData.organizationId, id);
 
     if (!schedule) {
       throw APIError.notFound("Schedule not found");
     }
 
     const syncResult = await TemporalScheduleService.syncScheduleState(
-      authData.tenantId,
+      authData.organizationId,
       id,
       schedule.isActive,
       schedule.configuration,
