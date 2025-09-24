@@ -16,6 +16,9 @@ export class WorkItemSeeder extends BaseSeeder {
   private projects: ProjectModel[] = [];
   private users: UserModel[] = [];
   private workspaces: any[] = [];
+  private itemReviews: any[] = [];
+  private documentVersions: any[] = [];
+  private fieldVersions: any[] = [];
   private projectUserMap: Map<string, UserModel[]> = new Map();
   private seedLogger = log.with({ component: "work-item-seeder" });
 
@@ -50,6 +53,27 @@ export class WorkItemSeeder extends BaseSeeder {
    */
   setWorkspaces(workspaces: any[]): void {
     this.workspaces = workspaces;
+  }
+
+  /**
+   * Set item reviews from other seeders (optional)
+   */
+  setItemReviews(itemReviews: any[]): void {
+    this.itemReviews = itemReviews;
+  }
+
+  /**
+   * Set document versions from other seeders (optional)
+   */
+  setDocumentVersions(documentVersions: any[]): void {
+    this.documentVersions = documentVersions;
+  }
+
+  /**
+   * Set field versions from other seeders (optional)
+   */
+  setFieldVersions(fieldVersions: any[]): void {
+    this.fieldVersions = fieldVersions;
   }
 
   get name(): string {

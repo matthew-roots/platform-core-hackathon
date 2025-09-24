@@ -360,8 +360,17 @@ model Item {
   assignedByUser    User         @relation("ItemAssignedBy", fields: [assignedBy], references: [id])
   lastUpdatedByUser User         @relation("ItemLastUpdatedBy", fields: [lastUpdatedBy], references: [id])
 
-  tags  ItemTag[]
-  files File[]
+  tags              ItemTag[]
+  files             File[]
+  itemReviews       ItemReview[] // One item can have multiple reviews
+  FieldVersion      FieldVersion?    @relation(fields: [fieldVersionId], references: [id])
+  fieldVersionId    String?          @db.Uuid
+  DocumentVersion   DocumentVersion? @relation(fields: [documentVersionId], references: [id])
+  documentVersionId String?          @db.Uuid
+
+  // Temporary fields to unblock frotntend development
+  agentSummary        String? @map("agent_summary") @db.Text
+  agentProcessingTime Int?    @map("agent_processing_time") // in milliseconds
 
   @@id(name: "itemId", [organizationId, id])
   @@index([organizationId, projectId])
@@ -369,18 +378,6 @@ model Item {
   @@index([organizationId, assignedTo])
   @@index([deletedAt])
   @@map("items")
-  @@schema("item")
-}
-
-enum ItemStatus {
-  QUEUED
-  IN_PROGRESS
-  DEFERRED
-  REVIEW
-  COMPLETE
-  CLOSED
-  FAILED
-
   @@schema("item")
 }
 
@@ -400,6 +397,106 @@ model ItemTag {
   @@index([value])
   @@map("item_tags")
   @@schema("item")
+}
+
+model ItemReview {
+  id                   String            @id @default(uuid(7)) @db.Uuid
+  itemOrganizationId   String            @map("item_organization_id") @db.Uuid
+  itemId               String            @map("item_id") @db.Uuid
+  fileId               String            @map("file_id") @db.Uuid
+  flowExecutionId      String            @map("flow_execution_id") @db.Uuid
+  temporalActivityId   String?           @map("temporal_activity_id")
+  itemNumber           String            @map("item_number")
+  status               ReviewStatus
+  agentName            String            @map("agent_name")
+  agentVersion         String            @map("agent_version")
+  totalFields          Int               @map("total_fields")
+  completedFields      Int               @map("completed_fields")
+  requiredFields       Int               @map("required_fields")
+  fieldsNeedReview     Int               @map("fields_need_review")
+  completionPercentage Float             @map("completion_percentage")
+  assignedTo           String?           @map("assigned_to")
+  createdAt            DateTime          @default(now()) @map("created_at")
+  submittedAt          DateTime?         @map("submitted_at")
+  completedAt          DateTime?         @map("completed_at")
+  item                 Item              @relation(fields: [itemOrganizationId, itemId], references: [organizationId, id])
+  file                 File              @relation(fields: [fileId], references: [id])
+  fieldExtractions     FieldExtraction[]
+
+  @@map("item_review")
+  @@schema("item")
+}
+
+model FieldExtraction {
+  id                 String         @id @default(uuid()) @db.Uuid
+  itemReviewId       String         @map("item_review_id") @db.Uuid
+  currentVersionId   String?        @unique @map("current_version_id") @db.Uuid
+  temporalActivityId String?        @map("temporal_activity_id")
+  status             FieldStatus
+  requiresReview     Boolean        @default(false) @map("requires_review")
+  createdAt          DateTime       @default(now()) @map("created_at")
+  lastUpdated        DateTime       @updatedAt @map("last_updated")
+  itemReview         ItemReview     @relation(fields: [itemReviewId], references: [id])
+  currentVersion     FieldVersion?  @relation("CurrentFieldVersion", fields: [currentVersionId], references: [id])
+  versions           FieldVersion[] @relation("FieldVersionHistory")
+
+  @@map("field_extraction")
+  @@schema("workflow")
+}
+
+model FieldVersion {
+  id                     String           @id @default(uuid(7)) @db.Uuid
+  fieldExtractionId      String           @map("field_extraction_id") @db.Uuid
+  status                 FieldStatus
+  valueData              Json             @map("value_data")
+  confidenceScore        Float            @map("confidence_score")
+  parentVersionId        String?          @map("parent_version_id") @db.Uuid
+  createdByType          CreatedByType    @map("created_by_type")
+  createdByUser          String?          @map("created_by_user")
+  temporalActivityId     String?          @map("temporal_activity_id")
+  sourceType             String?          @map("source_type")
+  sourceMetadata         Json?            @map("source_metadata")
+  changeReason           String?          @map("change_reason")
+  diffData               Json?            @map("diff_data")
+  createdAt              DateTime         @default(now()) @map("created_at")
+  fieldExtraction        FieldExtraction  @relation("FieldVersionHistory", fields: [fieldExtractionId], references: [id])
+  currentFieldExtraction FieldExtraction? @relation("CurrentFieldVersion")
+  parentVersion          FieldVersion?    @relation("VersionLineage", fields: [parentVersionId], references: [id])
+  childVersions          FieldVersion[]   @relation("VersionLineage")
+  items                  Item[]
+
+  @@map("field_version")
+  @@schema("workflow")
+}
+
+model Document {
+  id               String            @id @default(uuid(7)) @db.Uuid
+  workspaceId      String            @map("workspace_id") @db.Uuid
+  name             String
+  description      String?
+  currentVersionId String?           @unique @map("current_version_id") @db.Uuid
+  createdAt        DateTime          @default(now()) @map("created_at")
+  workspace        Workspace         @relation(fields: [workspaceId], references: [id])
+  currentVersion   DocumentVersion?  @relation("CurrentVersion", fields: [currentVersionId], references: [id])
+  versions         DocumentVersion[] @relation("DocumentVersions")
+
+  @@map("document")
+  @@schema("workflow")
+}
+
+model DocumentVersion {
+  id               String    @id @default(uuid(7)) @db.Uuid
+  documentId       String    @map("document_id") @db.Uuid
+  versionNumber    Int       @map("version_number")
+  sourceArtifactId String?   @map("source_artifact_id") @db.Uuid
+  metadata         Json?
+  createdAt        DateTime  @default(now()) @map("created_at")
+  document         Document  @relation("DocumentVersions", fields: [documentId], references: [id])
+  currentDocument  Document? @relation("CurrentVersion")
+  items            Item[]
+
+  @@map("document_version")
+  @@schema("workflow")
 }
 
 // model WorkItemDocument {
@@ -471,7 +568,8 @@ model Workspace {
   description    String?  @db.Text
   createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
 
-  files File[]
+  files    File[]
+  Document Document[]
 
   @@unique([organizationId, name], name: "workspaceNameUnique")
   @@index([organizationId])
@@ -504,6 +602,7 @@ model File {
   organization Organization @relation(fields: [organizationId], references: [id])
   workspace    Workspace    @relation(fields: [workspaceId], references: [id])
   Item         Item?        @relation(fields: [itemOrganizationId, itemId], references: [organizationId, id])
+  ItemReview   ItemReview[]
 
   @@index([workspaceId])
   @@index([organizationId])
@@ -640,5 +739,74 @@ model TriggerRuleMatcher {
 
   @@index([triggerRuleId])
   @@map("trigger_rule_matchers")
+  @@schema("workflow")
+}
+
+enum ItemStatus {
+  QUEUED
+  IN_PROGRESS
+  DEFERRED
+  REVIEW
+  COMPLETE
+  CLOSED
+  FAILED
+
+  @@schema("item")
+}
+
+enum ExecutionStatus {
+  PENDING
+  RUNNING
+  COMPLETED
+  FAILED
+  CANCELLED
+
+  @@schema("workflow")
+}
+
+enum ReviewStatus {
+  PENDING
+  IN_PROGRESS
+  SUBMITTED
+  COMPLETED
+  REJECTED
+
+  @@schema("workflow")
+}
+
+enum FieldStatus {
+  PENDING
+  EXTRACTED
+  REVIEWED
+  APPROVED
+  REJECTED
+
+  @@schema("workflow")
+}
+
+enum CreatedByType {
+  SYSTEM
+  USER
+  AI
+  MANUAL
+
+  @@schema("workflow")
+}
+
+enum SourceType {
+  DOCUMENT
+  ARTIFACT
+  STEP_EXECUTION
+  WORK_ITEM
+
+  @@schema("workflow")
+}
+
+enum DestinationType {
+  DOCUMENT
+  ARTIFACT
+  STEP_EXECUTION
+  WORK_ITEM
+
   @@schema("workflow")
 }

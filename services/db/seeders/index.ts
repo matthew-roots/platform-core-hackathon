@@ -13,3 +13,6 @@ export { ApiKeySeeder } from "./api-key-seeder";
 export { UserOrganizationSeeder } from "./user-organization-seeder";
 export { WorkItemSeeder } from "./work-item-seeder";
 export { WorkspaceSeeder } from "./workspace-seeder";
+export { ItemReviewSeeder } from "./item-review-seeder";
+export { DocumentSeeder } from "./document-seeder";
+export { FieldExtractionSeeder } from "./field-extraction-seeder";

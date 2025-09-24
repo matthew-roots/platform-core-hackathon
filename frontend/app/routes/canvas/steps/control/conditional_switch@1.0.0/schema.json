@@ -1,0 +1,45 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Conditional Switch",
+  "input": {
+    "type": "object",
+    "properties": {
+      "cases": {
+        "type": "array",
+        "title": "Switch Cases",
+        "description": "Conditional cases for the switch",
+        "items": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "title": "Case Name",
+              "description": "Unique name for this case"
+            },
+            "condition": {
+              "type": "string",
+              "title": "Condition",
+              "description": "The condition expression to evaluate"
+            }
+          },
+          "required": ["name", "condition"]
+        }
+      },
+      "default_case": {
+        "type": "string",
+        "title": "Default Case",
+        "description": "Default case name when no conditions match"
+      }
+    },
+    "required": ["cases"]
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "selected_case": {
+        "type": "string",
+        "description": "The case that was selected"
+      }
+    }
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "OCR",
+  "input": {
+    "type": "object",
+    "properties": {
+      "file_url": {
+        "type": "string",
+        "title": "File URL",
+        "description": "URL of the file to perform OCR on"
+      }
+    },
+    "required": ["file_url"]
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "ocr_results": {
+        "type": "string",
+        "description": "The extracted text from OCR"
+      }
+    }
+  }
+}

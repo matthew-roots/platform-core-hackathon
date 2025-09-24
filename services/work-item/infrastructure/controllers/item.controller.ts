@@ -5,6 +5,10 @@ import {
   UpdateItemRequestDto,
   ItemResponseDto,
 } from "@/work-item/application/dtos/item.dto";
+import {
+  GridSearchRequestDto,
+  GridSearchResponseDto,
+} from "@/work-item/application/dtos/grid-search.dto";
 import { ItemRequestMapper } from "@/work-item/infrastructure/mappers/item-request.mapper";
 import { ItemResponseMapper } from "@/work-item/infrastructure/mappers/item-response.mapper";
 import {
@@ -33,6 +37,7 @@ const {
   updateItemUseCase,
   deleteItemUseCase,
   listItemsUseCase,
+  gridSearchItemsUseCase,
 } = container;
 
 /**
@@ -244,6 +249,49 @@ export const deleteItem = api<
         organizationId: auth?.organizationId,
       });
       throw new APIError(ErrCode.Internal, "Failed to delete item");
+    }
+  },
+);
+
+/**
+ * Grid search items for AG Grid
+ */
+export const gridSearchItems = api<
+  GridSearchRequestDto,
+  GridSearchResponseDto
+>(
+  { method: "POST", path: "/projects/:projectId/items/grid-search", expose: true },
+  async (params: GridSearchRequestDto): Promise<GridSearchResponseDto> => {
+    let auth;
+    try {
+      auth = getAuthDataOrThrow();
+      checkOrganizationAccess(auth.organizationId);
+      checkProjectAccess(params.projectId);
+
+      log.debug("Grid searching items", {
+        projectId: params.projectId,
+        organizationId: auth.organizationId,
+        startRow: params.startRow,
+        endRow: params.endRow,
+        hasFilters: !!params.filterModel,
+        hasSort: !!params.sortModel,
+      });
+
+      const result = await gridSearchItemsUseCase.execute(params, auth.organizationId);
+
+      return result;
+    } catch (err) {
+      if (err instanceof APIError) {
+        throw err;
+      }
+      log.error("Failed to grid search items", {
+        error: err,
+        projectId: params.projectId,
+        organizationId: auth?.organizationId,
+        startRow: params.startRow,
+        endRow: params.endRow,
+      });
+      throw new APIError(ErrCode.Internal, "Failed to search items");
     }
   },
 );
