@@ -28,9 +28,10 @@ class Identity(BaseModel):
 
 
 class Base(BaseModel):
-    class Config:
-        alias_generator = to_camel_case
-        validate_by_name = True
+    model_config = {
+        "alias_generator": to_camel_case,
+        "validate_by_name": True,
+    }
 
 
 class EventBaseModel(Base):

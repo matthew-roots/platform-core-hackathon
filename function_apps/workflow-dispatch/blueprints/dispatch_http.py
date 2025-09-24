@@ -17,7 +17,7 @@ Key Features:
 Usage:
     POST /dispatch?organizationId=org123&correlationId=req456
     Content-Type: application/json
-    
+
     {
         "data": "payload"
     }
@@ -100,11 +100,11 @@ async def dispatch_http(
     Example:
         POST /dispatch?organizationId=org123&correlationId=req456&functionName=processEmail
         Content-Type: application/json
-        
+
         {
             "data": "request payload"
         }
-        
+
         Response:
         {
             "workflow": {
@@ -222,6 +222,6 @@ async def dispatch_http(
             f"Method: {req.method}, "
             f"URL: {req.url}, "
             f"Error: {e}",
-            exc_info=True
+            exc_info=True,
         )
         raise
