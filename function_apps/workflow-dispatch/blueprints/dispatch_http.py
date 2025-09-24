@@ -137,7 +137,7 @@ async def dispatch_http(
         if req.get_body():
             body_size = len(req.get_body())
             logger.debug(f"Encoding request body of {body_size} bytes to base64")
-            body = b64encode(req.get_body()).decode("utf-8")
+            body = b64encode(req.get_body())
         else:
             logger.debug("No request body present")
             body = None
