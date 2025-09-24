@@ -165,7 +165,7 @@ class StorageSftpEvent(EventBaseModel):
     pass
 
 
-TriggerEvents = HttpTriggerEvent | GraphMessageEvent | StorageSftpEvent
+type TriggerEvents = HttpTriggerEvent | GraphMessageEvent | StorageSftpEvent
 
 
 class UnifiedEventWrapper(Base):
