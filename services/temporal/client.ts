@@ -37,10 +37,7 @@ export async function getTemporalClient(): Promise<Client> {
         namespace: namespace,
       });
 
-      // Test the connection with a simple operation
-      await temporalClient.workflowService.getSystemInfo({});
-
-      log.info("Temporal client created and tested successfully");
+      log.info("Temporal client created successfully");
     } catch (error) {
       // Clear both client and connection so next attempt will retry
       temporalClient = null;
