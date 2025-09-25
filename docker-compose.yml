@@ -1,0 +1,238 @@
+version: '3.8'
+
+services:
+  # PostgreSQL for Temporal and Core Database
+  postgres:
+    image: postgres:16
+    container_name: platform-postgres
+    environment:
+      POSTGRES_USER: temporal
+      POSTGRES_PASSWORD: temporal
+      POSTGRES_DB: temporal
+      # Create additional database for core services
+      POSTGRES_MULTIPLE_DATABASES: temporal,core
+    networks:
+      - platform-network
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+      - ./scripts/init-databases.sh:/docker-entrypoint-initdb.d/init-databases.sh
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U temporal"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  # Redis for caching and session storage
+  redis:
+    image: redis:7-alpine
+    container_name: platform-redis
+    networks:
+      - platform-network
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  # Temporal server
+  temporal:
+    image: temporalio/auto-setup:1.28.1
+    container_name: platform-temporal
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      - DB=postgres12
+      - DB_PORT=5432
+      - POSTGRES_USER=temporal
+      - POSTGRES_PWD=temporal
+      - POSTGRES_SEEDS=postgres
+      - TEMPORAL_ADDRESS=temporal:7233
+      - TEMPORAL_CLI_ADDRESS=temporal:7233
+    networks:
+      - platform-network
+    ports:
+      - "7233:7233"
+    healthcheck:
+      test: ["CMD", "temporal", "operator", "namespace", "list"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+
+  # Temporal UI
+  temporal-ui:
+    image: temporalio/ui:2.34.0
+    container_name: platform-temporal-ui
+    depends_on:
+      temporal:
+        condition: service_healthy
+    environment:
+      - TEMPORAL_ADDRESS=temporal:7233
+      - TEMPORAL_CORS_ORIGINS=http://localhost:8080,http://localhost:3000
+    networks:
+      - platform-network
+    ports:
+      - "8233:8080"
+
+  # Azurite for Azure Storage emulation
+  azurite:
+    image: mcr.microsoft.com/azure-storage/azurite
+    container_name: platform-azurite
+    networks:
+      - platform-network
+    ports:
+      - "10000:10000"  # Blob service
+      - "10001:10001"  # Queue service
+      - "10002:10002"  # Table service
+    volumes:
+      - azurite-data:/data
+    healthcheck:
+      test: ["CMD-SHELL", "nc -z localhost 10000 && nc -z localhost 10001 && nc -z localhost 10002"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  # Initialize Azurite with required tables
+  azurite-init:
+    image: mcr.microsoft.com/azure-cli:latest
+    container_name: platform-azurite-init
+    depends_on:
+      azurite:
+        condition: service_healthy
+    networks:
+      - platform-network
+    environment:
+      AZURE_STORAGE_CONNECTION_STRING: "DefaultEndpointsProtocol=http;AccountKey=Eby8vdM02xNOcqFlqUwJPLlmEtlCDXJ1OUzFT50uSRZ6IFsuFq2UVErCz4I6tq/K1SZFPTOtr/KBHBeksoGMGw==;AccountName=devstoreaccount1;BlobEndpoint=http://azurite:10000/devstoreaccount1;QueueEndpoint=http://azurite:10001/devstoreaccount1;TableEndpoint=http://azurite:10002/devstoreaccount1;"
+    command:
+      - /bin/sh
+      - -c
+      - |
+        az storage table create --name secrets
+        az storage table create --name configurations
+    restart: "no"
+
+  # TypeScript Persistence Worker
+  # persistence-worker:
+  #   build:
+  #     context: ./agent/persistence
+  #     dockerfile: Dockerfile
+  #   container_name: platform-persistence-worker
+  #   depends_on:
+  #     temporal:
+  #       condition: service_healthy
+  #     postgres:
+  #       condition: service_healthy
+  #     redis:
+  #       condition: service_healthy
+  #   environment:
+  #     # Database connection
+  #     - DATABASE_URL=postgresql://temporal:temporal@postgres:5432/core?sslmode=disable
+  #     # Temporal configuration
+  #     - TEMPORAL_ADDRESS=temporal:7233
+  #     - TEMPORAL_NAMESPACE=default
+  #     - TASK_QUEUE=persistence-activities
+  #     # Redis configuration
+  #     - REDIS_URL=redis://redis:6379
+  #     # Logging
+  #     - NODE_ENV=production
+  #     - LOG_LEVEL=info
+  #   networks:
+  #     - platform-network
+  #   volumes:
+  #     # Mount schema from services for development
+  #     - ./services/db/schema.prisma:/app/source-schema.prisma:ro
+  #   restart: unless-stopped
+  #   healthcheck:
+  #     test: ["CMD", "node", "-e", "console.log('Service is running')"]
+  #     interval: 30s
+  #     timeout: 10s
+  #     retries: 3
+
+  # Python Agent Workers
+  python-worker-main:
+    build:
+      context: ./agent
+      dockerfile: Dockerfile
+      target: worker-main
+    container_name: platform-python-worker-main
+    depends_on:
+      temporal:
+        condition: service_healthy
+      postgres:
+        condition: service_healthy
+    environment:
+      - TEMPORAL_ADDRESS=temporal:7233
+      - TEMPORAL_NAMESPACE=default
+      - DATABASE_URL=postgresql://temporal:temporal@postgres:5432/core?sslmode=disable
+    networks:
+      - platform-network
+    restart: unless-stopped
+
+  python-worker-docprep:
+    build:
+      context: ./agent
+      dockerfile: Dockerfile
+      target: worker-docprep
+    container_name: platform-python-worker-docprep
+    depends_on:
+      temporal:
+        condition: service_healthy
+    environment:
+      - TEMPORAL_ADDRESS=temporal:7233
+      - TEMPORAL_NAMESPACE=default
+    networks:
+      - platform-network
+    restart: unless-stopped
+
+  python-worker-extraction:
+    build:
+      context: ./agent
+      dockerfile: Dockerfile
+      target: worker-extraction
+    container_name: platform-python-worker-extraction
+    depends_on:
+      temporal:
+        condition: service_healthy
+    environment:
+      - TEMPORAL_ADDRESS=temporal:7233
+      - TEMPORAL_NAMESPACE=default
+      - OPENAI_API_KEY=${OPENAI_API_KEY:-}
+      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY:-}
+    networks:
+      - platform-network
+    restart: unless-stopped
+
+  # Encore Services (placeholder for when Encore gets containerization support)
+  # For now, services should be run with 'encore run' locally
+  # encore-services:
+  #   build:
+  #     context: ./services
+  #     dockerfile: Dockerfile
+  #   container_name: platform-encore-services
+  #   depends_on:
+  #     postgres:
+  #       condition: service_healthy
+  #   environment:
+  #     - CORE_DB_URL=postgresql://temporal:temporal@postgres:5432/core?sslmode=disable
+  #   networks:
+  #     - platform-network
+  #   ports:
+  #     - "4000:4000"
+  #   restart: unless-stopped
+
+volumes:
+  postgres-data:
+  redis-data:
+  azurite-data:
+
+networks:
+  platform-network:
+    driver: bridge
+    name: platform-network
