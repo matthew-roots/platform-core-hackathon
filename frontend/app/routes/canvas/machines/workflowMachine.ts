@@ -1,6 +1,6 @@
 import { createMachine, assign } from 'xstate';
 import type { Node, Edge } from '@xyflow/react';
-import type { WorkflowContext, GlobalSettings, NodeData } from '../lib/workflow-transformer';
+import type { WorkflowContext, NodeData } from '../lib/workflow-transformer';
 import { getNodeDefinition } from '../lib/nodeRegistry';
 
 // Events
@@ -10,7 +10,6 @@ export type WorkflowEvent =
   | { type: 'NODE.DESELECT' }
   | { type: 'CONFIG.SAVE'; nodeId: string; config: any }
   | { type: 'CONFIG.UPDATE'; nodeId: string; config: any }
-  | { type: 'GLOBAL_SETTINGS.SAVE'; settings: GlobalSettings }
   | { type: 'NODES.UPDATE'; nodes: Node<NodeData>[] }
   | { type: 'EDGES.UPDATE'; edges: Edge[] }
   | { type: 'CANVAS.CLEAR' };
@@ -31,13 +30,7 @@ export const workflowMachine = createMachine({
     nodes: [],
     edges: [],
     latestNodeId: null,
-    selectedNodeId: null,
-    globalSettings: {
-      name: '',
-      version: '1.0.0',
-      namespace: 'default',
-      output: {}
-    }
+    selectedNodeId: null
   },
   states: {
     idle: {
@@ -155,12 +148,6 @@ export const workflowMachine = createMachine({
               nodes: updatedNodes
             };
           })
-        },
-        'GLOBAL_SETTINGS.SAVE': {
-          actions: assign(({ context, event }) => ({
-            ...context,
-            globalSettings: event.settings
-          }))
         },
         'NODES.UPDATE': {
           actions: assign(({ context, event }) => ({

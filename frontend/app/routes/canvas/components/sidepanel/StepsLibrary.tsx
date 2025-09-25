@@ -22,7 +22,7 @@ import {
   Mail01,
   Clock,
 } from "@untitledui/icons";
-import { getNodesByCategory } from "../lib/nodeRegistry";
+import { getNodesByCategory } from "../../lib/nodeRegistry";
 
 // Get category icon based on category name
 const getCategoryIcon = (categoryKey: string): string => {

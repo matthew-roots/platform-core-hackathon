@@ -1,12 +1,9 @@
 // Import IGPT nodes
-import fnolDataExtractionManifest from '../steps/igpt/fnol_data_extraction@1.0.0/manifest';
-import fnolDataExtractionSchema from '../steps/igpt/fnol_data_extraction@1.0.0/schema.json';
+import fnolDataExtractionManifest from '../steps/igpt/classification@1.0.0/manifest';
+import fnolDataExtractionSchema from '../steps/igpt/classification@1.0.0/schema.json';
 
-import policeReportsManifest from '../steps/igpt/police_reports@1.0.0/manifest';
-import policeReportsSchema from '../steps/igpt/police_reports@1.0.0/schema.json';
-
-import medicalRecordsManifest from '../steps/igpt/medical_records@1.0.0/manifest';
-import medicalRecordsSchema from '../steps/igpt/medical_records@1.0.0/schema.json';
+import docClassificationExtractionManifest from '../steps/igpt/doc-classification-and-extraction@1.0.0/manifest';
+import docClassificationExtractionSchema from '../steps/igpt/doc-classification-and-extraction@1.0.0/schema.json';
 
 import httpManifest from '../steps/http@1.0.0/manifest';
 import httpSchema from '../steps/http@1.0.0/schema.json';
@@ -37,47 +34,42 @@ export interface NodeRegistry {
 
 // Build the registry
 export const nodeRegistry: NodeRegistry = {
-  'http@1.0.0': {
+  'HTTP Request': {
     ...httpManifest,
     schema: httpSchema,
     category: 'actions'
   },
-  'control/conditional_switch@1.0.0': {
+  'Switch': {
     ...conditionalSwitchManifest,
     schema: conditionalSwitchSchema,
     category: 'logic'
   },
-  'control/if@1.0.0': {
+  'If': {
     ...ifManifest,
     schema: ifSchema,
     category: 'logic'
   },
-  'execution/human_in_loop@1.0.0': {
+  'Human in the Loop': {
     ...humanInLoopManifest,
     schema: humanInLoopSchema,
     category: 'execution'
   },
-  'trigger/trigger_rule@1.0.0': {
+  'Trigger': {
     ...triggerRuleManifest,
     schema: triggerRuleSchema,
     category: 'trigger'
   },
   // IGPT Nodes - Document Processing
-  'igpt/fnol_data_extraction@1.0.0': {
+  'IGPT: Classification': {
     ...fnolDataExtractionManifest,
     schema: fnolDataExtractionSchema,
     category: 'processing'
   },
-  'igpt/police_reports@1.0.0': {
-    ...policeReportsManifest,
-    schema: policeReportsSchema,
+  'iGPT: Document Classification and Extraction': {
+    ...docClassificationExtractionManifest,
+    schema: docClassificationExtractionSchema,
     category: 'processing'
   },
-  'igpt/medical_records@1.0.0': {
-    ...medicalRecordsManifest,
-    schema: medicalRecordsSchema,
-    category: 'processing'
-  }
 };
 
 export function getNodeDefinition(nodeType: string): NodeDefinition | undefined {

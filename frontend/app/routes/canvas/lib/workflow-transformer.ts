@@ -1,13 +1,6 @@
 import type { Node, Edge } from '@xyflow/react';
 import { nodeRegistry } from './nodeRegistry';
 
-export interface GlobalSettings {
-  name: string;
-  version: string;
-  namespace: string;
-  output: Record<string, any>;
-}
-
 export interface NodeData extends Record<string, unknown> {
   label?: string;
   type: string;
@@ -24,39 +17,38 @@ export interface WorkflowContext {
   edges: Edge[];
   latestNodeId: string | null;
   selectedNodeId: string | null;
-  globalSettings: GlobalSettings;
 }
 
 export interface ServerlessWorkflowDSL {
-  document: {
-    dsl: string;
-    namespace: string;
-    name: string;
-    version: string;
+  workflow: {
+    document: {
+      dsl: string;
+      namespace: string;
+      name: string;
+      version: string;
+    };
+    output?: Record<string, any>;
+    do: Array<Record<string, any>>;
   };
-  output?: Record<string, any>;
-  do: Array<Record<string, any>>;
 }
 
 /**
  * Serializes the XState context into a Serverless Workflow DSL object
  */
 export function serialize(context: WorkflowContext): ServerlessWorkflowDSL {
-  const { nodes, edges, globalSettings } = context;
+  const { nodes, edges } = context;
 
   const dsl: ServerlessWorkflowDSL = {
-    document: {
-      dsl: '1.0.0',
-      namespace: globalSettings.namespace || 'default',
-      name: globalSettings.name || 'untitled-workflow',
-      version: globalSettings.version || '1.0.0',
-    },
-    do: []
+    workflow: {
+      document: {
+        dsl: '1.0.0',
+        namespace: 'default',
+        name: 'FNOL',
+        version: '1.0.0',
+      },
+      do: []
+    }
   };
-
-  if (Object.keys(globalSettings.output).length > 0) {
-    dsl.output = globalSettings.output;
-  }
 
   // Build execution flow starting from nodes without incoming edges
   const nodeMap = new Map(nodes.map(node => [node.id, node]));
@@ -183,7 +175,7 @@ export function serialize(context: WorkflowContext): ServerlessWorkflowDSL {
   visitedInOrder.forEach(nodeId => {
     const step = processNode(nodeId);
     if (step) {
-      dsl.do.push(step);
+      dsl.workflow.do.push(step);
     }
   });
 
@@ -197,19 +189,12 @@ export function deserialize(dsl: ServerlessWorkflowDSL): Partial<WorkflowContext
   const nodes: Node<NodeData>[] = [];
   const edges: Edge[] = [];
 
-  const globalSettings: GlobalSettings = {
-    name: dsl.document.name,
-    version: dsl.document.version,
-    namespace: dsl.document.namespace,
-    output: dsl.output || {}
-  };
-
   let yPosition = 100;
   const nodePositions = new Map<string, { x: number; y: number }>();
   let currentX = 100;
 
   // Process each step in the do array
-  dsl.do.forEach((stepObj, index) => {
+  dsl.workflow.do.forEach((stepObj: any, index: number) => {
     const stepName = Object.keys(stepObj)[0];
     const stepDef = stepObj[stepName];
 
@@ -332,7 +317,6 @@ export function deserialize(dsl: ServerlessWorkflowDSL): Partial<WorkflowContext
     nodes,
     edges,
     latestNodeId: nodes.length > 0 ? nodes[nodes.length - 1].id : null,
-    selectedNodeId: null,
-    globalSettings
+    selectedNodeId: null
   };
 }

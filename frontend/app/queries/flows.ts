@@ -23,6 +23,7 @@ const flowApi = {
   run: (params: Parameters<typeof client.flow.runFlow>[0]) =>
     client.flow.runFlow(params),
 
+  // Workflow execution queries - these query runtime executions
   getFlowExecutions: (params: Parameters<typeof client.workflow.getFlowExecutions>[0]) =>
     client.workflow.getFlowExecutions(params),
 
@@ -75,6 +76,7 @@ export const useRunFlow = () => {
 };
 
 // Workflow Execution Query Hooks
+// These query runtime execution data, not design-time flow data
 export const useFlowExecutions = (flowId: string, enabled = true) => {
   return useQuery({
     queryKey: flowKeys.executions(flowId),

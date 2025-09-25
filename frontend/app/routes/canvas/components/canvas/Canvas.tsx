@@ -1,4 +1,4 @@
-import React from 'react';
+import React from "react";
 import {
   ReactFlow,
   Controls,
@@ -9,11 +9,11 @@ import {
   type OnConnect,
   type OnNodesChange,
   type OnEdgesChange,
-} from '@xyflow/react';
-import '@xyflow/react/dist/style.css';
+} from "@xyflow/react";
+import "@xyflow/react/dist/style.css";
 
-import { NodeWrapper } from './NodeWrapper';
-import type { NodeData } from '../lib/workflow-transformer';
+import { NodeWrapper } from "../nodes/NodeWrapper";
+import type { NodeData } from "../../lib/workflow-transformer";
 
 const nodeTypes = {
   custom: NodeWrapper,

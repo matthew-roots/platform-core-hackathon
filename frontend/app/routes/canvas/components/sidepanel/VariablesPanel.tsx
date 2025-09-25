@@ -10,7 +10,7 @@ import {
   useFlowVariables,
   useCreateConfiguration,
   useUpsertSecretVariable,
-} from "../queries/variables";
+} from "../../../../queries/variables";
 
 const VariableIcon = () => (
   <div className="w-4 h-4 bg-blue-600 rounded flex items-center justify-center">
@@ -30,19 +30,23 @@ interface DragPosition {
 }
 
 interface VariablesPanelProps {
-  flowId?: string;
+  configurationId?: string;
   environmentId?: string; // Will be hardcoded for now
   onClose?: () => void;
+  onConfigurationCreated?: (configurationId: string) => void;
+  initialPosition?: DragPosition; // Allow parent to specify initial position
 }
 
 export function VariablesPanel({
-  flowId = "default-flow",
+  configurationId = "default-config",
   environmentId = "dev", // Hardcoded for now
   onClose,
+  onConfigurationCreated,
+  initialPosition = { x: 80, y: 250 }, // Position next to function icon button (moved down)
 }: VariablesPanelProps) {
   // API hooks
-  const { configurations, secrets, isLoading, error } = useFlowVariables({
-    flowId,
+  const { configuration, secrets, isLoading, error } = useFlowVariables({
+    configurationId,
     environmentId,
     includeSecrets: true,
   });
@@ -54,12 +58,12 @@ export function VariablesPanel({
     const key = prompt("Enter variable name:");
     const value = prompt("Enter variable value:");
 
-    if (key && value && flowId) {
+    if (key && value && configurationId) {
       createConfigMutation.mutate({
-        flowId,
+        configurationId,
         key,
         value,
-        description: `Local variable for ${flowId}`,
+        description: `Local variable for configuration ${configurationId}`,
       });
     }
   };
@@ -73,12 +77,12 @@ export function VariablesPanel({
         environmentId,
         key,
         value,
-        scope: flowId ? "flow" : "global",
-        flowId: flowId || undefined,
+        scope: "global", // Simplified since we don't have flowId context
       });
     }
   };
-  const [position, setPosition] = useState<DragPosition>({ x: 20, y: 100 });
+  // Use initial position from props, defaulting to right of the side toolbar
+  const [position, setPosition] = useState<DragPosition>(initialPosition);
   const [isDragging, setIsDragging] = useState(false);
   const [dragOffset, setDragOffset] = useState({ x: 0, y: 0 });
   const [searchQuery, setSearchQuery] = useState("");
@@ -130,7 +134,11 @@ export function VariablesPanel({
   }, [isDragging, handleMouseMove, handleMouseUp]);
 
   // Filter variables and secrets based on search
-  const filteredLocals = (configurations || []).filter(
+  // Extract local variables from configuration (assuming they're stored as key-value pairs)
+  const localVariables = configuration?.variables || configuration?.data || [];
+  const filteredLocals = (
+    Array.isArray(localVariables) ? localVariables : []
+  ).filter(
     (variable: any) =>
       (variable.key?.toLowerCase() || "").includes(searchQuery.toLowerCase()) ||
       (variable.value?.toLowerCase() || "").includes(
@@ -141,7 +149,7 @@ export function VariablesPanel({
       ),
   );
 
-  const filteredSecrets = (secrets || []).filter(
+  const filteredSecrets = (secrets?.data || secrets || []).filter(
     (secret: any) =>
       (secret.key?.toLowerCase() || "").includes(searchQuery.toLowerCase()) ||
       (secret.description?.toLowerCase() || "").includes(
@@ -159,6 +167,9 @@ export function VariablesPanel({
         left: position.x,
         top: position.y,
         cursor: isDragging ? "grabbing" : "auto",
+        // Ensure panel stays visible and doesn't go off-screen
+        maxWidth: "calc(100vw - 100px)",
+        maxHeight: "calc(100vh - 120px)",
       }}
       onMouseDown={handleMouseDown}
     >

@@ -1,38 +1,38 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
-  "title": "IGPT: Medical Records",
+  "title": "IGPT: Classification",
   "input": {
     "type": "object",
     "properties": {
-      "documents": { 
+      "documents": {
         "type": "string",
-        "title": "Medical Records",
-        "description": "Input medical records to analyze (PDF, DICOM, HL7, text files)"
+        "title": "Documents",
+        "description": "Input documents to process (PDF, images, text files)"
       },
-      "prompt": { 
+      "prompt": {
         "type": "string",
-        "title": "Extraction Prompt",
-        "description": "The prompt to use for medical record analysis and clinical data extraction"
+        "title": "Classification Prompt",
+        "description": "The prompt to use for FNOL data extraction and document classification"
       },
       "fields": {
         "type": "array",
         "title": "Fields to Extract",
-        "description": "Define the specific fields you want to extract from medical records",
+        "description": "Define the specific fields you want to extract from FNOL documents",
         "items": {
           "type": "object",
           "properties": {
-            "key": { 
+            "key": {
               "type": "string",
               "title": "Field Name"
             },
-            "description": { 
+            "description": {
               "type": "string",
-              "title": "Medical Description"
+              "title": "Description"
             },
-            "field_type": { 
+            "field_type": {
               "type": "string",
               "title": "Field Type",
-              "enum": ["string", "number", "boolean", "date", "diagnosis_code", "procedure_code", "measurement", "object", "array"]
+              "enum": ["string", "number", "boolean", "date"]
             }
           },
           "required": ["key", "description", "field_type"]

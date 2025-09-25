@@ -1,7 +1,6 @@
-import React from "react";
 import { Handle, Position } from "@xyflow/react";
-import { getNodeDefinition } from "../lib/nodeRegistry";
-import type { NodeData } from "../lib/workflow-transformer";
+import { getNodeDefinition } from "../../lib/nodeRegistry";
+import type { NodeData } from "../../lib/workflow-transformer";
 
 interface CustomNodeProps {
   id: string;

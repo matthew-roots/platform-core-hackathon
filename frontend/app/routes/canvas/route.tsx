@@ -1,5 +1,5 @@
-import React from 'react';
-import { WorkflowEditor } from './components/WorkflowEditor';
+import React from "react";
+import { WorkflowEditor } from "./components/canvas/WorkflowEditor";
 
 export function loader() {
   return null;
