@@ -27,28 +27,28 @@ async function seedData() {
   console.log('Starting database seeding...');
 
   try {
-    // Create a test tenant first
-    const tenantId = faker.string.uuid();
+    // Create a test organization first
+    const organizationId = faker.string.uuid();
     const systemUserId = faker.string.uuid();
-    const tenant = await prisma.tenant.upsert({
-      where: { id: tenantId },
+    const organization = await prisma.organization.upsert({
+      where: { id: organizationId },
       update: {},
       create: {
-        id: tenantId,
-        name: "Test Tenant",
+        id: organizationId,
+        name: "Test Organization",
         createdAt: new Date(),
         updatedAt: new Date(),
         createdBy: systemUserId,
         updatedBy: systemUserId,
       },
     });
-    console.log(`✓ Created/updated tenant: ${tenant.name} (${tenant.id})`);
+    console.log(`✓ Created/updated organization: ${organization.name} (${organization.id})`);
 
     // Create a project first
     const project = await prisma.project.create({
       data: {
         id: faker.string.uuid(),
-        tenantId: tenant.id,
+        organizationId: organization.id,
         name: "Test Project",
         createdAt: faker.date.past(),
         createdBy: systemUserId,
@@ -60,26 +60,26 @@ async function seedData() {
 
     // Create a flow
     const flowId = faker.string.uuid();
-    const flow = await prisma.flows.create({
+    const flow = await prisma.flow.create({
       data: {
         id: flowId,
-        tenant_id: tenant.id,
-        project_id: project.id,
+        organizationId: organization.id,
+        projectId: project.id,
         name: "Test Document Processing Flow",
         description: "A test flow for processing documents and extracting fields",
         version: "1.0.0",
         status: "active",
-        definition: {
+        specification: {
           steps: [
             { name: "document_extraction", type: "activity", config: {} },
             { name: "field_validation", type: "activity", config: {} },
             { name: "data_transformation", type: "activity", config: {} },
           ],
         },
-        created_at: faker.date.past(),
-        created_by: systemUserId,
-        updated_at: faker.date.recent(),
-        updated_by: systemUserId,
+        createdAt: faker.date.past(),
+        createdBy: systemUserId,
+        updatedAt: faker.date.recent(),
+        updatedBy: systemUserId,
       },
     });
 
@@ -87,7 +87,7 @@ async function seedData() {
     const flowExecution = await prisma.flowExecution.create({
       data: {
         id: faker.string.uuid(),
-        tenantId: tenant.id,
+        organizationId: organization.id,
         flowId: flowId,
         status: "completed",
         startedAt: faker.date.past(),
@@ -119,7 +119,7 @@ async function seedData() {
         data: {
           id: faker.string.uuid(),
           flowExecutionId: flowExecution.id,
-          tenantId: tenant.id,
+          organizationId: organization.id,
           step_name: faker.helpers.arrayElement(['document_extraction', 'field_validation', 'data_transformation']),
           step_type: faker.helpers.arrayElement(['activity', 'decision', 'integration']),
           status: "completed",
@@ -145,7 +145,7 @@ async function seedData() {
       const item = await prisma.item.create({
         data: {
           id: faker.string.uuid(),
-          tenantId: tenant.id,
+          organizationId: organization.id,
           flowExecutionId: flowExecution.id,
           stepExecutionId: faker.helpers.arrayElement([...stepExecutions, null])?.id || null,
           externalId: `${itemType}-${faker.string.alphanumeric(8)}`,
@@ -183,7 +183,7 @@ async function seedData() {
           data: {
             id: faker.string.uuid(),
             itemId: item.id,
-            tenantId: tenant.id,
+            organizationId: organization.id,
             flowExecutionId: flowExecution.id,
             stepExecutionId: faker.helpers.arrayElement([...stepExecutions, null])?.id || null,
             externalId: `doc-${item.externalId}-${j}`,
@@ -195,7 +195,7 @@ async function seedData() {
               text: 'text/plain',
             }[docType],
             size: BigInt(faker.number.int({ min: 1024, max: 5242880 })),
-            storageUri: `blob://${tenant.id}/${item.id}/doc-${j}.${docType}`,
+            storageUri: `blob://${organization.id}/${item.id}/doc-${j}.${docType}`,
             content: docType === 'text' ? faker.lorem.paragraphs(2) : null,
             status: 'completed',
             pageCount: docType === 'pdf' ? faker.number.int({ min: 1, max: 10 }) : docType === 'image' ? 1 : null,
@@ -262,7 +262,7 @@ async function seedData() {
             id: faker.string.uuid(),
             documentId: document.id,
             itemId: document.itemId,
-            tenantId: tenant.id,
+            organizationId: organization.id,
             key: fieldKey,
             type: fieldType,
             value,
@@ -321,7 +321,7 @@ async function seedData() {
     const createdApiKey = await prisma.apiKey.create({
       data: {
         id: faker.string.uuid(),
-        tenantId: tenant.id,
+        organizationId: organization.id,
         apiKeyPrefix,
         apiKeyHash,
         projectIds: [project.id],
@@ -335,7 +335,7 @@ async function seedData() {
     await prisma.apiKeyPermission.createMany({
       data: permissions.map((permission) => ({
         apiKeyId: createdApiKey.id,
-        tenantId: tenant.id,
+        organizationId: organization.id,
         permissionId: permission.id,
         createdAt: new Date(),
         createdBy: systemUserId,
@@ -343,7 +343,7 @@ async function seedData() {
     });
 
     console.log(`✓ Seeding completed successfully!`);
-    console.log(`  Tenant: ${tenant.id}`);
+    console.log(`  Organization: ${organization.id}`);
     console.log(`  Project: ${project.id}`);
     console.log(`  Items: ${items.length}`);
     console.log(`  Documents: ${documents.length}`);

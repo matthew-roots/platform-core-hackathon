@@ -426,18 +426,7 @@ model ItemReview {
   @@schema("item")
 }
 
-model ItemTag {
-  id             String   @default(uuid(7)) @db.Uuid
-  organizationId String   @map("organization_id") @db.Uuid
-  itemId         String   @map("item_id") @db.Uuid
-  value          String   @db.VarChar(255)
-  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt      DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
-
-  organization Organization @relation(fields: [organizationId], references: [id])
-  item         Item         @relation(fields: [organizationId, itemId], references: [organizationId, id], onDelete: Cascade)
-
-  model FieldExtraction {
+model FieldExtraction {
   id                 String         @id @default(uuid()) @db.Uuid
   itemReviewId       String         @map("item_review_id") @db.Uuid
   currentVersionId   String?        @unique @map("current_version_id") @db.Uuid
@@ -484,32 +473,19 @@ model FieldVersion {
   @@schema("workflow")
 }
 
-model Document {
-  id               String            @id @default(uuid(7)) @db.Uuid
-  workspaceId      String            @map("workspace_id") @db.Uuid
-  name             String
-  description      String?
-  currentVersionId String?           @unique @map("current_version_id") @db.Uuid
-  createdAt        DateTime          @default(now()) @map("created_at")
-  workspace        Workspace         @relation(fields: [workspaceId], references: [id])
-  currentVersion   DocumentVersion?  @relation("CurrentVersion", fields: [currentVersionId], references: [id])
-  versions         DocumentVersion[] @relation("DocumentVersions")
-
-  @@map("document")
-  @@schema("workflow")
-}
-
 model DocumentVersion {
-  id               String    @id @default(uuid(7)) @db.Uuid
-  documentId       String    @map("document_id") @db.Uuid
-  versionNumber    Int       @map("version_number")
-  sourceArtifactId String?   @map("source_artifact_id") @db.Uuid
-  metadata         Json?
-  createdAt        DateTime  @default(now()) @map("created_at")
-  document         Document  @relation("DocumentVersions", fields: [documentId], references: [id])
-  currentDocument  Document? @relation("CurrentVersion")
-  items            Item[]
+  id                     String    @id @default(uuid(7)) @db.Uuid
+  documentId             String    @map("document_id") @db.Uuid
+  versionNumber          Int       @map("version_number")
+  sourceArtifactId       String?   @map("source_artifact_id") @db.Uuid
+  metadata               Json?
+  createdAt              DateTime  @default(now()) @map("created_at")
+  document               Document  @relation("DocumentVersions", fields: [documentId], references: [id])
+  currentDocument        Document? @relation("CurrentVersion", fields: [documentOrganizationId, documentId], references: [organizationId, id], map: "document_version_current_fkey")
+  items                  Item[]
+  documentOrganizationId String?   @db.Uuid
 
+  @@unique([documentOrganizationId, documentId])
   @@map("document_version")
   @@schema("workflow")
 }
@@ -723,7 +699,7 @@ model log_metrics {
 }
 
 model File {
-  id             String @id @default(uuid(7)) @db.Uuid
+  id             String @default(uuid(7)) @db.Uuid
   organizationId String @map("organization_id") @db.Uuid
   workspaceId    String @map("workspace_id") @db.Uuid
 
@@ -751,6 +727,7 @@ model File {
   ItemReview ItemReview[]
 
   @@id(name: "fileId", [organizationId, id])
+  @@unique([id])
   @@index([workspaceId])
   @@index([organizationId])
   @@index([category])
@@ -865,14 +842,19 @@ model Document {
   processedAt DateTime? @map("processed_at") @db.Timestamptz(6)
 
   // Relations
-  item          Item           @relation(fields: [organizationId, itemId], references: [organizationId, id], onDelete: Cascade)
-  organization  Organization   @relation(fields: [organizationId], references: [id])
-  flowExecution FlowExecution  @relation(fields: [organizationId, flowExecutionId], references: [organizationId, id], onDelete: Cascade)
-  stepExecution StepExecution? @relation(fields: [organizationId, stepExecutionId], references: [organizationId, id])
-  fields        Field[]
-  artifacts     Artifact[]
+  item            Item              @relation(fields: [organizationId, itemId], references: [organizationId, id], onDelete: Cascade)
+  organization    Organization      @relation(fields: [organizationId], references: [id])
+  flowExecution   FlowExecution     @relation(fields: [organizationId, flowExecutionId], references: [organizationId, id], onDelete: Cascade)
+  stepExecution   StepExecution?    @relation(fields: [organizationId, stepExecutionId], references: [organizationId, id])
+  fields          Field[]
+  artifacts       Artifact[]
+  DocumentVersion DocumentVersion[] @relation("DocumentVersions")
+  currentVersion  DocumentVersion?  @relation("CurrentVersion")
+  Workspace       Workspace?        @relation(fields: [workspaceId], references: [id])
+  workspaceId     String?           @db.Uuid
 
   @@id(name: "documentId", [organizationId, id])
+  @@unique([id])
   @@unique([itemId, externalId], name: "document_item_external_unique")
   @@index([itemId, type])
   @@index([organizationId, status])
@@ -1308,6 +1290,7 @@ model Flow {
   @@unique([organizationId, name, version, deletedAt])
   @@index([organizationId, projectId])
   @@map("flows")
+  @@schema("workflow")
 }
 
 enum EventSource {

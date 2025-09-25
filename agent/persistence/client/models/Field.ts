@@ -39,7 +39,7 @@ export type FieldMinAggregateOutputType = {
   id: string | null
   documentId: string | null
   itemId: string | null
-  tenantId: string | null
+  organizationId: string | null
   key: string | null
   type: string | null
   confidence: number | null
@@ -56,7 +56,7 @@ export type FieldMaxAggregateOutputType = {
   id: string | null
   documentId: string | null
   itemId: string | null
-  tenantId: string | null
+  organizationId: string | null
   key: string | null
   type: string | null
   confidence: number | null
@@ -73,7 +73,7 @@ export type FieldCountAggregateOutputType = {
   id: number
   documentId: number
   itemId: number
-  tenantId: number
+  organizationId: number
   key: number
   type: number
   value: number
@@ -104,7 +104,7 @@ export type FieldMinAggregateInputType = {
   id?: true
   documentId?: true
   itemId?: true
-  tenantId?: true
+  organizationId?: true
   key?: true
   type?: true
   confidence?: true
@@ -121,7 +121,7 @@ export type FieldMaxAggregateInputType = {
   id?: true
   documentId?: true
   itemId?: true
-  tenantId?: true
+  organizationId?: true
   key?: true
   type?: true
   confidence?: true
@@ -138,7 +138,7 @@ export type FieldCountAggregateInputType = {
   id?: true
   documentId?: true
   itemId?: true
-  tenantId?: true
+  organizationId?: true
   key?: true
   type?: true
   value?: true
@@ -244,7 +244,7 @@ export type FieldGroupByOutputType = {
   id: string
   documentId: string
   itemId: string
-  tenantId: string
+  organizationId: string
   key: string
   type: string
   value: runtime.JsonValue
@@ -286,7 +286,7 @@ export type FieldWhereInput = {
   id?: Prisma.UuidFilter<"Field"> | string
   documentId?: Prisma.UuidFilter<"Field"> | string
   itemId?: Prisma.UuidFilter<"Field"> | string
-  tenantId?: Prisma.UuidFilter<"Field"> | string
+  organizationId?: Prisma.UuidFilter<"Field"> | string
   key?: Prisma.StringFilter<"Field"> | string
   type?: Prisma.StringFilter<"Field"> | string
   value?: Prisma.JsonFilter<"Field">
@@ -300,14 +300,14 @@ export type FieldWhereInput = {
   extractedAt?: Prisma.DateTimeNullableFilter<"Field"> | Date | string | null
   validatedAt?: Prisma.DateTimeNullableFilter<"Field"> | Date | string | null
   document?: Prisma.XOR<Prisma.DocumentScalarRelationFilter, Prisma.DocumentWhereInput>
-  tenant?: Prisma.XOR<Prisma.TenantScalarRelationFilter, Prisma.TenantWhereInput>
+  organization?: Prisma.XOR<Prisma.OrganizationScalarRelationFilter, Prisma.OrganizationWhereInput>
 }
 
 export type FieldOrderByWithRelationInput = {
   id?: Prisma.SortOrder
   documentId?: Prisma.SortOrder
   itemId?: Prisma.SortOrder
-  tenantId?: Prisma.SortOrder
+  organizationId?: Prisma.SortOrder
   key?: Prisma.SortOrder
   type?: Prisma.SortOrder
   value?: Prisma.SortOrder
@@ -321,18 +321,19 @@ export type FieldOrderByWithRelationInput = {
   extractedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   validatedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   document?: Prisma.DocumentOrderByWithRelationInput
-  tenant?: Prisma.TenantOrderByWithRelationInput
+  organization?: Prisma.OrganizationOrderByWithRelationInput
 }
 
 export type FieldWhereUniqueInput = Prisma.AtLeast<{
-  id?: string
   field_document_key_unique?: Prisma.FieldField_document_key_uniqueCompoundUniqueInput
+  fieldId?: Prisma.FieldFieldIdCompoundUniqueInput
   AND?: Prisma.FieldWhereInput | Prisma.FieldWhereInput[]
   OR?: Prisma.FieldWhereInput[]
   NOT?: Prisma.FieldWhereInput | Prisma.FieldWhereInput[]
+  id?: Prisma.UuidFilter<"Field"> | string
   documentId?: Prisma.UuidFilter<"Field"> | string
   itemId?: Prisma.UuidFilter<"Field"> | string
-  tenantId?: Prisma.UuidFilter<"Field"> | string
+  organizationId?: Prisma.UuidFilter<"Field"> | string
   key?: Prisma.StringFilter<"Field"> | string
   type?: Prisma.StringFilter<"Field"> | string
   value?: Prisma.JsonFilter<"Field">
@@ -346,14 +347,14 @@ export type FieldWhereUniqueInput = Prisma.AtLeast<{
   extractedAt?: Prisma.DateTimeNullableFilter<"Field"> | Date | string | null
   validatedAt?: Prisma.DateTimeNullableFilter<"Field"> | Date | string | null
   document?: Prisma.XOR<Prisma.DocumentScalarRelationFilter, Prisma.DocumentWhereInput>
-  tenant?: Prisma.XOR<Prisma.TenantScalarRelationFilter, Prisma.TenantWhereInput>
-}, "id" | "field_document_key_unique">
+  organization?: Prisma.XOR<Prisma.OrganizationScalarRelationFilter, Prisma.OrganizationWhereInput>
+}, "fieldId" | "field_document_key_unique">
 
 export type FieldOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
   documentId?: Prisma.SortOrder
   itemId?: Prisma.SortOrder
-  tenantId?: Prisma.SortOrder
+  organizationId?: Prisma.SortOrder
   key?: Prisma.SortOrder
   type?: Prisma.SortOrder
   value?: Prisma.SortOrder
@@ -380,7 +381,7 @@ export type FieldScalarWhereWithAggregatesInput = {
   id?: Prisma.UuidWithAggregatesFilter<"Field"> | string
   documentId?: Prisma.UuidWithAggregatesFilter<"Field"> | string
   itemId?: Prisma.UuidWithAggregatesFilter<"Field"> | string
-  tenantId?: Prisma.UuidWithAggregatesFilter<"Field"> | string
+  organizationId?: Prisma.UuidWithAggregatesFilter<"Field"> | string
   key?: Prisma.StringWithAggregatesFilter<"Field"> | string
   type?: Prisma.StringWithAggregatesFilter<"Field"> | string
   value?: Prisma.JsonWithAggregatesFilter<"Field">
@@ -411,14 +412,14 @@ export type FieldCreateInput = {
   extractedAt?: Date | string | null
   validatedAt?: Date | string | null
   document: Prisma.DocumentCreateNestedOneWithoutFieldsInput
-  tenant: Prisma.TenantCreateNestedOneWithoutFieldsInput
+  organization: Prisma.OrganizationCreateNestedOneWithoutFieldsInput
 }
 
 export type FieldUncheckedCreateInput = {
   id?: string
   documentId: string
   itemId: string
-  tenantId: string
+  organizationId: string
   key: string
   type: string
   value: Prisma.JsonNullValueInput | runtime.InputJsonValue
@@ -449,14 +450,14 @@ export type FieldUpdateInput = {
   extractedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   validatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   document?: Prisma.DocumentUpdateOneRequiredWithoutFieldsNestedInput
-  tenant?: Prisma.TenantUpdateOneRequiredWithoutFieldsNestedInput
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutFieldsNestedInput
 }
 
 export type FieldUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   documentId?: Prisma.StringFieldUpdateOperationsInput | string
   itemId?: Prisma.StringFieldUpdateOperationsInput | string
-  tenantId?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
   key?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.StringFieldUpdateOperationsInput | string
   value?: Prisma.JsonNullValueInput | runtime.InputJsonValue
@@ -475,7 +476,7 @@ export type FieldCreateManyInput = {
   id?: string
   documentId: string
   itemId: string
-  tenantId: string
+  organizationId: string
   key: string
   type: string
   value: Prisma.JsonNullValueInput | runtime.InputJsonValue
@@ -511,7 +512,7 @@ export type FieldUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   documentId?: Prisma.StringFieldUpdateOperationsInput | string
   itemId?: Prisma.StringFieldUpdateOperationsInput | string
-  tenantId?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
   key?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.StringFieldUpdateOperationsInput | string
   value?: Prisma.JsonNullValueInput | runtime.InputJsonValue
@@ -541,11 +542,16 @@ export type FieldField_document_key_uniqueCompoundUniqueInput = {
   key: string
 }
 
+export type FieldFieldIdCompoundUniqueInput = {
+  organizationId: string
+  id: string
+}
+
 export type FieldCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   documentId?: Prisma.SortOrder
   itemId?: Prisma.SortOrder
-  tenantId?: Prisma.SortOrder
+  organizationId?: Prisma.SortOrder
   key?: Prisma.SortOrder
   type?: Prisma.SortOrder
   value?: Prisma.SortOrder
@@ -569,7 +575,7 @@ export type FieldMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
   documentId?: Prisma.SortOrder
   itemId?: Prisma.SortOrder
-  tenantId?: Prisma.SortOrder
+  organizationId?: Prisma.SortOrder
   key?: Prisma.SortOrder
   type?: Prisma.SortOrder
   confidence?: Prisma.SortOrder
@@ -586,7 +592,7 @@ export type FieldMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
   documentId?: Prisma.SortOrder
   itemId?: Prisma.SortOrder
-  tenantId?: Prisma.SortOrder
+  organizationId?: Prisma.SortOrder
   key?: Prisma.SortOrder
   type?: Prisma.SortOrder
   confidence?: Prisma.SortOrder
@@ -604,45 +610,45 @@ export type FieldSumOrderByAggregateInput = {
   pageNumber?: Prisma.SortOrder
 }
 
-export type FieldCreateNestedManyWithoutTenantInput = {
-  create?: Prisma.XOR<Prisma.FieldCreateWithoutTenantInput, Prisma.FieldUncheckedCreateWithoutTenantInput> | Prisma.FieldCreateWithoutTenantInput[] | Prisma.FieldUncheckedCreateWithoutTenantInput[]
-  connectOrCreate?: Prisma.FieldCreateOrConnectWithoutTenantInput | Prisma.FieldCreateOrConnectWithoutTenantInput[]
-  createMany?: Prisma.FieldCreateManyTenantInputEnvelope
+export type FieldCreateNestedManyWithoutOrganizationInput = {
+  create?: Prisma.XOR<Prisma.FieldCreateWithoutOrganizationInput, Prisma.FieldUncheckedCreateWithoutOrganizationInput> | Prisma.FieldCreateWithoutOrganizationInput[] | Prisma.FieldUncheckedCreateWithoutOrganizationInput[]
+  connectOrCreate?: Prisma.FieldCreateOrConnectWithoutOrganizationInput | Prisma.FieldCreateOrConnectWithoutOrganizationInput[]
+  createMany?: Prisma.FieldCreateManyOrganizationInputEnvelope
   connect?: Prisma.FieldWhereUniqueInput | Prisma.FieldWhereUniqueInput[]
 }
 
-export type FieldUncheckedCreateNestedManyWithoutTenantInput = {
-  create?: Prisma.XOR<Prisma.FieldCreateWithoutTenantInput, Prisma.FieldUncheckedCreateWithoutTenantInput> | Prisma.FieldCreateWithoutTenantInput[] | Prisma.FieldUncheckedCreateWithoutTenantInput[]
-  connectOrCreate?: Prisma.FieldCreateOrConnectWithoutTenantInput | Prisma.FieldCreateOrConnectWithoutTenantInput[]
-  createMany?: Prisma.FieldCreateManyTenantInputEnvelope
+export type FieldUncheckedCreateNestedManyWithoutOrganizationInput = {
+  create?: Prisma.XOR<Prisma.FieldCreateWithoutOrganizationInput, Prisma.FieldUncheckedCreateWithoutOrganizationInput> | Prisma.FieldCreateWithoutOrganizationInput[] | Prisma.FieldUncheckedCreateWithoutOrganizationInput[]
+  connectOrCreate?: Prisma.FieldCreateOrConnectWithoutOrganizationInput | Prisma.FieldCreateOrConnectWithoutOrganizationInput[]
+  createMany?: Prisma.FieldCreateManyOrganizationInputEnvelope
   connect?: Prisma.FieldWhereUniqueInput | Prisma.FieldWhereUniqueInput[]
 }
 
-export type FieldUpdateManyWithoutTenantNestedInput = {
-  create?: Prisma.XOR<Prisma.FieldCreateWithoutTenantInput, Prisma.FieldUncheckedCreateWithoutTenantInput> | Prisma.FieldCreateWithoutTenantInput[] | Prisma.FieldUncheckedCreateWithoutTenantInput[]
-  connectOrCreate?: Prisma.FieldCreateOrConnectWithoutTenantInput | Prisma.FieldCreateOrConnectWithoutTenantInput[]
-  upsert?: Prisma.FieldUpsertWithWhereUniqueWithoutTenantInput | Prisma.FieldUpsertWithWhereUniqueWithoutTenantInput[]
-  createMany?: Prisma.FieldCreateManyTenantInputEnvelope
+export type FieldUpdateManyWithoutOrganizationNestedInput = {
+  create?: Prisma.XOR<Prisma.FieldCreateWithoutOrganizationInput, Prisma.FieldUncheckedCreateWithoutOrganizationInput> | Prisma.FieldCreateWithoutOrganizationInput[] | Prisma.FieldUncheckedCreateWithoutOrganizationInput[]
+  connectOrCreate?: Prisma.FieldCreateOrConnectWithoutOrganizationInput | Prisma.FieldCreateOrConnectWithoutOrganizationInput[]
+  upsert?: Prisma.FieldUpsertWithWhereUniqueWithoutOrganizationInput | Prisma.FieldUpsertWithWhereUniqueWithoutOrganizationInput[]
+  createMany?: Prisma.FieldCreateManyOrganizationInputEnvelope
   set?: Prisma.FieldWhereUniqueInput | Prisma.FieldWhereUniqueInput[]
   disconnect?: Prisma.FieldWhereUniqueInput | Prisma.FieldWhereUniqueInput[]
   delete?: Prisma.FieldWhereUniqueInput | Prisma.FieldWhereUniqueInput[]
   connect?: Prisma.FieldWhereUniqueInput | Prisma.FieldWhereUniqueInput[]
-  update?: Prisma.FieldUpdateWithWhereUniqueWithoutTenantInput | Prisma.FieldUpdateWithWhereUniqueWithoutTenantInput[]
-  updateMany?: Prisma.FieldUpdateManyWithWhereWithoutTenantInput | Prisma.FieldUpdateManyWithWhereWithoutTenantInput[]
+  update?: Prisma.FieldUpdateWithWhereUniqueWithoutOrganizationInput | Prisma.FieldUpdateWithWhereUniqueWithoutOrganizationInput[]
+  updateMany?: Prisma.FieldUpdateManyWithWhereWithoutOrganizationInput | Prisma.FieldUpdateManyWithWhereWithoutOrganizationInput[]
   deleteMany?: Prisma.FieldScalarWhereInput | Prisma.FieldScalarWhereInput[]
 }
 
-export type FieldUncheckedUpdateManyWithoutTenantNestedInput = {
-  create?: Prisma.XOR<Prisma.FieldCreateWithoutTenantInput, Prisma.FieldUncheckedCreateWithoutTenantInput> | Prisma.FieldCreateWithoutTenantInput[] | Prisma.FieldUncheckedCreateWithoutTenantInput[]
-  connectOrCreate?: Prisma.FieldCreateOrConnectWithoutTenantInput | Prisma.FieldCreateOrConnectWithoutTenantInput[]
-  upsert?: Prisma.FieldUpsertWithWhereUniqueWithoutTenantInput | Prisma.FieldUpsertWithWhereUniqueWithoutTenantInput[]
-  createMany?: Prisma.FieldCreateManyTenantInputEnvelope
+export type FieldUncheckedUpdateManyWithoutOrganizationNestedInput = {
+  create?: Prisma.XOR<Prisma.FieldCreateWithoutOrganizationInput, Prisma.FieldUncheckedCreateWithoutOrganizationInput> | Prisma.FieldCreateWithoutOrganizationInput[] | Prisma.FieldUncheckedCreateWithoutOrganizationInput[]
+  connectOrCreate?: Prisma.FieldCreateOrConnectWithoutOrganizationInput | Prisma.FieldCreateOrConnectWithoutOrganizationInput[]
+  upsert?: Prisma.FieldUpsertWithWhereUniqueWithoutOrganizationInput | Prisma.FieldUpsertWithWhereUniqueWithoutOrganizationInput[]
+  createMany?: Prisma.FieldCreateManyOrganizationInputEnvelope
   set?: Prisma.FieldWhereUniqueInput | Prisma.FieldWhereUniqueInput[]
   disconnect?: Prisma.FieldWhereUniqueInput | Prisma.FieldWhereUniqueInput[]
   delete?: Prisma.FieldWhereUniqueInput | Prisma.FieldWhereUniqueInput[]
   connect?: Prisma.FieldWhereUniqueInput | Prisma.FieldWhereUniqueInput[]
-  update?: Prisma.FieldUpdateWithWhereUniqueWithoutTenantInput | Prisma.FieldUpdateWithWhereUniqueWithoutTenantInput[]
-  updateMany?: Prisma.FieldUpdateManyWithWhereWithoutTenantInput | Prisma.FieldUpdateManyWithWhereWithoutTenantInput[]
+  update?: Prisma.FieldUpdateWithWhereUniqueWithoutOrganizationInput | Prisma.FieldUpdateWithWhereUniqueWithoutOrganizationInput[]
+  updateMany?: Prisma.FieldUpdateManyWithWhereWithoutOrganizationInput | Prisma.FieldUpdateManyWithWhereWithoutOrganizationInput[]
   deleteMany?: Prisma.FieldScalarWhereInput | Prisma.FieldScalarWhereInput[]
 }
 
@@ -688,7 +694,7 @@ export type FieldUncheckedUpdateManyWithoutDocumentNestedInput = {
   deleteMany?: Prisma.FieldScalarWhereInput | Prisma.FieldScalarWhereInput[]
 }
 
-export type FieldCreateWithoutTenantInput = {
+export type FieldCreateWithoutOrganizationInput = {
   id?: string
   itemId: string
   key: string
@@ -706,7 +712,7 @@ export type FieldCreateWithoutTenantInput = {
   document: Prisma.DocumentCreateNestedOneWithoutFieldsInput
 }
 
-export type FieldUncheckedCreateWithoutTenantInput = {
+export type FieldUncheckedCreateWithoutOrganizationInput = {
   id?: string
   documentId: string
   itemId: string
@@ -724,30 +730,30 @@ export type FieldUncheckedCreateWithoutTenantInput = {
   validatedAt?: Date | string | null
 }
 
-export type FieldCreateOrConnectWithoutTenantInput = {
+export type FieldCreateOrConnectWithoutOrganizationInput = {
   where: Prisma.FieldWhereUniqueInput
-  create: Prisma.XOR<Prisma.FieldCreateWithoutTenantInput, Prisma.FieldUncheckedCreateWithoutTenantInput>
+  create: Prisma.XOR<Prisma.FieldCreateWithoutOrganizationInput, Prisma.FieldUncheckedCreateWithoutOrganizationInput>
 }
 
-export type FieldCreateManyTenantInputEnvelope = {
-  data: Prisma.FieldCreateManyTenantInput | Prisma.FieldCreateManyTenantInput[]
+export type FieldCreateManyOrganizationInputEnvelope = {
+  data: Prisma.FieldCreateManyOrganizationInput | Prisma.FieldCreateManyOrganizationInput[]
   skipDuplicates?: boolean
 }
 
-export type FieldUpsertWithWhereUniqueWithoutTenantInput = {
+export type FieldUpsertWithWhereUniqueWithoutOrganizationInput = {
   where: Prisma.FieldWhereUniqueInput
-  update: Prisma.XOR<Prisma.FieldUpdateWithoutTenantInput, Prisma.FieldUncheckedUpdateWithoutTenantInput>
-  create: Prisma.XOR<Prisma.FieldCreateWithoutTenantInput, Prisma.FieldUncheckedCreateWithoutTenantInput>
+  update: Prisma.XOR<Prisma.FieldUpdateWithoutOrganizationInput, Prisma.FieldUncheckedUpdateWithoutOrganizationInput>
+  create: Prisma.XOR<Prisma.FieldCreateWithoutOrganizationInput, Prisma.FieldUncheckedCreateWithoutOrganizationInput>
 }
 
-export type FieldUpdateWithWhereUniqueWithoutTenantInput = {
+export type FieldUpdateWithWhereUniqueWithoutOrganizationInput = {
   where: Prisma.FieldWhereUniqueInput
-  data: Prisma.XOR<Prisma.FieldUpdateWithoutTenantInput, Prisma.FieldUncheckedUpdateWithoutTenantInput>
+  data: Prisma.XOR<Prisma.FieldUpdateWithoutOrganizationInput, Prisma.FieldUncheckedUpdateWithoutOrganizationInput>
 }
 
-export type FieldUpdateManyWithWhereWithoutTenantInput = {
+export type FieldUpdateManyWithWhereWithoutOrganizationInput = {
   where: Prisma.FieldScalarWhereInput
-  data: Prisma.XOR<Prisma.FieldUpdateManyMutationInput, Prisma.FieldUncheckedUpdateManyWithoutTenantInput>
+  data: Prisma.XOR<Prisma.FieldUpdateManyMutationInput, Prisma.FieldUncheckedUpdateManyWithoutOrganizationInput>
 }
 
 export type FieldScalarWhereInput = {
@@ -757,7 +763,7 @@ export type FieldScalarWhereInput = {
   id?: Prisma.UuidFilter<"Field"> | string
   documentId?: Prisma.UuidFilter<"Field"> | string
   itemId?: Prisma.UuidFilter<"Field"> | string
-  tenantId?: Prisma.UuidFilter<"Field"> | string
+  organizationId?: Prisma.UuidFilter<"Field"> | string
   key?: Prisma.StringFilter<"Field"> | string
   type?: Prisma.StringFilter<"Field"> | string
   value?: Prisma.JsonFilter<"Field">
@@ -787,13 +793,12 @@ export type FieldCreateWithoutDocumentInput = {
   updatedAt?: Date | string
   extractedAt?: Date | string | null
   validatedAt?: Date | string | null
-  tenant: Prisma.TenantCreateNestedOneWithoutFieldsInput
+  organization: Prisma.OrganizationCreateNestedOneWithoutFieldsInput
 }
 
 export type FieldUncheckedCreateWithoutDocumentInput = {
   id?: string
   itemId: string
-  tenantId: string
   key: string
   type: string
   value: Prisma.JsonNullValueInput | runtime.InputJsonValue
@@ -834,7 +839,7 @@ export type FieldUpdateManyWithWhereWithoutDocumentInput = {
   data: Prisma.XOR<Prisma.FieldUpdateManyMutationInput, Prisma.FieldUncheckedUpdateManyWithoutDocumentInput>
 }
 
-export type FieldCreateManyTenantInput = {
+export type FieldCreateManyOrganizationInput = {
   id?: string
   documentId: string
   itemId: string
@@ -852,7 +857,7 @@ export type FieldCreateManyTenantInput = {
   validatedAt?: Date | string | null
 }
 
-export type FieldUpdateWithoutTenantInput = {
+export type FieldUpdateWithoutOrganizationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   itemId?: Prisma.StringFieldUpdateOperationsInput | string
   key?: Prisma.StringFieldUpdateOperationsInput | string
@@ -870,7 +875,7 @@ export type FieldUpdateWithoutTenantInput = {
   document?: Prisma.DocumentUpdateOneRequiredWithoutFieldsNestedInput
 }
 
-export type FieldUncheckedUpdateWithoutTenantInput = {
+export type FieldUncheckedUpdateWithoutOrganizationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   documentId?: Prisma.StringFieldUpdateOperationsInput | string
   itemId?: Prisma.StringFieldUpdateOperationsInput | string
@@ -888,7 +893,7 @@ export type FieldUncheckedUpdateWithoutTenantInput = {
   validatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
-export type FieldUncheckedUpdateManyWithoutTenantInput = {
+export type FieldUncheckedUpdateManyWithoutOrganizationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   documentId?: Prisma.StringFieldUpdateOperationsInput | string
   itemId?: Prisma.StringFieldUpdateOperationsInput | string
@@ -909,7 +914,6 @@ export type FieldUncheckedUpdateManyWithoutTenantInput = {
 export type FieldCreateManyDocumentInput = {
   id?: string
   itemId: string
-  tenantId: string
   key: string
   type: string
   value: Prisma.JsonNullValueInput | runtime.InputJsonValue
@@ -939,13 +943,12 @@ export type FieldUpdateWithoutDocumentInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   extractedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   validatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  tenant?: Prisma.TenantUpdateOneRequiredWithoutFieldsNestedInput
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutFieldsNestedInput
 }
 
 export type FieldUncheckedUpdateWithoutDocumentInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   itemId?: Prisma.StringFieldUpdateOperationsInput | string
-  tenantId?: Prisma.StringFieldUpdateOperationsInput | string
   key?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.StringFieldUpdateOperationsInput | string
   value?: Prisma.JsonNullValueInput | runtime.InputJsonValue
@@ -963,7 +966,6 @@ export type FieldUncheckedUpdateWithoutDocumentInput = {
 export type FieldUncheckedUpdateManyWithoutDocumentInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   itemId?: Prisma.StringFieldUpdateOperationsInput | string
-  tenantId?: Prisma.StringFieldUpdateOperationsInput | string
   key?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.StringFieldUpdateOperationsInput | string
   value?: Prisma.JsonNullValueInput | runtime.InputJsonValue
@@ -984,7 +986,7 @@ export type FieldSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   id?: boolean
   documentId?: boolean
   itemId?: boolean
-  tenantId?: boolean
+  organizationId?: boolean
   key?: boolean
   type?: boolean
   value?: boolean
@@ -998,14 +1000,14 @@ export type FieldSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   extractedAt?: boolean
   validatedAt?: boolean
   document?: boolean | Prisma.DocumentDefaultArgs<ExtArgs>
-  tenant?: boolean | Prisma.TenantDefaultArgs<ExtArgs>
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["field"]>
 
 export type FieldSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   documentId?: boolean
   itemId?: boolean
-  tenantId?: boolean
+  organizationId?: boolean
   key?: boolean
   type?: boolean
   value?: boolean
@@ -1019,14 +1021,14 @@ export type FieldSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensi
   extractedAt?: boolean
   validatedAt?: boolean
   document?: boolean | Prisma.DocumentDefaultArgs<ExtArgs>
-  tenant?: boolean | Prisma.TenantDefaultArgs<ExtArgs>
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["field"]>
 
 export type FieldSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   documentId?: boolean
   itemId?: boolean
-  tenantId?: boolean
+  organizationId?: boolean
   key?: boolean
   type?: boolean
   value?: boolean
@@ -1040,14 +1042,14 @@ export type FieldSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensi
   extractedAt?: boolean
   validatedAt?: boolean
   document?: boolean | Prisma.DocumentDefaultArgs<ExtArgs>
-  tenant?: boolean | Prisma.TenantDefaultArgs<ExtArgs>
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["field"]>
 
 export type FieldSelectScalar = {
   id?: boolean
   documentId?: boolean
   itemId?: boolean
-  tenantId?: boolean
+  organizationId?: boolean
   key?: boolean
   type?: boolean
   value?: boolean
@@ -1062,31 +1064,31 @@ export type FieldSelectScalar = {
   validatedAt?: boolean
 }
 
-export type FieldOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "documentId" | "itemId" | "tenantId" | "key" | "type" | "value" | "confidence" | "boundingBox" | "pageNumber" | "isValid" | "validationError" | "createdAt" | "updatedAt" | "extractedAt" | "validatedAt", ExtArgs["result"]["field"]>
+export type FieldOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "documentId" | "itemId" | "organizationId" | "key" | "type" | "value" | "confidence" | "boundingBox" | "pageNumber" | "isValid" | "validationError" | "createdAt" | "updatedAt" | "extractedAt" | "validatedAt", ExtArgs["result"]["field"]>
 export type FieldInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   document?: boolean | Prisma.DocumentDefaultArgs<ExtArgs>
-  tenant?: boolean | Prisma.TenantDefaultArgs<ExtArgs>
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
 }
 export type FieldIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   document?: boolean | Prisma.DocumentDefaultArgs<ExtArgs>
-  tenant?: boolean | Prisma.TenantDefaultArgs<ExtArgs>
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
 }
 export type FieldIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   document?: boolean | Prisma.DocumentDefaultArgs<ExtArgs>
-  tenant?: boolean | Prisma.TenantDefaultArgs<ExtArgs>
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
 }
 
 export type $FieldPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "Field"
   objects: {
     document: Prisma.$DocumentPayload<ExtArgs>
-    tenant: Prisma.$TenantPayload<ExtArgs>
+    organization: Prisma.$OrganizationPayload<ExtArgs>
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
     documentId: string
     itemId: string
-    tenantId: string
+    organizationId: string
     key: string
     type: string
     value: runtime.JsonValue
@@ -1494,7 +1496,7 @@ readonly fields: FieldFieldRefs;
 export interface Prisma__FieldClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
   document<T extends Prisma.DocumentDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.DocumentDefaultArgs<ExtArgs>>): Prisma.Prisma__DocumentClient<runtime.Types.Result.GetResult<Prisma.$DocumentPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
-  tenant<T extends Prisma.TenantDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.TenantDefaultArgs<ExtArgs>>): Prisma.Prisma__TenantClient<runtime.Types.Result.GetResult<Prisma.$TenantPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  organization<T extends Prisma.OrganizationDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.OrganizationDefaultArgs<ExtArgs>>): Prisma.Prisma__OrganizationClient<runtime.Types.Result.GetResult<Prisma.$OrganizationPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1527,7 +1529,7 @@ export interface FieldFieldRefs {
   readonly id: Prisma.FieldRef<"Field", 'String'>
   readonly documentId: Prisma.FieldRef<"Field", 'String'>
   readonly itemId: Prisma.FieldRef<"Field", 'String'>
-  readonly tenantId: Prisma.FieldRef<"Field", 'String'>
+  readonly organizationId: Prisma.FieldRef<"Field", 'String'>
   readonly key: Prisma.FieldRef<"Field", 'String'>
   readonly type: Prisma.FieldRef<"Field", 'String'>
   readonly value: Prisma.FieldRef<"Field", 'Json'>

@@ -25,7 +25,7 @@ export type AggregateSchedule = {
 
 export type ScheduleMinAggregateOutputType = {
   id: string | null
-  tenantId: string | null
+  organizationId: string | null
   flowId: string | null
   isActive: boolean | null
   temporalName: string | null
@@ -39,7 +39,7 @@ export type ScheduleMinAggregateOutputType = {
 
 export type ScheduleMaxAggregateOutputType = {
   id: string | null
-  tenantId: string | null
+  organizationId: string | null
   flowId: string | null
   isActive: boolean | null
   temporalName: string | null
@@ -53,7 +53,7 @@ export type ScheduleMaxAggregateOutputType = {
 
 export type ScheduleCountAggregateOutputType = {
   id: number
-  tenantId: number
+  organizationId: number
   flowId: number
   isActive: number
   temporalName: number
@@ -70,7 +70,7 @@ export type ScheduleCountAggregateOutputType = {
 
 export type ScheduleMinAggregateInputType = {
   id?: true
-  tenantId?: true
+  organizationId?: true
   flowId?: true
   isActive?: true
   temporalName?: true
@@ -84,7 +84,7 @@ export type ScheduleMinAggregateInputType = {
 
 export type ScheduleMaxAggregateInputType = {
   id?: true
-  tenantId?: true
+  organizationId?: true
   flowId?: true
   isActive?: true
   temporalName?: true
@@ -98,7 +98,7 @@ export type ScheduleMaxAggregateInputType = {
 
 export type ScheduleCountAggregateInputType = {
   id?: true
-  tenantId?: true
+  organizationId?: true
   flowId?: true
   isActive?: true
   temporalName?: true
@@ -186,7 +186,7 @@ export type ScheduleGroupByArgs<ExtArgs extends runtime.Types.Extensions.Interna
 
 export type ScheduleGroupByOutputType = {
   id: string
-  tenantId: string
+  organizationId: string
   flowId: string | null
   isActive: boolean
   temporalName: string | null
@@ -222,7 +222,7 @@ export type ScheduleWhereInput = {
   OR?: Prisma.ScheduleWhereInput[]
   NOT?: Prisma.ScheduleWhereInput | Prisma.ScheduleWhereInput[]
   id?: Prisma.UuidFilter<"Schedule"> | string
-  tenantId?: Prisma.UuidFilter<"Schedule"> | string
+  organizationId?: Prisma.UuidFilter<"Schedule"> | string
   flowId?: Prisma.UuidNullableFilter<"Schedule"> | string | null
   isActive?: Prisma.BoolFilter<"Schedule"> | boolean
   temporalName?: Prisma.StringNullableFilter<"Schedule"> | string | null
@@ -237,7 +237,7 @@ export type ScheduleWhereInput = {
 
 export type ScheduleOrderByWithRelationInput = {
   id?: Prisma.SortOrder
-  tenantId?: Prisma.SortOrder
+  organizationId?: Prisma.SortOrder
   flowId?: Prisma.SortOrderInput | Prisma.SortOrder
   isActive?: Prisma.SortOrder
   temporalName?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -256,7 +256,7 @@ export type ScheduleWhereUniqueInput = Prisma.AtLeast<{
   OR?: Prisma.ScheduleWhereInput[]
   NOT?: Prisma.ScheduleWhereInput | Prisma.ScheduleWhereInput[]
   id?: Prisma.UuidFilter<"Schedule"> | string
-  tenantId?: Prisma.UuidFilter<"Schedule"> | string
+  organizationId?: Prisma.UuidFilter<"Schedule"> | string
   flowId?: Prisma.UuidNullableFilter<"Schedule"> | string | null
   isActive?: Prisma.BoolFilter<"Schedule"> | boolean
   temporalName?: Prisma.StringNullableFilter<"Schedule"> | string | null
@@ -271,7 +271,7 @@ export type ScheduleWhereUniqueInput = Prisma.AtLeast<{
 
 export type ScheduleOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
-  tenantId?: Prisma.SortOrder
+  organizationId?: Prisma.SortOrder
   flowId?: Prisma.SortOrderInput | Prisma.SortOrder
   isActive?: Prisma.SortOrder
   temporalName?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -292,7 +292,7 @@ export type ScheduleScalarWhereWithAggregatesInput = {
   OR?: Prisma.ScheduleScalarWhereWithAggregatesInput[]
   NOT?: Prisma.ScheduleScalarWhereWithAggregatesInput | Prisma.ScheduleScalarWhereWithAggregatesInput[]
   id?: Prisma.UuidWithAggregatesFilter<"Schedule"> | string
-  tenantId?: Prisma.UuidWithAggregatesFilter<"Schedule"> | string
+  organizationId?: Prisma.UuidWithAggregatesFilter<"Schedule"> | string
   flowId?: Prisma.UuidNullableWithAggregatesFilter<"Schedule"> | string | null
   isActive?: Prisma.BoolWithAggregatesFilter<"Schedule"> | boolean
   temporalName?: Prisma.StringNullableWithAggregatesFilter<"Schedule"> | string | null
@@ -307,7 +307,7 @@ export type ScheduleScalarWhereWithAggregatesInput = {
 
 export type ScheduleCreateInput = {
   id?: string
-  tenantId: string
+  organizationId: string
   flowId?: string | null
   isActive?: boolean
   temporalName?: string | null
@@ -322,7 +322,7 @@ export type ScheduleCreateInput = {
 
 export type ScheduleUncheckedCreateInput = {
   id?: string
-  tenantId: string
+  organizationId: string
   flowId?: string | null
   isActive?: boolean
   temporalName?: string | null
@@ -337,7 +337,7 @@ export type ScheduleUncheckedCreateInput = {
 
 export type ScheduleUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  tenantId?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
   flowId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   temporalName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -352,7 +352,7 @@ export type ScheduleUpdateInput = {
 
 export type ScheduleUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  tenantId?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
   flowId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   temporalName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -367,7 +367,7 @@ export type ScheduleUncheckedUpdateInput = {
 
 export type ScheduleCreateManyInput = {
   id?: string
-  tenantId: string
+  organizationId: string
   flowId?: string | null
   isActive?: boolean
   temporalName?: string | null
@@ -382,7 +382,7 @@ export type ScheduleCreateManyInput = {
 
 export type ScheduleUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  tenantId?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
   flowId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   temporalName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -397,7 +397,7 @@ export type ScheduleUpdateManyMutationInput = {
 
 export type ScheduleUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  tenantId?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
   flowId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   temporalName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -411,13 +411,13 @@ export type ScheduleUncheckedUpdateManyInput = {
 }
 
 export type ScheduleScheduleIdCompoundUniqueInput = {
-  tenantId: string
+  organizationId: string
   id: string
 }
 
 export type ScheduleCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
-  tenantId?: Prisma.SortOrder
+  organizationId?: Prisma.SortOrder
   flowId?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
   temporalName?: Prisma.SortOrder
@@ -432,7 +432,7 @@ export type ScheduleCountOrderByAggregateInput = {
 
 export type ScheduleMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
-  tenantId?: Prisma.SortOrder
+  organizationId?: Prisma.SortOrder
   flowId?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
   temporalName?: Prisma.SortOrder
@@ -446,7 +446,7 @@ export type ScheduleMaxOrderByAggregateInput = {
 
 export type ScheduleMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
-  tenantId?: Prisma.SortOrder
+  organizationId?: Prisma.SortOrder
   flowId?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
   temporalName?: Prisma.SortOrder
@@ -462,7 +462,7 @@ export type ScheduleMinOrderByAggregateInput = {
 
 export type ScheduleSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
-  tenantId?: boolean
+  organizationId?: boolean
   flowId?: boolean
   isActive?: boolean
   temporalName?: boolean
@@ -477,7 +477,7 @@ export type ScheduleSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs
 
 export type ScheduleSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
-  tenantId?: boolean
+  organizationId?: boolean
   flowId?: boolean
   isActive?: boolean
   temporalName?: boolean
@@ -492,7 +492,7 @@ export type ScheduleSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exte
 
 export type ScheduleSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
-  tenantId?: boolean
+  organizationId?: boolean
   flowId?: boolean
   isActive?: boolean
   temporalName?: boolean
@@ -507,7 +507,7 @@ export type ScheduleSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exte
 
 export type ScheduleSelectScalar = {
   id?: boolean
-  tenantId?: boolean
+  organizationId?: boolean
   flowId?: boolean
   isActive?: boolean
   temporalName?: boolean
@@ -520,14 +520,14 @@ export type ScheduleSelectScalar = {
   deletedBy?: boolean
 }
 
-export type ScheduleOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "tenantId" | "flowId" | "isActive" | "temporalName" | "configuration" | "createdAt" | "createdBy" | "updatedAt" | "updatedBy" | "deletedAt" | "deletedBy", ExtArgs["result"]["schedule"]>
+export type ScheduleOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "flowId" | "isActive" | "temporalName" | "configuration" | "createdAt" | "createdBy" | "updatedAt" | "updatedBy" | "deletedAt" | "deletedBy", ExtArgs["result"]["schedule"]>
 
 export type $SchedulePayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "Schedule"
   objects: {}
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
-    tenantId: string
+    organizationId: string
     flowId: string | null
     isActive: boolean
     temporalName: string | null
@@ -962,7 +962,7 @@ export interface Prisma__ScheduleClient<T, Null = never, ExtArgs extends runtime
  */
 export interface ScheduleFieldRefs {
   readonly id: Prisma.FieldRef<"Schedule", 'String'>
-  readonly tenantId: Prisma.FieldRef<"Schedule", 'String'>
+  readonly organizationId: Prisma.FieldRef<"Schedule", 'String'>
   readonly flowId: Prisma.FieldRef<"Schedule", 'String'>
   readonly isActive: Prisma.FieldRef<"Schedule", 'Boolean'>
   readonly temporalName: Prisma.FieldRef<"Schedule", 'String'>

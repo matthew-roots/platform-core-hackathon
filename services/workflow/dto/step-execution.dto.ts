@@ -4,7 +4,7 @@ export interface StepExecutionsRequestDto {
 
 export interface StepExecutionDto {
   id: string;
-  tenantId: string;
+  organizationId: string;
   flowExecutionId: string;
   step_name: string;
   step_type: string;

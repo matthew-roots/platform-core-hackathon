@@ -262,9 +262,9 @@ PGPASSWORD=shadow-d2ns6loa7g8no9e7ifqg psql -h localhost -p 9500 -U 2w9a6 -d cor
     UNION ALL
     SELECT 'work_items: ' || COUNT(*) FROM item.items
     UNION ALL
-    SELECT 'documents: ' || COUNT(*) FROM workflows.documents
+    SELECT 'documents: ' || COUNT(*) FROM workflow.documents
     UNION ALL
-    SELECT 'fields: ' || COUNT(*) FROM workflows.fields;
+    SELECT 'fields: ' || COUNT(*) FROM workflow.fields;
 " 2>/dev/null || echo "Some tables might not exist"
 
 echo -e "\n${GREEN}Sample flow executions:${NC}"

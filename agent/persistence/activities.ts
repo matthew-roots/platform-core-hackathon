@@ -98,7 +98,7 @@ export async function persistWorkflowLifecycle(events: any[]): Promise<void> {
 
         const flowData: FlowExecutionData = {
           id: flow_execution_id,  // Use the UUID, not the workflow_id
-          tenantId: tenant_id,
+          organizationId: tenant_id, // TODO: rename tenant_id to organization_id
           flowId: flow_id,
           status: 'running',
           input: event.data?.input_args || {},
@@ -180,7 +180,7 @@ export async function persistStepLifecycle(events: any[]): Promise<void> {
       const stepData: StepExecutionData = {
         id: step_execution_id,
         flowExecutionId: flow_execution_id,
-        tenantId: event.tenant_id || event.metadata?.tenant_id || 'unknown',
+        organizationId: event.tenant_id || event.metadata?.tenant_id || 'unknown', // TODO: rename event fields
         stepId: event.activity_id || event.step_id || event.event_type,
         status: event.status || (event.event_type.includes('error') ? 'failed' :
           event.event_type.includes('complete') ? 'completed' : 'active'),

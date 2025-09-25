@@ -35,6 +35,7 @@ export type CheckpointSumAggregateOutputType = {
 
 export type CheckpointMinAggregateOutputType = {
   id: string | null
+  organizationId: string | null
   flowExecutionId: string | null
   stepExecutionId: string | null
   runId: string | null
@@ -46,6 +47,7 @@ export type CheckpointMinAggregateOutputType = {
 
 export type CheckpointMaxAggregateOutputType = {
   id: string | null
+  organizationId: string | null
   flowExecutionId: string | null
   stepExecutionId: string | null
   runId: string | null
@@ -57,6 +59,7 @@ export type CheckpointMaxAggregateOutputType = {
 
 export type CheckpointCountAggregateOutputType = {
   id: number
+  organizationId: number
   flowExecutionId: number
   stepExecutionId: number
   runId: number
@@ -81,6 +84,7 @@ export type CheckpointSumAggregateInputType = {
 
 export type CheckpointMinAggregateInputType = {
   id?: true
+  organizationId?: true
   flowExecutionId?: true
   stepExecutionId?: true
   runId?: true
@@ -92,6 +96,7 @@ export type CheckpointMinAggregateInputType = {
 
 export type CheckpointMaxAggregateInputType = {
   id?: true
+  organizationId?: true
   flowExecutionId?: true
   stepExecutionId?: true
   runId?: true
@@ -103,6 +108,7 @@ export type CheckpointMaxAggregateInputType = {
 
 export type CheckpointCountAggregateInputType = {
   id?: true
+  organizationId?: true
   flowExecutionId?: true
   stepExecutionId?: true
   runId?: true
@@ -204,6 +210,7 @@ export type CheckpointGroupByArgs<ExtArgs extends runtime.Types.Extensions.Inter
 
 export type CheckpointGroupByOutputType = {
   id: string
+  organizationId: string
   flowExecutionId: string
   stepExecutionId: string | null
   runId: string
@@ -241,6 +248,7 @@ export type CheckpointWhereInput = {
   OR?: Prisma.CheckpointWhereInput[]
   NOT?: Prisma.CheckpointWhereInput | Prisma.CheckpointWhereInput[]
   id?: Prisma.UuidFilter<"Checkpoint"> | string
+  organizationId?: Prisma.UuidFilter<"Checkpoint"> | string
   flowExecutionId?: Prisma.UuidFilter<"Checkpoint"> | string
   stepExecutionId?: Prisma.UuidNullableFilter<"Checkpoint"> | string | null
   runId?: Prisma.StringFilter<"Checkpoint"> | string
@@ -257,6 +265,7 @@ export type CheckpointWhereInput = {
 
 export type CheckpointOrderByWithRelationInput = {
   id?: Prisma.SortOrder
+  organizationId?: Prisma.SortOrder
   flowExecutionId?: Prisma.SortOrder
   stepExecutionId?: Prisma.SortOrderInput | Prisma.SortOrder
   runId?: Prisma.SortOrder
@@ -272,11 +281,13 @@ export type CheckpointOrderByWithRelationInput = {
 }
 
 export type CheckpointWhereUniqueInput = Prisma.AtLeast<{
-  id?: string
   checkpoint_flow_sequence_unique?: Prisma.CheckpointCheckpoint_flow_sequence_uniqueCompoundUniqueInput
+  checkpointId?: Prisma.CheckpointCheckpointIdCompoundUniqueInput
   AND?: Prisma.CheckpointWhereInput | Prisma.CheckpointWhereInput[]
   OR?: Prisma.CheckpointWhereInput[]
   NOT?: Prisma.CheckpointWhereInput | Prisma.CheckpointWhereInput[]
+  id?: Prisma.UuidFilter<"Checkpoint"> | string
+  organizationId?: Prisma.UuidFilter<"Checkpoint"> | string
   flowExecutionId?: Prisma.UuidFilter<"Checkpoint"> | string
   stepExecutionId?: Prisma.UuidNullableFilter<"Checkpoint"> | string | null
   runId?: Prisma.StringFilter<"Checkpoint"> | string
@@ -289,10 +300,11 @@ export type CheckpointWhereUniqueInput = Prisma.AtLeast<{
   restoredAt?: Prisma.DateTimeNullableFilter<"Checkpoint"> | Date | string | null
   flowExecution?: Prisma.XOR<Prisma.FlowExecutionScalarRelationFilter, Prisma.FlowExecutionWhereInput>
   stepExecution?: Prisma.XOR<Prisma.StepExecutionNullableScalarRelationFilter, Prisma.StepExecutionWhereInput> | null
-}, "id" | "checkpoint_flow_sequence_unique">
+}, "checkpointId" | "checkpoint_flow_sequence_unique">
 
 export type CheckpointOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
+  organizationId?: Prisma.SortOrder
   flowExecutionId?: Prisma.SortOrder
   stepExecutionId?: Prisma.SortOrderInput | Prisma.SortOrder
   runId?: Prisma.SortOrder
@@ -315,6 +327,7 @@ export type CheckpointScalarWhereWithAggregatesInput = {
   OR?: Prisma.CheckpointScalarWhereWithAggregatesInput[]
   NOT?: Prisma.CheckpointScalarWhereWithAggregatesInput | Prisma.CheckpointScalarWhereWithAggregatesInput[]
   id?: Prisma.UuidWithAggregatesFilter<"Checkpoint"> | string
+  organizationId?: Prisma.UuidWithAggregatesFilter<"Checkpoint"> | string
   flowExecutionId?: Prisma.UuidWithAggregatesFilter<"Checkpoint"> | string
   stepExecutionId?: Prisma.UuidNullableWithAggregatesFilter<"Checkpoint"> | string | null
   runId?: Prisma.StringWithAggregatesFilter<"Checkpoint"> | string
@@ -343,6 +356,7 @@ export type CheckpointCreateInput = {
 
 export type CheckpointUncheckedCreateInput = {
   id?: string
+  organizationId: string
   flowExecutionId: string
   stepExecutionId?: string | null
   runId: string
@@ -371,6 +385,7 @@ export type CheckpointUpdateInput = {
 
 export type CheckpointUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
   flowExecutionId?: Prisma.StringFieldUpdateOperationsInput | string
   stepExecutionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   runId?: Prisma.StringFieldUpdateOperationsInput | string
@@ -385,6 +400,7 @@ export type CheckpointUncheckedUpdateInput = {
 
 export type CheckpointCreateManyInput = {
   id?: string
+  organizationId: string
   flowExecutionId: string
   stepExecutionId?: string | null
   runId: string
@@ -411,6 +427,7 @@ export type CheckpointUpdateManyMutationInput = {
 
 export type CheckpointUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
   flowExecutionId?: Prisma.StringFieldUpdateOperationsInput | string
   stepExecutionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   runId?: Prisma.StringFieldUpdateOperationsInput | string
@@ -438,8 +455,14 @@ export type CheckpointCheckpoint_flow_sequence_uniqueCompoundUniqueInput = {
   sequenceNumber: number
 }
 
+export type CheckpointCheckpointIdCompoundUniqueInput = {
+  flowExecutionId: string
+  id: string
+}
+
 export type CheckpointCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
+  organizationId?: Prisma.SortOrder
   flowExecutionId?: Prisma.SortOrder
   stepExecutionId?: Prisma.SortOrder
   runId?: Prisma.SortOrder
@@ -458,6 +481,7 @@ export type CheckpointAvgOrderByAggregateInput = {
 
 export type CheckpointMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
+  organizationId?: Prisma.SortOrder
   flowExecutionId?: Prisma.SortOrder
   stepExecutionId?: Prisma.SortOrder
   runId?: Prisma.SortOrder
@@ -469,6 +493,7 @@ export type CheckpointMaxOrderByAggregateInput = {
 
 export type CheckpointMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
+  organizationId?: Prisma.SortOrder
   flowExecutionId?: Prisma.SortOrder
   stepExecutionId?: Prisma.SortOrder
   runId?: Prisma.SortOrder
@@ -632,6 +657,7 @@ export type CheckpointScalarWhereInput = {
   OR?: Prisma.CheckpointScalarWhereInput[]
   NOT?: Prisma.CheckpointScalarWhereInput | Prisma.CheckpointScalarWhereInput[]
   id?: Prisma.UuidFilter<"Checkpoint"> | string
+  organizationId?: Prisma.UuidFilter<"Checkpoint"> | string
   flowExecutionId?: Prisma.UuidFilter<"Checkpoint"> | string
   stepExecutionId?: Prisma.UuidNullableFilter<"Checkpoint"> | string | null
   runId?: Prisma.StringFilter<"Checkpoint"> | string
@@ -804,6 +830,7 @@ export type CheckpointUncheckedUpdateManyWithoutStepExecutionInput = {
 
 export type CheckpointSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
+  organizationId?: boolean
   flowExecutionId?: boolean
   stepExecutionId?: boolean
   runId?: boolean
@@ -820,6 +847,7 @@ export type CheckpointSelect<ExtArgs extends runtime.Types.Extensions.InternalAr
 
 export type CheckpointSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
+  organizationId?: boolean
   flowExecutionId?: boolean
   stepExecutionId?: boolean
   runId?: boolean
@@ -836,6 +864,7 @@ export type CheckpointSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Ex
 
 export type CheckpointSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
+  organizationId?: boolean
   flowExecutionId?: boolean
   stepExecutionId?: boolean
   runId?: boolean
@@ -852,6 +881,7 @@ export type CheckpointSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Ex
 
 export type CheckpointSelectScalar = {
   id?: boolean
+  organizationId?: boolean
   flowExecutionId?: boolean
   stepExecutionId?: boolean
   runId?: boolean
@@ -864,7 +894,7 @@ export type CheckpointSelectScalar = {
   restoredAt?: boolean
 }
 
-export type CheckpointOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "flowExecutionId" | "stepExecutionId" | "runId" | "sequenceNumber" | "state" | "artifactIds" | "metadata" | "isRestorePoint" | "createdAt" | "restoredAt", ExtArgs["result"]["checkpoint"]>
+export type CheckpointOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "flowExecutionId" | "stepExecutionId" | "runId" | "sequenceNumber" | "state" | "artifactIds" | "metadata" | "isRestorePoint" | "createdAt" | "restoredAt", ExtArgs["result"]["checkpoint"]>
 export type CheckpointInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   flowExecution?: boolean | Prisma.FlowExecutionDefaultArgs<ExtArgs>
   stepExecution?: boolean | Prisma.Checkpoint$stepExecutionArgs<ExtArgs>
@@ -886,6 +916,7 @@ export type $CheckpointPayload<ExtArgs extends runtime.Types.Extensions.Internal
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
+    organizationId: string
     flowExecutionId: string
     stepExecutionId: string | null
     runId: string
@@ -1322,6 +1353,7 @@ export interface Prisma__CheckpointClient<T, Null = never, ExtArgs extends runti
  */
 export interface CheckpointFieldRefs {
   readonly id: Prisma.FieldRef<"Checkpoint", 'String'>
+  readonly organizationId: Prisma.FieldRef<"Checkpoint", 'String'>
   readonly flowExecutionId: Prisma.FieldRef<"Checkpoint", 'String'>
   readonly stepExecutionId: Prisma.FieldRef<"Checkpoint", 'String'>
   readonly runId: Prisma.FieldRef<"Checkpoint", 'String'>

@@ -25,7 +25,7 @@ export type AggregateApiKey = {
 
 export type ApiKeyMinAggregateOutputType = {
   id: string | null
-  tenantId: string | null
+  organizationId: string | null
   apiKeyPrefix: string | null
   apiKeyHash: string | null
   expiresAt: Date | null
@@ -37,7 +37,7 @@ export type ApiKeyMinAggregateOutputType = {
 
 export type ApiKeyMaxAggregateOutputType = {
   id: string | null
-  tenantId: string | null
+  organizationId: string | null
   apiKeyPrefix: string | null
   apiKeyHash: string | null
   expiresAt: Date | null
@@ -49,7 +49,7 @@ export type ApiKeyMaxAggregateOutputType = {
 
 export type ApiKeyCountAggregateOutputType = {
   id: number
-  tenantId: number
+  organizationId: number
   apiKeyPrefix: number
   apiKeyHash: number
   projectIds: number
@@ -64,7 +64,7 @@ export type ApiKeyCountAggregateOutputType = {
 
 export type ApiKeyMinAggregateInputType = {
   id?: true
-  tenantId?: true
+  organizationId?: true
   apiKeyPrefix?: true
   apiKeyHash?: true
   expiresAt?: true
@@ -76,7 +76,7 @@ export type ApiKeyMinAggregateInputType = {
 
 export type ApiKeyMaxAggregateInputType = {
   id?: true
-  tenantId?: true
+  organizationId?: true
   apiKeyPrefix?: true
   apiKeyHash?: true
   expiresAt?: true
@@ -88,7 +88,7 @@ export type ApiKeyMaxAggregateInputType = {
 
 export type ApiKeyCountAggregateInputType = {
   id?: true
-  tenantId?: true
+  organizationId?: true
   apiKeyPrefix?: true
   apiKeyHash?: true
   projectIds?: true
@@ -174,7 +174,7 @@ export type ApiKeyGroupByArgs<ExtArgs extends runtime.Types.Extensions.InternalA
 
 export type ApiKeyGroupByOutputType = {
   id: string
-  tenantId: string
+  organizationId: string
   apiKeyPrefix: string
   apiKeyHash: string
   projectIds: string[]
@@ -208,7 +208,7 @@ export type ApiKeyWhereInput = {
   OR?: Prisma.ApiKeyWhereInput[]
   NOT?: Prisma.ApiKeyWhereInput | Prisma.ApiKeyWhereInput[]
   id?: Prisma.UuidFilter<"ApiKey"> | string
-  tenantId?: Prisma.UuidFilter<"ApiKey"> | string
+  organizationId?: Prisma.UuidFilter<"ApiKey"> | string
   apiKeyPrefix?: Prisma.StringFilter<"ApiKey"> | string
   apiKeyHash?: Prisma.StringFilter<"ApiKey"> | string
   projectIds?: Prisma.StringNullableListFilter<"ApiKey">
@@ -223,7 +223,7 @@ export type ApiKeyWhereInput = {
 
 export type ApiKeyOrderByWithRelationInput = {
   id?: Prisma.SortOrder
-  tenantId?: Prisma.SortOrder
+  organizationId?: Prisma.SortOrder
   apiKeyPrefix?: Prisma.SortOrder
   apiKeyHash?: Prisma.SortOrder
   projectIds?: Prisma.SortOrder
@@ -242,7 +242,7 @@ export type ApiKeyWhereUniqueInput = Prisma.AtLeast<{
   OR?: Prisma.ApiKeyWhereInput[]
   NOT?: Prisma.ApiKeyWhereInput | Prisma.ApiKeyWhereInput[]
   id?: Prisma.UuidFilter<"ApiKey"> | string
-  tenantId?: Prisma.UuidFilter<"ApiKey"> | string
+  organizationId?: Prisma.UuidFilter<"ApiKey"> | string
   apiKeyPrefix?: Prisma.StringFilter<"ApiKey"> | string
   apiKeyHash?: Prisma.StringFilter<"ApiKey"> | string
   projectIds?: Prisma.StringNullableListFilter<"ApiKey">
@@ -257,7 +257,7 @@ export type ApiKeyWhereUniqueInput = Prisma.AtLeast<{
 
 export type ApiKeyOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
-  tenantId?: Prisma.SortOrder
+  organizationId?: Prisma.SortOrder
   apiKeyPrefix?: Prisma.SortOrder
   apiKeyHash?: Prisma.SortOrder
   projectIds?: Prisma.SortOrder
@@ -276,7 +276,7 @@ export type ApiKeyScalarWhereWithAggregatesInput = {
   OR?: Prisma.ApiKeyScalarWhereWithAggregatesInput[]
   NOT?: Prisma.ApiKeyScalarWhereWithAggregatesInput | Prisma.ApiKeyScalarWhereWithAggregatesInput[]
   id?: Prisma.UuidWithAggregatesFilter<"ApiKey"> | string
-  tenantId?: Prisma.UuidWithAggregatesFilter<"ApiKey"> | string
+  organizationId?: Prisma.UuidWithAggregatesFilter<"ApiKey"> | string
   apiKeyPrefix?: Prisma.StringWithAggregatesFilter<"ApiKey"> | string
   apiKeyHash?: Prisma.StringWithAggregatesFilter<"ApiKey"> | string
   projectIds?: Prisma.StringNullableListFilter<"ApiKey">
@@ -289,7 +289,7 @@ export type ApiKeyScalarWhereWithAggregatesInput = {
 
 export type ApiKeyCreateInput = {
   id?: string
-  tenantId: string
+  organizationId: string
   apiKeyPrefix: string
   apiKeyHash: string
   projectIds?: Prisma.ApiKeyCreateprojectIdsInput | string[]
@@ -304,7 +304,7 @@ export type ApiKeyCreateInput = {
 
 export type ApiKeyUncheckedCreateInput = {
   id?: string
-  tenantId: string
+  organizationId: string
   apiKeyPrefix: string
   apiKeyHash: string
   projectIds?: Prisma.ApiKeyCreateprojectIdsInput | string[]
@@ -319,7 +319,7 @@ export type ApiKeyUncheckedCreateInput = {
 
 export type ApiKeyUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  tenantId?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
   apiKeyPrefix?: Prisma.StringFieldUpdateOperationsInput | string
   apiKeyHash?: Prisma.StringFieldUpdateOperationsInput | string
   projectIds?: Prisma.ApiKeyUpdateprojectIdsInput | string[]
@@ -334,7 +334,7 @@ export type ApiKeyUpdateInput = {
 
 export type ApiKeyUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  tenantId?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
   apiKeyPrefix?: Prisma.StringFieldUpdateOperationsInput | string
   apiKeyHash?: Prisma.StringFieldUpdateOperationsInput | string
   projectIds?: Prisma.ApiKeyUpdateprojectIdsInput | string[]
@@ -349,7 +349,7 @@ export type ApiKeyUncheckedUpdateInput = {
 
 export type ApiKeyCreateManyInput = {
   id?: string
-  tenantId: string
+  organizationId: string
   apiKeyPrefix: string
   apiKeyHash: string
   projectIds?: Prisma.ApiKeyCreateprojectIdsInput | string[]
@@ -362,7 +362,7 @@ export type ApiKeyCreateManyInput = {
 
 export type ApiKeyUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  tenantId?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
   apiKeyPrefix?: Prisma.StringFieldUpdateOperationsInput | string
   apiKeyHash?: Prisma.StringFieldUpdateOperationsInput | string
   projectIds?: Prisma.ApiKeyUpdateprojectIdsInput | string[]
@@ -375,7 +375,7 @@ export type ApiKeyUpdateManyMutationInput = {
 
 export type ApiKeyUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  tenantId?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
   apiKeyPrefix?: Prisma.StringFieldUpdateOperationsInput | string
   apiKeyHash?: Prisma.StringFieldUpdateOperationsInput | string
   projectIds?: Prisma.ApiKeyUpdateprojectIdsInput | string[]
@@ -395,13 +395,13 @@ export type StringNullableListFilter<$PrismaModel = never> = {
 }
 
 export type ApiKeyApiKeyIdCompoundUniqueInput = {
-  tenantId: string
+  organizationId: string
   id: string
 }
 
 export type ApiKeyCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
-  tenantId?: Prisma.SortOrder
+  organizationId?: Prisma.SortOrder
   apiKeyPrefix?: Prisma.SortOrder
   apiKeyHash?: Prisma.SortOrder
   projectIds?: Prisma.SortOrder
@@ -414,7 +414,7 @@ export type ApiKeyCountOrderByAggregateInput = {
 
 export type ApiKeyMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
-  tenantId?: Prisma.SortOrder
+  organizationId?: Prisma.SortOrder
   apiKeyPrefix?: Prisma.SortOrder
   apiKeyHash?: Prisma.SortOrder
   expiresAt?: Prisma.SortOrder
@@ -426,7 +426,7 @@ export type ApiKeyMaxOrderByAggregateInput = {
 
 export type ApiKeyMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
-  tenantId?: Prisma.SortOrder
+  organizationId?: Prisma.SortOrder
   apiKeyPrefix?: Prisma.SortOrder
   apiKeyHash?: Prisma.SortOrder
   expiresAt?: Prisma.SortOrder
@@ -496,7 +496,7 @@ export type ApiKeyUpdateOneRequiredWithoutRolesNestedInput = {
 
 export type ApiKeyCreateWithoutPermissionsInput = {
   id?: string
-  tenantId: string
+  organizationId: string
   apiKeyPrefix: string
   apiKeyHash: string
   projectIds?: Prisma.ApiKeyCreateprojectIdsInput | string[]
@@ -510,7 +510,7 @@ export type ApiKeyCreateWithoutPermissionsInput = {
 
 export type ApiKeyUncheckedCreateWithoutPermissionsInput = {
   id?: string
-  tenantId: string
+  organizationId: string
   apiKeyPrefix: string
   apiKeyHash: string
   projectIds?: Prisma.ApiKeyCreateprojectIdsInput | string[]
@@ -540,7 +540,7 @@ export type ApiKeyUpdateToOneWithWhereWithoutPermissionsInput = {
 
 export type ApiKeyUpdateWithoutPermissionsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  tenantId?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
   apiKeyPrefix?: Prisma.StringFieldUpdateOperationsInput | string
   apiKeyHash?: Prisma.StringFieldUpdateOperationsInput | string
   projectIds?: Prisma.ApiKeyUpdateprojectIdsInput | string[]
@@ -554,7 +554,7 @@ export type ApiKeyUpdateWithoutPermissionsInput = {
 
 export type ApiKeyUncheckedUpdateWithoutPermissionsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  tenantId?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
   apiKeyPrefix?: Prisma.StringFieldUpdateOperationsInput | string
   apiKeyHash?: Prisma.StringFieldUpdateOperationsInput | string
   projectIds?: Prisma.ApiKeyUpdateprojectIdsInput | string[]
@@ -568,7 +568,7 @@ export type ApiKeyUncheckedUpdateWithoutPermissionsInput = {
 
 export type ApiKeyCreateWithoutRolesInput = {
   id?: string
-  tenantId: string
+  organizationId: string
   apiKeyPrefix: string
   apiKeyHash: string
   projectIds?: Prisma.ApiKeyCreateprojectIdsInput | string[]
@@ -582,7 +582,7 @@ export type ApiKeyCreateWithoutRolesInput = {
 
 export type ApiKeyUncheckedCreateWithoutRolesInput = {
   id?: string
-  tenantId: string
+  organizationId: string
   apiKeyPrefix: string
   apiKeyHash: string
   projectIds?: Prisma.ApiKeyCreateprojectIdsInput | string[]
@@ -612,7 +612,7 @@ export type ApiKeyUpdateToOneWithWhereWithoutRolesInput = {
 
 export type ApiKeyUpdateWithoutRolesInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  tenantId?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
   apiKeyPrefix?: Prisma.StringFieldUpdateOperationsInput | string
   apiKeyHash?: Prisma.StringFieldUpdateOperationsInput | string
   projectIds?: Prisma.ApiKeyUpdateprojectIdsInput | string[]
@@ -626,7 +626,7 @@ export type ApiKeyUpdateWithoutRolesInput = {
 
 export type ApiKeyUncheckedUpdateWithoutRolesInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  tenantId?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
   apiKeyPrefix?: Prisma.StringFieldUpdateOperationsInput | string
   apiKeyHash?: Prisma.StringFieldUpdateOperationsInput | string
   projectIds?: Prisma.ApiKeyUpdateprojectIdsInput | string[]
@@ -680,7 +680,7 @@ export type ApiKeyCountOutputTypeCountRolesArgs<ExtArgs extends runtime.Types.Ex
 
 export type ApiKeySelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
-  tenantId?: boolean
+  organizationId?: boolean
   apiKeyPrefix?: boolean
   apiKeyHash?: boolean
   projectIds?: boolean
@@ -696,7 +696,7 @@ export type ApiKeySelect<ExtArgs extends runtime.Types.Extensions.InternalArgs =
 
 export type ApiKeySelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
-  tenantId?: boolean
+  organizationId?: boolean
   apiKeyPrefix?: boolean
   apiKeyHash?: boolean
   projectIds?: boolean
@@ -709,7 +709,7 @@ export type ApiKeySelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extens
 
 export type ApiKeySelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
-  tenantId?: boolean
+  organizationId?: boolean
   apiKeyPrefix?: boolean
   apiKeyHash?: boolean
   projectIds?: boolean
@@ -722,7 +722,7 @@ export type ApiKeySelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extens
 
 export type ApiKeySelectScalar = {
   id?: boolean
-  tenantId?: boolean
+  organizationId?: boolean
   apiKeyPrefix?: boolean
   apiKeyHash?: boolean
   projectIds?: boolean
@@ -733,7 +733,7 @@ export type ApiKeySelectScalar = {
   deletedBy?: boolean
 }
 
-export type ApiKeyOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "tenantId" | "apiKeyPrefix" | "apiKeyHash" | "projectIds" | "expiresAt" | "createdAt" | "createdBy" | "deletedAt" | "deletedBy", ExtArgs["result"]["apiKey"]>
+export type ApiKeyOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "apiKeyPrefix" | "apiKeyHash" | "projectIds" | "expiresAt" | "createdAt" | "createdBy" | "deletedAt" | "deletedBy", ExtArgs["result"]["apiKey"]>
 export type ApiKeyInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   permissions?: boolean | Prisma.ApiKey$permissionsArgs<ExtArgs>
   roles?: boolean | Prisma.ApiKey$rolesArgs<ExtArgs>
@@ -750,7 +750,7 @@ export type $ApiKeyPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
-    tenantId: string
+    organizationId: string
     apiKeyPrefix: string
     apiKeyHash: string
     projectIds: string[]
@@ -1185,7 +1185,7 @@ export interface Prisma__ApiKeyClient<T, Null = never, ExtArgs extends runtime.T
  */
 export interface ApiKeyFieldRefs {
   readonly id: Prisma.FieldRef<"ApiKey", 'String'>
-  readonly tenantId: Prisma.FieldRef<"ApiKey", 'String'>
+  readonly organizationId: Prisma.FieldRef<"ApiKey", 'String'>
   readonly apiKeyPrefix: Prisma.FieldRef<"ApiKey", 'String'>
   readonly apiKeyHash: Prisma.FieldRef<"ApiKey", 'String'>
   readonly projectIds: Prisma.FieldRef<"ApiKey", 'String[]'>

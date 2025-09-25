@@ -9,15 +9,15 @@ async function seedMinimalPersistenceData() {
   logger.info("Starting minimal persistence data seeding");
 
   try {
-    // Create a test tenant first
-    const tenantId = faker.string.uuid();
+    // Create a test organization first
+    const organizationId = faker.string.uuid();
     const systemUserId = faker.string.uuid();
-    const tenant = await prisma.tenant.upsert({
-      where: { id: tenantId },
+    const organization = await prisma.organization.upsert({
+      where: { id: organizationId },
       update: {},
       create: {
-        id: tenantId,
-        name: "Test Tenant",
+        id: organizationId,
+        name: "Test Organization",
         createdAt: new Date(),
         updatedAt: new Date(),
         createdBy: systemUserId,
@@ -29,7 +29,7 @@ async function seedMinimalPersistenceData() {
     const project = await prisma.project.create({
       data: {
         id: faker.string.uuid(),
-        tenantId: tenant.id,
+        organizationId: organization.id,
         name: "Test Project",
         createdAt: faker.date.past(),
         createdBy: systemUserId,
@@ -43,7 +43,7 @@ async function seedMinimalPersistenceData() {
     const flow = await prisma.flows.create({
       data: {
         id: flowId,
-        tenant_id: tenant.id,
+        organization_id: organization.id,
         project_id: project.id,
         name: "Test Document Processing Flow",
         description: "A test flow for processing documents and extracting fields",
@@ -67,7 +67,7 @@ async function seedMinimalPersistenceData() {
     const flowExecution = await prisma.flowExecution.create({
       data: {
         id: faker.string.uuid(),
-        tenantId: tenant.id,
+        organizationId: organization.id,
         flowId: flowId,
         status: "completed",
         startedAt: faker.date.past(),
@@ -99,7 +99,7 @@ async function seedMinimalPersistenceData() {
         data: {
           id: faker.string.uuid(),
           flowExecutionId: flowExecution.id,
-          tenantId: tenant.id,
+          organizationId: organization.id,
           step_name: faker.helpers.arrayElement(['document_extraction', 'field_validation', 'data_transformation']),
           step_type: faker.helpers.arrayElement(['activity', 'decision', 'integration']),
           status: "completed",
@@ -125,7 +125,7 @@ async function seedMinimalPersistenceData() {
       const item = await prisma.item.create({
         data: {
           id: faker.string.uuid(),
-          tenantId: tenant.id,
+          organizationId: organization.id,
           flowExecutionId: flowExecution.id,
           stepExecutionId: faker.helpers.arrayElement([...stepExecutions, null])?.id || null,
           externalId: `${itemType}-${faker.string.alphanumeric(8)}`,
@@ -163,7 +163,7 @@ async function seedMinimalPersistenceData() {
           data: {
             id: faker.string.uuid(),
             itemId: item.id,
-            tenantId: tenant.id,
+            organizationId: organization.id,
             flowExecutionId: flowExecution.id,
             stepExecutionId: faker.helpers.arrayElement([...stepExecutions, null])?.id || null,
             externalId: `doc-${item.externalId}-${j}`,
@@ -175,7 +175,7 @@ async function seedMinimalPersistenceData() {
               text: 'text/plain',
             }[docType],
             size: BigInt(faker.number.int({ min: 1024, max: 5242880 })),
-            storageUri: `blob://${tenant.id}/${item.id}/doc-${j}.${docType}`,
+            storageUri: `blob://${organization.id}/${item.id}/doc-${j}.${docType}`,
             content: docType === 'text' ? faker.lorem.paragraphs(2) : null,
             status: 'completed',
             pageCount: docType === 'pdf' ? faker.number.int({ min: 1, max: 10 }) : docType === 'image' ? 1 : null,
@@ -242,7 +242,7 @@ async function seedMinimalPersistenceData() {
             id: faker.string.uuid(),
             documentId: document.id,
             itemId: document.itemId,
-            tenantId: tenant.id,
+            organizationId: organization.id,
             key: fieldKey,
             type: fieldType,
             value,
@@ -267,7 +267,7 @@ async function seedMinimalPersistenceData() {
     }
 
     logger.info("Minimal persistence data seeding completed", {
-      tenants: 1,
+      organizations: 1,
       flowExecutions: 1,
       stepExecutions: stepExecutions.length,
       items: items.length,
@@ -276,7 +276,7 @@ async function seedMinimalPersistenceData() {
     });
 
     return {
-      tenant,
+      organization,
       flowExecution,
       stepExecutions,
       items,

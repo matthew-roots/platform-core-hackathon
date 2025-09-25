@@ -18,37 +18,37 @@ from core.base_worker import create_persistence_enabled_worker
 
 
 @activity.defn
-async def process_document(doc_name: str, tenant_id: str) -> dict:
+async def process_document(doc_name: str, organization_id: str) -> dict:
     """Activity that simulates document processing."""
     await asyncio.sleep(0.1)  # Simulate processing
     return {
         "processed": True,
         "doc_name": doc_name,
         "page_count": 5,
-        "tenant_id": tenant_id
+        "organization_id": organization_id
     }
 
 
 @activity.defn  
-async def extract_fields(doc_id: str, tenant_id: str) -> dict:
+async def extract_fields(doc_id: str, organization_id: str) -> dict:
     """Activity that simulates field extraction."""
     await asyncio.sleep(0.1)  # Simulate extraction
     return {
         "extracted": True,
         "field_count": 3,
         "doc_id": doc_id,
-        "tenant_id": tenant_id
+        "organization_id": organization_id
     }
 
 
 @activity.defn
-async def validate_item(item_id: str, tenant_id: str) -> dict:
+async def validate_item(item_id: str, organization_id: str) -> dict:
     """Activity that simulates item validation."""
     await asyncio.sleep(0.1)  # Simulate validation
     return {
         "validated": True,
         "item_id": item_id,
-        "tenant_id": tenant_id,
+        "organization_id": organization_id,
         "validation_score": 0.95
     }
 
@@ -58,7 +58,7 @@ class SimpleTestWorkflow:
     """Simple workflow that executes activities to generate step executions."""
     
     @workflow.run
-    async def run(self, tenant_id: str, flow_id: str) -> dict:
+    async def run(self, organization_id: str, flow_id: str) -> dict:
         """Run workflow with activities that will create step executions."""
         workflow_info = workflow.info()
         
@@ -71,21 +71,21 @@ class SimpleTestWorkflow:
         # Execute activities to generate step executions
         doc_result = await workflow.execute_activity(
             process_document,
-            args=[f"document-{workflow_info.workflow_id}.pdf", tenant_id],
+            args=[f"document-{workflow_info.workflow_id}.pdf", organization_id],
             start_to_close_timeout=timedelta(seconds=10),
             activity_id="process_document_step"
         )
         
         field_result = await workflow.execute_activity(
             extract_fields,
-            args=[str(doc_id), tenant_id],
+            args=[str(doc_id), organization_id],
             start_to_close_timeout=timedelta(seconds=10),
             activity_id="extract_fields_step"
         )
         
         validation_result = await workflow.execute_activity(
             validate_item,
-            args=[str(item_id), tenant_id],
+            args=[str(item_id), organization_id],
             start_to_close_timeout=timedelta(seconds=10),
             activity_id="validate_item_step"
         )
@@ -100,7 +100,7 @@ class SimpleTestWorkflow:
             "items": [
                 {
                     "id": item_id,
-                    "tenantId": tenant_id,
+                    "organizationId": organization_id,
                     "flowExecutionId": flow_execution_id,
                     "externalId": f"ext-{workflow_info.workflow_id}",
                     "type": "test-item",
@@ -112,7 +112,7 @@ class SimpleTestWorkflow:
                 {
                     "id": doc_id,
                     "itemId": item_id,
-                    "tenantId": tenant_id,
+                    "organizationId": organization_id,
                     "flowExecutionId": flow_execution_id,
                     "type": "pdf",
                     "name": f"document-{workflow_info.workflow_id}.pdf",
@@ -124,7 +124,7 @@ class SimpleTestWorkflow:
                 {
                     "id": field_id,
                     "documentId": doc_id,
-                    "tenantId": tenant_id,
+                    "organizationId": organization_id,
                     "key": "test_field",
                     "value": {"data": "test value"},
                     "type": "text"
@@ -156,16 +156,16 @@ async def run_test():
     cursor = conn.cursor()
     
     # Get the specific test flow created by the seeder (which has valid foreign keys)
-    cursor.execute("SELECT id, tenant_id FROM workflow.flows WHERE name = 'test-persistence-flow' LIMIT 1")
+    cursor.execute("SELECT id, organization_id FROM workflow.flows WHERE name = 'test-persistence-flow' LIMIT 1")
     flow_result = cursor.fetchone()
     if not flow_result:
         raise Exception("No flows found in database. Run database seeding first.")
-    flow_id, tenant_id = flow_result
+    flow_id, organization_id = flow_result
     
     cursor.close()
     conn.close()
     
-    print(f"📋 Using seeded test data: tenant={tenant_id}, flow={flow_id}")
+    print(f"📋 Using seeded test data: organization={organization_id}, flow={flow_id}")
     
     print(f"\n1. Starting PersistenceWorkflow: {persistence_id}")
     
@@ -220,7 +220,7 @@ async def run_test():
         print(f"\n3. Running test workflow: {test_id}")
         test_handle = await client.start_workflow(
             SimpleTestWorkflow.run,
-            args=[tenant_id, flow_id],
+            args=[organization_id, flow_id],
             id=test_id,
             task_queue="final-test-queue"
         )

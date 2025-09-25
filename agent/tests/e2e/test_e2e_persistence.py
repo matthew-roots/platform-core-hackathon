@@ -36,17 +36,17 @@ async def get_seeded_test_data() -> Tuple[str, str]:
     cursor = conn.cursor()
     
     # Get the specific test flow created by the seeder (which has valid foreign keys)
-    cursor.execute("SELECT id, tenant_id FROM workflow.flows WHERE name = 'test-persistence-flow' LIMIT 1")
+    cursor.execute("SELECT id, organization_id FROM workflow.flows WHERE name = 'test-persistence-flow' LIMIT 1")
     flow_result = cursor.fetchone()
     if not flow_result:
         raise Exception("No flows found in database. Run database seeding first.")
-    flow_id, tenant_id = flow_result
+    flow_id, organization_id = flow_result
     
     cursor.close()
     conn.close()
     
-    print(f"📋 Using seeded test data: tenant={tenant_id[:8]}..., flow={flow_id[:8]}...")
-    return tenant_id, flow_id
+    print(f"📋 Using seeded test data: organization={organization_id[:8]}..., flow={flow_id[:8]}...")
+    return organization_id, flow_id
 
 
 @workflow.defn
@@ -54,7 +54,7 @@ class DataGeneratorWorkflow:
     """Workflow that generates various entities for persistence testing."""
     
     @workflow.run
-    async def run(self, tenant_id: str, flow_id: str, dataset_name: str) -> dict:
+    async def run(self, organization_id: str, flow_id: str, dataset_name: str) -> dict:
         """Generate entities for persistence testing."""
         
         # Create entities for persistence
@@ -64,7 +64,7 @@ class DataGeneratorWorkflow:
         items = [
             {
                 "id": str(workflow.uuid4()),
-                "tenantId": tenant_id,
+                "organizationId": organization_id,
                 "flowExecutionId": flow_execution_id,
                 "type": "test_item",
                 "data": {
@@ -80,7 +80,7 @@ class DataGeneratorWorkflow:
         documents = [
             {
                 "id": str(workflow.uuid4()),
-                "tenantId": tenant_id,
+                "organizationId": organization_id,
                 "flowExecutionId": flow_execution_id,
                 "title": f"Document {i}",
                 "data": {
@@ -95,7 +95,7 @@ class DataGeneratorWorkflow:
         fields = [
             {
                 "id": str(workflow.uuid4()),
-                "tenantId": tenant_id,
+                "organizationId": organization_id,
                 "flowExecutionId": flow_execution_id,
                 "key": f"test_field_{i}",
                 "value": f"test_value_{i}",
@@ -109,7 +109,7 @@ class DataGeneratorWorkflow:
         
         return {
             "status": "success",
-            "tenant_id": tenant_id,
+            "organization_id": organization_id,
             "flow_execution_id": flow_execution_id,
             "dataset": dataset_name,
             "items": items,
@@ -205,7 +205,7 @@ async def test_e2e_persistence(persistence_handle=None):
         handles = []
         
         # Get dynamic seeded IDs from the database
-        test_tenant_id, test_flow_id = await get_seeded_test_data()
+        test_organization_id, test_flow_id = await get_seeded_test_data()
         
         for i in range(3):
             workflow_id = f"data-workflow-{i+1}"
@@ -218,12 +218,12 @@ async def test_e2e_persistence(persistence_handle=None):
             
             handle = await client.start_workflow(
                 DataGeneratorWorkflow.run,
-                args=[test_tenant_id, test_flow_id, f"dataset-{i+1}"],  # Pass args as a list
+                args=[test_organization_id, test_flow_id, f"dataset-{i+1}"],  # Pass args as a list
                 id=workflow_id,
                 task_queue="e2e-data-queue"
             )
             handles.append(handle)
-            print(f"   ✓ Started data workflow {i+1} (tenant: {test_tenant_id[:8]}..., flow: {test_flow_id[:8]}...)")
+            print(f"   ✓ Started data workflow {i+1} (organization: {test_organization_id[:8]}..., flow: {test_flow_id[:8]}...)")
         
         # Wait for completion
         print("\n8. Waiting for workflows to complete...")
@@ -267,13 +267,13 @@ async def test_e2e_persistence(persistence_handle=None):
         items_count = cursor.fetchone()[0]
         
         cursor.execute("""
-            SELECT COUNT(*) FROM workflows.documents
+            SELECT COUNT(*) FROM workflow.documents
             WHERE created_at > NOW() - INTERVAL '5 minutes'
         """)
         docs_count = cursor.fetchone()[0]
         
         cursor.execute("""
-            SELECT COUNT(*) FROM workflows.fields
+            SELECT COUNT(*) FROM workflow.fields
             WHERE created_at > NOW() - INTERVAL '5 minutes'
         """)
         fields_count = cursor.fetchone()[0]

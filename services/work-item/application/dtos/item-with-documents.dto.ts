@@ -27,7 +27,7 @@ export interface FieldDto {
 export interface DocumentDto {
   id: string;
   itemId: string;
-  tenantId: string;
+  organizationId: string;
   type: string;
   name: string;
   mimeType?: string;

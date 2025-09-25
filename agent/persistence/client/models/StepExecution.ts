@@ -35,7 +35,7 @@ export type StepExecutionSumAggregateOutputType = {
 
 export type StepExecutionMinAggregateOutputType = {
   id: string | null
-  tenantId: string | null
+  organizationId: string | null
   flowExecutionId: string | null
   step_name: string | null
   step_type: string | null
@@ -49,7 +49,7 @@ export type StepExecutionMinAggregateOutputType = {
 
 export type StepExecutionMaxAggregateOutputType = {
   id: string | null
-  tenantId: string | null
+  organizationId: string | null
   flowExecutionId: string | null
   step_name: string | null
   step_type: string | null
@@ -63,7 +63,7 @@ export type StepExecutionMaxAggregateOutputType = {
 
 export type StepExecutionCountAggregateOutputType = {
   id: number
-  tenantId: number
+  organizationId: number
   flowExecutionId: number
   step_name: number
   step_type: number
@@ -90,7 +90,7 @@ export type StepExecutionSumAggregateInputType = {
 
 export type StepExecutionMinAggregateInputType = {
   id?: true
-  tenantId?: true
+  organizationId?: true
   flowExecutionId?: true
   step_name?: true
   step_type?: true
@@ -104,7 +104,7 @@ export type StepExecutionMinAggregateInputType = {
 
 export type StepExecutionMaxAggregateInputType = {
   id?: true
-  tenantId?: true
+  organizationId?: true
   flowExecutionId?: true
   step_name?: true
   step_type?: true
@@ -118,7 +118,7 @@ export type StepExecutionMaxAggregateInputType = {
 
 export type StepExecutionCountAggregateInputType = {
   id?: true
-  tenantId?: true
+  organizationId?: true
   flowExecutionId?: true
   step_name?: true
   step_type?: true
@@ -222,7 +222,7 @@ export type StepExecutionGroupByArgs<ExtArgs extends runtime.Types.Extensions.In
 
 export type StepExecutionGroupByOutputType = {
   id: string
-  tenantId: string
+  organizationId: string
   flowExecutionId: string
   step_name: string
   step_type: string
@@ -262,7 +262,7 @@ export type StepExecutionWhereInput = {
   OR?: Prisma.StepExecutionWhereInput[]
   NOT?: Prisma.StepExecutionWhereInput | Prisma.StepExecutionWhereInput[]
   id?: Prisma.UuidFilter<"StepExecution"> | string
-  tenantId?: Prisma.UuidFilter<"StepExecution"> | string
+  organizationId?: Prisma.UuidFilter<"StepExecution"> | string
   flowExecutionId?: Prisma.UuidFilter<"StepExecution"> | string
   step_name?: Prisma.StringFilter<"StepExecution"> | string
   step_type?: Prisma.StringFilter<"StepExecution"> | string
@@ -276,7 +276,7 @@ export type StepExecutionWhereInput = {
   createdAt?: Prisma.DateTimeFilter<"StepExecution"> | Date | string
   updatedAt?: Prisma.DateTimeNullableFilter<"StepExecution"> | Date | string | null
   flow_logs?: Prisma.Flow_logsListRelationFilter
-  tenant?: Prisma.XOR<Prisma.TenantScalarRelationFilter, Prisma.TenantWhereInput>
+  organization?: Prisma.XOR<Prisma.OrganizationScalarRelationFilter, Prisma.OrganizationWhereInput>
   flowExecution?: Prisma.XOR<Prisma.FlowExecutionScalarRelationFilter, Prisma.FlowExecutionWhereInput>
   items?: Prisma.ItemListRelationFilter
   documents?: Prisma.DocumentListRelationFilter
@@ -286,7 +286,7 @@ export type StepExecutionWhereInput = {
 
 export type StepExecutionOrderByWithRelationInput = {
   id?: Prisma.SortOrder
-  tenantId?: Prisma.SortOrder
+  organizationId?: Prisma.SortOrder
   flowExecutionId?: Prisma.SortOrder
   step_name?: Prisma.SortOrder
   step_type?: Prisma.SortOrder
@@ -300,7 +300,7 @@ export type StepExecutionOrderByWithRelationInput = {
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   flow_logs?: Prisma.flow_logsOrderByRelationAggregateInput
-  tenant?: Prisma.TenantOrderByWithRelationInput
+  organization?: Prisma.OrganizationOrderByWithRelationInput
   flowExecution?: Prisma.FlowExecutionOrderByWithRelationInput
   items?: Prisma.ItemOrderByRelationAggregateInput
   documents?: Prisma.DocumentOrderByRelationAggregateInput
@@ -309,11 +309,12 @@ export type StepExecutionOrderByWithRelationInput = {
 }
 
 export type StepExecutionWhereUniqueInput = Prisma.AtLeast<{
-  id?: string
+  stepExecutionId?: Prisma.StepExecutionStepExecutionIdCompoundUniqueInput
   AND?: Prisma.StepExecutionWhereInput | Prisma.StepExecutionWhereInput[]
   OR?: Prisma.StepExecutionWhereInput[]
   NOT?: Prisma.StepExecutionWhereInput | Prisma.StepExecutionWhereInput[]
-  tenantId?: Prisma.UuidFilter<"StepExecution"> | string
+  id?: Prisma.UuidFilter<"StepExecution"> | string
+  organizationId?: Prisma.UuidFilter<"StepExecution"> | string
   flowExecutionId?: Prisma.UuidFilter<"StepExecution"> | string
   step_name?: Prisma.StringFilter<"StepExecution"> | string
   step_type?: Prisma.StringFilter<"StepExecution"> | string
@@ -327,17 +328,17 @@ export type StepExecutionWhereUniqueInput = Prisma.AtLeast<{
   createdAt?: Prisma.DateTimeFilter<"StepExecution"> | Date | string
   updatedAt?: Prisma.DateTimeNullableFilter<"StepExecution"> | Date | string | null
   flow_logs?: Prisma.Flow_logsListRelationFilter
-  tenant?: Prisma.XOR<Prisma.TenantScalarRelationFilter, Prisma.TenantWhereInput>
+  organization?: Prisma.XOR<Prisma.OrganizationScalarRelationFilter, Prisma.OrganizationWhereInput>
   flowExecution?: Prisma.XOR<Prisma.FlowExecutionScalarRelationFilter, Prisma.FlowExecutionWhereInput>
   items?: Prisma.ItemListRelationFilter
   documents?: Prisma.DocumentListRelationFilter
   artifacts?: Prisma.ArtifactListRelationFilter
   checkpoints?: Prisma.CheckpointListRelationFilter
-}, "id">
+}, "stepExecutionId">
 
 export type StepExecutionOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
-  tenantId?: Prisma.SortOrder
+  organizationId?: Prisma.SortOrder
   flowExecutionId?: Prisma.SortOrder
   step_name?: Prisma.SortOrder
   step_type?: Prisma.SortOrder
@@ -362,7 +363,7 @@ export type StepExecutionScalarWhereWithAggregatesInput = {
   OR?: Prisma.StepExecutionScalarWhereWithAggregatesInput[]
   NOT?: Prisma.StepExecutionScalarWhereWithAggregatesInput | Prisma.StepExecutionScalarWhereWithAggregatesInput[]
   id?: Prisma.UuidWithAggregatesFilter<"StepExecution"> | string
-  tenantId?: Prisma.UuidWithAggregatesFilter<"StepExecution"> | string
+  organizationId?: Prisma.UuidWithAggregatesFilter<"StepExecution"> | string
   flowExecutionId?: Prisma.UuidWithAggregatesFilter<"StepExecution"> | string
   step_name?: Prisma.StringWithAggregatesFilter<"StepExecution"> | string
   step_type?: Prisma.StringWithAggregatesFilter<"StepExecution"> | string
@@ -391,7 +392,7 @@ export type StepExecutionCreateInput = {
   createdAt?: Date | string
   updatedAt?: Date | string | null
   flow_logs?: Prisma.flow_logsCreateNestedManyWithoutStep_executionsInput
-  tenant: Prisma.TenantCreateNestedOneWithoutStepExecutionsInput
+  organization: Prisma.OrganizationCreateNestedOneWithoutStepExecutionsInput
   flowExecution: Prisma.FlowExecutionCreateNestedOneWithoutStepExecutionsInput
   items?: Prisma.ItemCreateNestedManyWithoutStepExecutionInput
   documents?: Prisma.DocumentCreateNestedManyWithoutStepExecutionInput
@@ -401,7 +402,7 @@ export type StepExecutionCreateInput = {
 
 export type StepExecutionUncheckedCreateInput = {
   id?: string
-  tenantId: string
+  organizationId: string
   flowExecutionId: string
   step_name: string
   step_type: string
@@ -435,7 +436,7 @@ export type StepExecutionUpdateInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   flow_logs?: Prisma.flow_logsUpdateManyWithoutStep_executionsNestedInput
-  tenant?: Prisma.TenantUpdateOneRequiredWithoutStepExecutionsNestedInput
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutStepExecutionsNestedInput
   flowExecution?: Prisma.FlowExecutionUpdateOneRequiredWithoutStepExecutionsNestedInput
   items?: Prisma.ItemUpdateManyWithoutStepExecutionNestedInput
   documents?: Prisma.DocumentUpdateManyWithoutStepExecutionNestedInput
@@ -445,7 +446,7 @@ export type StepExecutionUpdateInput = {
 
 export type StepExecutionUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  tenantId?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
   flowExecutionId?: Prisma.StringFieldUpdateOperationsInput | string
   step_name?: Prisma.StringFieldUpdateOperationsInput | string
   step_type?: Prisma.StringFieldUpdateOperationsInput | string
@@ -467,7 +468,7 @@ export type StepExecutionUncheckedUpdateInput = {
 
 export type StepExecutionCreateManyInput = {
   id?: string
-  tenantId: string
+  organizationId: string
   flowExecutionId: string
   step_name: string
   step_type: string
@@ -499,7 +500,7 @@ export type StepExecutionUpdateManyMutationInput = {
 
 export type StepExecutionUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  tenantId?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
   flowExecutionId?: Prisma.StringFieldUpdateOperationsInput | string
   step_name?: Prisma.StringFieldUpdateOperationsInput | string
   step_type?: Prisma.StringFieldUpdateOperationsInput | string
@@ -524,9 +525,19 @@ export type StepExecutionOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
 }
 
+export type StepExecutionNullableScalarRelationFilter = {
+  is?: Prisma.StepExecutionWhereInput | null
+  isNot?: Prisma.StepExecutionWhereInput | null
+}
+
+export type StepExecutionStepExecutionIdCompoundUniqueInput = {
+  organizationId: string
+  id: string
+}
+
 export type StepExecutionCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
-  tenantId?: Prisma.SortOrder
+  organizationId?: Prisma.SortOrder
   flowExecutionId?: Prisma.SortOrder
   step_name?: Prisma.SortOrder
   step_type?: Prisma.SortOrder
@@ -547,7 +558,7 @@ export type StepExecutionAvgOrderByAggregateInput = {
 
 export type StepExecutionMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
-  tenantId?: Prisma.SortOrder
+  organizationId?: Prisma.SortOrder
   flowExecutionId?: Prisma.SortOrder
   step_name?: Prisma.SortOrder
   step_type?: Prisma.SortOrder
@@ -561,7 +572,7 @@ export type StepExecutionMaxOrderByAggregateInput = {
 
 export type StepExecutionMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
-  tenantId?: Prisma.SortOrder
+  organizationId?: Prisma.SortOrder
   flowExecutionId?: Prisma.SortOrder
   step_name?: Prisma.SortOrder
   step_type?: Prisma.SortOrder
@@ -577,51 +588,62 @@ export type StepExecutionSumOrderByAggregateInput = {
   retry_count?: Prisma.SortOrder
 }
 
-export type StepExecutionNullableScalarRelationFilter = {
-  is?: Prisma.StepExecutionWhereInput | null
-  isNot?: Prisma.StepExecutionWhereInput | null
-}
-
-export type StepExecutionCreateNestedManyWithoutTenantInput = {
-  create?: Prisma.XOR<Prisma.StepExecutionCreateWithoutTenantInput, Prisma.StepExecutionUncheckedCreateWithoutTenantInput> | Prisma.StepExecutionCreateWithoutTenantInput[] | Prisma.StepExecutionUncheckedCreateWithoutTenantInput[]
-  connectOrCreate?: Prisma.StepExecutionCreateOrConnectWithoutTenantInput | Prisma.StepExecutionCreateOrConnectWithoutTenantInput[]
-  createMany?: Prisma.StepExecutionCreateManyTenantInputEnvelope
+export type StepExecutionCreateNestedManyWithoutOrganizationInput = {
+  create?: Prisma.XOR<Prisma.StepExecutionCreateWithoutOrganizationInput, Prisma.StepExecutionUncheckedCreateWithoutOrganizationInput> | Prisma.StepExecutionCreateWithoutOrganizationInput[] | Prisma.StepExecutionUncheckedCreateWithoutOrganizationInput[]
+  connectOrCreate?: Prisma.StepExecutionCreateOrConnectWithoutOrganizationInput | Prisma.StepExecutionCreateOrConnectWithoutOrganizationInput[]
+  createMany?: Prisma.StepExecutionCreateManyOrganizationInputEnvelope
   connect?: Prisma.StepExecutionWhereUniqueInput | Prisma.StepExecutionWhereUniqueInput[]
 }
 
-export type StepExecutionUncheckedCreateNestedManyWithoutTenantInput = {
-  create?: Prisma.XOR<Prisma.StepExecutionCreateWithoutTenantInput, Prisma.StepExecutionUncheckedCreateWithoutTenantInput> | Prisma.StepExecutionCreateWithoutTenantInput[] | Prisma.StepExecutionUncheckedCreateWithoutTenantInput[]
-  connectOrCreate?: Prisma.StepExecutionCreateOrConnectWithoutTenantInput | Prisma.StepExecutionCreateOrConnectWithoutTenantInput[]
-  createMany?: Prisma.StepExecutionCreateManyTenantInputEnvelope
+export type StepExecutionUncheckedCreateNestedManyWithoutOrganizationInput = {
+  create?: Prisma.XOR<Prisma.StepExecutionCreateWithoutOrganizationInput, Prisma.StepExecutionUncheckedCreateWithoutOrganizationInput> | Prisma.StepExecutionCreateWithoutOrganizationInput[] | Prisma.StepExecutionUncheckedCreateWithoutOrganizationInput[]
+  connectOrCreate?: Prisma.StepExecutionCreateOrConnectWithoutOrganizationInput | Prisma.StepExecutionCreateOrConnectWithoutOrganizationInput[]
+  createMany?: Prisma.StepExecutionCreateManyOrganizationInputEnvelope
   connect?: Prisma.StepExecutionWhereUniqueInput | Prisma.StepExecutionWhereUniqueInput[]
 }
 
-export type StepExecutionUpdateManyWithoutTenantNestedInput = {
-  create?: Prisma.XOR<Prisma.StepExecutionCreateWithoutTenantInput, Prisma.StepExecutionUncheckedCreateWithoutTenantInput> | Prisma.StepExecutionCreateWithoutTenantInput[] | Prisma.StepExecutionUncheckedCreateWithoutTenantInput[]
-  connectOrCreate?: Prisma.StepExecutionCreateOrConnectWithoutTenantInput | Prisma.StepExecutionCreateOrConnectWithoutTenantInput[]
-  upsert?: Prisma.StepExecutionUpsertWithWhereUniqueWithoutTenantInput | Prisma.StepExecutionUpsertWithWhereUniqueWithoutTenantInput[]
-  createMany?: Prisma.StepExecutionCreateManyTenantInputEnvelope
+export type StepExecutionUpdateManyWithoutOrganizationNestedInput = {
+  create?: Prisma.XOR<Prisma.StepExecutionCreateWithoutOrganizationInput, Prisma.StepExecutionUncheckedCreateWithoutOrganizationInput> | Prisma.StepExecutionCreateWithoutOrganizationInput[] | Prisma.StepExecutionUncheckedCreateWithoutOrganizationInput[]
+  connectOrCreate?: Prisma.StepExecutionCreateOrConnectWithoutOrganizationInput | Prisma.StepExecutionCreateOrConnectWithoutOrganizationInput[]
+  upsert?: Prisma.StepExecutionUpsertWithWhereUniqueWithoutOrganizationInput | Prisma.StepExecutionUpsertWithWhereUniqueWithoutOrganizationInput[]
+  createMany?: Prisma.StepExecutionCreateManyOrganizationInputEnvelope
   set?: Prisma.StepExecutionWhereUniqueInput | Prisma.StepExecutionWhereUniqueInput[]
   disconnect?: Prisma.StepExecutionWhereUniqueInput | Prisma.StepExecutionWhereUniqueInput[]
   delete?: Prisma.StepExecutionWhereUniqueInput | Prisma.StepExecutionWhereUniqueInput[]
   connect?: Prisma.StepExecutionWhereUniqueInput | Prisma.StepExecutionWhereUniqueInput[]
-  update?: Prisma.StepExecutionUpdateWithWhereUniqueWithoutTenantInput | Prisma.StepExecutionUpdateWithWhereUniqueWithoutTenantInput[]
-  updateMany?: Prisma.StepExecutionUpdateManyWithWhereWithoutTenantInput | Prisma.StepExecutionUpdateManyWithWhereWithoutTenantInput[]
+  update?: Prisma.StepExecutionUpdateWithWhereUniqueWithoutOrganizationInput | Prisma.StepExecutionUpdateWithWhereUniqueWithoutOrganizationInput[]
+  updateMany?: Prisma.StepExecutionUpdateManyWithWhereWithoutOrganizationInput | Prisma.StepExecutionUpdateManyWithWhereWithoutOrganizationInput[]
   deleteMany?: Prisma.StepExecutionScalarWhereInput | Prisma.StepExecutionScalarWhereInput[]
 }
 
-export type StepExecutionUncheckedUpdateManyWithoutTenantNestedInput = {
-  create?: Prisma.XOR<Prisma.StepExecutionCreateWithoutTenantInput, Prisma.StepExecutionUncheckedCreateWithoutTenantInput> | Prisma.StepExecutionCreateWithoutTenantInput[] | Prisma.StepExecutionUncheckedCreateWithoutTenantInput[]
-  connectOrCreate?: Prisma.StepExecutionCreateOrConnectWithoutTenantInput | Prisma.StepExecutionCreateOrConnectWithoutTenantInput[]
-  upsert?: Prisma.StepExecutionUpsertWithWhereUniqueWithoutTenantInput | Prisma.StepExecutionUpsertWithWhereUniqueWithoutTenantInput[]
-  createMany?: Prisma.StepExecutionCreateManyTenantInputEnvelope
+export type StepExecutionUncheckedUpdateManyWithoutOrganizationNestedInput = {
+  create?: Prisma.XOR<Prisma.StepExecutionCreateWithoutOrganizationInput, Prisma.StepExecutionUncheckedCreateWithoutOrganizationInput> | Prisma.StepExecutionCreateWithoutOrganizationInput[] | Prisma.StepExecutionUncheckedCreateWithoutOrganizationInput[]
+  connectOrCreate?: Prisma.StepExecutionCreateOrConnectWithoutOrganizationInput | Prisma.StepExecutionCreateOrConnectWithoutOrganizationInput[]
+  upsert?: Prisma.StepExecutionUpsertWithWhereUniqueWithoutOrganizationInput | Prisma.StepExecutionUpsertWithWhereUniqueWithoutOrganizationInput[]
+  createMany?: Prisma.StepExecutionCreateManyOrganizationInputEnvelope
   set?: Prisma.StepExecutionWhereUniqueInput | Prisma.StepExecutionWhereUniqueInput[]
   disconnect?: Prisma.StepExecutionWhereUniqueInput | Prisma.StepExecutionWhereUniqueInput[]
   delete?: Prisma.StepExecutionWhereUniqueInput | Prisma.StepExecutionWhereUniqueInput[]
   connect?: Prisma.StepExecutionWhereUniqueInput | Prisma.StepExecutionWhereUniqueInput[]
-  update?: Prisma.StepExecutionUpdateWithWhereUniqueWithoutTenantInput | Prisma.StepExecutionUpdateWithWhereUniqueWithoutTenantInput[]
-  updateMany?: Prisma.StepExecutionUpdateManyWithWhereWithoutTenantInput | Prisma.StepExecutionUpdateManyWithWhereWithoutTenantInput[]
+  update?: Prisma.StepExecutionUpdateWithWhereUniqueWithoutOrganizationInput | Prisma.StepExecutionUpdateWithWhereUniqueWithoutOrganizationInput[]
+  updateMany?: Prisma.StepExecutionUpdateManyWithWhereWithoutOrganizationInput | Prisma.StepExecutionUpdateManyWithWhereWithoutOrganizationInput[]
   deleteMany?: Prisma.StepExecutionScalarWhereInput | Prisma.StepExecutionScalarWhereInput[]
+}
+
+export type StepExecutionCreateNestedOneWithoutItemsInput = {
+  create?: Prisma.XOR<Prisma.StepExecutionCreateWithoutItemsInput, Prisma.StepExecutionUncheckedCreateWithoutItemsInput>
+  connectOrCreate?: Prisma.StepExecutionCreateOrConnectWithoutItemsInput
+  connect?: Prisma.StepExecutionWhereUniqueInput
+}
+
+export type StepExecutionUpdateOneWithoutItemsNestedInput = {
+  create?: Prisma.XOR<Prisma.StepExecutionCreateWithoutItemsInput, Prisma.StepExecutionUncheckedCreateWithoutItemsInput>
+  connectOrCreate?: Prisma.StepExecutionCreateOrConnectWithoutItemsInput
+  upsert?: Prisma.StepExecutionUpsertWithoutItemsInput
+  disconnect?: Prisma.StepExecutionWhereInput | boolean
+  delete?: Prisma.StepExecutionWhereInput | boolean
+  connect?: Prisma.StepExecutionWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.StepExecutionUpdateToOneWithWhereWithoutItemsInput, Prisma.StepExecutionUpdateWithoutItemsInput>, Prisma.StepExecutionUncheckedUpdateWithoutItemsInput>
 }
 
 export type StepExecutionCreateNestedManyWithoutFlowExecutionInput = {
@@ -666,14 +688,6 @@ export type StepExecutionUncheckedUpdateManyWithoutFlowExecutionNestedInput = {
   deleteMany?: Prisma.StepExecutionScalarWhereInput | Prisma.StepExecutionScalarWhereInput[]
 }
 
-export type IntFieldUpdateOperationsInput = {
-  set?: number
-  increment?: number
-  decrement?: number
-  multiply?: number
-  divide?: number
-}
-
 export type StepExecutionCreateNestedOneWithoutFlow_logsInput = {
   create?: Prisma.XOR<Prisma.StepExecutionCreateWithoutFlow_logsInput, Prisma.StepExecutionUncheckedCreateWithoutFlow_logsInput>
   connectOrCreate?: Prisma.StepExecutionCreateOrConnectWithoutFlow_logsInput
@@ -688,22 +702,6 @@ export type StepExecutionUpdateOneWithoutFlow_logsNestedInput = {
   delete?: Prisma.StepExecutionWhereInput | boolean
   connect?: Prisma.StepExecutionWhereUniqueInput
   update?: Prisma.XOR<Prisma.XOR<Prisma.StepExecutionUpdateToOneWithWhereWithoutFlow_logsInput, Prisma.StepExecutionUpdateWithoutFlow_logsInput>, Prisma.StepExecutionUncheckedUpdateWithoutFlow_logsInput>
-}
-
-export type StepExecutionCreateNestedOneWithoutItemsInput = {
-  create?: Prisma.XOR<Prisma.StepExecutionCreateWithoutItemsInput, Prisma.StepExecutionUncheckedCreateWithoutItemsInput>
-  connectOrCreate?: Prisma.StepExecutionCreateOrConnectWithoutItemsInput
-  connect?: Prisma.StepExecutionWhereUniqueInput
-}
-
-export type StepExecutionUpdateOneWithoutItemsNestedInput = {
-  create?: Prisma.XOR<Prisma.StepExecutionCreateWithoutItemsInput, Prisma.StepExecutionUncheckedCreateWithoutItemsInput>
-  connectOrCreate?: Prisma.StepExecutionCreateOrConnectWithoutItemsInput
-  upsert?: Prisma.StepExecutionUpsertWithoutItemsInput
-  disconnect?: Prisma.StepExecutionWhereInput | boolean
-  delete?: Prisma.StepExecutionWhereInput | boolean
-  connect?: Prisma.StepExecutionWhereUniqueInput
-  update?: Prisma.XOR<Prisma.XOR<Prisma.StepExecutionUpdateToOneWithWhereWithoutItemsInput, Prisma.StepExecutionUpdateWithoutItemsInput>, Prisma.StepExecutionUncheckedUpdateWithoutItemsInput>
 }
 
 export type StepExecutionCreateNestedOneWithoutDocumentsInput = {
@@ -754,7 +752,7 @@ export type StepExecutionUpdateOneWithoutCheckpointsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.StepExecutionUpdateToOneWithWhereWithoutCheckpointsInput, Prisma.StepExecutionUpdateWithoutCheckpointsInput>, Prisma.StepExecutionUncheckedUpdateWithoutCheckpointsInput>
 }
 
-export type StepExecutionCreateWithoutTenantInput = {
+export type StepExecutionCreateWithoutOrganizationInput = {
   id?: string
   step_name: string
   step_type: string
@@ -775,7 +773,7 @@ export type StepExecutionCreateWithoutTenantInput = {
   checkpoints?: Prisma.CheckpointCreateNestedManyWithoutStepExecutionInput
 }
 
-export type StepExecutionUncheckedCreateWithoutTenantInput = {
+export type StepExecutionUncheckedCreateWithoutOrganizationInput = {
   id?: string
   flowExecutionId: string
   step_name: string
@@ -796,30 +794,30 @@ export type StepExecutionUncheckedCreateWithoutTenantInput = {
   checkpoints?: Prisma.CheckpointUncheckedCreateNestedManyWithoutStepExecutionInput
 }
 
-export type StepExecutionCreateOrConnectWithoutTenantInput = {
+export type StepExecutionCreateOrConnectWithoutOrganizationInput = {
   where: Prisma.StepExecutionWhereUniqueInput
-  create: Prisma.XOR<Prisma.StepExecutionCreateWithoutTenantInput, Prisma.StepExecutionUncheckedCreateWithoutTenantInput>
+  create: Prisma.XOR<Prisma.StepExecutionCreateWithoutOrganizationInput, Prisma.StepExecutionUncheckedCreateWithoutOrganizationInput>
 }
 
-export type StepExecutionCreateManyTenantInputEnvelope = {
-  data: Prisma.StepExecutionCreateManyTenantInput | Prisma.StepExecutionCreateManyTenantInput[]
+export type StepExecutionCreateManyOrganizationInputEnvelope = {
+  data: Prisma.StepExecutionCreateManyOrganizationInput | Prisma.StepExecutionCreateManyOrganizationInput[]
   skipDuplicates?: boolean
 }
 
-export type StepExecutionUpsertWithWhereUniqueWithoutTenantInput = {
+export type StepExecutionUpsertWithWhereUniqueWithoutOrganizationInput = {
   where: Prisma.StepExecutionWhereUniqueInput
-  update: Prisma.XOR<Prisma.StepExecutionUpdateWithoutTenantInput, Prisma.StepExecutionUncheckedUpdateWithoutTenantInput>
-  create: Prisma.XOR<Prisma.StepExecutionCreateWithoutTenantInput, Prisma.StepExecutionUncheckedCreateWithoutTenantInput>
+  update: Prisma.XOR<Prisma.StepExecutionUpdateWithoutOrganizationInput, Prisma.StepExecutionUncheckedUpdateWithoutOrganizationInput>
+  create: Prisma.XOR<Prisma.StepExecutionCreateWithoutOrganizationInput, Prisma.StepExecutionUncheckedCreateWithoutOrganizationInput>
 }
 
-export type StepExecutionUpdateWithWhereUniqueWithoutTenantInput = {
+export type StepExecutionUpdateWithWhereUniqueWithoutOrganizationInput = {
   where: Prisma.StepExecutionWhereUniqueInput
-  data: Prisma.XOR<Prisma.StepExecutionUpdateWithoutTenantInput, Prisma.StepExecutionUncheckedUpdateWithoutTenantInput>
+  data: Prisma.XOR<Prisma.StepExecutionUpdateWithoutOrganizationInput, Prisma.StepExecutionUncheckedUpdateWithoutOrganizationInput>
 }
 
-export type StepExecutionUpdateManyWithWhereWithoutTenantInput = {
+export type StepExecutionUpdateManyWithWhereWithoutOrganizationInput = {
   where: Prisma.StepExecutionScalarWhereInput
-  data: Prisma.XOR<Prisma.StepExecutionUpdateManyMutationInput, Prisma.StepExecutionUncheckedUpdateManyWithoutTenantInput>
+  data: Prisma.XOR<Prisma.StepExecutionUpdateManyMutationInput, Prisma.StepExecutionUncheckedUpdateManyWithoutOrganizationInput>
 }
 
 export type StepExecutionScalarWhereInput = {
@@ -827,7 +825,7 @@ export type StepExecutionScalarWhereInput = {
   OR?: Prisma.StepExecutionScalarWhereInput[]
   NOT?: Prisma.StepExecutionScalarWhereInput | Prisma.StepExecutionScalarWhereInput[]
   id?: Prisma.UuidFilter<"StepExecution"> | string
-  tenantId?: Prisma.UuidFilter<"StepExecution"> | string
+  organizationId?: Prisma.UuidFilter<"StepExecution"> | string
   flowExecutionId?: Prisma.UuidFilter<"StepExecution"> | string
   step_name?: Prisma.StringFilter<"StepExecution"> | string
   step_type?: Prisma.StringFilter<"StepExecution"> | string
@@ -840,6 +838,106 @@ export type StepExecutionScalarWhereInput = {
   completedAt?: Prisma.DateTimeNullableFilter<"StepExecution"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"StepExecution"> | Date | string
   updatedAt?: Prisma.DateTimeNullableFilter<"StepExecution"> | Date | string | null
+}
+
+export type StepExecutionCreateWithoutItemsInput = {
+  id?: string
+  step_name: string
+  step_type: string
+  status: string
+  input?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  output?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  error?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  retry_count?: number
+  startedAt?: Date | string
+  completedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string | null
+  flow_logs?: Prisma.flow_logsCreateNestedManyWithoutStep_executionsInput
+  organization: Prisma.OrganizationCreateNestedOneWithoutStepExecutionsInput
+  flowExecution: Prisma.FlowExecutionCreateNestedOneWithoutStepExecutionsInput
+  documents?: Prisma.DocumentCreateNestedManyWithoutStepExecutionInput
+  artifacts?: Prisma.ArtifactCreateNestedManyWithoutStepExecutionInput
+  checkpoints?: Prisma.CheckpointCreateNestedManyWithoutStepExecutionInput
+}
+
+export type StepExecutionUncheckedCreateWithoutItemsInput = {
+  id?: string
+  organizationId: string
+  flowExecutionId: string
+  step_name: string
+  step_type: string
+  status: string
+  input?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  output?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  error?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  retry_count?: number
+  startedAt?: Date | string
+  completedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string | null
+  flow_logs?: Prisma.flow_logsUncheckedCreateNestedManyWithoutStep_executionsInput
+  documents?: Prisma.DocumentUncheckedCreateNestedManyWithoutStepExecutionInput
+  artifacts?: Prisma.ArtifactUncheckedCreateNestedManyWithoutStepExecutionInput
+  checkpoints?: Prisma.CheckpointUncheckedCreateNestedManyWithoutStepExecutionInput
+}
+
+export type StepExecutionCreateOrConnectWithoutItemsInput = {
+  where: Prisma.StepExecutionWhereUniqueInput
+  create: Prisma.XOR<Prisma.StepExecutionCreateWithoutItemsInput, Prisma.StepExecutionUncheckedCreateWithoutItemsInput>
+}
+
+export type StepExecutionUpsertWithoutItemsInput = {
+  update: Prisma.XOR<Prisma.StepExecutionUpdateWithoutItemsInput, Prisma.StepExecutionUncheckedUpdateWithoutItemsInput>
+  create: Prisma.XOR<Prisma.StepExecutionCreateWithoutItemsInput, Prisma.StepExecutionUncheckedCreateWithoutItemsInput>
+  where?: Prisma.StepExecutionWhereInput
+}
+
+export type StepExecutionUpdateToOneWithWhereWithoutItemsInput = {
+  where?: Prisma.StepExecutionWhereInput
+  data: Prisma.XOR<Prisma.StepExecutionUpdateWithoutItemsInput, Prisma.StepExecutionUncheckedUpdateWithoutItemsInput>
+}
+
+export type StepExecutionUpdateWithoutItemsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  step_name?: Prisma.StringFieldUpdateOperationsInput | string
+  step_type?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  input?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  output?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  error?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  retry_count?: Prisma.IntFieldUpdateOperationsInput | number
+  startedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  flow_logs?: Prisma.flow_logsUpdateManyWithoutStep_executionsNestedInput
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutStepExecutionsNestedInput
+  flowExecution?: Prisma.FlowExecutionUpdateOneRequiredWithoutStepExecutionsNestedInput
+  documents?: Prisma.DocumentUpdateManyWithoutStepExecutionNestedInput
+  artifacts?: Prisma.ArtifactUpdateManyWithoutStepExecutionNestedInput
+  checkpoints?: Prisma.CheckpointUpdateManyWithoutStepExecutionNestedInput
+}
+
+export type StepExecutionUncheckedUpdateWithoutItemsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  flowExecutionId?: Prisma.StringFieldUpdateOperationsInput | string
+  step_name?: Prisma.StringFieldUpdateOperationsInput | string
+  step_type?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  input?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  output?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  error?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  retry_count?: Prisma.IntFieldUpdateOperationsInput | number
+  startedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  flow_logs?: Prisma.flow_logsUncheckedUpdateManyWithoutStep_executionsNestedInput
+  documents?: Prisma.DocumentUncheckedUpdateManyWithoutStepExecutionNestedInput
+  artifacts?: Prisma.ArtifactUncheckedUpdateManyWithoutStepExecutionNestedInput
+  checkpoints?: Prisma.CheckpointUncheckedUpdateManyWithoutStepExecutionNestedInput
 }
 
 export type StepExecutionCreateWithoutFlowExecutionInput = {
@@ -856,7 +954,7 @@ export type StepExecutionCreateWithoutFlowExecutionInput = {
   createdAt?: Date | string
   updatedAt?: Date | string | null
   flow_logs?: Prisma.flow_logsCreateNestedManyWithoutStep_executionsInput
-  tenant: Prisma.TenantCreateNestedOneWithoutStepExecutionsInput
+  organization: Prisma.OrganizationCreateNestedOneWithoutStepExecutionsInput
   items?: Prisma.ItemCreateNestedManyWithoutStepExecutionInput
   documents?: Prisma.DocumentCreateNestedManyWithoutStepExecutionInput
   artifacts?: Prisma.ArtifactCreateNestedManyWithoutStepExecutionInput
@@ -865,7 +963,6 @@ export type StepExecutionCreateWithoutFlowExecutionInput = {
 
 export type StepExecutionUncheckedCreateWithoutFlowExecutionInput = {
   id?: string
-  tenantId: string
   step_name: string
   step_type: string
   status: string
@@ -923,7 +1020,7 @@ export type StepExecutionCreateWithoutFlow_logsInput = {
   completedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string | null
-  tenant: Prisma.TenantCreateNestedOneWithoutStepExecutionsInput
+  organization: Prisma.OrganizationCreateNestedOneWithoutStepExecutionsInput
   flowExecution: Prisma.FlowExecutionCreateNestedOneWithoutStepExecutionsInput
   items?: Prisma.ItemCreateNestedManyWithoutStepExecutionInput
   documents?: Prisma.DocumentCreateNestedManyWithoutStepExecutionInput
@@ -933,7 +1030,7 @@ export type StepExecutionCreateWithoutFlow_logsInput = {
 
 export type StepExecutionUncheckedCreateWithoutFlow_logsInput = {
   id?: string
-  tenantId: string
+  organizationId: string
   flowExecutionId: string
   step_name: string
   step_type: string
@@ -981,7 +1078,7 @@ export type StepExecutionUpdateWithoutFlow_logsInput = {
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  tenant?: Prisma.TenantUpdateOneRequiredWithoutStepExecutionsNestedInput
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutStepExecutionsNestedInput
   flowExecution?: Prisma.FlowExecutionUpdateOneRequiredWithoutStepExecutionsNestedInput
   items?: Prisma.ItemUpdateManyWithoutStepExecutionNestedInput
   documents?: Prisma.DocumentUpdateManyWithoutStepExecutionNestedInput
@@ -991,7 +1088,7 @@ export type StepExecutionUpdateWithoutFlow_logsInput = {
 
 export type StepExecutionUncheckedUpdateWithoutFlow_logsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  tenantId?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
   flowExecutionId?: Prisma.StringFieldUpdateOperationsInput | string
   step_name?: Prisma.StringFieldUpdateOperationsInput | string
   step_type?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1005,106 +1102,6 @@ export type StepExecutionUncheckedUpdateWithoutFlow_logsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   items?: Prisma.ItemUncheckedUpdateManyWithoutStepExecutionNestedInput
-  documents?: Prisma.DocumentUncheckedUpdateManyWithoutStepExecutionNestedInput
-  artifacts?: Prisma.ArtifactUncheckedUpdateManyWithoutStepExecutionNestedInput
-  checkpoints?: Prisma.CheckpointUncheckedUpdateManyWithoutStepExecutionNestedInput
-}
-
-export type StepExecutionCreateWithoutItemsInput = {
-  id?: string
-  step_name: string
-  step_type: string
-  status: string
-  input?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
-  output?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
-  error?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
-  retry_count?: number
-  startedAt?: Date | string
-  completedAt?: Date | string | null
-  createdAt?: Date | string
-  updatedAt?: Date | string | null
-  flow_logs?: Prisma.flow_logsCreateNestedManyWithoutStep_executionsInput
-  tenant: Prisma.TenantCreateNestedOneWithoutStepExecutionsInput
-  flowExecution: Prisma.FlowExecutionCreateNestedOneWithoutStepExecutionsInput
-  documents?: Prisma.DocumentCreateNestedManyWithoutStepExecutionInput
-  artifacts?: Prisma.ArtifactCreateNestedManyWithoutStepExecutionInput
-  checkpoints?: Prisma.CheckpointCreateNestedManyWithoutStepExecutionInput
-}
-
-export type StepExecutionUncheckedCreateWithoutItemsInput = {
-  id?: string
-  tenantId: string
-  flowExecutionId: string
-  step_name: string
-  step_type: string
-  status: string
-  input?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
-  output?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
-  error?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
-  retry_count?: number
-  startedAt?: Date | string
-  completedAt?: Date | string | null
-  createdAt?: Date | string
-  updatedAt?: Date | string | null
-  flow_logs?: Prisma.flow_logsUncheckedCreateNestedManyWithoutStep_executionsInput
-  documents?: Prisma.DocumentUncheckedCreateNestedManyWithoutStepExecutionInput
-  artifacts?: Prisma.ArtifactUncheckedCreateNestedManyWithoutStepExecutionInput
-  checkpoints?: Prisma.CheckpointUncheckedCreateNestedManyWithoutStepExecutionInput
-}
-
-export type StepExecutionCreateOrConnectWithoutItemsInput = {
-  where: Prisma.StepExecutionWhereUniqueInput
-  create: Prisma.XOR<Prisma.StepExecutionCreateWithoutItemsInput, Prisma.StepExecutionUncheckedCreateWithoutItemsInput>
-}
-
-export type StepExecutionUpsertWithoutItemsInput = {
-  update: Prisma.XOR<Prisma.StepExecutionUpdateWithoutItemsInput, Prisma.StepExecutionUncheckedUpdateWithoutItemsInput>
-  create: Prisma.XOR<Prisma.StepExecutionCreateWithoutItemsInput, Prisma.StepExecutionUncheckedCreateWithoutItemsInput>
-  where?: Prisma.StepExecutionWhereInput
-}
-
-export type StepExecutionUpdateToOneWithWhereWithoutItemsInput = {
-  where?: Prisma.StepExecutionWhereInput
-  data: Prisma.XOR<Prisma.StepExecutionUpdateWithoutItemsInput, Prisma.StepExecutionUncheckedUpdateWithoutItemsInput>
-}
-
-export type StepExecutionUpdateWithoutItemsInput = {
-  id?: Prisma.StringFieldUpdateOperationsInput | string
-  step_name?: Prisma.StringFieldUpdateOperationsInput | string
-  step_type?: Prisma.StringFieldUpdateOperationsInput | string
-  status?: Prisma.StringFieldUpdateOperationsInput | string
-  input?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
-  output?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
-  error?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
-  retry_count?: Prisma.IntFieldUpdateOperationsInput | number
-  startedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  updatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  flow_logs?: Prisma.flow_logsUpdateManyWithoutStep_executionsNestedInput
-  tenant?: Prisma.TenantUpdateOneRequiredWithoutStepExecutionsNestedInput
-  flowExecution?: Prisma.FlowExecutionUpdateOneRequiredWithoutStepExecutionsNestedInput
-  documents?: Prisma.DocumentUpdateManyWithoutStepExecutionNestedInput
-  artifacts?: Prisma.ArtifactUpdateManyWithoutStepExecutionNestedInput
-  checkpoints?: Prisma.CheckpointUpdateManyWithoutStepExecutionNestedInput
-}
-
-export type StepExecutionUncheckedUpdateWithoutItemsInput = {
-  id?: Prisma.StringFieldUpdateOperationsInput | string
-  tenantId?: Prisma.StringFieldUpdateOperationsInput | string
-  flowExecutionId?: Prisma.StringFieldUpdateOperationsInput | string
-  step_name?: Prisma.StringFieldUpdateOperationsInput | string
-  step_type?: Prisma.StringFieldUpdateOperationsInput | string
-  status?: Prisma.StringFieldUpdateOperationsInput | string
-  input?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
-  output?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
-  error?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
-  retry_count?: Prisma.IntFieldUpdateOperationsInput | number
-  startedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  updatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  flow_logs?: Prisma.flow_logsUncheckedUpdateManyWithoutStep_executionsNestedInput
   documents?: Prisma.DocumentUncheckedUpdateManyWithoutStepExecutionNestedInput
   artifacts?: Prisma.ArtifactUncheckedUpdateManyWithoutStepExecutionNestedInput
   checkpoints?: Prisma.CheckpointUncheckedUpdateManyWithoutStepExecutionNestedInput
@@ -1124,7 +1121,7 @@ export type StepExecutionCreateWithoutDocumentsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string | null
   flow_logs?: Prisma.flow_logsCreateNestedManyWithoutStep_executionsInput
-  tenant: Prisma.TenantCreateNestedOneWithoutStepExecutionsInput
+  organization: Prisma.OrganizationCreateNestedOneWithoutStepExecutionsInput
   flowExecution: Prisma.FlowExecutionCreateNestedOneWithoutStepExecutionsInput
   items?: Prisma.ItemCreateNestedManyWithoutStepExecutionInput
   artifacts?: Prisma.ArtifactCreateNestedManyWithoutStepExecutionInput
@@ -1133,7 +1130,7 @@ export type StepExecutionCreateWithoutDocumentsInput = {
 
 export type StepExecutionUncheckedCreateWithoutDocumentsInput = {
   id?: string
-  tenantId: string
+  organizationId: string
   flowExecutionId: string
   step_name: string
   step_type: string
@@ -1182,7 +1179,7 @@ export type StepExecutionUpdateWithoutDocumentsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   flow_logs?: Prisma.flow_logsUpdateManyWithoutStep_executionsNestedInput
-  tenant?: Prisma.TenantUpdateOneRequiredWithoutStepExecutionsNestedInput
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutStepExecutionsNestedInput
   flowExecution?: Prisma.FlowExecutionUpdateOneRequiredWithoutStepExecutionsNestedInput
   items?: Prisma.ItemUpdateManyWithoutStepExecutionNestedInput
   artifacts?: Prisma.ArtifactUpdateManyWithoutStepExecutionNestedInput
@@ -1191,7 +1188,7 @@ export type StepExecutionUpdateWithoutDocumentsInput = {
 
 export type StepExecutionUncheckedUpdateWithoutDocumentsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  tenantId?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
   flowExecutionId?: Prisma.StringFieldUpdateOperationsInput | string
   step_name?: Prisma.StringFieldUpdateOperationsInput | string
   step_type?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1224,7 +1221,7 @@ export type StepExecutionCreateWithoutArtifactsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string | null
   flow_logs?: Prisma.flow_logsCreateNestedManyWithoutStep_executionsInput
-  tenant: Prisma.TenantCreateNestedOneWithoutStepExecutionsInput
+  organization: Prisma.OrganizationCreateNestedOneWithoutStepExecutionsInput
   flowExecution: Prisma.FlowExecutionCreateNestedOneWithoutStepExecutionsInput
   items?: Prisma.ItemCreateNestedManyWithoutStepExecutionInput
   documents?: Prisma.DocumentCreateNestedManyWithoutStepExecutionInput
@@ -1233,7 +1230,7 @@ export type StepExecutionCreateWithoutArtifactsInput = {
 
 export type StepExecutionUncheckedCreateWithoutArtifactsInput = {
   id?: string
-  tenantId: string
+  organizationId: string
   flowExecutionId: string
   step_name: string
   step_type: string
@@ -1282,7 +1279,7 @@ export type StepExecutionUpdateWithoutArtifactsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   flow_logs?: Prisma.flow_logsUpdateManyWithoutStep_executionsNestedInput
-  tenant?: Prisma.TenantUpdateOneRequiredWithoutStepExecutionsNestedInput
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutStepExecutionsNestedInput
   flowExecution?: Prisma.FlowExecutionUpdateOneRequiredWithoutStepExecutionsNestedInput
   items?: Prisma.ItemUpdateManyWithoutStepExecutionNestedInput
   documents?: Prisma.DocumentUpdateManyWithoutStepExecutionNestedInput
@@ -1291,7 +1288,7 @@ export type StepExecutionUpdateWithoutArtifactsInput = {
 
 export type StepExecutionUncheckedUpdateWithoutArtifactsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  tenantId?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
   flowExecutionId?: Prisma.StringFieldUpdateOperationsInput | string
   step_name?: Prisma.StringFieldUpdateOperationsInput | string
   step_type?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1324,7 +1321,7 @@ export type StepExecutionCreateWithoutCheckpointsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string | null
   flow_logs?: Prisma.flow_logsCreateNestedManyWithoutStep_executionsInput
-  tenant: Prisma.TenantCreateNestedOneWithoutStepExecutionsInput
+  organization: Prisma.OrganizationCreateNestedOneWithoutStepExecutionsInput
   flowExecution: Prisma.FlowExecutionCreateNestedOneWithoutStepExecutionsInput
   items?: Prisma.ItemCreateNestedManyWithoutStepExecutionInput
   documents?: Prisma.DocumentCreateNestedManyWithoutStepExecutionInput
@@ -1333,7 +1330,7 @@ export type StepExecutionCreateWithoutCheckpointsInput = {
 
 export type StepExecutionUncheckedCreateWithoutCheckpointsInput = {
   id?: string
-  tenantId: string
+  organizationId: string
   flowExecutionId: string
   step_name: string
   step_type: string
@@ -1382,7 +1379,7 @@ export type StepExecutionUpdateWithoutCheckpointsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   flow_logs?: Prisma.flow_logsUpdateManyWithoutStep_executionsNestedInput
-  tenant?: Prisma.TenantUpdateOneRequiredWithoutStepExecutionsNestedInput
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutStepExecutionsNestedInput
   flowExecution?: Prisma.FlowExecutionUpdateOneRequiredWithoutStepExecutionsNestedInput
   items?: Prisma.ItemUpdateManyWithoutStepExecutionNestedInput
   documents?: Prisma.DocumentUpdateManyWithoutStepExecutionNestedInput
@@ -1391,7 +1388,7 @@ export type StepExecutionUpdateWithoutCheckpointsInput = {
 
 export type StepExecutionUncheckedUpdateWithoutCheckpointsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  tenantId?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
   flowExecutionId?: Prisma.StringFieldUpdateOperationsInput | string
   step_name?: Prisma.StringFieldUpdateOperationsInput | string
   step_type?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1410,7 +1407,7 @@ export type StepExecutionUncheckedUpdateWithoutCheckpointsInput = {
   artifacts?: Prisma.ArtifactUncheckedUpdateManyWithoutStepExecutionNestedInput
 }
 
-export type StepExecutionCreateManyTenantInput = {
+export type StepExecutionCreateManyOrganizationInput = {
   id?: string
   flowExecutionId: string
   step_name: string
@@ -1426,7 +1423,7 @@ export type StepExecutionCreateManyTenantInput = {
   updatedAt?: Date | string | null
 }
 
-export type StepExecutionUpdateWithoutTenantInput = {
+export type StepExecutionUpdateWithoutOrganizationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   step_name?: Prisma.StringFieldUpdateOperationsInput | string
   step_type?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1447,7 +1444,7 @@ export type StepExecutionUpdateWithoutTenantInput = {
   checkpoints?: Prisma.CheckpointUpdateManyWithoutStepExecutionNestedInput
 }
 
-export type StepExecutionUncheckedUpdateWithoutTenantInput = {
+export type StepExecutionUncheckedUpdateWithoutOrganizationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   flowExecutionId?: Prisma.StringFieldUpdateOperationsInput | string
   step_name?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1468,7 +1465,7 @@ export type StepExecutionUncheckedUpdateWithoutTenantInput = {
   checkpoints?: Prisma.CheckpointUncheckedUpdateManyWithoutStepExecutionNestedInput
 }
 
-export type StepExecutionUncheckedUpdateManyWithoutTenantInput = {
+export type StepExecutionUncheckedUpdateManyWithoutOrganizationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   flowExecutionId?: Prisma.StringFieldUpdateOperationsInput | string
   step_name?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1486,7 +1483,6 @@ export type StepExecutionUncheckedUpdateManyWithoutTenantInput = {
 
 export type StepExecutionCreateManyFlowExecutionInput = {
   id?: string
-  tenantId: string
   step_name: string
   step_type: string
   status: string
@@ -1514,7 +1510,7 @@ export type StepExecutionUpdateWithoutFlowExecutionInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   flow_logs?: Prisma.flow_logsUpdateManyWithoutStep_executionsNestedInput
-  tenant?: Prisma.TenantUpdateOneRequiredWithoutStepExecutionsNestedInput
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutStepExecutionsNestedInput
   items?: Prisma.ItemUpdateManyWithoutStepExecutionNestedInput
   documents?: Prisma.DocumentUpdateManyWithoutStepExecutionNestedInput
   artifacts?: Prisma.ArtifactUpdateManyWithoutStepExecutionNestedInput
@@ -1523,7 +1519,6 @@ export type StepExecutionUpdateWithoutFlowExecutionInput = {
 
 export type StepExecutionUncheckedUpdateWithoutFlowExecutionInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  tenantId?: Prisma.StringFieldUpdateOperationsInput | string
   step_name?: Prisma.StringFieldUpdateOperationsInput | string
   step_type?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1544,7 +1539,6 @@ export type StepExecutionUncheckedUpdateWithoutFlowExecutionInput = {
 
 export type StepExecutionUncheckedUpdateManyWithoutFlowExecutionInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  tenantId?: Prisma.StringFieldUpdateOperationsInput | string
   step_name?: Prisma.StringFieldUpdateOperationsInput | string
   step_type?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1627,7 +1621,7 @@ export type StepExecutionCountOutputTypeCountCheckpointsArgs<ExtArgs extends run
 
 export type StepExecutionSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
-  tenantId?: boolean
+  organizationId?: boolean
   flowExecutionId?: boolean
   step_name?: boolean
   step_type?: boolean
@@ -1641,7 +1635,7 @@ export type StepExecutionSelect<ExtArgs extends runtime.Types.Extensions.Interna
   createdAt?: boolean
   updatedAt?: boolean
   flow_logs?: boolean | Prisma.StepExecution$flow_logsArgs<ExtArgs>
-  tenant?: boolean | Prisma.TenantDefaultArgs<ExtArgs>
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   flowExecution?: boolean | Prisma.FlowExecutionDefaultArgs<ExtArgs>
   items?: boolean | Prisma.StepExecution$itemsArgs<ExtArgs>
   documents?: boolean | Prisma.StepExecution$documentsArgs<ExtArgs>
@@ -1652,7 +1646,7 @@ export type StepExecutionSelect<ExtArgs extends runtime.Types.Extensions.Interna
 
 export type StepExecutionSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
-  tenantId?: boolean
+  organizationId?: boolean
   flowExecutionId?: boolean
   step_name?: boolean
   step_type?: boolean
@@ -1665,13 +1659,13 @@ export type StepExecutionSelectCreateManyAndReturn<ExtArgs extends runtime.Types
   completedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
-  tenant?: boolean | Prisma.TenantDefaultArgs<ExtArgs>
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   flowExecution?: boolean | Prisma.FlowExecutionDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["stepExecution"]>
 
 export type StepExecutionSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
-  tenantId?: boolean
+  organizationId?: boolean
   flowExecutionId?: boolean
   step_name?: boolean
   step_type?: boolean
@@ -1684,13 +1678,13 @@ export type StepExecutionSelectUpdateManyAndReturn<ExtArgs extends runtime.Types
   completedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
-  tenant?: boolean | Prisma.TenantDefaultArgs<ExtArgs>
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   flowExecution?: boolean | Prisma.FlowExecutionDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["stepExecution"]>
 
 export type StepExecutionSelectScalar = {
   id?: boolean
-  tenantId?: boolean
+  organizationId?: boolean
   flowExecutionId?: boolean
   step_name?: boolean
   step_type?: boolean
@@ -1705,10 +1699,10 @@ export type StepExecutionSelectScalar = {
   updatedAt?: boolean
 }
 
-export type StepExecutionOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "tenantId" | "flowExecutionId" | "step_name" | "step_type" | "status" | "input" | "output" | "error" | "retry_count" | "startedAt" | "completedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["stepExecution"]>
+export type StepExecutionOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "flowExecutionId" | "step_name" | "step_type" | "status" | "input" | "output" | "error" | "retry_count" | "startedAt" | "completedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["stepExecution"]>
 export type StepExecutionInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   flow_logs?: boolean | Prisma.StepExecution$flow_logsArgs<ExtArgs>
-  tenant?: boolean | Prisma.TenantDefaultArgs<ExtArgs>
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   flowExecution?: boolean | Prisma.FlowExecutionDefaultArgs<ExtArgs>
   items?: boolean | Prisma.StepExecution$itemsArgs<ExtArgs>
   documents?: boolean | Prisma.StepExecution$documentsArgs<ExtArgs>
@@ -1717,11 +1711,11 @@ export type StepExecutionInclude<ExtArgs extends runtime.Types.Extensions.Intern
   _count?: boolean | Prisma.StepExecutionCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type StepExecutionIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  tenant?: boolean | Prisma.TenantDefaultArgs<ExtArgs>
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   flowExecution?: boolean | Prisma.FlowExecutionDefaultArgs<ExtArgs>
 }
 export type StepExecutionIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  tenant?: boolean | Prisma.TenantDefaultArgs<ExtArgs>
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   flowExecution?: boolean | Prisma.FlowExecutionDefaultArgs<ExtArgs>
 }
 
@@ -1729,7 +1723,7 @@ export type $StepExecutionPayload<ExtArgs extends runtime.Types.Extensions.Inter
   name: "StepExecution"
   objects: {
     flow_logs: Prisma.$flow_logsPayload<ExtArgs>[]
-    tenant: Prisma.$TenantPayload<ExtArgs>
+    organization: Prisma.$OrganizationPayload<ExtArgs>
     flowExecution: Prisma.$FlowExecutionPayload<ExtArgs>
     items: Prisma.$ItemPayload<ExtArgs>[]
     documents: Prisma.$DocumentPayload<ExtArgs>[]
@@ -1738,7 +1732,7 @@ export type $StepExecutionPayload<ExtArgs extends runtime.Types.Extensions.Inter
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
-    tenantId: string
+    organizationId: string
     flowExecutionId: string
     step_name: string
     step_type: string
@@ -2146,7 +2140,7 @@ readonly fields: StepExecutionFieldRefs;
 export interface Prisma__StepExecutionClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
   flow_logs<T extends Prisma.StepExecution$flow_logsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.StepExecution$flow_logsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$flow_logsPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
-  tenant<T extends Prisma.TenantDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.TenantDefaultArgs<ExtArgs>>): Prisma.Prisma__TenantClient<runtime.Types.Result.GetResult<Prisma.$TenantPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  organization<T extends Prisma.OrganizationDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.OrganizationDefaultArgs<ExtArgs>>): Prisma.Prisma__OrganizationClient<runtime.Types.Result.GetResult<Prisma.$OrganizationPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   flowExecution<T extends Prisma.FlowExecutionDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.FlowExecutionDefaultArgs<ExtArgs>>): Prisma.Prisma__FlowExecutionClient<runtime.Types.Result.GetResult<Prisma.$FlowExecutionPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   items<T extends Prisma.StepExecution$itemsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.StepExecution$itemsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ItemPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   documents<T extends Prisma.StepExecution$documentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.StepExecution$documentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$DocumentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -2182,7 +2176,7 @@ export interface Prisma__StepExecutionClient<T, Null = never, ExtArgs extends ru
  */
 export interface StepExecutionFieldRefs {
   readonly id: Prisma.FieldRef<"StepExecution", 'String'>
-  readonly tenantId: Prisma.FieldRef<"StepExecution", 'String'>
+  readonly organizationId: Prisma.FieldRef<"StepExecution", 'String'>
   readonly flowExecutionId: Prisma.FieldRef<"StepExecution", 'String'>
   readonly step_name: Prisma.FieldRef<"StepExecution", 'String'>
   readonly step_type: Prisma.FieldRef<"StepExecution", 'String'>

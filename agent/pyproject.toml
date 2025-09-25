@@ -29,6 +29,7 @@ dev = [
     "pytest-html>=4.1.1",
     "responses>=0.25.5",
     "ruff>=0.12.9",
+    "psycopg2-binary>=2.9.10",
 ]
 
 docprep = [

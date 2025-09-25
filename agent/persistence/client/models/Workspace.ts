@@ -25,7 +25,7 @@ export type AggregateWorkspace = {
 
 export type WorkspaceMinAggregateOutputType = {
   id: string | null
-  orgId: string | null
+  organizationId: string | null
   name: string | null
   description: string | null
   createdAt: Date | null
@@ -33,7 +33,7 @@ export type WorkspaceMinAggregateOutputType = {
 
 export type WorkspaceMaxAggregateOutputType = {
   id: string | null
-  orgId: string | null
+  organizationId: string | null
   name: string | null
   description: string | null
   createdAt: Date | null
@@ -41,7 +41,7 @@ export type WorkspaceMaxAggregateOutputType = {
 
 export type WorkspaceCountAggregateOutputType = {
   id: number
-  orgId: number
+  organizationId: number
   name: number
   description: number
   createdAt: number
@@ -51,7 +51,7 @@ export type WorkspaceCountAggregateOutputType = {
 
 export type WorkspaceMinAggregateInputType = {
   id?: true
-  orgId?: true
+  organizationId?: true
   name?: true
   description?: true
   createdAt?: true
@@ -59,7 +59,7 @@ export type WorkspaceMinAggregateInputType = {
 
 export type WorkspaceMaxAggregateInputType = {
   id?: true
-  orgId?: true
+  organizationId?: true
   name?: true
   description?: true
   createdAt?: true
@@ -67,7 +67,7 @@ export type WorkspaceMaxAggregateInputType = {
 
 export type WorkspaceCountAggregateInputType = {
   id?: true
-  orgId?: true
+  organizationId?: true
   name?: true
   description?: true
   createdAt?: true
@@ -148,7 +148,7 @@ export type WorkspaceGroupByArgs<ExtArgs extends runtime.Types.Extensions.Intern
 
 export type WorkspaceGroupByOutputType = {
   id: string
-  orgId: string
+  organizationId: string
   name: string
   description: string | null
   createdAt: Date
@@ -177,22 +177,22 @@ export type WorkspaceWhereInput = {
   OR?: Prisma.WorkspaceWhereInput[]
   NOT?: Prisma.WorkspaceWhereInput | Prisma.WorkspaceWhereInput[]
   id?: Prisma.UuidFilter<"Workspace"> | string
-  orgId?: Prisma.UuidFilter<"Workspace"> | string
+  organizationId?: Prisma.UuidFilter<"Workspace"> | string
   name?: Prisma.StringFilter<"Workspace"> | string
   description?: Prisma.StringNullableFilter<"Workspace"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Workspace"> | Date | string
-  org?: Prisma.XOR<Prisma.OrgScalarRelationFilter, Prisma.OrgWhereInput>
   files?: Prisma.FileListRelationFilter
+  Document?: Prisma.DocumentListRelationFilter
 }
 
 export type WorkspaceOrderByWithRelationInput = {
   id?: Prisma.SortOrder
-  orgId?: Prisma.SortOrder
+  organizationId?: Prisma.SortOrder
   name?: Prisma.SortOrder
   description?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
-  org?: Prisma.OrgOrderByWithRelationInput
   files?: Prisma.FileOrderByRelationAggregateInput
+  Document?: Prisma.DocumentOrderByRelationAggregateInput
 }
 
 export type WorkspaceWhereUniqueInput = Prisma.AtLeast<{
@@ -201,17 +201,17 @@ export type WorkspaceWhereUniqueInput = Prisma.AtLeast<{
   AND?: Prisma.WorkspaceWhereInput | Prisma.WorkspaceWhereInput[]
   OR?: Prisma.WorkspaceWhereInput[]
   NOT?: Prisma.WorkspaceWhereInput | Prisma.WorkspaceWhereInput[]
-  orgId?: Prisma.UuidFilter<"Workspace"> | string
+  organizationId?: Prisma.UuidFilter<"Workspace"> | string
   name?: Prisma.StringFilter<"Workspace"> | string
   description?: Prisma.StringNullableFilter<"Workspace"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Workspace"> | Date | string
-  org?: Prisma.XOR<Prisma.OrgScalarRelationFilter, Prisma.OrgWhereInput>
   files?: Prisma.FileListRelationFilter
+  Document?: Prisma.DocumentListRelationFilter
 }, "id" | "workspaceNameUnique">
 
 export type WorkspaceOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
-  orgId?: Prisma.SortOrder
+  organizationId?: Prisma.SortOrder
   name?: Prisma.SortOrder
   description?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -225,7 +225,7 @@ export type WorkspaceScalarWhereWithAggregatesInput = {
   OR?: Prisma.WorkspaceScalarWhereWithAggregatesInput[]
   NOT?: Prisma.WorkspaceScalarWhereWithAggregatesInput | Prisma.WorkspaceScalarWhereWithAggregatesInput[]
   id?: Prisma.UuidWithAggregatesFilter<"Workspace"> | string
-  orgId?: Prisma.UuidWithAggregatesFilter<"Workspace"> | string
+  organizationId?: Prisma.UuidWithAggregatesFilter<"Workspace"> | string
   name?: Prisma.StringWithAggregatesFilter<"Workspace"> | string
   description?: Prisma.StringNullableWithAggregatesFilter<"Workspace"> | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Workspace"> | Date | string
@@ -233,43 +233,47 @@ export type WorkspaceScalarWhereWithAggregatesInput = {
 
 export type WorkspaceCreateInput = {
   id?: string
+  organizationId: string
   name: string
   description?: string | null
   createdAt?: Date | string
-  org: Prisma.OrgCreateNestedOneWithoutWorkspacesInput
   files?: Prisma.FileCreateNestedManyWithoutWorkspaceInput
+  Document?: Prisma.DocumentCreateNestedManyWithoutWorkspaceInput
 }
 
 export type WorkspaceUncheckedCreateInput = {
   id?: string
-  orgId: string
+  organizationId: string
   name: string
   description?: string | null
   createdAt?: Date | string
   files?: Prisma.FileUncheckedCreateNestedManyWithoutWorkspaceInput
+  Document?: Prisma.DocumentUncheckedCreateNestedManyWithoutWorkspaceInput
 }
 
 export type WorkspaceUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  org?: Prisma.OrgUpdateOneRequiredWithoutWorkspacesNestedInput
   files?: Prisma.FileUpdateManyWithoutWorkspaceNestedInput
+  Document?: Prisma.DocumentUpdateManyWithoutWorkspaceNestedInput
 }
 
 export type WorkspaceUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  orgId?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   files?: Prisma.FileUncheckedUpdateManyWithoutWorkspaceNestedInput
+  Document?: Prisma.DocumentUncheckedUpdateManyWithoutWorkspaceNestedInput
 }
 
 export type WorkspaceCreateManyInput = {
   id?: string
-  orgId: string
+  organizationId: string
   name: string
   description?: string | null
   createdAt?: Date | string
@@ -277,6 +281,7 @@ export type WorkspaceCreateManyInput = {
 
 export type WorkspaceUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -284,30 +289,20 @@ export type WorkspaceUpdateManyMutationInput = {
 
 export type WorkspaceUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  orgId?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
-export type WorkspaceListRelationFilter = {
-  every?: Prisma.WorkspaceWhereInput
-  some?: Prisma.WorkspaceWhereInput
-  none?: Prisma.WorkspaceWhereInput
-}
-
-export type WorkspaceOrderByRelationAggregateInput = {
-  _count?: Prisma.SortOrder
-}
-
 export type WorkspaceWorkspaceNameUniqueCompoundUniqueInput = {
-  orgId: string
+  organizationId: string
   name: string
 }
 
 export type WorkspaceCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
-  orgId?: Prisma.SortOrder
+  organizationId?: Prisma.SortOrder
   name?: Prisma.SortOrder
   description?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -315,7 +310,7 @@ export type WorkspaceCountOrderByAggregateInput = {
 
 export type WorkspaceMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
-  orgId?: Prisma.SortOrder
+  organizationId?: Prisma.SortOrder
   name?: Prisma.SortOrder
   description?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -323,7 +318,7 @@ export type WorkspaceMaxOrderByAggregateInput = {
 
 export type WorkspaceMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
-  orgId?: Prisma.SortOrder
+  organizationId?: Prisma.SortOrder
   name?: Prisma.SortOrder
   description?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -334,46 +329,9 @@ export type WorkspaceScalarRelationFilter = {
   isNot?: Prisma.WorkspaceWhereInput
 }
 
-export type WorkspaceCreateNestedManyWithoutOrgInput = {
-  create?: Prisma.XOR<Prisma.WorkspaceCreateWithoutOrgInput, Prisma.WorkspaceUncheckedCreateWithoutOrgInput> | Prisma.WorkspaceCreateWithoutOrgInput[] | Prisma.WorkspaceUncheckedCreateWithoutOrgInput[]
-  connectOrCreate?: Prisma.WorkspaceCreateOrConnectWithoutOrgInput | Prisma.WorkspaceCreateOrConnectWithoutOrgInput[]
-  createMany?: Prisma.WorkspaceCreateManyOrgInputEnvelope
-  connect?: Prisma.WorkspaceWhereUniqueInput | Prisma.WorkspaceWhereUniqueInput[]
-}
-
-export type WorkspaceUncheckedCreateNestedManyWithoutOrgInput = {
-  create?: Prisma.XOR<Prisma.WorkspaceCreateWithoutOrgInput, Prisma.WorkspaceUncheckedCreateWithoutOrgInput> | Prisma.WorkspaceCreateWithoutOrgInput[] | Prisma.WorkspaceUncheckedCreateWithoutOrgInput[]
-  connectOrCreate?: Prisma.WorkspaceCreateOrConnectWithoutOrgInput | Prisma.WorkspaceCreateOrConnectWithoutOrgInput[]
-  createMany?: Prisma.WorkspaceCreateManyOrgInputEnvelope
-  connect?: Prisma.WorkspaceWhereUniqueInput | Prisma.WorkspaceWhereUniqueInput[]
-}
-
-export type WorkspaceUpdateManyWithoutOrgNestedInput = {
-  create?: Prisma.XOR<Prisma.WorkspaceCreateWithoutOrgInput, Prisma.WorkspaceUncheckedCreateWithoutOrgInput> | Prisma.WorkspaceCreateWithoutOrgInput[] | Prisma.WorkspaceUncheckedCreateWithoutOrgInput[]
-  connectOrCreate?: Prisma.WorkspaceCreateOrConnectWithoutOrgInput | Prisma.WorkspaceCreateOrConnectWithoutOrgInput[]
-  upsert?: Prisma.WorkspaceUpsertWithWhereUniqueWithoutOrgInput | Prisma.WorkspaceUpsertWithWhereUniqueWithoutOrgInput[]
-  createMany?: Prisma.WorkspaceCreateManyOrgInputEnvelope
-  set?: Prisma.WorkspaceWhereUniqueInput | Prisma.WorkspaceWhereUniqueInput[]
-  disconnect?: Prisma.WorkspaceWhereUniqueInput | Prisma.WorkspaceWhereUniqueInput[]
-  delete?: Prisma.WorkspaceWhereUniqueInput | Prisma.WorkspaceWhereUniqueInput[]
-  connect?: Prisma.WorkspaceWhereUniqueInput | Prisma.WorkspaceWhereUniqueInput[]
-  update?: Prisma.WorkspaceUpdateWithWhereUniqueWithoutOrgInput | Prisma.WorkspaceUpdateWithWhereUniqueWithoutOrgInput[]
-  updateMany?: Prisma.WorkspaceUpdateManyWithWhereWithoutOrgInput | Prisma.WorkspaceUpdateManyWithWhereWithoutOrgInput[]
-  deleteMany?: Prisma.WorkspaceScalarWhereInput | Prisma.WorkspaceScalarWhereInput[]
-}
-
-export type WorkspaceUncheckedUpdateManyWithoutOrgNestedInput = {
-  create?: Prisma.XOR<Prisma.WorkspaceCreateWithoutOrgInput, Prisma.WorkspaceUncheckedCreateWithoutOrgInput> | Prisma.WorkspaceCreateWithoutOrgInput[] | Prisma.WorkspaceUncheckedCreateWithoutOrgInput[]
-  connectOrCreate?: Prisma.WorkspaceCreateOrConnectWithoutOrgInput | Prisma.WorkspaceCreateOrConnectWithoutOrgInput[]
-  upsert?: Prisma.WorkspaceUpsertWithWhereUniqueWithoutOrgInput | Prisma.WorkspaceUpsertWithWhereUniqueWithoutOrgInput[]
-  createMany?: Prisma.WorkspaceCreateManyOrgInputEnvelope
-  set?: Prisma.WorkspaceWhereUniqueInput | Prisma.WorkspaceWhereUniqueInput[]
-  disconnect?: Prisma.WorkspaceWhereUniqueInput | Prisma.WorkspaceWhereUniqueInput[]
-  delete?: Prisma.WorkspaceWhereUniqueInput | Prisma.WorkspaceWhereUniqueInput[]
-  connect?: Prisma.WorkspaceWhereUniqueInput | Prisma.WorkspaceWhereUniqueInput[]
-  update?: Prisma.WorkspaceUpdateWithWhereUniqueWithoutOrgInput | Prisma.WorkspaceUpdateWithWhereUniqueWithoutOrgInput[]
-  updateMany?: Prisma.WorkspaceUpdateManyWithWhereWithoutOrgInput | Prisma.WorkspaceUpdateManyWithWhereWithoutOrgInput[]
-  deleteMany?: Prisma.WorkspaceScalarWhereInput | Prisma.WorkspaceScalarWhereInput[]
+export type WorkspaceNullableScalarRelationFilter = {
+  is?: Prisma.WorkspaceWhereInput | null
+  isNot?: Prisma.WorkspaceWhereInput | null
 }
 
 export type WorkspaceCreateNestedOneWithoutFilesInput = {
@@ -390,73 +348,38 @@ export type WorkspaceUpdateOneRequiredWithoutFilesNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.WorkspaceUpdateToOneWithWhereWithoutFilesInput, Prisma.WorkspaceUpdateWithoutFilesInput>, Prisma.WorkspaceUncheckedUpdateWithoutFilesInput>
 }
 
-export type WorkspaceCreateWithoutOrgInput = {
-  id?: string
-  name: string
-  description?: string | null
-  createdAt?: Date | string
-  files?: Prisma.FileCreateNestedManyWithoutWorkspaceInput
+export type WorkspaceCreateNestedOneWithoutDocumentInput = {
+  create?: Prisma.XOR<Prisma.WorkspaceCreateWithoutDocumentInput, Prisma.WorkspaceUncheckedCreateWithoutDocumentInput>
+  connectOrCreate?: Prisma.WorkspaceCreateOrConnectWithoutDocumentInput
+  connect?: Prisma.WorkspaceWhereUniqueInput
 }
 
-export type WorkspaceUncheckedCreateWithoutOrgInput = {
-  id?: string
-  name: string
-  description?: string | null
-  createdAt?: Date | string
-  files?: Prisma.FileUncheckedCreateNestedManyWithoutWorkspaceInput
-}
-
-export type WorkspaceCreateOrConnectWithoutOrgInput = {
-  where: Prisma.WorkspaceWhereUniqueInput
-  create: Prisma.XOR<Prisma.WorkspaceCreateWithoutOrgInput, Prisma.WorkspaceUncheckedCreateWithoutOrgInput>
-}
-
-export type WorkspaceCreateManyOrgInputEnvelope = {
-  data: Prisma.WorkspaceCreateManyOrgInput | Prisma.WorkspaceCreateManyOrgInput[]
-  skipDuplicates?: boolean
-}
-
-export type WorkspaceUpsertWithWhereUniqueWithoutOrgInput = {
-  where: Prisma.WorkspaceWhereUniqueInput
-  update: Prisma.XOR<Prisma.WorkspaceUpdateWithoutOrgInput, Prisma.WorkspaceUncheckedUpdateWithoutOrgInput>
-  create: Prisma.XOR<Prisma.WorkspaceCreateWithoutOrgInput, Prisma.WorkspaceUncheckedCreateWithoutOrgInput>
-}
-
-export type WorkspaceUpdateWithWhereUniqueWithoutOrgInput = {
-  where: Prisma.WorkspaceWhereUniqueInput
-  data: Prisma.XOR<Prisma.WorkspaceUpdateWithoutOrgInput, Prisma.WorkspaceUncheckedUpdateWithoutOrgInput>
-}
-
-export type WorkspaceUpdateManyWithWhereWithoutOrgInput = {
-  where: Prisma.WorkspaceScalarWhereInput
-  data: Prisma.XOR<Prisma.WorkspaceUpdateManyMutationInput, Prisma.WorkspaceUncheckedUpdateManyWithoutOrgInput>
-}
-
-export type WorkspaceScalarWhereInput = {
-  AND?: Prisma.WorkspaceScalarWhereInput | Prisma.WorkspaceScalarWhereInput[]
-  OR?: Prisma.WorkspaceScalarWhereInput[]
-  NOT?: Prisma.WorkspaceScalarWhereInput | Prisma.WorkspaceScalarWhereInput[]
-  id?: Prisma.UuidFilter<"Workspace"> | string
-  orgId?: Prisma.UuidFilter<"Workspace"> | string
-  name?: Prisma.StringFilter<"Workspace"> | string
-  description?: Prisma.StringNullableFilter<"Workspace"> | string | null
-  createdAt?: Prisma.DateTimeFilter<"Workspace"> | Date | string
+export type WorkspaceUpdateOneWithoutDocumentNestedInput = {
+  create?: Prisma.XOR<Prisma.WorkspaceCreateWithoutDocumentInput, Prisma.WorkspaceUncheckedCreateWithoutDocumentInput>
+  connectOrCreate?: Prisma.WorkspaceCreateOrConnectWithoutDocumentInput
+  upsert?: Prisma.WorkspaceUpsertWithoutDocumentInput
+  disconnect?: Prisma.WorkspaceWhereInput | boolean
+  delete?: Prisma.WorkspaceWhereInput | boolean
+  connect?: Prisma.WorkspaceWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.WorkspaceUpdateToOneWithWhereWithoutDocumentInput, Prisma.WorkspaceUpdateWithoutDocumentInput>, Prisma.WorkspaceUncheckedUpdateWithoutDocumentInput>
 }
 
 export type WorkspaceCreateWithoutFilesInput = {
   id?: string
+  organizationId: string
   name: string
   description?: string | null
   createdAt?: Date | string
-  org: Prisma.OrgCreateNestedOneWithoutWorkspacesInput
+  Document?: Prisma.DocumentCreateNestedManyWithoutWorkspaceInput
 }
 
 export type WorkspaceUncheckedCreateWithoutFilesInput = {
   id?: string
-  orgId: string
+  organizationId: string
   name: string
   description?: string | null
   createdAt?: Date | string
+  Document?: Prisma.DocumentUncheckedCreateNestedManyWithoutWorkspaceInput
 }
 
 export type WorkspaceCreateOrConnectWithoutFilesInput = {
@@ -477,48 +400,72 @@ export type WorkspaceUpdateToOneWithWhereWithoutFilesInput = {
 
 export type WorkspaceUpdateWithoutFilesInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  org?: Prisma.OrgUpdateOneRequiredWithoutWorkspacesNestedInput
+  Document?: Prisma.DocumentUpdateManyWithoutWorkspaceNestedInput
 }
 
 export type WorkspaceUncheckedUpdateWithoutFilesInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  orgId?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  Document?: Prisma.DocumentUncheckedUpdateManyWithoutWorkspaceNestedInput
 }
 
-export type WorkspaceCreateManyOrgInput = {
+export type WorkspaceCreateWithoutDocumentInput = {
   id?: string
+  organizationId: string
   name: string
   description?: string | null
   createdAt?: Date | string
+  files?: Prisma.FileCreateNestedManyWithoutWorkspaceInput
 }
 
-export type WorkspaceUpdateWithoutOrgInput = {
+export type WorkspaceUncheckedCreateWithoutDocumentInput = {
+  id?: string
+  organizationId: string
+  name: string
+  description?: string | null
+  createdAt?: Date | string
+  files?: Prisma.FileUncheckedCreateNestedManyWithoutWorkspaceInput
+}
+
+export type WorkspaceCreateOrConnectWithoutDocumentInput = {
+  where: Prisma.WorkspaceWhereUniqueInput
+  create: Prisma.XOR<Prisma.WorkspaceCreateWithoutDocumentInput, Prisma.WorkspaceUncheckedCreateWithoutDocumentInput>
+}
+
+export type WorkspaceUpsertWithoutDocumentInput = {
+  update: Prisma.XOR<Prisma.WorkspaceUpdateWithoutDocumentInput, Prisma.WorkspaceUncheckedUpdateWithoutDocumentInput>
+  create: Prisma.XOR<Prisma.WorkspaceCreateWithoutDocumentInput, Prisma.WorkspaceUncheckedCreateWithoutDocumentInput>
+  where?: Prisma.WorkspaceWhereInput
+}
+
+export type WorkspaceUpdateToOneWithWhereWithoutDocumentInput = {
+  where?: Prisma.WorkspaceWhereInput
+  data: Prisma.XOR<Prisma.WorkspaceUpdateWithoutDocumentInput, Prisma.WorkspaceUncheckedUpdateWithoutDocumentInput>
+}
+
+export type WorkspaceUpdateWithoutDocumentInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   files?: Prisma.FileUpdateManyWithoutWorkspaceNestedInput
 }
 
-export type WorkspaceUncheckedUpdateWithoutOrgInput = {
+export type WorkspaceUncheckedUpdateWithoutDocumentInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   files?: Prisma.FileUncheckedUpdateManyWithoutWorkspaceNestedInput
-}
-
-export type WorkspaceUncheckedUpdateManyWithoutOrgInput = {
-  id?: Prisma.StringFieldUpdateOperationsInput | string
-  name?: Prisma.StringFieldUpdateOperationsInput | string
-  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 
@@ -528,10 +475,12 @@ export type WorkspaceUncheckedUpdateManyWithoutOrgInput = {
 
 export type WorkspaceCountOutputType = {
   files: number
+  Document: number
 }
 
 export type WorkspaceCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   files?: boolean | WorkspaceCountOutputTypeCountFilesArgs
+  Document?: boolean | WorkspaceCountOutputTypeCountDocumentArgs
 }
 
 /**
@@ -551,66 +500,67 @@ export type WorkspaceCountOutputTypeCountFilesArgs<ExtArgs extends runtime.Types
   where?: Prisma.FileWhereInput
 }
 
+/**
+ * WorkspaceCountOutputType without action
+ */
+export type WorkspaceCountOutputTypeCountDocumentArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.DocumentWhereInput
+}
+
 
 export type WorkspaceSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
-  orgId?: boolean
+  organizationId?: boolean
   name?: boolean
   description?: boolean
   createdAt?: boolean
-  org?: boolean | Prisma.OrgDefaultArgs<ExtArgs>
   files?: boolean | Prisma.Workspace$filesArgs<ExtArgs>
+  Document?: boolean | Prisma.Workspace$DocumentArgs<ExtArgs>
   _count?: boolean | Prisma.WorkspaceCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["workspace"]>
 
 export type WorkspaceSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
-  orgId?: boolean
+  organizationId?: boolean
   name?: boolean
   description?: boolean
   createdAt?: boolean
-  org?: boolean | Prisma.OrgDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["workspace"]>
 
 export type WorkspaceSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
-  orgId?: boolean
+  organizationId?: boolean
   name?: boolean
   description?: boolean
   createdAt?: boolean
-  org?: boolean | Prisma.OrgDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["workspace"]>
 
 export type WorkspaceSelectScalar = {
   id?: boolean
-  orgId?: boolean
+  organizationId?: boolean
   name?: boolean
   description?: boolean
   createdAt?: boolean
 }
 
-export type WorkspaceOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "orgId" | "name" | "description" | "createdAt", ExtArgs["result"]["workspace"]>
+export type WorkspaceOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "name" | "description" | "createdAt", ExtArgs["result"]["workspace"]>
 export type WorkspaceInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  org?: boolean | Prisma.OrgDefaultArgs<ExtArgs>
   files?: boolean | Prisma.Workspace$filesArgs<ExtArgs>
+  Document?: boolean | Prisma.Workspace$DocumentArgs<ExtArgs>
   _count?: boolean | Prisma.WorkspaceCountOutputTypeDefaultArgs<ExtArgs>
 }
-export type WorkspaceIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  org?: boolean | Prisma.OrgDefaultArgs<ExtArgs>
-}
-export type WorkspaceIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  org?: boolean | Prisma.OrgDefaultArgs<ExtArgs>
-}
+export type WorkspaceIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
+export type WorkspaceIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
 
 export type $WorkspacePayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "Workspace"
   objects: {
-    org: Prisma.$OrgPayload<ExtArgs>
     files: Prisma.$FilePayload<ExtArgs>[]
+    Document: Prisma.$DocumentPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
-    orgId: string
+    organizationId: string
     name: string
     description: string | null
     createdAt: Date
@@ -1008,8 +958,8 @@ readonly fields: WorkspaceFieldRefs;
  */
 export interface Prisma__WorkspaceClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
-  org<T extends Prisma.OrgDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.OrgDefaultArgs<ExtArgs>>): Prisma.Prisma__OrgClient<runtime.Types.Result.GetResult<Prisma.$OrgPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   files<T extends Prisma.Workspace$filesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Workspace$filesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$FilePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  Document<T extends Prisma.Workspace$DocumentArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Workspace$DocumentArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$DocumentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1040,7 +990,7 @@ export interface Prisma__WorkspaceClient<T, Null = never, ExtArgs extends runtim
  */
 export interface WorkspaceFieldRefs {
   readonly id: Prisma.FieldRef<"Workspace", 'String'>
-  readonly orgId: Prisma.FieldRef<"Workspace", 'String'>
+  readonly organizationId: Prisma.FieldRef<"Workspace", 'String'>
   readonly name: Prisma.FieldRef<"Workspace", 'String'>
   readonly description: Prisma.FieldRef<"Workspace", 'String'>
   readonly createdAt: Prisma.FieldRef<"Workspace", 'DateTime'>
@@ -1299,10 +1249,6 @@ export type WorkspaceCreateManyAndReturnArgs<ExtArgs extends runtime.Types.Exten
    */
   data: Prisma.WorkspaceCreateManyInput | Prisma.WorkspaceCreateManyInput[]
   skipDuplicates?: boolean
-  /**
-   * Choose, which related nodes to fetch as well
-   */
-  include?: Prisma.WorkspaceIncludeCreateManyAndReturn<ExtArgs> | null
 }
 
 /**
@@ -1374,10 +1320,6 @@ export type WorkspaceUpdateManyAndReturnArgs<ExtArgs extends runtime.Types.Exten
    * Limit how many Workspaces to update.
    */
   limit?: number
-  /**
-   * Choose, which related nodes to fetch as well
-   */
-  include?: Prisma.WorkspaceIncludeUpdateManyAndReturn<ExtArgs> | null
 }
 
 /**
@@ -1470,6 +1412,30 @@ export type Workspace$filesArgs<ExtArgs extends runtime.Types.Extensions.Interna
   take?: number
   skip?: number
   distinct?: Prisma.FileScalarFieldEnum | Prisma.FileScalarFieldEnum[]
+}
+
+/**
+ * Workspace.Document
+ */
+export type Workspace$DocumentArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Document
+   */
+  select?: Prisma.DocumentSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Document
+   */
+  omit?: Prisma.DocumentOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.DocumentInclude<ExtArgs> | null
+  where?: Prisma.DocumentWhereInput
+  orderBy?: Prisma.DocumentOrderByWithRelationInput | Prisma.DocumentOrderByWithRelationInput[]
+  cursor?: Prisma.DocumentWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.DocumentScalarFieldEnum | Prisma.DocumentScalarFieldEnum[]
 }
 
 /**

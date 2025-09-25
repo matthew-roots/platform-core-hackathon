@@ -50,6 +50,26 @@ export const LogLevel = {
 export type LogLevel = (typeof LogLevel)[keyof typeof LogLevel]
 
 
+export const EventSource = {
+  GRAPH_MESSAGE: 'GRAPH_MESSAGE',
+  STORAGE_SFTP: 'STORAGE_SFTP',
+  HTTP_DIRECT: 'HTTP_DIRECT'
+} as const
+
+export type EventSource = (typeof EventSource)[keyof typeof EventSource]
+
+
+export const MatchOperator = {
+  EQUALS: 'EQUALS',
+  CONTAINS: 'CONTAINS',
+  REGEX: 'REGEX',
+  STARTS_WITH: 'STARTS_WITH',
+  ENDS_WITH: 'ENDS_WITH'
+} as const
+
+export type MatchOperator = (typeof MatchOperator)[keyof typeof MatchOperator]
+
+
 export const ItemStatus = {
   QUEUED: 'QUEUED',
   IN_PROGRESS: 'IN_PROGRESS',
@@ -61,3 +81,66 @@ export const ItemStatus = {
 } as const
 
 export type ItemStatus = (typeof ItemStatus)[keyof typeof ItemStatus]
+
+
+export const ExecutionStatus = {
+  PENDING: 'PENDING',
+  RUNNING: 'RUNNING',
+  COMPLETED: 'COMPLETED',
+  FAILED: 'FAILED',
+  CANCELLED: 'CANCELLED'
+} as const
+
+export type ExecutionStatus = (typeof ExecutionStatus)[keyof typeof ExecutionStatus]
+
+
+export const ReviewStatus = {
+  PENDING: 'PENDING',
+  IN_PROGRESS: 'IN_PROGRESS',
+  SUBMITTED: 'SUBMITTED',
+  COMPLETED: 'COMPLETED',
+  REJECTED: 'REJECTED'
+} as const
+
+export type ReviewStatus = (typeof ReviewStatus)[keyof typeof ReviewStatus]
+
+
+export const FieldStatus = {
+  PENDING: 'PENDING',
+  EXTRACTED: 'EXTRACTED',
+  REVIEWED: 'REVIEWED',
+  APPROVED: 'APPROVED',
+  REJECTED: 'REJECTED'
+} as const
+
+export type FieldStatus = (typeof FieldStatus)[keyof typeof FieldStatus]
+
+
+export const CreatedByType = {
+  SYSTEM: 'SYSTEM',
+  USER: 'USER',
+  AI: 'AI',
+  MANUAL: 'MANUAL'
+} as const
+
+export type CreatedByType = (typeof CreatedByType)[keyof typeof CreatedByType]
+
+
+export const SourceType = {
+  DOCUMENT: 'DOCUMENT',
+  ARTIFACT: 'ARTIFACT',
+  STEP_EXECUTION: 'STEP_EXECUTION',
+  WORK_ITEM: 'WORK_ITEM'
+} as const
+
+export type SourceType = (typeof SourceType)[keyof typeof SourceType]
+
+
+export const DestinationType = {
+  DOCUMENT: 'DOCUMENT',
+  ARTIFACT: 'ARTIFACT',
+  STEP_EXECUTION: 'STEP_EXECUTION',
+  WORK_ITEM: 'WORK_ITEM'
+} as const
+
+export type DestinationType = (typeof DestinationType)[keyof typeof DestinationType]
