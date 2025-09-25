@@ -164,7 +164,7 @@ async def check_database_contents():
         port=9500,
         database="core",
         user="2w9a6",
-        password="shadow-d2ns6loa7g8no9e7ifqg"
+        password="local"
     )
     cursor = conn.cursor(cursor_factory=RealDictCursor)
     

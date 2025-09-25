@@ -151,6 +151,11 @@ if ! check_process "persistence-worker"; then
     sed -i.bak '/generator dbml {/,/^}/d' schema.prisma
     rm schema.prisma.bak
     
+    # Update the datasource to use DATABASE_URL instead of CORE_DB_URL_SHADOW
+    echo "Updating datasource to use DATABASE_URL..."
+    sed -i.bak 's/env("CORE_DB_URL_SHADOW")/env("DATABASE_URL")/g' schema.prisma
+    rm schema.prisma.bak
+    
     # Generate Prisma client
     echo "Generating Prisma client..."
     if ! npx prisma generate; then
@@ -171,9 +176,9 @@ if ! check_process "persistence-worker"; then
     
     echo "Starting TypeScript persistence worker..."
     # Check if we have a Node.js/TypeScript runner available
-    # Export shadow database URL for persistence worker (where seeded data exists)
-    export DATABASE_URL="postgresql://2w9a6:shadow-d2ns6loa7g8no9e7ifqg@127.0.0.1:9500/core?sslmode=disable"
-    export CORE_DB_URL_SHADOW="postgresql://2w9a6:shadow-d2ns6loa7g8no9e7ifqg@127.0.0.1:9500/core?sslmode=disable"
+    # Export main database URL for persistence worker (where test checks for data)
+    export DATABASE_URL="postgresql://2w9a6:local@127.0.0.1:9500/core?sslmode=disable"
+    export CORE_DB_URL_SHADOW="postgresql://2w9a6:local@127.0.0.1:9500/core?sslmode=disable"
     
     if command -v tsx &> /dev/null; then
         DATABASE_URL="$DATABASE_URL" CORE_DB_URL_SHADOW="$CORE_DB_URL_SHADOW" tsx worker.ts &
@@ -255,7 +260,7 @@ fi
 echo -e "\n${YELLOW}7. Verifying data in PostgreSQL...${NC}"
 
 echo -e "\n${GREEN}Table counts:${NC}"
-PGPASSWORD=shadow-d2ns6loa7g8no9e7ifqg psql -h localhost -p 9500 -U 2w9a6 -d core -t -c "
+PGPASSWORD=local psql -h localhost -p 9500 -U 2w9a6 -d core -t -c "
     SELECT 'flow_executions: ' || COUNT(*) FROM workflow.flow_executions
     UNION ALL
     SELECT 'step_executions: ' || COUNT(*) FROM workflow.step_executions
@@ -268,7 +273,7 @@ PGPASSWORD=shadow-d2ns6loa7g8no9e7ifqg psql -h localhost -p 9500 -U 2w9a6 -d cor
 " 2>/dev/null || echo "Some tables might not exist"
 
 echo -e "\n${GREEN}Sample flow executions:${NC}"
-PGPASSWORD=shadow-d2ns6loa7g8no9e7ifqg psql -h localhost -p 9500 -U 2w9a6 -d core -c "
+PGPASSWORD=local psql -h localhost -p 9500 -U 2w9a6 -d core -c "
     SELECT id, status, temporal_workflow_id, started_at 
     FROM workflow.flow_executions 
     ORDER BY started_at DESC 
@@ -276,7 +281,7 @@ PGPASSWORD=shadow-d2ns6loa7g8no9e7ifqg psql -h localhost -p 9500 -U 2w9a6 -d cor
 " 2>/dev/null || echo "Flow executions table might not exist or be empty"
 
 echo -e "\n${GREEN}Sample step executions:${NC}"
-PGPASSWORD=shadow-d2ns6loa7g8no9e7ifqg psql -h localhost -p 9500 -U 2w9a6 -d core -c "
+PGPASSWORD=local psql -h localhost -p 9500 -U 2w9a6 -d core -c "
     SELECT id, step_name, status, started_at 
     FROM workflow.step_executions 
     ORDER BY started_at DESC 
@@ -292,8 +297,8 @@ if [ "$TEST_SUCCESS" = true ]; then
     echo -e "${GREEN}✓ Persistence test completed successfully${NC}"
     
     # Check if flow and step executions were persisted
-    FLOW_COUNT=$(PGPASSWORD=shadow-d2ns6loa7g8no9e7ifqg psql -h localhost -p 9500 -U 2w9a6 -d core -t -c "SELECT COUNT(*) FROM workflow.flow_executions;" 2>/dev/null | xargs)
-    STEP_COUNT=$(PGPASSWORD=shadow-d2ns6loa7g8no9e7ifqg psql -h localhost -p 9500 -U 2w9a6 -d core -t -c "SELECT COUNT(*) FROM workflow.step_executions;" 2>/dev/null | xargs)
+    FLOW_COUNT=$(PGPASSWORD=local psql -h localhost -p 9500 -U 2w9a6 -d core -t -c "SELECT COUNT(*) FROM workflow.flow_executions;" 2>/dev/null | xargs)
+    STEP_COUNT=$(PGPASSWORD=local psql -h localhost -p 9500 -U 2w9a6 -d core -t -c "SELECT COUNT(*) FROM workflow.step_executions;" 2>/dev/null | xargs)
     
     if [ ! -z "$FLOW_COUNT" ] && [ "$FLOW_COUNT" -gt 0 ] && [ ! -z "$STEP_COUNT" ] && [ "$STEP_COUNT" -gt 0 ]; then
         echo -e "${GREEN}✓ Data successfully persisted to PostgreSQL:${NC}"

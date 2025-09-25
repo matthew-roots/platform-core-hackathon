@@ -74,12 +74,12 @@ export async function persistWorkflowLifecycle(events: any[]): Promise<void> {
     try {
       // Map workflow lifecycle events to flow execution records
       if (event.event_type === 'workflow_start') {
-        // Read tenant_id and flow_id from event level
-        const tenant_id = event.tenant_id;
-        const flow_id = event.flow_id;
+        // Read organization_id and flow_id from event or metadata
+        const organization_id = event.organization_id || event.metadata?.organization_id;
+        const flow_id = event.flow_id || event.metadata?.flow_id;
 
-        if (!tenant_id) {
-          throw new Error(`Missing required tenant_id in workflow lifecycle event for workflow ${event.workflow_id}`);
+        if (!organization_id) {
+          throw new Error(`Missing required organization_id in workflow lifecycle event for workflow ${event.workflow_id}`);
         }
         if (!flow_id) {
           throw new Error(`Missing required flow_id in workflow lifecycle event for workflow ${event.workflow_id}`);
@@ -98,7 +98,7 @@ export async function persistWorkflowLifecycle(events: any[]): Promise<void> {
 
         const flowData: FlowExecutionData = {
           id: flow_execution_id,  // Use the UUID, not the workflow_id
-          organizationId: tenant_id, // TODO: rename tenant_id to organization_id
+          organizationId: organization_id,
           flowId: flow_id,
           status: 'running',
           input: event.data?.input_args || {},
@@ -177,10 +177,34 @@ export async function persistStepLifecycle(events: any[]): Promise<void> {
         continue;
       }
 
+      // Debug logging to understand the event structure
+      const organizationId = event.organization_id || event.metadata?.organization_id;
+      
+      log.info('DEBUG: Extracting organization_id', {
+        event_organization_id: event.organization_id,
+        metadata_organization_id: event.metadata?.organization_id,
+        extracted_organization_id: organizationId,
+        event_type: event.event_type,
+        workflow_id: event.workflow_id,
+        activity_id: event.activity_id
+      });
+      
+      if (!organizationId || organizationId === 'unknown') {
+        const errorMsg = `Missing or invalid organizationId in step lifecycle event for workflow ${event.workflow_id}, event_type: ${event.event_type}`;
+        log.error(errorMsg, {
+          event_organization_id: event.organization_id,
+          metadata_organization_id: event.metadata?.organization_id,
+          event_type: event.event_type,
+          workflow_id: event.workflow_id,
+          activity_id: event.activity_id
+        });
+        throw new Error(errorMsg);
+      }
+
       const stepData: StepExecutionData = {
         id: step_execution_id,
         flowExecutionId: flow_execution_id,
-        organizationId: event.tenant_id || event.metadata?.tenant_id || 'unknown', // TODO: rename event fields
+        organizationId: organizationId,
         stepId: event.activity_id || event.step_id || event.event_type,
         status: event.status || (event.event_type.includes('error') ? 'failed' :
           event.event_type.includes('complete') ? 'completed' : 'active'),
@@ -193,6 +217,7 @@ export async function persistStepLifecycle(events: any[]): Promise<void> {
       log.info('Recording step execution', {
         step_execution_id: stepData.id,
         flow_execution_id: stepData.flowExecutionId,
+        organization_id: stepData.organizationId,
         step_id: stepData.stepId,
         status: stepData.status,
         activity_type: stepData.activityType

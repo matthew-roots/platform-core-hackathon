@@ -409,7 +409,8 @@ class PersistenceWorkflowInterceptor(WorkflowInboundInterceptor):
         
         # Workflow-specific instance variables - safe for concurrent workflows
         self.flow_execution_id: Optional[str] = None
-        self.tenant_id: Optional[str] = None
+        self.flow_id: Optional[str] = None
+        self.organization_id: Optional[str] = None
     
     async def execute_workflow(self, input: ExecuteWorkflowInput) -> Any:
         """
@@ -418,12 +419,14 @@ class PersistenceWorkflowInterceptor(WorkflowInboundInterceptor):
         workflow_info = workflow.info()
         
         # Set workflow-specific instance variables (safe for concurrent executions)
-        self.tenant_id = self._extract_tenant_id(input.args)
-        self.flow_execution_id = self._extract_flow_id(input.args) or str(uuid.uuid4())
+        self.organization_id = self._extract_organization_id(input.args)
+        self.flow_id = self._extract_flow_id(input.args)  # The flow template ID
+        self.flow_execution_id = str(uuid.uuid4())  # Always generate a unique execution ID
         
         # Keep local variables for backward compatibility
-        tenant_id = self.tenant_id
-        flow_id = self.flow_execution_id
+        organization_id = self.organization_id
+        flow_id = self.flow_id  # The flow template ID
+        flow_execution_id = self.flow_execution_id  # The unique execution ID
         start_time = datetime.utcnow()
         
         # No need for search attributes or global mapping - use outbound interceptor for propagation
@@ -519,18 +522,30 @@ class PersistenceWorkflowInterceptor(WorkflowInboundInterceptor):
             
             raise
     
-    def _extract_tenant_id(self, args: tuple) -> Optional[str]:
-        """Extract tenant ID from workflow arguments."""
+    def _extract_organization_id(self, args: tuple) -> Optional[str]:
+        """Extract organization ID from workflow arguments."""
         if not args:
             return None
         
-        # Check first argument for tenant ID
+        # Check first argument for organization ID
         if args and hasattr(args[0], '__dict__'):
-            return self.entity_detector.extract_tenant_id(args[0].__dict__)
+            # Look for organization_id in the object's dictionary
+            obj_dict = args[0].__dict__
+            if 'organization_id' in obj_dict:
+                return obj_dict['organization_id']
+            elif 'organizationId' in obj_dict:
+                return obj_dict['organizationId']
+            # Fallback to tenant_id for backward compatibility
+            return self.entity_detector.extract_tenant_id(obj_dict)
         elif args and isinstance(args[0], dict):
+            if 'organization_id' in args[0]:
+                return args[0]['organization_id']
+            elif 'organizationId' in args[0]:
+                return args[0]['organizationId']
+            # Fallback to tenant_id for backward compatibility
             return self.entity_detector.extract_tenant_id(args[0])
         elif args and isinstance(args[0], str):
-            # If first arg is a string, it might be the tenant_id itself
+            # If first arg is a string, it might be the organization_id itself
             return args[0]
         
         return None
@@ -785,11 +800,11 @@ class PersistenceActivityInterceptor(ActivityInboundInterceptor):
         # Extract metadata with better error handling
         print(f"🔍 Extracting metadata from args: {input.args}")
         try:
-            tenant_id = self._extract_tenant_id(input.args)
-            print(f"🔍 Extracted tenant_id: {tenant_id}")
+            organization_id = self._extract_organization_id(input.args)
+            print(f"🔍 Extracted organization_id: {organization_id}")
         except Exception as e:
-            print(f"❌ Failed to extract tenant_id: {e}")
-            tenant_id = None
+            print(f"❌ Failed to extract organization_id: {e}")
+            organization_id = None
         
         try:
             flow_execution_id = self._extract_flow_execution_id(input.args)
@@ -950,8 +965,8 @@ class PersistenceActivityInterceptor(ActivityInboundInterceptor):
             )
             raise
     
-    def _extract_tenant_id(self, args: tuple) -> Optional[str]:
-        """Extract tenant ID from activity arguments."""
+    def _extract_organization_id(self, args: tuple) -> Optional[str]:
+        """Extract organization ID from activity arguments."""
         if not args:
             return None
         
@@ -959,15 +974,21 @@ class PersistenceActivityInterceptor(ActivityInboundInterceptor):
         if len(args) > 0:
             last_arg = args[-1]
             if isinstance(last_arg, dict) and last_arg.get("_is_persistence_metadata"):
-                return last_arg.get("_tenant_id")
+                # Try organization_id first, then tenant_id for backward compatibility
+                return last_arg.get("_organization_id") or last_arg.get("_tenant_id")
         
-        # Fallback: check if tenant_id is passed as a regular argument
-        # (some activities might have tenant_id as a parameter)
+        # Fallback: check if organization_id is passed as a regular argument
+        # (some activities might have organization_id as a parameter)
         for arg in args:
             if isinstance(arg, str) and len(arg) == 36:  # UUID length
-                # This might be a tenant_id
+                # This might be an organization_id
                 pass
             elif isinstance(arg, dict):
+                if 'organization_id' in arg:
+                    return arg['organization_id']
+                elif 'organizationId' in arg:
+                    return arg['organizationId']
+                # Fallback to tenant_id extraction for backward compatibility
                 tenant_id = self.entity_detector.extract_tenant_id(arg)
                 if tenant_id:
                     return tenant_id
@@ -1260,10 +1281,10 @@ class PersistenceWorkflowOutboundInterceptor(WorkflowOutboundInterceptor):
             return await super().start_activity(input)
         
         print(f"🚀 OUTBOUND INTERCEPTOR CALLED for activity: {input.activity}")
-        print(f"🚀 flow_execution_id={self.inbound_interceptor.flow_execution_id}, tenant_id={self.inbound_interceptor.tenant_id}")
+        print(f"🚀 flow_execution_id={self.inbound_interceptor.flow_execution_id}, organization_id={self.inbound_interceptor.organization_id}")
         self.logger.info(
             f"DEBUG: Outbound interceptor injecting flow_execution_id={self.inbound_interceptor.flow_execution_id}, "
-            f"tenant_id={self.inbound_interceptor.tenant_id} into activity {input.activity}"
+            f"organization_id={self.inbound_interceptor.organization_id} into activity {input.activity}"
         )
         try:
             # Inject metadata for non-persistence activities
@@ -1289,7 +1310,8 @@ class PersistenceWorkflowOutboundInterceptor(WorkflowOutboundInterceptor):
             # Activities can check for this extra argument if they need it
             metadata = {
                 "_flow_execution_id": self.inbound_interceptor.flow_execution_id,
-                "_tenant_id": self.inbound_interceptor.tenant_id,
+                "_organization_id": self.inbound_interceptor.organization_id,
+                "_tenant_id": self.inbound_interceptor.organization_id,  # Keep for backward compatibility
                 "_is_persistence_metadata": True  # Flag to identify this argument
             }
             enhanced_args.append(metadata)
