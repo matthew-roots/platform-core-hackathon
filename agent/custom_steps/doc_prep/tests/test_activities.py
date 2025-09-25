@@ -1,6 +1,6 @@
 import pytest
 
-from custom_steps.doc_prep.activities import run_ocr  # noqa
+from custom_steps.doc_prep.ocr_preparations import run_ocr  # noqa
 
 
 @pytest.mark.asyncio

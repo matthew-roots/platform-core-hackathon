@@ -395,8 +395,8 @@ export const fileService = {
 
               await waitForStream();
 
-              const containerName = `organization-${fields.organizationId}`;
-              const blobPath = `uploads / ${fileId}${fileExtension}`;
+              const containerName = `${fields.organizationId}`;
+              const blobPath = `uploads/${fileId}${fileExtension}`;
 
               // Upload to Azure
               const storageId = await uploadToAzure(

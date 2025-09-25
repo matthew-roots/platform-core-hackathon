@@ -228,8 +228,9 @@ export async function validateAndRetrieveFile(fileId: string) {
   const logger = log.with({ fileId });
 
   // Validate UUID format for fileId
-  const uuidRegex =
-    /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+  // TODO: Consider using a proper UUID validation library (e.g., uuid package) for more robust validation
+  // Current regex is relaxed to accept any valid hexadecimal UUID format
+  const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
   if (!uuidRegex.test(fileId)) {
     throw new APIError(ErrCode.InvalidArgument, "fileId must be a valid UUID");
   }

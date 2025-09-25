@@ -165,6 +165,7 @@ services:
       WORKSPACE_ID: ${WORKSPACE_ID}
       ENCORE_API_URL: http://host.docker.internal:4000/
       CREATED_BY: ${CREATED_BY}
+      DOC_CONVERTER_API_URL: ${DOC_CONVERTER_API_URL}
     depends_on:
       - temporal
       - platform-azurite-init
@@ -206,6 +207,7 @@ services:
       context: ../function_apps/workflow-dispatch
       dockerfile: Dockerfile
     image: local/workflow-dispatch:latest
+    platform: linux/amd64
     container_name: workflow-dispatch
     deploy:
       mode: replicated

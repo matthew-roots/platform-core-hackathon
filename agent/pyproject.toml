@@ -3,40 +3,45 @@ name = "platform-agent"
 version = "0.1.0"
 requires-python = ">=3.13"
 dependencies = [
-    "aiofiles>=24.1.0",
-    "aiohttp>=3.12.15",
-    "azure-data-tables>=12.7.0",
-    "azure-storage-blob>=12.26.0",
-    "jq>=1.10.0",
-    "jsonschema>=4.25.1",
-    "pycryptodome>=3.23.0",
-    "pydantic>=2.11.7",
-    "python-dotenv>=1.1.1",
-    "python-jsonpath>=2.0.1",
-    "pyyaml>=6.0.2",
-    "temporalio>=1.15.0",
+  "aiofiles>=24.1.0",
+  "aiohttp>=3.12.15",
+  "azure-data-tables>=12.7.0",
+  "azure-storage-blob>=12.26.0",
+  "jq>=1.10.0",
+  "jsonschema>=4.25.1",
+  "pycryptodome>=3.23.0",
+  "pydantic>=2.11.7",
+  "python-dotenv>=1.1.1",
+  "python-jsonpath>=2.0.1",
+  "pyyaml>=6.0.2",
+  "temporalio>=1.15.0",
 ]
 
 [dependency-groups]
 dev = [
-    "commitizen>=4.8.3",
-    "poethepoet>=0.37.0",
-    "pre-commit>=4.3.0",
-    "pytest>=8.4.1",
-    "pytest-asyncio>=1.1.0",
-    "pytest-cov>=6.0.0",
-    "pytest-benchmark>=4.0.0",
-    "pytest-html>=4.1.1",
-    "responses>=0.25.5",
-    "ruff>=0.12.9",
-    "psycopg2-binary>=2.9.10",
+  "commitizen>=4.8.3",
+  "poethepoet>=0.37.0",
+  "pre-commit>=4.3.0",
+  "pytest>=8.4.1",
+  "pytest-asyncio>=1.1.0",
+  "pytest-cov>=6.0.0",
+  "pytest-benchmark>=4.0.0",
+  "pytest-html>=4.1.1",
+  "responses>=0.25.5",
+  "ruff>=0.12.9",
+  "psycopg2-binary>=2.9.10",
 ]
 
 docprep = [
-    "boto3>=1.40.27",
-    "html2text>=2024.2.26",
-    "pypdf>=6.0.0",
-    "reportlab>=4.2.2",
+  "boto3>=1.40.27",
+  "html2text>=2024.2.26",
+  "pypdf>=6.0.0",
+  "pypdfium2>=4.30.0",
+  "Pillow>=10.0.0",
+  "reportlab>=4.0.0",
+  "extract-msg>=0.47.0",
+  "beautifulsoup4>=4.12.0",
+  "mail-parser>=3.15.0",
 ]
 
 ai = ["numpy>=2.3.2", "openai>=1.101.0"]
@@ -48,16 +53,16 @@ python_files = ["test_*.py", "*_test.py"]
 python_classes = ["Test*"]
 python_functions = ["test_*"]
 addopts = [
-    "-v",
-    "--tb=short",
-    "--strict-markers",
-    "--disable-warnings",
-    "--asyncio-mode=auto"
+  "-v",
+  "--tb=short",
+  "--strict-markers",
+  "--disable-warnings",
+  "--asyncio-mode=auto",
 ]
 markers = [
-    "integration: Integration tests requiring external services",
-    "unit: Fast unit tests",
-    "slow: Slow tests that may take longer to run"
+  "integration: Integration tests requiring external services",
+  "unit: Fast unit tests",
+  "slow: Slow tests that may take longer to run",
 ]
 
 [tool.poe.tasks]
