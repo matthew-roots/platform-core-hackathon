@@ -522,3 +522,14 @@ class EncoreActivities:
             headers={"Content-Type": "application/json"},
         )
         return result.get("data", {})
+
+    @activity.defn
+    async def get_item(self, item_id: UUID | str, project_id: UUID | str) -> dict:
+        """GET /items/:id"""
+        result = await self.encore_request(
+            method=HTTPMethod.GET,
+            endpoint=f"/items/{item_id}",
+            api_key=self.api_key,
+            params={"projectId": str(project_id)},
+        )
+        return result.get("data", {})
