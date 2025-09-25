@@ -21,28 +21,28 @@ from domains.persistence.workflows.persistence_workflow import PersistenceWorkfl
 
 
 async def get_seeded_test_data() -> Tuple[str, str]:
-    """Fetch the first available flow and its tenant ID from the seeded database."""
+    """Fetch the first available flow and its organization ID from the seeded database."""
     conn = psycopg2.connect(
         host="127.0.0.1",
         port=9500,
         database="core",
         user="2w9a6",
-        password="shadow-d2ns6loa7g8no9e7ifqg"
+        password="local"
     )
     cursor = conn.cursor()
     
     # Get the specific test flow created by the seeder (which has valid foreign keys)
-    cursor.execute("SELECT id, tenant_id FROM workflow.flows WHERE name = 'test-persistence-flow' LIMIT 1")
+    cursor.execute("SELECT id, organization_id FROM workflow.flows WHERE name = 'test-persistence-flow' LIMIT 1")
     flow_result = cursor.fetchone()
     if not flow_result:
         raise Exception("No flows found in database. Run database seeding first.")
-    flow_id, tenant_id = flow_result
+    flow_id, organization_id = flow_result
     
     cursor.close()
     conn.close()
     
-    print(f"📋 Using seeded test data: tenant={tenant_id[:8]}..., flow={flow_id[:8]}...")
-    return tenant_id, flow_id
+    print(f"📋 Using seeded test data: organization={organization_id[:8]}..., flow={flow_id[:8]}...")
+    return organization_id, flow_id
 
 
 @activity.defn
@@ -57,7 +57,7 @@ class TestDataWorkflow:
     """Workflow that generates entities for persistence."""
     
     @workflow.run
-    async def run(self, tenant_id: str, flow_id: str, dataset_name: str) -> dict:
+    async def run(self, organization_id: str, flow_id: str, dataset_name: str) -> dict:
         """Generate test data with entities matching production schema."""
         
         # Execute an activity
@@ -79,7 +79,7 @@ class TestDataWorkflow:
             "items": [
                 {
                     "id": str(workflow.uuid4()),
-                    "tenantId": tenant_id,
+                    "organizationId": organization_id,
                     "flowExecutionId": flow_execution_id,
                     "externalId": f"ext-{dataset_name}-1",
                     "type": "invoice",
@@ -92,7 +92,7 @@ class TestDataWorkflow:
                 },
                 {
                     "id": str(workflow.uuid4()),
-                    "tenantId": tenant_id,
+                    "organizationId": organization_id,
                     "flowExecutionId": flow_execution_id,
                     "externalId": f"ext-{dataset_name}-2",
                     "type": "order",
@@ -108,7 +108,7 @@ class TestDataWorkflow:
                 {
                     "id": str(workflow.uuid4()),
                     "itemId": None,  # No longer linking to specific item since IDs are now UUIDs
-                    "tenantId": tenant_id,
+                    "organizationId": organization_id,
                     "flowExecutionId": flow_execution_id,
                     "type": "pdf",
                     "name": f"document-{dataset_name}.pdf",
@@ -126,7 +126,7 @@ class TestDataWorkflow:
                 {
                     "id": str(workflow.uuid4()),
                     "documentId": None,  # No longer linking to specific document since IDs are now UUIDs
-                    "tenantId": tenant_id,
+                    "organizationId": organization_id,
                     "flowExecutionId": flow_execution_id,
                     "name": "invoice_number",
                     "value": f"INV-{dataset_name}-001",
@@ -142,7 +142,7 @@ class TestDataWorkflow:
                 {
                     "id": f"field-{dataset_name}-2",
                     "documentId": f"doc-{dataset_name}-1",
-                    "tenantId": tenant_id,
+                    "organizationId": organization_id,
                     "flowExecutionId": flow_execution_id,
                     "name": "total_amount",
                     "value": "1000.00",
@@ -179,14 +179,14 @@ async def check_database_contents():
     
     # Check documents table
     cursor.execute("""
-        SELECT COUNT(*) as count FROM workflows.documents
+        SELECT COUNT(*) as count FROM workflow.documents
         WHERE created_at > NOW() - INTERVAL '5 minutes'
     """)
     results['documents_count'] = cursor.fetchone()['count']
     
     # Check fields table
     cursor.execute("""
-        SELECT COUNT(*) as count FROM workflows.fields
+        SELECT COUNT(*) as count FROM workflow.fields
         WHERE created_at > NOW() - INTERVAL '5 minutes'
     """)
     results['fields_count'] = cursor.fetchone()['count']
@@ -204,7 +204,7 @@ async def check_database_contents():
     # Get sample documents
     cursor.execute("""
         SELECT id, name, type, status
-        FROM workflows.documents
+        FROM workflow.documents
         WHERE created_at > NOW() - INTERVAL '5 minutes'
         ORDER BY created_at DESC
         LIMIT 5
@@ -214,7 +214,7 @@ async def check_database_contents():
     # Get sample fields
     cursor.execute("""
         SELECT id, key, value, type
-        FROM workflows.fields
+        FROM workflow.fields
         WHERE created_at > NOW() - INTERVAL '5 minutes'
         ORDER BY created_at DESC
         LIMIT 5
@@ -312,11 +312,11 @@ async def run_production_persistence_test(persistence_handle=None):
         # Run data workflows
         print("\n6. Running test data workflow...")
         # Get dynamic seeded IDs from the database
-        test_tenant_id, test_flow_id = await get_seeded_test_data()
+        test_organization_id, test_flow_id = await get_seeded_test_data()
         for i in range(3):
             handle = await client.start_workflow(
                 TestDataWorkflow.run,
-                args=[test_tenant_id, test_flow_id, f"dataset-{i+1}"],
+                args=[test_organization_id, test_flow_id, f"dataset-{i+1}"],
                 id=f"test-workflow-{timestamp}-{i+1}",
                 task_queue="production-data-queue"
             )

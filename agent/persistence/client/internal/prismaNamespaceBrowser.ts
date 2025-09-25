@@ -28,29 +28,34 @@ export const ModelName = {
   RolePermissions: 'RolePermissions',
   User: 'User',
   UserIdentity: 'UserIdentity',
-  UserTenantPermission: 'UserTenantPermission',
-  UserTenantRole: 'UserTenantRole',
-  Org: 'Org',
-  Workspace: 'Workspace',
-  Tenant: 'Tenant',
+  UserOrganizationPermission: 'UserOrganizationPermission',
+  UserOrganizationRole: 'UserOrganizationRole',
+  Organization: 'Organization',
   Project: 'Project',
   ProjectUser: 'ProjectUser',
+  Item: 'Item',
+  ItemTag: 'ItemTag',
+  ItemReview: 'ItemReview',
+  FieldExtraction: 'FieldExtraction',
+  FieldVersion: 'FieldVersion',
+  DocumentVersion: 'DocumentVersion',
+  ProjectCounter: 'ProjectCounter',
+  Configuration: 'Configuration',
+  Workspace: 'Workspace',
   FlowExecution: 'FlowExecution',
   StepExecution: 'StepExecution',
   flow_logs: 'flow_logs',
   log_metrics: 'log_metrics',
   File: 'File',
   log_sessions: 'log_sessions',
-  Item: 'Item',
-  ItemTag: 'ItemTag',
-  ProjectCounter: 'ProjectCounter',
-  Configuration: 'Configuration',
   Document: 'Document',
   Field: 'Field',
   Artifact: 'Artifact',
   Checkpoint: 'Checkpoint',
+  Schedule: 'Schedule',
   Flow: 'Flow',
-  Schedule: 'Schedule'
+  TriggerRule: 'TriggerRule',
+  TriggerRuleMatcher: 'TriggerRuleMatcher'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -70,7 +75,7 @@ export type TransactionIsolationLevel = (typeof TransactionIsolationLevel)[keyof
 
 export const ApiKeyScalarFieldEnum = {
   id: 'id',
-  tenantId: 'tenantId',
+  organizationId: 'organizationId',
   apiKeyPrefix: 'apiKeyPrefix',
   apiKeyHash: 'apiKeyHash',
   projectIds: 'projectIds',
@@ -95,7 +100,7 @@ export type RelationLoadStrategy = (typeof RelationLoadStrategy)[keyof typeof Re
 export const ApiKeyPermissionScalarFieldEnum = {
   apiKeyId: 'apiKeyId',
   permissionId: 'permissionId',
-  tenantId: 'tenantId',
+  organizationId: 'organizationId',
   createdAt: 'createdAt',
   createdBy: 'createdBy'
 } as const
@@ -105,7 +110,7 @@ export type ApiKeyPermissionScalarFieldEnum = (typeof ApiKeyPermissionScalarFiel
 
 export const ApiKeyRoleScalarFieldEnum = {
   apiKeyId: 'apiKeyId',
-  tenantId: 'tenantId',
+  organizationId: 'organizationId',
   roleId: 'roleId',
   createdAt: 'createdAt',
   createdBy: 'createdBy'
@@ -143,7 +148,7 @@ export type PermissionScalarFieldEnum = (typeof PermissionScalarFieldEnum)[keyof
 
 export const RoleScalarFieldEnum = {
   id: 'id',
-  tenantId: 'tenantId',
+  organizationId: 'organizationId',
   name: 'name',
   createdAt: 'createdAt',
   createdBy: 'createdBy',
@@ -159,7 +164,7 @@ export type RoleScalarFieldEnum = (typeof RoleScalarFieldEnum)[keyof typeof Role
 export const RolePermissionsScalarFieldEnum = {
   id: 'id',
   roleId: 'roleId',
-  tenantId: 'tenantId',
+  organizationId: 'organizationId',
   permissionId: 'permissionId',
   createdAt: 'createdAt',
   createdBy: 'createdBy'
@@ -200,50 +205,29 @@ export const UserIdentityScalarFieldEnum = {
 export type UserIdentityScalarFieldEnum = (typeof UserIdentityScalarFieldEnum)[keyof typeof UserIdentityScalarFieldEnum]
 
 
-export const UserTenantPermissionScalarFieldEnum = {
+export const UserOrganizationPermissionScalarFieldEnum = {
   userId: 'userId',
-  tenantId: 'tenantId',
+  organizationId: 'organizationId',
   permissionId: 'permissionId',
   createdAt: 'createdAt',
   createdBy: 'createdBy'
 } as const
 
-export type UserTenantPermissionScalarFieldEnum = (typeof UserTenantPermissionScalarFieldEnum)[keyof typeof UserTenantPermissionScalarFieldEnum]
+export type UserOrganizationPermissionScalarFieldEnum = (typeof UserOrganizationPermissionScalarFieldEnum)[keyof typeof UserOrganizationPermissionScalarFieldEnum]
 
 
-export const UserTenantRoleScalarFieldEnum = {
+export const UserOrganizationRoleScalarFieldEnum = {
   userId: 'userId',
-  tenantId: 'tenantId',
+  organizationId: 'organizationId',
   roleId: 'roleId',
   createdAt: 'createdAt',
   createdBy: 'createdBy'
 } as const
 
-export type UserTenantRoleScalarFieldEnum = (typeof UserTenantRoleScalarFieldEnum)[keyof typeof UserTenantRoleScalarFieldEnum]
+export type UserOrganizationRoleScalarFieldEnum = (typeof UserOrganizationRoleScalarFieldEnum)[keyof typeof UserOrganizationRoleScalarFieldEnum]
 
 
-export const OrgScalarFieldEnum = {
-  id: 'id',
-  name: 'name',
-  slug: 'slug',
-  createdAt: 'createdAt'
-} as const
-
-export type OrgScalarFieldEnum = (typeof OrgScalarFieldEnum)[keyof typeof OrgScalarFieldEnum]
-
-
-export const WorkspaceScalarFieldEnum = {
-  id: 'id',
-  orgId: 'orgId',
-  name: 'name',
-  description: 'description',
-  createdAt: 'createdAt'
-} as const
-
-export type WorkspaceScalarFieldEnum = (typeof WorkspaceScalarFieldEnum)[keyof typeof WorkspaceScalarFieldEnum]
-
-
-export const TenantScalarFieldEnum = {
+export const OrganizationScalarFieldEnum = {
   id: 'id',
   name: 'name',
   createdAt: 'createdAt',
@@ -254,12 +238,12 @@ export const TenantScalarFieldEnum = {
   deletedBy: 'deletedBy'
 } as const
 
-export type TenantScalarFieldEnum = (typeof TenantScalarFieldEnum)[keyof typeof TenantScalarFieldEnum]
+export type OrganizationScalarFieldEnum = (typeof OrganizationScalarFieldEnum)[keyof typeof OrganizationScalarFieldEnum]
 
 
 export const ProjectScalarFieldEnum = {
   id: 'id',
-  tenantId: 'tenantId',
+  organizationId: 'organizationId',
   name: 'name',
   createdAt: 'createdAt',
   createdBy: 'createdBy',
@@ -273,7 +257,7 @@ export type ProjectScalarFieldEnum = (typeof ProjectScalarFieldEnum)[keyof typeo
 
 
 export const ProjectUserScalarFieldEnum = {
-  tenantId: 'tenantId',
+  organizationId: 'organizationId',
   projectId: 'projectId',
   userId: 'userId',
   createdAt: 'createdAt',
@@ -287,9 +271,156 @@ export const ProjectUserScalarFieldEnum = {
 export type ProjectUserScalarFieldEnum = (typeof ProjectUserScalarFieldEnum)[keyof typeof ProjectUserScalarFieldEnum]
 
 
+export const ItemScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  displayId: 'displayId',
+  projectId: 'projectId',
+  assignedTo: 'assignedTo',
+  assignedBy: 'assignedBy',
+  lastUpdatedBy: 'lastUpdatedBy',
+  status: 'status',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt',
+  deletedAt: 'deletedAt',
+  flowExecutionId: 'flowExecutionId',
+  stepExecutionId: 'stepExecutionId',
+  fieldVersionId: 'fieldVersionId',
+  documentVersionId: 'documentVersionId',
+  agentSummary: 'agentSummary',
+  agentProcessingTime: 'agentProcessingTime'
+} as const
+
+export type ItemScalarFieldEnum = (typeof ItemScalarFieldEnum)[keyof typeof ItemScalarFieldEnum]
+
+
+export const ItemTagScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  itemId: 'itemId',
+  value: 'value',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ItemTagScalarFieldEnum = (typeof ItemTagScalarFieldEnum)[keyof typeof ItemTagScalarFieldEnum]
+
+
+export const ItemReviewScalarFieldEnum = {
+  id: 'id',
+  itemOrganizationId: 'itemOrganizationId',
+  itemId: 'itemId',
+  fileId: 'fileId',
+  flowExecutionId: 'flowExecutionId',
+  temporalActivityId: 'temporalActivityId',
+  itemNumber: 'itemNumber',
+  status: 'status',
+  agentName: 'agentName',
+  agentVersion: 'agentVersion',
+  totalFields: 'totalFields',
+  completedFields: 'completedFields',
+  requiredFields: 'requiredFields',
+  fieldsNeedReview: 'fieldsNeedReview',
+  completionPercentage: 'completionPercentage',
+  assignedTo: 'assignedTo',
+  createdAt: 'createdAt',
+  submittedAt: 'submittedAt',
+  completedAt: 'completedAt'
+} as const
+
+export type ItemReviewScalarFieldEnum = (typeof ItemReviewScalarFieldEnum)[keyof typeof ItemReviewScalarFieldEnum]
+
+
+export const FieldExtractionScalarFieldEnum = {
+  id: 'id',
+  itemReviewId: 'itemReviewId',
+  currentVersionId: 'currentVersionId',
+  temporalActivityId: 'temporalActivityId',
+  status: 'status',
+  requiresReview: 'requiresReview',
+  createdAt: 'createdAt',
+  lastUpdated: 'lastUpdated'
+} as const
+
+export type FieldExtractionScalarFieldEnum = (typeof FieldExtractionScalarFieldEnum)[keyof typeof FieldExtractionScalarFieldEnum]
+
+
+export const FieldVersionScalarFieldEnum = {
+  id: 'id',
+  fieldExtractionId: 'fieldExtractionId',
+  status: 'status',
+  valueData: 'valueData',
+  confidenceScore: 'confidenceScore',
+  parentVersionId: 'parentVersionId',
+  createdByType: 'createdByType',
+  createdByUser: 'createdByUser',
+  temporalActivityId: 'temporalActivityId',
+  sourceType: 'sourceType',
+  sourceMetadata: 'sourceMetadata',
+  changeReason: 'changeReason',
+  diffData: 'diffData',
+  createdAt: 'createdAt'
+} as const
+
+export type FieldVersionScalarFieldEnum = (typeof FieldVersionScalarFieldEnum)[keyof typeof FieldVersionScalarFieldEnum]
+
+
+export const DocumentVersionScalarFieldEnum = {
+  id: 'id',
+  documentId: 'documentId',
+  versionNumber: 'versionNumber',
+  sourceArtifactId: 'sourceArtifactId',
+  metadata: 'metadata',
+  createdAt: 'createdAt',
+  documentOrganizationId: 'documentOrganizationId'
+} as const
+
+export type DocumentVersionScalarFieldEnum = (typeof DocumentVersionScalarFieldEnum)[keyof typeof DocumentVersionScalarFieldEnum]
+
+
+export const ProjectCounterScalarFieldEnum = {
+  organizationId: 'organizationId',
+  projectId: 'projectId',
+  lastValue: 'lastValue',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ProjectCounterScalarFieldEnum = (typeof ProjectCounterScalarFieldEnum)[keyof typeof ProjectCounterScalarFieldEnum]
+
+
+export const ConfigurationScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  projectId: 'projectId',
+  name: 'name',
+  environmentId: 'environmentId',
+  description: 'description',
+  value: 'value',
+  createdAt: 'createdAt',
+  createdBy: 'createdBy',
+  updatedAt: 'updatedAt',
+  updatedBy: 'updatedBy',
+  deletedAt: 'deletedAt',
+  deletedBy: 'deletedBy'
+} as const
+
+export type ConfigurationScalarFieldEnum = (typeof ConfigurationScalarFieldEnum)[keyof typeof ConfigurationScalarFieldEnum]
+
+
+export const WorkspaceScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  name: 'name',
+  description: 'description',
+  createdAt: 'createdAt'
+} as const
+
+export type WorkspaceScalarFieldEnum = (typeof WorkspaceScalarFieldEnum)[keyof typeof WorkspaceScalarFieldEnum]
+
+
 export const FlowExecutionScalarFieldEnum = {
   id: 'id',
-  tenantId: 'tenantId',
+  organizationId: 'organizationId',
   flowId: 'flowId',
   status: 'status',
   input: 'input',
@@ -310,7 +441,7 @@ export type FlowExecutionScalarFieldEnum = (typeof FlowExecutionScalarFieldEnum)
 
 export const StepExecutionScalarFieldEnum = {
   id: 'id',
-  tenantId: 'tenantId',
+  organizationId: 'organizationId',
   flowExecutionId: 'flowExecutionId',
   step_name: 'step_name',
   step_type: 'step_type',
@@ -330,10 +461,10 @@ export type StepExecutionScalarFieldEnum = (typeof StepExecutionScalarFieldEnum)
 
 export const Flow_logsScalarFieldEnum = {
   id: 'id',
-  tenant_id: 'tenant_id',
-  flow_id: 'flow_id',
-  flow_execution_id: 'flow_execution_id',
-  step_execution_id: 'step_execution_id',
+  organizationId: 'organizationId',
+  flowId: 'flowId',
+  flowExecutionId: 'flowExecutionId',
+  stepExecutionId: 'stepExecutionId',
   timestamp: 'timestamp',
   level: 'level',
   category: 'category',
@@ -344,10 +475,10 @@ export const Flow_logsScalarFieldEnum = {
   duration: 'duration',
   memoryUsage: 'memoryUsage',
   cpuUsage: 'cpuUsage',
-  correlation_id: 'correlation_id',
-  span_id: 'span_id',
-  trace_id: 'trace_id',
-  created_at: 'created_at'
+  correlationId: 'correlationId',
+  spanId: 'spanId',
+  traceId: 'traceId',
+  createdAt: 'createdAt'
 } as const
 
 export type Flow_logsScalarFieldEnum = (typeof Flow_logsScalarFieldEnum)[keyof typeof Flow_logsScalarFieldEnum]
@@ -355,16 +486,16 @@ export type Flow_logsScalarFieldEnum = (typeof Flow_logsScalarFieldEnum)[keyof t
 
 export const Log_metricsScalarFieldEnum = {
   id: 'id',
-  tenant_id: 'tenant_id',
-  flow_id: 'flow_id',
-  flow_execution_id: 'flow_execution_id',
+  organizationId: 'organizationId',
+  flowId: 'flowId',
+  flowExecutionId: 'flowExecutionId',
   timestamp: 'timestamp',
-  metric_type: 'metric_type',
+  metricType: 'metricType',
   name: 'name',
   value: 'value',
   unit: 'unit',
   tags: 'tags',
-  created_at: 'created_at'
+  createdAt: 'createdAt'
 } as const
 
 export type Log_metricsScalarFieldEnum = (typeof Log_metricsScalarFieldEnum)[keyof typeof Log_metricsScalarFieldEnum]
@@ -372,20 +503,20 @@ export type Log_metricsScalarFieldEnum = (typeof Log_metricsScalarFieldEnum)[key
 
 export const FileScalarFieldEnum = {
   id: 'id',
-  orgId: 'orgId',
+  organizationId: 'organizationId',
   workspaceId: 'workspaceId',
   filename: 'filename',
   mimeType: 'mimeType',
   fileSize: 'fileSize',
   category: 'category',
   storageId: 'storageId',
+  itemOrganizationId: 'itemOrganizationId',
+  itemId: 'itemId',
   metadata: 'metadata',
   createdAt: 'createdAt',
   createdBy: 'createdBy',
   deletedAt: 'deletedAt',
-  deletedBy: 'deletedBy',
-  itemTenantId: 'itemTenantId',
-  itemId: 'itemId'
+  deletedBy: 'deletedBy'
 } as const
 
 export type FileScalarFieldEnum = (typeof FileScalarFieldEnum)[keyof typeof FileScalarFieldEnum]
@@ -393,7 +524,7 @@ export type FileScalarFieldEnum = (typeof FileScalarFieldEnum)[keyof typeof File
 
 export const Log_sessionsScalarFieldEnum = {
   id: 'id',
-  tenant_id: 'tenant_id',
+  organization_id: 'organization_id',
   user_id: 'user_id',
   session_name: 'session_name',
   is_active: 'is_active',
@@ -411,75 +542,10 @@ export const Log_sessionsScalarFieldEnum = {
 export type Log_sessionsScalarFieldEnum = (typeof Log_sessionsScalarFieldEnum)[keyof typeof Log_sessionsScalarFieldEnum]
 
 
-export const ItemScalarFieldEnum = {
-  id: 'id',
-  tenantId: 'tenantId',
-  orgId: 'orgId',
-  flowExecutionId: 'flowExecutionId',
-  stepExecutionId: 'stepExecutionId',
-  displayId: 'displayId',
-  projectId: 'projectId',
-  assignedTo: 'assignedTo',
-  assignedBy: 'assignedBy',
-  lastUpdatedBy: 'lastUpdatedBy',
-  externalId: 'externalId',
-  type: 'type',
-  status: 'status',
-  createdAt: 'createdAt',
-  updatedAt: 'updatedAt',
-  processedAt: 'processedAt',
-  deletedAt: 'deletedAt'
-} as const
-
-export type ItemScalarFieldEnum = (typeof ItemScalarFieldEnum)[keyof typeof ItemScalarFieldEnum]
-
-
-export const ItemTagScalarFieldEnum = {
-  id: 'id',
-  tenantId: 'tenantId',
-  itemId: 'itemId',
-  value: 'value',
-  createdAt: 'createdAt',
-  updatedAt: 'updatedAt',
-  deletedAt: 'deletedAt'
-} as const
-
-export type ItemTagScalarFieldEnum = (typeof ItemTagScalarFieldEnum)[keyof typeof ItemTagScalarFieldEnum]
-
-
-export const ProjectCounterScalarFieldEnum = {
-  tenantId: 'tenantId',
-  projectId: 'projectId',
-  lastValue: 'lastValue',
-  updatedAt: 'updatedAt'
-} as const
-
-export type ProjectCounterScalarFieldEnum = (typeof ProjectCounterScalarFieldEnum)[keyof typeof ProjectCounterScalarFieldEnum]
-
-
-export const ConfigurationScalarFieldEnum = {
-  id: 'id',
-  tenantId: 'tenantId',
-  projectId: 'projectId',
-  name: 'name',
-  environmentId: 'environmentId',
-  description: 'description',
-  value: 'value',
-  createdAt: 'createdAt',
-  createdBy: 'createdBy',
-  updatedAt: 'updatedAt',
-  updatedBy: 'updatedBy',
-  deletedAt: 'deletedAt',
-  deletedBy: 'deletedBy'
-} as const
-
-export type ConfigurationScalarFieldEnum = (typeof ConfigurationScalarFieldEnum)[keyof typeof ConfigurationScalarFieldEnum]
-
-
 export const DocumentScalarFieldEnum = {
   id: 'id',
   itemId: 'itemId',
-  tenantId: 'tenantId',
+  organizationId: 'organizationId',
   flowExecutionId: 'flowExecutionId',
   stepExecutionId: 'stepExecutionId',
   externalId: 'externalId',
@@ -494,7 +560,8 @@ export const DocumentScalarFieldEnum = {
   language: 'language',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt',
-  processedAt: 'processedAt'
+  processedAt: 'processedAt',
+  workspaceId: 'workspaceId'
 } as const
 
 export type DocumentScalarFieldEnum = (typeof DocumentScalarFieldEnum)[keyof typeof DocumentScalarFieldEnum]
@@ -504,7 +571,7 @@ export const FieldScalarFieldEnum = {
   id: 'id',
   documentId: 'documentId',
   itemId: 'itemId',
-  tenantId: 'tenantId',
+  organizationId: 'organizationId',
   key: 'key',
   type: 'type',
   value: 'value',
@@ -524,7 +591,7 @@ export type FieldScalarFieldEnum = (typeof FieldScalarFieldEnum)[keyof typeof Fi
 
 export const ArtifactScalarFieldEnum = {
   id: 'id',
-  tenantId: 'tenantId',
+  organizationId: 'organizationId',
   itemId: 'itemId',
   documentId: 'documentId',
   flowExecutionId: 'flowExecutionId',
@@ -548,6 +615,7 @@ export type ArtifactScalarFieldEnum = (typeof ArtifactScalarFieldEnum)[keyof typ
 
 export const CheckpointScalarFieldEnum = {
   id: 'id',
+  organizationId: 'organizationId',
   flowExecutionId: 'flowExecutionId',
   stepExecutionId: 'stepExecutionId',
   runId: 'runId',
@@ -563,32 +631,9 @@ export const CheckpointScalarFieldEnum = {
 export type CheckpointScalarFieldEnum = (typeof CheckpointScalarFieldEnum)[keyof typeof CheckpointScalarFieldEnum]
 
 
-export const FlowScalarFieldEnum = {
-  id: 'id',
-  name: 'name',
-  description: 'description',
-  version: 'version',
-  specification: 'specification',
-  category: 'category',
-  configuration: 'configuration',
-  isActive: 'isActive',
-  createdBy: 'createdBy',
-  createdAt: 'createdAt',
-  updatedAt: 'updatedAt',
-  updatedBy: 'updatedBy',
-  deletedAt: 'deletedAt',
-  deletedBy: 'deletedBy',
-  tenantId: 'tenantId',
-  projectTenantId: 'projectTenantId',
-  projectId: 'projectId'
-} as const
-
-export type FlowScalarFieldEnum = (typeof FlowScalarFieldEnum)[keyof typeof FlowScalarFieldEnum]
-
-
 export const ScheduleScalarFieldEnum = {
   id: 'id',
-  tenantId: 'tenantId',
+  organizationId: 'organizationId',
   flowId: 'flowId',
   isActive: 'isActive',
   temporalName: 'temporalName',
@@ -604,6 +649,64 @@ export const ScheduleScalarFieldEnum = {
 export type ScheduleScalarFieldEnum = (typeof ScheduleScalarFieldEnum)[keyof typeof ScheduleScalarFieldEnum]
 
 
+export const FlowScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  projectId: 'projectId',
+  name: 'name',
+  description: 'description',
+  version: 'version',
+  status: 'status',
+  specification: 'specification',
+  category: 'category',
+  configuration: 'configuration',
+  createdAt: 'createdAt',
+  createdBy: 'createdBy',
+  updatedAt: 'updatedAt',
+  updatedBy: 'updatedBy',
+  deletedAt: 'deletedAt',
+  deletedBy: 'deletedBy'
+} as const
+
+export type FlowScalarFieldEnum = (typeof FlowScalarFieldEnum)[keyof typeof FlowScalarFieldEnum]
+
+
+export const TriggerRuleScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  workflowId: 'workflowId',
+  eventSource: 'eventSource',
+  eventType: 'eventType',
+  enabled: 'enabled',
+  createdAt: 'createdAt',
+  createdBy: 'createdBy',
+  updatedAt: 'updatedAt',
+  updatedBy: 'updatedBy',
+  deletedAt: 'deletedAt',
+  deletedBy: 'deletedBy'
+} as const
+
+export type TriggerRuleScalarFieldEnum = (typeof TriggerRuleScalarFieldEnum)[keyof typeof TriggerRuleScalarFieldEnum]
+
+
+export const TriggerRuleMatcherScalarFieldEnum = {
+  id: 'id',
+  triggerRuleId: 'triggerRuleId',
+  field: 'field',
+  operator: 'operator',
+  value: 'value',
+  caseSensitive: 'caseSensitive',
+  createdAt: 'createdAt',
+  createdBy: 'createdBy',
+  updatedAt: 'updatedAt',
+  updatedBy: 'updatedBy',
+  deletedAt: 'deletedAt',
+  deletedBy: 'deletedBy'
+} as const
+
+export type TriggerRuleMatcherScalarFieldEnum = (typeof TriggerRuleMatcherScalarFieldEnum)[keyof typeof TriggerRuleMatcherScalarFieldEnum]
+
+
 export const SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -612,19 +715,19 @@ export const SortOrder = {
 export type SortOrder = (typeof SortOrder)[keyof typeof SortOrder]
 
 
+export const JsonNullValueInput = {
+  JsonNull: JsonNull
+} as const
+
+export type JsonNullValueInput = (typeof JsonNullValueInput)[keyof typeof JsonNullValueInput]
+
+
 export const NullableJsonNullValueInput = {
   DbNull: DbNull,
   JsonNull: JsonNull
 } as const
 
 export type NullableJsonNullValueInput = (typeof NullableJsonNullValueInput)[keyof typeof NullableJsonNullValueInput]
-
-
-export const JsonNullValueInput = {
-  JsonNull: JsonNull
-} as const
-
-export type JsonNullValueInput = (typeof JsonNullValueInput)[keyof typeof JsonNullValueInput]
 
 
 export const QueryMode = {

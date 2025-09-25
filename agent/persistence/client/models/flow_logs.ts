@@ -39,10 +39,10 @@ export type Flow_logsSumAggregateOutputType = {
 
 export type Flow_logsMinAggregateOutputType = {
   id: string | null
-  tenant_id: string | null
-  flow_id: string | null
-  flow_execution_id: string | null
-  step_execution_id: string | null
+  organizationId: string | null
+  flowId: string | null
+  flowExecutionId: string | null
+  stepExecutionId: string | null
   timestamp: Date | null
   level: $Enums.LogLevel | null
   category: string | null
@@ -51,18 +51,18 @@ export type Flow_logsMinAggregateOutputType = {
   duration: number | null
   memoryUsage: number | null
   cpuUsage: number | null
-  correlation_id: string | null
-  span_id: string | null
-  trace_id: string | null
-  created_at: Date | null
+  correlationId: string | null
+  spanId: string | null
+  traceId: string | null
+  createdAt: Date | null
 }
 
 export type Flow_logsMaxAggregateOutputType = {
   id: string | null
-  tenant_id: string | null
-  flow_id: string | null
-  flow_execution_id: string | null
-  step_execution_id: string | null
+  organizationId: string | null
+  flowId: string | null
+  flowExecutionId: string | null
+  stepExecutionId: string | null
   timestamp: Date | null
   level: $Enums.LogLevel | null
   category: string | null
@@ -71,18 +71,18 @@ export type Flow_logsMaxAggregateOutputType = {
   duration: number | null
   memoryUsage: number | null
   cpuUsage: number | null
-  correlation_id: string | null
-  span_id: string | null
-  trace_id: string | null
-  created_at: Date | null
+  correlationId: string | null
+  spanId: string | null
+  traceId: string | null
+  createdAt: Date | null
 }
 
 export type Flow_logsCountAggregateOutputType = {
   id: number
-  tenant_id: number
-  flow_id: number
-  flow_execution_id: number
-  step_execution_id: number
+  organizationId: number
+  flowId: number
+  flowExecutionId: number
+  stepExecutionId: number
   timestamp: number
   level: number
   category: number
@@ -93,10 +93,10 @@ export type Flow_logsCountAggregateOutputType = {
   duration: number
   memoryUsage: number
   cpuUsage: number
-  correlation_id: number
-  span_id: number
-  trace_id: number
-  created_at: number
+  correlationId: number
+  spanId: number
+  traceId: number
+  createdAt: number
   _all: number
 }
 
@@ -115,10 +115,10 @@ export type Flow_logsSumAggregateInputType = {
 
 export type Flow_logsMinAggregateInputType = {
   id?: true
-  tenant_id?: true
-  flow_id?: true
-  flow_execution_id?: true
-  step_execution_id?: true
+  organizationId?: true
+  flowId?: true
+  flowExecutionId?: true
+  stepExecutionId?: true
   timestamp?: true
   level?: true
   category?: true
@@ -127,18 +127,18 @@ export type Flow_logsMinAggregateInputType = {
   duration?: true
   memoryUsage?: true
   cpuUsage?: true
-  correlation_id?: true
-  span_id?: true
-  trace_id?: true
-  created_at?: true
+  correlationId?: true
+  spanId?: true
+  traceId?: true
+  createdAt?: true
 }
 
 export type Flow_logsMaxAggregateInputType = {
   id?: true
-  tenant_id?: true
-  flow_id?: true
-  flow_execution_id?: true
-  step_execution_id?: true
+  organizationId?: true
+  flowId?: true
+  flowExecutionId?: true
+  stepExecutionId?: true
   timestamp?: true
   level?: true
   category?: true
@@ -147,18 +147,18 @@ export type Flow_logsMaxAggregateInputType = {
   duration?: true
   memoryUsage?: true
   cpuUsage?: true
-  correlation_id?: true
-  span_id?: true
-  trace_id?: true
-  created_at?: true
+  correlationId?: true
+  spanId?: true
+  traceId?: true
+  createdAt?: true
 }
 
 export type Flow_logsCountAggregateInputType = {
   id?: true
-  tenant_id?: true
-  flow_id?: true
-  flow_execution_id?: true
-  step_execution_id?: true
+  organizationId?: true
+  flowId?: true
+  flowExecutionId?: true
+  stepExecutionId?: true
   timestamp?: true
   level?: true
   category?: true
@@ -169,10 +169,10 @@ export type Flow_logsCountAggregateInputType = {
   duration?: true
   memoryUsage?: true
   cpuUsage?: true
-  correlation_id?: true
-  span_id?: true
-  trace_id?: true
-  created_at?: true
+  correlationId?: true
+  spanId?: true
+  traceId?: true
+  createdAt?: true
   _all?: true
 }
 
@@ -264,10 +264,10 @@ export type flow_logsGroupByArgs<ExtArgs extends runtime.Types.Extensions.Intern
 
 export type Flow_logsGroupByOutputType = {
   id: string
-  tenant_id: string
-  flow_id: string | null
-  flow_execution_id: string | null
-  step_execution_id: string | null
+  organizationId: string
+  flowId: string | null
+  flowExecutionId: string | null
+  stepExecutionId: string | null
   timestamp: Date
   level: $Enums.LogLevel
   category: string
@@ -278,10 +278,10 @@ export type Flow_logsGroupByOutputType = {
   duration: number | null
   memoryUsage: number | null
   cpuUsage: number | null
-  correlation_id: string | null
-  span_id: string | null
-  trace_id: string | null
-  created_at: Date
+  correlationId: string | null
+  spanId: string | null
+  traceId: string | null
+  createdAt: Date
   _count: Flow_logsCountAggregateOutputType | null
   _avg: Flow_logsAvgAggregateOutputType | null
   _sum: Flow_logsSumAggregateOutputType | null
@@ -309,10 +309,10 @@ export type flow_logsWhereInput = {
   OR?: Prisma.flow_logsWhereInput[]
   NOT?: Prisma.flow_logsWhereInput | Prisma.flow_logsWhereInput[]
   id?: Prisma.UuidFilter<"flow_logs"> | string
-  tenant_id?: Prisma.UuidFilter<"flow_logs"> | string
-  flow_id?: Prisma.UuidNullableFilter<"flow_logs"> | string | null
-  flow_execution_id?: Prisma.UuidNullableFilter<"flow_logs"> | string | null
-  step_execution_id?: Prisma.UuidNullableFilter<"flow_logs"> | string | null
+  organizationId?: Prisma.UuidFilter<"flow_logs"> | string
+  flowId?: Prisma.UuidNullableFilter<"flow_logs"> | string | null
+  flowExecutionId?: Prisma.UuidNullableFilter<"flow_logs"> | string | null
+  stepExecutionId?: Prisma.UuidNullableFilter<"flow_logs"> | string | null
   timestamp?: Prisma.DateTimeFilter<"flow_logs"> | Date | string
   level?: Prisma.EnumLogLevelFilter<"flow_logs"> | $Enums.LogLevel
   category?: Prisma.StringFilter<"flow_logs"> | string
@@ -323,10 +323,10 @@ export type flow_logsWhereInput = {
   duration?: Prisma.IntNullableFilter<"flow_logs"> | number | null
   memoryUsage?: Prisma.IntNullableFilter<"flow_logs"> | number | null
   cpuUsage?: Prisma.FloatNullableFilter<"flow_logs"> | number | null
-  correlation_id?: Prisma.StringNullableFilter<"flow_logs"> | string | null
-  span_id?: Prisma.StringNullableFilter<"flow_logs"> | string | null
-  trace_id?: Prisma.StringNullableFilter<"flow_logs"> | string | null
-  created_at?: Prisma.DateTimeFilter<"flow_logs"> | Date | string
+  correlationId?: Prisma.StringNullableFilter<"flow_logs"> | string | null
+  spanId?: Prisma.StringNullableFilter<"flow_logs"> | string | null
+  traceId?: Prisma.StringNullableFilter<"flow_logs"> | string | null
+  createdAt?: Prisma.DateTimeFilter<"flow_logs"> | Date | string
   flow_executions?: Prisma.XOR<Prisma.FlowExecutionNullableScalarRelationFilter, Prisma.FlowExecutionWhereInput> | null
   flows?: Prisma.XOR<Prisma.FlowNullableScalarRelationFilter, Prisma.FlowWhereInput> | null
   step_executions?: Prisma.XOR<Prisma.StepExecutionNullableScalarRelationFilter, Prisma.StepExecutionWhereInput> | null
@@ -334,10 +334,10 @@ export type flow_logsWhereInput = {
 
 export type flow_logsOrderByWithRelationInput = {
   id?: Prisma.SortOrder
-  tenant_id?: Prisma.SortOrder
-  flow_id?: Prisma.SortOrderInput | Prisma.SortOrder
-  flow_execution_id?: Prisma.SortOrderInput | Prisma.SortOrder
-  step_execution_id?: Prisma.SortOrderInput | Prisma.SortOrder
+  organizationId?: Prisma.SortOrder
+  flowId?: Prisma.SortOrderInput | Prisma.SortOrder
+  flowExecutionId?: Prisma.SortOrderInput | Prisma.SortOrder
+  stepExecutionId?: Prisma.SortOrderInput | Prisma.SortOrder
   timestamp?: Prisma.SortOrder
   level?: Prisma.SortOrder
   category?: Prisma.SortOrder
@@ -348,24 +348,25 @@ export type flow_logsOrderByWithRelationInput = {
   duration?: Prisma.SortOrderInput | Prisma.SortOrder
   memoryUsage?: Prisma.SortOrderInput | Prisma.SortOrder
   cpuUsage?: Prisma.SortOrderInput | Prisma.SortOrder
-  correlation_id?: Prisma.SortOrderInput | Prisma.SortOrder
-  span_id?: Prisma.SortOrderInput | Prisma.SortOrder
-  trace_id?: Prisma.SortOrderInput | Prisma.SortOrder
-  created_at?: Prisma.SortOrder
+  correlationId?: Prisma.SortOrderInput | Prisma.SortOrder
+  spanId?: Prisma.SortOrderInput | Prisma.SortOrder
+  traceId?: Prisma.SortOrderInput | Prisma.SortOrder
+  createdAt?: Prisma.SortOrder
   flow_executions?: Prisma.FlowExecutionOrderByWithRelationInput
   flows?: Prisma.FlowOrderByWithRelationInput
   step_executions?: Prisma.StepExecutionOrderByWithRelationInput
 }
 
 export type flow_logsWhereUniqueInput = Prisma.AtLeast<{
-  id?: string
+  flowLogId?: Prisma.flow_logsFlowLogIdCompoundUniqueInput
   AND?: Prisma.flow_logsWhereInput | Prisma.flow_logsWhereInput[]
   OR?: Prisma.flow_logsWhereInput[]
   NOT?: Prisma.flow_logsWhereInput | Prisma.flow_logsWhereInput[]
-  tenant_id?: Prisma.UuidFilter<"flow_logs"> | string
-  flow_id?: Prisma.UuidNullableFilter<"flow_logs"> | string | null
-  flow_execution_id?: Prisma.UuidNullableFilter<"flow_logs"> | string | null
-  step_execution_id?: Prisma.UuidNullableFilter<"flow_logs"> | string | null
+  id?: Prisma.UuidFilter<"flow_logs"> | string
+  organizationId?: Prisma.UuidFilter<"flow_logs"> | string
+  flowId?: Prisma.UuidNullableFilter<"flow_logs"> | string | null
+  flowExecutionId?: Prisma.UuidNullableFilter<"flow_logs"> | string | null
+  stepExecutionId?: Prisma.UuidNullableFilter<"flow_logs"> | string | null
   timestamp?: Prisma.DateTimeFilter<"flow_logs"> | Date | string
   level?: Prisma.EnumLogLevelFilter<"flow_logs"> | $Enums.LogLevel
   category?: Prisma.StringFilter<"flow_logs"> | string
@@ -376,21 +377,21 @@ export type flow_logsWhereUniqueInput = Prisma.AtLeast<{
   duration?: Prisma.IntNullableFilter<"flow_logs"> | number | null
   memoryUsage?: Prisma.IntNullableFilter<"flow_logs"> | number | null
   cpuUsage?: Prisma.FloatNullableFilter<"flow_logs"> | number | null
-  correlation_id?: Prisma.StringNullableFilter<"flow_logs"> | string | null
-  span_id?: Prisma.StringNullableFilter<"flow_logs"> | string | null
-  trace_id?: Prisma.StringNullableFilter<"flow_logs"> | string | null
-  created_at?: Prisma.DateTimeFilter<"flow_logs"> | Date | string
+  correlationId?: Prisma.StringNullableFilter<"flow_logs"> | string | null
+  spanId?: Prisma.StringNullableFilter<"flow_logs"> | string | null
+  traceId?: Prisma.StringNullableFilter<"flow_logs"> | string | null
+  createdAt?: Prisma.DateTimeFilter<"flow_logs"> | Date | string
   flow_executions?: Prisma.XOR<Prisma.FlowExecutionNullableScalarRelationFilter, Prisma.FlowExecutionWhereInput> | null
   flows?: Prisma.XOR<Prisma.FlowNullableScalarRelationFilter, Prisma.FlowWhereInput> | null
   step_executions?: Prisma.XOR<Prisma.StepExecutionNullableScalarRelationFilter, Prisma.StepExecutionWhereInput> | null
-}, "id">
+}, "flowLogId">
 
 export type flow_logsOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
-  tenant_id?: Prisma.SortOrder
-  flow_id?: Prisma.SortOrderInput | Prisma.SortOrder
-  flow_execution_id?: Prisma.SortOrderInput | Prisma.SortOrder
-  step_execution_id?: Prisma.SortOrderInput | Prisma.SortOrder
+  organizationId?: Prisma.SortOrder
+  flowId?: Prisma.SortOrderInput | Prisma.SortOrder
+  flowExecutionId?: Prisma.SortOrderInput | Prisma.SortOrder
+  stepExecutionId?: Prisma.SortOrderInput | Prisma.SortOrder
   timestamp?: Prisma.SortOrder
   level?: Prisma.SortOrder
   category?: Prisma.SortOrder
@@ -401,10 +402,10 @@ export type flow_logsOrderByWithAggregationInput = {
   duration?: Prisma.SortOrderInput | Prisma.SortOrder
   memoryUsage?: Prisma.SortOrderInput | Prisma.SortOrder
   cpuUsage?: Prisma.SortOrderInput | Prisma.SortOrder
-  correlation_id?: Prisma.SortOrderInput | Prisma.SortOrder
-  span_id?: Prisma.SortOrderInput | Prisma.SortOrder
-  trace_id?: Prisma.SortOrderInput | Prisma.SortOrder
-  created_at?: Prisma.SortOrder
+  correlationId?: Prisma.SortOrderInput | Prisma.SortOrder
+  spanId?: Prisma.SortOrderInput | Prisma.SortOrder
+  traceId?: Prisma.SortOrderInput | Prisma.SortOrder
+  createdAt?: Prisma.SortOrder
   _count?: Prisma.flow_logsCountOrderByAggregateInput
   _avg?: Prisma.flow_logsAvgOrderByAggregateInput
   _max?: Prisma.flow_logsMaxOrderByAggregateInput
@@ -417,10 +418,10 @@ export type flow_logsScalarWhereWithAggregatesInput = {
   OR?: Prisma.flow_logsScalarWhereWithAggregatesInput[]
   NOT?: Prisma.flow_logsScalarWhereWithAggregatesInput | Prisma.flow_logsScalarWhereWithAggregatesInput[]
   id?: Prisma.UuidWithAggregatesFilter<"flow_logs"> | string
-  tenant_id?: Prisma.UuidWithAggregatesFilter<"flow_logs"> | string
-  flow_id?: Prisma.UuidNullableWithAggregatesFilter<"flow_logs"> | string | null
-  flow_execution_id?: Prisma.UuidNullableWithAggregatesFilter<"flow_logs"> | string | null
-  step_execution_id?: Prisma.UuidNullableWithAggregatesFilter<"flow_logs"> | string | null
+  organizationId?: Prisma.UuidWithAggregatesFilter<"flow_logs"> | string
+  flowId?: Prisma.UuidNullableWithAggregatesFilter<"flow_logs"> | string | null
+  flowExecutionId?: Prisma.UuidNullableWithAggregatesFilter<"flow_logs"> | string | null
+  stepExecutionId?: Prisma.UuidNullableWithAggregatesFilter<"flow_logs"> | string | null
   timestamp?: Prisma.DateTimeWithAggregatesFilter<"flow_logs"> | Date | string
   level?: Prisma.EnumLogLevelWithAggregatesFilter<"flow_logs"> | $Enums.LogLevel
   category?: Prisma.StringWithAggregatesFilter<"flow_logs"> | string
@@ -431,15 +432,14 @@ export type flow_logsScalarWhereWithAggregatesInput = {
   duration?: Prisma.IntNullableWithAggregatesFilter<"flow_logs"> | number | null
   memoryUsage?: Prisma.IntNullableWithAggregatesFilter<"flow_logs"> | number | null
   cpuUsage?: Prisma.FloatNullableWithAggregatesFilter<"flow_logs"> | number | null
-  correlation_id?: Prisma.StringNullableWithAggregatesFilter<"flow_logs"> | string | null
-  span_id?: Prisma.StringNullableWithAggregatesFilter<"flow_logs"> | string | null
-  trace_id?: Prisma.StringNullableWithAggregatesFilter<"flow_logs"> | string | null
-  created_at?: Prisma.DateTimeWithAggregatesFilter<"flow_logs"> | Date | string
+  correlationId?: Prisma.StringNullableWithAggregatesFilter<"flow_logs"> | string | null
+  spanId?: Prisma.StringNullableWithAggregatesFilter<"flow_logs"> | string | null
+  traceId?: Prisma.StringNullableWithAggregatesFilter<"flow_logs"> | string | null
+  createdAt?: Prisma.DateTimeWithAggregatesFilter<"flow_logs"> | Date | string
 }
 
 export type flow_logsCreateInput = {
   id: string
-  tenant_id: string
   timestamp?: Date | string
   level: $Enums.LogLevel
   category: string
@@ -450,21 +450,21 @@ export type flow_logsCreateInput = {
   duration?: number | null
   memoryUsage?: number | null
   cpuUsage?: number | null
-  correlation_id?: string | null
-  span_id?: string | null
-  trace_id?: string | null
-  created_at?: Date | string
+  correlationId?: string | null
+  spanId?: string | null
+  traceId?: string | null
+  createdAt?: Date | string
   flow_executions?: Prisma.FlowExecutionCreateNestedOneWithoutFlow_logsInput
-  flows?: Prisma.FlowCreateNestedOneWithoutFlow_logsInput
+  flows?: Prisma.FlowCreateNestedOneWithoutFlowLogsInput
   step_executions?: Prisma.StepExecutionCreateNestedOneWithoutFlow_logsInput
 }
 
 export type flow_logsUncheckedCreateInput = {
   id: string
-  tenant_id: string
-  flow_id?: string | null
-  flow_execution_id?: string | null
-  step_execution_id?: string | null
+  organizationId: string
+  flowId?: string | null
+  flowExecutionId?: string | null
+  stepExecutionId?: string | null
   timestamp?: Date | string
   level: $Enums.LogLevel
   category: string
@@ -475,15 +475,14 @@ export type flow_logsUncheckedCreateInput = {
   duration?: number | null
   memoryUsage?: number | null
   cpuUsage?: number | null
-  correlation_id?: string | null
-  span_id?: string | null
-  trace_id?: string | null
-  created_at?: Date | string
+  correlationId?: string | null
+  spanId?: string | null
+  traceId?: string | null
+  createdAt?: Date | string
 }
 
 export type flow_logsUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  tenant_id?: Prisma.StringFieldUpdateOperationsInput | string
   timestamp?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   level?: Prisma.EnumLogLevelFieldUpdateOperationsInput | $Enums.LogLevel
   category?: Prisma.StringFieldUpdateOperationsInput | string
@@ -494,21 +493,21 @@ export type flow_logsUpdateInput = {
   duration?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   memoryUsage?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   cpuUsage?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
-  correlation_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  span_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  trace_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  correlationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  spanId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  traceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   flow_executions?: Prisma.FlowExecutionUpdateOneWithoutFlow_logsNestedInput
-  flows?: Prisma.FlowUpdateOneWithoutFlow_logsNestedInput
+  flows?: Prisma.FlowUpdateOneWithoutFlowLogsNestedInput
   step_executions?: Prisma.StepExecutionUpdateOneWithoutFlow_logsNestedInput
 }
 
 export type flow_logsUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  tenant_id?: Prisma.StringFieldUpdateOperationsInput | string
-  flow_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  flow_execution_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  step_execution_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  flowId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  flowExecutionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  stepExecutionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   timestamp?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   level?: Prisma.EnumLogLevelFieldUpdateOperationsInput | $Enums.LogLevel
   category?: Prisma.StringFieldUpdateOperationsInput | string
@@ -519,18 +518,18 @@ export type flow_logsUncheckedUpdateInput = {
   duration?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   memoryUsage?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   cpuUsage?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
-  correlation_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  span_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  trace_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  correlationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  spanId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  traceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type flow_logsCreateManyInput = {
   id: string
-  tenant_id: string
-  flow_id?: string | null
-  flow_execution_id?: string | null
-  step_execution_id?: string | null
+  organizationId: string
+  flowId?: string | null
+  flowExecutionId?: string | null
+  stepExecutionId?: string | null
   timestamp?: Date | string
   level: $Enums.LogLevel
   category: string
@@ -541,15 +540,14 @@ export type flow_logsCreateManyInput = {
   duration?: number | null
   memoryUsage?: number | null
   cpuUsage?: number | null
-  correlation_id?: string | null
-  span_id?: string | null
-  trace_id?: string | null
-  created_at?: Date | string
+  correlationId?: string | null
+  spanId?: string | null
+  traceId?: string | null
+  createdAt?: Date | string
 }
 
 export type flow_logsUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  tenant_id?: Prisma.StringFieldUpdateOperationsInput | string
   timestamp?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   level?: Prisma.EnumLogLevelFieldUpdateOperationsInput | $Enums.LogLevel
   category?: Prisma.StringFieldUpdateOperationsInput | string
@@ -560,18 +558,18 @@ export type flow_logsUpdateManyMutationInput = {
   duration?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   memoryUsage?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   cpuUsage?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
-  correlation_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  span_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  trace_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  correlationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  spanId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  traceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type flow_logsUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  tenant_id?: Prisma.StringFieldUpdateOperationsInput | string
-  flow_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  flow_execution_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  step_execution_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  flowId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  flowExecutionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  stepExecutionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   timestamp?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   level?: Prisma.EnumLogLevelFieldUpdateOperationsInput | $Enums.LogLevel
   category?: Prisma.StringFieldUpdateOperationsInput | string
@@ -582,10 +580,10 @@ export type flow_logsUncheckedUpdateManyInput = {
   duration?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   memoryUsage?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   cpuUsage?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
-  correlation_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  span_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  trace_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  correlationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  spanId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  traceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type Flow_logsListRelationFilter = {
@@ -598,12 +596,17 @@ export type flow_logsOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
 }
 
+export type flow_logsFlowLogIdCompoundUniqueInput = {
+  organizationId: string
+  id: string
+}
+
 export type flow_logsCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
-  tenant_id?: Prisma.SortOrder
-  flow_id?: Prisma.SortOrder
-  flow_execution_id?: Prisma.SortOrder
-  step_execution_id?: Prisma.SortOrder
+  organizationId?: Prisma.SortOrder
+  flowId?: Prisma.SortOrder
+  flowExecutionId?: Prisma.SortOrder
+  stepExecutionId?: Prisma.SortOrder
   timestamp?: Prisma.SortOrder
   level?: Prisma.SortOrder
   category?: Prisma.SortOrder
@@ -614,10 +617,10 @@ export type flow_logsCountOrderByAggregateInput = {
   duration?: Prisma.SortOrder
   memoryUsage?: Prisma.SortOrder
   cpuUsage?: Prisma.SortOrder
-  correlation_id?: Prisma.SortOrder
-  span_id?: Prisma.SortOrder
-  trace_id?: Prisma.SortOrder
-  created_at?: Prisma.SortOrder
+  correlationId?: Prisma.SortOrder
+  spanId?: Prisma.SortOrder
+  traceId?: Prisma.SortOrder
+  createdAt?: Prisma.SortOrder
 }
 
 export type flow_logsAvgOrderByAggregateInput = {
@@ -628,10 +631,10 @@ export type flow_logsAvgOrderByAggregateInput = {
 
 export type flow_logsMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
-  tenant_id?: Prisma.SortOrder
-  flow_id?: Prisma.SortOrder
-  flow_execution_id?: Prisma.SortOrder
-  step_execution_id?: Prisma.SortOrder
+  organizationId?: Prisma.SortOrder
+  flowId?: Prisma.SortOrder
+  flowExecutionId?: Prisma.SortOrder
+  stepExecutionId?: Prisma.SortOrder
   timestamp?: Prisma.SortOrder
   level?: Prisma.SortOrder
   category?: Prisma.SortOrder
@@ -640,18 +643,18 @@ export type flow_logsMaxOrderByAggregateInput = {
   duration?: Prisma.SortOrder
   memoryUsage?: Prisma.SortOrder
   cpuUsage?: Prisma.SortOrder
-  correlation_id?: Prisma.SortOrder
-  span_id?: Prisma.SortOrder
-  trace_id?: Prisma.SortOrder
-  created_at?: Prisma.SortOrder
+  correlationId?: Prisma.SortOrder
+  spanId?: Prisma.SortOrder
+  traceId?: Prisma.SortOrder
+  createdAt?: Prisma.SortOrder
 }
 
 export type flow_logsMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
-  tenant_id?: Prisma.SortOrder
-  flow_id?: Prisma.SortOrder
-  flow_execution_id?: Prisma.SortOrder
-  step_execution_id?: Prisma.SortOrder
+  organizationId?: Prisma.SortOrder
+  flowId?: Prisma.SortOrder
+  flowExecutionId?: Prisma.SortOrder
+  stepExecutionId?: Prisma.SortOrder
   timestamp?: Prisma.SortOrder
   level?: Prisma.SortOrder
   category?: Prisma.SortOrder
@@ -660,10 +663,10 @@ export type flow_logsMinOrderByAggregateInput = {
   duration?: Prisma.SortOrder
   memoryUsage?: Prisma.SortOrder
   cpuUsage?: Prisma.SortOrder
-  correlation_id?: Prisma.SortOrder
-  span_id?: Prisma.SortOrder
-  trace_id?: Prisma.SortOrder
-  created_at?: Prisma.SortOrder
+  correlationId?: Prisma.SortOrder
+  spanId?: Prisma.SortOrder
+  traceId?: Prisma.SortOrder
+  createdAt?: Prisma.SortOrder
 }
 
 export type flow_logsSumOrderByAggregateInput = {
@@ -760,14 +763,6 @@ export type EnumLogLevelFieldUpdateOperationsInput = {
   set?: $Enums.LogLevel
 }
 
-export type NullableIntFieldUpdateOperationsInput = {
-  set?: number | null
-  increment?: number
-  decrement?: number
-  multiply?: number
-  divide?: number
-}
-
 export type NullableFloatFieldUpdateOperationsInput = {
   set?: number | null
   increment?: number
@@ -820,7 +815,6 @@ export type flow_logsUncheckedUpdateManyWithoutFlowsNestedInput = {
 
 export type flow_logsCreateWithoutFlow_executionsInput = {
   id: string
-  tenant_id: string
   timestamp?: Date | string
   level: $Enums.LogLevel
   category: string
@@ -831,19 +825,18 @@ export type flow_logsCreateWithoutFlow_executionsInput = {
   duration?: number | null
   memoryUsage?: number | null
   cpuUsage?: number | null
-  correlation_id?: string | null
-  span_id?: string | null
-  trace_id?: string | null
-  created_at?: Date | string
-  flows?: Prisma.FlowCreateNestedOneWithoutFlow_logsInput
+  correlationId?: string | null
+  spanId?: string | null
+  traceId?: string | null
+  createdAt?: Date | string
+  flows?: Prisma.FlowCreateNestedOneWithoutFlowLogsInput
   step_executions?: Prisma.StepExecutionCreateNestedOneWithoutFlow_logsInput
 }
 
 export type flow_logsUncheckedCreateWithoutFlow_executionsInput = {
   id: string
-  tenant_id: string
-  flow_id?: string | null
-  step_execution_id?: string | null
+  flowId?: string | null
+  stepExecutionId?: string | null
   timestamp?: Date | string
   level: $Enums.LogLevel
   category: string
@@ -854,10 +847,10 @@ export type flow_logsUncheckedCreateWithoutFlow_executionsInput = {
   duration?: number | null
   memoryUsage?: number | null
   cpuUsage?: number | null
-  correlation_id?: string | null
-  span_id?: string | null
-  trace_id?: string | null
-  created_at?: Date | string
+  correlationId?: string | null
+  spanId?: string | null
+  traceId?: string | null
+  createdAt?: Date | string
 }
 
 export type flow_logsCreateOrConnectWithoutFlow_executionsInput = {
@@ -891,10 +884,10 @@ export type flow_logsScalarWhereInput = {
   OR?: Prisma.flow_logsScalarWhereInput[]
   NOT?: Prisma.flow_logsScalarWhereInput | Prisma.flow_logsScalarWhereInput[]
   id?: Prisma.UuidFilter<"flow_logs"> | string
-  tenant_id?: Prisma.UuidFilter<"flow_logs"> | string
-  flow_id?: Prisma.UuidNullableFilter<"flow_logs"> | string | null
-  flow_execution_id?: Prisma.UuidNullableFilter<"flow_logs"> | string | null
-  step_execution_id?: Prisma.UuidNullableFilter<"flow_logs"> | string | null
+  organizationId?: Prisma.UuidFilter<"flow_logs"> | string
+  flowId?: Prisma.UuidNullableFilter<"flow_logs"> | string | null
+  flowExecutionId?: Prisma.UuidNullableFilter<"flow_logs"> | string | null
+  stepExecutionId?: Prisma.UuidNullableFilter<"flow_logs"> | string | null
   timestamp?: Prisma.DateTimeFilter<"flow_logs"> | Date | string
   level?: Prisma.EnumLogLevelFilter<"flow_logs"> | $Enums.LogLevel
   category?: Prisma.StringFilter<"flow_logs"> | string
@@ -905,15 +898,14 @@ export type flow_logsScalarWhereInput = {
   duration?: Prisma.IntNullableFilter<"flow_logs"> | number | null
   memoryUsage?: Prisma.IntNullableFilter<"flow_logs"> | number | null
   cpuUsage?: Prisma.FloatNullableFilter<"flow_logs"> | number | null
-  correlation_id?: Prisma.StringNullableFilter<"flow_logs"> | string | null
-  span_id?: Prisma.StringNullableFilter<"flow_logs"> | string | null
-  trace_id?: Prisma.StringNullableFilter<"flow_logs"> | string | null
-  created_at?: Prisma.DateTimeFilter<"flow_logs"> | Date | string
+  correlationId?: Prisma.StringNullableFilter<"flow_logs"> | string | null
+  spanId?: Prisma.StringNullableFilter<"flow_logs"> | string | null
+  traceId?: Prisma.StringNullableFilter<"flow_logs"> | string | null
+  createdAt?: Prisma.DateTimeFilter<"flow_logs"> | Date | string
 }
 
 export type flow_logsCreateWithoutStep_executionsInput = {
   id: string
-  tenant_id: string
   timestamp?: Date | string
   level: $Enums.LogLevel
   category: string
@@ -924,19 +916,18 @@ export type flow_logsCreateWithoutStep_executionsInput = {
   duration?: number | null
   memoryUsage?: number | null
   cpuUsage?: number | null
-  correlation_id?: string | null
-  span_id?: string | null
-  trace_id?: string | null
-  created_at?: Date | string
+  correlationId?: string | null
+  spanId?: string | null
+  traceId?: string | null
+  createdAt?: Date | string
   flow_executions?: Prisma.FlowExecutionCreateNestedOneWithoutFlow_logsInput
-  flows?: Prisma.FlowCreateNestedOneWithoutFlow_logsInput
+  flows?: Prisma.FlowCreateNestedOneWithoutFlowLogsInput
 }
 
 export type flow_logsUncheckedCreateWithoutStep_executionsInput = {
   id: string
-  tenant_id: string
-  flow_id?: string | null
-  flow_execution_id?: string | null
+  flowId?: string | null
+  flowExecutionId?: string | null
   timestamp?: Date | string
   level: $Enums.LogLevel
   category: string
@@ -947,10 +938,10 @@ export type flow_logsUncheckedCreateWithoutStep_executionsInput = {
   duration?: number | null
   memoryUsage?: number | null
   cpuUsage?: number | null
-  correlation_id?: string | null
-  span_id?: string | null
-  trace_id?: string | null
-  created_at?: Date | string
+  correlationId?: string | null
+  spanId?: string | null
+  traceId?: string | null
+  createdAt?: Date | string
 }
 
 export type flow_logsCreateOrConnectWithoutStep_executionsInput = {
@@ -981,7 +972,6 @@ export type flow_logsUpdateManyWithWhereWithoutStep_executionsInput = {
 
 export type flow_logsCreateWithoutFlowsInput = {
   id: string
-  tenant_id: string
   timestamp?: Date | string
   level: $Enums.LogLevel
   category: string
@@ -992,19 +982,18 @@ export type flow_logsCreateWithoutFlowsInput = {
   duration?: number | null
   memoryUsage?: number | null
   cpuUsage?: number | null
-  correlation_id?: string | null
-  span_id?: string | null
-  trace_id?: string | null
-  created_at?: Date | string
+  correlationId?: string | null
+  spanId?: string | null
+  traceId?: string | null
+  createdAt?: Date | string
   flow_executions?: Prisma.FlowExecutionCreateNestedOneWithoutFlow_logsInput
   step_executions?: Prisma.StepExecutionCreateNestedOneWithoutFlow_logsInput
 }
 
 export type flow_logsUncheckedCreateWithoutFlowsInput = {
   id: string
-  tenant_id: string
-  flow_execution_id?: string | null
-  step_execution_id?: string | null
+  flowExecutionId?: string | null
+  stepExecutionId?: string | null
   timestamp?: Date | string
   level: $Enums.LogLevel
   category: string
@@ -1015,10 +1004,10 @@ export type flow_logsUncheckedCreateWithoutFlowsInput = {
   duration?: number | null
   memoryUsage?: number | null
   cpuUsage?: number | null
-  correlation_id?: string | null
-  span_id?: string | null
-  trace_id?: string | null
-  created_at?: Date | string
+  correlationId?: string | null
+  spanId?: string | null
+  traceId?: string | null
+  createdAt?: Date | string
 }
 
 export type flow_logsCreateOrConnectWithoutFlowsInput = {
@@ -1049,9 +1038,8 @@ export type flow_logsUpdateManyWithWhereWithoutFlowsInput = {
 
 export type flow_logsCreateManyFlow_executionsInput = {
   id: string
-  tenant_id: string
-  flow_id?: string | null
-  step_execution_id?: string | null
+  flowId?: string | null
+  stepExecutionId?: string | null
   timestamp?: Date | string
   level: $Enums.LogLevel
   category: string
@@ -1062,15 +1050,14 @@ export type flow_logsCreateManyFlow_executionsInput = {
   duration?: number | null
   memoryUsage?: number | null
   cpuUsage?: number | null
-  correlation_id?: string | null
-  span_id?: string | null
-  trace_id?: string | null
-  created_at?: Date | string
+  correlationId?: string | null
+  spanId?: string | null
+  traceId?: string | null
+  createdAt?: Date | string
 }
 
 export type flow_logsUpdateWithoutFlow_executionsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  tenant_id?: Prisma.StringFieldUpdateOperationsInput | string
   timestamp?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   level?: Prisma.EnumLogLevelFieldUpdateOperationsInput | $Enums.LogLevel
   category?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1081,19 +1068,18 @@ export type flow_logsUpdateWithoutFlow_executionsInput = {
   duration?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   memoryUsage?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   cpuUsage?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
-  correlation_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  span_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  trace_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  flows?: Prisma.FlowUpdateOneWithoutFlow_logsNestedInput
+  correlationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  spanId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  traceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  flows?: Prisma.FlowUpdateOneWithoutFlowLogsNestedInput
   step_executions?: Prisma.StepExecutionUpdateOneWithoutFlow_logsNestedInput
 }
 
 export type flow_logsUncheckedUpdateWithoutFlow_executionsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  tenant_id?: Prisma.StringFieldUpdateOperationsInput | string
-  flow_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  step_execution_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  flowId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  stepExecutionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   timestamp?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   level?: Prisma.EnumLogLevelFieldUpdateOperationsInput | $Enums.LogLevel
   category?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1104,17 +1090,16 @@ export type flow_logsUncheckedUpdateWithoutFlow_executionsInput = {
   duration?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   memoryUsage?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   cpuUsage?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
-  correlation_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  span_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  trace_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  correlationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  spanId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  traceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type flow_logsUncheckedUpdateManyWithoutFlow_executionsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  tenant_id?: Prisma.StringFieldUpdateOperationsInput | string
-  flow_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  step_execution_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  flowId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  stepExecutionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   timestamp?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   level?: Prisma.EnumLogLevelFieldUpdateOperationsInput | $Enums.LogLevel
   category?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1125,17 +1110,16 @@ export type flow_logsUncheckedUpdateManyWithoutFlow_executionsInput = {
   duration?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   memoryUsage?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   cpuUsage?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
-  correlation_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  span_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  trace_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  correlationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  spanId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  traceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type flow_logsCreateManyStep_executionsInput = {
   id: string
-  tenant_id: string
-  flow_id?: string | null
-  flow_execution_id?: string | null
+  flowId?: string | null
+  flowExecutionId?: string | null
   timestamp?: Date | string
   level: $Enums.LogLevel
   category: string
@@ -1146,15 +1130,14 @@ export type flow_logsCreateManyStep_executionsInput = {
   duration?: number | null
   memoryUsage?: number | null
   cpuUsage?: number | null
-  correlation_id?: string | null
-  span_id?: string | null
-  trace_id?: string | null
-  created_at?: Date | string
+  correlationId?: string | null
+  spanId?: string | null
+  traceId?: string | null
+  createdAt?: Date | string
 }
 
 export type flow_logsUpdateWithoutStep_executionsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  tenant_id?: Prisma.StringFieldUpdateOperationsInput | string
   timestamp?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   level?: Prisma.EnumLogLevelFieldUpdateOperationsInput | $Enums.LogLevel
   category?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1165,19 +1148,18 @@ export type flow_logsUpdateWithoutStep_executionsInput = {
   duration?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   memoryUsage?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   cpuUsage?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
-  correlation_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  span_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  trace_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  correlationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  spanId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  traceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   flow_executions?: Prisma.FlowExecutionUpdateOneWithoutFlow_logsNestedInput
-  flows?: Prisma.FlowUpdateOneWithoutFlow_logsNestedInput
+  flows?: Prisma.FlowUpdateOneWithoutFlowLogsNestedInput
 }
 
 export type flow_logsUncheckedUpdateWithoutStep_executionsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  tenant_id?: Prisma.StringFieldUpdateOperationsInput | string
-  flow_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  flow_execution_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  flowId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  flowExecutionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   timestamp?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   level?: Prisma.EnumLogLevelFieldUpdateOperationsInput | $Enums.LogLevel
   category?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1188,17 +1170,16 @@ export type flow_logsUncheckedUpdateWithoutStep_executionsInput = {
   duration?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   memoryUsage?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   cpuUsage?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
-  correlation_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  span_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  trace_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  correlationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  spanId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  traceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type flow_logsUncheckedUpdateManyWithoutStep_executionsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  tenant_id?: Prisma.StringFieldUpdateOperationsInput | string
-  flow_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  flow_execution_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  flowId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  flowExecutionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   timestamp?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   level?: Prisma.EnumLogLevelFieldUpdateOperationsInput | $Enums.LogLevel
   category?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1209,17 +1190,16 @@ export type flow_logsUncheckedUpdateManyWithoutStep_executionsInput = {
   duration?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   memoryUsage?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   cpuUsage?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
-  correlation_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  span_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  trace_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  correlationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  spanId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  traceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type flow_logsCreateManyFlowsInput = {
   id: string
-  tenant_id: string
-  flow_execution_id?: string | null
-  step_execution_id?: string | null
+  flowExecutionId?: string | null
+  stepExecutionId?: string | null
   timestamp?: Date | string
   level: $Enums.LogLevel
   category: string
@@ -1230,15 +1210,14 @@ export type flow_logsCreateManyFlowsInput = {
   duration?: number | null
   memoryUsage?: number | null
   cpuUsage?: number | null
-  correlation_id?: string | null
-  span_id?: string | null
-  trace_id?: string | null
-  created_at?: Date | string
+  correlationId?: string | null
+  spanId?: string | null
+  traceId?: string | null
+  createdAt?: Date | string
 }
 
 export type flow_logsUpdateWithoutFlowsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  tenant_id?: Prisma.StringFieldUpdateOperationsInput | string
   timestamp?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   level?: Prisma.EnumLogLevelFieldUpdateOperationsInput | $Enums.LogLevel
   category?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1249,19 +1228,18 @@ export type flow_logsUpdateWithoutFlowsInput = {
   duration?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   memoryUsage?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   cpuUsage?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
-  correlation_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  span_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  trace_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  correlationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  spanId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  traceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   flow_executions?: Prisma.FlowExecutionUpdateOneWithoutFlow_logsNestedInput
   step_executions?: Prisma.StepExecutionUpdateOneWithoutFlow_logsNestedInput
 }
 
 export type flow_logsUncheckedUpdateWithoutFlowsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  tenant_id?: Prisma.StringFieldUpdateOperationsInput | string
-  flow_execution_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  step_execution_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  flowExecutionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  stepExecutionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   timestamp?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   level?: Prisma.EnumLogLevelFieldUpdateOperationsInput | $Enums.LogLevel
   category?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1272,17 +1250,16 @@ export type flow_logsUncheckedUpdateWithoutFlowsInput = {
   duration?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   memoryUsage?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   cpuUsage?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
-  correlation_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  span_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  trace_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  correlationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  spanId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  traceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type flow_logsUncheckedUpdateManyWithoutFlowsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  tenant_id?: Prisma.StringFieldUpdateOperationsInput | string
-  flow_execution_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  step_execution_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  flowExecutionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  stepExecutionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   timestamp?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   level?: Prisma.EnumLogLevelFieldUpdateOperationsInput | $Enums.LogLevel
   category?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1293,20 +1270,20 @@ export type flow_logsUncheckedUpdateManyWithoutFlowsInput = {
   duration?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   memoryUsage?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   cpuUsage?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
-  correlation_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  span_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  trace_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  correlationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  spanId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  traceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 
 
 export type flow_logsSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
-  tenant_id?: boolean
-  flow_id?: boolean
-  flow_execution_id?: boolean
-  step_execution_id?: boolean
+  organizationId?: boolean
+  flowId?: boolean
+  flowExecutionId?: boolean
+  stepExecutionId?: boolean
   timestamp?: boolean
   level?: boolean
   category?: boolean
@@ -1317,10 +1294,10 @@ export type flow_logsSelect<ExtArgs extends runtime.Types.Extensions.InternalArg
   duration?: boolean
   memoryUsage?: boolean
   cpuUsage?: boolean
-  correlation_id?: boolean
-  span_id?: boolean
-  trace_id?: boolean
-  created_at?: boolean
+  correlationId?: boolean
+  spanId?: boolean
+  traceId?: boolean
+  createdAt?: boolean
   flow_executions?: boolean | Prisma.flow_logs$flow_executionsArgs<ExtArgs>
   flows?: boolean | Prisma.flow_logs$flowsArgs<ExtArgs>
   step_executions?: boolean | Prisma.flow_logs$step_executionsArgs<ExtArgs>
@@ -1328,10 +1305,10 @@ export type flow_logsSelect<ExtArgs extends runtime.Types.Extensions.InternalArg
 
 export type flow_logsSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
-  tenant_id?: boolean
-  flow_id?: boolean
-  flow_execution_id?: boolean
-  step_execution_id?: boolean
+  organizationId?: boolean
+  flowId?: boolean
+  flowExecutionId?: boolean
+  stepExecutionId?: boolean
   timestamp?: boolean
   level?: boolean
   category?: boolean
@@ -1342,10 +1319,10 @@ export type flow_logsSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Ext
   duration?: boolean
   memoryUsage?: boolean
   cpuUsage?: boolean
-  correlation_id?: boolean
-  span_id?: boolean
-  trace_id?: boolean
-  created_at?: boolean
+  correlationId?: boolean
+  spanId?: boolean
+  traceId?: boolean
+  createdAt?: boolean
   flow_executions?: boolean | Prisma.flow_logs$flow_executionsArgs<ExtArgs>
   flows?: boolean | Prisma.flow_logs$flowsArgs<ExtArgs>
   step_executions?: boolean | Prisma.flow_logs$step_executionsArgs<ExtArgs>
@@ -1353,10 +1330,10 @@ export type flow_logsSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Ext
 
 export type flow_logsSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
-  tenant_id?: boolean
-  flow_id?: boolean
-  flow_execution_id?: boolean
-  step_execution_id?: boolean
+  organizationId?: boolean
+  flowId?: boolean
+  flowExecutionId?: boolean
+  stepExecutionId?: boolean
   timestamp?: boolean
   level?: boolean
   category?: boolean
@@ -1367,10 +1344,10 @@ export type flow_logsSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Ext
   duration?: boolean
   memoryUsage?: boolean
   cpuUsage?: boolean
-  correlation_id?: boolean
-  span_id?: boolean
-  trace_id?: boolean
-  created_at?: boolean
+  correlationId?: boolean
+  spanId?: boolean
+  traceId?: boolean
+  createdAt?: boolean
   flow_executions?: boolean | Prisma.flow_logs$flow_executionsArgs<ExtArgs>
   flows?: boolean | Prisma.flow_logs$flowsArgs<ExtArgs>
   step_executions?: boolean | Prisma.flow_logs$step_executionsArgs<ExtArgs>
@@ -1378,10 +1355,10 @@ export type flow_logsSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Ext
 
 export type flow_logsSelectScalar = {
   id?: boolean
-  tenant_id?: boolean
-  flow_id?: boolean
-  flow_execution_id?: boolean
-  step_execution_id?: boolean
+  organizationId?: boolean
+  flowId?: boolean
+  flowExecutionId?: boolean
+  stepExecutionId?: boolean
   timestamp?: boolean
   level?: boolean
   category?: boolean
@@ -1392,13 +1369,13 @@ export type flow_logsSelectScalar = {
   duration?: boolean
   memoryUsage?: boolean
   cpuUsage?: boolean
-  correlation_id?: boolean
-  span_id?: boolean
-  trace_id?: boolean
-  created_at?: boolean
+  correlationId?: boolean
+  spanId?: boolean
+  traceId?: boolean
+  createdAt?: boolean
 }
 
-export type flow_logsOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "tenant_id" | "flow_id" | "flow_execution_id" | "step_execution_id" | "timestamp" | "level" | "category" | "source" | "message" | "context" | "error" | "duration" | "memoryUsage" | "cpuUsage" | "correlation_id" | "span_id" | "trace_id" | "created_at", ExtArgs["result"]["flow_logs"]>
+export type flow_logsOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "flowId" | "flowExecutionId" | "stepExecutionId" | "timestamp" | "level" | "category" | "source" | "message" | "context" | "error" | "duration" | "memoryUsage" | "cpuUsage" | "correlationId" | "spanId" | "traceId" | "createdAt", ExtArgs["result"]["flow_logs"]>
 export type flow_logsInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   flow_executions?: boolean | Prisma.flow_logs$flow_executionsArgs<ExtArgs>
   flows?: boolean | Prisma.flow_logs$flowsArgs<ExtArgs>
@@ -1424,10 +1401,10 @@ export type $flow_logsPayload<ExtArgs extends runtime.Types.Extensions.InternalA
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
-    tenant_id: string
-    flow_id: string | null
-    flow_execution_id: string | null
-    step_execution_id: string | null
+    organizationId: string
+    flowId: string | null
+    flowExecutionId: string | null
+    stepExecutionId: string | null
     timestamp: Date
     level: $Enums.LogLevel
     category: string
@@ -1438,10 +1415,10 @@ export type $flow_logsPayload<ExtArgs extends runtime.Types.Extensions.InternalA
     duration: number | null
     memoryUsage: number | null
     cpuUsage: number | null
-    correlation_id: string | null
-    span_id: string | null
-    trace_id: string | null
-    created_at: Date
+    correlationId: string | null
+    spanId: string | null
+    traceId: string | null
+    createdAt: Date
   }, ExtArgs["result"]["flow_logs"]>
   composites: {}
 }
@@ -1869,10 +1846,10 @@ export interface Prisma__flow_logsClient<T, Null = never, ExtArgs extends runtim
  */
 export interface flow_logsFieldRefs {
   readonly id: Prisma.FieldRef<"flow_logs", 'String'>
-  readonly tenant_id: Prisma.FieldRef<"flow_logs", 'String'>
-  readonly flow_id: Prisma.FieldRef<"flow_logs", 'String'>
-  readonly flow_execution_id: Prisma.FieldRef<"flow_logs", 'String'>
-  readonly step_execution_id: Prisma.FieldRef<"flow_logs", 'String'>
+  readonly organizationId: Prisma.FieldRef<"flow_logs", 'String'>
+  readonly flowId: Prisma.FieldRef<"flow_logs", 'String'>
+  readonly flowExecutionId: Prisma.FieldRef<"flow_logs", 'String'>
+  readonly stepExecutionId: Prisma.FieldRef<"flow_logs", 'String'>
   readonly timestamp: Prisma.FieldRef<"flow_logs", 'DateTime'>
   readonly level: Prisma.FieldRef<"flow_logs", 'LogLevel'>
   readonly category: Prisma.FieldRef<"flow_logs", 'String'>
@@ -1883,10 +1860,10 @@ export interface flow_logsFieldRefs {
   readonly duration: Prisma.FieldRef<"flow_logs", 'Int'>
   readonly memoryUsage: Prisma.FieldRef<"flow_logs", 'Int'>
   readonly cpuUsage: Prisma.FieldRef<"flow_logs", 'Float'>
-  readonly correlation_id: Prisma.FieldRef<"flow_logs", 'String'>
-  readonly span_id: Prisma.FieldRef<"flow_logs", 'String'>
-  readonly trace_id: Prisma.FieldRef<"flow_logs", 'String'>
-  readonly created_at: Prisma.FieldRef<"flow_logs", 'DateTime'>
+  readonly correlationId: Prisma.FieldRef<"flow_logs", 'String'>
+  readonly spanId: Prisma.FieldRef<"flow_logs", 'String'>
+  readonly traceId: Prisma.FieldRef<"flow_logs", 'String'>
+  readonly createdAt: Prisma.FieldRef<"flow_logs", 'DateTime'>
 }
     
 

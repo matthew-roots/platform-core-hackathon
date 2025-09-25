@@ -9,16 +9,16 @@ async function seedDevelopmentData() {
   logger.info("Starting direct development data seeding");
 
   try {
-    // Create a test tenant first
-    const tenantId = faker.string.uuid();
+    // Create a test organization first
+    const organizationId = faker.string.uuid();
     const systemUserId = faker.string.uuid();
     
-    const tenant = await prisma.tenant.upsert({
-      where: { id: tenantId },
+    const organization = await prisma.organization.upsert({
+      where: { id: organizationId },
       update: {},
       create: {
-        id: tenantId,
-        name: "Test Tenant",
+        id: organizationId,
+        name: "Test Organization",
         createdAt: new Date(),
         updatedAt: new Date(),
         createdBy: systemUserId,
@@ -30,7 +30,7 @@ async function seedDevelopmentData() {
     const project = await prisma.project.create({
       data: {
         id: faker.string.uuid(),
-        tenantId: tenant.id,
+        organizationId: organization.id,
         name: "Test Project", 
         createdAt: faker.date.past(),
         createdBy: systemUserId,
@@ -43,7 +43,7 @@ async function seedDevelopmentData() {
     const flowExecution = await prisma.flowExecution.create({
       data: {
         id: faker.string.uuid(),
-        tenantId: tenant.id,
+        organizationId: organization.id,
         flowId: faker.string.uuid(), // Just use a UUID, flow might not exist
         status: "completed",
         startedAt: faker.date.past(),
@@ -67,7 +67,7 @@ async function seedDevelopmentData() {
       const item = await prisma.item.create({
         data: {
           id: faker.string.uuid(),
-          tenantId: tenant.id,
+          organizationId: organization.id,
           flowExecutionId: flowExecution.id,
           stepExecutionId: null,
           externalId: `${itemType}-${faker.string.alphanumeric(8)}`,
@@ -100,7 +100,7 @@ async function seedDevelopmentData() {
           data: {
             id: faker.string.uuid(),
             itemId: item.id,
-            tenantId: tenant.id,
+            organizationId: organization.id,
             flowExecutionId: flowExecution.id,
             stepExecutionId: null,
             externalId: `doc-${item.externalId}-${j}`,
@@ -153,7 +153,7 @@ async function seedDevelopmentData() {
               id: faker.string.uuid(),
               documentId: document.id,
               itemId: item.id,
-              tenantId: tenant.id,
+              organizationId: organization.id,
               key: fieldKey,
               type: fieldType,
               value,

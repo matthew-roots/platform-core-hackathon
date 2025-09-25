@@ -10,11 +10,6 @@ generator client {
   previewFeatures = ["relationJoins", "typedSql"]
 }
 
-generator dbml {
-  provider   = "prisma-dbml-generator"
-  output     = "../docs/generated/db-schemas"
-  outputName = "core.dbml"
-}
 
 model ApiKey {
   id             String    @default(uuid(7)) @db.Uuid

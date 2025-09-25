@@ -191,8 +191,8 @@ The `agent/` directory contains a Temporal-based workflow engine with both DSL a
 ### Key Patterns & Conventions
 
 1. **API Design**:
-   - All endpoints tenant-scoped
-   - Use `TenantParams` for tenant context
+   - All endpoints organization-scoped
+   - Use `OrganizationParams` for organization context
    - Return JSON API compliant responses
    - Authentication required on all endpoints
 
@@ -245,7 +245,7 @@ The TypeScript workflow service provides:
    - **specification**: Serverless Workflow 1.0.0 spec
    - **temporalConfig**: Temporal-specific settings (taskQueue, timeouts)
    - **frontendConfig**: UI display configuration (icons, categories, tags)
-   - **metadata**: Version, ownership, tenant isolation
+   - **metadata**: Version, ownership, organization isolation
 
 #### Python Temporal Integration (`agent/`)
 

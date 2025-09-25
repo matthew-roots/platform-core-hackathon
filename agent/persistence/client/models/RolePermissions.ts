@@ -26,7 +26,7 @@ export type AggregateRolePermissions = {
 export type RolePermissionsMinAggregateOutputType = {
   id: string | null
   roleId: string | null
-  tenantId: string | null
+  organizationId: string | null
   permissionId: string | null
   createdAt: Date | null
   createdBy: string | null
@@ -35,7 +35,7 @@ export type RolePermissionsMinAggregateOutputType = {
 export type RolePermissionsMaxAggregateOutputType = {
   id: string | null
   roleId: string | null
-  tenantId: string | null
+  organizationId: string | null
   permissionId: string | null
   createdAt: Date | null
   createdBy: string | null
@@ -44,7 +44,7 @@ export type RolePermissionsMaxAggregateOutputType = {
 export type RolePermissionsCountAggregateOutputType = {
   id: number
   roleId: number
-  tenantId: number
+  organizationId: number
   permissionId: number
   createdAt: number
   createdBy: number
@@ -55,7 +55,7 @@ export type RolePermissionsCountAggregateOutputType = {
 export type RolePermissionsMinAggregateInputType = {
   id?: true
   roleId?: true
-  tenantId?: true
+  organizationId?: true
   permissionId?: true
   createdAt?: true
   createdBy?: true
@@ -64,7 +64,7 @@ export type RolePermissionsMinAggregateInputType = {
 export type RolePermissionsMaxAggregateInputType = {
   id?: true
   roleId?: true
-  tenantId?: true
+  organizationId?: true
   permissionId?: true
   createdAt?: true
   createdBy?: true
@@ -73,7 +73,7 @@ export type RolePermissionsMaxAggregateInputType = {
 export type RolePermissionsCountAggregateInputType = {
   id?: true
   roleId?: true
-  tenantId?: true
+  organizationId?: true
   permissionId?: true
   createdAt?: true
   createdBy?: true
@@ -155,7 +155,7 @@ export type RolePermissionsGroupByArgs<ExtArgs extends runtime.Types.Extensions.
 export type RolePermissionsGroupByOutputType = {
   id: string
   roleId: string
-  tenantId: string | null
+  organizationId: string | null
   permissionId: string
   createdAt: Date
   createdBy: string
@@ -185,45 +185,45 @@ export type RolePermissionsWhereInput = {
   NOT?: Prisma.RolePermissionsWhereInput | Prisma.RolePermissionsWhereInput[]
   id?: Prisma.UuidFilter<"RolePermissions"> | string
   roleId?: Prisma.UuidFilter<"RolePermissions"> | string
-  tenantId?: Prisma.UuidNullableFilter<"RolePermissions"> | string | null
+  organizationId?: Prisma.UuidNullableFilter<"RolePermissions"> | string | null
   permissionId?: Prisma.UuidFilter<"RolePermissions"> | string
   createdAt?: Prisma.DateTimeFilter<"RolePermissions"> | Date | string
   createdBy?: Prisma.UuidFilter<"RolePermissions"> | string
-  permission?: Prisma.XOR<Prisma.PermissionScalarRelationFilter, Prisma.PermissionWhereInput>
   role?: Prisma.XOR<Prisma.RoleScalarRelationFilter, Prisma.RoleWhereInput>
+  permission?: Prisma.XOR<Prisma.PermissionScalarRelationFilter, Prisma.PermissionWhereInput>
 }
 
 export type RolePermissionsOrderByWithRelationInput = {
   id?: Prisma.SortOrder
   roleId?: Prisma.SortOrder
-  tenantId?: Prisma.SortOrderInput | Prisma.SortOrder
+  organizationId?: Prisma.SortOrderInput | Prisma.SortOrder
   permissionId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   createdBy?: Prisma.SortOrder
-  permission?: Prisma.PermissionOrderByWithRelationInput
   role?: Prisma.RoleOrderByWithRelationInput
+  permission?: Prisma.PermissionOrderByWithRelationInput
 }
 
 export type RolePermissionsWhereUniqueInput = Prisma.AtLeast<{
-  tenantId_roleId_permissionId?: Prisma.RolePermissionsTenantIdRoleIdPermissionIdCompoundUniqueInput
+  organizationId_roleId_permissionId?: Prisma.RolePermissionsOrganizationIdRoleIdPermissionIdCompoundUniqueInput
   id_roleId_permissionId?: Prisma.RolePermissionsIdRoleIdPermissionIdCompoundUniqueInput
   AND?: Prisma.RolePermissionsWhereInput | Prisma.RolePermissionsWhereInput[]
   OR?: Prisma.RolePermissionsWhereInput[]
   NOT?: Prisma.RolePermissionsWhereInput | Prisma.RolePermissionsWhereInput[]
   id?: Prisma.UuidFilter<"RolePermissions"> | string
   roleId?: Prisma.UuidFilter<"RolePermissions"> | string
-  tenantId?: Prisma.UuidNullableFilter<"RolePermissions"> | string | null
+  organizationId?: Prisma.UuidNullableFilter<"RolePermissions"> | string | null
   permissionId?: Prisma.UuidFilter<"RolePermissions"> | string
   createdAt?: Prisma.DateTimeFilter<"RolePermissions"> | Date | string
   createdBy?: Prisma.UuidFilter<"RolePermissions"> | string
-  permission?: Prisma.XOR<Prisma.PermissionScalarRelationFilter, Prisma.PermissionWhereInput>
   role?: Prisma.XOR<Prisma.RoleScalarRelationFilter, Prisma.RoleWhereInput>
-}, "id_roleId_permissionId" | "tenantId_roleId_permissionId">
+  permission?: Prisma.XOR<Prisma.PermissionScalarRelationFilter, Prisma.PermissionWhereInput>
+}, "id_roleId_permissionId" | "organizationId_roleId_permissionId">
 
 export type RolePermissionsOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
   roleId?: Prisma.SortOrder
-  tenantId?: Prisma.SortOrderInput | Prisma.SortOrder
+  organizationId?: Prisma.SortOrderInput | Prisma.SortOrder
   permissionId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   createdBy?: Prisma.SortOrder
@@ -238,7 +238,7 @@ export type RolePermissionsScalarWhereWithAggregatesInput = {
   NOT?: Prisma.RolePermissionsScalarWhereWithAggregatesInput | Prisma.RolePermissionsScalarWhereWithAggregatesInput[]
   id?: Prisma.UuidWithAggregatesFilter<"RolePermissions"> | string
   roleId?: Prisma.UuidWithAggregatesFilter<"RolePermissions"> | string
-  tenantId?: Prisma.UuidNullableWithAggregatesFilter<"RolePermissions"> | string | null
+  organizationId?: Prisma.UuidNullableWithAggregatesFilter<"RolePermissions"> | string | null
   permissionId?: Prisma.UuidWithAggregatesFilter<"RolePermissions"> | string
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"RolePermissions"> | Date | string
   createdBy?: Prisma.UuidWithAggregatesFilter<"RolePermissions"> | string
@@ -246,17 +246,17 @@ export type RolePermissionsScalarWhereWithAggregatesInput = {
 
 export type RolePermissionsCreateInput = {
   id?: string
-  tenantId?: string | null
+  organizationId?: string | null
   createdAt?: Date | string
   createdBy: string
-  permission: Prisma.PermissionCreateNestedOneWithoutRolesInput
   role: Prisma.RoleCreateNestedOneWithoutPermissionsInput
+  permission: Prisma.PermissionCreateNestedOneWithoutRolesInput
 }
 
 export type RolePermissionsUncheckedCreateInput = {
   id?: string
   roleId: string
-  tenantId?: string | null
+  organizationId?: string | null
   permissionId: string
   createdAt?: Date | string
   createdBy: string
@@ -264,17 +264,17 @@ export type RolePermissionsUncheckedCreateInput = {
 
 export type RolePermissionsUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  tenantId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  organizationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdBy?: Prisma.StringFieldUpdateOperationsInput | string
-  permission?: Prisma.PermissionUpdateOneRequiredWithoutRolesNestedInput
   role?: Prisma.RoleUpdateOneRequiredWithoutPermissionsNestedInput
+  permission?: Prisma.PermissionUpdateOneRequiredWithoutRolesNestedInput
 }
 
 export type RolePermissionsUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   roleId?: Prisma.StringFieldUpdateOperationsInput | string
-  tenantId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  organizationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   permissionId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdBy?: Prisma.StringFieldUpdateOperationsInput | string
@@ -283,7 +283,7 @@ export type RolePermissionsUncheckedUpdateInput = {
 export type RolePermissionsCreateManyInput = {
   id?: string
   roleId: string
-  tenantId?: string | null
+  organizationId?: string | null
   permissionId: string
   createdAt?: Date | string
   createdBy: string
@@ -291,7 +291,7 @@ export type RolePermissionsCreateManyInput = {
 
 export type RolePermissionsUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  tenantId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  organizationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdBy?: Prisma.StringFieldUpdateOperationsInput | string
 }
@@ -299,7 +299,7 @@ export type RolePermissionsUpdateManyMutationInput = {
 export type RolePermissionsUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   roleId?: Prisma.StringFieldUpdateOperationsInput | string
-  tenantId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  organizationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   permissionId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdBy?: Prisma.StringFieldUpdateOperationsInput | string
@@ -315,8 +315,8 @@ export type RolePermissionsOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
 }
 
-export type RolePermissionsTenantIdRoleIdPermissionIdCompoundUniqueInput = {
-  tenantId: string
+export type RolePermissionsOrganizationIdRoleIdPermissionIdCompoundUniqueInput = {
+  organizationId: string
   roleId: string
   permissionId: string
 }
@@ -330,7 +330,7 @@ export type RolePermissionsIdRoleIdPermissionIdCompoundUniqueInput = {
 export type RolePermissionsCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   roleId?: Prisma.SortOrder
-  tenantId?: Prisma.SortOrder
+  organizationId?: Prisma.SortOrder
   permissionId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   createdBy?: Prisma.SortOrder
@@ -339,7 +339,7 @@ export type RolePermissionsCountOrderByAggregateInput = {
 export type RolePermissionsMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
   roleId?: Prisma.SortOrder
-  tenantId?: Prisma.SortOrder
+  organizationId?: Prisma.SortOrder
   permissionId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   createdBy?: Prisma.SortOrder
@@ -348,7 +348,7 @@ export type RolePermissionsMaxOrderByAggregateInput = {
 export type RolePermissionsMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
   roleId?: Prisma.SortOrder
-  tenantId?: Prisma.SortOrder
+  organizationId?: Prisma.SortOrder
   permissionId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   createdBy?: Prisma.SortOrder
@@ -440,7 +440,7 @@ export type RolePermissionsUncheckedUpdateManyWithoutRoleNestedInput = {
 
 export type RolePermissionsCreateWithoutPermissionInput = {
   id?: string
-  tenantId?: string | null
+  organizationId?: string | null
   createdAt?: Date | string
   createdBy: string
   role: Prisma.RoleCreateNestedOneWithoutPermissionsInput
@@ -449,7 +449,7 @@ export type RolePermissionsCreateWithoutPermissionInput = {
 export type RolePermissionsUncheckedCreateWithoutPermissionInput = {
   id?: string
   roleId: string
-  tenantId?: string | null
+  organizationId?: string | null
   createdAt?: Date | string
   createdBy: string
 }
@@ -486,7 +486,7 @@ export type RolePermissionsScalarWhereInput = {
   NOT?: Prisma.RolePermissionsScalarWhereInput | Prisma.RolePermissionsScalarWhereInput[]
   id?: Prisma.UuidFilter<"RolePermissions"> | string
   roleId?: Prisma.UuidFilter<"RolePermissions"> | string
-  tenantId?: Prisma.UuidNullableFilter<"RolePermissions"> | string | null
+  organizationId?: Prisma.UuidNullableFilter<"RolePermissions"> | string | null
   permissionId?: Prisma.UuidFilter<"RolePermissions"> | string
   createdAt?: Prisma.DateTimeFilter<"RolePermissions"> | Date | string
   createdBy?: Prisma.UuidFilter<"RolePermissions"> | string
@@ -494,7 +494,7 @@ export type RolePermissionsScalarWhereInput = {
 
 export type RolePermissionsCreateWithoutRoleInput = {
   id?: string
-  tenantId?: string | null
+  organizationId?: string | null
   createdAt?: Date | string
   createdBy: string
   permission: Prisma.PermissionCreateNestedOneWithoutRolesInput
@@ -502,7 +502,7 @@ export type RolePermissionsCreateWithoutRoleInput = {
 
 export type RolePermissionsUncheckedCreateWithoutRoleInput = {
   id?: string
-  tenantId?: string | null
+  organizationId?: string | null
   permissionId: string
   createdAt?: Date | string
   createdBy: string
@@ -537,14 +537,14 @@ export type RolePermissionsUpdateManyWithWhereWithoutRoleInput = {
 export type RolePermissionsCreateManyPermissionInput = {
   id?: string
   roleId: string
-  tenantId?: string | null
+  organizationId?: string | null
   createdAt?: Date | string
   createdBy: string
 }
 
 export type RolePermissionsUpdateWithoutPermissionInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  tenantId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  organizationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdBy?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.RoleUpdateOneRequiredWithoutPermissionsNestedInput
@@ -553,7 +553,7 @@ export type RolePermissionsUpdateWithoutPermissionInput = {
 export type RolePermissionsUncheckedUpdateWithoutPermissionInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   roleId?: Prisma.StringFieldUpdateOperationsInput | string
-  tenantId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  organizationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdBy?: Prisma.StringFieldUpdateOperationsInput | string
 }
@@ -561,14 +561,14 @@ export type RolePermissionsUncheckedUpdateWithoutPermissionInput = {
 export type RolePermissionsUncheckedUpdateManyWithoutPermissionInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   roleId?: Prisma.StringFieldUpdateOperationsInput | string
-  tenantId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  organizationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdBy?: Prisma.StringFieldUpdateOperationsInput | string
 }
 
 export type RolePermissionsCreateManyRoleInput = {
   id?: string
-  tenantId?: string | null
+  organizationId?: string | null
   permissionId: string
   createdAt?: Date | string
   createdBy: string
@@ -576,7 +576,7 @@ export type RolePermissionsCreateManyRoleInput = {
 
 export type RolePermissionsUpdateWithoutRoleInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  tenantId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  organizationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdBy?: Prisma.StringFieldUpdateOperationsInput | string
   permission?: Prisma.PermissionUpdateOneRequiredWithoutRolesNestedInput
@@ -584,7 +584,7 @@ export type RolePermissionsUpdateWithoutRoleInput = {
 
 export type RolePermissionsUncheckedUpdateWithoutRoleInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  tenantId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  organizationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   permissionId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdBy?: Prisma.StringFieldUpdateOperationsInput | string
@@ -592,7 +592,7 @@ export type RolePermissionsUncheckedUpdateWithoutRoleInput = {
 
 export type RolePermissionsUncheckedUpdateManyWithoutRoleInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  tenantId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  organizationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   permissionId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdBy?: Prisma.StringFieldUpdateOperationsInput | string
@@ -603,69 +603,69 @@ export type RolePermissionsUncheckedUpdateManyWithoutRoleInput = {
 export type RolePermissionsSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   roleId?: boolean
-  tenantId?: boolean
+  organizationId?: boolean
   permissionId?: boolean
   createdAt?: boolean
   createdBy?: boolean
-  permission?: boolean | Prisma.PermissionDefaultArgs<ExtArgs>
   role?: boolean | Prisma.RoleDefaultArgs<ExtArgs>
+  permission?: boolean | Prisma.PermissionDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["rolePermissions"]>
 
 export type RolePermissionsSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   roleId?: boolean
-  tenantId?: boolean
+  organizationId?: boolean
   permissionId?: boolean
   createdAt?: boolean
   createdBy?: boolean
-  permission?: boolean | Prisma.PermissionDefaultArgs<ExtArgs>
   role?: boolean | Prisma.RoleDefaultArgs<ExtArgs>
+  permission?: boolean | Prisma.PermissionDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["rolePermissions"]>
 
 export type RolePermissionsSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   roleId?: boolean
-  tenantId?: boolean
+  organizationId?: boolean
   permissionId?: boolean
   createdAt?: boolean
   createdBy?: boolean
-  permission?: boolean | Prisma.PermissionDefaultArgs<ExtArgs>
   role?: boolean | Prisma.RoleDefaultArgs<ExtArgs>
+  permission?: boolean | Prisma.PermissionDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["rolePermissions"]>
 
 export type RolePermissionsSelectScalar = {
   id?: boolean
   roleId?: boolean
-  tenantId?: boolean
+  organizationId?: boolean
   permissionId?: boolean
   createdAt?: boolean
   createdBy?: boolean
 }
 
-export type RolePermissionsOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "roleId" | "tenantId" | "permissionId" | "createdAt" | "createdBy", ExtArgs["result"]["rolePermissions"]>
+export type RolePermissionsOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "roleId" | "organizationId" | "permissionId" | "createdAt" | "createdBy", ExtArgs["result"]["rolePermissions"]>
 export type RolePermissionsInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  permission?: boolean | Prisma.PermissionDefaultArgs<ExtArgs>
   role?: boolean | Prisma.RoleDefaultArgs<ExtArgs>
+  permission?: boolean | Prisma.PermissionDefaultArgs<ExtArgs>
 }
 export type RolePermissionsIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  permission?: boolean | Prisma.PermissionDefaultArgs<ExtArgs>
   role?: boolean | Prisma.RoleDefaultArgs<ExtArgs>
+  permission?: boolean | Prisma.PermissionDefaultArgs<ExtArgs>
 }
 export type RolePermissionsIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  permission?: boolean | Prisma.PermissionDefaultArgs<ExtArgs>
   role?: boolean | Prisma.RoleDefaultArgs<ExtArgs>
+  permission?: boolean | Prisma.PermissionDefaultArgs<ExtArgs>
 }
 
 export type $RolePermissionsPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "RolePermissions"
   objects: {
-    permission: Prisma.$PermissionPayload<ExtArgs>
     role: Prisma.$RolePayload<ExtArgs>
+    permission: Prisma.$PermissionPayload<ExtArgs>
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
     roleId: string
-    tenantId: string | null
+    organizationId: string | null
     permissionId: string
     createdAt: Date
     createdBy: string
@@ -1063,8 +1063,8 @@ readonly fields: RolePermissionsFieldRefs;
  */
 export interface Prisma__RolePermissionsClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
-  permission<T extends Prisma.PermissionDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.PermissionDefaultArgs<ExtArgs>>): Prisma.Prisma__PermissionClient<runtime.Types.Result.GetResult<Prisma.$PermissionPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   role<T extends Prisma.RoleDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.RoleDefaultArgs<ExtArgs>>): Prisma.Prisma__RoleClient<runtime.Types.Result.GetResult<Prisma.$RolePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  permission<T extends Prisma.PermissionDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.PermissionDefaultArgs<ExtArgs>>): Prisma.Prisma__PermissionClient<runtime.Types.Result.GetResult<Prisma.$PermissionPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1096,7 +1096,7 @@ export interface Prisma__RolePermissionsClient<T, Null = never, ExtArgs extends 
 export interface RolePermissionsFieldRefs {
   readonly id: Prisma.FieldRef<"RolePermissions", 'String'>
   readonly roleId: Prisma.FieldRef<"RolePermissions", 'String'>
-  readonly tenantId: Prisma.FieldRef<"RolePermissions", 'String'>
+  readonly organizationId: Prisma.FieldRef<"RolePermissions", 'String'>
   readonly permissionId: Prisma.FieldRef<"RolePermissions", 'String'>
   readonly createdAt: Prisma.FieldRef<"RolePermissions", 'DateTime'>
   readonly createdBy: Prisma.FieldRef<"RolePermissions", 'String'>

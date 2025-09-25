@@ -37,7 +37,7 @@ export type ArtifactSumAggregateOutputType = {
 
 export type ArtifactMinAggregateOutputType = {
   id: string | null
-  tenantId: string | null
+  organizationId: string | null
   itemId: string | null
   documentId: string | null
   flowExecutionId: string | null
@@ -57,7 +57,7 @@ export type ArtifactMinAggregateOutputType = {
 
 export type ArtifactMaxAggregateOutputType = {
   id: string | null
-  tenantId: string | null
+  organizationId: string | null
   itemId: string | null
   documentId: string | null
   flowExecutionId: string | null
@@ -77,7 +77,7 @@ export type ArtifactMaxAggregateOutputType = {
 
 export type ArtifactCountAggregateOutputType = {
   id: number
-  tenantId: number
+  organizationId: number
   itemId: number
   documentId: number
   flowExecutionId: number
@@ -110,7 +110,7 @@ export type ArtifactSumAggregateInputType = {
 
 export type ArtifactMinAggregateInputType = {
   id?: true
-  tenantId?: true
+  organizationId?: true
   itemId?: true
   documentId?: true
   flowExecutionId?: true
@@ -130,7 +130,7 @@ export type ArtifactMinAggregateInputType = {
 
 export type ArtifactMaxAggregateInputType = {
   id?: true
-  tenantId?: true
+  organizationId?: true
   itemId?: true
   documentId?: true
   flowExecutionId?: true
@@ -150,7 +150,7 @@ export type ArtifactMaxAggregateInputType = {
 
 export type ArtifactCountAggregateInputType = {
   id?: true
-  tenantId?: true
+  organizationId?: true
   itemId?: true
   documentId?: true
   flowExecutionId?: true
@@ -258,7 +258,7 @@ export type ArtifactGroupByArgs<ExtArgs extends runtime.Types.Extensions.Interna
 
 export type ArtifactGroupByOutputType = {
   id: string
-  tenantId: string
+  organizationId: string
   itemId: string | null
   documentId: string | null
   flowExecutionId: string | null
@@ -302,7 +302,7 @@ export type ArtifactWhereInput = {
   OR?: Prisma.ArtifactWhereInput[]
   NOT?: Prisma.ArtifactWhereInput | Prisma.ArtifactWhereInput[]
   id?: Prisma.UuidFilter<"Artifact"> | string
-  tenantId?: Prisma.UuidFilter<"Artifact"> | string
+  organizationId?: Prisma.UuidFilter<"Artifact"> | string
   itemId?: Prisma.UuidNullableFilter<"Artifact"> | string | null
   documentId?: Prisma.UuidNullableFilter<"Artifact"> | string | null
   flowExecutionId?: Prisma.UuidNullableFilter<"Artifact"> | string | null
@@ -319,7 +319,7 @@ export type ArtifactWhereInput = {
   expiresAt?: Prisma.DateTimeNullableFilter<"Artifact"> | Date | string | null
   accessedAt?: Prisma.DateTimeNullableFilter<"Artifact"> | Date | string | null
   accessCount?: Prisma.IntFilter<"Artifact"> | number
-  tenant?: Prisma.XOR<Prisma.TenantScalarRelationFilter, Prisma.TenantWhereInput>
+  organization?: Prisma.XOR<Prisma.OrganizationScalarRelationFilter, Prisma.OrganizationWhereInput>
   item?: Prisma.XOR<Prisma.ItemNullableScalarRelationFilter, Prisma.ItemWhereInput> | null
   document?: Prisma.XOR<Prisma.DocumentNullableScalarRelationFilter, Prisma.DocumentWhereInput> | null
   flowExecution?: Prisma.XOR<Prisma.FlowExecutionNullableScalarRelationFilter, Prisma.FlowExecutionWhereInput> | null
@@ -328,7 +328,7 @@ export type ArtifactWhereInput = {
 
 export type ArtifactOrderByWithRelationInput = {
   id?: Prisma.SortOrder
-  tenantId?: Prisma.SortOrder
+  organizationId?: Prisma.SortOrder
   itemId?: Prisma.SortOrderInput | Prisma.SortOrder
   documentId?: Prisma.SortOrderInput | Prisma.SortOrder
   flowExecutionId?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -345,7 +345,7 @@ export type ArtifactOrderByWithRelationInput = {
   expiresAt?: Prisma.SortOrderInput | Prisma.SortOrder
   accessedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   accessCount?: Prisma.SortOrder
-  tenant?: Prisma.TenantOrderByWithRelationInput
+  organization?: Prisma.OrganizationOrderByWithRelationInput
   item?: Prisma.ItemOrderByWithRelationInput
   document?: Prisma.DocumentOrderByWithRelationInput
   flowExecution?: Prisma.FlowExecutionOrderByWithRelationInput
@@ -353,11 +353,12 @@ export type ArtifactOrderByWithRelationInput = {
 }
 
 export type ArtifactWhereUniqueInput = Prisma.AtLeast<{
-  id?: string
+  artifactId?: Prisma.ArtifactArtifactIdCompoundUniqueInput
   AND?: Prisma.ArtifactWhereInput | Prisma.ArtifactWhereInput[]
   OR?: Prisma.ArtifactWhereInput[]
   NOT?: Prisma.ArtifactWhereInput | Prisma.ArtifactWhereInput[]
-  tenantId?: Prisma.UuidFilter<"Artifact"> | string
+  id?: Prisma.UuidFilter<"Artifact"> | string
+  organizationId?: Prisma.UuidFilter<"Artifact"> | string
   itemId?: Prisma.UuidNullableFilter<"Artifact"> | string | null
   documentId?: Prisma.UuidNullableFilter<"Artifact"> | string | null
   flowExecutionId?: Prisma.UuidNullableFilter<"Artifact"> | string | null
@@ -374,16 +375,16 @@ export type ArtifactWhereUniqueInput = Prisma.AtLeast<{
   expiresAt?: Prisma.DateTimeNullableFilter<"Artifact"> | Date | string | null
   accessedAt?: Prisma.DateTimeNullableFilter<"Artifact"> | Date | string | null
   accessCount?: Prisma.IntFilter<"Artifact"> | number
-  tenant?: Prisma.XOR<Prisma.TenantScalarRelationFilter, Prisma.TenantWhereInput>
+  organization?: Prisma.XOR<Prisma.OrganizationScalarRelationFilter, Prisma.OrganizationWhereInput>
   item?: Prisma.XOR<Prisma.ItemNullableScalarRelationFilter, Prisma.ItemWhereInput> | null
   document?: Prisma.XOR<Prisma.DocumentNullableScalarRelationFilter, Prisma.DocumentWhereInput> | null
   flowExecution?: Prisma.XOR<Prisma.FlowExecutionNullableScalarRelationFilter, Prisma.FlowExecutionWhereInput> | null
   stepExecution?: Prisma.XOR<Prisma.StepExecutionNullableScalarRelationFilter, Prisma.StepExecutionWhereInput> | null
-}, "id">
+}, "artifactId">
 
 export type ArtifactOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
-  tenantId?: Prisma.SortOrder
+  organizationId?: Prisma.SortOrder
   itemId?: Prisma.SortOrderInput | Prisma.SortOrder
   documentId?: Prisma.SortOrderInput | Prisma.SortOrder
   flowExecutionId?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -412,7 +413,7 @@ export type ArtifactScalarWhereWithAggregatesInput = {
   OR?: Prisma.ArtifactScalarWhereWithAggregatesInput[]
   NOT?: Prisma.ArtifactScalarWhereWithAggregatesInput | Prisma.ArtifactScalarWhereWithAggregatesInput[]
   id?: Prisma.UuidWithAggregatesFilter<"Artifact"> | string
-  tenantId?: Prisma.UuidWithAggregatesFilter<"Artifact"> | string
+  organizationId?: Prisma.UuidWithAggregatesFilter<"Artifact"> | string
   itemId?: Prisma.UuidNullableWithAggregatesFilter<"Artifact"> | string | null
   documentId?: Prisma.UuidNullableWithAggregatesFilter<"Artifact"> | string | null
   flowExecutionId?: Prisma.UuidNullableWithAggregatesFilter<"Artifact"> | string | null
@@ -445,8 +446,8 @@ export type ArtifactCreateInput = {
   expiresAt?: Date | string | null
   accessedAt?: Date | string | null
   accessCount?: number
-  tenant: Prisma.TenantCreateNestedOneWithoutArtifactsInput
-  item?: Prisma.ItemCreateNestedOneWithoutArtifactsInput
+  organization: Prisma.OrganizationCreateNestedOneWithoutArtifactsInput
+  item?: Prisma.ItemCreateNestedOneWithoutArtifactInput
   document?: Prisma.DocumentCreateNestedOneWithoutArtifactsInput
   flowExecution?: Prisma.FlowExecutionCreateNestedOneWithoutArtifactsInput
   stepExecution?: Prisma.StepExecutionCreateNestedOneWithoutArtifactsInput
@@ -454,7 +455,7 @@ export type ArtifactCreateInput = {
 
 export type ArtifactUncheckedCreateInput = {
   id?: string
-  tenantId: string
+  organizationId: string
   itemId?: string | null
   documentId?: string | null
   flowExecutionId?: string | null
@@ -487,8 +488,8 @@ export type ArtifactUpdateInput = {
   expiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   accessedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   accessCount?: Prisma.IntFieldUpdateOperationsInput | number
-  tenant?: Prisma.TenantUpdateOneRequiredWithoutArtifactsNestedInput
-  item?: Prisma.ItemUpdateOneWithoutArtifactsNestedInput
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutArtifactsNestedInput
+  item?: Prisma.ItemUpdateOneWithoutArtifactNestedInput
   document?: Prisma.DocumentUpdateOneWithoutArtifactsNestedInput
   flowExecution?: Prisma.FlowExecutionUpdateOneWithoutArtifactsNestedInput
   stepExecution?: Prisma.StepExecutionUpdateOneWithoutArtifactsNestedInput
@@ -496,7 +497,7 @@ export type ArtifactUpdateInput = {
 
 export type ArtifactUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  tenantId?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
   itemId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   documentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   flowExecutionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -517,7 +518,7 @@ export type ArtifactUncheckedUpdateInput = {
 
 export type ArtifactCreateManyInput = {
   id?: string
-  tenantId: string
+  organizationId: string
   itemId?: string | null
   documentId?: string | null
   flowExecutionId?: string | null
@@ -554,7 +555,7 @@ export type ArtifactUpdateManyMutationInput = {
 
 export type ArtifactUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  tenantId?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
   itemId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   documentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   flowExecutionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -583,9 +584,14 @@ export type ArtifactOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
 }
 
+export type ArtifactArtifactIdCompoundUniqueInput = {
+  organizationId: string
+  id: string
+}
+
 export type ArtifactCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
-  tenantId?: Prisma.SortOrder
+  organizationId?: Prisma.SortOrder
   itemId?: Prisma.SortOrder
   documentId?: Prisma.SortOrder
   flowExecutionId?: Prisma.SortOrder
@@ -611,7 +617,7 @@ export type ArtifactAvgOrderByAggregateInput = {
 
 export type ArtifactMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
-  tenantId?: Prisma.SortOrder
+  organizationId?: Prisma.SortOrder
   itemId?: Prisma.SortOrder
   documentId?: Prisma.SortOrder
   flowExecutionId?: Prisma.SortOrder
@@ -631,7 +637,7 @@ export type ArtifactMaxOrderByAggregateInput = {
 
 export type ArtifactMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
-  tenantId?: Prisma.SortOrder
+  organizationId?: Prisma.SortOrder
   itemId?: Prisma.SortOrder
   documentId?: Prisma.SortOrder
   flowExecutionId?: Prisma.SortOrder
@@ -654,45 +660,87 @@ export type ArtifactSumOrderByAggregateInput = {
   accessCount?: Prisma.SortOrder
 }
 
-export type ArtifactCreateNestedManyWithoutTenantInput = {
-  create?: Prisma.XOR<Prisma.ArtifactCreateWithoutTenantInput, Prisma.ArtifactUncheckedCreateWithoutTenantInput> | Prisma.ArtifactCreateWithoutTenantInput[] | Prisma.ArtifactUncheckedCreateWithoutTenantInput[]
-  connectOrCreate?: Prisma.ArtifactCreateOrConnectWithoutTenantInput | Prisma.ArtifactCreateOrConnectWithoutTenantInput[]
-  createMany?: Prisma.ArtifactCreateManyTenantInputEnvelope
+export type ArtifactCreateNestedManyWithoutOrganizationInput = {
+  create?: Prisma.XOR<Prisma.ArtifactCreateWithoutOrganizationInput, Prisma.ArtifactUncheckedCreateWithoutOrganizationInput> | Prisma.ArtifactCreateWithoutOrganizationInput[] | Prisma.ArtifactUncheckedCreateWithoutOrganizationInput[]
+  connectOrCreate?: Prisma.ArtifactCreateOrConnectWithoutOrganizationInput | Prisma.ArtifactCreateOrConnectWithoutOrganizationInput[]
+  createMany?: Prisma.ArtifactCreateManyOrganizationInputEnvelope
   connect?: Prisma.ArtifactWhereUniqueInput | Prisma.ArtifactWhereUniqueInput[]
 }
 
-export type ArtifactUncheckedCreateNestedManyWithoutTenantInput = {
-  create?: Prisma.XOR<Prisma.ArtifactCreateWithoutTenantInput, Prisma.ArtifactUncheckedCreateWithoutTenantInput> | Prisma.ArtifactCreateWithoutTenantInput[] | Prisma.ArtifactUncheckedCreateWithoutTenantInput[]
-  connectOrCreate?: Prisma.ArtifactCreateOrConnectWithoutTenantInput | Prisma.ArtifactCreateOrConnectWithoutTenantInput[]
-  createMany?: Prisma.ArtifactCreateManyTenantInputEnvelope
+export type ArtifactUncheckedCreateNestedManyWithoutOrganizationInput = {
+  create?: Prisma.XOR<Prisma.ArtifactCreateWithoutOrganizationInput, Prisma.ArtifactUncheckedCreateWithoutOrganizationInput> | Prisma.ArtifactCreateWithoutOrganizationInput[] | Prisma.ArtifactUncheckedCreateWithoutOrganizationInput[]
+  connectOrCreate?: Prisma.ArtifactCreateOrConnectWithoutOrganizationInput | Prisma.ArtifactCreateOrConnectWithoutOrganizationInput[]
+  createMany?: Prisma.ArtifactCreateManyOrganizationInputEnvelope
   connect?: Prisma.ArtifactWhereUniqueInput | Prisma.ArtifactWhereUniqueInput[]
 }
 
-export type ArtifactUpdateManyWithoutTenantNestedInput = {
-  create?: Prisma.XOR<Prisma.ArtifactCreateWithoutTenantInput, Prisma.ArtifactUncheckedCreateWithoutTenantInput> | Prisma.ArtifactCreateWithoutTenantInput[] | Prisma.ArtifactUncheckedCreateWithoutTenantInput[]
-  connectOrCreate?: Prisma.ArtifactCreateOrConnectWithoutTenantInput | Prisma.ArtifactCreateOrConnectWithoutTenantInput[]
-  upsert?: Prisma.ArtifactUpsertWithWhereUniqueWithoutTenantInput | Prisma.ArtifactUpsertWithWhereUniqueWithoutTenantInput[]
-  createMany?: Prisma.ArtifactCreateManyTenantInputEnvelope
+export type ArtifactUpdateManyWithoutOrganizationNestedInput = {
+  create?: Prisma.XOR<Prisma.ArtifactCreateWithoutOrganizationInput, Prisma.ArtifactUncheckedCreateWithoutOrganizationInput> | Prisma.ArtifactCreateWithoutOrganizationInput[] | Prisma.ArtifactUncheckedCreateWithoutOrganizationInput[]
+  connectOrCreate?: Prisma.ArtifactCreateOrConnectWithoutOrganizationInput | Prisma.ArtifactCreateOrConnectWithoutOrganizationInput[]
+  upsert?: Prisma.ArtifactUpsertWithWhereUniqueWithoutOrganizationInput | Prisma.ArtifactUpsertWithWhereUniqueWithoutOrganizationInput[]
+  createMany?: Prisma.ArtifactCreateManyOrganizationInputEnvelope
   set?: Prisma.ArtifactWhereUniqueInput | Prisma.ArtifactWhereUniqueInput[]
   disconnect?: Prisma.ArtifactWhereUniqueInput | Prisma.ArtifactWhereUniqueInput[]
   delete?: Prisma.ArtifactWhereUniqueInput | Prisma.ArtifactWhereUniqueInput[]
   connect?: Prisma.ArtifactWhereUniqueInput | Prisma.ArtifactWhereUniqueInput[]
-  update?: Prisma.ArtifactUpdateWithWhereUniqueWithoutTenantInput | Prisma.ArtifactUpdateWithWhereUniqueWithoutTenantInput[]
-  updateMany?: Prisma.ArtifactUpdateManyWithWhereWithoutTenantInput | Prisma.ArtifactUpdateManyWithWhereWithoutTenantInput[]
+  update?: Prisma.ArtifactUpdateWithWhereUniqueWithoutOrganizationInput | Prisma.ArtifactUpdateWithWhereUniqueWithoutOrganizationInput[]
+  updateMany?: Prisma.ArtifactUpdateManyWithWhereWithoutOrganizationInput | Prisma.ArtifactUpdateManyWithWhereWithoutOrganizationInput[]
   deleteMany?: Prisma.ArtifactScalarWhereInput | Prisma.ArtifactScalarWhereInput[]
 }
 
-export type ArtifactUncheckedUpdateManyWithoutTenantNestedInput = {
-  create?: Prisma.XOR<Prisma.ArtifactCreateWithoutTenantInput, Prisma.ArtifactUncheckedCreateWithoutTenantInput> | Prisma.ArtifactCreateWithoutTenantInput[] | Prisma.ArtifactUncheckedCreateWithoutTenantInput[]
-  connectOrCreate?: Prisma.ArtifactCreateOrConnectWithoutTenantInput | Prisma.ArtifactCreateOrConnectWithoutTenantInput[]
-  upsert?: Prisma.ArtifactUpsertWithWhereUniqueWithoutTenantInput | Prisma.ArtifactUpsertWithWhereUniqueWithoutTenantInput[]
-  createMany?: Prisma.ArtifactCreateManyTenantInputEnvelope
+export type ArtifactUncheckedUpdateManyWithoutOrganizationNestedInput = {
+  create?: Prisma.XOR<Prisma.ArtifactCreateWithoutOrganizationInput, Prisma.ArtifactUncheckedCreateWithoutOrganizationInput> | Prisma.ArtifactCreateWithoutOrganizationInput[] | Prisma.ArtifactUncheckedCreateWithoutOrganizationInput[]
+  connectOrCreate?: Prisma.ArtifactCreateOrConnectWithoutOrganizationInput | Prisma.ArtifactCreateOrConnectWithoutOrganizationInput[]
+  upsert?: Prisma.ArtifactUpsertWithWhereUniqueWithoutOrganizationInput | Prisma.ArtifactUpsertWithWhereUniqueWithoutOrganizationInput[]
+  createMany?: Prisma.ArtifactCreateManyOrganizationInputEnvelope
   set?: Prisma.ArtifactWhereUniqueInput | Prisma.ArtifactWhereUniqueInput[]
   disconnect?: Prisma.ArtifactWhereUniqueInput | Prisma.ArtifactWhereUniqueInput[]
   delete?: Prisma.ArtifactWhereUniqueInput | Prisma.ArtifactWhereUniqueInput[]
   connect?: Prisma.ArtifactWhereUniqueInput | Prisma.ArtifactWhereUniqueInput[]
-  update?: Prisma.ArtifactUpdateWithWhereUniqueWithoutTenantInput | Prisma.ArtifactUpdateWithWhereUniqueWithoutTenantInput[]
-  updateMany?: Prisma.ArtifactUpdateManyWithWhereWithoutTenantInput | Prisma.ArtifactUpdateManyWithWhereWithoutTenantInput[]
+  update?: Prisma.ArtifactUpdateWithWhereUniqueWithoutOrganizationInput | Prisma.ArtifactUpdateWithWhereUniqueWithoutOrganizationInput[]
+  updateMany?: Prisma.ArtifactUpdateManyWithWhereWithoutOrganizationInput | Prisma.ArtifactUpdateManyWithWhereWithoutOrganizationInput[]
+  deleteMany?: Prisma.ArtifactScalarWhereInput | Prisma.ArtifactScalarWhereInput[]
+}
+
+export type ArtifactCreateNestedManyWithoutItemInput = {
+  create?: Prisma.XOR<Prisma.ArtifactCreateWithoutItemInput, Prisma.ArtifactUncheckedCreateWithoutItemInput> | Prisma.ArtifactCreateWithoutItemInput[] | Prisma.ArtifactUncheckedCreateWithoutItemInput[]
+  connectOrCreate?: Prisma.ArtifactCreateOrConnectWithoutItemInput | Prisma.ArtifactCreateOrConnectWithoutItemInput[]
+  createMany?: Prisma.ArtifactCreateManyItemInputEnvelope
+  connect?: Prisma.ArtifactWhereUniqueInput | Prisma.ArtifactWhereUniqueInput[]
+}
+
+export type ArtifactUncheckedCreateNestedManyWithoutItemInput = {
+  create?: Prisma.XOR<Prisma.ArtifactCreateWithoutItemInput, Prisma.ArtifactUncheckedCreateWithoutItemInput> | Prisma.ArtifactCreateWithoutItemInput[] | Prisma.ArtifactUncheckedCreateWithoutItemInput[]
+  connectOrCreate?: Prisma.ArtifactCreateOrConnectWithoutItemInput | Prisma.ArtifactCreateOrConnectWithoutItemInput[]
+  createMany?: Prisma.ArtifactCreateManyItemInputEnvelope
+  connect?: Prisma.ArtifactWhereUniqueInput | Prisma.ArtifactWhereUniqueInput[]
+}
+
+export type ArtifactUpdateManyWithoutItemNestedInput = {
+  create?: Prisma.XOR<Prisma.ArtifactCreateWithoutItemInput, Prisma.ArtifactUncheckedCreateWithoutItemInput> | Prisma.ArtifactCreateWithoutItemInput[] | Prisma.ArtifactUncheckedCreateWithoutItemInput[]
+  connectOrCreate?: Prisma.ArtifactCreateOrConnectWithoutItemInput | Prisma.ArtifactCreateOrConnectWithoutItemInput[]
+  upsert?: Prisma.ArtifactUpsertWithWhereUniqueWithoutItemInput | Prisma.ArtifactUpsertWithWhereUniqueWithoutItemInput[]
+  createMany?: Prisma.ArtifactCreateManyItemInputEnvelope
+  set?: Prisma.ArtifactWhereUniqueInput | Prisma.ArtifactWhereUniqueInput[]
+  disconnect?: Prisma.ArtifactWhereUniqueInput | Prisma.ArtifactWhereUniqueInput[]
+  delete?: Prisma.ArtifactWhereUniqueInput | Prisma.ArtifactWhereUniqueInput[]
+  connect?: Prisma.ArtifactWhereUniqueInput | Prisma.ArtifactWhereUniqueInput[]
+  update?: Prisma.ArtifactUpdateWithWhereUniqueWithoutItemInput | Prisma.ArtifactUpdateWithWhereUniqueWithoutItemInput[]
+  updateMany?: Prisma.ArtifactUpdateManyWithWhereWithoutItemInput | Prisma.ArtifactUpdateManyWithWhereWithoutItemInput[]
+  deleteMany?: Prisma.ArtifactScalarWhereInput | Prisma.ArtifactScalarWhereInput[]
+}
+
+export type ArtifactUncheckedUpdateManyWithoutItemNestedInput = {
+  create?: Prisma.XOR<Prisma.ArtifactCreateWithoutItemInput, Prisma.ArtifactUncheckedCreateWithoutItemInput> | Prisma.ArtifactCreateWithoutItemInput[] | Prisma.ArtifactUncheckedCreateWithoutItemInput[]
+  connectOrCreate?: Prisma.ArtifactCreateOrConnectWithoutItemInput | Prisma.ArtifactCreateOrConnectWithoutItemInput[]
+  upsert?: Prisma.ArtifactUpsertWithWhereUniqueWithoutItemInput | Prisma.ArtifactUpsertWithWhereUniqueWithoutItemInput[]
+  createMany?: Prisma.ArtifactCreateManyItemInputEnvelope
+  set?: Prisma.ArtifactWhereUniqueInput | Prisma.ArtifactWhereUniqueInput[]
+  disconnect?: Prisma.ArtifactWhereUniqueInput | Prisma.ArtifactWhereUniqueInput[]
+  delete?: Prisma.ArtifactWhereUniqueInput | Prisma.ArtifactWhereUniqueInput[]
+  connect?: Prisma.ArtifactWhereUniqueInput | Prisma.ArtifactWhereUniqueInput[]
+  update?: Prisma.ArtifactUpdateWithWhereUniqueWithoutItemInput | Prisma.ArtifactUpdateWithWhereUniqueWithoutItemInput[]
+  updateMany?: Prisma.ArtifactUpdateManyWithWhereWithoutItemInput | Prisma.ArtifactUpdateManyWithWhereWithoutItemInput[]
   deleteMany?: Prisma.ArtifactScalarWhereInput | Prisma.ArtifactScalarWhereInput[]
 }
 
@@ -780,48 +828,6 @@ export type ArtifactUncheckedUpdateManyWithoutStepExecutionNestedInput = {
   deleteMany?: Prisma.ArtifactScalarWhereInput | Prisma.ArtifactScalarWhereInput[]
 }
 
-export type ArtifactCreateNestedManyWithoutItemInput = {
-  create?: Prisma.XOR<Prisma.ArtifactCreateWithoutItemInput, Prisma.ArtifactUncheckedCreateWithoutItemInput> | Prisma.ArtifactCreateWithoutItemInput[] | Prisma.ArtifactUncheckedCreateWithoutItemInput[]
-  connectOrCreate?: Prisma.ArtifactCreateOrConnectWithoutItemInput | Prisma.ArtifactCreateOrConnectWithoutItemInput[]
-  createMany?: Prisma.ArtifactCreateManyItemInputEnvelope
-  connect?: Prisma.ArtifactWhereUniqueInput | Prisma.ArtifactWhereUniqueInput[]
-}
-
-export type ArtifactUncheckedCreateNestedManyWithoutItemInput = {
-  create?: Prisma.XOR<Prisma.ArtifactCreateWithoutItemInput, Prisma.ArtifactUncheckedCreateWithoutItemInput> | Prisma.ArtifactCreateWithoutItemInput[] | Prisma.ArtifactUncheckedCreateWithoutItemInput[]
-  connectOrCreate?: Prisma.ArtifactCreateOrConnectWithoutItemInput | Prisma.ArtifactCreateOrConnectWithoutItemInput[]
-  createMany?: Prisma.ArtifactCreateManyItemInputEnvelope
-  connect?: Prisma.ArtifactWhereUniqueInput | Prisma.ArtifactWhereUniqueInput[]
-}
-
-export type ArtifactUpdateManyWithoutItemNestedInput = {
-  create?: Prisma.XOR<Prisma.ArtifactCreateWithoutItemInput, Prisma.ArtifactUncheckedCreateWithoutItemInput> | Prisma.ArtifactCreateWithoutItemInput[] | Prisma.ArtifactUncheckedCreateWithoutItemInput[]
-  connectOrCreate?: Prisma.ArtifactCreateOrConnectWithoutItemInput | Prisma.ArtifactCreateOrConnectWithoutItemInput[]
-  upsert?: Prisma.ArtifactUpsertWithWhereUniqueWithoutItemInput | Prisma.ArtifactUpsertWithWhereUniqueWithoutItemInput[]
-  createMany?: Prisma.ArtifactCreateManyItemInputEnvelope
-  set?: Prisma.ArtifactWhereUniqueInput | Prisma.ArtifactWhereUniqueInput[]
-  disconnect?: Prisma.ArtifactWhereUniqueInput | Prisma.ArtifactWhereUniqueInput[]
-  delete?: Prisma.ArtifactWhereUniqueInput | Prisma.ArtifactWhereUniqueInput[]
-  connect?: Prisma.ArtifactWhereUniqueInput | Prisma.ArtifactWhereUniqueInput[]
-  update?: Prisma.ArtifactUpdateWithWhereUniqueWithoutItemInput | Prisma.ArtifactUpdateWithWhereUniqueWithoutItemInput[]
-  updateMany?: Prisma.ArtifactUpdateManyWithWhereWithoutItemInput | Prisma.ArtifactUpdateManyWithWhereWithoutItemInput[]
-  deleteMany?: Prisma.ArtifactScalarWhereInput | Prisma.ArtifactScalarWhereInput[]
-}
-
-export type ArtifactUncheckedUpdateManyWithoutItemNestedInput = {
-  create?: Prisma.XOR<Prisma.ArtifactCreateWithoutItemInput, Prisma.ArtifactUncheckedCreateWithoutItemInput> | Prisma.ArtifactCreateWithoutItemInput[] | Prisma.ArtifactUncheckedCreateWithoutItemInput[]
-  connectOrCreate?: Prisma.ArtifactCreateOrConnectWithoutItemInput | Prisma.ArtifactCreateOrConnectWithoutItemInput[]
-  upsert?: Prisma.ArtifactUpsertWithWhereUniqueWithoutItemInput | Prisma.ArtifactUpsertWithWhereUniqueWithoutItemInput[]
-  createMany?: Prisma.ArtifactCreateManyItemInputEnvelope
-  set?: Prisma.ArtifactWhereUniqueInput | Prisma.ArtifactWhereUniqueInput[]
-  disconnect?: Prisma.ArtifactWhereUniqueInput | Prisma.ArtifactWhereUniqueInput[]
-  delete?: Prisma.ArtifactWhereUniqueInput | Prisma.ArtifactWhereUniqueInput[]
-  connect?: Prisma.ArtifactWhereUniqueInput | Prisma.ArtifactWhereUniqueInput[]
-  update?: Prisma.ArtifactUpdateWithWhereUniqueWithoutItemInput | Prisma.ArtifactUpdateWithWhereUniqueWithoutItemInput[]
-  updateMany?: Prisma.ArtifactUpdateManyWithWhereWithoutItemInput | Prisma.ArtifactUpdateManyWithWhereWithoutItemInput[]
-  deleteMany?: Prisma.ArtifactScalarWhereInput | Prisma.ArtifactScalarWhereInput[]
-}
-
 export type ArtifactCreateNestedManyWithoutDocumentInput = {
   create?: Prisma.XOR<Prisma.ArtifactCreateWithoutDocumentInput, Prisma.ArtifactUncheckedCreateWithoutDocumentInput> | Prisma.ArtifactCreateWithoutDocumentInput[] | Prisma.ArtifactUncheckedCreateWithoutDocumentInput[]
   connectOrCreate?: Prisma.ArtifactCreateOrConnectWithoutDocumentInput | Prisma.ArtifactCreateOrConnectWithoutDocumentInput[]
@@ -864,7 +870,7 @@ export type ArtifactUncheckedUpdateManyWithoutDocumentNestedInput = {
   deleteMany?: Prisma.ArtifactScalarWhereInput | Prisma.ArtifactScalarWhereInput[]
 }
 
-export type ArtifactCreateWithoutTenantInput = {
+export type ArtifactCreateWithoutOrganizationInput = {
   id?: string
   type: string
   storageType: string
@@ -878,13 +884,13 @@ export type ArtifactCreateWithoutTenantInput = {
   expiresAt?: Date | string | null
   accessedAt?: Date | string | null
   accessCount?: number
-  item?: Prisma.ItemCreateNestedOneWithoutArtifactsInput
+  item?: Prisma.ItemCreateNestedOneWithoutArtifactInput
   document?: Prisma.DocumentCreateNestedOneWithoutArtifactsInput
   flowExecution?: Prisma.FlowExecutionCreateNestedOneWithoutArtifactsInput
   stepExecution?: Prisma.StepExecutionCreateNestedOneWithoutArtifactsInput
 }
 
-export type ArtifactUncheckedCreateWithoutTenantInput = {
+export type ArtifactUncheckedCreateWithoutOrganizationInput = {
   id?: string
   itemId?: string | null
   documentId?: string | null
@@ -904,30 +910,30 @@ export type ArtifactUncheckedCreateWithoutTenantInput = {
   accessCount?: number
 }
 
-export type ArtifactCreateOrConnectWithoutTenantInput = {
+export type ArtifactCreateOrConnectWithoutOrganizationInput = {
   where: Prisma.ArtifactWhereUniqueInput
-  create: Prisma.XOR<Prisma.ArtifactCreateWithoutTenantInput, Prisma.ArtifactUncheckedCreateWithoutTenantInput>
+  create: Prisma.XOR<Prisma.ArtifactCreateWithoutOrganizationInput, Prisma.ArtifactUncheckedCreateWithoutOrganizationInput>
 }
 
-export type ArtifactCreateManyTenantInputEnvelope = {
-  data: Prisma.ArtifactCreateManyTenantInput | Prisma.ArtifactCreateManyTenantInput[]
+export type ArtifactCreateManyOrganizationInputEnvelope = {
+  data: Prisma.ArtifactCreateManyOrganizationInput | Prisma.ArtifactCreateManyOrganizationInput[]
   skipDuplicates?: boolean
 }
 
-export type ArtifactUpsertWithWhereUniqueWithoutTenantInput = {
+export type ArtifactUpsertWithWhereUniqueWithoutOrganizationInput = {
   where: Prisma.ArtifactWhereUniqueInput
-  update: Prisma.XOR<Prisma.ArtifactUpdateWithoutTenantInput, Prisma.ArtifactUncheckedUpdateWithoutTenantInput>
-  create: Prisma.XOR<Prisma.ArtifactCreateWithoutTenantInput, Prisma.ArtifactUncheckedCreateWithoutTenantInput>
+  update: Prisma.XOR<Prisma.ArtifactUpdateWithoutOrganizationInput, Prisma.ArtifactUncheckedUpdateWithoutOrganizationInput>
+  create: Prisma.XOR<Prisma.ArtifactCreateWithoutOrganizationInput, Prisma.ArtifactUncheckedCreateWithoutOrganizationInput>
 }
 
-export type ArtifactUpdateWithWhereUniqueWithoutTenantInput = {
+export type ArtifactUpdateWithWhereUniqueWithoutOrganizationInput = {
   where: Prisma.ArtifactWhereUniqueInput
-  data: Prisma.XOR<Prisma.ArtifactUpdateWithoutTenantInput, Prisma.ArtifactUncheckedUpdateWithoutTenantInput>
+  data: Prisma.XOR<Prisma.ArtifactUpdateWithoutOrganizationInput, Prisma.ArtifactUncheckedUpdateWithoutOrganizationInput>
 }
 
-export type ArtifactUpdateManyWithWhereWithoutTenantInput = {
+export type ArtifactUpdateManyWithWhereWithoutOrganizationInput = {
   where: Prisma.ArtifactScalarWhereInput
-  data: Prisma.XOR<Prisma.ArtifactUpdateManyMutationInput, Prisma.ArtifactUncheckedUpdateManyWithoutTenantInput>
+  data: Prisma.XOR<Prisma.ArtifactUpdateManyMutationInput, Prisma.ArtifactUncheckedUpdateManyWithoutOrganizationInput>
 }
 
 export type ArtifactScalarWhereInput = {
@@ -935,7 +941,7 @@ export type ArtifactScalarWhereInput = {
   OR?: Prisma.ArtifactScalarWhereInput[]
   NOT?: Prisma.ArtifactScalarWhereInput | Prisma.ArtifactScalarWhereInput[]
   id?: Prisma.UuidFilter<"Artifact"> | string
-  tenantId?: Prisma.UuidFilter<"Artifact"> | string
+  organizationId?: Prisma.UuidFilter<"Artifact"> | string
   itemId?: Prisma.UuidNullableFilter<"Artifact"> | string | null
   documentId?: Prisma.UuidNullableFilter<"Artifact"> | string | null
   flowExecutionId?: Prisma.UuidNullableFilter<"Artifact"> | string | null
@@ -954,6 +960,71 @@ export type ArtifactScalarWhereInput = {
   accessCount?: Prisma.IntFilter<"Artifact"> | number
 }
 
+export type ArtifactCreateWithoutItemInput = {
+  id?: string
+  type: string
+  storageType: string
+  uri: string
+  size: bigint | number
+  checksum: string
+  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  mimeType?: string | null
+  encoding?: string | null
+  createdAt?: Date | string
+  expiresAt?: Date | string | null
+  accessedAt?: Date | string | null
+  accessCount?: number
+  organization: Prisma.OrganizationCreateNestedOneWithoutArtifactsInput
+  document?: Prisma.DocumentCreateNestedOneWithoutArtifactsInput
+  flowExecution?: Prisma.FlowExecutionCreateNestedOneWithoutArtifactsInput
+  stepExecution?: Prisma.StepExecutionCreateNestedOneWithoutArtifactsInput
+}
+
+export type ArtifactUncheckedCreateWithoutItemInput = {
+  id?: string
+  documentId?: string | null
+  flowExecutionId?: string | null
+  stepExecutionId?: string | null
+  type: string
+  storageType: string
+  uri: string
+  size: bigint | number
+  checksum: string
+  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  mimeType?: string | null
+  encoding?: string | null
+  createdAt?: Date | string
+  expiresAt?: Date | string | null
+  accessedAt?: Date | string | null
+  accessCount?: number
+}
+
+export type ArtifactCreateOrConnectWithoutItemInput = {
+  where: Prisma.ArtifactWhereUniqueInput
+  create: Prisma.XOR<Prisma.ArtifactCreateWithoutItemInput, Prisma.ArtifactUncheckedCreateWithoutItemInput>
+}
+
+export type ArtifactCreateManyItemInputEnvelope = {
+  data: Prisma.ArtifactCreateManyItemInput | Prisma.ArtifactCreateManyItemInput[]
+  skipDuplicates?: boolean
+}
+
+export type ArtifactUpsertWithWhereUniqueWithoutItemInput = {
+  where: Prisma.ArtifactWhereUniqueInput
+  update: Prisma.XOR<Prisma.ArtifactUpdateWithoutItemInput, Prisma.ArtifactUncheckedUpdateWithoutItemInput>
+  create: Prisma.XOR<Prisma.ArtifactCreateWithoutItemInput, Prisma.ArtifactUncheckedCreateWithoutItemInput>
+}
+
+export type ArtifactUpdateWithWhereUniqueWithoutItemInput = {
+  where: Prisma.ArtifactWhereUniqueInput
+  data: Prisma.XOR<Prisma.ArtifactUpdateWithoutItemInput, Prisma.ArtifactUncheckedUpdateWithoutItemInput>
+}
+
+export type ArtifactUpdateManyWithWhereWithoutItemInput = {
+  where: Prisma.ArtifactScalarWhereInput
+  data: Prisma.XOR<Prisma.ArtifactUpdateManyMutationInput, Prisma.ArtifactUncheckedUpdateManyWithoutItemInput>
+}
+
 export type ArtifactCreateWithoutFlowExecutionInput = {
   id?: string
   type: string
@@ -968,15 +1039,14 @@ export type ArtifactCreateWithoutFlowExecutionInput = {
   expiresAt?: Date | string | null
   accessedAt?: Date | string | null
   accessCount?: number
-  tenant: Prisma.TenantCreateNestedOneWithoutArtifactsInput
-  item?: Prisma.ItemCreateNestedOneWithoutArtifactsInput
+  organization: Prisma.OrganizationCreateNestedOneWithoutArtifactsInput
+  item?: Prisma.ItemCreateNestedOneWithoutArtifactInput
   document?: Prisma.DocumentCreateNestedOneWithoutArtifactsInput
   stepExecution?: Prisma.StepExecutionCreateNestedOneWithoutArtifactsInput
 }
 
 export type ArtifactUncheckedCreateWithoutFlowExecutionInput = {
   id?: string
-  tenantId: string
   itemId?: string | null
   documentId?: string | null
   stepExecutionId?: string | null
@@ -1034,15 +1104,14 @@ export type ArtifactCreateWithoutStepExecutionInput = {
   expiresAt?: Date | string | null
   accessedAt?: Date | string | null
   accessCount?: number
-  tenant: Prisma.TenantCreateNestedOneWithoutArtifactsInput
-  item?: Prisma.ItemCreateNestedOneWithoutArtifactsInput
+  organization: Prisma.OrganizationCreateNestedOneWithoutArtifactsInput
+  item?: Prisma.ItemCreateNestedOneWithoutArtifactInput
   document?: Prisma.DocumentCreateNestedOneWithoutArtifactsInput
   flowExecution?: Prisma.FlowExecutionCreateNestedOneWithoutArtifactsInput
 }
 
 export type ArtifactUncheckedCreateWithoutStepExecutionInput = {
   id?: string
-  tenantId: string
   itemId?: string | null
   documentId?: string | null
   flowExecutionId?: string | null
@@ -1086,72 +1155,6 @@ export type ArtifactUpdateManyWithWhereWithoutStepExecutionInput = {
   data: Prisma.XOR<Prisma.ArtifactUpdateManyMutationInput, Prisma.ArtifactUncheckedUpdateManyWithoutStepExecutionInput>
 }
 
-export type ArtifactCreateWithoutItemInput = {
-  id?: string
-  type: string
-  storageType: string
-  uri: string
-  size: bigint | number
-  checksum: string
-  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
-  mimeType?: string | null
-  encoding?: string | null
-  createdAt?: Date | string
-  expiresAt?: Date | string | null
-  accessedAt?: Date | string | null
-  accessCount?: number
-  tenant: Prisma.TenantCreateNestedOneWithoutArtifactsInput
-  document?: Prisma.DocumentCreateNestedOneWithoutArtifactsInput
-  flowExecution?: Prisma.FlowExecutionCreateNestedOneWithoutArtifactsInput
-  stepExecution?: Prisma.StepExecutionCreateNestedOneWithoutArtifactsInput
-}
-
-export type ArtifactUncheckedCreateWithoutItemInput = {
-  id?: string
-  tenantId: string
-  documentId?: string | null
-  flowExecutionId?: string | null
-  stepExecutionId?: string | null
-  type: string
-  storageType: string
-  uri: string
-  size: bigint | number
-  checksum: string
-  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
-  mimeType?: string | null
-  encoding?: string | null
-  createdAt?: Date | string
-  expiresAt?: Date | string | null
-  accessedAt?: Date | string | null
-  accessCount?: number
-}
-
-export type ArtifactCreateOrConnectWithoutItemInput = {
-  where: Prisma.ArtifactWhereUniqueInput
-  create: Prisma.XOR<Prisma.ArtifactCreateWithoutItemInput, Prisma.ArtifactUncheckedCreateWithoutItemInput>
-}
-
-export type ArtifactCreateManyItemInputEnvelope = {
-  data: Prisma.ArtifactCreateManyItemInput | Prisma.ArtifactCreateManyItemInput[]
-  skipDuplicates?: boolean
-}
-
-export type ArtifactUpsertWithWhereUniqueWithoutItemInput = {
-  where: Prisma.ArtifactWhereUniqueInput
-  update: Prisma.XOR<Prisma.ArtifactUpdateWithoutItemInput, Prisma.ArtifactUncheckedUpdateWithoutItemInput>
-  create: Prisma.XOR<Prisma.ArtifactCreateWithoutItemInput, Prisma.ArtifactUncheckedCreateWithoutItemInput>
-}
-
-export type ArtifactUpdateWithWhereUniqueWithoutItemInput = {
-  where: Prisma.ArtifactWhereUniqueInput
-  data: Prisma.XOR<Prisma.ArtifactUpdateWithoutItemInput, Prisma.ArtifactUncheckedUpdateWithoutItemInput>
-}
-
-export type ArtifactUpdateManyWithWhereWithoutItemInput = {
-  where: Prisma.ArtifactScalarWhereInput
-  data: Prisma.XOR<Prisma.ArtifactUpdateManyMutationInput, Prisma.ArtifactUncheckedUpdateManyWithoutItemInput>
-}
-
 export type ArtifactCreateWithoutDocumentInput = {
   id?: string
   type: string
@@ -1166,15 +1169,14 @@ export type ArtifactCreateWithoutDocumentInput = {
   expiresAt?: Date | string | null
   accessedAt?: Date | string | null
   accessCount?: number
-  tenant: Prisma.TenantCreateNestedOneWithoutArtifactsInput
-  item?: Prisma.ItemCreateNestedOneWithoutArtifactsInput
+  organization: Prisma.OrganizationCreateNestedOneWithoutArtifactsInput
+  item?: Prisma.ItemCreateNestedOneWithoutArtifactInput
   flowExecution?: Prisma.FlowExecutionCreateNestedOneWithoutArtifactsInput
   stepExecution?: Prisma.StepExecutionCreateNestedOneWithoutArtifactsInput
 }
 
 export type ArtifactUncheckedCreateWithoutDocumentInput = {
   id?: string
-  tenantId: string
   itemId?: string | null
   flowExecutionId?: string | null
   stepExecutionId?: string | null
@@ -1218,7 +1220,7 @@ export type ArtifactUpdateManyWithWhereWithoutDocumentInput = {
   data: Prisma.XOR<Prisma.ArtifactUpdateManyMutationInput, Prisma.ArtifactUncheckedUpdateManyWithoutDocumentInput>
 }
 
-export type ArtifactCreateManyTenantInput = {
+export type ArtifactCreateManyOrganizationInput = {
   id?: string
   itemId?: string | null
   documentId?: string | null
@@ -1238,7 +1240,7 @@ export type ArtifactCreateManyTenantInput = {
   accessCount?: number
 }
 
-export type ArtifactUpdateWithoutTenantInput = {
+export type ArtifactUpdateWithoutOrganizationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.StringFieldUpdateOperationsInput | string
   storageType?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1252,13 +1254,13 @@ export type ArtifactUpdateWithoutTenantInput = {
   expiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   accessedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   accessCount?: Prisma.IntFieldUpdateOperationsInput | number
-  item?: Prisma.ItemUpdateOneWithoutArtifactsNestedInput
+  item?: Prisma.ItemUpdateOneWithoutArtifactNestedInput
   document?: Prisma.DocumentUpdateOneWithoutArtifactsNestedInput
   flowExecution?: Prisma.FlowExecutionUpdateOneWithoutArtifactsNestedInput
   stepExecution?: Prisma.StepExecutionUpdateOneWithoutArtifactsNestedInput
 }
 
-export type ArtifactUncheckedUpdateWithoutTenantInput = {
+export type ArtifactUncheckedUpdateWithoutOrganizationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   itemId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   documentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1278,172 +1280,12 @@ export type ArtifactUncheckedUpdateWithoutTenantInput = {
   accessCount?: Prisma.IntFieldUpdateOperationsInput | number
 }
 
-export type ArtifactUncheckedUpdateManyWithoutTenantInput = {
+export type ArtifactUncheckedUpdateManyWithoutOrganizationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   itemId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   documentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   flowExecutionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   stepExecutionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  type?: Prisma.StringFieldUpdateOperationsInput | string
-  storageType?: Prisma.StringFieldUpdateOperationsInput | string
-  uri?: Prisma.StringFieldUpdateOperationsInput | string
-  size?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
-  checksum?: Prisma.StringFieldUpdateOperationsInput | string
-  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
-  mimeType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  encoding?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  expiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  accessedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  accessCount?: Prisma.IntFieldUpdateOperationsInput | number
-}
-
-export type ArtifactCreateManyFlowExecutionInput = {
-  id?: string
-  tenantId: string
-  itemId?: string | null
-  documentId?: string | null
-  stepExecutionId?: string | null
-  type: string
-  storageType: string
-  uri: string
-  size: bigint | number
-  checksum: string
-  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
-  mimeType?: string | null
-  encoding?: string | null
-  createdAt?: Date | string
-  expiresAt?: Date | string | null
-  accessedAt?: Date | string | null
-  accessCount?: number
-}
-
-export type ArtifactUpdateWithoutFlowExecutionInput = {
-  id?: Prisma.StringFieldUpdateOperationsInput | string
-  type?: Prisma.StringFieldUpdateOperationsInput | string
-  storageType?: Prisma.StringFieldUpdateOperationsInput | string
-  uri?: Prisma.StringFieldUpdateOperationsInput | string
-  size?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
-  checksum?: Prisma.StringFieldUpdateOperationsInput | string
-  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
-  mimeType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  encoding?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  expiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  accessedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  accessCount?: Prisma.IntFieldUpdateOperationsInput | number
-  tenant?: Prisma.TenantUpdateOneRequiredWithoutArtifactsNestedInput
-  item?: Prisma.ItemUpdateOneWithoutArtifactsNestedInput
-  document?: Prisma.DocumentUpdateOneWithoutArtifactsNestedInput
-  stepExecution?: Prisma.StepExecutionUpdateOneWithoutArtifactsNestedInput
-}
-
-export type ArtifactUncheckedUpdateWithoutFlowExecutionInput = {
-  id?: Prisma.StringFieldUpdateOperationsInput | string
-  tenantId?: Prisma.StringFieldUpdateOperationsInput | string
-  itemId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  documentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  stepExecutionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  type?: Prisma.StringFieldUpdateOperationsInput | string
-  storageType?: Prisma.StringFieldUpdateOperationsInput | string
-  uri?: Prisma.StringFieldUpdateOperationsInput | string
-  size?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
-  checksum?: Prisma.StringFieldUpdateOperationsInput | string
-  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
-  mimeType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  encoding?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  expiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  accessedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  accessCount?: Prisma.IntFieldUpdateOperationsInput | number
-}
-
-export type ArtifactUncheckedUpdateManyWithoutFlowExecutionInput = {
-  id?: Prisma.StringFieldUpdateOperationsInput | string
-  tenantId?: Prisma.StringFieldUpdateOperationsInput | string
-  itemId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  documentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  stepExecutionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  type?: Prisma.StringFieldUpdateOperationsInput | string
-  storageType?: Prisma.StringFieldUpdateOperationsInput | string
-  uri?: Prisma.StringFieldUpdateOperationsInput | string
-  size?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
-  checksum?: Prisma.StringFieldUpdateOperationsInput | string
-  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
-  mimeType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  encoding?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  expiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  accessedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  accessCount?: Prisma.IntFieldUpdateOperationsInput | number
-}
-
-export type ArtifactCreateManyStepExecutionInput = {
-  id?: string
-  tenantId: string
-  itemId?: string | null
-  documentId?: string | null
-  flowExecutionId?: string | null
-  type: string
-  storageType: string
-  uri: string
-  size: bigint | number
-  checksum: string
-  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
-  mimeType?: string | null
-  encoding?: string | null
-  createdAt?: Date | string
-  expiresAt?: Date | string | null
-  accessedAt?: Date | string | null
-  accessCount?: number
-}
-
-export type ArtifactUpdateWithoutStepExecutionInput = {
-  id?: Prisma.StringFieldUpdateOperationsInput | string
-  type?: Prisma.StringFieldUpdateOperationsInput | string
-  storageType?: Prisma.StringFieldUpdateOperationsInput | string
-  uri?: Prisma.StringFieldUpdateOperationsInput | string
-  size?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
-  checksum?: Prisma.StringFieldUpdateOperationsInput | string
-  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
-  mimeType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  encoding?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  expiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  accessedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  accessCount?: Prisma.IntFieldUpdateOperationsInput | number
-  tenant?: Prisma.TenantUpdateOneRequiredWithoutArtifactsNestedInput
-  item?: Prisma.ItemUpdateOneWithoutArtifactsNestedInput
-  document?: Prisma.DocumentUpdateOneWithoutArtifactsNestedInput
-  flowExecution?: Prisma.FlowExecutionUpdateOneWithoutArtifactsNestedInput
-}
-
-export type ArtifactUncheckedUpdateWithoutStepExecutionInput = {
-  id?: Prisma.StringFieldUpdateOperationsInput | string
-  tenantId?: Prisma.StringFieldUpdateOperationsInput | string
-  itemId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  documentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  flowExecutionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  type?: Prisma.StringFieldUpdateOperationsInput | string
-  storageType?: Prisma.StringFieldUpdateOperationsInput | string
-  uri?: Prisma.StringFieldUpdateOperationsInput | string
-  size?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
-  checksum?: Prisma.StringFieldUpdateOperationsInput | string
-  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
-  mimeType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  encoding?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  expiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  accessedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  accessCount?: Prisma.IntFieldUpdateOperationsInput | number
-}
-
-export type ArtifactUncheckedUpdateManyWithoutStepExecutionInput = {
-  id?: Prisma.StringFieldUpdateOperationsInput | string
-  tenantId?: Prisma.StringFieldUpdateOperationsInput | string
-  itemId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  documentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  flowExecutionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   type?: Prisma.StringFieldUpdateOperationsInput | string
   storageType?: Prisma.StringFieldUpdateOperationsInput | string
   uri?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1460,7 +1302,6 @@ export type ArtifactUncheckedUpdateManyWithoutStepExecutionInput = {
 
 export type ArtifactCreateManyItemInput = {
   id?: string
-  tenantId: string
   documentId?: string | null
   flowExecutionId?: string | null
   stepExecutionId?: string | null
@@ -1492,7 +1333,7 @@ export type ArtifactUpdateWithoutItemInput = {
   expiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   accessedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   accessCount?: Prisma.IntFieldUpdateOperationsInput | number
-  tenant?: Prisma.TenantUpdateOneRequiredWithoutArtifactsNestedInput
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutArtifactsNestedInput
   document?: Prisma.DocumentUpdateOneWithoutArtifactsNestedInput
   flowExecution?: Prisma.FlowExecutionUpdateOneWithoutArtifactsNestedInput
   stepExecution?: Prisma.StepExecutionUpdateOneWithoutArtifactsNestedInput
@@ -1500,7 +1341,6 @@ export type ArtifactUpdateWithoutItemInput = {
 
 export type ArtifactUncheckedUpdateWithoutItemInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  tenantId?: Prisma.StringFieldUpdateOperationsInput | string
   documentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   flowExecutionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   stepExecutionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1520,7 +1360,6 @@ export type ArtifactUncheckedUpdateWithoutItemInput = {
 
 export type ArtifactUncheckedUpdateManyWithoutItemInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  tenantId?: Prisma.StringFieldUpdateOperationsInput | string
   documentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   flowExecutionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   stepExecutionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1538,9 +1377,162 @@ export type ArtifactUncheckedUpdateManyWithoutItemInput = {
   accessCount?: Prisma.IntFieldUpdateOperationsInput | number
 }
 
+export type ArtifactCreateManyFlowExecutionInput = {
+  id?: string
+  itemId?: string | null
+  documentId?: string | null
+  stepExecutionId?: string | null
+  type: string
+  storageType: string
+  uri: string
+  size: bigint | number
+  checksum: string
+  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  mimeType?: string | null
+  encoding?: string | null
+  createdAt?: Date | string
+  expiresAt?: Date | string | null
+  accessedAt?: Date | string | null
+  accessCount?: number
+}
+
+export type ArtifactUpdateWithoutFlowExecutionInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  type?: Prisma.StringFieldUpdateOperationsInput | string
+  storageType?: Prisma.StringFieldUpdateOperationsInput | string
+  uri?: Prisma.StringFieldUpdateOperationsInput | string
+  size?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  checksum?: Prisma.StringFieldUpdateOperationsInput | string
+  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  mimeType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  encoding?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  expiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  accessedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  accessCount?: Prisma.IntFieldUpdateOperationsInput | number
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutArtifactsNestedInput
+  item?: Prisma.ItemUpdateOneWithoutArtifactNestedInput
+  document?: Prisma.DocumentUpdateOneWithoutArtifactsNestedInput
+  stepExecution?: Prisma.StepExecutionUpdateOneWithoutArtifactsNestedInput
+}
+
+export type ArtifactUncheckedUpdateWithoutFlowExecutionInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  itemId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  documentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  stepExecutionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  type?: Prisma.StringFieldUpdateOperationsInput | string
+  storageType?: Prisma.StringFieldUpdateOperationsInput | string
+  uri?: Prisma.StringFieldUpdateOperationsInput | string
+  size?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  checksum?: Prisma.StringFieldUpdateOperationsInput | string
+  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  mimeType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  encoding?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  expiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  accessedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  accessCount?: Prisma.IntFieldUpdateOperationsInput | number
+}
+
+export type ArtifactUncheckedUpdateManyWithoutFlowExecutionInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  itemId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  documentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  stepExecutionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  type?: Prisma.StringFieldUpdateOperationsInput | string
+  storageType?: Prisma.StringFieldUpdateOperationsInput | string
+  uri?: Prisma.StringFieldUpdateOperationsInput | string
+  size?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  checksum?: Prisma.StringFieldUpdateOperationsInput | string
+  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  mimeType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  encoding?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  expiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  accessedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  accessCount?: Prisma.IntFieldUpdateOperationsInput | number
+}
+
+export type ArtifactCreateManyStepExecutionInput = {
+  id?: string
+  itemId?: string | null
+  documentId?: string | null
+  flowExecutionId?: string | null
+  type: string
+  storageType: string
+  uri: string
+  size: bigint | number
+  checksum: string
+  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  mimeType?: string | null
+  encoding?: string | null
+  createdAt?: Date | string
+  expiresAt?: Date | string | null
+  accessedAt?: Date | string | null
+  accessCount?: number
+}
+
+export type ArtifactUpdateWithoutStepExecutionInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  type?: Prisma.StringFieldUpdateOperationsInput | string
+  storageType?: Prisma.StringFieldUpdateOperationsInput | string
+  uri?: Prisma.StringFieldUpdateOperationsInput | string
+  size?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  checksum?: Prisma.StringFieldUpdateOperationsInput | string
+  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  mimeType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  encoding?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  expiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  accessedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  accessCount?: Prisma.IntFieldUpdateOperationsInput | number
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutArtifactsNestedInput
+  item?: Prisma.ItemUpdateOneWithoutArtifactNestedInput
+  document?: Prisma.DocumentUpdateOneWithoutArtifactsNestedInput
+  flowExecution?: Prisma.FlowExecutionUpdateOneWithoutArtifactsNestedInput
+}
+
+export type ArtifactUncheckedUpdateWithoutStepExecutionInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  itemId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  documentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  flowExecutionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  type?: Prisma.StringFieldUpdateOperationsInput | string
+  storageType?: Prisma.StringFieldUpdateOperationsInput | string
+  uri?: Prisma.StringFieldUpdateOperationsInput | string
+  size?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  checksum?: Prisma.StringFieldUpdateOperationsInput | string
+  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  mimeType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  encoding?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  expiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  accessedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  accessCount?: Prisma.IntFieldUpdateOperationsInput | number
+}
+
+export type ArtifactUncheckedUpdateManyWithoutStepExecutionInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  itemId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  documentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  flowExecutionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  type?: Prisma.StringFieldUpdateOperationsInput | string
+  storageType?: Prisma.StringFieldUpdateOperationsInput | string
+  uri?: Prisma.StringFieldUpdateOperationsInput | string
+  size?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  checksum?: Prisma.StringFieldUpdateOperationsInput | string
+  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  mimeType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  encoding?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  expiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  accessedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  accessCount?: Prisma.IntFieldUpdateOperationsInput | number
+}
+
 export type ArtifactCreateManyDocumentInput = {
   id?: string
-  tenantId: string
   itemId?: string | null
   flowExecutionId?: string | null
   stepExecutionId?: string | null
@@ -1572,15 +1564,14 @@ export type ArtifactUpdateWithoutDocumentInput = {
   expiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   accessedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   accessCount?: Prisma.IntFieldUpdateOperationsInput | number
-  tenant?: Prisma.TenantUpdateOneRequiredWithoutArtifactsNestedInput
-  item?: Prisma.ItemUpdateOneWithoutArtifactsNestedInput
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutArtifactsNestedInput
+  item?: Prisma.ItemUpdateOneWithoutArtifactNestedInput
   flowExecution?: Prisma.FlowExecutionUpdateOneWithoutArtifactsNestedInput
   stepExecution?: Prisma.StepExecutionUpdateOneWithoutArtifactsNestedInput
 }
 
 export type ArtifactUncheckedUpdateWithoutDocumentInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  tenantId?: Prisma.StringFieldUpdateOperationsInput | string
   itemId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   flowExecutionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   stepExecutionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1600,7 +1591,6 @@ export type ArtifactUncheckedUpdateWithoutDocumentInput = {
 
 export type ArtifactUncheckedUpdateManyWithoutDocumentInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  tenantId?: Prisma.StringFieldUpdateOperationsInput | string
   itemId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   flowExecutionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   stepExecutionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1622,7 +1612,7 @@ export type ArtifactUncheckedUpdateManyWithoutDocumentInput = {
 
 export type ArtifactSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
-  tenantId?: boolean
+  organizationId?: boolean
   itemId?: boolean
   documentId?: boolean
   flowExecutionId?: boolean
@@ -1639,7 +1629,7 @@ export type ArtifactSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs
   expiresAt?: boolean
   accessedAt?: boolean
   accessCount?: boolean
-  tenant?: boolean | Prisma.TenantDefaultArgs<ExtArgs>
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   item?: boolean | Prisma.Artifact$itemArgs<ExtArgs>
   document?: boolean | Prisma.Artifact$documentArgs<ExtArgs>
   flowExecution?: boolean | Prisma.Artifact$flowExecutionArgs<ExtArgs>
@@ -1648,7 +1638,7 @@ export type ArtifactSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs
 
 export type ArtifactSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
-  tenantId?: boolean
+  organizationId?: boolean
   itemId?: boolean
   documentId?: boolean
   flowExecutionId?: boolean
@@ -1665,7 +1655,7 @@ export type ArtifactSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exte
   expiresAt?: boolean
   accessedAt?: boolean
   accessCount?: boolean
-  tenant?: boolean | Prisma.TenantDefaultArgs<ExtArgs>
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   item?: boolean | Prisma.Artifact$itemArgs<ExtArgs>
   document?: boolean | Prisma.Artifact$documentArgs<ExtArgs>
   flowExecution?: boolean | Prisma.Artifact$flowExecutionArgs<ExtArgs>
@@ -1674,7 +1664,7 @@ export type ArtifactSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exte
 
 export type ArtifactSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
-  tenantId?: boolean
+  organizationId?: boolean
   itemId?: boolean
   documentId?: boolean
   flowExecutionId?: boolean
@@ -1691,7 +1681,7 @@ export type ArtifactSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exte
   expiresAt?: boolean
   accessedAt?: boolean
   accessCount?: boolean
-  tenant?: boolean | Prisma.TenantDefaultArgs<ExtArgs>
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   item?: boolean | Prisma.Artifact$itemArgs<ExtArgs>
   document?: boolean | Prisma.Artifact$documentArgs<ExtArgs>
   flowExecution?: boolean | Prisma.Artifact$flowExecutionArgs<ExtArgs>
@@ -1700,7 +1690,7 @@ export type ArtifactSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exte
 
 export type ArtifactSelectScalar = {
   id?: boolean
-  tenantId?: boolean
+  organizationId?: boolean
   itemId?: boolean
   documentId?: boolean
   flowExecutionId?: boolean
@@ -1719,23 +1709,23 @@ export type ArtifactSelectScalar = {
   accessCount?: boolean
 }
 
-export type ArtifactOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "tenantId" | "itemId" | "documentId" | "flowExecutionId" | "stepExecutionId" | "type" | "storageType" | "uri" | "size" | "checksum" | "metadata" | "mimeType" | "encoding" | "createdAt" | "expiresAt" | "accessedAt" | "accessCount", ExtArgs["result"]["artifact"]>
+export type ArtifactOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "itemId" | "documentId" | "flowExecutionId" | "stepExecutionId" | "type" | "storageType" | "uri" | "size" | "checksum" | "metadata" | "mimeType" | "encoding" | "createdAt" | "expiresAt" | "accessedAt" | "accessCount", ExtArgs["result"]["artifact"]>
 export type ArtifactInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  tenant?: boolean | Prisma.TenantDefaultArgs<ExtArgs>
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   item?: boolean | Prisma.Artifact$itemArgs<ExtArgs>
   document?: boolean | Prisma.Artifact$documentArgs<ExtArgs>
   flowExecution?: boolean | Prisma.Artifact$flowExecutionArgs<ExtArgs>
   stepExecution?: boolean | Prisma.Artifact$stepExecutionArgs<ExtArgs>
 }
 export type ArtifactIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  tenant?: boolean | Prisma.TenantDefaultArgs<ExtArgs>
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   item?: boolean | Prisma.Artifact$itemArgs<ExtArgs>
   document?: boolean | Prisma.Artifact$documentArgs<ExtArgs>
   flowExecution?: boolean | Prisma.Artifact$flowExecutionArgs<ExtArgs>
   stepExecution?: boolean | Prisma.Artifact$stepExecutionArgs<ExtArgs>
 }
 export type ArtifactIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  tenant?: boolean | Prisma.TenantDefaultArgs<ExtArgs>
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   item?: boolean | Prisma.Artifact$itemArgs<ExtArgs>
   document?: boolean | Prisma.Artifact$documentArgs<ExtArgs>
   flowExecution?: boolean | Prisma.Artifact$flowExecutionArgs<ExtArgs>
@@ -1745,7 +1735,7 @@ export type ArtifactIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Ext
 export type $ArtifactPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "Artifact"
   objects: {
-    tenant: Prisma.$TenantPayload<ExtArgs>
+    organization: Prisma.$OrganizationPayload<ExtArgs>
     item: Prisma.$ItemPayload<ExtArgs> | null
     document: Prisma.$DocumentPayload<ExtArgs> | null
     flowExecution: Prisma.$FlowExecutionPayload<ExtArgs> | null
@@ -1753,7 +1743,7 @@ export type $ArtifactPayload<ExtArgs extends runtime.Types.Extensions.InternalAr
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
-    tenantId: string
+    organizationId: string
     itemId: string | null
     documentId: string | null
     flowExecutionId: string | null
@@ -2164,7 +2154,7 @@ readonly fields: ArtifactFieldRefs;
  */
 export interface Prisma__ArtifactClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
-  tenant<T extends Prisma.TenantDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.TenantDefaultArgs<ExtArgs>>): Prisma.Prisma__TenantClient<runtime.Types.Result.GetResult<Prisma.$TenantPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  organization<T extends Prisma.OrganizationDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.OrganizationDefaultArgs<ExtArgs>>): Prisma.Prisma__OrganizationClient<runtime.Types.Result.GetResult<Prisma.$OrganizationPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   item<T extends Prisma.Artifact$itemArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Artifact$itemArgs<ExtArgs>>): Prisma.Prisma__ItemClient<runtime.Types.Result.GetResult<Prisma.$ItemPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   document<T extends Prisma.Artifact$documentArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Artifact$documentArgs<ExtArgs>>): Prisma.Prisma__DocumentClient<runtime.Types.Result.GetResult<Prisma.$DocumentPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   flowExecution<T extends Prisma.Artifact$flowExecutionArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Artifact$flowExecutionArgs<ExtArgs>>): Prisma.Prisma__FlowExecutionClient<runtime.Types.Result.GetResult<Prisma.$FlowExecutionPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
@@ -2199,7 +2189,7 @@ export interface Prisma__ArtifactClient<T, Null = never, ExtArgs extends runtime
  */
 export interface ArtifactFieldRefs {
   readonly id: Prisma.FieldRef<"Artifact", 'String'>
-  readonly tenantId: Prisma.FieldRef<"Artifact", 'String'>
+  readonly organizationId: Prisma.FieldRef<"Artifact", 'String'>
   readonly itemId: Prisma.FieldRef<"Artifact", 'String'>
   readonly documentId: Prisma.FieldRef<"Artifact", 'String'>
   readonly flowExecutionId: Prisma.FieldRef<"Artifact", 'String'>

@@ -89,30 +89,20 @@ export type User = Prisma.UserModel
  */
 export type UserIdentity = Prisma.UserIdentityModel
 /**
- * Model UserTenantPermission
+ * Model UserOrganizationPermission
  * 
  */
-export type UserTenantPermission = Prisma.UserTenantPermissionModel
+export type UserOrganizationPermission = Prisma.UserOrganizationPermissionModel
 /**
- * Model UserTenantRole
+ * Model UserOrganizationRole
  * 
  */
-export type UserTenantRole = Prisma.UserTenantRoleModel
+export type UserOrganizationRole = Prisma.UserOrganizationRoleModel
 /**
- * Model Org
+ * Model Organization
  * 
  */
-export type Org = Prisma.OrgModel
-/**
- * Model Workspace
- * 
- */
-export type Workspace = Prisma.WorkspaceModel
-/**
- * Model Tenant
- * 
- */
-export type Tenant = Prisma.TenantModel
+export type Organization = Prisma.OrganizationModel
 /**
  * Model Project
  * 
@@ -123,6 +113,51 @@ export type Project = Prisma.ProjectModel
  * 
  */
 export type ProjectUser = Prisma.ProjectUserModel
+/**
+ * Model Item
+ * 
+ */
+export type Item = Prisma.ItemModel
+/**
+ * Model ItemTag
+ * 
+ */
+export type ItemTag = Prisma.ItemTagModel
+/**
+ * Model ItemReview
+ * 
+ */
+export type ItemReview = Prisma.ItemReviewModel
+/**
+ * Model FieldExtraction
+ * 
+ */
+export type FieldExtraction = Prisma.FieldExtractionModel
+/**
+ * Model FieldVersion
+ * 
+ */
+export type FieldVersion = Prisma.FieldVersionModel
+/**
+ * Model DocumentVersion
+ * 
+ */
+export type DocumentVersion = Prisma.DocumentVersionModel
+/**
+ * Model ProjectCounter
+ * 
+ */
+export type ProjectCounter = Prisma.ProjectCounterModel
+/**
+ * Model Configuration
+ * 
+ */
+export type Configuration = Prisma.ConfigurationModel
+/**
+ * Model Workspace
+ * 
+ */
+export type Workspace = Prisma.WorkspaceModel
 /**
  * Model FlowExecution
  * 
@@ -154,26 +189,6 @@ export type File = Prisma.FileModel
  */
 export type log_sessions = Prisma.log_sessionsModel
 /**
- * Model Item
- * 
- */
-export type Item = Prisma.ItemModel
-/**
- * Model ItemTag
- * 
- */
-export type ItemTag = Prisma.ItemTagModel
-/**
- * Model ProjectCounter
- * 
- */
-export type ProjectCounter = Prisma.ProjectCounterModel
-/**
- * Model Configuration
- * 
- */
-export type Configuration = Prisma.ConfigurationModel
-/**
  * Model Document
  * 
  */
@@ -194,12 +209,22 @@ export type Artifact = Prisma.ArtifactModel
  */
 export type Checkpoint = Prisma.CheckpointModel
 /**
+ * Model Schedule
+ * 
+ */
+export type Schedule = Prisma.ScheduleModel
+/**
  * Model Flow
  * 
  */
 export type Flow = Prisma.FlowModel
 /**
- * Model Schedule
+ * Model TriggerRule
  * 
  */
-export type Schedule = Prisma.ScheduleModel
+export type TriggerRule = Prisma.TriggerRuleModel
+/**
+ * Model TriggerRuleMatcher
+ * 
+ */
+export type TriggerRuleMatcher = Prisma.TriggerRuleMatcherModel

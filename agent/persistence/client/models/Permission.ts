@@ -181,9 +181,9 @@ export type PermissionWhereInput = {
   action?: Prisma.StringFilter<"Permission"> | string
   createdAt?: Prisma.DateTimeFilter<"Permission"> | Date | string
   createdBy?: Prisma.UuidFilter<"Permission"> | string
-  apiKeyPermissions?: Prisma.ApiKeyPermissionListRelationFilter
   roles?: Prisma.RolePermissionsListRelationFilter
-  userPermissions?: Prisma.UserTenantPermissionListRelationFilter
+  userPermissions?: Prisma.UserOrganizationPermissionListRelationFilter
+  apiKeyPermissions?: Prisma.ApiKeyPermissionListRelationFilter
 }
 
 export type PermissionOrderByWithRelationInput = {
@@ -192,9 +192,9 @@ export type PermissionOrderByWithRelationInput = {
   action?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   createdBy?: Prisma.SortOrder
-  apiKeyPermissions?: Prisma.ApiKeyPermissionOrderByRelationAggregateInput
   roles?: Prisma.RolePermissionsOrderByRelationAggregateInput
-  userPermissions?: Prisma.UserTenantPermissionOrderByRelationAggregateInput
+  userPermissions?: Prisma.UserOrganizationPermissionOrderByRelationAggregateInput
+  apiKeyPermissions?: Prisma.ApiKeyPermissionOrderByRelationAggregateInput
 }
 
 export type PermissionWhereUniqueInput = Prisma.AtLeast<{
@@ -207,9 +207,9 @@ export type PermissionWhereUniqueInput = Prisma.AtLeast<{
   action?: Prisma.StringFilter<"Permission"> | string
   createdAt?: Prisma.DateTimeFilter<"Permission"> | Date | string
   createdBy?: Prisma.UuidFilter<"Permission"> | string
-  apiKeyPermissions?: Prisma.ApiKeyPermissionListRelationFilter
   roles?: Prisma.RolePermissionsListRelationFilter
-  userPermissions?: Prisma.UserTenantPermissionListRelationFilter
+  userPermissions?: Prisma.UserOrganizationPermissionListRelationFilter
+  apiKeyPermissions?: Prisma.ApiKeyPermissionListRelationFilter
 }, "id" | "scope_action">
 
 export type PermissionOrderByWithAggregationInput = {
@@ -240,9 +240,9 @@ export type PermissionCreateInput = {
   action: string
   createdAt?: Date | string
   createdBy: string
-  apiKeyPermissions?: Prisma.ApiKeyPermissionCreateNestedManyWithoutPermissionInput
   roles?: Prisma.RolePermissionsCreateNestedManyWithoutPermissionInput
-  userPermissions?: Prisma.UserTenantPermissionCreateNestedManyWithoutPermissionInput
+  userPermissions?: Prisma.UserOrganizationPermissionCreateNestedManyWithoutPermissionInput
+  apiKeyPermissions?: Prisma.ApiKeyPermissionCreateNestedManyWithoutPermissionInput
 }
 
 export type PermissionUncheckedCreateInput = {
@@ -251,9 +251,9 @@ export type PermissionUncheckedCreateInput = {
   action: string
   createdAt?: Date | string
   createdBy: string
-  apiKeyPermissions?: Prisma.ApiKeyPermissionUncheckedCreateNestedManyWithoutPermissionInput
   roles?: Prisma.RolePermissionsUncheckedCreateNestedManyWithoutPermissionInput
-  userPermissions?: Prisma.UserTenantPermissionUncheckedCreateNestedManyWithoutPermissionInput
+  userPermissions?: Prisma.UserOrganizationPermissionUncheckedCreateNestedManyWithoutPermissionInput
+  apiKeyPermissions?: Prisma.ApiKeyPermissionUncheckedCreateNestedManyWithoutPermissionInput
 }
 
 export type PermissionUpdateInput = {
@@ -262,9 +262,9 @@ export type PermissionUpdateInput = {
   action?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdBy?: Prisma.StringFieldUpdateOperationsInput | string
-  apiKeyPermissions?: Prisma.ApiKeyPermissionUpdateManyWithoutPermissionNestedInput
   roles?: Prisma.RolePermissionsUpdateManyWithoutPermissionNestedInput
-  userPermissions?: Prisma.UserTenantPermissionUpdateManyWithoutPermissionNestedInput
+  userPermissions?: Prisma.UserOrganizationPermissionUpdateManyWithoutPermissionNestedInput
+  apiKeyPermissions?: Prisma.ApiKeyPermissionUpdateManyWithoutPermissionNestedInput
 }
 
 export type PermissionUncheckedUpdateInput = {
@@ -273,9 +273,9 @@ export type PermissionUncheckedUpdateInput = {
   action?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdBy?: Prisma.StringFieldUpdateOperationsInput | string
-  apiKeyPermissions?: Prisma.ApiKeyPermissionUncheckedUpdateManyWithoutPermissionNestedInput
   roles?: Prisma.RolePermissionsUncheckedUpdateManyWithoutPermissionNestedInput
-  userPermissions?: Prisma.UserTenantPermissionUncheckedUpdateManyWithoutPermissionNestedInput
+  userPermissions?: Prisma.UserOrganizationPermissionUncheckedUpdateManyWithoutPermissionNestedInput
+  apiKeyPermissions?: Prisma.ApiKeyPermissionUncheckedUpdateManyWithoutPermissionNestedInput
 }
 
 export type PermissionCreateManyInput = {
@@ -385,7 +385,7 @@ export type PermissionCreateWithoutApiKeyPermissionsInput = {
   createdAt?: Date | string
   createdBy: string
   roles?: Prisma.RolePermissionsCreateNestedManyWithoutPermissionInput
-  userPermissions?: Prisma.UserTenantPermissionCreateNestedManyWithoutPermissionInput
+  userPermissions?: Prisma.UserOrganizationPermissionCreateNestedManyWithoutPermissionInput
 }
 
 export type PermissionUncheckedCreateWithoutApiKeyPermissionsInput = {
@@ -395,7 +395,7 @@ export type PermissionUncheckedCreateWithoutApiKeyPermissionsInput = {
   createdAt?: Date | string
   createdBy: string
   roles?: Prisma.RolePermissionsUncheckedCreateNestedManyWithoutPermissionInput
-  userPermissions?: Prisma.UserTenantPermissionUncheckedCreateNestedManyWithoutPermissionInput
+  userPermissions?: Prisma.UserOrganizationPermissionUncheckedCreateNestedManyWithoutPermissionInput
 }
 
 export type PermissionCreateOrConnectWithoutApiKeyPermissionsInput = {
@@ -421,7 +421,7 @@ export type PermissionUpdateWithoutApiKeyPermissionsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdBy?: Prisma.StringFieldUpdateOperationsInput | string
   roles?: Prisma.RolePermissionsUpdateManyWithoutPermissionNestedInput
-  userPermissions?: Prisma.UserTenantPermissionUpdateManyWithoutPermissionNestedInput
+  userPermissions?: Prisma.UserOrganizationPermissionUpdateManyWithoutPermissionNestedInput
 }
 
 export type PermissionUncheckedUpdateWithoutApiKeyPermissionsInput = {
@@ -431,7 +431,7 @@ export type PermissionUncheckedUpdateWithoutApiKeyPermissionsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdBy?: Prisma.StringFieldUpdateOperationsInput | string
   roles?: Prisma.RolePermissionsUncheckedUpdateManyWithoutPermissionNestedInput
-  userPermissions?: Prisma.UserTenantPermissionUncheckedUpdateManyWithoutPermissionNestedInput
+  userPermissions?: Prisma.UserOrganizationPermissionUncheckedUpdateManyWithoutPermissionNestedInput
 }
 
 export type PermissionCreateWithoutRolesInput = {
@@ -440,8 +440,8 @@ export type PermissionCreateWithoutRolesInput = {
   action: string
   createdAt?: Date | string
   createdBy: string
+  userPermissions?: Prisma.UserOrganizationPermissionCreateNestedManyWithoutPermissionInput
   apiKeyPermissions?: Prisma.ApiKeyPermissionCreateNestedManyWithoutPermissionInput
-  userPermissions?: Prisma.UserTenantPermissionCreateNestedManyWithoutPermissionInput
 }
 
 export type PermissionUncheckedCreateWithoutRolesInput = {
@@ -450,8 +450,8 @@ export type PermissionUncheckedCreateWithoutRolesInput = {
   action: string
   createdAt?: Date | string
   createdBy: string
+  userPermissions?: Prisma.UserOrganizationPermissionUncheckedCreateNestedManyWithoutPermissionInput
   apiKeyPermissions?: Prisma.ApiKeyPermissionUncheckedCreateNestedManyWithoutPermissionInput
-  userPermissions?: Prisma.UserTenantPermissionUncheckedCreateNestedManyWithoutPermissionInput
 }
 
 export type PermissionCreateOrConnectWithoutRolesInput = {
@@ -476,8 +476,8 @@ export type PermissionUpdateWithoutRolesInput = {
   action?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdBy?: Prisma.StringFieldUpdateOperationsInput | string
+  userPermissions?: Prisma.UserOrganizationPermissionUpdateManyWithoutPermissionNestedInput
   apiKeyPermissions?: Prisma.ApiKeyPermissionUpdateManyWithoutPermissionNestedInput
-  userPermissions?: Prisma.UserTenantPermissionUpdateManyWithoutPermissionNestedInput
 }
 
 export type PermissionUncheckedUpdateWithoutRolesInput = {
@@ -486,8 +486,8 @@ export type PermissionUncheckedUpdateWithoutRolesInput = {
   action?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdBy?: Prisma.StringFieldUpdateOperationsInput | string
+  userPermissions?: Prisma.UserOrganizationPermissionUncheckedUpdateManyWithoutPermissionNestedInput
   apiKeyPermissions?: Prisma.ApiKeyPermissionUncheckedUpdateManyWithoutPermissionNestedInput
-  userPermissions?: Prisma.UserTenantPermissionUncheckedUpdateManyWithoutPermissionNestedInput
 }
 
 export type PermissionCreateWithoutUserPermissionsInput = {
@@ -496,8 +496,8 @@ export type PermissionCreateWithoutUserPermissionsInput = {
   action: string
   createdAt?: Date | string
   createdBy: string
-  apiKeyPermissions?: Prisma.ApiKeyPermissionCreateNestedManyWithoutPermissionInput
   roles?: Prisma.RolePermissionsCreateNestedManyWithoutPermissionInput
+  apiKeyPermissions?: Prisma.ApiKeyPermissionCreateNestedManyWithoutPermissionInput
 }
 
 export type PermissionUncheckedCreateWithoutUserPermissionsInput = {
@@ -506,8 +506,8 @@ export type PermissionUncheckedCreateWithoutUserPermissionsInput = {
   action: string
   createdAt?: Date | string
   createdBy: string
-  apiKeyPermissions?: Prisma.ApiKeyPermissionUncheckedCreateNestedManyWithoutPermissionInput
   roles?: Prisma.RolePermissionsUncheckedCreateNestedManyWithoutPermissionInput
+  apiKeyPermissions?: Prisma.ApiKeyPermissionUncheckedCreateNestedManyWithoutPermissionInput
 }
 
 export type PermissionCreateOrConnectWithoutUserPermissionsInput = {
@@ -532,8 +532,8 @@ export type PermissionUpdateWithoutUserPermissionsInput = {
   action?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdBy?: Prisma.StringFieldUpdateOperationsInput | string
-  apiKeyPermissions?: Prisma.ApiKeyPermissionUpdateManyWithoutPermissionNestedInput
   roles?: Prisma.RolePermissionsUpdateManyWithoutPermissionNestedInput
+  apiKeyPermissions?: Prisma.ApiKeyPermissionUpdateManyWithoutPermissionNestedInput
 }
 
 export type PermissionUncheckedUpdateWithoutUserPermissionsInput = {
@@ -542,8 +542,8 @@ export type PermissionUncheckedUpdateWithoutUserPermissionsInput = {
   action?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdBy?: Prisma.StringFieldUpdateOperationsInput | string
-  apiKeyPermissions?: Prisma.ApiKeyPermissionUncheckedUpdateManyWithoutPermissionNestedInput
   roles?: Prisma.RolePermissionsUncheckedUpdateManyWithoutPermissionNestedInput
+  apiKeyPermissions?: Prisma.ApiKeyPermissionUncheckedUpdateManyWithoutPermissionNestedInput
 }
 
 
@@ -552,15 +552,15 @@ export type PermissionUncheckedUpdateWithoutUserPermissionsInput = {
  */
 
 export type PermissionCountOutputType = {
-  apiKeyPermissions: number
   roles: number
   userPermissions: number
+  apiKeyPermissions: number
 }
 
 export type PermissionCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  apiKeyPermissions?: boolean | PermissionCountOutputTypeCountApiKeyPermissionsArgs
   roles?: boolean | PermissionCountOutputTypeCountRolesArgs
   userPermissions?: boolean | PermissionCountOutputTypeCountUserPermissionsArgs
+  apiKeyPermissions?: boolean | PermissionCountOutputTypeCountApiKeyPermissionsArgs
 }
 
 /**
@@ -576,13 +576,6 @@ export type PermissionCountOutputTypeDefaultArgs<ExtArgs extends runtime.Types.E
 /**
  * PermissionCountOutputType without action
  */
-export type PermissionCountOutputTypeCountApiKeyPermissionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  where?: Prisma.ApiKeyPermissionWhereInput
-}
-
-/**
- * PermissionCountOutputType without action
- */
 export type PermissionCountOutputTypeCountRolesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.RolePermissionsWhereInput
 }
@@ -591,7 +584,14 @@ export type PermissionCountOutputTypeCountRolesArgs<ExtArgs extends runtime.Type
  * PermissionCountOutputType without action
  */
 export type PermissionCountOutputTypeCountUserPermissionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  where?: Prisma.UserTenantPermissionWhereInput
+  where?: Prisma.UserOrganizationPermissionWhereInput
+}
+
+/**
+ * PermissionCountOutputType without action
+ */
+export type PermissionCountOutputTypeCountApiKeyPermissionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ApiKeyPermissionWhereInput
 }
 
 
@@ -601,9 +601,9 @@ export type PermissionSelect<ExtArgs extends runtime.Types.Extensions.InternalAr
   action?: boolean
   createdAt?: boolean
   createdBy?: boolean
-  apiKeyPermissions?: boolean | Prisma.Permission$apiKeyPermissionsArgs<ExtArgs>
   roles?: boolean | Prisma.Permission$rolesArgs<ExtArgs>
   userPermissions?: boolean | Prisma.Permission$userPermissionsArgs<ExtArgs>
+  apiKeyPermissions?: boolean | Prisma.Permission$apiKeyPermissionsArgs<ExtArgs>
   _count?: boolean | Prisma.PermissionCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["permission"]>
 
@@ -633,9 +633,9 @@ export type PermissionSelectScalar = {
 
 export type PermissionOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "scope" | "action" | "createdAt" | "createdBy", ExtArgs["result"]["permission"]>
 export type PermissionInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  apiKeyPermissions?: boolean | Prisma.Permission$apiKeyPermissionsArgs<ExtArgs>
   roles?: boolean | Prisma.Permission$rolesArgs<ExtArgs>
   userPermissions?: boolean | Prisma.Permission$userPermissionsArgs<ExtArgs>
+  apiKeyPermissions?: boolean | Prisma.Permission$apiKeyPermissionsArgs<ExtArgs>
   _count?: boolean | Prisma.PermissionCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type PermissionIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
@@ -644,9 +644,9 @@ export type PermissionIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.E
 export type $PermissionPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "Permission"
   objects: {
-    apiKeyPermissions: Prisma.$ApiKeyPermissionPayload<ExtArgs>[]
     roles: Prisma.$RolePermissionsPayload<ExtArgs>[]
-    userPermissions: Prisma.$UserTenantPermissionPayload<ExtArgs>[]
+    userPermissions: Prisma.$UserOrganizationPermissionPayload<ExtArgs>[]
+    apiKeyPermissions: Prisma.$ApiKeyPermissionPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1048,9 +1048,9 @@ readonly fields: PermissionFieldRefs;
  */
 export interface Prisma__PermissionClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
-  apiKeyPermissions<T extends Prisma.Permission$apiKeyPermissionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Permission$apiKeyPermissionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ApiKeyPermissionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   roles<T extends Prisma.Permission$rolesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Permission$rolesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$RolePermissionsPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
-  userPermissions<T extends Prisma.Permission$userPermissionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Permission$userPermissionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$UserTenantPermissionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  userPermissions<T extends Prisma.Permission$userPermissionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Permission$userPermissionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$UserOrganizationPermissionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  apiKeyPermissions<T extends Prisma.Permission$apiKeyPermissionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Permission$apiKeyPermissionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ApiKeyPermissionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1482,30 +1482,6 @@ export type PermissionDeleteManyArgs<ExtArgs extends runtime.Types.Extensions.In
 }
 
 /**
- * Permission.apiKeyPermissions
- */
-export type Permission$apiKeyPermissionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  /**
-   * Select specific fields to fetch from the ApiKeyPermission
-   */
-  select?: Prisma.ApiKeyPermissionSelect<ExtArgs> | null
-  /**
-   * Omit specific fields from the ApiKeyPermission
-   */
-  omit?: Prisma.ApiKeyPermissionOmit<ExtArgs> | null
-  /**
-   * Choose, which related nodes to fetch as well
-   */
-  include?: Prisma.ApiKeyPermissionInclude<ExtArgs> | null
-  where?: Prisma.ApiKeyPermissionWhereInput
-  orderBy?: Prisma.ApiKeyPermissionOrderByWithRelationInput | Prisma.ApiKeyPermissionOrderByWithRelationInput[]
-  cursor?: Prisma.ApiKeyPermissionWhereUniqueInput
-  take?: number
-  skip?: number
-  distinct?: Prisma.ApiKeyPermissionScalarFieldEnum | Prisma.ApiKeyPermissionScalarFieldEnum[]
-}
-
-/**
  * Permission.roles
  */
 export type Permission$rolesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1534,23 +1510,47 @@ export type Permission$rolesArgs<ExtArgs extends runtime.Types.Extensions.Intern
  */
 export type Permission$userPermissionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   /**
-   * Select specific fields to fetch from the UserTenantPermission
+   * Select specific fields to fetch from the UserOrganizationPermission
    */
-  select?: Prisma.UserTenantPermissionSelect<ExtArgs> | null
+  select?: Prisma.UserOrganizationPermissionSelect<ExtArgs> | null
   /**
-   * Omit specific fields from the UserTenantPermission
+   * Omit specific fields from the UserOrganizationPermission
    */
-  omit?: Prisma.UserTenantPermissionOmit<ExtArgs> | null
+  omit?: Prisma.UserOrganizationPermissionOmit<ExtArgs> | null
   /**
    * Choose, which related nodes to fetch as well
    */
-  include?: Prisma.UserTenantPermissionInclude<ExtArgs> | null
-  where?: Prisma.UserTenantPermissionWhereInput
-  orderBy?: Prisma.UserTenantPermissionOrderByWithRelationInput | Prisma.UserTenantPermissionOrderByWithRelationInput[]
-  cursor?: Prisma.UserTenantPermissionWhereUniqueInput
+  include?: Prisma.UserOrganizationPermissionInclude<ExtArgs> | null
+  where?: Prisma.UserOrganizationPermissionWhereInput
+  orderBy?: Prisma.UserOrganizationPermissionOrderByWithRelationInput | Prisma.UserOrganizationPermissionOrderByWithRelationInput[]
+  cursor?: Prisma.UserOrganizationPermissionWhereUniqueInput
   take?: number
   skip?: number
-  distinct?: Prisma.UserTenantPermissionScalarFieldEnum | Prisma.UserTenantPermissionScalarFieldEnum[]
+  distinct?: Prisma.UserOrganizationPermissionScalarFieldEnum | Prisma.UserOrganizationPermissionScalarFieldEnum[]
+}
+
+/**
+ * Permission.apiKeyPermissions
+ */
+export type Permission$apiKeyPermissionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ApiKeyPermission
+   */
+  select?: Prisma.ApiKeyPermissionSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ApiKeyPermission
+   */
+  omit?: Prisma.ApiKeyPermissionOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ApiKeyPermissionInclude<ExtArgs> | null
+  where?: Prisma.ApiKeyPermissionWhereInput
+  orderBy?: Prisma.ApiKeyPermissionOrderByWithRelationInput | Prisma.ApiKeyPermissionOrderByWithRelationInput[]
+  cursor?: Prisma.ApiKeyPermissionWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ApiKeyPermissionScalarFieldEnum | Prisma.ApiKeyPermissionScalarFieldEnum[]
 }
 
 /**

@@ -13,7 +13,7 @@ import {
 } from "@roots-ai/platform-libraries/utils/utils";
 import {
   getAuthDataOrThrow,
-  checkTenantAccess,
+  checkOrganizationAccess,
   checkProjectAccess,
 } from "@/auth/utils/check-access";
 import {
@@ -45,12 +45,12 @@ export const getItemWithDocuments = api<
     let auth;
     try {
       auth = getAuthDataOrThrow();
-      checkTenantAccess(auth.tenantId);
+      checkOrganizationAccess(auth.organizationId);
       checkProjectAccess(projectId);
       
       log.debug("Getting item with documents", {
         itemId: id,
-        tenantId: auth.tenantId,
+        organizationId: auth.organizationId,
         includeFields,
       });
 
@@ -58,7 +58,7 @@ export const getItemWithDocuments = api<
       const item = await prisma.item.findUnique({
         where: { 
           id,
-          tenantId: auth.tenantId,
+          organizationId: auth.organizationId,
         },
         include: {
           documents: includeFields ? {
@@ -76,7 +76,7 @@ export const getItemWithDocuments = api<
       // Map to DTO structure
       const response: ItemWithDocumentsDto = {
         id: item.id,
-        tenantId: item.tenantId,
+        organizationId: item.organizationId,
         displayId: undefined, // These fields need to be mapped from actual item structure
         projectId: item.flowExecutionId, // Using flowExecutionId as proxy for projectId
         automationId: item.externalId || "",
@@ -97,7 +97,7 @@ export const getItemWithDocuments = api<
         documents: item.documents?.map(doc => ({
           id: doc.id,
           itemId: doc.itemId,
-          tenantId: doc.tenantId,
+          organizationId: doc.organizationId,
           type: doc.type,
           name: doc.name,
           mimeType: doc.mimeType,
@@ -138,7 +138,7 @@ export const getItemWithDocuments = api<
       log.error("Failed to get item with documents", {
         error: err,
         itemId: id,
-        tenantId: auth?.tenantId,
+        organizationId: auth?.organizationId,
       });
       throw new APIError(ErrCode.Internal, "Failed to get item with documents");
     }
@@ -163,12 +163,12 @@ export const getItemDocuments = api<
     let auth;
     try {
       auth = getAuthDataOrThrow();
-      checkTenantAccess(auth.tenantId);
+      checkOrganizationAccess(auth.organizationId);
       checkProjectAccess(projectId);
       
       log.debug("Getting item documents", {
         itemId: id,
-        tenantId: auth.tenantId,
+        organizationId: auth.organizationId,
         type,
         status,
       });
@@ -176,7 +176,7 @@ export const getItemDocuments = api<
       // Build where clause
       const where: any = {
         itemId: id,
-        tenantId: auth.tenantId,
+        organizationId: auth.organizationId,
       };
       
       if (type) where.type = type;
@@ -197,7 +197,7 @@ export const getItemDocuments = api<
       const documentDtos: DocumentDto[] = documents.map(doc => ({
         id: doc.id,
         itemId: doc.itemId,
-        tenantId: doc.tenantId,
+        organizationId: doc.organizationId,
         type: doc.type,
         name: doc.name,
         mimeType: doc.mimeType,
@@ -242,7 +242,7 @@ export const getItemDocuments = api<
       log.error("Failed to get item documents", {
         error: err,
         itemId: id,
-        tenantId: auth?.tenantId,
+        organizationId: auth?.organizationId,
       });
       throw new APIError(ErrCode.Internal, "Failed to get item documents");
     }
@@ -267,12 +267,12 @@ export const getItemFields = api<
     let auth;
     try {
       auth = getAuthDataOrThrow();
-      checkTenantAccess(auth.tenantId);
+      checkOrganizationAccess(auth.organizationId);
       checkProjectAccess(projectId);
       
       log.debug("Getting item fields", {
         itemId: id,
-        tenantId: auth.tenantId,
+        organizationId: auth.organizationId,
         documentId,
         key,
         type,
@@ -281,7 +281,7 @@ export const getItemFields = api<
       // Build where clause
       const where: any = {
         itemId: id,
-        tenantId: auth.tenantId,
+        organizationId: auth.organizationId,
       };
       
       if (documentId) where.documentId = documentId;
@@ -331,7 +331,7 @@ export const getItemFields = api<
       log.error("Failed to get item fields", {
         error: err,
         itemId: id,
-        tenantId: auth?.tenantId,
+        organizationId: auth?.organizationId,
       });
       throw new APIError(ErrCode.Internal, "Failed to get item fields");
     }
@@ -355,13 +355,13 @@ export const getDocumentById = api<
     let auth;
     try {
       auth = getAuthDataOrThrow();
-      checkTenantAccess(auth.tenantId);
+      checkOrganizationAccess(auth.organizationId);
       checkProjectAccess(projectId);
       
       log.debug("Getting document by ID", {
         documentId: id,
         itemId,
-        tenantId: auth.tenantId,
+        organizationId: auth.organizationId,
       });
 
       // Fetch document
@@ -369,7 +369,7 @@ export const getDocumentById = api<
         where: {
           id,
           itemId,
-          tenantId: auth.tenantId,
+          organizationId: auth.organizationId,
         },
         include: includeFields ? {
           fields: true,
@@ -384,7 +384,7 @@ export const getDocumentById = api<
       const documentDto: DocumentDto = {
         id: document.id,
         itemId: document.itemId,
-        tenantId: document.tenantId,
+        organizationId: document.organizationId,
         type: document.type,
         name: document.name,
         mimeType: document.mimeType,
@@ -424,7 +424,7 @@ export const getDocumentById = api<
       log.error("Failed to get document", {
         error: err,
         documentId: id,
-        tenantId: auth?.tenantId,
+        organizationId: auth?.organizationId,
       });
       throw new APIError(ErrCode.Internal, "Failed to get document");
     }
@@ -446,19 +446,19 @@ export const getItemWithFields = api<
     let auth;
     try {
       auth = getAuthDataOrThrow();
-      checkTenantAccess(auth.tenantId);
+      checkOrganizationAccess(auth.organizationId);
       checkProjectAccess(projectId);
       
       log.debug("Getting item with fields", {
         itemId: id,
-        tenantId: auth.tenantId,
+        organizationId: auth.organizationId,
       });
 
       // Fetch item
       const item = await prisma.item.findUnique({
         where: { 
           id,
-          tenantId: auth.tenantId,
+          organizationId: auth.organizationId,
         },
       });
 
@@ -470,7 +470,7 @@ export const getItemWithFields = api<
       const fields = await prisma.field.findMany({
         where: {
           itemId: id,
-          tenantId: auth.tenantId,
+          organizationId: auth.organizationId,
         },
         orderBy: [
           { documentId: 'asc' },
@@ -481,7 +481,7 @@ export const getItemWithFields = api<
       // Map to DTO structure
       const response: ItemWithFieldsDto = {
         id: item.id,
-        tenantId: item.tenantId,
+        organizationId: item.organizationId,
         displayId: undefined,
         projectId: item.flowExecutionId,
         automationId: item.externalId || "",
@@ -526,7 +526,7 @@ export const getItemWithFields = api<
       log.error("Failed to get item with fields", {
         error: err,
         itemId: id,
-        tenantId: auth?.tenantId,
+        organizationId: auth?.organizationId,
       });
       throw new APIError(ErrCode.Internal, "Failed to get item with fields");
     }
@@ -548,19 +548,19 @@ export const getItemWithFieldsAndDocuments = api<
     let auth;
     try {
       auth = getAuthDataOrThrow();
-      checkTenantAccess(auth.tenantId);
+      checkOrganizationAccess(auth.organizationId);
       checkProjectAccess(projectId);
       
       log.debug("Getting item with fields and documents", {
         itemId: id,
-        tenantId: auth.tenantId,
+        organizationId: auth.organizationId,
       });
 
       // Fetch item with documents
       const item = await prisma.item.findUnique({
         where: { 
           id,
-          tenantId: auth.tenantId,
+          organizationId: auth.organizationId,
         },
         include: {
           documents: true,
@@ -575,7 +575,7 @@ export const getItemWithFieldsAndDocuments = api<
       const fields = await prisma.field.findMany({
         where: {
           itemId: id,
-          tenantId: auth.tenantId,
+          organizationId: auth.organizationId,
         },
         orderBy: [
           { documentId: 'asc' },
@@ -586,7 +586,7 @@ export const getItemWithFieldsAndDocuments = api<
       // Map to DTO structure
       const response: ItemWithFieldsAndDocumentsDto = {
         id: item.id,
-        tenantId: item.tenantId,
+        organizationId: item.organizationId,
         displayId: undefined,
         projectId: item.flowExecutionId,
         automationId: item.externalId || "",
@@ -624,7 +624,7 @@ export const getItemWithFieldsAndDocuments = api<
         documents: item.documents?.map(doc => ({
           id: doc.id,
           itemId: doc.itemId,
-          tenantId: doc.tenantId,
+          organizationId: doc.organizationId,
           type: doc.type,
           name: doc.name,
           mimeType: doc.mimeType,
@@ -648,7 +648,7 @@ export const getItemWithFieldsAndDocuments = api<
       log.error("Failed to get item with fields and documents", {
         error: err,
         itemId: id,
-        tenantId: auth?.tenantId,
+        organizationId: auth?.organizationId,
       });
       throw new APIError(ErrCode.Internal, "Failed to get item with fields and documents");
     }

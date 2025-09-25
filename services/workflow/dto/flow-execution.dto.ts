@@ -4,7 +4,7 @@ export interface FlowExecutionsRequestDto {
 
 export interface FlowExecutionDto {
   id: string;
-  tenantId: string;
+  organizationId: string;
   flowId: string;
   status: string;
   input?: any;

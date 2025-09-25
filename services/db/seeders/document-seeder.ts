@@ -80,6 +80,7 @@ export class DocumentSeeder extends BaseSeeder {
           workspaceId: workspace.id,
           name: faker.system.fileName(),
           description: faker.lorem.sentence(),
+          type: faker.helpers.arrayElement(['invoice', 'receipt', 'contract', 'report', 'form']),
         },
       });
 

@@ -25,64 +25,58 @@ export type AggregateItemTag = {
 
 export type ItemTagMinAggregateOutputType = {
   id: string | null
-  tenantId: string | null
+  organizationId: string | null
   itemId: string | null
   value: string | null
   createdAt: Date | null
   updatedAt: Date | null
-  deletedAt: Date | null
 }
 
 export type ItemTagMaxAggregateOutputType = {
   id: string | null
-  tenantId: string | null
+  organizationId: string | null
   itemId: string | null
   value: string | null
   createdAt: Date | null
   updatedAt: Date | null
-  deletedAt: Date | null
 }
 
 export type ItemTagCountAggregateOutputType = {
   id: number
-  tenantId: number
+  organizationId: number
   itemId: number
   value: number
   createdAt: number
   updatedAt: number
-  deletedAt: number
   _all: number
 }
 
 
 export type ItemTagMinAggregateInputType = {
   id?: true
-  tenantId?: true
+  organizationId?: true
   itemId?: true
   value?: true
   createdAt?: true
   updatedAt?: true
-  deletedAt?: true
 }
 
 export type ItemTagMaxAggregateInputType = {
   id?: true
-  tenantId?: true
+  organizationId?: true
   itemId?: true
   value?: true
   createdAt?: true
   updatedAt?: true
-  deletedAt?: true
 }
 
 export type ItemTagCountAggregateInputType = {
   id?: true
-  tenantId?: true
+  organizationId?: true
   itemId?: true
   value?: true
   createdAt?: true
   updatedAt?: true
-  deletedAt?: true
   _all?: true
 }
 
@@ -160,12 +154,11 @@ export type ItemTagGroupByArgs<ExtArgs extends runtime.Types.Extensions.Internal
 
 export type ItemTagGroupByOutputType = {
   id: string
-  tenantId: string
+  organizationId: string
   itemId: string
   value: string
   createdAt: Date
   updatedAt: Date
-  deletedAt: Date | null
   _count: ItemTagCountAggregateOutputType | null
   _min: ItemTagMinAggregateOutputType | null
   _max: ItemTagMaxAggregateOutputType | null
@@ -191,25 +184,23 @@ export type ItemTagWhereInput = {
   OR?: Prisma.ItemTagWhereInput[]
   NOT?: Prisma.ItemTagWhereInput | Prisma.ItemTagWhereInput[]
   id?: Prisma.UuidFilter<"ItemTag"> | string
-  tenantId?: Prisma.UuidFilter<"ItemTag"> | string
+  organizationId?: Prisma.UuidFilter<"ItemTag"> | string
   itemId?: Prisma.UuidFilter<"ItemTag"> | string
   value?: Prisma.StringFilter<"ItemTag"> | string
   createdAt?: Prisma.DateTimeFilter<"ItemTag"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"ItemTag"> | Date | string
-  deletedAt?: Prisma.DateTimeNullableFilter<"ItemTag"> | Date | string | null
-  tenant?: Prisma.XOR<Prisma.TenantScalarRelationFilter, Prisma.TenantWhereInput>
+  organization?: Prisma.XOR<Prisma.OrganizationScalarRelationFilter, Prisma.OrganizationWhereInput>
   item?: Prisma.XOR<Prisma.ItemScalarRelationFilter, Prisma.ItemWhereInput>
 }
 
 export type ItemTagOrderByWithRelationInput = {
   id?: Prisma.SortOrder
-  tenantId?: Prisma.SortOrder
+  organizationId?: Prisma.SortOrder
   itemId?: Prisma.SortOrder
   value?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
-  deletedAt?: Prisma.SortOrderInput | Prisma.SortOrder
-  tenant?: Prisma.TenantOrderByWithRelationInput
+  organization?: Prisma.OrganizationOrderByWithRelationInput
   item?: Prisma.ItemOrderByWithRelationInput
 }
 
@@ -219,24 +210,22 @@ export type ItemTagWhereUniqueInput = Prisma.AtLeast<{
   OR?: Prisma.ItemTagWhereInput[]
   NOT?: Prisma.ItemTagWhereInput | Prisma.ItemTagWhereInput[]
   id?: Prisma.UuidFilter<"ItemTag"> | string
-  tenantId?: Prisma.UuidFilter<"ItemTag"> | string
+  organizationId?: Prisma.UuidFilter<"ItemTag"> | string
   itemId?: Prisma.UuidFilter<"ItemTag"> | string
   value?: Prisma.StringFilter<"ItemTag"> | string
   createdAt?: Prisma.DateTimeFilter<"ItemTag"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"ItemTag"> | Date | string
-  deletedAt?: Prisma.DateTimeNullableFilter<"ItemTag"> | Date | string | null
-  tenant?: Prisma.XOR<Prisma.TenantScalarRelationFilter, Prisma.TenantWhereInput>
+  organization?: Prisma.XOR<Prisma.OrganizationScalarRelationFilter, Prisma.OrganizationWhereInput>
   item?: Prisma.XOR<Prisma.ItemScalarRelationFilter, Prisma.ItemWhereInput>
 }, "itemTagId">
 
 export type ItemTagOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
-  tenantId?: Prisma.SortOrder
+  organizationId?: Prisma.SortOrder
   itemId?: Prisma.SortOrder
   value?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
-  deletedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   _count?: Prisma.ItemTagCountOrderByAggregateInput
   _max?: Prisma.ItemTagMaxOrderByAggregateInput
   _min?: Prisma.ItemTagMinOrderByAggregateInput
@@ -247,12 +236,11 @@ export type ItemTagScalarWhereWithAggregatesInput = {
   OR?: Prisma.ItemTagScalarWhereWithAggregatesInput[]
   NOT?: Prisma.ItemTagScalarWhereWithAggregatesInput | Prisma.ItemTagScalarWhereWithAggregatesInput[]
   id?: Prisma.UuidWithAggregatesFilter<"ItemTag"> | string
-  tenantId?: Prisma.UuidWithAggregatesFilter<"ItemTag"> | string
+  organizationId?: Prisma.UuidWithAggregatesFilter<"ItemTag"> | string
   itemId?: Prisma.UuidWithAggregatesFilter<"ItemTag"> | string
   value?: Prisma.StringWithAggregatesFilter<"ItemTag"> | string
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"ItemTag"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"ItemTag"> | Date | string
-  deletedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"ItemTag"> | Date | string | null
 }
 
 export type ItemTagCreateInput = {
@@ -260,19 +248,17 @@ export type ItemTagCreateInput = {
   value: string
   createdAt?: Date | string
   updatedAt?: Date | string
-  deletedAt?: Date | string | null
-  tenant: Prisma.TenantCreateNestedOneWithoutItemTagInput
+  organization: Prisma.OrganizationCreateNestedOneWithoutItemTagsInput
   item: Prisma.ItemCreateNestedOneWithoutTagsInput
 }
 
 export type ItemTagUncheckedCreateInput = {
   id?: string
-  tenantId: string
+  organizationId: string
   itemId: string
   value: string
   createdAt?: Date | string
   updatedAt?: Date | string
-  deletedAt?: Date | string | null
 }
 
 export type ItemTagUpdateInput = {
@@ -280,29 +266,26 @@ export type ItemTagUpdateInput = {
   value?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  tenant?: Prisma.TenantUpdateOneRequiredWithoutItemTagNestedInput
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutItemTagsNestedInput
   item?: Prisma.ItemUpdateOneRequiredWithoutTagsNestedInput
 }
 
 export type ItemTagUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  tenantId?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
   itemId?: Prisma.StringFieldUpdateOperationsInput | string
   value?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 export type ItemTagCreateManyInput = {
   id?: string
-  tenantId: string
+  organizationId: string
   itemId: string
   value: string
   createdAt?: Date | string
   updatedAt?: Date | string
-  deletedAt?: Date | string | null
 }
 
 export type ItemTagUpdateManyMutationInput = {
@@ -310,17 +293,15 @@ export type ItemTagUpdateManyMutationInput = {
   value?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 export type ItemTagUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  tenantId?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
   itemId?: Prisma.StringFieldUpdateOperationsInput | string
   value?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 export type ItemTagListRelationFilter = {
@@ -334,79 +315,76 @@ export type ItemTagOrderByRelationAggregateInput = {
 }
 
 export type ItemTagItemTagIdCompoundUniqueInput = {
-  tenantId: string
+  organizationId: string
   id: string
 }
 
 export type ItemTagCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
-  tenantId?: Prisma.SortOrder
+  organizationId?: Prisma.SortOrder
   itemId?: Prisma.SortOrder
   value?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
-  deletedAt?: Prisma.SortOrder
 }
 
 export type ItemTagMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
-  tenantId?: Prisma.SortOrder
+  organizationId?: Prisma.SortOrder
   itemId?: Prisma.SortOrder
   value?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
-  deletedAt?: Prisma.SortOrder
 }
 
 export type ItemTagMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
-  tenantId?: Prisma.SortOrder
+  organizationId?: Prisma.SortOrder
   itemId?: Prisma.SortOrder
   value?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
-  deletedAt?: Prisma.SortOrder
 }
 
-export type ItemTagCreateNestedManyWithoutTenantInput = {
-  create?: Prisma.XOR<Prisma.ItemTagCreateWithoutTenantInput, Prisma.ItemTagUncheckedCreateWithoutTenantInput> | Prisma.ItemTagCreateWithoutTenantInput[] | Prisma.ItemTagUncheckedCreateWithoutTenantInput[]
-  connectOrCreate?: Prisma.ItemTagCreateOrConnectWithoutTenantInput | Prisma.ItemTagCreateOrConnectWithoutTenantInput[]
-  createMany?: Prisma.ItemTagCreateManyTenantInputEnvelope
+export type ItemTagCreateNestedManyWithoutOrganizationInput = {
+  create?: Prisma.XOR<Prisma.ItemTagCreateWithoutOrganizationInput, Prisma.ItemTagUncheckedCreateWithoutOrganizationInput> | Prisma.ItemTagCreateWithoutOrganizationInput[] | Prisma.ItemTagUncheckedCreateWithoutOrganizationInput[]
+  connectOrCreate?: Prisma.ItemTagCreateOrConnectWithoutOrganizationInput | Prisma.ItemTagCreateOrConnectWithoutOrganizationInput[]
+  createMany?: Prisma.ItemTagCreateManyOrganizationInputEnvelope
   connect?: Prisma.ItemTagWhereUniqueInput | Prisma.ItemTagWhereUniqueInput[]
 }
 
-export type ItemTagUncheckedCreateNestedManyWithoutTenantInput = {
-  create?: Prisma.XOR<Prisma.ItemTagCreateWithoutTenantInput, Prisma.ItemTagUncheckedCreateWithoutTenantInput> | Prisma.ItemTagCreateWithoutTenantInput[] | Prisma.ItemTagUncheckedCreateWithoutTenantInput[]
-  connectOrCreate?: Prisma.ItemTagCreateOrConnectWithoutTenantInput | Prisma.ItemTagCreateOrConnectWithoutTenantInput[]
-  createMany?: Prisma.ItemTagCreateManyTenantInputEnvelope
+export type ItemTagUncheckedCreateNestedManyWithoutOrganizationInput = {
+  create?: Prisma.XOR<Prisma.ItemTagCreateWithoutOrganizationInput, Prisma.ItemTagUncheckedCreateWithoutOrganizationInput> | Prisma.ItemTagCreateWithoutOrganizationInput[] | Prisma.ItemTagUncheckedCreateWithoutOrganizationInput[]
+  connectOrCreate?: Prisma.ItemTagCreateOrConnectWithoutOrganizationInput | Prisma.ItemTagCreateOrConnectWithoutOrganizationInput[]
+  createMany?: Prisma.ItemTagCreateManyOrganizationInputEnvelope
   connect?: Prisma.ItemTagWhereUniqueInput | Prisma.ItemTagWhereUniqueInput[]
 }
 
-export type ItemTagUpdateManyWithoutTenantNestedInput = {
-  create?: Prisma.XOR<Prisma.ItemTagCreateWithoutTenantInput, Prisma.ItemTagUncheckedCreateWithoutTenantInput> | Prisma.ItemTagCreateWithoutTenantInput[] | Prisma.ItemTagUncheckedCreateWithoutTenantInput[]
-  connectOrCreate?: Prisma.ItemTagCreateOrConnectWithoutTenantInput | Prisma.ItemTagCreateOrConnectWithoutTenantInput[]
-  upsert?: Prisma.ItemTagUpsertWithWhereUniqueWithoutTenantInput | Prisma.ItemTagUpsertWithWhereUniqueWithoutTenantInput[]
-  createMany?: Prisma.ItemTagCreateManyTenantInputEnvelope
+export type ItemTagUpdateManyWithoutOrganizationNestedInput = {
+  create?: Prisma.XOR<Prisma.ItemTagCreateWithoutOrganizationInput, Prisma.ItemTagUncheckedCreateWithoutOrganizationInput> | Prisma.ItemTagCreateWithoutOrganizationInput[] | Prisma.ItemTagUncheckedCreateWithoutOrganizationInput[]
+  connectOrCreate?: Prisma.ItemTagCreateOrConnectWithoutOrganizationInput | Prisma.ItemTagCreateOrConnectWithoutOrganizationInput[]
+  upsert?: Prisma.ItemTagUpsertWithWhereUniqueWithoutOrganizationInput | Prisma.ItemTagUpsertWithWhereUniqueWithoutOrganizationInput[]
+  createMany?: Prisma.ItemTagCreateManyOrganizationInputEnvelope
   set?: Prisma.ItemTagWhereUniqueInput | Prisma.ItemTagWhereUniqueInput[]
   disconnect?: Prisma.ItemTagWhereUniqueInput | Prisma.ItemTagWhereUniqueInput[]
   delete?: Prisma.ItemTagWhereUniqueInput | Prisma.ItemTagWhereUniqueInput[]
   connect?: Prisma.ItemTagWhereUniqueInput | Prisma.ItemTagWhereUniqueInput[]
-  update?: Prisma.ItemTagUpdateWithWhereUniqueWithoutTenantInput | Prisma.ItemTagUpdateWithWhereUniqueWithoutTenantInput[]
-  updateMany?: Prisma.ItemTagUpdateManyWithWhereWithoutTenantInput | Prisma.ItemTagUpdateManyWithWhereWithoutTenantInput[]
+  update?: Prisma.ItemTagUpdateWithWhereUniqueWithoutOrganizationInput | Prisma.ItemTagUpdateWithWhereUniqueWithoutOrganizationInput[]
+  updateMany?: Prisma.ItemTagUpdateManyWithWhereWithoutOrganizationInput | Prisma.ItemTagUpdateManyWithWhereWithoutOrganizationInput[]
   deleteMany?: Prisma.ItemTagScalarWhereInput | Prisma.ItemTagScalarWhereInput[]
 }
 
-export type ItemTagUncheckedUpdateManyWithoutTenantNestedInput = {
-  create?: Prisma.XOR<Prisma.ItemTagCreateWithoutTenantInput, Prisma.ItemTagUncheckedCreateWithoutTenantInput> | Prisma.ItemTagCreateWithoutTenantInput[] | Prisma.ItemTagUncheckedCreateWithoutTenantInput[]
-  connectOrCreate?: Prisma.ItemTagCreateOrConnectWithoutTenantInput | Prisma.ItemTagCreateOrConnectWithoutTenantInput[]
-  upsert?: Prisma.ItemTagUpsertWithWhereUniqueWithoutTenantInput | Prisma.ItemTagUpsertWithWhereUniqueWithoutTenantInput[]
-  createMany?: Prisma.ItemTagCreateManyTenantInputEnvelope
+export type ItemTagUncheckedUpdateManyWithoutOrganizationNestedInput = {
+  create?: Prisma.XOR<Prisma.ItemTagCreateWithoutOrganizationInput, Prisma.ItemTagUncheckedCreateWithoutOrganizationInput> | Prisma.ItemTagCreateWithoutOrganizationInput[] | Prisma.ItemTagUncheckedCreateWithoutOrganizationInput[]
+  connectOrCreate?: Prisma.ItemTagCreateOrConnectWithoutOrganizationInput | Prisma.ItemTagCreateOrConnectWithoutOrganizationInput[]
+  upsert?: Prisma.ItemTagUpsertWithWhereUniqueWithoutOrganizationInput | Prisma.ItemTagUpsertWithWhereUniqueWithoutOrganizationInput[]
+  createMany?: Prisma.ItemTagCreateManyOrganizationInputEnvelope
   set?: Prisma.ItemTagWhereUniqueInput | Prisma.ItemTagWhereUniqueInput[]
   disconnect?: Prisma.ItemTagWhereUniqueInput | Prisma.ItemTagWhereUniqueInput[]
   delete?: Prisma.ItemTagWhereUniqueInput | Prisma.ItemTagWhereUniqueInput[]
   connect?: Prisma.ItemTagWhereUniqueInput | Prisma.ItemTagWhereUniqueInput[]
-  update?: Prisma.ItemTagUpdateWithWhereUniqueWithoutTenantInput | Prisma.ItemTagUpdateWithWhereUniqueWithoutTenantInput[]
-  updateMany?: Prisma.ItemTagUpdateManyWithWhereWithoutTenantInput | Prisma.ItemTagUpdateManyWithWhereWithoutTenantInput[]
+  update?: Prisma.ItemTagUpdateWithWhereUniqueWithoutOrganizationInput | Prisma.ItemTagUpdateWithWhereUniqueWithoutOrganizationInput[]
+  updateMany?: Prisma.ItemTagUpdateManyWithWhereWithoutOrganizationInput | Prisma.ItemTagUpdateManyWithWhereWithoutOrganizationInput[]
   deleteMany?: Prisma.ItemTagScalarWhereInput | Prisma.ItemTagScalarWhereInput[]
 }
 
@@ -452,48 +430,46 @@ export type ItemTagUncheckedUpdateManyWithoutItemNestedInput = {
   deleteMany?: Prisma.ItemTagScalarWhereInput | Prisma.ItemTagScalarWhereInput[]
 }
 
-export type ItemTagCreateWithoutTenantInput = {
+export type ItemTagCreateWithoutOrganizationInput = {
   id?: string
   value: string
   createdAt?: Date | string
   updatedAt?: Date | string
-  deletedAt?: Date | string | null
   item: Prisma.ItemCreateNestedOneWithoutTagsInput
 }
 
-export type ItemTagUncheckedCreateWithoutTenantInput = {
+export type ItemTagUncheckedCreateWithoutOrganizationInput = {
   id?: string
   itemId: string
   value: string
   createdAt?: Date | string
   updatedAt?: Date | string
-  deletedAt?: Date | string | null
 }
 
-export type ItemTagCreateOrConnectWithoutTenantInput = {
+export type ItemTagCreateOrConnectWithoutOrganizationInput = {
   where: Prisma.ItemTagWhereUniqueInput
-  create: Prisma.XOR<Prisma.ItemTagCreateWithoutTenantInput, Prisma.ItemTagUncheckedCreateWithoutTenantInput>
+  create: Prisma.XOR<Prisma.ItemTagCreateWithoutOrganizationInput, Prisma.ItemTagUncheckedCreateWithoutOrganizationInput>
 }
 
-export type ItemTagCreateManyTenantInputEnvelope = {
-  data: Prisma.ItemTagCreateManyTenantInput | Prisma.ItemTagCreateManyTenantInput[]
+export type ItemTagCreateManyOrganizationInputEnvelope = {
+  data: Prisma.ItemTagCreateManyOrganizationInput | Prisma.ItemTagCreateManyOrganizationInput[]
   skipDuplicates?: boolean
 }
 
-export type ItemTagUpsertWithWhereUniqueWithoutTenantInput = {
+export type ItemTagUpsertWithWhereUniqueWithoutOrganizationInput = {
   where: Prisma.ItemTagWhereUniqueInput
-  update: Prisma.XOR<Prisma.ItemTagUpdateWithoutTenantInput, Prisma.ItemTagUncheckedUpdateWithoutTenantInput>
-  create: Prisma.XOR<Prisma.ItemTagCreateWithoutTenantInput, Prisma.ItemTagUncheckedCreateWithoutTenantInput>
+  update: Prisma.XOR<Prisma.ItemTagUpdateWithoutOrganizationInput, Prisma.ItemTagUncheckedUpdateWithoutOrganizationInput>
+  create: Prisma.XOR<Prisma.ItemTagCreateWithoutOrganizationInput, Prisma.ItemTagUncheckedCreateWithoutOrganizationInput>
 }
 
-export type ItemTagUpdateWithWhereUniqueWithoutTenantInput = {
+export type ItemTagUpdateWithWhereUniqueWithoutOrganizationInput = {
   where: Prisma.ItemTagWhereUniqueInput
-  data: Prisma.XOR<Prisma.ItemTagUpdateWithoutTenantInput, Prisma.ItemTagUncheckedUpdateWithoutTenantInput>
+  data: Prisma.XOR<Prisma.ItemTagUpdateWithoutOrganizationInput, Prisma.ItemTagUncheckedUpdateWithoutOrganizationInput>
 }
 
-export type ItemTagUpdateManyWithWhereWithoutTenantInput = {
+export type ItemTagUpdateManyWithWhereWithoutOrganizationInput = {
   where: Prisma.ItemTagScalarWhereInput
-  data: Prisma.XOR<Prisma.ItemTagUpdateManyMutationInput, Prisma.ItemTagUncheckedUpdateManyWithoutTenantInput>
+  data: Prisma.XOR<Prisma.ItemTagUpdateManyMutationInput, Prisma.ItemTagUncheckedUpdateManyWithoutOrganizationInput>
 }
 
 export type ItemTagScalarWhereInput = {
@@ -501,12 +477,11 @@ export type ItemTagScalarWhereInput = {
   OR?: Prisma.ItemTagScalarWhereInput[]
   NOT?: Prisma.ItemTagScalarWhereInput | Prisma.ItemTagScalarWhereInput[]
   id?: Prisma.UuidFilter<"ItemTag"> | string
-  tenantId?: Prisma.UuidFilter<"ItemTag"> | string
+  organizationId?: Prisma.UuidFilter<"ItemTag"> | string
   itemId?: Prisma.UuidFilter<"ItemTag"> | string
   value?: Prisma.StringFilter<"ItemTag"> | string
   createdAt?: Prisma.DateTimeFilter<"ItemTag"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"ItemTag"> | Date | string
-  deletedAt?: Prisma.DateTimeNullableFilter<"ItemTag"> | Date | string | null
 }
 
 export type ItemTagCreateWithoutItemInput = {
@@ -514,8 +489,7 @@ export type ItemTagCreateWithoutItemInput = {
   value: string
   createdAt?: Date | string
   updatedAt?: Date | string
-  deletedAt?: Date | string | null
-  tenant: Prisma.TenantCreateNestedOneWithoutItemTagInput
+  organization: Prisma.OrganizationCreateNestedOneWithoutItemTagsInput
 }
 
 export type ItemTagUncheckedCreateWithoutItemInput = {
@@ -523,7 +497,6 @@ export type ItemTagUncheckedCreateWithoutItemInput = {
   value: string
   createdAt?: Date | string
   updatedAt?: Date | string
-  deletedAt?: Date | string | null
 }
 
 export type ItemTagCreateOrConnectWithoutItemInput = {
@@ -552,40 +525,36 @@ export type ItemTagUpdateManyWithWhereWithoutItemInput = {
   data: Prisma.XOR<Prisma.ItemTagUpdateManyMutationInput, Prisma.ItemTagUncheckedUpdateManyWithoutItemInput>
 }
 
-export type ItemTagCreateManyTenantInput = {
+export type ItemTagCreateManyOrganizationInput = {
   id?: string
   itemId: string
   value: string
   createdAt?: Date | string
   updatedAt?: Date | string
-  deletedAt?: Date | string | null
 }
 
-export type ItemTagUpdateWithoutTenantInput = {
+export type ItemTagUpdateWithoutOrganizationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   value?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   item?: Prisma.ItemUpdateOneRequiredWithoutTagsNestedInput
 }
 
-export type ItemTagUncheckedUpdateWithoutTenantInput = {
+export type ItemTagUncheckedUpdateWithoutOrganizationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   itemId?: Prisma.StringFieldUpdateOperationsInput | string
   value?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
-export type ItemTagUncheckedUpdateManyWithoutTenantInput = {
+export type ItemTagUncheckedUpdateManyWithoutOrganizationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   itemId?: Prisma.StringFieldUpdateOperationsInput | string
   value?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 export type ItemTagCreateManyItemInput = {
@@ -593,7 +562,6 @@ export type ItemTagCreateManyItemInput = {
   value: string
   createdAt?: Date | string
   updatedAt?: Date | string
-  deletedAt?: Date | string | null
 }
 
 export type ItemTagUpdateWithoutItemInput = {
@@ -601,8 +569,7 @@ export type ItemTagUpdateWithoutItemInput = {
   value?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  tenant?: Prisma.TenantUpdateOneRequiredWithoutItemTagNestedInput
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutItemTagsNestedInput
 }
 
 export type ItemTagUncheckedUpdateWithoutItemInput = {
@@ -610,7 +577,6 @@ export type ItemTagUncheckedUpdateWithoutItemInput = {
   value?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 export type ItemTagUncheckedUpdateManyWithoutItemInput = {
@@ -618,85 +584,79 @@ export type ItemTagUncheckedUpdateManyWithoutItemInput = {
   value?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 
 
 export type ItemTagSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
-  tenantId?: boolean
+  organizationId?: boolean
   itemId?: boolean
   value?: boolean
   createdAt?: boolean
   updatedAt?: boolean
-  deletedAt?: boolean
-  tenant?: boolean | Prisma.TenantDefaultArgs<ExtArgs>
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   item?: boolean | Prisma.ItemDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["itemTag"]>
 
 export type ItemTagSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
-  tenantId?: boolean
+  organizationId?: boolean
   itemId?: boolean
   value?: boolean
   createdAt?: boolean
   updatedAt?: boolean
-  deletedAt?: boolean
-  tenant?: boolean | Prisma.TenantDefaultArgs<ExtArgs>
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   item?: boolean | Prisma.ItemDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["itemTag"]>
 
 export type ItemTagSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
-  tenantId?: boolean
+  organizationId?: boolean
   itemId?: boolean
   value?: boolean
   createdAt?: boolean
   updatedAt?: boolean
-  deletedAt?: boolean
-  tenant?: boolean | Prisma.TenantDefaultArgs<ExtArgs>
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   item?: boolean | Prisma.ItemDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["itemTag"]>
 
 export type ItemTagSelectScalar = {
   id?: boolean
-  tenantId?: boolean
+  organizationId?: boolean
   itemId?: boolean
   value?: boolean
   createdAt?: boolean
   updatedAt?: boolean
-  deletedAt?: boolean
 }
 
-export type ItemTagOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "tenantId" | "itemId" | "value" | "createdAt" | "updatedAt" | "deletedAt", ExtArgs["result"]["itemTag"]>
+export type ItemTagOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "itemId" | "value" | "createdAt" | "updatedAt", ExtArgs["result"]["itemTag"]>
 export type ItemTagInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  tenant?: boolean | Prisma.TenantDefaultArgs<ExtArgs>
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   item?: boolean | Prisma.ItemDefaultArgs<ExtArgs>
 }
 export type ItemTagIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  tenant?: boolean | Prisma.TenantDefaultArgs<ExtArgs>
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   item?: boolean | Prisma.ItemDefaultArgs<ExtArgs>
 }
 export type ItemTagIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  tenant?: boolean | Prisma.TenantDefaultArgs<ExtArgs>
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   item?: boolean | Prisma.ItemDefaultArgs<ExtArgs>
 }
 
 export type $ItemTagPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "ItemTag"
   objects: {
-    tenant: Prisma.$TenantPayload<ExtArgs>
+    organization: Prisma.$OrganizationPayload<ExtArgs>
     item: Prisma.$ItemPayload<ExtArgs>
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
-    tenantId: string
+    organizationId: string
     itemId: string
     value: string
     createdAt: Date
     updatedAt: Date
-    deletedAt: Date | null
   }, ExtArgs["result"]["itemTag"]>
   composites: {}
 }
@@ -1091,7 +1051,7 @@ readonly fields: ItemTagFieldRefs;
  */
 export interface Prisma__ItemTagClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
-  tenant<T extends Prisma.TenantDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.TenantDefaultArgs<ExtArgs>>): Prisma.Prisma__TenantClient<runtime.Types.Result.GetResult<Prisma.$TenantPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  organization<T extends Prisma.OrganizationDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.OrganizationDefaultArgs<ExtArgs>>): Prisma.Prisma__OrganizationClient<runtime.Types.Result.GetResult<Prisma.$OrganizationPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   item<T extends Prisma.ItemDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ItemDefaultArgs<ExtArgs>>): Prisma.Prisma__ItemClient<runtime.Types.Result.GetResult<Prisma.$ItemPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
@@ -1123,12 +1083,11 @@ export interface Prisma__ItemTagClient<T, Null = never, ExtArgs extends runtime.
  */
 export interface ItemTagFieldRefs {
   readonly id: Prisma.FieldRef<"ItemTag", 'String'>
-  readonly tenantId: Prisma.FieldRef<"ItemTag", 'String'>
+  readonly organizationId: Prisma.FieldRef<"ItemTag", 'String'>
   readonly itemId: Prisma.FieldRef<"ItemTag", 'String'>
   readonly value: Prisma.FieldRef<"ItemTag", 'String'>
   readonly createdAt: Prisma.FieldRef<"ItemTag", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"ItemTag", 'DateTime'>
-  readonly deletedAt: Prisma.FieldRef<"ItemTag", 'DateTime'>
 }
     
 
