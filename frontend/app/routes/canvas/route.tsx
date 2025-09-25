@@ -1,5 +1,6 @@
-import React from 'react';
-import { WorkflowEditor } from './components/WorkflowEditor';
+// import React from 'react';
+// import { WorkflowEditor } from './components/WorkflowEditor';
+import { EnhancedWorkflowEditor } from "./components/EnhancedWorkflowEditor";
 
 export function loader() {
   return null;
@@ -7,5 +8,5 @@ export function loader() {
 
 // Default export for the route component
 export default function Canvas() {
-  return <WorkflowEditor />;
+  return <EnhancedWorkflowEditor />;
 }

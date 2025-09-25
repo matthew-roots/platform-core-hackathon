@@ -439,12 +439,7 @@ model FieldExtraction {
   currentVersion     FieldVersion?  @relation("CurrentFieldVersion", fields: [currentVersionId], references: [id])
   versions           FieldVersion[] @relation("FieldVersionHistory")
 
-  @@id(name: "itemTagId", [organizationId, id])
-  @@index([organizationId, itemId])
-  @@index([value])
-  @@map("item_tags")
   @@map("field_extraction")
-  @@schema("item")
   @@schema("workflow")
 }
 
@@ -757,20 +752,6 @@ enum FileCategory {
   @@schema("workflow")
 }
 
-// model Flow {
-//   id            String   @id @default(uuid(7)) @db.Uuid
-//   name          String   @db.VarChar(255)
-//   description   String?  @db.Text
-//   category      String?  @db.VarChar(255)
-//   configuration Json?
-//   isActive      Boolean  @default(true) @map("is_active")
-//   createdBy     String   @map("created_by") @db.VarChar(255)
-//   createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
-
-//   @@map("flows")
-//   @@schema("workflow")
-// }
-
 model log_sessions {
   id               String    @db.Uuid
   organization_id  String    @db.Uuid
@@ -991,6 +972,76 @@ model Checkpoint {
   @@schema("workflow")
 }
 
+model Schedule {
+  id             String  @default(uuid(7)) @db.Uuid
+  organizationId String  @map("organization_id") @db.Uuid
+  flowId         String? @map("flow_id") @db.Uuid // Foreign key to flow table (when it exists)
+  isActive       Boolean @default(true) @map("is_active")
+  temporalName   String? @map("temporal_name") @db.VarChar(255) // Name of the schedule in Temporal
+
+  // JSONB configuration stores: spec, action, policies, memo, searchAttributes
+  configuration Json @db.JsonB
+
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy String    @map("created_by") @db.Uuid
+  updatedAt DateTime? @updatedAt @map("updated_at") @db.Timestamptz(6)
+  updatedBy String?   @map("updated_by") @db.Uuid
+  deletedAt DateTime? @map("deleted_at") @db.Timestamptz(6)
+  deletedBy String?   @map("deleted_by") @db.Uuid
+
+  // Cross-schema relationship: organizationId references organization.organizations(id)
+  // Cannot use @relation due to Prisma cross-schema limitation
+  // FK constraint will be added manually in migration
+
+  // Note: flowId is kept as a simple String field for now while Flow model is being developed
+  // Will add @relation later when Flow implementation is complete
+
+  @@id(name: "scheduleId", [organizationId, id])
+  @@index([flowId])
+  @@index([isActive])
+  @@index([temporalName])
+  @@index([deletedAt])
+  @@map("schedules")
+  @@schema("workflow")
+}
+
+model Flow {
+  id             String  @unique @db.Uuid
+  organizationId String  @map("organization_id") @db.Uuid
+  projectId      String  @map("project_id") @db.Uuid
+  name           String  @db.VarChar(255)
+  description    String?
+  version        String  @db.VarChar(50)
+  status         String  @db.VarChar(50)
+  specification  Json
+  category       String? @db.VarChar(255)
+  configuration  Json?
+
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy String    @map("created_by") @db.Uuid
+  updatedAt DateTime? @map("updated_at") @db.Timestamptz(6)
+  updatedBy String?   @map("updated_by") @db.Uuid
+  deletedAt DateTime? @map("deleted_at") @db.Timestamptz(6)
+  deletedBy String?   @map("deleted_by") @db.Uuid
+
+  // Relations
+  flowExecutions FlowExecution[]
+  flowLogs       flow_logs[]
+  logMetrics     log_metrics[]
+  organization   Organization     @relation(fields: [organizationId], references: [id])
+  project        Project          @relation(fields: [organizationId, projectId], references: [organizationId, id])
+  patches        FlowPatch[]
+  locks          FlowLock[]
+  memberships    FlowMembership[]
+  runs           Run[]
+
+  @@id(name: "flowId", [organizationId, id])
+  @@unique([organizationId, name, version, deletedAt])
+  @@index([organizationId, projectId])
+  @@map("flows")
+  @@schema("workflow")
+}
+
 model FlowPatch {
   id        String   @id @default(uuid(7)) @db.Uuid
   flowId    String   @map("flow_id") @db.Uuid
@@ -1022,18 +1073,18 @@ model FlowLock {
 }
 
 model FlowMembership {
-  id        String    @id @default(uuid(7)) @db.Uuid
-  flowId    String    @map("flow_id") @db.Uuid
-  tenantId  String    @map("tenant_id") @db.Uuid
-  projectId String?   @map("project_id") @db.Uuid
-  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
-  createdBy String    @map("created_by") @db.Uuid
-  updatedAt DateTime? @updatedAt @map("updated_at") @db.Timestamptz(6)
-  updatedBy String?   @map("updated_by") @db.Uuid
-  flow      Flow      @relation(fields: [flowId], references: [id], onDelete: Cascade)
+  id             String    @id @default(uuid(7)) @db.Uuid
+  flowId         String    @map("flow_id") @db.Uuid
+  organizationId String    @map("organization_id") @db.Uuid
+  projectId      String?   @map("project_id") @db.Uuid
+  createdAt      DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy      String    @map("created_by") @db.Uuid
+  updatedAt      DateTime? @updatedAt @map("updated_at") @db.Timestamptz(6)
+  updatedBy      String?   @map("updated_by") @db.Uuid
+  flow           Flow      @relation(fields: [flowId], references: [id], onDelete: Cascade)
 
-  @@unique([flowId, tenantId, projectId])
-  @@index([tenantId, projectId])
+  @@unique([flowId, organizationId, projectId])
+  @@index([organizationId, projectId])
   @@map("flow_memberships")
   @@schema("workflow")
 }
@@ -1094,14 +1145,14 @@ model RunStatePatch {
 }
 
 model RunStateMembership {
-  id         String   @id @default(uuid(7)) @db.Uuid
-  runStateId String   @map("run_state_id") @db.Uuid
-  tenantId   String   @map("tenant_id") @db.Uuid
-  projectId  String?  @map("project_id") @db.Uuid
-  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
-  runState   RunState @relation(fields: [runStateId], references: [id], onDelete: Cascade)
+  id             String   @id @default(uuid(7)) @db.Uuid
+  runStateId     String   @map("run_state_id") @db.Uuid
+  organizationId String   @map("organization_id") @db.Uuid
+  projectId      String?  @map("project_id") @db.Uuid
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  runState       RunState @relation(fields: [runStateId], references: [id], onDelete: Cascade)
 
-  @@unique([runStateId, tenantId, projectId])
+  @@unique([runStateId, organizationId, projectId])
   @@map("run_state_memberships")
   @@schema("workflow")
 }
@@ -1167,7 +1218,7 @@ model RunStateSecrets {
 // Meta-Agent Conversation Models
 model ConversationSession {
   id                String                @id @default(uuid(7)) @db.Uuid
-  tenantId          String                @map("tenant_id") @db.Uuid
+  organizationId    String                @map("organization_id") @db.Uuid
   projectId         String?               @map("project_id") @db.Uuid
   userId            String                @map("user_id") @db.Uuid
   state             String                @db.VarChar(20) // "ACTIVE", "COMPLETED", "ABANDONED"
@@ -1183,9 +1234,9 @@ model ConversationSession {
   updatedBy         String?               @map("updated_by") @db.Uuid
   messages          ConversationMessage[]
 
-  @@index([tenantId])
+  @@index([organizationId])
   @@index([userId])
-  @@index([tenantId, userId])
+  @@index([organizationId, userId])
   @@index([state])
   @@map("conversation_sessions")
   @@schema("meta_agent")
@@ -1225,72 +1276,6 @@ model LanggraphCheckpoint {
   @@index([parentId])
   @@map("langgraph_checkpoints")
   @@schema("meta_agent")
-}
-
-model Schedule {
-  id             String  @default(uuid(7)) @db.Uuid
-  organizationId String  @map("organization_id") @db.Uuid
-  flowId         String? @map("flow_id") @db.Uuid // Foreign key to flow table (when it exists)
-  isActive       Boolean @default(true) @map("is_active")
-  temporalName   String? @map("temporal_name") @db.VarChar(255) // Name of the schedule in Temporal
-
-  // JSONB configuration stores: spec, action, policies, memo, searchAttributes
-  configuration Json @db.JsonB
-
-  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
-  createdBy String    @map("created_by") @db.Uuid
-  updatedAt DateTime? @updatedAt @map("updated_at") @db.Timestamptz(6)
-  updatedBy String?   @map("updated_by") @db.Uuid
-  deletedAt DateTime? @map("deleted_at") @db.Timestamptz(6)
-  deletedBy String?   @map("deleted_by") @db.Uuid
-
-  // Cross-schema relationship: organizationId references organization.organizations(id)
-  // Cannot use @relation due to Prisma cross-schema limitation
-  // FK constraint will be added manually in migration
-
-  // Note: flowId is kept as a simple String field for now while Flow model is being developed
-  // Will add @relation later when Flow implementation is complete
-
-  @@id(name: "scheduleId", [organizationId, id])
-  @@index([flowId])
-  @@index([isActive])
-  @@index([temporalName])
-  @@index([deletedAt])
-  @@map("schedules")
-  @@schema("workflow")
-}
-
-model Flow {
-  id             String  @db.Uuid
-  organizationId String  @map("organization_id") @db.Uuid
-  projectId      String  @map("project_id") @db.Uuid
-  name           String  @db.VarChar(255)
-  description    String?
-  version        String  @db.VarChar(50)
-  status         String  @db.VarChar(50)
-  specification  Json
-  category       String? @db.VarChar(255)
-  configuration  Json?
-
-  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
-  createdBy String    @map("created_by") @db.Uuid
-  updatedAt DateTime? @map("updated_at") @db.Timestamptz(6)
-  updatedBy String?   @map("updated_by") @db.Uuid
-  deletedAt DateTime? @map("deleted_at") @db.Timestamptz(6)
-  deletedBy String?   @map("deleted_by") @db.Uuid
-
-  // Relations
-  flowExecutions FlowExecution[]
-  flowLogs       flow_logs[]
-  logMetrics     log_metrics[]
-  organization   Organization    @relation(fields: [organizationId], references: [id])
-  project        Project         @relation(fields: [organizationId, projectId], references: [organizationId, id])
-
-  @@id(name: "flowId", [organizationId, id])
-  @@unique([organizationId, name, version, deletedAt])
-  @@index([organizationId, projectId])
-  @@map("flows")
-  @@schema("workflow")
 }
 
 enum EventSource {

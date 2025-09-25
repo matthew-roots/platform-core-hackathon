@@ -601,8 +601,6 @@ Table documents {
   stepExecutionId String
   externalId String
   type String [not null]
-  tenantId String [not null]
-  projectId String
   name String [not null]
   mimeType String
   size BigInt
@@ -707,9 +705,6 @@ Table checkpoints {
     (flowExecutionId, id) [pk]
     (flowExecutionId, sequenceNumber) [unique]
   }
-  updatedAt DateTime [not null]
-  parent langgraph_checkpoints
-  children langgraph_checkpoints [not null]
 }
 
 Table schedules {
@@ -732,7 +727,7 @@ Table schedules {
 }
 
 Table flows {
-  id String [not null]
+  id String [unique, not null]
   organizationId String [not null]
   projectId String [not null]
   name String [not null]
@@ -753,11 +748,208 @@ Table flows {
   logMetrics log_metrics [not null]
   organization organizations [not null]
   project projects [not null]
+  patches flow_patches [not null]
+  locks flow_locks [not null]
+  memberships flow_memberships [not null]
+  runs runs [not null]
 
   indexes {
     (organizationId, id) [pk]
     (organizationId, name, version, deletedAt) [unique]
   }
+}
+
+Table flow_patches {
+  id String [pk]
+  flowId String [not null]
+  version Int [not null]
+  patch Json [not null]
+  hash String [not null]
+  createdAt DateTime [default: `now()`, not null]
+  createdBy String [not null]
+  flow flows [not null]
+
+  indexes {
+    (flowId, version) [unique]
+  }
+}
+
+Table flow_locks {
+  id String [pk]
+  flowId String [not null]
+  lockedBy String [not null]
+  lockedAt DateTime [default: `now()`, not null]
+  expiresAt DateTime
+  active Boolean [not null, default: true]
+  flow flows [not null]
+}
+
+Table flow_memberships {
+  id String [pk]
+  flowId String [not null]
+  organizationId String [not null]
+  projectId String
+  createdAt DateTime [default: `now()`, not null]
+  createdBy String [not null]
+  updatedAt DateTime
+  updatedBy String
+  flow flows [not null]
+
+  indexes {
+    (flowId, organizationId, projectId) [unique]
+  }
+}
+
+Table runs {
+  id String [pk]
+  flowId String [not null]
+  flowVersion Int [not null]
+  startedAt DateTime [default: `now()`, not null]
+  endedAt DateTime
+  success Boolean
+  createdAt DateTime [default: `now()`, not null]
+  createdBy String [not null]
+  flow flows [not null]
+  runStates run_states [not null]
+  traces run_traces [not null]
+}
+
+Table run_states {
+  id String [pk]
+  runId String [not null]
+  encryptionConfigId String
+  currentVersion Int [not null, default: 1]
+  name String [not null]
+  description Json [not null]
+  isInitial Boolean [not null, default: false]
+  createdAt DateTime [default: `now()`, not null]
+  run runs [not null]
+  patches run_state_patches [not null]
+  memberships run_state_memberships [not null]
+  secrets run_state_secrets [not null]
+
+  indexes {
+    (runId, name) [unique]
+  }
+}
+
+Table run_state_patches {
+  id String [pk]
+  runStateId String [not null]
+  version Int [not null]
+  patch Json [not null]
+  hash String [not null]
+  createdAt DateTime [default: `now()`, not null]
+  runState run_states [not null]
+
+  indexes {
+    (runStateId, version) [unique]
+  }
+}
+
+Table run_state_memberships {
+  id String [pk]
+  runStateId String [not null]
+  organizationId String [not null]
+  projectId String
+  createdAt DateTime [default: `now()`, not null]
+  runState run_states [not null]
+
+  indexes {
+    (runStateId, organizationId, projectId) [unique]
+  }
+}
+
+Table run_traces {
+  id String [pk]
+  runId String [not null]
+  runStateStartId String
+  runStateEndId String
+  runStateStartVersion Int
+  startedAt DateTime [default: `now()`, not null]
+  endedAt DateTime
+  success Boolean
+  actionId String
+  sequenceNumber Int [not null]
+  runStateEndVersion Int
+  run runs [not null]
+}
+
+Table secrets {
+  id String [pk]
+  encryptionConfigId String [not null]
+  value String [not null]
+  createdAt DateTime [default: `now()`, not null]
+  encryptionConfig encryption_configs [not null]
+  runStateSecrets run_state_secrets [not null]
+}
+
+Table encryption_configs {
+  id String [pk]
+  keyVault String [not null]
+  keyName String [not null]
+  keyVersion String [not null]
+  encryptedKey String [not null]
+  createdAt DateTime [default: `now()`, not null]
+  secrets secrets [not null]
+
+  indexes {
+    (keyVault, keyName, keyVersion) [unique]
+  }
+}
+
+Table run_state_secrets {
+  runStateId String [not null]
+  secretId String [not null]
+  runState run_states [not null]
+  secret secrets [not null]
+
+  indexes {
+    (runStateId, secretId) [pk]
+  }
+}
+
+Table conversation_sessions {
+  id String [pk]
+  organizationId String [not null]
+  projectId String
+  userId String [not null]
+  state String [not null]
+  conversationStep String [not null]
+  context Json [not null]
+  extractedEntities Json [not null]
+  workflowSpec Json
+  messageCount Int [not null, default: 0]
+  lastActivity DateTime [default: `now()`, not null]
+  createdAt DateTime [default: `now()`, not null]
+  createdBy String [not null]
+  updatedAt DateTime
+  updatedBy String
+  messages conversation_messages [not null]
+}
+
+Table conversation_messages {
+  id String [pk]
+  sessionId String [not null]
+  role String [not null]
+  content String [not null]
+  metadata Json
+  timestamp DateTime [default: `now()`, not null]
+  session conversation_sessions [not null]
+}
+
+Table langgraph_checkpoints {
+  id String [pk]
+  threadId String [not null]
+  checkpoint Json [not null]
+  metadata Json [not null, default: '{}']
+  version Int [not null, default: 1]
+  hash String [not null]
+  parentId String
+  createdAt DateTime [default: `now()`, not null]
+  updatedAt DateTime [not null]
+  parent langgraph_checkpoints
+  children langgraph_checkpoints [not null]
 }
 
 Table trigger_rules {
@@ -1023,8 +1215,6 @@ Ref: flows.organizationId > organizations.id
 
 Ref: flows.(organizationId, projectId) > projects.(organizationId, id)
 
-Ref: trigger_rule_matchers.triggerRuleId > trigger_rules.id [delete: Cascade]
-
 Ref: flow_patches.flowId > flows.id [delete: Cascade]
 
 Ref: flow_locks.flowId > flows.id [delete: Cascade]
@@ -1050,3 +1240,5 @@ Ref: run_state_secrets.secretId > secrets.id [delete: Cascade]
 Ref: conversation_messages.sessionId > conversation_sessions.id [delete: Cascade]
 
 Ref: langgraph_checkpoints.parentId - langgraph_checkpoints.id
+
+Ref: trigger_rule_matchers.triggerRuleId > trigger_rules.id [delete: Cascade]

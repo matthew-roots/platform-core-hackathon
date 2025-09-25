@@ -14,6 +14,7 @@ import {
   queryClient,
   ThemeProvider,
 } from "@frontend/app-shell";
+import { GlobalStateProvider } from "./lib/state/GlobalStateProvider";
 import type { LinksFunction } from "react-router";
 import "./styles/globals.css";
 
@@ -54,7 +55,9 @@ export default function App() {
     <QueryClientProvider client={queryClient}>
       <ThemeProvider>
         <FeatureFlagProvider>
-          <Outlet />
+          <GlobalStateProvider>
+            <Outlet />
+          </GlobalStateProvider>
         </FeatureFlagProvider>
       </ThemeProvider>
       <ReactQueryDevtools initialIsOpen={false} />

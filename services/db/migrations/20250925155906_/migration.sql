@@ -1,27 +1,11 @@
 /*
   Warnings:
 
-  - A unique constraint covering the columns `[tenant_id,name,deleted_at]` on the table `flows` will be added. If there are existing duplicate values, this will fail.
-  - Added the required column `tenant_id` to the `flows` table without a default value. This is not possible if the table is not empty.
-  - Added the required column `description` to the `flows` table without a default value. This is not possible if the table is not empty.
-  - Changed the type of `created_by` on the `flows` table. No cast exists, the column would be dropped and recreated, which cannot be done if there is data, since the column is required.
+  - A unique constraint covering the columns `[id]` on the table `flows` will be added. If there are existing duplicate values, this will fail.
 
 */
 -- CreateSchema
 CREATE SCHEMA IF NOT EXISTS "meta_agent";
-
--- AlterTable
-ALTER TABLE "workflow"."flows" ADD COLUMN     "current_version" INTEGER NOT NULL DEFAULT 1,
-ADD COLUMN     "deleted_at" TIMESTAMPTZ(6),
-ADD COLUMN     "deleted_by" UUID,
-ADD COLUMN     "project_id" UUID,
-ADD COLUMN     "tenant_id" UUID NOT NULL,
-ADD COLUMN     "updated_at" TIMESTAMPTZ(6),
-ADD COLUMN     "updated_by" UUID,
-DROP COLUMN "description",
-ADD COLUMN     "description" JSONB NOT NULL,
-DROP COLUMN "created_by",
-ADD COLUMN     "created_by" UUID NOT NULL;
 
 -- CreateTable
 CREATE TABLE "workflow"."flow_patches" (
@@ -52,7 +36,7 @@ CREATE TABLE "workflow"."flow_locks" (
 CREATE TABLE "workflow"."flow_memberships" (
     "id" UUID NOT NULL,
     "flow_id" UUID NOT NULL,
-    "tenant_id" UUID NOT NULL,
+    "organization_id" UUID NOT NULL,
     "project_id" UUID,
     "created_at" TIMESTAMPTZ(6) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "created_by" UUID NOT NULL,
@@ -106,7 +90,7 @@ CREATE TABLE "workflow"."run_state_patches" (
 CREATE TABLE "workflow"."run_state_memberships" (
     "id" UUID NOT NULL,
     "run_state_id" UUID NOT NULL,
-    "tenant_id" UUID NOT NULL,
+    "organization_id" UUID NOT NULL,
     "project_id" UUID,
     "created_at" TIMESTAMPTZ(6) NOT NULL DEFAULT CURRENT_TIMESTAMP,
 
@@ -163,7 +147,7 @@ CREATE TABLE "workflow"."run_state_secrets" (
 -- CreateTable
 CREATE TABLE "meta_agent"."conversation_sessions" (
     "id" UUID NOT NULL,
-    "tenant_id" UUID NOT NULL,
+    "organization_id" UUID NOT NULL,
     "project_id" UUID,
     "user_id" UUID NOT NULL,
     "state" VARCHAR(20) NOT NULL,
@@ -218,10 +202,10 @@ CREATE UNIQUE INDEX "flow_patches_flow_id_version_key" ON "workflow"."flow_patch
 CREATE INDEX "flow_locks_flow_id_active_idx" ON "workflow"."flow_locks"("flow_id", "active");
 
 -- CreateIndex
-CREATE INDEX "flow_memberships_tenant_id_project_id_idx" ON "workflow"."flow_memberships"("tenant_id", "project_id");
+CREATE INDEX "flow_memberships_organization_id_project_id_idx" ON "workflow"."flow_memberships"("organization_id", "project_id");
 
 -- CreateIndex
-CREATE UNIQUE INDEX "flow_memberships_flow_id_tenant_id_project_id_key" ON "workflow"."flow_memberships"("flow_id", "tenant_id", "project_id");
+CREATE UNIQUE INDEX "flow_memberships_flow_id_organization_id_project_id_key" ON "workflow"."flow_memberships"("flow_id", "organization_id", "project_id");
 
 -- CreateIndex
 CREATE INDEX "runs_flow_id_started_at_idx" ON "workflow"."runs"("flow_id", "started_at");
@@ -242,7 +226,7 @@ CREATE INDEX "run_state_patches_run_state_id_version_idx" ON "workflow"."run_sta
 CREATE UNIQUE INDEX "run_state_patches_run_state_id_version_key" ON "workflow"."run_state_patches"("run_state_id", "version");
 
 -- CreateIndex
-CREATE UNIQUE INDEX "run_state_memberships_run_state_id_tenant_id_project_id_key" ON "workflow"."run_state_memberships"("run_state_id", "tenant_id", "project_id");
+CREATE UNIQUE INDEX "run_state_memberships_run_state_id_organization_id_project__key" ON "workflow"."run_state_memberships"("run_state_id", "organization_id", "project_id");
 
 -- CreateIndex
 CREATE INDEX "run_traces_run_id_sequence_number_idx" ON "workflow"."run_traces"("run_id", "sequence_number");
@@ -254,13 +238,13 @@ CREATE INDEX "run_traces_run_id_started_at_idx" ON "workflow"."run_traces"("run_
 CREATE UNIQUE INDEX "encryption_configs_key_vault_key_name_key_version_key" ON "workflow"."encryption_configs"("key_vault", "key_name", "key_version");
 
 -- CreateIndex
-CREATE INDEX "conversation_sessions_tenant_id_idx" ON "meta_agent"."conversation_sessions"("tenant_id");
+CREATE INDEX "conversation_sessions_organization_id_idx" ON "meta_agent"."conversation_sessions"("organization_id");
 
 -- CreateIndex
 CREATE INDEX "conversation_sessions_user_id_idx" ON "meta_agent"."conversation_sessions"("user_id");
 
 -- CreateIndex
-CREATE INDEX "conversation_sessions_tenant_id_user_id_idx" ON "meta_agent"."conversation_sessions"("tenant_id", "user_id");
+CREATE INDEX "conversation_sessions_organization_id_user_id_idx" ON "meta_agent"."conversation_sessions"("organization_id", "user_id");
 
 -- CreateIndex
 CREATE INDEX "conversation_sessions_state_idx" ON "meta_agent"."conversation_sessions"("state");
@@ -281,13 +265,7 @@ CREATE INDEX "langgraph_checkpoints_thread_id_created_at_idx" ON "meta_agent"."l
 CREATE INDEX "langgraph_checkpoints_parent_id_idx" ON "meta_agent"."langgraph_checkpoints"("parent_id");
 
 -- CreateIndex
-CREATE INDEX "flows_tenant_id_project_id_idx" ON "workflow"."flows"("tenant_id", "project_id");
-
--- CreateIndex
-CREATE INDEX "flows_tenant_id_idx" ON "workflow"."flows"("tenant_id");
-
--- CreateIndex
-CREATE UNIQUE INDEX "flows_tenant_id_name_deleted_at_key" ON "workflow"."flows"("tenant_id", "name", "deleted_at");
+CREATE UNIQUE INDEX "flows_id_key" ON "workflow"."flows"("id");
 
 -- AddForeignKey
 ALTER TABLE "workflow"."flow_patches" ADD CONSTRAINT "flow_patches_flow_id_fkey" FOREIGN KEY ("flow_id") REFERENCES "workflow"."flows"("id") ON DELETE CASCADE ON UPDATE CASCADE;

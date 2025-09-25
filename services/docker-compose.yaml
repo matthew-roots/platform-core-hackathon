@@ -205,6 +205,7 @@ services:
     build:
       context: ../function_apps/workflow-dispatch
       dockerfile: Dockerfile
+    platform: linux/amd64
     image: local/workflow-dispatch:latest
     container_name: workflow-dispatch
     deploy:

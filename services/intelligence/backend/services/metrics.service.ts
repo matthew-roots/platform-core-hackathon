@@ -12,7 +12,7 @@ export interface RequestMetric {
   processingTime: number;
   timestamp: number;
   sessionId?: string;
-  tenantId?: string;
+  organizationId?: string;
   userId?: string;
   error?: string;
 }

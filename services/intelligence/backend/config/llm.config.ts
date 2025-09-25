@@ -31,6 +31,7 @@ export interface LLMConfig {
     apiType?: 'azure' | 'openai';
     deploymentName?: string;
     endpoint?: string;
+    azureOpenaiApiKey?: string;
   };
   streaming: {
     enabled: boolean;
@@ -57,6 +58,7 @@ export interface LLMConfig {
 // LLM secrets (optional - will provide fallback if not available)
 const anthropicApiKey = secret("ANTHROPIC_API_KEY");
 const openaiApiKey = secret("OPENAI_API_KEY");
+const azureOpenaiApiKey = secret("AZURE_OPENAI_API_KEY");
 const openaiApiBase = secret("OPENAI_API_BASE");
 const openaiApiType = secret("OPENAI_API_TYPE");
 const openaiApiVersion = secret("OPENAI_API_VERSION");
@@ -100,6 +102,7 @@ export function getLLMConfig(): LLMConfig {
       apiType: (getSecret(openaiApiType, 'azure') as 'azure' | 'openai'),
       deploymentName: getSecret(openaiDeploymentName, 'gpt-4.1'),
       endpoint: getSecret(azureOpenaiEndpoint, 'https://rooduscoai.openai.azure.com/'),
+      azureOpenaiApiKey: getSecret(azureOpenaiApiKey, ''),
     },
     streaming: {
       enabled: process.env.LLM_STREAMING_ENABLED !== 'false',

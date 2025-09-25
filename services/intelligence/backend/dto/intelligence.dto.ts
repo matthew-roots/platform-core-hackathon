@@ -30,7 +30,7 @@ export interface ProcessContextDto {
 
 export interface ProcessRequestDto {
   session_id: string;
-  tenant_id: string;
+  organization_id: string;
   user_id: string;
   message: string;
   conversation_step: string;

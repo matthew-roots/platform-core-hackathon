@@ -56,7 +56,7 @@ export class IntelligenceStreamClient {
     // Create new WebSocket connection with message and API key in query params
     const params = new URLSearchParams({
       session_id: this.options.sessionId,
-      tenant_id: this.options.tenantId,
+      organization_id: this.options.organizationId,
       user_id: this.options.userId,
       message: content,
       conversation_step: conversationStep,
@@ -73,7 +73,7 @@ export class IntelligenceStreamClient {
     const wsProtocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
     // const wsHost = process.env.REACT_APP_WS_HOST || 'localhost:4000';
     const wsHost = 'localhost:4000';
-    const wsUrl = `${wsProtocol}//${wsHost}/intelligence/websocket/stream?${params.toString()}`;
+    const wsUrl = `${wsProtocol}//${wsHost}/intelligence/websocket/enhanced-stream?${params.toString()}`;
 
     this.ws = new WebSocket(wsUrl);
 
@@ -91,6 +91,7 @@ export class IntelligenceStreamClient {
         timestamp: new Date(),
         isStreamComplete: true,
       };
+      console.log('Sending user message to handlers:', userMessage);
       this.notifyMessageHandlers(userMessage);
     };
 
@@ -159,6 +160,7 @@ export class IntelligenceStreamClient {
         isStreamComplete: false,
       };
 
+      console.log('Sending streaming message to handlers:', { id: message.id, contentLength: message.content.length, isComplete: message.isStreamComplete });
       this.notifyMessageHandlers(message);
     }
 
@@ -174,6 +176,7 @@ export class IntelligenceStreamClient {
         isStreamComplete: true,
       };
 
+      console.log('Sending final message to handlers:', { id: finalMessage.id, contentLength: finalMessage.content.length, isComplete: finalMessage.isStreamComplete });
       this.notifyMessageHandlers(finalMessage);
 
       // Reset for next message

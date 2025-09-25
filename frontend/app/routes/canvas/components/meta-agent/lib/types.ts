@@ -54,7 +54,7 @@ export interface WorkflowSpecification {
 
 export interface IntelligenceStreamOptions {
   apiUrl?: string;
-  tenantId: string;
+  organizationId: string;
   userId: string;
   apiKey: string;
   sessionId?: string;
