@@ -116,7 +116,7 @@ async def _process_outlook_event_grid_event(
             else datetime.now(tz=UTC).isoformat(),
             "data": event.get_json(),
             "dataVersion": event.data_version or "1.0",
-            "metadataVersion": event.metadata_version or "1",
+            "metadataVersion": "1",
         }
 
         # Validate and parse as GraphMessageEvent
