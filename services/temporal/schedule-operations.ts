@@ -8,15 +8,15 @@ import { getTemporalClient } from "./client";
 import { ScheduleOverlapPolicy } from "@temporalio/client";
 import log from "encore.dev/log";
 import { secret } from "encore.dev/config";
-import type { ScheduleConfiguration } from "../schedule/dto/create-schedule.dto";
-import type { TemporalScheduleDetails } from "../schedule/dto/schedule-response.dto";
+import type { ScheduleOptions } from "./dto/schedule-options.dto";
+import type { TemporalScheduleDetails } from "./dto/schedule-details.dto";
 
 // Configuration from secrets
 const DSLWorkflowType = secret("DSLWorkflowType");
 const DSLTaskQueue = secret("DSLTaskQueue");
 
-// Re-export types from the schedule service for convenience
-export type { ScheduleConfiguration, TemporalScheduleDetails };
+// Export types for other services to use
+export type { ScheduleOptions, TemporalScheduleDetails };
 /**
  * Convert string overlap policy to Temporal enum
  */
@@ -65,7 +65,7 @@ function getDefaultWorkflowArgs(): any[] {
  */
 export async function createTemporalSchedule(
   scheduleId: string,
-  configuration: ScheduleConfiguration,
+  configuration: ScheduleOptions,
 ): Promise<void> {
   try {
     const client = await getTemporalClient();
@@ -175,7 +175,7 @@ export async function createTemporalSchedule(
  */
 export async function updateTemporalSchedule(
   scheduleId: string,
-  configuration: ScheduleConfiguration,
+  configuration: ScheduleOptions,
 ): Promise<void> {
   try {
     const client = await getTemporalClient();

@@ -9,6 +9,8 @@ The platform uses a clean separation of concerns between database operations and
 1. **Schedule Service** (`/services/schedule/`) - Database operations, business logic, REST API endpoints
 2. **Temporal Service** (`/services/temporal/`) - Temporal client management, schedule orchestration, workflow execution
 
+**Architecture**: All Temporal-related DTOs (`ScheduleOptions`, `ScheduleSpec`, `ScheduleAction`, etc.) are defined in the temporal service (`/services/temporal/dto/`) and imported by the schedule service. This ensures proper architectural boundaries where the temporal service owns all Temporal SDK-related types.
+
 ## Integration Pattern
 
 ```text
@@ -28,10 +30,12 @@ The platform uses a clean separation of concerns between database operations and
 
 ### Service Imports
 
-The schedule service imports temporal functionality:
+The schedule service imports temporal functionality and types:
 
 ```typescript
 import { TemporalScheduleService } from "../temporal/schedule-service";
+import type { ScheduleOptions } from "../temporal/dto/schedule-options.dto";
+import type { TemporalScheduleDetails } from "../temporal/dto/schedule-details.dto";
 ```
 
 ### Schedule ID Generation
@@ -261,9 +265,9 @@ const syncStatus = await fetch('/schedule/123/sync', {
 
 | Field              | Type                                      | Required | Description                                                   |
 | ------------------ | ----------------------------------------- | -------- | ------------------------------------------------------------- |
-| `spec`             | `ScheduleSpec`                            | Yes      | When to execute the schedule                                  |
-| `action`           | `ScheduleAction`                          | No       | What workflow to execute (uses defaults if omitted)           |
-| `policies`         | `SchedulePolicies`                        | No       | How the schedule behaves (overlap, catchup, failure handling) |
+| `spec`             | `ScheduleSpec` (from temporal service)   | Yes      | When to execute the schedule                                  |
+| `action`           | `ScheduleAction` (from temporal service) | No       | What workflow to execute (uses defaults if omitted)           |
+| `policies`         | `SchedulePolicies` (from temporal service) | No     | How the schedule behaves (overlap, catchup, failure handling) |
 | `memo`             | `Record<string, any>`                     | No       | User-defined metadata for business context                    |
 | `searchAttributes` | `Record<string, string\|number\|boolean>` | No       | Temporal-indexed fields for querying                          |
 
