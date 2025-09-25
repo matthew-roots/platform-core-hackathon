@@ -363,6 +363,9 @@ class DSLWorkflow:
             handle_task_input(ref, task, self.state, self.logger)
             args = resolve_task_parameters(task.with_, self.state.variables)
 
+            # flush raw_input
+            self.state.clear_raw_values()
+
             # Human-in-the-loop
             # TODO: move to own module
             if re.match(r"^(review):(\d+[.]\d+[.]\d+)", task.call):
@@ -444,8 +447,6 @@ class DSLWorkflow:
                             module_output
                         )
 
-                    # flush raw_input
-                    self.state.clear_raw_values()
                     # NOTE: Child workflow output should always be a dict
                     if module_output is None or isinstance(module_output, dict):
                         self.state.raw_output = module_output or {}
