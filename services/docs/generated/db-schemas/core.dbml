@@ -488,6 +488,7 @@ Table trigger_rules {
   id String [pk]
   organizationId String [not null]
   workflowId String [not null]
+  configurationId String
   eventSource EventSource [not null]
   eventType String
   enabled Boolean [not null, default: true]

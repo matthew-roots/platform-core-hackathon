@@ -18,6 +18,7 @@ const mapToResponseDto = (rule: any): TriggerRuleResponseDto => {
     id: rule.id,
     organizationId: rule.organizationId,
     workflowId: rule.workflowId,
+    configurationId: rule.configurationId,
     eventSource: rule.eventSource,
     eventType: rule.eventType,
     enabled: rule.enabled,
@@ -136,6 +137,7 @@ export const triggerService: TriggerService<TriggerRuleResponseDto> = {
       data: {
         organizationId,
         workflowId: data.workflowId,
+        configurationId: data.configurationId,
         eventSource: data.eventSource,
         eventType: data.eventType,
         enabled: data.enabled ?? true,
@@ -186,6 +188,10 @@ export const triggerService: TriggerService<TriggerRuleResponseDto> = {
 
     if (data.enabled !== undefined) {
       updateData.enabled = data.enabled;
+    }
+
+    if (data.configurationId !== undefined) {
+      updateData.configurationId = data.configurationId;
     }
 
     // Handle matchers update if provided
