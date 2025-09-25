@@ -139,7 +139,7 @@ export const workflowService = {
       // Transform to DTOs
       const flowExecutionDtos: FlowExecutionDto[] = flowExecutions.map((execution) => ({
         id: execution.id,
-        tenantId: execution.tenantId,
+        organizationId: execution.organizationId,
         flowId: execution.flowId,
         status: execution.status,
         input: execution.input,
@@ -199,7 +199,7 @@ export const workflowService = {
       // Transform to DTOs
       const stepExecutionDtos: StepExecutionDto[] = stepExecutions.map((execution) => ({
         id: execution.id,
-        tenantId: execution.tenantId,
+        organizationId: execution.organizationId,
         flowExecutionId: execution.flowExecutionId,
         step_name: execution.step_name,
         step_type: execution.step_type,

@@ -25,7 +25,7 @@ export type AggregateApiKeyRole = {
 
 export type ApiKeyRoleMinAggregateOutputType = {
   apiKeyId: string | null
-  tenantId: string | null
+  organizationId: string | null
   roleId: string | null
   createdAt: Date | null
   createdBy: string | null
@@ -33,7 +33,7 @@ export type ApiKeyRoleMinAggregateOutputType = {
 
 export type ApiKeyRoleMaxAggregateOutputType = {
   apiKeyId: string | null
-  tenantId: string | null
+  organizationId: string | null
   roleId: string | null
   createdAt: Date | null
   createdBy: string | null
@@ -41,7 +41,7 @@ export type ApiKeyRoleMaxAggregateOutputType = {
 
 export type ApiKeyRoleCountAggregateOutputType = {
   apiKeyId: number
-  tenantId: number
+  organizationId: number
   roleId: number
   createdAt: number
   createdBy: number
@@ -51,7 +51,7 @@ export type ApiKeyRoleCountAggregateOutputType = {
 
 export type ApiKeyRoleMinAggregateInputType = {
   apiKeyId?: true
-  tenantId?: true
+  organizationId?: true
   roleId?: true
   createdAt?: true
   createdBy?: true
@@ -59,7 +59,7 @@ export type ApiKeyRoleMinAggregateInputType = {
 
 export type ApiKeyRoleMaxAggregateInputType = {
   apiKeyId?: true
-  tenantId?: true
+  organizationId?: true
   roleId?: true
   createdAt?: true
   createdBy?: true
@@ -67,7 +67,7 @@ export type ApiKeyRoleMaxAggregateInputType = {
 
 export type ApiKeyRoleCountAggregateInputType = {
   apiKeyId?: true
-  tenantId?: true
+  organizationId?: true
   roleId?: true
   createdAt?: true
   createdBy?: true
@@ -148,7 +148,7 @@ export type ApiKeyRoleGroupByArgs<ExtArgs extends runtime.Types.Extensions.Inter
 
 export type ApiKeyRoleGroupByOutputType = {
   apiKeyId: string
-  tenantId: string
+  organizationId: string
   roleId: string
   createdAt: Date
   createdBy: string
@@ -177,41 +177,41 @@ export type ApiKeyRoleWhereInput = {
   OR?: Prisma.ApiKeyRoleWhereInput[]
   NOT?: Prisma.ApiKeyRoleWhereInput | Prisma.ApiKeyRoleWhereInput[]
   apiKeyId?: Prisma.UuidFilter<"ApiKeyRole"> | string
-  tenantId?: Prisma.UuidFilter<"ApiKeyRole"> | string
+  organizationId?: Prisma.UuidFilter<"ApiKeyRole"> | string
   roleId?: Prisma.UuidFilter<"ApiKeyRole"> | string
   createdAt?: Prisma.DateTimeFilter<"ApiKeyRole"> | Date | string
   createdBy?: Prisma.UuidFilter<"ApiKeyRole"> | string
-  role?: Prisma.XOR<Prisma.RoleScalarRelationFilter, Prisma.RoleWhereInput>
   apiKey?: Prisma.XOR<Prisma.ApiKeyScalarRelationFilter, Prisma.ApiKeyWhereInput>
+  role?: Prisma.XOR<Prisma.RoleScalarRelationFilter, Prisma.RoleWhereInput>
 }
 
 export type ApiKeyRoleOrderByWithRelationInput = {
   apiKeyId?: Prisma.SortOrder
-  tenantId?: Prisma.SortOrder
+  organizationId?: Prisma.SortOrder
   roleId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   createdBy?: Prisma.SortOrder
-  role?: Prisma.RoleOrderByWithRelationInput
   apiKey?: Prisma.ApiKeyOrderByWithRelationInput
+  role?: Prisma.RoleOrderByWithRelationInput
 }
 
 export type ApiKeyRoleWhereUniqueInput = Prisma.AtLeast<{
-  apiKeyId_tenantId_roleId?: Prisma.ApiKeyRoleApiKeyIdTenantIdRoleIdCompoundUniqueInput
+  apiKeyId_organizationId_roleId?: Prisma.ApiKeyRoleApiKeyIdOrganizationIdRoleIdCompoundUniqueInput
   AND?: Prisma.ApiKeyRoleWhereInput | Prisma.ApiKeyRoleWhereInput[]
   OR?: Prisma.ApiKeyRoleWhereInput[]
   NOT?: Prisma.ApiKeyRoleWhereInput | Prisma.ApiKeyRoleWhereInput[]
   apiKeyId?: Prisma.UuidFilter<"ApiKeyRole"> | string
-  tenantId?: Prisma.UuidFilter<"ApiKeyRole"> | string
+  organizationId?: Prisma.UuidFilter<"ApiKeyRole"> | string
   roleId?: Prisma.UuidFilter<"ApiKeyRole"> | string
   createdAt?: Prisma.DateTimeFilter<"ApiKeyRole"> | Date | string
   createdBy?: Prisma.UuidFilter<"ApiKeyRole"> | string
-  role?: Prisma.XOR<Prisma.RoleScalarRelationFilter, Prisma.RoleWhereInput>
   apiKey?: Prisma.XOR<Prisma.ApiKeyScalarRelationFilter, Prisma.ApiKeyWhereInput>
-}, "apiKeyId_tenantId_roleId">
+  role?: Prisma.XOR<Prisma.RoleScalarRelationFilter, Prisma.RoleWhereInput>
+}, "apiKeyId_organizationId_roleId">
 
 export type ApiKeyRoleOrderByWithAggregationInput = {
   apiKeyId?: Prisma.SortOrder
-  tenantId?: Prisma.SortOrder
+  organizationId?: Prisma.SortOrder
   roleId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   createdBy?: Prisma.SortOrder
@@ -225,7 +225,7 @@ export type ApiKeyRoleScalarWhereWithAggregatesInput = {
   OR?: Prisma.ApiKeyRoleScalarWhereWithAggregatesInput[]
   NOT?: Prisma.ApiKeyRoleScalarWhereWithAggregatesInput | Prisma.ApiKeyRoleScalarWhereWithAggregatesInput[]
   apiKeyId?: Prisma.UuidWithAggregatesFilter<"ApiKeyRole"> | string
-  tenantId?: Prisma.UuidWithAggregatesFilter<"ApiKeyRole"> | string
+  organizationId?: Prisma.UuidWithAggregatesFilter<"ApiKeyRole"> | string
   roleId?: Prisma.UuidWithAggregatesFilter<"ApiKeyRole"> | string
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"ApiKeyRole"> | Date | string
   createdBy?: Prisma.UuidWithAggregatesFilter<"ApiKeyRole"> | string
@@ -234,13 +234,13 @@ export type ApiKeyRoleScalarWhereWithAggregatesInput = {
 export type ApiKeyRoleCreateInput = {
   createdAt?: Date | string
   createdBy: string
-  role: Prisma.RoleCreateNestedOneWithoutApiKeyRolesInput
   apiKey: Prisma.ApiKeyCreateNestedOneWithoutRolesInput
+  role: Prisma.RoleCreateNestedOneWithoutApiKeyRolesInput
 }
 
 export type ApiKeyRoleUncheckedCreateInput = {
   apiKeyId: string
-  tenantId: string
+  organizationId: string
   roleId: string
   createdAt?: Date | string
   createdBy: string
@@ -249,13 +249,13 @@ export type ApiKeyRoleUncheckedCreateInput = {
 export type ApiKeyRoleUpdateInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdBy?: Prisma.StringFieldUpdateOperationsInput | string
-  role?: Prisma.RoleUpdateOneRequiredWithoutApiKeyRolesNestedInput
   apiKey?: Prisma.ApiKeyUpdateOneRequiredWithoutRolesNestedInput
+  role?: Prisma.RoleUpdateOneRequiredWithoutApiKeyRolesNestedInput
 }
 
 export type ApiKeyRoleUncheckedUpdateInput = {
   apiKeyId?: Prisma.StringFieldUpdateOperationsInput | string
-  tenantId?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
   roleId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdBy?: Prisma.StringFieldUpdateOperationsInput | string
@@ -263,7 +263,7 @@ export type ApiKeyRoleUncheckedUpdateInput = {
 
 export type ApiKeyRoleCreateManyInput = {
   apiKeyId: string
-  tenantId: string
+  organizationId: string
   roleId: string
   createdAt?: Date | string
   createdBy: string
@@ -276,7 +276,7 @@ export type ApiKeyRoleUpdateManyMutationInput = {
 
 export type ApiKeyRoleUncheckedUpdateManyInput = {
   apiKeyId?: Prisma.StringFieldUpdateOperationsInput | string
-  tenantId?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
   roleId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdBy?: Prisma.StringFieldUpdateOperationsInput | string
@@ -292,15 +292,15 @@ export type ApiKeyRoleOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
 }
 
-export type ApiKeyRoleApiKeyIdTenantIdRoleIdCompoundUniqueInput = {
+export type ApiKeyRoleApiKeyIdOrganizationIdRoleIdCompoundUniqueInput = {
   apiKeyId: string
-  tenantId: string
+  organizationId: string
   roleId: string
 }
 
 export type ApiKeyRoleCountOrderByAggregateInput = {
   apiKeyId?: Prisma.SortOrder
-  tenantId?: Prisma.SortOrder
+  organizationId?: Prisma.SortOrder
   roleId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   createdBy?: Prisma.SortOrder
@@ -308,7 +308,7 @@ export type ApiKeyRoleCountOrderByAggregateInput = {
 
 export type ApiKeyRoleMaxOrderByAggregateInput = {
   apiKeyId?: Prisma.SortOrder
-  tenantId?: Prisma.SortOrder
+  organizationId?: Prisma.SortOrder
   roleId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   createdBy?: Prisma.SortOrder
@@ -316,7 +316,7 @@ export type ApiKeyRoleMaxOrderByAggregateInput = {
 
 export type ApiKeyRoleMinOrderByAggregateInput = {
   apiKeyId?: Prisma.SortOrder
-  tenantId?: Prisma.SortOrder
+  organizationId?: Prisma.SortOrder
   roleId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   createdBy?: Prisma.SortOrder
@@ -449,7 +449,7 @@ export type ApiKeyRoleScalarWhereInput = {
   OR?: Prisma.ApiKeyRoleScalarWhereInput[]
   NOT?: Prisma.ApiKeyRoleScalarWhereInput | Prisma.ApiKeyRoleScalarWhereInput[]
   apiKeyId?: Prisma.UuidFilter<"ApiKeyRole"> | string
-  tenantId?: Prisma.UuidFilter<"ApiKeyRole"> | string
+  organizationId?: Prisma.UuidFilter<"ApiKeyRole"> | string
   roleId?: Prisma.UuidFilter<"ApiKeyRole"> | string
   createdAt?: Prisma.DateTimeFilter<"ApiKeyRole"> | Date | string
   createdBy?: Prisma.UuidFilter<"ApiKeyRole"> | string
@@ -463,7 +463,7 @@ export type ApiKeyRoleCreateWithoutRoleInput = {
 
 export type ApiKeyRoleUncheckedCreateWithoutRoleInput = {
   apiKeyId: string
-  tenantId: string
+  organizationId: string
   createdAt?: Date | string
   createdBy: string
 }
@@ -520,7 +520,7 @@ export type ApiKeyRoleUncheckedUpdateManyWithoutApiKeyInput = {
 
 export type ApiKeyRoleCreateManyRoleInput = {
   apiKeyId: string
-  tenantId: string
+  organizationId: string
   createdAt?: Date | string
   createdBy: string
 }
@@ -533,14 +533,14 @@ export type ApiKeyRoleUpdateWithoutRoleInput = {
 
 export type ApiKeyRoleUncheckedUpdateWithoutRoleInput = {
   apiKeyId?: Prisma.StringFieldUpdateOperationsInput | string
-  tenantId?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdBy?: Prisma.StringFieldUpdateOperationsInput | string
 }
 
 export type ApiKeyRoleUncheckedUpdateManyWithoutRoleInput = {
   apiKeyId?: Prisma.StringFieldUpdateOperationsInput | string
-  tenantId?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdBy?: Prisma.StringFieldUpdateOperationsInput | string
 }
@@ -549,65 +549,65 @@ export type ApiKeyRoleUncheckedUpdateManyWithoutRoleInput = {
 
 export type ApiKeyRoleSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   apiKeyId?: boolean
-  tenantId?: boolean
+  organizationId?: boolean
   roleId?: boolean
   createdAt?: boolean
   createdBy?: boolean
-  role?: boolean | Prisma.RoleDefaultArgs<ExtArgs>
   apiKey?: boolean | Prisma.ApiKeyDefaultArgs<ExtArgs>
+  role?: boolean | Prisma.RoleDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["apiKeyRole"]>
 
 export type ApiKeyRoleSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   apiKeyId?: boolean
-  tenantId?: boolean
+  organizationId?: boolean
   roleId?: boolean
   createdAt?: boolean
   createdBy?: boolean
-  role?: boolean | Prisma.RoleDefaultArgs<ExtArgs>
   apiKey?: boolean | Prisma.ApiKeyDefaultArgs<ExtArgs>
+  role?: boolean | Prisma.RoleDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["apiKeyRole"]>
 
 export type ApiKeyRoleSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   apiKeyId?: boolean
-  tenantId?: boolean
+  organizationId?: boolean
   roleId?: boolean
   createdAt?: boolean
   createdBy?: boolean
-  role?: boolean | Prisma.RoleDefaultArgs<ExtArgs>
   apiKey?: boolean | Prisma.ApiKeyDefaultArgs<ExtArgs>
+  role?: boolean | Prisma.RoleDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["apiKeyRole"]>
 
 export type ApiKeyRoleSelectScalar = {
   apiKeyId?: boolean
-  tenantId?: boolean
+  organizationId?: boolean
   roleId?: boolean
   createdAt?: boolean
   createdBy?: boolean
 }
 
-export type ApiKeyRoleOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"apiKeyId" | "tenantId" | "roleId" | "createdAt" | "createdBy", ExtArgs["result"]["apiKeyRole"]>
+export type ApiKeyRoleOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"apiKeyId" | "organizationId" | "roleId" | "createdAt" | "createdBy", ExtArgs["result"]["apiKeyRole"]>
 export type ApiKeyRoleInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  role?: boolean | Prisma.RoleDefaultArgs<ExtArgs>
   apiKey?: boolean | Prisma.ApiKeyDefaultArgs<ExtArgs>
+  role?: boolean | Prisma.RoleDefaultArgs<ExtArgs>
 }
 export type ApiKeyRoleIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  role?: boolean | Prisma.RoleDefaultArgs<ExtArgs>
   apiKey?: boolean | Prisma.ApiKeyDefaultArgs<ExtArgs>
+  role?: boolean | Prisma.RoleDefaultArgs<ExtArgs>
 }
 export type ApiKeyRoleIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  role?: boolean | Prisma.RoleDefaultArgs<ExtArgs>
   apiKey?: boolean | Prisma.ApiKeyDefaultArgs<ExtArgs>
+  role?: boolean | Prisma.RoleDefaultArgs<ExtArgs>
 }
 
 export type $ApiKeyRolePayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "ApiKeyRole"
   objects: {
-    role: Prisma.$RolePayload<ExtArgs>
     apiKey: Prisma.$ApiKeyPayload<ExtArgs>
+    role: Prisma.$RolePayload<ExtArgs>
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     apiKeyId: string
-    tenantId: string
+    organizationId: string
     roleId: string
     createdAt: Date
     createdBy: string
@@ -1005,8 +1005,8 @@ readonly fields: ApiKeyRoleFieldRefs;
  */
 export interface Prisma__ApiKeyRoleClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
-  role<T extends Prisma.RoleDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.RoleDefaultArgs<ExtArgs>>): Prisma.Prisma__RoleClient<runtime.Types.Result.GetResult<Prisma.$RolePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   apiKey<T extends Prisma.ApiKeyDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ApiKeyDefaultArgs<ExtArgs>>): Prisma.Prisma__ApiKeyClient<runtime.Types.Result.GetResult<Prisma.$ApiKeyPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  role<T extends Prisma.RoleDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.RoleDefaultArgs<ExtArgs>>): Prisma.Prisma__RoleClient<runtime.Types.Result.GetResult<Prisma.$RolePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1037,7 +1037,7 @@ export interface Prisma__ApiKeyRoleClient<T, Null = never, ExtArgs extends runti
  */
 export interface ApiKeyRoleFieldRefs {
   readonly apiKeyId: Prisma.FieldRef<"ApiKeyRole", 'String'>
-  readonly tenantId: Prisma.FieldRef<"ApiKeyRole", 'String'>
+  readonly organizationId: Prisma.FieldRef<"ApiKeyRole", 'String'>
   readonly roleId: Prisma.FieldRef<"ApiKeyRole", 'String'>
   readonly createdAt: Prisma.FieldRef<"ApiKeyRole", 'DateTime'>
   readonly createdBy: Prisma.FieldRef<"ApiKeyRole", 'String'>

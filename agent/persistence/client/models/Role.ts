@@ -25,7 +25,7 @@ export type AggregateRole = {
 
 export type RoleMinAggregateOutputType = {
   id: string | null
-  tenantId: string | null
+  organizationId: string | null
   name: string | null
   createdAt: Date | null
   createdBy: string | null
@@ -37,7 +37,7 @@ export type RoleMinAggregateOutputType = {
 
 export type RoleMaxAggregateOutputType = {
   id: string | null
-  tenantId: string | null
+  organizationId: string | null
   name: string | null
   createdAt: Date | null
   createdBy: string | null
@@ -49,7 +49,7 @@ export type RoleMaxAggregateOutputType = {
 
 export type RoleCountAggregateOutputType = {
   id: number
-  tenantId: number
+  organizationId: number
   name: number
   createdAt: number
   createdBy: number
@@ -63,7 +63,7 @@ export type RoleCountAggregateOutputType = {
 
 export type RoleMinAggregateInputType = {
   id?: true
-  tenantId?: true
+  organizationId?: true
   name?: true
   createdAt?: true
   createdBy?: true
@@ -75,7 +75,7 @@ export type RoleMinAggregateInputType = {
 
 export type RoleMaxAggregateInputType = {
   id?: true
-  tenantId?: true
+  organizationId?: true
   name?: true
   createdAt?: true
   createdBy?: true
@@ -87,7 +87,7 @@ export type RoleMaxAggregateInputType = {
 
 export type RoleCountAggregateInputType = {
   id?: true
-  tenantId?: true
+  organizationId?: true
   name?: true
   createdAt?: true
   createdBy?: true
@@ -172,7 +172,7 @@ export type RoleGroupByArgs<ExtArgs extends runtime.Types.Extensions.InternalArg
 
 export type RoleGroupByOutputType = {
   id: string
-  tenantId: string | null
+  organizationId: string | null
   name: string
   createdAt: Date
   createdBy: string
@@ -205,7 +205,7 @@ export type RoleWhereInput = {
   OR?: Prisma.RoleWhereInput[]
   NOT?: Prisma.RoleWhereInput | Prisma.RoleWhereInput[]
   id?: Prisma.UuidFilter<"Role"> | string
-  tenantId?: Prisma.UuidNullableFilter<"Role"> | string | null
+  organizationId?: Prisma.UuidNullableFilter<"Role"> | string | null
   name?: Prisma.StringFilter<"Role"> | string
   createdAt?: Prisma.DateTimeFilter<"Role"> | Date | string
   createdBy?: Prisma.UuidFilter<"Role"> | string
@@ -213,14 +213,14 @@ export type RoleWhereInput = {
   updatedBy?: Prisma.UuidNullableFilter<"Role"> | string | null
   deletedAt?: Prisma.DateTimeNullableFilter<"Role"> | Date | string | null
   deletedBy?: Prisma.UuidNullableFilter<"Role"> | string | null
-  apiKeyRoles?: Prisma.ApiKeyRoleListRelationFilter
   permissions?: Prisma.RolePermissionsListRelationFilter
-  userRoles?: Prisma.UserTenantRoleListRelationFilter
+  userRoles?: Prisma.UserOrganizationRoleListRelationFilter
+  apiKeyRoles?: Prisma.ApiKeyRoleListRelationFilter
 }
 
 export type RoleOrderByWithRelationInput = {
   id?: Prisma.SortOrder
-  tenantId?: Prisma.SortOrderInput | Prisma.SortOrder
+  organizationId?: Prisma.SortOrderInput | Prisma.SortOrder
   name?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   createdBy?: Prisma.SortOrder
@@ -228,9 +228,9 @@ export type RoleOrderByWithRelationInput = {
   updatedBy?: Prisma.SortOrderInput | Prisma.SortOrder
   deletedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   deletedBy?: Prisma.SortOrderInput | Prisma.SortOrder
-  apiKeyRoles?: Prisma.ApiKeyRoleOrderByRelationAggregateInput
   permissions?: Prisma.RolePermissionsOrderByRelationAggregateInput
-  userRoles?: Prisma.UserTenantRoleOrderByRelationAggregateInput
+  userRoles?: Prisma.UserOrganizationRoleOrderByRelationAggregateInput
+  apiKeyRoles?: Prisma.ApiKeyRoleOrderByRelationAggregateInput
 }
 
 export type RoleWhereUniqueInput = Prisma.AtLeast<{
@@ -239,7 +239,7 @@ export type RoleWhereUniqueInput = Prisma.AtLeast<{
   AND?: Prisma.RoleWhereInput | Prisma.RoleWhereInput[]
   OR?: Prisma.RoleWhereInput[]
   NOT?: Prisma.RoleWhereInput | Prisma.RoleWhereInput[]
-  tenantId?: Prisma.UuidNullableFilter<"Role"> | string | null
+  organizationId?: Prisma.UuidNullableFilter<"Role"> | string | null
   name?: Prisma.StringFilter<"Role"> | string
   createdAt?: Prisma.DateTimeFilter<"Role"> | Date | string
   createdBy?: Prisma.UuidFilter<"Role"> | string
@@ -247,14 +247,14 @@ export type RoleWhereUniqueInput = Prisma.AtLeast<{
   updatedBy?: Prisma.UuidNullableFilter<"Role"> | string | null
   deletedAt?: Prisma.DateTimeNullableFilter<"Role"> | Date | string | null
   deletedBy?: Prisma.UuidNullableFilter<"Role"> | string | null
-  apiKeyRoles?: Prisma.ApiKeyRoleListRelationFilter
   permissions?: Prisma.RolePermissionsListRelationFilter
-  userRoles?: Prisma.UserTenantRoleListRelationFilter
+  userRoles?: Prisma.UserOrganizationRoleListRelationFilter
+  apiKeyRoles?: Prisma.ApiKeyRoleListRelationFilter
 }, "id" | "roleId">
 
 export type RoleOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
-  tenantId?: Prisma.SortOrderInput | Prisma.SortOrder
+  organizationId?: Prisma.SortOrderInput | Prisma.SortOrder
   name?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   createdBy?: Prisma.SortOrder
@@ -272,7 +272,7 @@ export type RoleScalarWhereWithAggregatesInput = {
   OR?: Prisma.RoleScalarWhereWithAggregatesInput[]
   NOT?: Prisma.RoleScalarWhereWithAggregatesInput | Prisma.RoleScalarWhereWithAggregatesInput[]
   id?: Prisma.UuidWithAggregatesFilter<"Role"> | string
-  tenantId?: Prisma.UuidNullableWithAggregatesFilter<"Role"> | string | null
+  organizationId?: Prisma.UuidNullableWithAggregatesFilter<"Role"> | string | null
   name?: Prisma.StringWithAggregatesFilter<"Role"> | string
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Role"> | Date | string
   createdBy?: Prisma.UuidWithAggregatesFilter<"Role"> | string
@@ -284,7 +284,7 @@ export type RoleScalarWhereWithAggregatesInput = {
 
 export type RoleCreateInput = {
   id?: string
-  tenantId?: string | null
+  organizationId?: string | null
   name: string
   createdAt?: Date | string
   createdBy: string
@@ -292,14 +292,14 @@ export type RoleCreateInput = {
   updatedBy?: string | null
   deletedAt?: Date | string | null
   deletedBy?: string | null
-  apiKeyRoles?: Prisma.ApiKeyRoleCreateNestedManyWithoutRoleInput
   permissions?: Prisma.RolePermissionsCreateNestedManyWithoutRoleInput
-  userRoles?: Prisma.UserTenantRoleCreateNestedManyWithoutRoleInput
+  userRoles?: Prisma.UserOrganizationRoleCreateNestedManyWithoutRoleInput
+  apiKeyRoles?: Prisma.ApiKeyRoleCreateNestedManyWithoutRoleInput
 }
 
 export type RoleUncheckedCreateInput = {
   id?: string
-  tenantId?: string | null
+  organizationId?: string | null
   name: string
   createdAt?: Date | string
   createdBy: string
@@ -307,14 +307,14 @@ export type RoleUncheckedCreateInput = {
   updatedBy?: string | null
   deletedAt?: Date | string | null
   deletedBy?: string | null
-  apiKeyRoles?: Prisma.ApiKeyRoleUncheckedCreateNestedManyWithoutRoleInput
   permissions?: Prisma.RolePermissionsUncheckedCreateNestedManyWithoutRoleInput
-  userRoles?: Prisma.UserTenantRoleUncheckedCreateNestedManyWithoutRoleInput
+  userRoles?: Prisma.UserOrganizationRoleUncheckedCreateNestedManyWithoutRoleInput
+  apiKeyRoles?: Prisma.ApiKeyRoleUncheckedCreateNestedManyWithoutRoleInput
 }
 
 export type RoleUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  tenantId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  organizationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdBy?: Prisma.StringFieldUpdateOperationsInput | string
@@ -322,14 +322,14 @@ export type RoleUpdateInput = {
   updatedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   deletedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  apiKeyRoles?: Prisma.ApiKeyRoleUpdateManyWithoutRoleNestedInput
   permissions?: Prisma.RolePermissionsUpdateManyWithoutRoleNestedInput
-  userRoles?: Prisma.UserTenantRoleUpdateManyWithoutRoleNestedInput
+  userRoles?: Prisma.UserOrganizationRoleUpdateManyWithoutRoleNestedInput
+  apiKeyRoles?: Prisma.ApiKeyRoleUpdateManyWithoutRoleNestedInput
 }
 
 export type RoleUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  tenantId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  organizationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdBy?: Prisma.StringFieldUpdateOperationsInput | string
@@ -337,14 +337,14 @@ export type RoleUncheckedUpdateInput = {
   updatedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   deletedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  apiKeyRoles?: Prisma.ApiKeyRoleUncheckedUpdateManyWithoutRoleNestedInput
   permissions?: Prisma.RolePermissionsUncheckedUpdateManyWithoutRoleNestedInput
-  userRoles?: Prisma.UserTenantRoleUncheckedUpdateManyWithoutRoleNestedInput
+  userRoles?: Prisma.UserOrganizationRoleUncheckedUpdateManyWithoutRoleNestedInput
+  apiKeyRoles?: Prisma.ApiKeyRoleUncheckedUpdateManyWithoutRoleNestedInput
 }
 
 export type RoleCreateManyInput = {
   id?: string
-  tenantId?: string | null
+  organizationId?: string | null
   name: string
   createdAt?: Date | string
   createdBy: string
@@ -356,7 +356,7 @@ export type RoleCreateManyInput = {
 
 export type RoleUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  tenantId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  organizationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdBy?: Prisma.StringFieldUpdateOperationsInput | string
@@ -368,7 +368,7 @@ export type RoleUpdateManyMutationInput = {
 
 export type RoleUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  tenantId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  organizationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdBy?: Prisma.StringFieldUpdateOperationsInput | string
@@ -384,13 +384,13 @@ export type RoleScalarRelationFilter = {
 }
 
 export type RoleRoleIdCompoundUniqueInput = {
-  tenantId: string
+  organizationId: string
   id: string
 }
 
 export type RoleCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
-  tenantId?: Prisma.SortOrder
+  organizationId?: Prisma.SortOrder
   name?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   createdBy?: Prisma.SortOrder
@@ -402,7 +402,7 @@ export type RoleCountOrderByAggregateInput = {
 
 export type RoleMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
-  tenantId?: Prisma.SortOrder
+  organizationId?: Prisma.SortOrder
   name?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   createdBy?: Prisma.SortOrder
@@ -414,7 +414,7 @@ export type RoleMaxOrderByAggregateInput = {
 
 export type RoleMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
-  tenantId?: Prisma.SortOrder
+  organizationId?: Prisma.SortOrder
   name?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   createdBy?: Prisma.SortOrder
@@ -468,7 +468,7 @@ export type RoleUpdateOneRequiredWithoutUserRolesNestedInput = {
 
 export type RoleCreateWithoutApiKeyRolesInput = {
   id?: string
-  tenantId?: string | null
+  organizationId?: string | null
   name: string
   createdAt?: Date | string
   createdBy: string
@@ -477,12 +477,12 @@ export type RoleCreateWithoutApiKeyRolesInput = {
   deletedAt?: Date | string | null
   deletedBy?: string | null
   permissions?: Prisma.RolePermissionsCreateNestedManyWithoutRoleInput
-  userRoles?: Prisma.UserTenantRoleCreateNestedManyWithoutRoleInput
+  userRoles?: Prisma.UserOrganizationRoleCreateNestedManyWithoutRoleInput
 }
 
 export type RoleUncheckedCreateWithoutApiKeyRolesInput = {
   id?: string
-  tenantId?: string | null
+  organizationId?: string | null
   name: string
   createdAt?: Date | string
   createdBy: string
@@ -491,7 +491,7 @@ export type RoleUncheckedCreateWithoutApiKeyRolesInput = {
   deletedAt?: Date | string | null
   deletedBy?: string | null
   permissions?: Prisma.RolePermissionsUncheckedCreateNestedManyWithoutRoleInput
-  userRoles?: Prisma.UserTenantRoleUncheckedCreateNestedManyWithoutRoleInput
+  userRoles?: Prisma.UserOrganizationRoleUncheckedCreateNestedManyWithoutRoleInput
 }
 
 export type RoleCreateOrConnectWithoutApiKeyRolesInput = {
@@ -512,7 +512,7 @@ export type RoleUpdateToOneWithWhereWithoutApiKeyRolesInput = {
 
 export type RoleUpdateWithoutApiKeyRolesInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  tenantId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  organizationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdBy?: Prisma.StringFieldUpdateOperationsInput | string
@@ -521,12 +521,12 @@ export type RoleUpdateWithoutApiKeyRolesInput = {
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   deletedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   permissions?: Prisma.RolePermissionsUpdateManyWithoutRoleNestedInput
-  userRoles?: Prisma.UserTenantRoleUpdateManyWithoutRoleNestedInput
+  userRoles?: Prisma.UserOrganizationRoleUpdateManyWithoutRoleNestedInput
 }
 
 export type RoleUncheckedUpdateWithoutApiKeyRolesInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  tenantId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  organizationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdBy?: Prisma.StringFieldUpdateOperationsInput | string
@@ -535,12 +535,12 @@ export type RoleUncheckedUpdateWithoutApiKeyRolesInput = {
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   deletedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   permissions?: Prisma.RolePermissionsUncheckedUpdateManyWithoutRoleNestedInput
-  userRoles?: Prisma.UserTenantRoleUncheckedUpdateManyWithoutRoleNestedInput
+  userRoles?: Prisma.UserOrganizationRoleUncheckedUpdateManyWithoutRoleNestedInput
 }
 
 export type RoleCreateWithoutPermissionsInput = {
   id?: string
-  tenantId?: string | null
+  organizationId?: string | null
   name: string
   createdAt?: Date | string
   createdBy: string
@@ -548,13 +548,13 @@ export type RoleCreateWithoutPermissionsInput = {
   updatedBy?: string | null
   deletedAt?: Date | string | null
   deletedBy?: string | null
+  userRoles?: Prisma.UserOrganizationRoleCreateNestedManyWithoutRoleInput
   apiKeyRoles?: Prisma.ApiKeyRoleCreateNestedManyWithoutRoleInput
-  userRoles?: Prisma.UserTenantRoleCreateNestedManyWithoutRoleInput
 }
 
 export type RoleUncheckedCreateWithoutPermissionsInput = {
   id?: string
-  tenantId?: string | null
+  organizationId?: string | null
   name: string
   createdAt?: Date | string
   createdBy: string
@@ -562,8 +562,8 @@ export type RoleUncheckedCreateWithoutPermissionsInput = {
   updatedBy?: string | null
   deletedAt?: Date | string | null
   deletedBy?: string | null
+  userRoles?: Prisma.UserOrganizationRoleUncheckedCreateNestedManyWithoutRoleInput
   apiKeyRoles?: Prisma.ApiKeyRoleUncheckedCreateNestedManyWithoutRoleInput
-  userRoles?: Prisma.UserTenantRoleUncheckedCreateNestedManyWithoutRoleInput
 }
 
 export type RoleCreateOrConnectWithoutPermissionsInput = {
@@ -584,7 +584,7 @@ export type RoleUpdateToOneWithWhereWithoutPermissionsInput = {
 
 export type RoleUpdateWithoutPermissionsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  tenantId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  organizationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdBy?: Prisma.StringFieldUpdateOperationsInput | string
@@ -592,13 +592,13 @@ export type RoleUpdateWithoutPermissionsInput = {
   updatedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   deletedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  userRoles?: Prisma.UserOrganizationRoleUpdateManyWithoutRoleNestedInput
   apiKeyRoles?: Prisma.ApiKeyRoleUpdateManyWithoutRoleNestedInput
-  userRoles?: Prisma.UserTenantRoleUpdateManyWithoutRoleNestedInput
 }
 
 export type RoleUncheckedUpdateWithoutPermissionsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  tenantId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  organizationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdBy?: Prisma.StringFieldUpdateOperationsInput | string
@@ -606,13 +606,13 @@ export type RoleUncheckedUpdateWithoutPermissionsInput = {
   updatedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   deletedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  userRoles?: Prisma.UserOrganizationRoleUncheckedUpdateManyWithoutRoleNestedInput
   apiKeyRoles?: Prisma.ApiKeyRoleUncheckedUpdateManyWithoutRoleNestedInput
-  userRoles?: Prisma.UserTenantRoleUncheckedUpdateManyWithoutRoleNestedInput
 }
 
 export type RoleCreateWithoutUserRolesInput = {
   id?: string
-  tenantId?: string | null
+  organizationId?: string | null
   name: string
   createdAt?: Date | string
   createdBy: string
@@ -620,13 +620,13 @@ export type RoleCreateWithoutUserRolesInput = {
   updatedBy?: string | null
   deletedAt?: Date | string | null
   deletedBy?: string | null
-  apiKeyRoles?: Prisma.ApiKeyRoleCreateNestedManyWithoutRoleInput
   permissions?: Prisma.RolePermissionsCreateNestedManyWithoutRoleInput
+  apiKeyRoles?: Prisma.ApiKeyRoleCreateNestedManyWithoutRoleInput
 }
 
 export type RoleUncheckedCreateWithoutUserRolesInput = {
   id?: string
-  tenantId?: string | null
+  organizationId?: string | null
   name: string
   createdAt?: Date | string
   createdBy: string
@@ -634,8 +634,8 @@ export type RoleUncheckedCreateWithoutUserRolesInput = {
   updatedBy?: string | null
   deletedAt?: Date | string | null
   deletedBy?: string | null
-  apiKeyRoles?: Prisma.ApiKeyRoleUncheckedCreateNestedManyWithoutRoleInput
   permissions?: Prisma.RolePermissionsUncheckedCreateNestedManyWithoutRoleInput
+  apiKeyRoles?: Prisma.ApiKeyRoleUncheckedCreateNestedManyWithoutRoleInput
 }
 
 export type RoleCreateOrConnectWithoutUserRolesInput = {
@@ -656,7 +656,7 @@ export type RoleUpdateToOneWithWhereWithoutUserRolesInput = {
 
 export type RoleUpdateWithoutUserRolesInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  tenantId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  organizationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdBy?: Prisma.StringFieldUpdateOperationsInput | string
@@ -664,13 +664,13 @@ export type RoleUpdateWithoutUserRolesInput = {
   updatedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   deletedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  apiKeyRoles?: Prisma.ApiKeyRoleUpdateManyWithoutRoleNestedInput
   permissions?: Prisma.RolePermissionsUpdateManyWithoutRoleNestedInput
+  apiKeyRoles?: Prisma.ApiKeyRoleUpdateManyWithoutRoleNestedInput
 }
 
 export type RoleUncheckedUpdateWithoutUserRolesInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  tenantId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  organizationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdBy?: Prisma.StringFieldUpdateOperationsInput | string
@@ -678,8 +678,8 @@ export type RoleUncheckedUpdateWithoutUserRolesInput = {
   updatedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   deletedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  apiKeyRoles?: Prisma.ApiKeyRoleUncheckedUpdateManyWithoutRoleNestedInput
   permissions?: Prisma.RolePermissionsUncheckedUpdateManyWithoutRoleNestedInput
+  apiKeyRoles?: Prisma.ApiKeyRoleUncheckedUpdateManyWithoutRoleNestedInput
 }
 
 
@@ -688,15 +688,15 @@ export type RoleUncheckedUpdateWithoutUserRolesInput = {
  */
 
 export type RoleCountOutputType = {
-  apiKeyRoles: number
   permissions: number
   userRoles: number
+  apiKeyRoles: number
 }
 
 export type RoleCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  apiKeyRoles?: boolean | RoleCountOutputTypeCountApiKeyRolesArgs
   permissions?: boolean | RoleCountOutputTypeCountPermissionsArgs
   userRoles?: boolean | RoleCountOutputTypeCountUserRolesArgs
+  apiKeyRoles?: boolean | RoleCountOutputTypeCountApiKeyRolesArgs
 }
 
 /**
@@ -712,13 +712,6 @@ export type RoleCountOutputTypeDefaultArgs<ExtArgs extends runtime.Types.Extensi
 /**
  * RoleCountOutputType without action
  */
-export type RoleCountOutputTypeCountApiKeyRolesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  where?: Prisma.ApiKeyRoleWhereInput
-}
-
-/**
- * RoleCountOutputType without action
- */
 export type RoleCountOutputTypeCountPermissionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.RolePermissionsWhereInput
 }
@@ -727,13 +720,20 @@ export type RoleCountOutputTypeCountPermissionsArgs<ExtArgs extends runtime.Type
  * RoleCountOutputType without action
  */
 export type RoleCountOutputTypeCountUserRolesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  where?: Prisma.UserTenantRoleWhereInput
+  where?: Prisma.UserOrganizationRoleWhereInput
+}
+
+/**
+ * RoleCountOutputType without action
+ */
+export type RoleCountOutputTypeCountApiKeyRolesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ApiKeyRoleWhereInput
 }
 
 
 export type RoleSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
-  tenantId?: boolean
+  organizationId?: boolean
   name?: boolean
   createdAt?: boolean
   createdBy?: boolean
@@ -741,15 +741,15 @@ export type RoleSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   updatedBy?: boolean
   deletedAt?: boolean
   deletedBy?: boolean
-  apiKeyRoles?: boolean | Prisma.Role$apiKeyRolesArgs<ExtArgs>
   permissions?: boolean | Prisma.Role$permissionsArgs<ExtArgs>
   userRoles?: boolean | Prisma.Role$userRolesArgs<ExtArgs>
+  apiKeyRoles?: boolean | Prisma.Role$apiKeyRolesArgs<ExtArgs>
   _count?: boolean | Prisma.RoleCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["role"]>
 
 export type RoleSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
-  tenantId?: boolean
+  organizationId?: boolean
   name?: boolean
   createdAt?: boolean
   createdBy?: boolean
@@ -761,7 +761,7 @@ export type RoleSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensio
 
 export type RoleSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
-  tenantId?: boolean
+  organizationId?: boolean
   name?: boolean
   createdAt?: boolean
   createdBy?: boolean
@@ -773,7 +773,7 @@ export type RoleSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensio
 
 export type RoleSelectScalar = {
   id?: boolean
-  tenantId?: boolean
+  organizationId?: boolean
   name?: boolean
   createdAt?: boolean
   createdBy?: boolean
@@ -783,11 +783,11 @@ export type RoleSelectScalar = {
   deletedBy?: boolean
 }
 
-export type RoleOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "tenantId" | "name" | "createdAt" | "createdBy" | "updatedAt" | "updatedBy" | "deletedAt" | "deletedBy", ExtArgs["result"]["role"]>
+export type RoleOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "name" | "createdAt" | "createdBy" | "updatedAt" | "updatedBy" | "deletedAt" | "deletedBy", ExtArgs["result"]["role"]>
 export type RoleInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  apiKeyRoles?: boolean | Prisma.Role$apiKeyRolesArgs<ExtArgs>
   permissions?: boolean | Prisma.Role$permissionsArgs<ExtArgs>
   userRoles?: boolean | Prisma.Role$userRolesArgs<ExtArgs>
+  apiKeyRoles?: boolean | Prisma.Role$apiKeyRolesArgs<ExtArgs>
   _count?: boolean | Prisma.RoleCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type RoleIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
@@ -796,13 +796,13 @@ export type RoleIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensi
 export type $RolePayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "Role"
   objects: {
-    apiKeyRoles: Prisma.$ApiKeyRolePayload<ExtArgs>[]
     permissions: Prisma.$RolePermissionsPayload<ExtArgs>[]
-    userRoles: Prisma.$UserTenantRolePayload<ExtArgs>[]
+    userRoles: Prisma.$UserOrganizationRolePayload<ExtArgs>[]
+    apiKeyRoles: Prisma.$ApiKeyRolePayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
-    tenantId: string | null
+    organizationId: string | null
     name: string
     createdAt: Date
     createdBy: string
@@ -1204,9 +1204,9 @@ readonly fields: RoleFieldRefs;
  */
 export interface Prisma__RoleClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
-  apiKeyRoles<T extends Prisma.Role$apiKeyRolesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Role$apiKeyRolesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ApiKeyRolePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   permissions<T extends Prisma.Role$permissionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Role$permissionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$RolePermissionsPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
-  userRoles<T extends Prisma.Role$userRolesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Role$userRolesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$UserTenantRolePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  userRoles<T extends Prisma.Role$userRolesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Role$userRolesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$UserOrganizationRolePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  apiKeyRoles<T extends Prisma.Role$apiKeyRolesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Role$apiKeyRolesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ApiKeyRolePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1237,7 +1237,7 @@ export interface Prisma__RoleClient<T, Null = never, ExtArgs extends runtime.Typ
  */
 export interface RoleFieldRefs {
   readonly id: Prisma.FieldRef<"Role", 'String'>
-  readonly tenantId: Prisma.FieldRef<"Role", 'String'>
+  readonly organizationId: Prisma.FieldRef<"Role", 'String'>
   readonly name: Prisma.FieldRef<"Role", 'String'>
   readonly createdAt: Prisma.FieldRef<"Role", 'DateTime'>
   readonly createdBy: Prisma.FieldRef<"Role", 'String'>
@@ -1642,30 +1642,6 @@ export type RoleDeleteManyArgs<ExtArgs extends runtime.Types.Extensions.Internal
 }
 
 /**
- * Role.apiKeyRoles
- */
-export type Role$apiKeyRolesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  /**
-   * Select specific fields to fetch from the ApiKeyRole
-   */
-  select?: Prisma.ApiKeyRoleSelect<ExtArgs> | null
-  /**
-   * Omit specific fields from the ApiKeyRole
-   */
-  omit?: Prisma.ApiKeyRoleOmit<ExtArgs> | null
-  /**
-   * Choose, which related nodes to fetch as well
-   */
-  include?: Prisma.ApiKeyRoleInclude<ExtArgs> | null
-  where?: Prisma.ApiKeyRoleWhereInput
-  orderBy?: Prisma.ApiKeyRoleOrderByWithRelationInput | Prisma.ApiKeyRoleOrderByWithRelationInput[]
-  cursor?: Prisma.ApiKeyRoleWhereUniqueInput
-  take?: number
-  skip?: number
-  distinct?: Prisma.ApiKeyRoleScalarFieldEnum | Prisma.ApiKeyRoleScalarFieldEnum[]
-}
-
-/**
  * Role.permissions
  */
 export type Role$permissionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1694,23 +1670,47 @@ export type Role$permissionsArgs<ExtArgs extends runtime.Types.Extensions.Intern
  */
 export type Role$userRolesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   /**
-   * Select specific fields to fetch from the UserTenantRole
+   * Select specific fields to fetch from the UserOrganizationRole
    */
-  select?: Prisma.UserTenantRoleSelect<ExtArgs> | null
+  select?: Prisma.UserOrganizationRoleSelect<ExtArgs> | null
   /**
-   * Omit specific fields from the UserTenantRole
+   * Omit specific fields from the UserOrganizationRole
    */
-  omit?: Prisma.UserTenantRoleOmit<ExtArgs> | null
+  omit?: Prisma.UserOrganizationRoleOmit<ExtArgs> | null
   /**
    * Choose, which related nodes to fetch as well
    */
-  include?: Prisma.UserTenantRoleInclude<ExtArgs> | null
-  where?: Prisma.UserTenantRoleWhereInput
-  orderBy?: Prisma.UserTenantRoleOrderByWithRelationInput | Prisma.UserTenantRoleOrderByWithRelationInput[]
-  cursor?: Prisma.UserTenantRoleWhereUniqueInput
+  include?: Prisma.UserOrganizationRoleInclude<ExtArgs> | null
+  where?: Prisma.UserOrganizationRoleWhereInput
+  orderBy?: Prisma.UserOrganizationRoleOrderByWithRelationInput | Prisma.UserOrganizationRoleOrderByWithRelationInput[]
+  cursor?: Prisma.UserOrganizationRoleWhereUniqueInput
   take?: number
   skip?: number
-  distinct?: Prisma.UserTenantRoleScalarFieldEnum | Prisma.UserTenantRoleScalarFieldEnum[]
+  distinct?: Prisma.UserOrganizationRoleScalarFieldEnum | Prisma.UserOrganizationRoleScalarFieldEnum[]
+}
+
+/**
+ * Role.apiKeyRoles
+ */
+export type Role$apiKeyRolesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ApiKeyRole
+   */
+  select?: Prisma.ApiKeyRoleSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ApiKeyRole
+   */
+  omit?: Prisma.ApiKeyRoleOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ApiKeyRoleInclude<ExtArgs> | null
+  where?: Prisma.ApiKeyRoleWhereInput
+  orderBy?: Prisma.ApiKeyRoleOrderByWithRelationInput | Prisma.ApiKeyRoleOrderByWithRelationInput[]
+  cursor?: Prisma.ApiKeyRoleWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ApiKeyRoleScalarFieldEnum | Prisma.ApiKeyRoleScalarFieldEnum[]
 }
 
 /**

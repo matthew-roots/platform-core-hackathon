@@ -35,7 +35,7 @@ class PersistenceWorkflowInterceptor(WorkflowInboundInterceptor):
         self.logger = workflow.logger
         self.entity_detector = EntityDetector(self.logger)
         self.flow_execution_id: Optional[str] = None
-        self.tenant_id: Optional[str] = None
+        self.organization_id: Optional[str] = None
     
     async def execute_workflow(self, input: ExecuteWorkflowInput) -> Any:
         """
@@ -43,12 +43,12 @@ class PersistenceWorkflowInterceptor(WorkflowInboundInterceptor):
         """
         workflow_info = workflow.info()
         
-        # Generate flow_execution_id and extract tenant_id for this workflow execution
+        # Generate flow_execution_id and extract organization_id for this workflow execution
         self.flow_execution_id = str(uuid.uuid4())
-        self.tenant_id = self._extract_tenant_id(input.args)
+        self.organization_id = self._extract_organization_id(input.args)
         
-        # Also get the extracted tenant_id for backward compatibility
-        tenant_id = self.tenant_id
+        # Also get the extracted organization_id for backward compatibility
+        organization_id = self.organization_id
         
         # Log workflow start
         self.logger.info(
@@ -61,7 +61,7 @@ class PersistenceWorkflowInterceptor(WorkflowInboundInterceptor):
             event_type="workflow_start",
             workflow_id=workflow_info.workflow_id,
             run_id=workflow_info.run_id,
-            tenant_id=tenant_id,
+            organization_id=organization_id,
             flow_execution_id=self.flow_execution_id,
             data={
                 "workflow_type": workflow_info.workflow_type,
@@ -82,7 +82,7 @@ class PersistenceWorkflowInterceptor(WorkflowInboundInterceptor):
                 context = EntityContext(
                     workflow_id=workflow_info.workflow_id,
                     run_id=workflow_info.run_id,
-                    tenant_id=tenant_id,
+                    organization_id=organization_id,
                     flow_execution_id=self.flow_execution_id,
                     timestamp=datetime.utcnow()
                 )
@@ -98,7 +98,7 @@ class PersistenceWorkflowInterceptor(WorkflowInboundInterceptor):
                 event_type="workflow_complete",
                 workflow_id=workflow_info.workflow_id,
                 run_id=workflow_info.run_id,
-                tenant_id=tenant_id,
+                organization_id=organization_id,
                 flow_execution_id=self.flow_execution_id,
                 data={
                     "result": result,
@@ -114,7 +114,7 @@ class PersistenceWorkflowInterceptor(WorkflowInboundInterceptor):
                 event_type="workflow_error",
                 workflow_id=workflow_info.workflow_id,
                 run_id=workflow_info.run_id,
-                tenant_id=tenant_id,
+                organization_id=organization_id,
                 flow_execution_id=self.flow_execution_id,
                 data={
                     "error": str(error),
@@ -123,8 +123,8 @@ class PersistenceWorkflowInterceptor(WorkflowInboundInterceptor):
             )
             raise
     
-    def _extract_tenant_id(self, args: tuple) -> Optional[str]:
-        """Extract tenant ID from workflow arguments."""
+    def _extract_organization_id(self, args: tuple) -> Optional[str]:
+        """Extract organization ID from workflow arguments."""
         if not args:
             return None
         
@@ -231,7 +231,7 @@ class PersistenceActivityInterceptor(ActivityInboundInterceptor):
         from temporalio import activity
         
         activity_info = activity.info()
-        tenant_id = self._extract_tenant_id(input.args)
+        organization_id = self._extract_organization_id(input.args)
         flow_execution_id = self._extract_flow_execution_id(input.args)
         
         # Log activity start
@@ -247,7 +247,7 @@ class PersistenceActivityInterceptor(ActivityInboundInterceptor):
             run_id=activity_info.workflow_run_id,
             activity_id=activity_info.activity_id,
             activity_type=activity_info.activity_type,
-            tenant_id=tenant_id,
+            organization_id=organization_id,
             flow_execution_id=flow_execution_id,
             data={
                 "task_queue": activity_info.task_queue,
@@ -269,7 +269,7 @@ class PersistenceActivityInterceptor(ActivityInboundInterceptor):
                     run_id=activity_info.workflow_run_id,
                     activity_id=activity_info.activity_id,
                     activity_type=activity_info.activity_type,
-                    tenant_id=tenant_id,
+                    organization_id=organization_id,
                     flow_execution_id=flow_execution_id,
                     timestamp=datetime.utcnow()
                 )
@@ -287,7 +287,7 @@ class PersistenceActivityInterceptor(ActivityInboundInterceptor):
                 run_id=activity_info.workflow_run_id,
                 activity_id=activity_info.activity_id,
                 activity_type=activity_info.activity_type,
-                tenant_id=tenant_id,
+                organization_id=organization_id,
                 flow_execution_id=flow_execution_id,
                 data={
                     "result": result,
@@ -305,7 +305,7 @@ class PersistenceActivityInterceptor(ActivityInboundInterceptor):
                 run_id=activity_info.workflow_run_id,
                 activity_id=activity_info.activity_id,
                 activity_type=activity_info.activity_type,
-                tenant_id=tenant_id,
+                organization_id=organization_id,
                 flow_execution_id=flow_execution_id,
                 data={
                     "error": str(error),
@@ -314,8 +314,8 @@ class PersistenceActivityInterceptor(ActivityInboundInterceptor):
             )
             raise
     
-    def _extract_tenant_id(self, args: tuple) -> Optional[str]:
-        """Extract tenant ID from activity arguments."""
+    def _extract_organization_id(self, args: tuple) -> Optional[str]:
+        """Extract organization ID from activity arguments."""
         if not args:
             return None
         

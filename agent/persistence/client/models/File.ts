@@ -35,54 +35,54 @@ export type FileSumAggregateOutputType = {
 
 export type FileMinAggregateOutputType = {
   id: string | null
-  orgId: string | null
+  organizationId: string | null
   workspaceId: string | null
   filename: string | null
   mimeType: string | null
   fileSize: bigint | null
   category: $Enums.FileCategory | null
   storageId: string | null
+  itemOrganizationId: string | null
+  itemId: string | null
   createdAt: Date | null
   createdBy: string | null
   deletedAt: Date | null
   deletedBy: string | null
-  itemTenantId: string | null
-  itemId: string | null
 }
 
 export type FileMaxAggregateOutputType = {
   id: string | null
-  orgId: string | null
+  organizationId: string | null
   workspaceId: string | null
   filename: string | null
   mimeType: string | null
   fileSize: bigint | null
   category: $Enums.FileCategory | null
   storageId: string | null
+  itemOrganizationId: string | null
+  itemId: string | null
   createdAt: Date | null
   createdBy: string | null
   deletedAt: Date | null
   deletedBy: string | null
-  itemTenantId: string | null
-  itemId: string | null
 }
 
 export type FileCountAggregateOutputType = {
   id: number
-  orgId: number
+  organizationId: number
   workspaceId: number
   filename: number
   mimeType: number
   fileSize: number
   category: number
   storageId: number
+  itemOrganizationId: number
+  itemId: number
   metadata: number
   createdAt: number
   createdBy: number
   deletedAt: number
   deletedBy: number
-  itemTenantId: number
-  itemId: number
   _all: number
 }
 
@@ -97,54 +97,54 @@ export type FileSumAggregateInputType = {
 
 export type FileMinAggregateInputType = {
   id?: true
-  orgId?: true
+  organizationId?: true
   workspaceId?: true
   filename?: true
   mimeType?: true
   fileSize?: true
   category?: true
   storageId?: true
+  itemOrganizationId?: true
+  itemId?: true
   createdAt?: true
   createdBy?: true
   deletedAt?: true
   deletedBy?: true
-  itemTenantId?: true
-  itemId?: true
 }
 
 export type FileMaxAggregateInputType = {
   id?: true
-  orgId?: true
+  organizationId?: true
   workspaceId?: true
   filename?: true
   mimeType?: true
   fileSize?: true
   category?: true
   storageId?: true
+  itemOrganizationId?: true
+  itemId?: true
   createdAt?: true
   createdBy?: true
   deletedAt?: true
   deletedBy?: true
-  itemTenantId?: true
-  itemId?: true
 }
 
 export type FileCountAggregateInputType = {
   id?: true
-  orgId?: true
+  organizationId?: true
   workspaceId?: true
   filename?: true
   mimeType?: true
   fileSize?: true
   category?: true
   storageId?: true
+  itemOrganizationId?: true
+  itemId?: true
   metadata?: true
   createdAt?: true
   createdBy?: true
   deletedAt?: true
   deletedBy?: true
-  itemTenantId?: true
-  itemId?: true
   _all?: true
 }
 
@@ -236,20 +236,20 @@ export type FileGroupByArgs<ExtArgs extends runtime.Types.Extensions.InternalArg
 
 export type FileGroupByOutputType = {
   id: string
-  orgId: string
+  organizationId: string
   workspaceId: string
   filename: string
   mimeType: string
   fileSize: bigint
   category: $Enums.FileCategory
   storageId: string
+  itemOrganizationId: string | null
+  itemId: string | null
   metadata: runtime.JsonValue
   createdAt: Date
   createdBy: string
   deletedAt: Date | null
   deletedBy: string | null
-  itemTenantId: string | null
-  itemId: string | null
   _count: FileCountAggregateOutputType | null
   _avg: FileAvgAggregateOutputType | null
   _sum: FileSumAggregateOutputType | null
@@ -277,86 +277,90 @@ export type FileWhereInput = {
   OR?: Prisma.FileWhereInput[]
   NOT?: Prisma.FileWhereInput | Prisma.FileWhereInput[]
   id?: Prisma.UuidFilter<"File"> | string
-  orgId?: Prisma.UuidFilter<"File"> | string
+  organizationId?: Prisma.UuidFilter<"File"> | string
   workspaceId?: Prisma.UuidFilter<"File"> | string
   filename?: Prisma.StringFilter<"File"> | string
   mimeType?: Prisma.StringFilter<"File"> | string
   fileSize?: Prisma.BigIntFilter<"File"> | bigint | number
   category?: Prisma.EnumFileCategoryFilter<"File"> | $Enums.FileCategory
   storageId?: Prisma.StringFilter<"File"> | string
+  itemOrganizationId?: Prisma.UuidNullableFilter<"File"> | string | null
+  itemId?: Prisma.UuidNullableFilter<"File"> | string | null
   metadata?: Prisma.JsonFilter<"File">
   createdAt?: Prisma.DateTimeFilter<"File"> | Date | string
   createdBy?: Prisma.UuidFilter<"File"> | string
   deletedAt?: Prisma.DateTimeNullableFilter<"File"> | Date | string | null
   deletedBy?: Prisma.UuidNullableFilter<"File"> | string | null
-  itemTenantId?: Prisma.UuidNullableFilter<"File"> | string | null
-  itemId?: Prisma.UuidNullableFilter<"File"> | string | null
-  org?: Prisma.XOR<Prisma.OrgScalarRelationFilter, Prisma.OrgWhereInput>
+  organization?: Prisma.XOR<Prisma.OrganizationScalarRelationFilter, Prisma.OrganizationWhereInput>
   workspace?: Prisma.XOR<Prisma.WorkspaceScalarRelationFilter, Prisma.WorkspaceWhereInput>
   Item?: Prisma.XOR<Prisma.ItemNullableScalarRelationFilter, Prisma.ItemWhereInput> | null
+  ItemReview?: Prisma.ItemReviewListRelationFilter
 }
 
 export type FileOrderByWithRelationInput = {
   id?: Prisma.SortOrder
-  orgId?: Prisma.SortOrder
+  organizationId?: Prisma.SortOrder
   workspaceId?: Prisma.SortOrder
   filename?: Prisma.SortOrder
   mimeType?: Prisma.SortOrder
   fileSize?: Prisma.SortOrder
   category?: Prisma.SortOrder
   storageId?: Prisma.SortOrder
+  itemOrganizationId?: Prisma.SortOrderInput | Prisma.SortOrder
+  itemId?: Prisma.SortOrderInput | Prisma.SortOrder
   metadata?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   createdBy?: Prisma.SortOrder
   deletedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   deletedBy?: Prisma.SortOrderInput | Prisma.SortOrder
-  itemTenantId?: Prisma.SortOrderInput | Prisma.SortOrder
-  itemId?: Prisma.SortOrderInput | Prisma.SortOrder
-  org?: Prisma.OrgOrderByWithRelationInput
+  organization?: Prisma.OrganizationOrderByWithRelationInput
   workspace?: Prisma.WorkspaceOrderByWithRelationInput
   Item?: Prisma.ItemOrderByWithRelationInput
+  ItemReview?: Prisma.ItemReviewOrderByRelationAggregateInput
 }
 
 export type FileWhereUniqueInput = Prisma.AtLeast<{
   id?: string
+  fileId?: Prisma.FileFileIdCompoundUniqueInput
   AND?: Prisma.FileWhereInput | Prisma.FileWhereInput[]
   OR?: Prisma.FileWhereInput[]
   NOT?: Prisma.FileWhereInput | Prisma.FileWhereInput[]
-  orgId?: Prisma.UuidFilter<"File"> | string
+  organizationId?: Prisma.UuidFilter<"File"> | string
   workspaceId?: Prisma.UuidFilter<"File"> | string
   filename?: Prisma.StringFilter<"File"> | string
   mimeType?: Prisma.StringFilter<"File"> | string
   fileSize?: Prisma.BigIntFilter<"File"> | bigint | number
   category?: Prisma.EnumFileCategoryFilter<"File"> | $Enums.FileCategory
   storageId?: Prisma.StringFilter<"File"> | string
+  itemOrganizationId?: Prisma.UuidNullableFilter<"File"> | string | null
+  itemId?: Prisma.UuidNullableFilter<"File"> | string | null
   metadata?: Prisma.JsonFilter<"File">
   createdAt?: Prisma.DateTimeFilter<"File"> | Date | string
   createdBy?: Prisma.UuidFilter<"File"> | string
   deletedAt?: Prisma.DateTimeNullableFilter<"File"> | Date | string | null
   deletedBy?: Prisma.UuidNullableFilter<"File"> | string | null
-  itemTenantId?: Prisma.UuidNullableFilter<"File"> | string | null
-  itemId?: Prisma.UuidNullableFilter<"File"> | string | null
-  org?: Prisma.XOR<Prisma.OrgScalarRelationFilter, Prisma.OrgWhereInput>
+  organization?: Prisma.XOR<Prisma.OrganizationScalarRelationFilter, Prisma.OrganizationWhereInput>
   workspace?: Prisma.XOR<Prisma.WorkspaceScalarRelationFilter, Prisma.WorkspaceWhereInput>
   Item?: Prisma.XOR<Prisma.ItemNullableScalarRelationFilter, Prisma.ItemWhereInput> | null
-}, "id">
+  ItemReview?: Prisma.ItemReviewListRelationFilter
+}, "fileId" | "id">
 
 export type FileOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
-  orgId?: Prisma.SortOrder
+  organizationId?: Prisma.SortOrder
   workspaceId?: Prisma.SortOrder
   filename?: Prisma.SortOrder
   mimeType?: Prisma.SortOrder
   fileSize?: Prisma.SortOrder
   category?: Prisma.SortOrder
   storageId?: Prisma.SortOrder
+  itemOrganizationId?: Prisma.SortOrderInput | Prisma.SortOrder
+  itemId?: Prisma.SortOrderInput | Prisma.SortOrder
   metadata?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   createdBy?: Prisma.SortOrder
   deletedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   deletedBy?: Prisma.SortOrderInput | Prisma.SortOrder
-  itemTenantId?: Prisma.SortOrderInput | Prisma.SortOrder
-  itemId?: Prisma.SortOrderInput | Prisma.SortOrder
   _count?: Prisma.FileCountOrderByAggregateInput
   _avg?: Prisma.FileAvgOrderByAggregateInput
   _max?: Prisma.FileMaxOrderByAggregateInput
@@ -369,20 +373,20 @@ export type FileScalarWhereWithAggregatesInput = {
   OR?: Prisma.FileScalarWhereWithAggregatesInput[]
   NOT?: Prisma.FileScalarWhereWithAggregatesInput | Prisma.FileScalarWhereWithAggregatesInput[]
   id?: Prisma.UuidWithAggregatesFilter<"File"> | string
-  orgId?: Prisma.UuidWithAggregatesFilter<"File"> | string
+  organizationId?: Prisma.UuidWithAggregatesFilter<"File"> | string
   workspaceId?: Prisma.UuidWithAggregatesFilter<"File"> | string
   filename?: Prisma.StringWithAggregatesFilter<"File"> | string
   mimeType?: Prisma.StringWithAggregatesFilter<"File"> | string
   fileSize?: Prisma.BigIntWithAggregatesFilter<"File"> | bigint | number
   category?: Prisma.EnumFileCategoryWithAggregatesFilter<"File"> | $Enums.FileCategory
   storageId?: Prisma.StringWithAggregatesFilter<"File"> | string
+  itemOrganizationId?: Prisma.UuidNullableWithAggregatesFilter<"File"> | string | null
+  itemId?: Prisma.UuidNullableWithAggregatesFilter<"File"> | string | null
   metadata?: Prisma.JsonWithAggregatesFilter<"File">
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"File"> | Date | string
   createdBy?: Prisma.UuidWithAggregatesFilter<"File"> | string
   deletedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"File"> | Date | string | null
   deletedBy?: Prisma.UuidNullableWithAggregatesFilter<"File"> | string | null
-  itemTenantId?: Prisma.UuidNullableWithAggregatesFilter<"File"> | string | null
-  itemId?: Prisma.UuidNullableWithAggregatesFilter<"File"> | string | null
 }
 
 export type FileCreateInput = {
@@ -397,27 +401,29 @@ export type FileCreateInput = {
   createdBy: string
   deletedAt?: Date | string | null
   deletedBy?: string | null
-  org: Prisma.OrgCreateNestedOneWithoutFilesInput
+  organization: Prisma.OrganizationCreateNestedOneWithoutFilesInput
   workspace: Prisma.WorkspaceCreateNestedOneWithoutFilesInput
-  Item?: Prisma.ItemCreateNestedOneWithoutFileInput
+  Item?: Prisma.ItemCreateNestedOneWithoutFilesInput
+  ItemReview?: Prisma.ItemReviewCreateNestedManyWithoutFileInput
 }
 
 export type FileUncheckedCreateInput = {
   id?: string
-  orgId: string
+  organizationId: string
   workspaceId: string
   filename: string
   mimeType: string
   fileSize: bigint | number
   category: $Enums.FileCategory
   storageId: string
+  itemOrganizationId?: string | null
+  itemId?: string | null
   metadata: Prisma.JsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   createdBy: string
   deletedAt?: Date | string | null
   deletedBy?: string | null
-  itemTenantId?: string | null
-  itemId?: string | null
+  ItemReview?: Prisma.ItemReviewUncheckedCreateNestedManyWithoutFileInput
 }
 
 export type FileUpdateInput = {
@@ -432,45 +438,47 @@ export type FileUpdateInput = {
   createdBy?: Prisma.StringFieldUpdateOperationsInput | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   deletedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  org?: Prisma.OrgUpdateOneRequiredWithoutFilesNestedInput
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutFilesNestedInput
   workspace?: Prisma.WorkspaceUpdateOneRequiredWithoutFilesNestedInput
-  Item?: Prisma.ItemUpdateOneWithoutFileNestedInput
+  Item?: Prisma.ItemUpdateOneWithoutFilesNestedInput
+  ItemReview?: Prisma.ItemReviewUpdateManyWithoutFileNestedInput
 }
 
 export type FileUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  orgId?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
   workspaceId?: Prisma.StringFieldUpdateOperationsInput | string
   filename?: Prisma.StringFieldUpdateOperationsInput | string
   mimeType?: Prisma.StringFieldUpdateOperationsInput | string
   fileSize?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   category?: Prisma.EnumFileCategoryFieldUpdateOperationsInput | $Enums.FileCategory
   storageId?: Prisma.StringFieldUpdateOperationsInput | string
+  itemOrganizationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  itemId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   metadata?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdBy?: Prisma.StringFieldUpdateOperationsInput | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   deletedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  itemTenantId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  itemId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ItemReview?: Prisma.ItemReviewUncheckedUpdateManyWithoutFileNestedInput
 }
 
 export type FileCreateManyInput = {
   id?: string
-  orgId: string
+  organizationId: string
   workspaceId: string
   filename: string
   mimeType: string
   fileSize: bigint | number
   category: $Enums.FileCategory
   storageId: string
+  itemOrganizationId?: string | null
+  itemId?: string | null
   metadata: Prisma.JsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   createdBy: string
   deletedAt?: Date | string | null
   deletedBy?: string | null
-  itemTenantId?: string | null
-  itemId?: string | null
 }
 
 export type FileUpdateManyMutationInput = {
@@ -489,20 +497,20 @@ export type FileUpdateManyMutationInput = {
 
 export type FileUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  orgId?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
   workspaceId?: Prisma.StringFieldUpdateOperationsInput | string
   filename?: Prisma.StringFieldUpdateOperationsInput | string
   mimeType?: Prisma.StringFieldUpdateOperationsInput | string
   fileSize?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   category?: Prisma.EnumFileCategoryFieldUpdateOperationsInput | $Enums.FileCategory
   storageId?: Prisma.StringFieldUpdateOperationsInput | string
+  itemOrganizationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  itemId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   metadata?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdBy?: Prisma.StringFieldUpdateOperationsInput | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   deletedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  itemTenantId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  itemId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type FileListRelationFilter = {
@@ -515,22 +523,32 @@ export type FileOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
 }
 
+export type FileScalarRelationFilter = {
+  is?: Prisma.FileWhereInput
+  isNot?: Prisma.FileWhereInput
+}
+
+export type FileFileIdCompoundUniqueInput = {
+  organizationId: string
+  id: string
+}
+
 export type FileCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
-  orgId?: Prisma.SortOrder
+  organizationId?: Prisma.SortOrder
   workspaceId?: Prisma.SortOrder
   filename?: Prisma.SortOrder
   mimeType?: Prisma.SortOrder
   fileSize?: Prisma.SortOrder
   category?: Prisma.SortOrder
   storageId?: Prisma.SortOrder
+  itemOrganizationId?: Prisma.SortOrder
+  itemId?: Prisma.SortOrder
   metadata?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   createdBy?: Prisma.SortOrder
   deletedAt?: Prisma.SortOrder
   deletedBy?: Prisma.SortOrder
-  itemTenantId?: Prisma.SortOrder
-  itemId?: Prisma.SortOrder
 }
 
 export type FileAvgOrderByAggregateInput = {
@@ -539,82 +557,138 @@ export type FileAvgOrderByAggregateInput = {
 
 export type FileMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
-  orgId?: Prisma.SortOrder
+  organizationId?: Prisma.SortOrder
   workspaceId?: Prisma.SortOrder
   filename?: Prisma.SortOrder
   mimeType?: Prisma.SortOrder
   fileSize?: Prisma.SortOrder
   category?: Prisma.SortOrder
   storageId?: Prisma.SortOrder
+  itemOrganizationId?: Prisma.SortOrder
+  itemId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   createdBy?: Prisma.SortOrder
   deletedAt?: Prisma.SortOrder
   deletedBy?: Prisma.SortOrder
-  itemTenantId?: Prisma.SortOrder
-  itemId?: Prisma.SortOrder
 }
 
 export type FileMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
-  orgId?: Prisma.SortOrder
+  organizationId?: Prisma.SortOrder
   workspaceId?: Prisma.SortOrder
   filename?: Prisma.SortOrder
   mimeType?: Prisma.SortOrder
   fileSize?: Prisma.SortOrder
   category?: Prisma.SortOrder
   storageId?: Prisma.SortOrder
+  itemOrganizationId?: Prisma.SortOrder
+  itemId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   createdBy?: Prisma.SortOrder
   deletedAt?: Prisma.SortOrder
   deletedBy?: Prisma.SortOrder
-  itemTenantId?: Prisma.SortOrder
-  itemId?: Prisma.SortOrder
 }
 
 export type FileSumOrderByAggregateInput = {
   fileSize?: Prisma.SortOrder
 }
 
-export type FileCreateNestedManyWithoutOrgInput = {
-  create?: Prisma.XOR<Prisma.FileCreateWithoutOrgInput, Prisma.FileUncheckedCreateWithoutOrgInput> | Prisma.FileCreateWithoutOrgInput[] | Prisma.FileUncheckedCreateWithoutOrgInput[]
-  connectOrCreate?: Prisma.FileCreateOrConnectWithoutOrgInput | Prisma.FileCreateOrConnectWithoutOrgInput[]
-  createMany?: Prisma.FileCreateManyOrgInputEnvelope
+export type FileCreateNestedManyWithoutOrganizationInput = {
+  create?: Prisma.XOR<Prisma.FileCreateWithoutOrganizationInput, Prisma.FileUncheckedCreateWithoutOrganizationInput> | Prisma.FileCreateWithoutOrganizationInput[] | Prisma.FileUncheckedCreateWithoutOrganizationInput[]
+  connectOrCreate?: Prisma.FileCreateOrConnectWithoutOrganizationInput | Prisma.FileCreateOrConnectWithoutOrganizationInput[]
+  createMany?: Prisma.FileCreateManyOrganizationInputEnvelope
   connect?: Prisma.FileWhereUniqueInput | Prisma.FileWhereUniqueInput[]
 }
 
-export type FileUncheckedCreateNestedManyWithoutOrgInput = {
-  create?: Prisma.XOR<Prisma.FileCreateWithoutOrgInput, Prisma.FileUncheckedCreateWithoutOrgInput> | Prisma.FileCreateWithoutOrgInput[] | Prisma.FileUncheckedCreateWithoutOrgInput[]
-  connectOrCreate?: Prisma.FileCreateOrConnectWithoutOrgInput | Prisma.FileCreateOrConnectWithoutOrgInput[]
-  createMany?: Prisma.FileCreateManyOrgInputEnvelope
+export type FileUncheckedCreateNestedManyWithoutOrganizationInput = {
+  create?: Prisma.XOR<Prisma.FileCreateWithoutOrganizationInput, Prisma.FileUncheckedCreateWithoutOrganizationInput> | Prisma.FileCreateWithoutOrganizationInput[] | Prisma.FileUncheckedCreateWithoutOrganizationInput[]
+  connectOrCreate?: Prisma.FileCreateOrConnectWithoutOrganizationInput | Prisma.FileCreateOrConnectWithoutOrganizationInput[]
+  createMany?: Prisma.FileCreateManyOrganizationInputEnvelope
   connect?: Prisma.FileWhereUniqueInput | Prisma.FileWhereUniqueInput[]
 }
 
-export type FileUpdateManyWithoutOrgNestedInput = {
-  create?: Prisma.XOR<Prisma.FileCreateWithoutOrgInput, Prisma.FileUncheckedCreateWithoutOrgInput> | Prisma.FileCreateWithoutOrgInput[] | Prisma.FileUncheckedCreateWithoutOrgInput[]
-  connectOrCreate?: Prisma.FileCreateOrConnectWithoutOrgInput | Prisma.FileCreateOrConnectWithoutOrgInput[]
-  upsert?: Prisma.FileUpsertWithWhereUniqueWithoutOrgInput | Prisma.FileUpsertWithWhereUniqueWithoutOrgInput[]
-  createMany?: Prisma.FileCreateManyOrgInputEnvelope
+export type FileUpdateManyWithoutOrganizationNestedInput = {
+  create?: Prisma.XOR<Prisma.FileCreateWithoutOrganizationInput, Prisma.FileUncheckedCreateWithoutOrganizationInput> | Prisma.FileCreateWithoutOrganizationInput[] | Prisma.FileUncheckedCreateWithoutOrganizationInput[]
+  connectOrCreate?: Prisma.FileCreateOrConnectWithoutOrganizationInput | Prisma.FileCreateOrConnectWithoutOrganizationInput[]
+  upsert?: Prisma.FileUpsertWithWhereUniqueWithoutOrganizationInput | Prisma.FileUpsertWithWhereUniqueWithoutOrganizationInput[]
+  createMany?: Prisma.FileCreateManyOrganizationInputEnvelope
   set?: Prisma.FileWhereUniqueInput | Prisma.FileWhereUniqueInput[]
   disconnect?: Prisma.FileWhereUniqueInput | Prisma.FileWhereUniqueInput[]
   delete?: Prisma.FileWhereUniqueInput | Prisma.FileWhereUniqueInput[]
   connect?: Prisma.FileWhereUniqueInput | Prisma.FileWhereUniqueInput[]
-  update?: Prisma.FileUpdateWithWhereUniqueWithoutOrgInput | Prisma.FileUpdateWithWhereUniqueWithoutOrgInput[]
-  updateMany?: Prisma.FileUpdateManyWithWhereWithoutOrgInput | Prisma.FileUpdateManyWithWhereWithoutOrgInput[]
+  update?: Prisma.FileUpdateWithWhereUniqueWithoutOrganizationInput | Prisma.FileUpdateWithWhereUniqueWithoutOrganizationInput[]
+  updateMany?: Prisma.FileUpdateManyWithWhereWithoutOrganizationInput | Prisma.FileUpdateManyWithWhereWithoutOrganizationInput[]
   deleteMany?: Prisma.FileScalarWhereInput | Prisma.FileScalarWhereInput[]
 }
 
-export type FileUncheckedUpdateManyWithoutOrgNestedInput = {
-  create?: Prisma.XOR<Prisma.FileCreateWithoutOrgInput, Prisma.FileUncheckedCreateWithoutOrgInput> | Prisma.FileCreateWithoutOrgInput[] | Prisma.FileUncheckedCreateWithoutOrgInput[]
-  connectOrCreate?: Prisma.FileCreateOrConnectWithoutOrgInput | Prisma.FileCreateOrConnectWithoutOrgInput[]
-  upsert?: Prisma.FileUpsertWithWhereUniqueWithoutOrgInput | Prisma.FileUpsertWithWhereUniqueWithoutOrgInput[]
-  createMany?: Prisma.FileCreateManyOrgInputEnvelope
+export type FileUncheckedUpdateManyWithoutOrganizationNestedInput = {
+  create?: Prisma.XOR<Prisma.FileCreateWithoutOrganizationInput, Prisma.FileUncheckedCreateWithoutOrganizationInput> | Prisma.FileCreateWithoutOrganizationInput[] | Prisma.FileUncheckedCreateWithoutOrganizationInput[]
+  connectOrCreate?: Prisma.FileCreateOrConnectWithoutOrganizationInput | Prisma.FileCreateOrConnectWithoutOrganizationInput[]
+  upsert?: Prisma.FileUpsertWithWhereUniqueWithoutOrganizationInput | Prisma.FileUpsertWithWhereUniqueWithoutOrganizationInput[]
+  createMany?: Prisma.FileCreateManyOrganizationInputEnvelope
   set?: Prisma.FileWhereUniqueInput | Prisma.FileWhereUniqueInput[]
   disconnect?: Prisma.FileWhereUniqueInput | Prisma.FileWhereUniqueInput[]
   delete?: Prisma.FileWhereUniqueInput | Prisma.FileWhereUniqueInput[]
   connect?: Prisma.FileWhereUniqueInput | Prisma.FileWhereUniqueInput[]
-  update?: Prisma.FileUpdateWithWhereUniqueWithoutOrgInput | Prisma.FileUpdateWithWhereUniqueWithoutOrgInput[]
-  updateMany?: Prisma.FileUpdateManyWithWhereWithoutOrgInput | Prisma.FileUpdateManyWithWhereWithoutOrgInput[]
+  update?: Prisma.FileUpdateWithWhereUniqueWithoutOrganizationInput | Prisma.FileUpdateWithWhereUniqueWithoutOrganizationInput[]
+  updateMany?: Prisma.FileUpdateManyWithWhereWithoutOrganizationInput | Prisma.FileUpdateManyWithWhereWithoutOrganizationInput[]
   deleteMany?: Prisma.FileScalarWhereInput | Prisma.FileScalarWhereInput[]
+}
+
+export type FileCreateNestedManyWithoutItemInput = {
+  create?: Prisma.XOR<Prisma.FileCreateWithoutItemInput, Prisma.FileUncheckedCreateWithoutItemInput> | Prisma.FileCreateWithoutItemInput[] | Prisma.FileUncheckedCreateWithoutItemInput[]
+  connectOrCreate?: Prisma.FileCreateOrConnectWithoutItemInput | Prisma.FileCreateOrConnectWithoutItemInput[]
+  createMany?: Prisma.FileCreateManyItemInputEnvelope
+  connect?: Prisma.FileWhereUniqueInput | Prisma.FileWhereUniqueInput[]
+}
+
+export type FileUncheckedCreateNestedManyWithoutItemInput = {
+  create?: Prisma.XOR<Prisma.FileCreateWithoutItemInput, Prisma.FileUncheckedCreateWithoutItemInput> | Prisma.FileCreateWithoutItemInput[] | Prisma.FileUncheckedCreateWithoutItemInput[]
+  connectOrCreate?: Prisma.FileCreateOrConnectWithoutItemInput | Prisma.FileCreateOrConnectWithoutItemInput[]
+  createMany?: Prisma.FileCreateManyItemInputEnvelope
+  connect?: Prisma.FileWhereUniqueInput | Prisma.FileWhereUniqueInput[]
+}
+
+export type FileUpdateManyWithoutItemNestedInput = {
+  create?: Prisma.XOR<Prisma.FileCreateWithoutItemInput, Prisma.FileUncheckedCreateWithoutItemInput> | Prisma.FileCreateWithoutItemInput[] | Prisma.FileUncheckedCreateWithoutItemInput[]
+  connectOrCreate?: Prisma.FileCreateOrConnectWithoutItemInput | Prisma.FileCreateOrConnectWithoutItemInput[]
+  upsert?: Prisma.FileUpsertWithWhereUniqueWithoutItemInput | Prisma.FileUpsertWithWhereUniqueWithoutItemInput[]
+  createMany?: Prisma.FileCreateManyItemInputEnvelope
+  set?: Prisma.FileWhereUniqueInput | Prisma.FileWhereUniqueInput[]
+  disconnect?: Prisma.FileWhereUniqueInput | Prisma.FileWhereUniqueInput[]
+  delete?: Prisma.FileWhereUniqueInput | Prisma.FileWhereUniqueInput[]
+  connect?: Prisma.FileWhereUniqueInput | Prisma.FileWhereUniqueInput[]
+  update?: Prisma.FileUpdateWithWhereUniqueWithoutItemInput | Prisma.FileUpdateWithWhereUniqueWithoutItemInput[]
+  updateMany?: Prisma.FileUpdateManyWithWhereWithoutItemInput | Prisma.FileUpdateManyWithWhereWithoutItemInput[]
+  deleteMany?: Prisma.FileScalarWhereInput | Prisma.FileScalarWhereInput[]
+}
+
+export type FileUncheckedUpdateManyWithoutItemNestedInput = {
+  create?: Prisma.XOR<Prisma.FileCreateWithoutItemInput, Prisma.FileUncheckedCreateWithoutItemInput> | Prisma.FileCreateWithoutItemInput[] | Prisma.FileUncheckedCreateWithoutItemInput[]
+  connectOrCreate?: Prisma.FileCreateOrConnectWithoutItemInput | Prisma.FileCreateOrConnectWithoutItemInput[]
+  upsert?: Prisma.FileUpsertWithWhereUniqueWithoutItemInput | Prisma.FileUpsertWithWhereUniqueWithoutItemInput[]
+  createMany?: Prisma.FileCreateManyItemInputEnvelope
+  set?: Prisma.FileWhereUniqueInput | Prisma.FileWhereUniqueInput[]
+  disconnect?: Prisma.FileWhereUniqueInput | Prisma.FileWhereUniqueInput[]
+  delete?: Prisma.FileWhereUniqueInput | Prisma.FileWhereUniqueInput[]
+  connect?: Prisma.FileWhereUniqueInput | Prisma.FileWhereUniqueInput[]
+  update?: Prisma.FileUpdateWithWhereUniqueWithoutItemInput | Prisma.FileUpdateWithWhereUniqueWithoutItemInput[]
+  updateMany?: Prisma.FileUpdateManyWithWhereWithoutItemInput | Prisma.FileUpdateManyWithWhereWithoutItemInput[]
+  deleteMany?: Prisma.FileScalarWhereInput | Prisma.FileScalarWhereInput[]
+}
+
+export type FileCreateNestedOneWithoutItemReviewInput = {
+  create?: Prisma.XOR<Prisma.FileCreateWithoutItemReviewInput, Prisma.FileUncheckedCreateWithoutItemReviewInput>
+  connectOrCreate?: Prisma.FileCreateOrConnectWithoutItemReviewInput
+  connect?: Prisma.FileWhereUniqueInput
+}
+
+export type FileUpdateOneRequiredWithoutItemReviewNestedInput = {
+  create?: Prisma.XOR<Prisma.FileCreateWithoutItemReviewInput, Prisma.FileUncheckedCreateWithoutItemReviewInput>
+  connectOrCreate?: Prisma.FileCreateOrConnectWithoutItemReviewInput
+  upsert?: Prisma.FileUpsertWithoutItemReviewInput
+  connect?: Prisma.FileWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.FileUpdateToOneWithWhereWithoutItemReviewInput, Prisma.FileUpdateWithoutItemReviewInput>, Prisma.FileUncheckedUpdateWithoutItemReviewInput>
 }
 
 export type FileCreateNestedManyWithoutWorkspaceInput = {
@@ -671,49 +745,7 @@ export type EnumFileCategoryFieldUpdateOperationsInput = {
   set?: $Enums.FileCategory
 }
 
-export type FileCreateNestedManyWithoutItemInput = {
-  create?: Prisma.XOR<Prisma.FileCreateWithoutItemInput, Prisma.FileUncheckedCreateWithoutItemInput> | Prisma.FileCreateWithoutItemInput[] | Prisma.FileUncheckedCreateWithoutItemInput[]
-  connectOrCreate?: Prisma.FileCreateOrConnectWithoutItemInput | Prisma.FileCreateOrConnectWithoutItemInput[]
-  createMany?: Prisma.FileCreateManyItemInputEnvelope
-  connect?: Prisma.FileWhereUniqueInput | Prisma.FileWhereUniqueInput[]
-}
-
-export type FileUncheckedCreateNestedManyWithoutItemInput = {
-  create?: Prisma.XOR<Prisma.FileCreateWithoutItemInput, Prisma.FileUncheckedCreateWithoutItemInput> | Prisma.FileCreateWithoutItemInput[] | Prisma.FileUncheckedCreateWithoutItemInput[]
-  connectOrCreate?: Prisma.FileCreateOrConnectWithoutItemInput | Prisma.FileCreateOrConnectWithoutItemInput[]
-  createMany?: Prisma.FileCreateManyItemInputEnvelope
-  connect?: Prisma.FileWhereUniqueInput | Prisma.FileWhereUniqueInput[]
-}
-
-export type FileUpdateManyWithoutItemNestedInput = {
-  create?: Prisma.XOR<Prisma.FileCreateWithoutItemInput, Prisma.FileUncheckedCreateWithoutItemInput> | Prisma.FileCreateWithoutItemInput[] | Prisma.FileUncheckedCreateWithoutItemInput[]
-  connectOrCreate?: Prisma.FileCreateOrConnectWithoutItemInput | Prisma.FileCreateOrConnectWithoutItemInput[]
-  upsert?: Prisma.FileUpsertWithWhereUniqueWithoutItemInput | Prisma.FileUpsertWithWhereUniqueWithoutItemInput[]
-  createMany?: Prisma.FileCreateManyItemInputEnvelope
-  set?: Prisma.FileWhereUniqueInput | Prisma.FileWhereUniqueInput[]
-  disconnect?: Prisma.FileWhereUniqueInput | Prisma.FileWhereUniqueInput[]
-  delete?: Prisma.FileWhereUniqueInput | Prisma.FileWhereUniqueInput[]
-  connect?: Prisma.FileWhereUniqueInput | Prisma.FileWhereUniqueInput[]
-  update?: Prisma.FileUpdateWithWhereUniqueWithoutItemInput | Prisma.FileUpdateWithWhereUniqueWithoutItemInput[]
-  updateMany?: Prisma.FileUpdateManyWithWhereWithoutItemInput | Prisma.FileUpdateManyWithWhereWithoutItemInput[]
-  deleteMany?: Prisma.FileScalarWhereInput | Prisma.FileScalarWhereInput[]
-}
-
-export type FileUncheckedUpdateManyWithoutItemNestedInput = {
-  create?: Prisma.XOR<Prisma.FileCreateWithoutItemInput, Prisma.FileUncheckedCreateWithoutItemInput> | Prisma.FileCreateWithoutItemInput[] | Prisma.FileUncheckedCreateWithoutItemInput[]
-  connectOrCreate?: Prisma.FileCreateOrConnectWithoutItemInput | Prisma.FileCreateOrConnectWithoutItemInput[]
-  upsert?: Prisma.FileUpsertWithWhereUniqueWithoutItemInput | Prisma.FileUpsertWithWhereUniqueWithoutItemInput[]
-  createMany?: Prisma.FileCreateManyItemInputEnvelope
-  set?: Prisma.FileWhereUniqueInput | Prisma.FileWhereUniqueInput[]
-  disconnect?: Prisma.FileWhereUniqueInput | Prisma.FileWhereUniqueInput[]
-  delete?: Prisma.FileWhereUniqueInput | Prisma.FileWhereUniqueInput[]
-  connect?: Prisma.FileWhereUniqueInput | Prisma.FileWhereUniqueInput[]
-  update?: Prisma.FileUpdateWithWhereUniqueWithoutItemInput | Prisma.FileUpdateWithWhereUniqueWithoutItemInput[]
-  updateMany?: Prisma.FileUpdateManyWithWhereWithoutItemInput | Prisma.FileUpdateManyWithWhereWithoutItemInput[]
-  deleteMany?: Prisma.FileScalarWhereInput | Prisma.FileScalarWhereInput[]
-}
-
-export type FileCreateWithoutOrgInput = {
+export type FileCreateWithoutOrganizationInput = {
   id?: string
   filename: string
   mimeType: string
@@ -726,10 +758,11 @@ export type FileCreateWithoutOrgInput = {
   deletedAt?: Date | string | null
   deletedBy?: string | null
   workspace: Prisma.WorkspaceCreateNestedOneWithoutFilesInput
-  Item?: Prisma.ItemCreateNestedOneWithoutFileInput
+  Item?: Prisma.ItemCreateNestedOneWithoutFilesInput
+  ItemReview?: Prisma.ItemReviewCreateNestedManyWithoutFileInput
 }
 
-export type FileUncheckedCreateWithoutOrgInput = {
+export type FileUncheckedCreateWithoutOrganizationInput = {
   id?: string
   workspaceId: string
   filename: string
@@ -737,39 +770,40 @@ export type FileUncheckedCreateWithoutOrgInput = {
   fileSize: bigint | number
   category: $Enums.FileCategory
   storageId: string
+  itemOrganizationId?: string | null
+  itemId?: string | null
   metadata: Prisma.JsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   createdBy: string
   deletedAt?: Date | string | null
   deletedBy?: string | null
-  itemTenantId?: string | null
-  itemId?: string | null
+  ItemReview?: Prisma.ItemReviewUncheckedCreateNestedManyWithoutFileInput
 }
 
-export type FileCreateOrConnectWithoutOrgInput = {
+export type FileCreateOrConnectWithoutOrganizationInput = {
   where: Prisma.FileWhereUniqueInput
-  create: Prisma.XOR<Prisma.FileCreateWithoutOrgInput, Prisma.FileUncheckedCreateWithoutOrgInput>
+  create: Prisma.XOR<Prisma.FileCreateWithoutOrganizationInput, Prisma.FileUncheckedCreateWithoutOrganizationInput>
 }
 
-export type FileCreateManyOrgInputEnvelope = {
-  data: Prisma.FileCreateManyOrgInput | Prisma.FileCreateManyOrgInput[]
+export type FileCreateManyOrganizationInputEnvelope = {
+  data: Prisma.FileCreateManyOrganizationInput | Prisma.FileCreateManyOrganizationInput[]
   skipDuplicates?: boolean
 }
 
-export type FileUpsertWithWhereUniqueWithoutOrgInput = {
+export type FileUpsertWithWhereUniqueWithoutOrganizationInput = {
   where: Prisma.FileWhereUniqueInput
-  update: Prisma.XOR<Prisma.FileUpdateWithoutOrgInput, Prisma.FileUncheckedUpdateWithoutOrgInput>
-  create: Prisma.XOR<Prisma.FileCreateWithoutOrgInput, Prisma.FileUncheckedCreateWithoutOrgInput>
+  update: Prisma.XOR<Prisma.FileUpdateWithoutOrganizationInput, Prisma.FileUncheckedUpdateWithoutOrganizationInput>
+  create: Prisma.XOR<Prisma.FileCreateWithoutOrganizationInput, Prisma.FileUncheckedCreateWithoutOrganizationInput>
 }
 
-export type FileUpdateWithWhereUniqueWithoutOrgInput = {
+export type FileUpdateWithWhereUniqueWithoutOrganizationInput = {
   where: Prisma.FileWhereUniqueInput
-  data: Prisma.XOR<Prisma.FileUpdateWithoutOrgInput, Prisma.FileUncheckedUpdateWithoutOrgInput>
+  data: Prisma.XOR<Prisma.FileUpdateWithoutOrganizationInput, Prisma.FileUncheckedUpdateWithoutOrganizationInput>
 }
 
-export type FileUpdateManyWithWhereWithoutOrgInput = {
+export type FileUpdateManyWithWhereWithoutOrganizationInput = {
   where: Prisma.FileScalarWhereInput
-  data: Prisma.XOR<Prisma.FileUpdateManyMutationInput, Prisma.FileUncheckedUpdateManyWithoutOrgInput>
+  data: Prisma.XOR<Prisma.FileUpdateManyMutationInput, Prisma.FileUncheckedUpdateManyWithoutOrganizationInput>
 }
 
 export type FileScalarWhereInput = {
@@ -777,79 +811,20 @@ export type FileScalarWhereInput = {
   OR?: Prisma.FileScalarWhereInput[]
   NOT?: Prisma.FileScalarWhereInput | Prisma.FileScalarWhereInput[]
   id?: Prisma.UuidFilter<"File"> | string
-  orgId?: Prisma.UuidFilter<"File"> | string
+  organizationId?: Prisma.UuidFilter<"File"> | string
   workspaceId?: Prisma.UuidFilter<"File"> | string
   filename?: Prisma.StringFilter<"File"> | string
   mimeType?: Prisma.StringFilter<"File"> | string
   fileSize?: Prisma.BigIntFilter<"File"> | bigint | number
   category?: Prisma.EnumFileCategoryFilter<"File"> | $Enums.FileCategory
   storageId?: Prisma.StringFilter<"File"> | string
+  itemOrganizationId?: Prisma.UuidNullableFilter<"File"> | string | null
+  itemId?: Prisma.UuidNullableFilter<"File"> | string | null
   metadata?: Prisma.JsonFilter<"File">
   createdAt?: Prisma.DateTimeFilter<"File"> | Date | string
   createdBy?: Prisma.UuidFilter<"File"> | string
   deletedAt?: Prisma.DateTimeNullableFilter<"File"> | Date | string | null
   deletedBy?: Prisma.UuidNullableFilter<"File"> | string | null
-  itemTenantId?: Prisma.UuidNullableFilter<"File"> | string | null
-  itemId?: Prisma.UuidNullableFilter<"File"> | string | null
-}
-
-export type FileCreateWithoutWorkspaceInput = {
-  id?: string
-  filename: string
-  mimeType: string
-  fileSize: bigint | number
-  category: $Enums.FileCategory
-  storageId: string
-  metadata: Prisma.JsonNullValueInput | runtime.InputJsonValue
-  createdAt?: Date | string
-  createdBy: string
-  deletedAt?: Date | string | null
-  deletedBy?: string | null
-  org: Prisma.OrgCreateNestedOneWithoutFilesInput
-  Item?: Prisma.ItemCreateNestedOneWithoutFileInput
-}
-
-export type FileUncheckedCreateWithoutWorkspaceInput = {
-  id?: string
-  orgId: string
-  filename: string
-  mimeType: string
-  fileSize: bigint | number
-  category: $Enums.FileCategory
-  storageId: string
-  metadata: Prisma.JsonNullValueInput | runtime.InputJsonValue
-  createdAt?: Date | string
-  createdBy: string
-  deletedAt?: Date | string | null
-  deletedBy?: string | null
-  itemTenantId?: string | null
-  itemId?: string | null
-}
-
-export type FileCreateOrConnectWithoutWorkspaceInput = {
-  where: Prisma.FileWhereUniqueInput
-  create: Prisma.XOR<Prisma.FileCreateWithoutWorkspaceInput, Prisma.FileUncheckedCreateWithoutWorkspaceInput>
-}
-
-export type FileCreateManyWorkspaceInputEnvelope = {
-  data: Prisma.FileCreateManyWorkspaceInput | Prisma.FileCreateManyWorkspaceInput[]
-  skipDuplicates?: boolean
-}
-
-export type FileUpsertWithWhereUniqueWithoutWorkspaceInput = {
-  where: Prisma.FileWhereUniqueInput
-  update: Prisma.XOR<Prisma.FileUpdateWithoutWorkspaceInput, Prisma.FileUncheckedUpdateWithoutWorkspaceInput>
-  create: Prisma.XOR<Prisma.FileCreateWithoutWorkspaceInput, Prisma.FileUncheckedCreateWithoutWorkspaceInput>
-}
-
-export type FileUpdateWithWhereUniqueWithoutWorkspaceInput = {
-  where: Prisma.FileWhereUniqueInput
-  data: Prisma.XOR<Prisma.FileUpdateWithoutWorkspaceInput, Prisma.FileUncheckedUpdateWithoutWorkspaceInput>
-}
-
-export type FileUpdateManyWithWhereWithoutWorkspaceInput = {
-  where: Prisma.FileScalarWhereInput
-  data: Prisma.XOR<Prisma.FileUpdateManyMutationInput, Prisma.FileUncheckedUpdateManyWithoutWorkspaceInput>
 }
 
 export type FileCreateWithoutItemInput = {
@@ -864,13 +839,14 @@ export type FileCreateWithoutItemInput = {
   createdBy: string
   deletedAt?: Date | string | null
   deletedBy?: string | null
-  org: Prisma.OrgCreateNestedOneWithoutFilesInput
+  organization: Prisma.OrganizationCreateNestedOneWithoutFilesInput
   workspace: Prisma.WorkspaceCreateNestedOneWithoutFilesInput
+  ItemReview?: Prisma.ItemReviewCreateNestedManyWithoutFileInput
 }
 
 export type FileUncheckedCreateWithoutItemInput = {
   id?: string
-  orgId: string
+  organizationId: string
   workspaceId: string
   filename: string
   mimeType: string
@@ -882,6 +858,7 @@ export type FileUncheckedCreateWithoutItemInput = {
   createdBy: string
   deletedAt?: Date | string | null
   deletedBy?: string | null
+  ItemReview?: Prisma.ItemReviewUncheckedCreateNestedManyWithoutFileInput
 }
 
 export type FileCreateOrConnectWithoutItemInput = {
@@ -910,9 +887,8 @@ export type FileUpdateManyWithWhereWithoutItemInput = {
   data: Prisma.XOR<Prisma.FileUpdateManyMutationInput, Prisma.FileUncheckedUpdateManyWithoutItemInput>
 }
 
-export type FileCreateManyOrgInput = {
+export type FileCreateWithoutItemReviewInput = {
   id?: string
-  workspaceId: string
   filename: string
   mimeType: string
   fileSize: bigint | number
@@ -923,11 +899,159 @@ export type FileCreateManyOrgInput = {
   createdBy: string
   deletedAt?: Date | string | null
   deletedBy?: string | null
-  itemTenantId?: string | null
-  itemId?: string | null
+  organization: Prisma.OrganizationCreateNestedOneWithoutFilesInput
+  workspace: Prisma.WorkspaceCreateNestedOneWithoutFilesInput
+  Item?: Prisma.ItemCreateNestedOneWithoutFilesInput
 }
 
-export type FileUpdateWithoutOrgInput = {
+export type FileUncheckedCreateWithoutItemReviewInput = {
+  id?: string
+  organizationId: string
+  workspaceId: string
+  filename: string
+  mimeType: string
+  fileSize: bigint | number
+  category: $Enums.FileCategory
+  storageId: string
+  itemOrganizationId?: string | null
+  itemId?: string | null
+  metadata: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  createdAt?: Date | string
+  createdBy: string
+  deletedAt?: Date | string | null
+  deletedBy?: string | null
+}
+
+export type FileCreateOrConnectWithoutItemReviewInput = {
+  where: Prisma.FileWhereUniqueInput
+  create: Prisma.XOR<Prisma.FileCreateWithoutItemReviewInput, Prisma.FileUncheckedCreateWithoutItemReviewInput>
+}
+
+export type FileUpsertWithoutItemReviewInput = {
+  update: Prisma.XOR<Prisma.FileUpdateWithoutItemReviewInput, Prisma.FileUncheckedUpdateWithoutItemReviewInput>
+  create: Prisma.XOR<Prisma.FileCreateWithoutItemReviewInput, Prisma.FileUncheckedCreateWithoutItemReviewInput>
+  where?: Prisma.FileWhereInput
+}
+
+export type FileUpdateToOneWithWhereWithoutItemReviewInput = {
+  where?: Prisma.FileWhereInput
+  data: Prisma.XOR<Prisma.FileUpdateWithoutItemReviewInput, Prisma.FileUncheckedUpdateWithoutItemReviewInput>
+}
+
+export type FileUpdateWithoutItemReviewInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  filename?: Prisma.StringFieldUpdateOperationsInput | string
+  mimeType?: Prisma.StringFieldUpdateOperationsInput | string
+  fileSize?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  category?: Prisma.EnumFileCategoryFieldUpdateOperationsInput | $Enums.FileCategory
+  storageId?: Prisma.StringFieldUpdateOperationsInput | string
+  metadata?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  createdBy?: Prisma.StringFieldUpdateOperationsInput | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutFilesNestedInput
+  workspace?: Prisma.WorkspaceUpdateOneRequiredWithoutFilesNestedInput
+  Item?: Prisma.ItemUpdateOneWithoutFilesNestedInput
+}
+
+export type FileUncheckedUpdateWithoutItemReviewInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  workspaceId?: Prisma.StringFieldUpdateOperationsInput | string
+  filename?: Prisma.StringFieldUpdateOperationsInput | string
+  mimeType?: Prisma.StringFieldUpdateOperationsInput | string
+  fileSize?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  category?: Prisma.EnumFileCategoryFieldUpdateOperationsInput | $Enums.FileCategory
+  storageId?: Prisma.StringFieldUpdateOperationsInput | string
+  itemOrganizationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  itemId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  metadata?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  createdBy?: Prisma.StringFieldUpdateOperationsInput | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+}
+
+export type FileCreateWithoutWorkspaceInput = {
+  id?: string
+  filename: string
+  mimeType: string
+  fileSize: bigint | number
+  category: $Enums.FileCategory
+  storageId: string
+  metadata: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  createdAt?: Date | string
+  createdBy: string
+  deletedAt?: Date | string | null
+  deletedBy?: string | null
+  organization: Prisma.OrganizationCreateNestedOneWithoutFilesInput
+  Item?: Prisma.ItemCreateNestedOneWithoutFilesInput
+  ItemReview?: Prisma.ItemReviewCreateNestedManyWithoutFileInput
+}
+
+export type FileUncheckedCreateWithoutWorkspaceInput = {
+  id?: string
+  organizationId: string
+  filename: string
+  mimeType: string
+  fileSize: bigint | number
+  category: $Enums.FileCategory
+  storageId: string
+  itemOrganizationId?: string | null
+  itemId?: string | null
+  metadata: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  createdAt?: Date | string
+  createdBy: string
+  deletedAt?: Date | string | null
+  deletedBy?: string | null
+  ItemReview?: Prisma.ItemReviewUncheckedCreateNestedManyWithoutFileInput
+}
+
+export type FileCreateOrConnectWithoutWorkspaceInput = {
+  where: Prisma.FileWhereUniqueInput
+  create: Prisma.XOR<Prisma.FileCreateWithoutWorkspaceInput, Prisma.FileUncheckedCreateWithoutWorkspaceInput>
+}
+
+export type FileCreateManyWorkspaceInputEnvelope = {
+  data: Prisma.FileCreateManyWorkspaceInput | Prisma.FileCreateManyWorkspaceInput[]
+  skipDuplicates?: boolean
+}
+
+export type FileUpsertWithWhereUniqueWithoutWorkspaceInput = {
+  where: Prisma.FileWhereUniqueInput
+  update: Prisma.XOR<Prisma.FileUpdateWithoutWorkspaceInput, Prisma.FileUncheckedUpdateWithoutWorkspaceInput>
+  create: Prisma.XOR<Prisma.FileCreateWithoutWorkspaceInput, Prisma.FileUncheckedCreateWithoutWorkspaceInput>
+}
+
+export type FileUpdateWithWhereUniqueWithoutWorkspaceInput = {
+  where: Prisma.FileWhereUniqueInput
+  data: Prisma.XOR<Prisma.FileUpdateWithoutWorkspaceInput, Prisma.FileUncheckedUpdateWithoutWorkspaceInput>
+}
+
+export type FileUpdateManyWithWhereWithoutWorkspaceInput = {
+  where: Prisma.FileScalarWhereInput
+  data: Prisma.XOR<Prisma.FileUpdateManyMutationInput, Prisma.FileUncheckedUpdateManyWithoutWorkspaceInput>
+}
+
+export type FileCreateManyOrganizationInput = {
+  id?: string
+  workspaceId: string
+  filename: string
+  mimeType: string
+  fileSize: bigint | number
+  category: $Enums.FileCategory
+  storageId: string
+  itemOrganizationId?: string | null
+  itemId?: string | null
+  metadata: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  createdAt?: Date | string
+  createdBy: string
+  deletedAt?: Date | string | null
+  deletedBy?: string | null
+}
+
+export type FileUpdateWithoutOrganizationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   filename?: Prisma.StringFieldUpdateOperationsInput | string
   mimeType?: Prisma.StringFieldUpdateOperationsInput | string
@@ -940,10 +1064,11 @@ export type FileUpdateWithoutOrgInput = {
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   deletedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   workspace?: Prisma.WorkspaceUpdateOneRequiredWithoutFilesNestedInput
-  Item?: Prisma.ItemUpdateOneWithoutFileNestedInput
+  Item?: Prisma.ItemUpdateOneWithoutFilesNestedInput
+  ItemReview?: Prisma.ItemReviewUpdateManyWithoutFileNestedInput
 }
 
-export type FileUncheckedUpdateWithoutOrgInput = {
+export type FileUncheckedUpdateWithoutOrganizationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   workspaceId?: Prisma.StringFieldUpdateOperationsInput | string
   filename?: Prisma.StringFieldUpdateOperationsInput | string
@@ -951,16 +1076,17 @@ export type FileUncheckedUpdateWithoutOrgInput = {
   fileSize?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   category?: Prisma.EnumFileCategoryFieldUpdateOperationsInput | $Enums.FileCategory
   storageId?: Prisma.StringFieldUpdateOperationsInput | string
+  itemOrganizationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  itemId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   metadata?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdBy?: Prisma.StringFieldUpdateOperationsInput | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   deletedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  itemTenantId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  itemId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ItemReview?: Prisma.ItemReviewUncheckedUpdateManyWithoutFileNestedInput
 }
 
-export type FileUncheckedUpdateManyWithoutOrgInput = {
+export type FileUncheckedUpdateManyWithoutOrganizationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   workspaceId?: Prisma.StringFieldUpdateOperationsInput | string
   filename?: Prisma.StringFieldUpdateOperationsInput | string
@@ -968,85 +1094,18 @@ export type FileUncheckedUpdateManyWithoutOrgInput = {
   fileSize?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   category?: Prisma.EnumFileCategoryFieldUpdateOperationsInput | $Enums.FileCategory
   storageId?: Prisma.StringFieldUpdateOperationsInput | string
-  metadata?: Prisma.JsonNullValueInput | runtime.InputJsonValue
-  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  createdBy?: Prisma.StringFieldUpdateOperationsInput | string
-  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  deletedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  itemTenantId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  itemOrganizationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   itemId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-}
-
-export type FileCreateManyWorkspaceInput = {
-  id?: string
-  orgId: string
-  filename: string
-  mimeType: string
-  fileSize: bigint | number
-  category: $Enums.FileCategory
-  storageId: string
-  metadata: Prisma.JsonNullValueInput | runtime.InputJsonValue
-  createdAt?: Date | string
-  createdBy: string
-  deletedAt?: Date | string | null
-  deletedBy?: string | null
-  itemTenantId?: string | null
-  itemId?: string | null
-}
-
-export type FileUpdateWithoutWorkspaceInput = {
-  id?: Prisma.StringFieldUpdateOperationsInput | string
-  filename?: Prisma.StringFieldUpdateOperationsInput | string
-  mimeType?: Prisma.StringFieldUpdateOperationsInput | string
-  fileSize?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
-  category?: Prisma.EnumFileCategoryFieldUpdateOperationsInput | $Enums.FileCategory
-  storageId?: Prisma.StringFieldUpdateOperationsInput | string
   metadata?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdBy?: Prisma.StringFieldUpdateOperationsInput | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   deletedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  org?: Prisma.OrgUpdateOneRequiredWithoutFilesNestedInput
-  Item?: Prisma.ItemUpdateOneWithoutFileNestedInput
-}
-
-export type FileUncheckedUpdateWithoutWorkspaceInput = {
-  id?: Prisma.StringFieldUpdateOperationsInput | string
-  orgId?: Prisma.StringFieldUpdateOperationsInput | string
-  filename?: Prisma.StringFieldUpdateOperationsInput | string
-  mimeType?: Prisma.StringFieldUpdateOperationsInput | string
-  fileSize?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
-  category?: Prisma.EnumFileCategoryFieldUpdateOperationsInput | $Enums.FileCategory
-  storageId?: Prisma.StringFieldUpdateOperationsInput | string
-  metadata?: Prisma.JsonNullValueInput | runtime.InputJsonValue
-  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  createdBy?: Prisma.StringFieldUpdateOperationsInput | string
-  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  deletedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  itemTenantId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  itemId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-}
-
-export type FileUncheckedUpdateManyWithoutWorkspaceInput = {
-  id?: Prisma.StringFieldUpdateOperationsInput | string
-  orgId?: Prisma.StringFieldUpdateOperationsInput | string
-  filename?: Prisma.StringFieldUpdateOperationsInput | string
-  mimeType?: Prisma.StringFieldUpdateOperationsInput | string
-  fileSize?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
-  category?: Prisma.EnumFileCategoryFieldUpdateOperationsInput | $Enums.FileCategory
-  storageId?: Prisma.StringFieldUpdateOperationsInput | string
-  metadata?: Prisma.JsonNullValueInput | runtime.InputJsonValue
-  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  createdBy?: Prisma.StringFieldUpdateOperationsInput | string
-  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  deletedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  itemTenantId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  itemId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type FileCreateManyItemInput = {
   id?: string
-  orgId: string
+  organizationId: string
   workspaceId: string
   filename: string
   mimeType: string
@@ -1072,13 +1131,14 @@ export type FileUpdateWithoutItemInput = {
   createdBy?: Prisma.StringFieldUpdateOperationsInput | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   deletedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  org?: Prisma.OrgUpdateOneRequiredWithoutFilesNestedInput
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutFilesNestedInput
   workspace?: Prisma.WorkspaceUpdateOneRequiredWithoutFilesNestedInput
+  ItemReview?: Prisma.ItemReviewUpdateManyWithoutFileNestedInput
 }
 
 export type FileUncheckedUpdateWithoutItemInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  orgId?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
   workspaceId?: Prisma.StringFieldUpdateOperationsInput | string
   filename?: Prisma.StringFieldUpdateOperationsInput | string
   mimeType?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1090,11 +1150,12 @@ export type FileUncheckedUpdateWithoutItemInput = {
   createdBy?: Prisma.StringFieldUpdateOperationsInput | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   deletedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ItemReview?: Prisma.ItemReviewUncheckedUpdateManyWithoutFileNestedInput
 }
 
 export type FileUncheckedUpdateManyWithoutItemInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  orgId?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
   workspaceId?: Prisma.StringFieldUpdateOperationsInput | string
   filename?: Prisma.StringFieldUpdateOperationsInput | string
   mimeType?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1108,102 +1169,204 @@ export type FileUncheckedUpdateManyWithoutItemInput = {
   deletedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
+export type FileCreateManyWorkspaceInput = {
+  id?: string
+  organizationId: string
+  filename: string
+  mimeType: string
+  fileSize: bigint | number
+  category: $Enums.FileCategory
+  storageId: string
+  itemOrganizationId?: string | null
+  itemId?: string | null
+  metadata: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  createdAt?: Date | string
+  createdBy: string
+  deletedAt?: Date | string | null
+  deletedBy?: string | null
+}
+
+export type FileUpdateWithoutWorkspaceInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  filename?: Prisma.StringFieldUpdateOperationsInput | string
+  mimeType?: Prisma.StringFieldUpdateOperationsInput | string
+  fileSize?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  category?: Prisma.EnumFileCategoryFieldUpdateOperationsInput | $Enums.FileCategory
+  storageId?: Prisma.StringFieldUpdateOperationsInput | string
+  metadata?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  createdBy?: Prisma.StringFieldUpdateOperationsInput | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutFilesNestedInput
+  Item?: Prisma.ItemUpdateOneWithoutFilesNestedInput
+  ItemReview?: Prisma.ItemReviewUpdateManyWithoutFileNestedInput
+}
+
+export type FileUncheckedUpdateWithoutWorkspaceInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  filename?: Prisma.StringFieldUpdateOperationsInput | string
+  mimeType?: Prisma.StringFieldUpdateOperationsInput | string
+  fileSize?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  category?: Prisma.EnumFileCategoryFieldUpdateOperationsInput | $Enums.FileCategory
+  storageId?: Prisma.StringFieldUpdateOperationsInput | string
+  itemOrganizationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  itemId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  metadata?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  createdBy?: Prisma.StringFieldUpdateOperationsInput | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ItemReview?: Prisma.ItemReviewUncheckedUpdateManyWithoutFileNestedInput
+}
+
+export type FileUncheckedUpdateManyWithoutWorkspaceInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  filename?: Prisma.StringFieldUpdateOperationsInput | string
+  mimeType?: Prisma.StringFieldUpdateOperationsInput | string
+  fileSize?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  category?: Prisma.EnumFileCategoryFieldUpdateOperationsInput | $Enums.FileCategory
+  storageId?: Prisma.StringFieldUpdateOperationsInput | string
+  itemOrganizationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  itemId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  metadata?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  createdBy?: Prisma.StringFieldUpdateOperationsInput | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+}
+
+
+/**
+ * Count Type FileCountOutputType
+ */
+
+export type FileCountOutputType = {
+  ItemReview: number
+}
+
+export type FileCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  ItemReview?: boolean | FileCountOutputTypeCountItemReviewArgs
+}
+
+/**
+ * FileCountOutputType without action
+ */
+export type FileCountOutputTypeDefaultArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the FileCountOutputType
+   */
+  select?: Prisma.FileCountOutputTypeSelect<ExtArgs> | null
+}
+
+/**
+ * FileCountOutputType without action
+ */
+export type FileCountOutputTypeCountItemReviewArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ItemReviewWhereInput
+}
 
 
 export type FileSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
-  orgId?: boolean
+  organizationId?: boolean
   workspaceId?: boolean
   filename?: boolean
   mimeType?: boolean
   fileSize?: boolean
   category?: boolean
   storageId?: boolean
+  itemOrganizationId?: boolean
+  itemId?: boolean
   metadata?: boolean
   createdAt?: boolean
   createdBy?: boolean
   deletedAt?: boolean
   deletedBy?: boolean
-  itemTenantId?: boolean
-  itemId?: boolean
-  org?: boolean | Prisma.OrgDefaultArgs<ExtArgs>
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   workspace?: boolean | Prisma.WorkspaceDefaultArgs<ExtArgs>
   Item?: boolean | Prisma.File$ItemArgs<ExtArgs>
+  ItemReview?: boolean | Prisma.File$ItemReviewArgs<ExtArgs>
+  _count?: boolean | Prisma.FileCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["file"]>
 
 export type FileSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
-  orgId?: boolean
+  organizationId?: boolean
   workspaceId?: boolean
   filename?: boolean
   mimeType?: boolean
   fileSize?: boolean
   category?: boolean
   storageId?: boolean
+  itemOrganizationId?: boolean
+  itemId?: boolean
   metadata?: boolean
   createdAt?: boolean
   createdBy?: boolean
   deletedAt?: boolean
   deletedBy?: boolean
-  itemTenantId?: boolean
-  itemId?: boolean
-  org?: boolean | Prisma.OrgDefaultArgs<ExtArgs>
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   workspace?: boolean | Prisma.WorkspaceDefaultArgs<ExtArgs>
   Item?: boolean | Prisma.File$ItemArgs<ExtArgs>
 }, ExtArgs["result"]["file"]>
 
 export type FileSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
-  orgId?: boolean
+  organizationId?: boolean
   workspaceId?: boolean
   filename?: boolean
   mimeType?: boolean
   fileSize?: boolean
   category?: boolean
   storageId?: boolean
+  itemOrganizationId?: boolean
+  itemId?: boolean
   metadata?: boolean
   createdAt?: boolean
   createdBy?: boolean
   deletedAt?: boolean
   deletedBy?: boolean
-  itemTenantId?: boolean
-  itemId?: boolean
-  org?: boolean | Prisma.OrgDefaultArgs<ExtArgs>
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   workspace?: boolean | Prisma.WorkspaceDefaultArgs<ExtArgs>
   Item?: boolean | Prisma.File$ItemArgs<ExtArgs>
 }, ExtArgs["result"]["file"]>
 
 export type FileSelectScalar = {
   id?: boolean
-  orgId?: boolean
+  organizationId?: boolean
   workspaceId?: boolean
   filename?: boolean
   mimeType?: boolean
   fileSize?: boolean
   category?: boolean
   storageId?: boolean
+  itemOrganizationId?: boolean
+  itemId?: boolean
   metadata?: boolean
   createdAt?: boolean
   createdBy?: boolean
   deletedAt?: boolean
   deletedBy?: boolean
-  itemTenantId?: boolean
-  itemId?: boolean
 }
 
-export type FileOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "orgId" | "workspaceId" | "filename" | "mimeType" | "fileSize" | "category" | "storageId" | "metadata" | "createdAt" | "createdBy" | "deletedAt" | "deletedBy" | "itemTenantId" | "itemId", ExtArgs["result"]["file"]>
+export type FileOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "workspaceId" | "filename" | "mimeType" | "fileSize" | "category" | "storageId" | "itemOrganizationId" | "itemId" | "metadata" | "createdAt" | "createdBy" | "deletedAt" | "deletedBy", ExtArgs["result"]["file"]>
 export type FileInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  org?: boolean | Prisma.OrgDefaultArgs<ExtArgs>
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   workspace?: boolean | Prisma.WorkspaceDefaultArgs<ExtArgs>
   Item?: boolean | Prisma.File$ItemArgs<ExtArgs>
+  ItemReview?: boolean | Prisma.File$ItemReviewArgs<ExtArgs>
+  _count?: boolean | Prisma.FileCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type FileIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  org?: boolean | Prisma.OrgDefaultArgs<ExtArgs>
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   workspace?: boolean | Prisma.WorkspaceDefaultArgs<ExtArgs>
   Item?: boolean | Prisma.File$ItemArgs<ExtArgs>
 }
 export type FileIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  org?: boolean | Prisma.OrgDefaultArgs<ExtArgs>
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   workspace?: boolean | Prisma.WorkspaceDefaultArgs<ExtArgs>
   Item?: boolean | Prisma.File$ItemArgs<ExtArgs>
 }
@@ -1211,26 +1374,27 @@ export type FileIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensi
 export type $FilePayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "File"
   objects: {
-    org: Prisma.$OrgPayload<ExtArgs>
+    organization: Prisma.$OrganizationPayload<ExtArgs>
     workspace: Prisma.$WorkspacePayload<ExtArgs>
     Item: Prisma.$ItemPayload<ExtArgs> | null
+    ItemReview: Prisma.$ItemReviewPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
-    orgId: string
+    organizationId: string
     workspaceId: string
     filename: string
     mimeType: string
     fileSize: bigint
     category: $Enums.FileCategory
     storageId: string
+    itemOrganizationId: string | null
+    itemId: string | null
     metadata: runtime.JsonValue
     createdAt: Date
     createdBy: string
     deletedAt: Date | null
     deletedBy: string | null
-    itemTenantId: string | null
-    itemId: string | null
   }, ExtArgs["result"]["file"]>
   composites: {}
 }
@@ -1625,9 +1789,10 @@ readonly fields: FileFieldRefs;
  */
 export interface Prisma__FileClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
-  org<T extends Prisma.OrgDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.OrgDefaultArgs<ExtArgs>>): Prisma.Prisma__OrgClient<runtime.Types.Result.GetResult<Prisma.$OrgPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  organization<T extends Prisma.OrganizationDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.OrganizationDefaultArgs<ExtArgs>>): Prisma.Prisma__OrganizationClient<runtime.Types.Result.GetResult<Prisma.$OrganizationPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   workspace<T extends Prisma.WorkspaceDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.WorkspaceDefaultArgs<ExtArgs>>): Prisma.Prisma__WorkspaceClient<runtime.Types.Result.GetResult<Prisma.$WorkspacePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   Item<T extends Prisma.File$ItemArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.File$ItemArgs<ExtArgs>>): Prisma.Prisma__ItemClient<runtime.Types.Result.GetResult<Prisma.$ItemPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  ItemReview<T extends Prisma.File$ItemReviewArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.File$ItemReviewArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ItemReviewPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1658,20 +1823,20 @@ export interface Prisma__FileClient<T, Null = never, ExtArgs extends runtime.Typ
  */
 export interface FileFieldRefs {
   readonly id: Prisma.FieldRef<"File", 'String'>
-  readonly orgId: Prisma.FieldRef<"File", 'String'>
+  readonly organizationId: Prisma.FieldRef<"File", 'String'>
   readonly workspaceId: Prisma.FieldRef<"File", 'String'>
   readonly filename: Prisma.FieldRef<"File", 'String'>
   readonly mimeType: Prisma.FieldRef<"File", 'String'>
   readonly fileSize: Prisma.FieldRef<"File", 'BigInt'>
   readonly category: Prisma.FieldRef<"File", 'FileCategory'>
   readonly storageId: Prisma.FieldRef<"File", 'String'>
+  readonly itemOrganizationId: Prisma.FieldRef<"File", 'String'>
+  readonly itemId: Prisma.FieldRef<"File", 'String'>
   readonly metadata: Prisma.FieldRef<"File", 'Json'>
   readonly createdAt: Prisma.FieldRef<"File", 'DateTime'>
   readonly createdBy: Prisma.FieldRef<"File", 'String'>
   readonly deletedAt: Prisma.FieldRef<"File", 'DateTime'>
   readonly deletedBy: Prisma.FieldRef<"File", 'String'>
-  readonly itemTenantId: Prisma.FieldRef<"File", 'String'>
-  readonly itemId: Prisma.FieldRef<"File", 'String'>
 }
     
 
@@ -2093,6 +2258,30 @@ export type File$ItemArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs 
    */
   include?: Prisma.ItemInclude<ExtArgs> | null
   where?: Prisma.ItemWhereInput
+}
+
+/**
+ * File.ItemReview
+ */
+export type File$ItemReviewArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ItemReview
+   */
+  select?: Prisma.ItemReviewSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ItemReview
+   */
+  omit?: Prisma.ItemReviewOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ItemReviewInclude<ExtArgs> | null
+  where?: Prisma.ItemReviewWhereInput
+  orderBy?: Prisma.ItemReviewOrderByWithRelationInput | Prisma.ItemReviewOrderByWithRelationInput[]
+  cursor?: Prisma.ItemReviewWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ItemReviewScalarFieldEnum | Prisma.ItemReviewScalarFieldEnum[]
 }
 
 /**

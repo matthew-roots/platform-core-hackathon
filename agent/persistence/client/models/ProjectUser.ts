@@ -24,7 +24,7 @@ export type AggregateProjectUser = {
 }
 
 export type ProjectUserMinAggregateOutputType = {
-  tenantId: string | null
+  organizationId: string | null
   projectId: string | null
   userId: string | null
   createdAt: Date | null
@@ -36,7 +36,7 @@ export type ProjectUserMinAggregateOutputType = {
 }
 
 export type ProjectUserMaxAggregateOutputType = {
-  tenantId: string | null
+  organizationId: string | null
   projectId: string | null
   userId: string | null
   createdAt: Date | null
@@ -48,7 +48,7 @@ export type ProjectUserMaxAggregateOutputType = {
 }
 
 export type ProjectUserCountAggregateOutputType = {
-  tenantId: number
+  organizationId: number
   projectId: number
   userId: number
   createdAt: number
@@ -62,7 +62,7 @@ export type ProjectUserCountAggregateOutputType = {
 
 
 export type ProjectUserMinAggregateInputType = {
-  tenantId?: true
+  organizationId?: true
   projectId?: true
   userId?: true
   createdAt?: true
@@ -74,7 +74,7 @@ export type ProjectUserMinAggregateInputType = {
 }
 
 export type ProjectUserMaxAggregateInputType = {
-  tenantId?: true
+  organizationId?: true
   projectId?: true
   userId?: true
   createdAt?: true
@@ -86,7 +86,7 @@ export type ProjectUserMaxAggregateInputType = {
 }
 
 export type ProjectUserCountAggregateInputType = {
-  tenantId?: true
+  organizationId?: true
   projectId?: true
   userId?: true
   createdAt?: true
@@ -171,7 +171,7 @@ export type ProjectUserGroupByArgs<ExtArgs extends runtime.Types.Extensions.Inte
 }
 
 export type ProjectUserGroupByOutputType = {
-  tenantId: string
+  organizationId: string
   projectId: string
   userId: string
   createdAt: Date
@@ -204,7 +204,7 @@ export type ProjectUserWhereInput = {
   AND?: Prisma.ProjectUserWhereInput | Prisma.ProjectUserWhereInput[]
   OR?: Prisma.ProjectUserWhereInput[]
   NOT?: Prisma.ProjectUserWhereInput | Prisma.ProjectUserWhereInput[]
-  tenantId?: Prisma.UuidFilter<"ProjectUser"> | string
+  organizationId?: Prisma.UuidFilter<"ProjectUser"> | string
   projectId?: Prisma.UuidFilter<"ProjectUser"> | string
   userId?: Prisma.UuidFilter<"ProjectUser"> | string
   createdAt?: Prisma.DateTimeFilter<"ProjectUser"> | Date | string
@@ -213,12 +213,12 @@ export type ProjectUserWhereInput = {
   updatedBy?: Prisma.UuidNullableFilter<"ProjectUser"> | string | null
   deletedAt?: Prisma.DateTimeNullableFilter<"ProjectUser"> | Date | string | null
   deletedBy?: Prisma.UuidNullableFilter<"ProjectUser"> | string | null
-  tenant?: Prisma.XOR<Prisma.TenantScalarRelationFilter, Prisma.TenantWhereInput>
+  organization?: Prisma.XOR<Prisma.OrganizationScalarRelationFilter, Prisma.OrganizationWhereInput>
   project?: Prisma.XOR<Prisma.ProjectScalarRelationFilter, Prisma.ProjectWhereInput>
 }
 
 export type ProjectUserOrderByWithRelationInput = {
-  tenantId?: Prisma.SortOrder
+  organizationId?: Prisma.SortOrder
   projectId?: Prisma.SortOrder
   userId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -227,7 +227,7 @@ export type ProjectUserOrderByWithRelationInput = {
   updatedBy?: Prisma.SortOrderInput | Prisma.SortOrder
   deletedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   deletedBy?: Prisma.SortOrderInput | Prisma.SortOrder
-  tenant?: Prisma.TenantOrderByWithRelationInput
+  organization?: Prisma.OrganizationOrderByWithRelationInput
   project?: Prisma.ProjectOrderByWithRelationInput
 }
 
@@ -236,7 +236,7 @@ export type ProjectUserWhereUniqueInput = Prisma.AtLeast<{
   AND?: Prisma.ProjectUserWhereInput | Prisma.ProjectUserWhereInput[]
   OR?: Prisma.ProjectUserWhereInput[]
   NOT?: Prisma.ProjectUserWhereInput | Prisma.ProjectUserWhereInput[]
-  tenantId?: Prisma.UuidFilter<"ProjectUser"> | string
+  organizationId?: Prisma.UuidFilter<"ProjectUser"> | string
   projectId?: Prisma.UuidFilter<"ProjectUser"> | string
   userId?: Prisma.UuidFilter<"ProjectUser"> | string
   createdAt?: Prisma.DateTimeFilter<"ProjectUser"> | Date | string
@@ -245,12 +245,12 @@ export type ProjectUserWhereUniqueInput = Prisma.AtLeast<{
   updatedBy?: Prisma.UuidNullableFilter<"ProjectUser"> | string | null
   deletedAt?: Prisma.DateTimeNullableFilter<"ProjectUser"> | Date | string | null
   deletedBy?: Prisma.UuidNullableFilter<"ProjectUser"> | string | null
-  tenant?: Prisma.XOR<Prisma.TenantScalarRelationFilter, Prisma.TenantWhereInput>
+  organization?: Prisma.XOR<Prisma.OrganizationScalarRelationFilter, Prisma.OrganizationWhereInput>
   project?: Prisma.XOR<Prisma.ProjectScalarRelationFilter, Prisma.ProjectWhereInput>
 }, "projectUserId">
 
 export type ProjectUserOrderByWithAggregationInput = {
-  tenantId?: Prisma.SortOrder
+  organizationId?: Prisma.SortOrder
   projectId?: Prisma.SortOrder
   userId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -268,7 +268,7 @@ export type ProjectUserScalarWhereWithAggregatesInput = {
   AND?: Prisma.ProjectUserScalarWhereWithAggregatesInput | Prisma.ProjectUserScalarWhereWithAggregatesInput[]
   OR?: Prisma.ProjectUserScalarWhereWithAggregatesInput[]
   NOT?: Prisma.ProjectUserScalarWhereWithAggregatesInput | Prisma.ProjectUserScalarWhereWithAggregatesInput[]
-  tenantId?: Prisma.UuidWithAggregatesFilter<"ProjectUser"> | string
+  organizationId?: Prisma.UuidWithAggregatesFilter<"ProjectUser"> | string
   projectId?: Prisma.UuidWithAggregatesFilter<"ProjectUser"> | string
   userId?: Prisma.UuidWithAggregatesFilter<"ProjectUser"> | string
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"ProjectUser"> | Date | string
@@ -287,12 +287,12 @@ export type ProjectUserCreateInput = {
   updatedBy?: string | null
   deletedAt?: Date | string | null
   deletedBy?: string | null
-  tenant: Prisma.TenantCreateNestedOneWithoutUsersInput
+  organization: Prisma.OrganizationCreateNestedOneWithoutUsersInput
   project: Prisma.ProjectCreateNestedOneWithoutUsersInput
 }
 
 export type ProjectUserUncheckedCreateInput = {
-  tenantId: string
+  organizationId: string
   projectId: string
   userId: string
   createdAt?: Date | string
@@ -311,12 +311,12 @@ export type ProjectUserUpdateInput = {
   updatedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   deletedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  tenant?: Prisma.TenantUpdateOneRequiredWithoutUsersNestedInput
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutUsersNestedInput
   project?: Prisma.ProjectUpdateOneRequiredWithoutUsersNestedInput
 }
 
 export type ProjectUserUncheckedUpdateInput = {
-  tenantId?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
   projectId?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -328,7 +328,7 @@ export type ProjectUserUncheckedUpdateInput = {
 }
 
 export type ProjectUserCreateManyInput = {
-  tenantId: string
+  organizationId: string
   projectId: string
   userId: string
   createdAt?: Date | string
@@ -350,7 +350,7 @@ export type ProjectUserUpdateManyMutationInput = {
 }
 
 export type ProjectUserUncheckedUpdateManyInput = {
-  tenantId?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
   projectId?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -372,13 +372,13 @@ export type ProjectUserOrderByRelationAggregateInput = {
 }
 
 export type ProjectUserProjectUserIdCompoundUniqueInput = {
-  tenantId: string
+  organizationId: string
   projectId: string
   userId: string
 }
 
 export type ProjectUserCountOrderByAggregateInput = {
-  tenantId?: Prisma.SortOrder
+  organizationId?: Prisma.SortOrder
   projectId?: Prisma.SortOrder
   userId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -390,7 +390,7 @@ export type ProjectUserCountOrderByAggregateInput = {
 }
 
 export type ProjectUserMaxOrderByAggregateInput = {
-  tenantId?: Prisma.SortOrder
+  organizationId?: Prisma.SortOrder
   projectId?: Prisma.SortOrder
   userId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -402,7 +402,7 @@ export type ProjectUserMaxOrderByAggregateInput = {
 }
 
 export type ProjectUserMinOrderByAggregateInput = {
-  tenantId?: Prisma.SortOrder
+  organizationId?: Prisma.SortOrder
   projectId?: Prisma.SortOrder
   userId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -413,45 +413,45 @@ export type ProjectUserMinOrderByAggregateInput = {
   deletedBy?: Prisma.SortOrder
 }
 
-export type ProjectUserCreateNestedManyWithoutTenantInput = {
-  create?: Prisma.XOR<Prisma.ProjectUserCreateWithoutTenantInput, Prisma.ProjectUserUncheckedCreateWithoutTenantInput> | Prisma.ProjectUserCreateWithoutTenantInput[] | Prisma.ProjectUserUncheckedCreateWithoutTenantInput[]
-  connectOrCreate?: Prisma.ProjectUserCreateOrConnectWithoutTenantInput | Prisma.ProjectUserCreateOrConnectWithoutTenantInput[]
-  createMany?: Prisma.ProjectUserCreateManyTenantInputEnvelope
+export type ProjectUserCreateNestedManyWithoutOrganizationInput = {
+  create?: Prisma.XOR<Prisma.ProjectUserCreateWithoutOrganizationInput, Prisma.ProjectUserUncheckedCreateWithoutOrganizationInput> | Prisma.ProjectUserCreateWithoutOrganizationInput[] | Prisma.ProjectUserUncheckedCreateWithoutOrganizationInput[]
+  connectOrCreate?: Prisma.ProjectUserCreateOrConnectWithoutOrganizationInput | Prisma.ProjectUserCreateOrConnectWithoutOrganizationInput[]
+  createMany?: Prisma.ProjectUserCreateManyOrganizationInputEnvelope
   connect?: Prisma.ProjectUserWhereUniqueInput | Prisma.ProjectUserWhereUniqueInput[]
 }
 
-export type ProjectUserUncheckedCreateNestedManyWithoutTenantInput = {
-  create?: Prisma.XOR<Prisma.ProjectUserCreateWithoutTenantInput, Prisma.ProjectUserUncheckedCreateWithoutTenantInput> | Prisma.ProjectUserCreateWithoutTenantInput[] | Prisma.ProjectUserUncheckedCreateWithoutTenantInput[]
-  connectOrCreate?: Prisma.ProjectUserCreateOrConnectWithoutTenantInput | Prisma.ProjectUserCreateOrConnectWithoutTenantInput[]
-  createMany?: Prisma.ProjectUserCreateManyTenantInputEnvelope
+export type ProjectUserUncheckedCreateNestedManyWithoutOrganizationInput = {
+  create?: Prisma.XOR<Prisma.ProjectUserCreateWithoutOrganizationInput, Prisma.ProjectUserUncheckedCreateWithoutOrganizationInput> | Prisma.ProjectUserCreateWithoutOrganizationInput[] | Prisma.ProjectUserUncheckedCreateWithoutOrganizationInput[]
+  connectOrCreate?: Prisma.ProjectUserCreateOrConnectWithoutOrganizationInput | Prisma.ProjectUserCreateOrConnectWithoutOrganizationInput[]
+  createMany?: Prisma.ProjectUserCreateManyOrganizationInputEnvelope
   connect?: Prisma.ProjectUserWhereUniqueInput | Prisma.ProjectUserWhereUniqueInput[]
 }
 
-export type ProjectUserUpdateManyWithoutTenantNestedInput = {
-  create?: Prisma.XOR<Prisma.ProjectUserCreateWithoutTenantInput, Prisma.ProjectUserUncheckedCreateWithoutTenantInput> | Prisma.ProjectUserCreateWithoutTenantInput[] | Prisma.ProjectUserUncheckedCreateWithoutTenantInput[]
-  connectOrCreate?: Prisma.ProjectUserCreateOrConnectWithoutTenantInput | Prisma.ProjectUserCreateOrConnectWithoutTenantInput[]
-  upsert?: Prisma.ProjectUserUpsertWithWhereUniqueWithoutTenantInput | Prisma.ProjectUserUpsertWithWhereUniqueWithoutTenantInput[]
-  createMany?: Prisma.ProjectUserCreateManyTenantInputEnvelope
+export type ProjectUserUpdateManyWithoutOrganizationNestedInput = {
+  create?: Prisma.XOR<Prisma.ProjectUserCreateWithoutOrganizationInput, Prisma.ProjectUserUncheckedCreateWithoutOrganizationInput> | Prisma.ProjectUserCreateWithoutOrganizationInput[] | Prisma.ProjectUserUncheckedCreateWithoutOrganizationInput[]
+  connectOrCreate?: Prisma.ProjectUserCreateOrConnectWithoutOrganizationInput | Prisma.ProjectUserCreateOrConnectWithoutOrganizationInput[]
+  upsert?: Prisma.ProjectUserUpsertWithWhereUniqueWithoutOrganizationInput | Prisma.ProjectUserUpsertWithWhereUniqueWithoutOrganizationInput[]
+  createMany?: Prisma.ProjectUserCreateManyOrganizationInputEnvelope
   set?: Prisma.ProjectUserWhereUniqueInput | Prisma.ProjectUserWhereUniqueInput[]
   disconnect?: Prisma.ProjectUserWhereUniqueInput | Prisma.ProjectUserWhereUniqueInput[]
   delete?: Prisma.ProjectUserWhereUniqueInput | Prisma.ProjectUserWhereUniqueInput[]
   connect?: Prisma.ProjectUserWhereUniqueInput | Prisma.ProjectUserWhereUniqueInput[]
-  update?: Prisma.ProjectUserUpdateWithWhereUniqueWithoutTenantInput | Prisma.ProjectUserUpdateWithWhereUniqueWithoutTenantInput[]
-  updateMany?: Prisma.ProjectUserUpdateManyWithWhereWithoutTenantInput | Prisma.ProjectUserUpdateManyWithWhereWithoutTenantInput[]
+  update?: Prisma.ProjectUserUpdateWithWhereUniqueWithoutOrganizationInput | Prisma.ProjectUserUpdateWithWhereUniqueWithoutOrganizationInput[]
+  updateMany?: Prisma.ProjectUserUpdateManyWithWhereWithoutOrganizationInput | Prisma.ProjectUserUpdateManyWithWhereWithoutOrganizationInput[]
   deleteMany?: Prisma.ProjectUserScalarWhereInput | Prisma.ProjectUserScalarWhereInput[]
 }
 
-export type ProjectUserUncheckedUpdateManyWithoutTenantNestedInput = {
-  create?: Prisma.XOR<Prisma.ProjectUserCreateWithoutTenantInput, Prisma.ProjectUserUncheckedCreateWithoutTenantInput> | Prisma.ProjectUserCreateWithoutTenantInput[] | Prisma.ProjectUserUncheckedCreateWithoutTenantInput[]
-  connectOrCreate?: Prisma.ProjectUserCreateOrConnectWithoutTenantInput | Prisma.ProjectUserCreateOrConnectWithoutTenantInput[]
-  upsert?: Prisma.ProjectUserUpsertWithWhereUniqueWithoutTenantInput | Prisma.ProjectUserUpsertWithWhereUniqueWithoutTenantInput[]
-  createMany?: Prisma.ProjectUserCreateManyTenantInputEnvelope
+export type ProjectUserUncheckedUpdateManyWithoutOrganizationNestedInput = {
+  create?: Prisma.XOR<Prisma.ProjectUserCreateWithoutOrganizationInput, Prisma.ProjectUserUncheckedCreateWithoutOrganizationInput> | Prisma.ProjectUserCreateWithoutOrganizationInput[] | Prisma.ProjectUserUncheckedCreateWithoutOrganizationInput[]
+  connectOrCreate?: Prisma.ProjectUserCreateOrConnectWithoutOrganizationInput | Prisma.ProjectUserCreateOrConnectWithoutOrganizationInput[]
+  upsert?: Prisma.ProjectUserUpsertWithWhereUniqueWithoutOrganizationInput | Prisma.ProjectUserUpsertWithWhereUniqueWithoutOrganizationInput[]
+  createMany?: Prisma.ProjectUserCreateManyOrganizationInputEnvelope
   set?: Prisma.ProjectUserWhereUniqueInput | Prisma.ProjectUserWhereUniqueInput[]
   disconnect?: Prisma.ProjectUserWhereUniqueInput | Prisma.ProjectUserWhereUniqueInput[]
   delete?: Prisma.ProjectUserWhereUniqueInput | Prisma.ProjectUserWhereUniqueInput[]
   connect?: Prisma.ProjectUserWhereUniqueInput | Prisma.ProjectUserWhereUniqueInput[]
-  update?: Prisma.ProjectUserUpdateWithWhereUniqueWithoutTenantInput | Prisma.ProjectUserUpdateWithWhereUniqueWithoutTenantInput[]
-  updateMany?: Prisma.ProjectUserUpdateManyWithWhereWithoutTenantInput | Prisma.ProjectUserUpdateManyWithWhereWithoutTenantInput[]
+  update?: Prisma.ProjectUserUpdateWithWhereUniqueWithoutOrganizationInput | Prisma.ProjectUserUpdateWithWhereUniqueWithoutOrganizationInput[]
+  updateMany?: Prisma.ProjectUserUpdateManyWithWhereWithoutOrganizationInput | Prisma.ProjectUserUpdateManyWithWhereWithoutOrganizationInput[]
   deleteMany?: Prisma.ProjectUserScalarWhereInput | Prisma.ProjectUserScalarWhereInput[]
 }
 
@@ -497,7 +497,7 @@ export type ProjectUserUncheckedUpdateManyWithoutProjectNestedInput = {
   deleteMany?: Prisma.ProjectUserScalarWhereInput | Prisma.ProjectUserScalarWhereInput[]
 }
 
-export type ProjectUserCreateWithoutTenantInput = {
+export type ProjectUserCreateWithoutOrganizationInput = {
   userId: string
   createdAt?: Date | string
   createdBy: string
@@ -508,7 +508,7 @@ export type ProjectUserCreateWithoutTenantInput = {
   project: Prisma.ProjectCreateNestedOneWithoutUsersInput
 }
 
-export type ProjectUserUncheckedCreateWithoutTenantInput = {
+export type ProjectUserUncheckedCreateWithoutOrganizationInput = {
   projectId: string
   userId: string
   createdAt?: Date | string
@@ -519,37 +519,37 @@ export type ProjectUserUncheckedCreateWithoutTenantInput = {
   deletedBy?: string | null
 }
 
-export type ProjectUserCreateOrConnectWithoutTenantInput = {
+export type ProjectUserCreateOrConnectWithoutOrganizationInput = {
   where: Prisma.ProjectUserWhereUniqueInput
-  create: Prisma.XOR<Prisma.ProjectUserCreateWithoutTenantInput, Prisma.ProjectUserUncheckedCreateWithoutTenantInput>
+  create: Prisma.XOR<Prisma.ProjectUserCreateWithoutOrganizationInput, Prisma.ProjectUserUncheckedCreateWithoutOrganizationInput>
 }
 
-export type ProjectUserCreateManyTenantInputEnvelope = {
-  data: Prisma.ProjectUserCreateManyTenantInput | Prisma.ProjectUserCreateManyTenantInput[]
+export type ProjectUserCreateManyOrganizationInputEnvelope = {
+  data: Prisma.ProjectUserCreateManyOrganizationInput | Prisma.ProjectUserCreateManyOrganizationInput[]
   skipDuplicates?: boolean
 }
 
-export type ProjectUserUpsertWithWhereUniqueWithoutTenantInput = {
+export type ProjectUserUpsertWithWhereUniqueWithoutOrganizationInput = {
   where: Prisma.ProjectUserWhereUniqueInput
-  update: Prisma.XOR<Prisma.ProjectUserUpdateWithoutTenantInput, Prisma.ProjectUserUncheckedUpdateWithoutTenantInput>
-  create: Prisma.XOR<Prisma.ProjectUserCreateWithoutTenantInput, Prisma.ProjectUserUncheckedCreateWithoutTenantInput>
+  update: Prisma.XOR<Prisma.ProjectUserUpdateWithoutOrganizationInput, Prisma.ProjectUserUncheckedUpdateWithoutOrganizationInput>
+  create: Prisma.XOR<Prisma.ProjectUserCreateWithoutOrganizationInput, Prisma.ProjectUserUncheckedCreateWithoutOrganizationInput>
 }
 
-export type ProjectUserUpdateWithWhereUniqueWithoutTenantInput = {
+export type ProjectUserUpdateWithWhereUniqueWithoutOrganizationInput = {
   where: Prisma.ProjectUserWhereUniqueInput
-  data: Prisma.XOR<Prisma.ProjectUserUpdateWithoutTenantInput, Prisma.ProjectUserUncheckedUpdateWithoutTenantInput>
+  data: Prisma.XOR<Prisma.ProjectUserUpdateWithoutOrganizationInput, Prisma.ProjectUserUncheckedUpdateWithoutOrganizationInput>
 }
 
-export type ProjectUserUpdateManyWithWhereWithoutTenantInput = {
+export type ProjectUserUpdateManyWithWhereWithoutOrganizationInput = {
   where: Prisma.ProjectUserScalarWhereInput
-  data: Prisma.XOR<Prisma.ProjectUserUpdateManyMutationInput, Prisma.ProjectUserUncheckedUpdateManyWithoutTenantInput>
+  data: Prisma.XOR<Prisma.ProjectUserUpdateManyMutationInput, Prisma.ProjectUserUncheckedUpdateManyWithoutOrganizationInput>
 }
 
 export type ProjectUserScalarWhereInput = {
   AND?: Prisma.ProjectUserScalarWhereInput | Prisma.ProjectUserScalarWhereInput[]
   OR?: Prisma.ProjectUserScalarWhereInput[]
   NOT?: Prisma.ProjectUserScalarWhereInput | Prisma.ProjectUserScalarWhereInput[]
-  tenantId?: Prisma.UuidFilter<"ProjectUser"> | string
+  organizationId?: Prisma.UuidFilter<"ProjectUser"> | string
   projectId?: Prisma.UuidFilter<"ProjectUser"> | string
   userId?: Prisma.UuidFilter<"ProjectUser"> | string
   createdAt?: Prisma.DateTimeFilter<"ProjectUser"> | Date | string
@@ -568,7 +568,7 @@ export type ProjectUserCreateWithoutProjectInput = {
   updatedBy?: string | null
   deletedAt?: Date | string | null
   deletedBy?: string | null
-  tenant: Prisma.TenantCreateNestedOneWithoutUsersInput
+  organization: Prisma.OrganizationCreateNestedOneWithoutUsersInput
 }
 
 export type ProjectUserUncheckedCreateWithoutProjectInput = {
@@ -607,7 +607,7 @@ export type ProjectUserUpdateManyWithWhereWithoutProjectInput = {
   data: Prisma.XOR<Prisma.ProjectUserUpdateManyMutationInput, Prisma.ProjectUserUncheckedUpdateManyWithoutProjectInput>
 }
 
-export type ProjectUserCreateManyTenantInput = {
+export type ProjectUserCreateManyOrganizationInput = {
   projectId: string
   userId: string
   createdAt?: Date | string
@@ -618,7 +618,7 @@ export type ProjectUserCreateManyTenantInput = {
   deletedBy?: string | null
 }
 
-export type ProjectUserUpdateWithoutTenantInput = {
+export type ProjectUserUpdateWithoutOrganizationInput = {
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdBy?: Prisma.StringFieldUpdateOperationsInput | string
@@ -629,7 +629,7 @@ export type ProjectUserUpdateWithoutTenantInput = {
   project?: Prisma.ProjectUpdateOneRequiredWithoutUsersNestedInput
 }
 
-export type ProjectUserUncheckedUpdateWithoutTenantInput = {
+export type ProjectUserUncheckedUpdateWithoutOrganizationInput = {
   projectId?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -640,7 +640,7 @@ export type ProjectUserUncheckedUpdateWithoutTenantInput = {
   deletedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
-export type ProjectUserUncheckedUpdateManyWithoutTenantInput = {
+export type ProjectUserUncheckedUpdateManyWithoutOrganizationInput = {
   projectId?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -669,7 +669,7 @@ export type ProjectUserUpdateWithoutProjectInput = {
   updatedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   deletedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  tenant?: Prisma.TenantUpdateOneRequiredWithoutUsersNestedInput
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutUsersNestedInput
 }
 
 export type ProjectUserUncheckedUpdateWithoutProjectInput = {
@@ -695,7 +695,7 @@ export type ProjectUserUncheckedUpdateManyWithoutProjectInput = {
 
 
 export type ProjectUserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
-  tenantId?: boolean
+  organizationId?: boolean
   projectId?: boolean
   userId?: boolean
   createdAt?: boolean
@@ -704,12 +704,12 @@ export type ProjectUserSelect<ExtArgs extends runtime.Types.Extensions.InternalA
   updatedBy?: boolean
   deletedAt?: boolean
   deletedBy?: boolean
-  tenant?: boolean | Prisma.TenantDefaultArgs<ExtArgs>
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   project?: boolean | Prisma.ProjectDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["projectUser"]>
 
 export type ProjectUserSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
-  tenantId?: boolean
+  organizationId?: boolean
   projectId?: boolean
   userId?: boolean
   createdAt?: boolean
@@ -718,12 +718,12 @@ export type ProjectUserSelectCreateManyAndReturn<ExtArgs extends runtime.Types.E
   updatedBy?: boolean
   deletedAt?: boolean
   deletedBy?: boolean
-  tenant?: boolean | Prisma.TenantDefaultArgs<ExtArgs>
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   project?: boolean | Prisma.ProjectDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["projectUser"]>
 
 export type ProjectUserSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
-  tenantId?: boolean
+  organizationId?: boolean
   projectId?: boolean
   userId?: boolean
   createdAt?: boolean
@@ -732,12 +732,12 @@ export type ProjectUserSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.E
   updatedBy?: boolean
   deletedAt?: boolean
   deletedBy?: boolean
-  tenant?: boolean | Prisma.TenantDefaultArgs<ExtArgs>
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   project?: boolean | Prisma.ProjectDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["projectUser"]>
 
 export type ProjectUserSelectScalar = {
-  tenantId?: boolean
+  organizationId?: boolean
   projectId?: boolean
   userId?: boolean
   createdAt?: boolean
@@ -748,28 +748,28 @@ export type ProjectUserSelectScalar = {
   deletedBy?: boolean
 }
 
-export type ProjectUserOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"tenantId" | "projectId" | "userId" | "createdAt" | "createdBy" | "updatedAt" | "updatedBy" | "deletedAt" | "deletedBy", ExtArgs["result"]["projectUser"]>
+export type ProjectUserOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"organizationId" | "projectId" | "userId" | "createdAt" | "createdBy" | "updatedAt" | "updatedBy" | "deletedAt" | "deletedBy", ExtArgs["result"]["projectUser"]>
 export type ProjectUserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  tenant?: boolean | Prisma.TenantDefaultArgs<ExtArgs>
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   project?: boolean | Prisma.ProjectDefaultArgs<ExtArgs>
 }
 export type ProjectUserIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  tenant?: boolean | Prisma.TenantDefaultArgs<ExtArgs>
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   project?: boolean | Prisma.ProjectDefaultArgs<ExtArgs>
 }
 export type ProjectUserIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  tenant?: boolean | Prisma.TenantDefaultArgs<ExtArgs>
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   project?: boolean | Prisma.ProjectDefaultArgs<ExtArgs>
 }
 
 export type $ProjectUserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "ProjectUser"
   objects: {
-    tenant: Prisma.$TenantPayload<ExtArgs>
+    organization: Prisma.$OrganizationPayload<ExtArgs>
     project: Prisma.$ProjectPayload<ExtArgs>
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
-    tenantId: string
+    organizationId: string
     projectId: string
     userId: string
     createdAt: Date
@@ -861,8 +861,8 @@ export interface ProjectUserDelegate<ExtArgs extends runtime.Types.Extensions.In
    * // Get first 10 ProjectUsers
    * const projectUsers = await prisma.projectUser.findMany({ take: 10 })
    * 
-   * // Only select the `tenantId`
-   * const projectUserWithTenantIdOnly = await prisma.projectUser.findMany({ select: { tenantId: true } })
+   * // Only select the `organizationId`
+   * const projectUserWithOrganizationIdOnly = await prisma.projectUser.findMany({ select: { organizationId: true } })
    * 
    */
   findMany<T extends ProjectUserFindManyArgs>(args?: Prisma.SelectSubset<T, ProjectUserFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ProjectUserPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
@@ -906,9 +906,9 @@ export interface ProjectUserDelegate<ExtArgs extends runtime.Types.Extensions.In
    *   ]
    * })
    * 
-   * // Create many ProjectUsers and only return the `tenantId`
-   * const projectUserWithTenantIdOnly = await prisma.projectUser.createManyAndReturn({
-   *   select: { tenantId: true },
+   * // Create many ProjectUsers and only return the `organizationId`
+   * const projectUserWithOrganizationIdOnly = await prisma.projectUser.createManyAndReturn({
+   *   select: { organizationId: true },
    *   data: [
    *     // ... provide data here
    *   ]
@@ -997,9 +997,9 @@ export interface ProjectUserDelegate<ExtArgs extends runtime.Types.Extensions.In
    *   ]
    * })
    * 
-   * // Update zero or more ProjectUsers and only return the `tenantId`
-   * const projectUserWithTenantIdOnly = await prisma.projectUser.updateManyAndReturn({
-   *   select: { tenantId: true },
+   * // Update zero or more ProjectUsers and only return the `organizationId`
+   * const projectUserWithOrganizationIdOnly = await prisma.projectUser.updateManyAndReturn({
+   *   select: { organizationId: true },
    *   where: {
    *     // ... provide filter here
    *   },
@@ -1172,7 +1172,7 @@ readonly fields: ProjectUserFieldRefs;
  */
 export interface Prisma__ProjectUserClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
-  tenant<T extends Prisma.TenantDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.TenantDefaultArgs<ExtArgs>>): Prisma.Prisma__TenantClient<runtime.Types.Result.GetResult<Prisma.$TenantPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  organization<T extends Prisma.OrganizationDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.OrganizationDefaultArgs<ExtArgs>>): Prisma.Prisma__OrganizationClient<runtime.Types.Result.GetResult<Prisma.$OrganizationPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   project<T extends Prisma.ProjectDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ProjectDefaultArgs<ExtArgs>>): Prisma.Prisma__ProjectClient<runtime.Types.Result.GetResult<Prisma.$ProjectPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
@@ -1203,7 +1203,7 @@ export interface Prisma__ProjectUserClient<T, Null = never, ExtArgs extends runt
  * Fields of the ProjectUser model
  */
 export interface ProjectUserFieldRefs {
-  readonly tenantId: Prisma.FieldRef<"ProjectUser", 'String'>
+  readonly organizationId: Prisma.FieldRef<"ProjectUser", 'String'>
   readonly projectId: Prisma.FieldRef<"ProjectUser", 'String'>
   readonly userId: Prisma.FieldRef<"ProjectUser", 'String'>
   readonly createdAt: Prisma.FieldRef<"ProjectUser", 'DateTime'>

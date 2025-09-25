@@ -16,7 +16,7 @@ export interface PersistenceConfig {
 
 export interface FlowExecutionData {
   id: string;
-  tenantId: string;
+  organizationId: string;
   flowId: string;
   status: string;
   input?: any;
@@ -28,7 +28,7 @@ export interface FlowExecutionData {
 export interface StepExecutionData {
   id: string;
   flowExecutionId: string;
-  tenantId: string;
+  organizationId: string;
   stepId: string;
   status: string;
   activityType?: string;
@@ -42,7 +42,7 @@ export interface StepExecutionData {
 
 export interface ItemData {
   id?: string;
-  tenantId: string;
+  organizationId: string;
   flowExecutionId: string;
   stepExecutionId?: string;
   externalId?: string;
@@ -55,7 +55,7 @@ export interface ItemData {
 export interface DocumentData {
   id?: string;
   itemId: string;
-  tenantId: string;
+  organizationId: string;
   flowExecutionId: string;
   stepExecutionId?: string;
   externalId?: string;
@@ -74,7 +74,7 @@ export interface FieldData {
   id?: string;
   documentId: string;
   itemId: string;
-  tenantId: string;
+  organizationId: string;
   key: string;
   type: string;
   value: any;
@@ -87,7 +87,7 @@ export interface FieldData {
 
 export interface ArtifactData {
   id?: string;
-  tenantId: string;
+  organizationId: string;
   itemId?: string;
   documentId?: string;
   flowExecutionId?: string;
@@ -105,6 +105,7 @@ export interface ArtifactData {
 
 export interface CheckpointData {
   id?: string;
+  organizationId: string;
   flowExecutionId: string;
   stepExecutionId?: string;
   runId: string;
@@ -150,7 +151,12 @@ export class PersistenceService {
       if (existing) {
         // Update existing record
         await this.prisma.flowExecution.update({
-          where: { id: existing.id },
+          where: { 
+            flowExecutionId: {
+              organizationId: existing.organizationId,
+              id: existing.id
+            }
+          },
           data: {
             status: 'running',
             input: data.input,
@@ -164,7 +170,7 @@ export class PersistenceService {
         await this.prisma.flowExecution.create({
           data: {
             id: data.id, // The flow execution ID (UUID)
-            tenantId: data.tenantId,
+            organizationId: data.organizationId,
             flowId: data.flowId,
             status: data.status || 'running',
             temporal_workflow_id: data.id, // Store workflow ID in temporal_workflow_id field
@@ -178,7 +184,7 @@ export class PersistenceService {
 
       log.info('Flow execution started', { 
         flowExecutionId: data.id, 
-        tenantId: data.tenantId,
+        organizationId: data.organizationId,
         flowId: data.flowId,
         isUpdate: !!existing
       });
@@ -270,12 +276,15 @@ export class PersistenceService {
       
       await this.prisma.stepExecution.upsert({
         where: {
-          id: data.id,
+          stepExecutionId: {
+            organizationId: data.organizationId,
+            id: data.id
+          }
         },
         create: {
           id: data.id,
           flowExecutionId: data.flowExecutionId,
-          tenantId: data.tenantId,
+          organizationId: data.organizationId,
           step_name: data.stepId,
           step_type: data.activityType || 'unknown',
           status: data.status,
@@ -323,46 +332,50 @@ export class PersistenceService {
           try {
             // First check if item exists by id
             const existingItem = await tx.item.findUnique({
-              where: { id: item.id },
+              where: { 
+                itemId: {
+                  organizationId: item.organizationId,
+                  id: item.id!
+                }
+              },
             });
 
             const result = existingItem
               ? await tx.item.update({
-                  where: { id: item.id },
+                  where: { 
+                    itemId: {
+                      organizationId: item.organizationId,
+                      id: item.id!
+                    }
+                  },
                   data: {
-                    type: item.type,
                     status: (item.status?.toUpperCase() || 'QUEUED') as any,
-                    // Note: 'data' and 'metadata' fields don't exist in the Item model
+                    // Note: 'data', 'metadata', 'type', 'externalId', and 'processedAt' fields don't exist in the Item model
                     // TODO: Add these fields to the schema or store elsewhere
-                    processedAt: item.status?.toLowerCase() === 'completed' || item.status === 'COMPLETE' ? new Date() : undefined,
                     updatedAt: new Date(),
                   },
                 })
               : await tx.item.create({
                   data: {
                     id: item.id,
-                    tenantId: item.tenantId,
-                    // TODO: Clean up these default values - need proper orgId, projectId, and user IDs
-                    orgId: item.tenantId, // Using tenantId as orgId for now
+                    organizationId: item.organizationId,
+                    // TODO: Clean up these default values - need proper projectId, and user IDs
                     flowExecutionId: item.flowExecutionId,
                     stepExecutionId: item.stepExecutionId,
                     displayId: 0, // Default display ID
-                    projectId: item.tenantId, // Using tenantId as projectId for now
+                    projectId: item.organizationId, // Using organizationId as projectId for now
                     assignedTo: '00000000-0000-0000-0000-000000000000', // Default UUID
                     assignedBy: '00000000-0000-0000-0000-000000000000', // Default UUID
                     lastUpdatedBy: '00000000-0000-0000-0000-000000000000', // Default UUID
-                    externalId: item.externalId,
-                    type: item.type,
                     status: (item.status?.toUpperCase() || 'QUEUED') as any,
-                    // Note: 'data' and 'metadata' fields don't exist in the Item model
+                    // Note: 'data', 'metadata', 'type', 'externalId', and 'processedAt' fields don't exist in the Item model
                     // TODO: Add these fields to the schema or store elsewhere
-                    processedAt: item.status?.toLowerCase() === 'completed' || item.status === 'COMPLETE' ? new Date() : undefined,
                   },
                 });
 
             // Cache item ID in Redis if available
             if (this.redis && item.externalId) {
-              const cacheKey = `item:${item.tenantId}:${item.externalId}`;
+              const cacheKey = `item:${item.organizationId}:${item.externalId}`;
               await this.redis.setex(cacheKey, this.config.redisTtl!, result.id);
             }
 
@@ -421,7 +434,7 @@ export class PersistenceService {
               create: {
                 id: document.id,
                 itemId: document.itemId,
-                tenantId: document.tenantId,
+                organizationId: document.organizationId,
                 flowExecutionId: document.flowExecutionId,
                 stepExecutionId: document.stepExecutionId,
                 externalId: document.externalId,
@@ -492,7 +505,7 @@ export class PersistenceService {
                 id: field.id,
                 documentId: field.documentId,
                 itemId: field.itemId,
-                tenantId: field.tenantId,
+                organizationId: field.organizationId,
                 key: field.key,
                 type: field.type,
                 value: field.value,
@@ -573,7 +586,7 @@ export class PersistenceService {
       const result = await this.prisma.artifact.create({
         data: {
           id: data.id,
-          tenantId: data.tenantId,
+          organizationId: data.organizationId,
           itemId: data.itemId,
           documentId: data.documentId,
           flowExecutionId: data.flowExecutionId,
@@ -607,14 +620,21 @@ export class PersistenceService {
 
   async getArtifact(id: string): Promise<ArtifactData | null> {
     try {
-      const artifact = await this.prisma.artifact.findUnique({
+      // Need to get organizationId somehow - this is a limitation of compound keys
+      // For now, we'll need to pass organizationId as a parameter
+      const artifact = await this.prisma.artifact.findFirst({
         where: { id },
       });
 
       if (artifact) {
         // Update access tracking
         await this.prisma.artifact.update({
-          where: { id },
+          where: { 
+            artifactId: {
+              organizationId: artifact.organizationId,
+              id
+            }
+          },
           data: {
             accessedAt: new Date(),
             accessCount: { increment: 1 },
@@ -631,6 +651,7 @@ export class PersistenceService {
       if (artifact) {
         return {
           ...artifact,
+          organizationId: artifact.organizationId,
           itemId: artifact.itemId ?? undefined,
           documentId: artifact.documentId ?? undefined,
           flowExecutionId: artifact.flowExecutionId ?? undefined,
@@ -667,6 +688,7 @@ export class PersistenceService {
       const result = await this.prisma.checkpoint.create({
         data: {
           id: data.id,
+          organizationId: data.organizationId,
           flowExecutionId: data.flowExecutionId,
           stepExecutionId: data.stepExecutionId,
           runId: data.runId,

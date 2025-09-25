@@ -25,7 +25,7 @@ export type AggregateConfiguration = {
 
 export type ConfigurationMinAggregateOutputType = {
   id: string | null
-  tenantId: string | null
+  organizationId: string | null
   projectId: string | null
   name: string | null
   environmentId: string | null
@@ -40,7 +40,7 @@ export type ConfigurationMinAggregateOutputType = {
 
 export type ConfigurationMaxAggregateOutputType = {
   id: string | null
-  tenantId: string | null
+  organizationId: string | null
   projectId: string | null
   name: string | null
   environmentId: string | null
@@ -55,7 +55,7 @@ export type ConfigurationMaxAggregateOutputType = {
 
 export type ConfigurationCountAggregateOutputType = {
   id: number
-  tenantId: number
+  organizationId: number
   projectId: number
   name: number
   environmentId: number
@@ -73,7 +73,7 @@ export type ConfigurationCountAggregateOutputType = {
 
 export type ConfigurationMinAggregateInputType = {
   id?: true
-  tenantId?: true
+  organizationId?: true
   projectId?: true
   name?: true
   environmentId?: true
@@ -88,7 +88,7 @@ export type ConfigurationMinAggregateInputType = {
 
 export type ConfigurationMaxAggregateInputType = {
   id?: true
-  tenantId?: true
+  organizationId?: true
   projectId?: true
   name?: true
   environmentId?: true
@@ -103,7 +103,7 @@ export type ConfigurationMaxAggregateInputType = {
 
 export type ConfigurationCountAggregateInputType = {
   id?: true
-  tenantId?: true
+  organizationId?: true
   projectId?: true
   name?: true
   environmentId?: true
@@ -192,7 +192,7 @@ export type ConfigurationGroupByArgs<ExtArgs extends runtime.Types.Extensions.In
 
 export type ConfigurationGroupByOutputType = {
   id: string
-  tenantId: string
+  organizationId: string
   projectId: string
   name: string
   environmentId: string
@@ -229,7 +229,7 @@ export type ConfigurationWhereInput = {
   OR?: Prisma.ConfigurationWhereInput[]
   NOT?: Prisma.ConfigurationWhereInput | Prisma.ConfigurationWhereInput[]
   id?: Prisma.UuidFilter<"Configuration"> | string
-  tenantId?: Prisma.UuidFilter<"Configuration"> | string
+  organizationId?: Prisma.UuidFilter<"Configuration"> | string
   projectId?: Prisma.UuidFilter<"Configuration"> | string
   name?: Prisma.StringFilter<"Configuration"> | string
   environmentId?: Prisma.UuidFilter<"Configuration"> | string
@@ -241,13 +241,13 @@ export type ConfigurationWhereInput = {
   updatedBy?: Prisma.UuidNullableFilter<"Configuration"> | string | null
   deletedAt?: Prisma.DateTimeNullableFilter<"Configuration"> | Date | string | null
   deletedBy?: Prisma.UuidNullableFilter<"Configuration"> | string | null
-  tenant?: Prisma.XOR<Prisma.TenantScalarRelationFilter, Prisma.TenantWhereInput>
+  organization?: Prisma.XOR<Prisma.OrganizationScalarRelationFilter, Prisma.OrganizationWhereInput>
   project?: Prisma.XOR<Prisma.ProjectScalarRelationFilter, Prisma.ProjectWhereInput>
 }
 
 export type ConfigurationOrderByWithRelationInput = {
   id?: Prisma.SortOrder
-  tenantId?: Prisma.SortOrder
+  organizationId?: Prisma.SortOrder
   projectId?: Prisma.SortOrder
   name?: Prisma.SortOrder
   environmentId?: Prisma.SortOrder
@@ -259,7 +259,7 @@ export type ConfigurationOrderByWithRelationInput = {
   updatedBy?: Prisma.SortOrderInput | Prisma.SortOrder
   deletedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   deletedBy?: Prisma.SortOrderInput | Prisma.SortOrder
-  tenant?: Prisma.TenantOrderByWithRelationInput
+  organization?: Prisma.OrganizationOrderByWithRelationInput
   project?: Prisma.ProjectOrderByWithRelationInput
 }
 
@@ -270,7 +270,7 @@ export type ConfigurationWhereUniqueInput = Prisma.AtLeast<{
   OR?: Prisma.ConfigurationWhereInput[]
   NOT?: Prisma.ConfigurationWhereInput | Prisma.ConfigurationWhereInput[]
   id?: Prisma.UuidFilter<"Configuration"> | string
-  tenantId?: Prisma.UuidFilter<"Configuration"> | string
+  organizationId?: Prisma.UuidFilter<"Configuration"> | string
   projectId?: Prisma.UuidFilter<"Configuration"> | string
   name?: Prisma.StringFilter<"Configuration"> | string
   environmentId?: Prisma.UuidFilter<"Configuration"> | string
@@ -282,13 +282,13 @@ export type ConfigurationWhereUniqueInput = Prisma.AtLeast<{
   updatedBy?: Prisma.UuidNullableFilter<"Configuration"> | string | null
   deletedAt?: Prisma.DateTimeNullableFilter<"Configuration"> | Date | string | null
   deletedBy?: Prisma.UuidNullableFilter<"Configuration"> | string | null
-  tenant?: Prisma.XOR<Prisma.TenantScalarRelationFilter, Prisma.TenantWhereInput>
+  organization?: Prisma.XOR<Prisma.OrganizationScalarRelationFilter, Prisma.OrganizationWhereInput>
   project?: Prisma.XOR<Prisma.ProjectScalarRelationFilter, Prisma.ProjectWhereInput>
 }, "configurationId" | "configurationNameUnique">
 
 export type ConfigurationOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
-  tenantId?: Prisma.SortOrder
+  organizationId?: Prisma.SortOrder
   projectId?: Prisma.SortOrder
   name?: Prisma.SortOrder
   environmentId?: Prisma.SortOrder
@@ -310,7 +310,7 @@ export type ConfigurationScalarWhereWithAggregatesInput = {
   OR?: Prisma.ConfigurationScalarWhereWithAggregatesInput[]
   NOT?: Prisma.ConfigurationScalarWhereWithAggregatesInput | Prisma.ConfigurationScalarWhereWithAggregatesInput[]
   id?: Prisma.UuidWithAggregatesFilter<"Configuration"> | string
-  tenantId?: Prisma.UuidWithAggregatesFilter<"Configuration"> | string
+  organizationId?: Prisma.UuidWithAggregatesFilter<"Configuration"> | string
   projectId?: Prisma.UuidWithAggregatesFilter<"Configuration"> | string
   name?: Prisma.StringWithAggregatesFilter<"Configuration"> | string
   environmentId?: Prisma.UuidWithAggregatesFilter<"Configuration"> | string
@@ -336,13 +336,13 @@ export type ConfigurationCreateInput = {
   updatedBy?: string | null
   deletedAt?: Date | string | null
   deletedBy?: string | null
-  tenant: Prisma.TenantCreateNestedOneWithoutConfigurationInput
+  organization: Prisma.OrganizationCreateNestedOneWithoutConfigurationsInput
   project: Prisma.ProjectCreateNestedOneWithoutConfigurationsInput
 }
 
 export type ConfigurationUncheckedCreateInput = {
   id?: string
-  tenantId: string
+  organizationId: string
   projectId: string
   name: string
   environmentId: string
@@ -368,13 +368,13 @@ export type ConfigurationUpdateInput = {
   updatedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   deletedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  tenant?: Prisma.TenantUpdateOneRequiredWithoutConfigurationNestedInput
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutConfigurationsNestedInput
   project?: Prisma.ProjectUpdateOneRequiredWithoutConfigurationsNestedInput
 }
 
 export type ConfigurationUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  tenantId?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
   projectId?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   environmentId?: Prisma.StringFieldUpdateOperationsInput | string
@@ -390,7 +390,7 @@ export type ConfigurationUncheckedUpdateInput = {
 
 export type ConfigurationCreateManyInput = {
   id?: string
-  tenantId: string
+  organizationId: string
   projectId: string
   name: string
   environmentId: string
@@ -420,7 +420,7 @@ export type ConfigurationUpdateManyMutationInput = {
 
 export type ConfigurationUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  tenantId?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
   projectId?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   environmentId?: Prisma.StringFieldUpdateOperationsInput | string
@@ -445,7 +445,7 @@ export type ConfigurationOrderByRelationAggregateInput = {
 }
 
 export type ConfigurationConfigurationNameUniqueCompoundUniqueInput = {
-  tenantId: string
+  organizationId: string
   projectId: string
   name: string
   environmentId: string
@@ -453,13 +453,13 @@ export type ConfigurationConfigurationNameUniqueCompoundUniqueInput = {
 }
 
 export type ConfigurationConfigurationIdCompoundUniqueInput = {
-  tenantId: string
+  organizationId: string
   id: string
 }
 
 export type ConfigurationCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
-  tenantId?: Prisma.SortOrder
+  organizationId?: Prisma.SortOrder
   projectId?: Prisma.SortOrder
   name?: Prisma.SortOrder
   environmentId?: Prisma.SortOrder
@@ -475,7 +475,7 @@ export type ConfigurationCountOrderByAggregateInput = {
 
 export type ConfigurationMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
-  tenantId?: Prisma.SortOrder
+  organizationId?: Prisma.SortOrder
   projectId?: Prisma.SortOrder
   name?: Prisma.SortOrder
   environmentId?: Prisma.SortOrder
@@ -490,7 +490,7 @@ export type ConfigurationMaxOrderByAggregateInput = {
 
 export type ConfigurationMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
-  tenantId?: Prisma.SortOrder
+  organizationId?: Prisma.SortOrder
   projectId?: Prisma.SortOrder
   name?: Prisma.SortOrder
   environmentId?: Prisma.SortOrder
@@ -503,45 +503,45 @@ export type ConfigurationMinOrderByAggregateInput = {
   deletedBy?: Prisma.SortOrder
 }
 
-export type ConfigurationCreateNestedManyWithoutTenantInput = {
-  create?: Prisma.XOR<Prisma.ConfigurationCreateWithoutTenantInput, Prisma.ConfigurationUncheckedCreateWithoutTenantInput> | Prisma.ConfigurationCreateWithoutTenantInput[] | Prisma.ConfigurationUncheckedCreateWithoutTenantInput[]
-  connectOrCreate?: Prisma.ConfigurationCreateOrConnectWithoutTenantInput | Prisma.ConfigurationCreateOrConnectWithoutTenantInput[]
-  createMany?: Prisma.ConfigurationCreateManyTenantInputEnvelope
+export type ConfigurationCreateNestedManyWithoutOrganizationInput = {
+  create?: Prisma.XOR<Prisma.ConfigurationCreateWithoutOrganizationInput, Prisma.ConfigurationUncheckedCreateWithoutOrganizationInput> | Prisma.ConfigurationCreateWithoutOrganizationInput[] | Prisma.ConfigurationUncheckedCreateWithoutOrganizationInput[]
+  connectOrCreate?: Prisma.ConfigurationCreateOrConnectWithoutOrganizationInput | Prisma.ConfigurationCreateOrConnectWithoutOrganizationInput[]
+  createMany?: Prisma.ConfigurationCreateManyOrganizationInputEnvelope
   connect?: Prisma.ConfigurationWhereUniqueInput | Prisma.ConfigurationWhereUniqueInput[]
 }
 
-export type ConfigurationUncheckedCreateNestedManyWithoutTenantInput = {
-  create?: Prisma.XOR<Prisma.ConfigurationCreateWithoutTenantInput, Prisma.ConfigurationUncheckedCreateWithoutTenantInput> | Prisma.ConfigurationCreateWithoutTenantInput[] | Prisma.ConfigurationUncheckedCreateWithoutTenantInput[]
-  connectOrCreate?: Prisma.ConfigurationCreateOrConnectWithoutTenantInput | Prisma.ConfigurationCreateOrConnectWithoutTenantInput[]
-  createMany?: Prisma.ConfigurationCreateManyTenantInputEnvelope
+export type ConfigurationUncheckedCreateNestedManyWithoutOrganizationInput = {
+  create?: Prisma.XOR<Prisma.ConfigurationCreateWithoutOrganizationInput, Prisma.ConfigurationUncheckedCreateWithoutOrganizationInput> | Prisma.ConfigurationCreateWithoutOrganizationInput[] | Prisma.ConfigurationUncheckedCreateWithoutOrganizationInput[]
+  connectOrCreate?: Prisma.ConfigurationCreateOrConnectWithoutOrganizationInput | Prisma.ConfigurationCreateOrConnectWithoutOrganizationInput[]
+  createMany?: Prisma.ConfigurationCreateManyOrganizationInputEnvelope
   connect?: Prisma.ConfigurationWhereUniqueInput | Prisma.ConfigurationWhereUniqueInput[]
 }
 
-export type ConfigurationUpdateManyWithoutTenantNestedInput = {
-  create?: Prisma.XOR<Prisma.ConfigurationCreateWithoutTenantInput, Prisma.ConfigurationUncheckedCreateWithoutTenantInput> | Prisma.ConfigurationCreateWithoutTenantInput[] | Prisma.ConfigurationUncheckedCreateWithoutTenantInput[]
-  connectOrCreate?: Prisma.ConfigurationCreateOrConnectWithoutTenantInput | Prisma.ConfigurationCreateOrConnectWithoutTenantInput[]
-  upsert?: Prisma.ConfigurationUpsertWithWhereUniqueWithoutTenantInput | Prisma.ConfigurationUpsertWithWhereUniqueWithoutTenantInput[]
-  createMany?: Prisma.ConfigurationCreateManyTenantInputEnvelope
+export type ConfigurationUpdateManyWithoutOrganizationNestedInput = {
+  create?: Prisma.XOR<Prisma.ConfigurationCreateWithoutOrganizationInput, Prisma.ConfigurationUncheckedCreateWithoutOrganizationInput> | Prisma.ConfigurationCreateWithoutOrganizationInput[] | Prisma.ConfigurationUncheckedCreateWithoutOrganizationInput[]
+  connectOrCreate?: Prisma.ConfigurationCreateOrConnectWithoutOrganizationInput | Prisma.ConfigurationCreateOrConnectWithoutOrganizationInput[]
+  upsert?: Prisma.ConfigurationUpsertWithWhereUniqueWithoutOrganizationInput | Prisma.ConfigurationUpsertWithWhereUniqueWithoutOrganizationInput[]
+  createMany?: Prisma.ConfigurationCreateManyOrganizationInputEnvelope
   set?: Prisma.ConfigurationWhereUniqueInput | Prisma.ConfigurationWhereUniqueInput[]
   disconnect?: Prisma.ConfigurationWhereUniqueInput | Prisma.ConfigurationWhereUniqueInput[]
   delete?: Prisma.ConfigurationWhereUniqueInput | Prisma.ConfigurationWhereUniqueInput[]
   connect?: Prisma.ConfigurationWhereUniqueInput | Prisma.ConfigurationWhereUniqueInput[]
-  update?: Prisma.ConfigurationUpdateWithWhereUniqueWithoutTenantInput | Prisma.ConfigurationUpdateWithWhereUniqueWithoutTenantInput[]
-  updateMany?: Prisma.ConfigurationUpdateManyWithWhereWithoutTenantInput | Prisma.ConfigurationUpdateManyWithWhereWithoutTenantInput[]
+  update?: Prisma.ConfigurationUpdateWithWhereUniqueWithoutOrganizationInput | Prisma.ConfigurationUpdateWithWhereUniqueWithoutOrganizationInput[]
+  updateMany?: Prisma.ConfigurationUpdateManyWithWhereWithoutOrganizationInput | Prisma.ConfigurationUpdateManyWithWhereWithoutOrganizationInput[]
   deleteMany?: Prisma.ConfigurationScalarWhereInput | Prisma.ConfigurationScalarWhereInput[]
 }
 
-export type ConfigurationUncheckedUpdateManyWithoutTenantNestedInput = {
-  create?: Prisma.XOR<Prisma.ConfigurationCreateWithoutTenantInput, Prisma.ConfigurationUncheckedCreateWithoutTenantInput> | Prisma.ConfigurationCreateWithoutTenantInput[] | Prisma.ConfigurationUncheckedCreateWithoutTenantInput[]
-  connectOrCreate?: Prisma.ConfigurationCreateOrConnectWithoutTenantInput | Prisma.ConfigurationCreateOrConnectWithoutTenantInput[]
-  upsert?: Prisma.ConfigurationUpsertWithWhereUniqueWithoutTenantInput | Prisma.ConfigurationUpsertWithWhereUniqueWithoutTenantInput[]
-  createMany?: Prisma.ConfigurationCreateManyTenantInputEnvelope
+export type ConfigurationUncheckedUpdateManyWithoutOrganizationNestedInput = {
+  create?: Prisma.XOR<Prisma.ConfigurationCreateWithoutOrganizationInput, Prisma.ConfigurationUncheckedCreateWithoutOrganizationInput> | Prisma.ConfigurationCreateWithoutOrganizationInput[] | Prisma.ConfigurationUncheckedCreateWithoutOrganizationInput[]
+  connectOrCreate?: Prisma.ConfigurationCreateOrConnectWithoutOrganizationInput | Prisma.ConfigurationCreateOrConnectWithoutOrganizationInput[]
+  upsert?: Prisma.ConfigurationUpsertWithWhereUniqueWithoutOrganizationInput | Prisma.ConfigurationUpsertWithWhereUniqueWithoutOrganizationInput[]
+  createMany?: Prisma.ConfigurationCreateManyOrganizationInputEnvelope
   set?: Prisma.ConfigurationWhereUniqueInput | Prisma.ConfigurationWhereUniqueInput[]
   disconnect?: Prisma.ConfigurationWhereUniqueInput | Prisma.ConfigurationWhereUniqueInput[]
   delete?: Prisma.ConfigurationWhereUniqueInput | Prisma.ConfigurationWhereUniqueInput[]
   connect?: Prisma.ConfigurationWhereUniqueInput | Prisma.ConfigurationWhereUniqueInput[]
-  update?: Prisma.ConfigurationUpdateWithWhereUniqueWithoutTenantInput | Prisma.ConfigurationUpdateWithWhereUniqueWithoutTenantInput[]
-  updateMany?: Prisma.ConfigurationUpdateManyWithWhereWithoutTenantInput | Prisma.ConfigurationUpdateManyWithWhereWithoutTenantInput[]
+  update?: Prisma.ConfigurationUpdateWithWhereUniqueWithoutOrganizationInput | Prisma.ConfigurationUpdateWithWhereUniqueWithoutOrganizationInput[]
+  updateMany?: Prisma.ConfigurationUpdateManyWithWhereWithoutOrganizationInput | Prisma.ConfigurationUpdateManyWithWhereWithoutOrganizationInput[]
   deleteMany?: Prisma.ConfigurationScalarWhereInput | Prisma.ConfigurationScalarWhereInput[]
 }
 
@@ -587,7 +587,7 @@ export type ConfigurationUncheckedUpdateManyWithoutProjectNestedInput = {
   deleteMany?: Prisma.ConfigurationScalarWhereInput | Prisma.ConfigurationScalarWhereInput[]
 }
 
-export type ConfigurationCreateWithoutTenantInput = {
+export type ConfigurationCreateWithoutOrganizationInput = {
   id?: string
   name: string
   environmentId: string
@@ -602,7 +602,7 @@ export type ConfigurationCreateWithoutTenantInput = {
   project: Prisma.ProjectCreateNestedOneWithoutConfigurationsInput
 }
 
-export type ConfigurationUncheckedCreateWithoutTenantInput = {
+export type ConfigurationUncheckedCreateWithoutOrganizationInput = {
   id?: string
   projectId: string
   name: string
@@ -617,30 +617,30 @@ export type ConfigurationUncheckedCreateWithoutTenantInput = {
   deletedBy?: string | null
 }
 
-export type ConfigurationCreateOrConnectWithoutTenantInput = {
+export type ConfigurationCreateOrConnectWithoutOrganizationInput = {
   where: Prisma.ConfigurationWhereUniqueInput
-  create: Prisma.XOR<Prisma.ConfigurationCreateWithoutTenantInput, Prisma.ConfigurationUncheckedCreateWithoutTenantInput>
+  create: Prisma.XOR<Prisma.ConfigurationCreateWithoutOrganizationInput, Prisma.ConfigurationUncheckedCreateWithoutOrganizationInput>
 }
 
-export type ConfigurationCreateManyTenantInputEnvelope = {
-  data: Prisma.ConfigurationCreateManyTenantInput | Prisma.ConfigurationCreateManyTenantInput[]
+export type ConfigurationCreateManyOrganizationInputEnvelope = {
+  data: Prisma.ConfigurationCreateManyOrganizationInput | Prisma.ConfigurationCreateManyOrganizationInput[]
   skipDuplicates?: boolean
 }
 
-export type ConfigurationUpsertWithWhereUniqueWithoutTenantInput = {
+export type ConfigurationUpsertWithWhereUniqueWithoutOrganizationInput = {
   where: Prisma.ConfigurationWhereUniqueInput
-  update: Prisma.XOR<Prisma.ConfigurationUpdateWithoutTenantInput, Prisma.ConfigurationUncheckedUpdateWithoutTenantInput>
-  create: Prisma.XOR<Prisma.ConfigurationCreateWithoutTenantInput, Prisma.ConfigurationUncheckedCreateWithoutTenantInput>
+  update: Prisma.XOR<Prisma.ConfigurationUpdateWithoutOrganizationInput, Prisma.ConfigurationUncheckedUpdateWithoutOrganizationInput>
+  create: Prisma.XOR<Prisma.ConfigurationCreateWithoutOrganizationInput, Prisma.ConfigurationUncheckedCreateWithoutOrganizationInput>
 }
 
-export type ConfigurationUpdateWithWhereUniqueWithoutTenantInput = {
+export type ConfigurationUpdateWithWhereUniqueWithoutOrganizationInput = {
   where: Prisma.ConfigurationWhereUniqueInput
-  data: Prisma.XOR<Prisma.ConfigurationUpdateWithoutTenantInput, Prisma.ConfigurationUncheckedUpdateWithoutTenantInput>
+  data: Prisma.XOR<Prisma.ConfigurationUpdateWithoutOrganizationInput, Prisma.ConfigurationUncheckedUpdateWithoutOrganizationInput>
 }
 
-export type ConfigurationUpdateManyWithWhereWithoutTenantInput = {
+export type ConfigurationUpdateManyWithWhereWithoutOrganizationInput = {
   where: Prisma.ConfigurationScalarWhereInput
-  data: Prisma.XOR<Prisma.ConfigurationUpdateManyMutationInput, Prisma.ConfigurationUncheckedUpdateManyWithoutTenantInput>
+  data: Prisma.XOR<Prisma.ConfigurationUpdateManyMutationInput, Prisma.ConfigurationUncheckedUpdateManyWithoutOrganizationInput>
 }
 
 export type ConfigurationScalarWhereInput = {
@@ -648,7 +648,7 @@ export type ConfigurationScalarWhereInput = {
   OR?: Prisma.ConfigurationScalarWhereInput[]
   NOT?: Prisma.ConfigurationScalarWhereInput | Prisma.ConfigurationScalarWhereInput[]
   id?: Prisma.UuidFilter<"Configuration"> | string
-  tenantId?: Prisma.UuidFilter<"Configuration"> | string
+  organizationId?: Prisma.UuidFilter<"Configuration"> | string
   projectId?: Prisma.UuidFilter<"Configuration"> | string
   name?: Prisma.StringFilter<"Configuration"> | string
   environmentId?: Prisma.UuidFilter<"Configuration"> | string
@@ -674,7 +674,7 @@ export type ConfigurationCreateWithoutProjectInput = {
   updatedBy?: string | null
   deletedAt?: Date | string | null
   deletedBy?: string | null
-  tenant: Prisma.TenantCreateNestedOneWithoutConfigurationInput
+  organization: Prisma.OrganizationCreateNestedOneWithoutConfigurationsInput
 }
 
 export type ConfigurationUncheckedCreateWithoutProjectInput = {
@@ -717,7 +717,7 @@ export type ConfigurationUpdateManyWithWhereWithoutProjectInput = {
   data: Prisma.XOR<Prisma.ConfigurationUpdateManyMutationInput, Prisma.ConfigurationUncheckedUpdateManyWithoutProjectInput>
 }
 
-export type ConfigurationCreateManyTenantInput = {
+export type ConfigurationCreateManyOrganizationInput = {
   id?: string
   projectId: string
   name: string
@@ -732,7 +732,7 @@ export type ConfigurationCreateManyTenantInput = {
   deletedBy?: string | null
 }
 
-export type ConfigurationUpdateWithoutTenantInput = {
+export type ConfigurationUpdateWithoutOrganizationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   environmentId?: Prisma.StringFieldUpdateOperationsInput | string
@@ -747,7 +747,7 @@ export type ConfigurationUpdateWithoutTenantInput = {
   project?: Prisma.ProjectUpdateOneRequiredWithoutConfigurationsNestedInput
 }
 
-export type ConfigurationUncheckedUpdateWithoutTenantInput = {
+export type ConfigurationUncheckedUpdateWithoutOrganizationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   projectId?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
@@ -762,7 +762,7 @@ export type ConfigurationUncheckedUpdateWithoutTenantInput = {
   deletedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
-export type ConfigurationUncheckedUpdateManyWithoutTenantInput = {
+export type ConfigurationUncheckedUpdateManyWithoutOrganizationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   projectId?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
@@ -803,7 +803,7 @@ export type ConfigurationUpdateWithoutProjectInput = {
   updatedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   deletedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  tenant?: Prisma.TenantUpdateOneRequiredWithoutConfigurationNestedInput
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutConfigurationsNestedInput
 }
 
 export type ConfigurationUncheckedUpdateWithoutProjectInput = {
@@ -838,7 +838,7 @@ export type ConfigurationUncheckedUpdateManyWithoutProjectInput = {
 
 export type ConfigurationSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
-  tenantId?: boolean
+  organizationId?: boolean
   projectId?: boolean
   name?: boolean
   environmentId?: boolean
@@ -850,13 +850,13 @@ export type ConfigurationSelect<ExtArgs extends runtime.Types.Extensions.Interna
   updatedBy?: boolean
   deletedAt?: boolean
   deletedBy?: boolean
-  tenant?: boolean | Prisma.TenantDefaultArgs<ExtArgs>
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   project?: boolean | Prisma.ProjectDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["configuration"]>
 
 export type ConfigurationSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
-  tenantId?: boolean
+  organizationId?: boolean
   projectId?: boolean
   name?: boolean
   environmentId?: boolean
@@ -868,13 +868,13 @@ export type ConfigurationSelectCreateManyAndReturn<ExtArgs extends runtime.Types
   updatedBy?: boolean
   deletedAt?: boolean
   deletedBy?: boolean
-  tenant?: boolean | Prisma.TenantDefaultArgs<ExtArgs>
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   project?: boolean | Prisma.ProjectDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["configuration"]>
 
 export type ConfigurationSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
-  tenantId?: boolean
+  organizationId?: boolean
   projectId?: boolean
   name?: boolean
   environmentId?: boolean
@@ -886,13 +886,13 @@ export type ConfigurationSelectUpdateManyAndReturn<ExtArgs extends runtime.Types
   updatedBy?: boolean
   deletedAt?: boolean
   deletedBy?: boolean
-  tenant?: boolean | Prisma.TenantDefaultArgs<ExtArgs>
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   project?: boolean | Prisma.ProjectDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["configuration"]>
 
 export type ConfigurationSelectScalar = {
   id?: boolean
-  tenantId?: boolean
+  organizationId?: boolean
   projectId?: boolean
   name?: boolean
   environmentId?: boolean
@@ -906,29 +906,29 @@ export type ConfigurationSelectScalar = {
   deletedBy?: boolean
 }
 
-export type ConfigurationOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "tenantId" | "projectId" | "name" | "environmentId" | "description" | "value" | "createdAt" | "createdBy" | "updatedAt" | "updatedBy" | "deletedAt" | "deletedBy", ExtArgs["result"]["configuration"]>
+export type ConfigurationOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "projectId" | "name" | "environmentId" | "description" | "value" | "createdAt" | "createdBy" | "updatedAt" | "updatedBy" | "deletedAt" | "deletedBy", ExtArgs["result"]["configuration"]>
 export type ConfigurationInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  tenant?: boolean | Prisma.TenantDefaultArgs<ExtArgs>
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   project?: boolean | Prisma.ProjectDefaultArgs<ExtArgs>
 }
 export type ConfigurationIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  tenant?: boolean | Prisma.TenantDefaultArgs<ExtArgs>
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   project?: boolean | Prisma.ProjectDefaultArgs<ExtArgs>
 }
 export type ConfigurationIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  tenant?: boolean | Prisma.TenantDefaultArgs<ExtArgs>
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   project?: boolean | Prisma.ProjectDefaultArgs<ExtArgs>
 }
 
 export type $ConfigurationPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "Configuration"
   objects: {
-    tenant: Prisma.$TenantPayload<ExtArgs>
+    organization: Prisma.$OrganizationPayload<ExtArgs>
     project: Prisma.$ProjectPayload<ExtArgs>
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
-    tenantId: string
+    organizationId: string
     projectId: string
     name: string
     environmentId: string
@@ -1334,7 +1334,7 @@ readonly fields: ConfigurationFieldRefs;
  */
 export interface Prisma__ConfigurationClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
-  tenant<T extends Prisma.TenantDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.TenantDefaultArgs<ExtArgs>>): Prisma.Prisma__TenantClient<runtime.Types.Result.GetResult<Prisma.$TenantPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  organization<T extends Prisma.OrganizationDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.OrganizationDefaultArgs<ExtArgs>>): Prisma.Prisma__OrganizationClient<runtime.Types.Result.GetResult<Prisma.$OrganizationPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   project<T extends Prisma.ProjectDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ProjectDefaultArgs<ExtArgs>>): Prisma.Prisma__ProjectClient<runtime.Types.Result.GetResult<Prisma.$ProjectPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
@@ -1366,7 +1366,7 @@ export interface Prisma__ConfigurationClient<T, Null = never, ExtArgs extends ru
  */
 export interface ConfigurationFieldRefs {
   readonly id: Prisma.FieldRef<"Configuration", 'String'>
-  readonly tenantId: Prisma.FieldRef<"Configuration", 'String'>
+  readonly organizationId: Prisma.FieldRef<"Configuration", 'String'>
   readonly projectId: Prisma.FieldRef<"Configuration", 'String'>
   readonly name: Prisma.FieldRef<"Configuration", 'String'>
   readonly environmentId: Prisma.FieldRef<"Configuration", 'String'>

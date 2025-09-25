@@ -25,7 +25,7 @@ export type AggregateLog_sessions = {
 
 export type Log_sessionsMinAggregateOutputType = {
   id: string | null
-  tenant_id: string | null
+  organization_id: string | null
   user_id: string | null
   session_name: string | null
   is_active: boolean | null
@@ -40,7 +40,7 @@ export type Log_sessionsMinAggregateOutputType = {
 
 export type Log_sessionsMaxAggregateOutputType = {
   id: string | null
-  tenant_id: string | null
+  organization_id: string | null
   user_id: string | null
   session_name: string | null
   is_active: boolean | null
@@ -55,7 +55,7 @@ export type Log_sessionsMaxAggregateOutputType = {
 
 export type Log_sessionsCountAggregateOutputType = {
   id: number
-  tenant_id: number
+  organization_id: number
   user_id: number
   session_name: number
   is_active: number
@@ -74,7 +74,7 @@ export type Log_sessionsCountAggregateOutputType = {
 
 export type Log_sessionsMinAggregateInputType = {
   id?: true
-  tenant_id?: true
+  organization_id?: true
   user_id?: true
   session_name?: true
   is_active?: true
@@ -89,7 +89,7 @@ export type Log_sessionsMinAggregateInputType = {
 
 export type Log_sessionsMaxAggregateInputType = {
   id?: true
-  tenant_id?: true
+  organization_id?: true
   user_id?: true
   session_name?: true
   is_active?: true
@@ -104,7 +104,7 @@ export type Log_sessionsMaxAggregateInputType = {
 
 export type Log_sessionsCountAggregateInputType = {
   id?: true
-  tenant_id?: true
+  organization_id?: true
   user_id?: true
   session_name?: true
   is_active?: true
@@ -194,7 +194,7 @@ export type log_sessionsGroupByArgs<ExtArgs extends runtime.Types.Extensions.Int
 
 export type Log_sessionsGroupByOutputType = {
   id: string
-  tenant_id: string
+  organization_id: string
   user_id: string
   session_name: string | null
   is_active: boolean
@@ -232,7 +232,7 @@ export type log_sessionsWhereInput = {
   OR?: Prisma.log_sessionsWhereInput[]
   NOT?: Prisma.log_sessionsWhereInput | Prisma.log_sessionsWhereInput[]
   id?: Prisma.UuidFilter<"log_sessions"> | string
-  tenant_id?: Prisma.UuidFilter<"log_sessions"> | string
+  organization_id?: Prisma.UuidFilter<"log_sessions"> | string
   user_id?: Prisma.UuidFilter<"log_sessions"> | string
   session_name?: Prisma.StringNullableFilter<"log_sessions"> | string | null
   is_active?: Prisma.BoolFilter<"log_sessions"> | boolean
@@ -249,7 +249,7 @@ export type log_sessionsWhereInput = {
 
 export type log_sessionsOrderByWithRelationInput = {
   id?: Prisma.SortOrder
-  tenant_id?: Prisma.SortOrder
+  organization_id?: Prisma.SortOrder
   user_id?: Prisma.SortOrder
   session_name?: Prisma.SortOrderInput | Prisma.SortOrder
   is_active?: Prisma.SortOrder
@@ -265,11 +265,12 @@ export type log_sessionsOrderByWithRelationInput = {
 }
 
 export type log_sessionsWhereUniqueInput = Prisma.AtLeast<{
-  id?: string
+  logSessionId?: Prisma.log_sessionsLogSessionIdCompoundUniqueInput
   AND?: Prisma.log_sessionsWhereInput | Prisma.log_sessionsWhereInput[]
   OR?: Prisma.log_sessionsWhereInput[]
   NOT?: Prisma.log_sessionsWhereInput | Prisma.log_sessionsWhereInput[]
-  tenant_id?: Prisma.UuidFilter<"log_sessions"> | string
+  id?: Prisma.UuidFilter<"log_sessions"> | string
+  organization_id?: Prisma.UuidFilter<"log_sessions"> | string
   user_id?: Prisma.UuidFilter<"log_sessions"> | string
   session_name?: Prisma.StringNullableFilter<"log_sessions"> | string | null
   is_active?: Prisma.BoolFilter<"log_sessions"> | boolean
@@ -282,11 +283,11 @@ export type log_sessionsWhereUniqueInput = Prisma.AtLeast<{
   show_timestamp?: Prisma.BoolFilter<"log_sessions"> | boolean
   created_at?: Prisma.DateTimeFilter<"log_sessions"> | Date | string
   updated_at?: Prisma.DateTimeNullableFilter<"log_sessions"> | Date | string | null
-}, "id">
+}, "logSessionId">
 
 export type log_sessionsOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
-  tenant_id?: Prisma.SortOrder
+  organization_id?: Prisma.SortOrder
   user_id?: Prisma.SortOrder
   session_name?: Prisma.SortOrderInput | Prisma.SortOrder
   is_active?: Prisma.SortOrder
@@ -309,7 +310,7 @@ export type log_sessionsScalarWhereWithAggregatesInput = {
   OR?: Prisma.log_sessionsScalarWhereWithAggregatesInput[]
   NOT?: Prisma.log_sessionsScalarWhereWithAggregatesInput | Prisma.log_sessionsScalarWhereWithAggregatesInput[]
   id?: Prisma.UuidWithAggregatesFilter<"log_sessions"> | string
-  tenant_id?: Prisma.UuidWithAggregatesFilter<"log_sessions"> | string
+  organization_id?: Prisma.UuidWithAggregatesFilter<"log_sessions"> | string
   user_id?: Prisma.UuidWithAggregatesFilter<"log_sessions"> | string
   session_name?: Prisma.StringNullableWithAggregatesFilter<"log_sessions"> | string | null
   is_active?: Prisma.BoolWithAggregatesFilter<"log_sessions"> | boolean
@@ -326,7 +327,7 @@ export type log_sessionsScalarWhereWithAggregatesInput = {
 
 export type log_sessionsCreateInput = {
   id: string
-  tenant_id: string
+  organization_id: string
   user_id: string
   session_name?: string | null
   is_active?: boolean
@@ -343,7 +344,7 @@ export type log_sessionsCreateInput = {
 
 export type log_sessionsUncheckedCreateInput = {
   id: string
-  tenant_id: string
+  organization_id: string
   user_id: string
   session_name?: string | null
   is_active?: boolean
@@ -360,7 +361,7 @@ export type log_sessionsUncheckedCreateInput = {
 
 export type log_sessionsUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  tenant_id?: Prisma.StringFieldUpdateOperationsInput | string
+  organization_id?: Prisma.StringFieldUpdateOperationsInput | string
   user_id?: Prisma.StringFieldUpdateOperationsInput | string
   session_name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   is_active?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -377,7 +378,7 @@ export type log_sessionsUpdateInput = {
 
 export type log_sessionsUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  tenant_id?: Prisma.StringFieldUpdateOperationsInput | string
+  organization_id?: Prisma.StringFieldUpdateOperationsInput | string
   user_id?: Prisma.StringFieldUpdateOperationsInput | string
   session_name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   is_active?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -394,7 +395,7 @@ export type log_sessionsUncheckedUpdateInput = {
 
 export type log_sessionsCreateManyInput = {
   id: string
-  tenant_id: string
+  organization_id: string
   user_id: string
   session_name?: string | null
   is_active?: boolean
@@ -411,7 +412,7 @@ export type log_sessionsCreateManyInput = {
 
 export type log_sessionsUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  tenant_id?: Prisma.StringFieldUpdateOperationsInput | string
+  organization_id?: Prisma.StringFieldUpdateOperationsInput | string
   user_id?: Prisma.StringFieldUpdateOperationsInput | string
   session_name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   is_active?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -428,7 +429,7 @@ export type log_sessionsUpdateManyMutationInput = {
 
 export type log_sessionsUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  tenant_id?: Prisma.StringFieldUpdateOperationsInput | string
+  organization_id?: Prisma.StringFieldUpdateOperationsInput | string
   user_id?: Prisma.StringFieldUpdateOperationsInput | string
   session_name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   is_active?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -443,9 +444,14 @@ export type log_sessionsUncheckedUpdateManyInput = {
   updated_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
+export type log_sessionsLogSessionIdCompoundUniqueInput = {
+  organization_id: string
+  id: string
+}
+
 export type log_sessionsCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
-  tenant_id?: Prisma.SortOrder
+  organization_id?: Prisma.SortOrder
   user_id?: Prisma.SortOrder
   session_name?: Prisma.SortOrder
   is_active?: Prisma.SortOrder
@@ -462,7 +468,7 @@ export type log_sessionsCountOrderByAggregateInput = {
 
 export type log_sessionsMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
-  tenant_id?: Prisma.SortOrder
+  organization_id?: Prisma.SortOrder
   user_id?: Prisma.SortOrder
   session_name?: Prisma.SortOrder
   is_active?: Prisma.SortOrder
@@ -477,7 +483,7 @@ export type log_sessionsMaxOrderByAggregateInput = {
 
 export type log_sessionsMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
-  tenant_id?: Prisma.SortOrder
+  organization_id?: Prisma.SortOrder
   user_id?: Prisma.SortOrder
   session_name?: Prisma.SortOrder
   is_active?: Prisma.SortOrder
@@ -494,10 +500,6 @@ export type log_sessionsCreatesubscribed_flowsInput = {
   set: string[]
 }
 
-export type BoolFieldUpdateOperationsInput = {
-  set?: boolean
-}
-
 export type log_sessionsUpdatesubscribed_flowsInput = {
   set?: string[]
   push?: string | string[]
@@ -507,7 +509,7 @@ export type log_sessionsUpdatesubscribed_flowsInput = {
 
 export type log_sessionsSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
-  tenant_id?: boolean
+  organization_id?: boolean
   user_id?: boolean
   session_name?: boolean
   is_active?: boolean
@@ -524,7 +526,7 @@ export type log_sessionsSelect<ExtArgs extends runtime.Types.Extensions.Internal
 
 export type log_sessionsSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
-  tenant_id?: boolean
+  organization_id?: boolean
   user_id?: boolean
   session_name?: boolean
   is_active?: boolean
@@ -541,7 +543,7 @@ export type log_sessionsSelectCreateManyAndReturn<ExtArgs extends runtime.Types.
 
 export type log_sessionsSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
-  tenant_id?: boolean
+  organization_id?: boolean
   user_id?: boolean
   session_name?: boolean
   is_active?: boolean
@@ -558,7 +560,7 @@ export type log_sessionsSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.
 
 export type log_sessionsSelectScalar = {
   id?: boolean
-  tenant_id?: boolean
+  organization_id?: boolean
   user_id?: boolean
   session_name?: boolean
   is_active?: boolean
@@ -573,14 +575,14 @@ export type log_sessionsSelectScalar = {
   updated_at?: boolean
 }
 
-export type log_sessionsOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "tenant_id" | "user_id" | "session_name" | "is_active" | "started_at" | "ended_at" | "subscribed_flows" | "filters" | "log_level" | "auto_scroll" | "show_timestamp" | "created_at" | "updated_at", ExtArgs["result"]["log_sessions"]>
+export type log_sessionsOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organization_id" | "user_id" | "session_name" | "is_active" | "started_at" | "ended_at" | "subscribed_flows" | "filters" | "log_level" | "auto_scroll" | "show_timestamp" | "created_at" | "updated_at", ExtArgs["result"]["log_sessions"]>
 
 export type $log_sessionsPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "log_sessions"
   objects: {}
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
-    tenant_id: string
+    organization_id: string
     user_id: string
     session_name: string | null
     is_active: boolean
@@ -1017,7 +1019,7 @@ export interface Prisma__log_sessionsClient<T, Null = never, ExtArgs extends run
  */
 export interface log_sessionsFieldRefs {
   readonly id: Prisma.FieldRef<"log_sessions", 'String'>
-  readonly tenant_id: Prisma.FieldRef<"log_sessions", 'String'>
+  readonly organization_id: Prisma.FieldRef<"log_sessions", 'String'>
   readonly user_id: Prisma.FieldRef<"log_sessions", 'String'>
   readonly session_name: Prisma.FieldRef<"log_sessions", 'String'>
   readonly is_active: Prisma.FieldRef<"log_sessions", 'Boolean'>

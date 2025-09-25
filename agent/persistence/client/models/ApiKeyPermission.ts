@@ -26,7 +26,7 @@ export type AggregateApiKeyPermission = {
 export type ApiKeyPermissionMinAggregateOutputType = {
   apiKeyId: string | null
   permissionId: string | null
-  tenantId: string | null
+  organizationId: string | null
   createdAt: Date | null
   createdBy: string | null
 }
@@ -34,7 +34,7 @@ export type ApiKeyPermissionMinAggregateOutputType = {
 export type ApiKeyPermissionMaxAggregateOutputType = {
   apiKeyId: string | null
   permissionId: string | null
-  tenantId: string | null
+  organizationId: string | null
   createdAt: Date | null
   createdBy: string | null
 }
@@ -42,7 +42,7 @@ export type ApiKeyPermissionMaxAggregateOutputType = {
 export type ApiKeyPermissionCountAggregateOutputType = {
   apiKeyId: number
   permissionId: number
-  tenantId: number
+  organizationId: number
   createdAt: number
   createdBy: number
   _all: number
@@ -52,7 +52,7 @@ export type ApiKeyPermissionCountAggregateOutputType = {
 export type ApiKeyPermissionMinAggregateInputType = {
   apiKeyId?: true
   permissionId?: true
-  tenantId?: true
+  organizationId?: true
   createdAt?: true
   createdBy?: true
 }
@@ -60,7 +60,7 @@ export type ApiKeyPermissionMinAggregateInputType = {
 export type ApiKeyPermissionMaxAggregateInputType = {
   apiKeyId?: true
   permissionId?: true
-  tenantId?: true
+  organizationId?: true
   createdAt?: true
   createdBy?: true
 }
@@ -68,7 +68,7 @@ export type ApiKeyPermissionMaxAggregateInputType = {
 export type ApiKeyPermissionCountAggregateInputType = {
   apiKeyId?: true
   permissionId?: true
-  tenantId?: true
+  organizationId?: true
   createdAt?: true
   createdBy?: true
   _all?: true
@@ -149,7 +149,7 @@ export type ApiKeyPermissionGroupByArgs<ExtArgs extends runtime.Types.Extensions
 export type ApiKeyPermissionGroupByOutputType = {
   apiKeyId: string
   permissionId: string
-  tenantId: string
+  organizationId: string
   createdAt: Date
   createdBy: string
   _count: ApiKeyPermissionCountAggregateOutputType | null
@@ -178,41 +178,41 @@ export type ApiKeyPermissionWhereInput = {
   NOT?: Prisma.ApiKeyPermissionWhereInput | Prisma.ApiKeyPermissionWhereInput[]
   apiKeyId?: Prisma.UuidFilter<"ApiKeyPermission"> | string
   permissionId?: Prisma.UuidFilter<"ApiKeyPermission"> | string
-  tenantId?: Prisma.UuidFilter<"ApiKeyPermission"> | string
+  organizationId?: Prisma.UuidFilter<"ApiKeyPermission"> | string
   createdAt?: Prisma.DateTimeFilter<"ApiKeyPermission"> | Date | string
   createdBy?: Prisma.UuidFilter<"ApiKeyPermission"> | string
-  permission?: Prisma.XOR<Prisma.PermissionScalarRelationFilter, Prisma.PermissionWhereInput>
   apiKey?: Prisma.XOR<Prisma.ApiKeyScalarRelationFilter, Prisma.ApiKeyWhereInput>
+  permission?: Prisma.XOR<Prisma.PermissionScalarRelationFilter, Prisma.PermissionWhereInput>
 }
 
 export type ApiKeyPermissionOrderByWithRelationInput = {
   apiKeyId?: Prisma.SortOrder
   permissionId?: Prisma.SortOrder
-  tenantId?: Prisma.SortOrder
+  organizationId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   createdBy?: Prisma.SortOrder
-  permission?: Prisma.PermissionOrderByWithRelationInput
   apiKey?: Prisma.ApiKeyOrderByWithRelationInput
+  permission?: Prisma.PermissionOrderByWithRelationInput
 }
 
 export type ApiKeyPermissionWhereUniqueInput = Prisma.AtLeast<{
-  apiKeyId_tenantId_permissionId?: Prisma.ApiKeyPermissionApiKeyIdTenantIdPermissionIdCompoundUniqueInput
+  apiKeyId_organizationId_permissionId?: Prisma.ApiKeyPermissionApiKeyIdOrganizationIdPermissionIdCompoundUniqueInput
   AND?: Prisma.ApiKeyPermissionWhereInput | Prisma.ApiKeyPermissionWhereInput[]
   OR?: Prisma.ApiKeyPermissionWhereInput[]
   NOT?: Prisma.ApiKeyPermissionWhereInput | Prisma.ApiKeyPermissionWhereInput[]
   apiKeyId?: Prisma.UuidFilter<"ApiKeyPermission"> | string
   permissionId?: Prisma.UuidFilter<"ApiKeyPermission"> | string
-  tenantId?: Prisma.UuidFilter<"ApiKeyPermission"> | string
+  organizationId?: Prisma.UuidFilter<"ApiKeyPermission"> | string
   createdAt?: Prisma.DateTimeFilter<"ApiKeyPermission"> | Date | string
   createdBy?: Prisma.UuidFilter<"ApiKeyPermission"> | string
-  permission?: Prisma.XOR<Prisma.PermissionScalarRelationFilter, Prisma.PermissionWhereInput>
   apiKey?: Prisma.XOR<Prisma.ApiKeyScalarRelationFilter, Prisma.ApiKeyWhereInput>
-}, "apiKeyId_tenantId_permissionId">
+  permission?: Prisma.XOR<Prisma.PermissionScalarRelationFilter, Prisma.PermissionWhereInput>
+}, "apiKeyId_organizationId_permissionId">
 
 export type ApiKeyPermissionOrderByWithAggregationInput = {
   apiKeyId?: Prisma.SortOrder
   permissionId?: Prisma.SortOrder
-  tenantId?: Prisma.SortOrder
+  organizationId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   createdBy?: Prisma.SortOrder
   _count?: Prisma.ApiKeyPermissionCountOrderByAggregateInput
@@ -226,7 +226,7 @@ export type ApiKeyPermissionScalarWhereWithAggregatesInput = {
   NOT?: Prisma.ApiKeyPermissionScalarWhereWithAggregatesInput | Prisma.ApiKeyPermissionScalarWhereWithAggregatesInput[]
   apiKeyId?: Prisma.UuidWithAggregatesFilter<"ApiKeyPermission"> | string
   permissionId?: Prisma.UuidWithAggregatesFilter<"ApiKeyPermission"> | string
-  tenantId?: Prisma.UuidWithAggregatesFilter<"ApiKeyPermission"> | string
+  organizationId?: Prisma.UuidWithAggregatesFilter<"ApiKeyPermission"> | string
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"ApiKeyPermission"> | Date | string
   createdBy?: Prisma.UuidWithAggregatesFilter<"ApiKeyPermission"> | string
 }
@@ -234,14 +234,14 @@ export type ApiKeyPermissionScalarWhereWithAggregatesInput = {
 export type ApiKeyPermissionCreateInput = {
   createdAt?: Date | string
   createdBy: string
-  permission: Prisma.PermissionCreateNestedOneWithoutApiKeyPermissionsInput
   apiKey: Prisma.ApiKeyCreateNestedOneWithoutPermissionsInput
+  permission: Prisma.PermissionCreateNestedOneWithoutApiKeyPermissionsInput
 }
 
 export type ApiKeyPermissionUncheckedCreateInput = {
   apiKeyId: string
   permissionId: string
-  tenantId: string
+  organizationId: string
   createdAt?: Date | string
   createdBy: string
 }
@@ -249,14 +249,14 @@ export type ApiKeyPermissionUncheckedCreateInput = {
 export type ApiKeyPermissionUpdateInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdBy?: Prisma.StringFieldUpdateOperationsInput | string
-  permission?: Prisma.PermissionUpdateOneRequiredWithoutApiKeyPermissionsNestedInput
   apiKey?: Prisma.ApiKeyUpdateOneRequiredWithoutPermissionsNestedInput
+  permission?: Prisma.PermissionUpdateOneRequiredWithoutApiKeyPermissionsNestedInput
 }
 
 export type ApiKeyPermissionUncheckedUpdateInput = {
   apiKeyId?: Prisma.StringFieldUpdateOperationsInput | string
   permissionId?: Prisma.StringFieldUpdateOperationsInput | string
-  tenantId?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdBy?: Prisma.StringFieldUpdateOperationsInput | string
 }
@@ -264,7 +264,7 @@ export type ApiKeyPermissionUncheckedUpdateInput = {
 export type ApiKeyPermissionCreateManyInput = {
   apiKeyId: string
   permissionId: string
-  tenantId: string
+  organizationId: string
   createdAt?: Date | string
   createdBy: string
 }
@@ -277,7 +277,7 @@ export type ApiKeyPermissionUpdateManyMutationInput = {
 export type ApiKeyPermissionUncheckedUpdateManyInput = {
   apiKeyId?: Prisma.StringFieldUpdateOperationsInput | string
   permissionId?: Prisma.StringFieldUpdateOperationsInput | string
-  tenantId?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdBy?: Prisma.StringFieldUpdateOperationsInput | string
 }
@@ -292,16 +292,16 @@ export type ApiKeyPermissionOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
 }
 
-export type ApiKeyPermissionApiKeyIdTenantIdPermissionIdCompoundUniqueInput = {
+export type ApiKeyPermissionApiKeyIdOrganizationIdPermissionIdCompoundUniqueInput = {
   apiKeyId: string
-  tenantId: string
+  organizationId: string
   permissionId: string
 }
 
 export type ApiKeyPermissionCountOrderByAggregateInput = {
   apiKeyId?: Prisma.SortOrder
   permissionId?: Prisma.SortOrder
-  tenantId?: Prisma.SortOrder
+  organizationId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   createdBy?: Prisma.SortOrder
 }
@@ -309,7 +309,7 @@ export type ApiKeyPermissionCountOrderByAggregateInput = {
 export type ApiKeyPermissionMaxOrderByAggregateInput = {
   apiKeyId?: Prisma.SortOrder
   permissionId?: Prisma.SortOrder
-  tenantId?: Prisma.SortOrder
+  organizationId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   createdBy?: Prisma.SortOrder
 }
@@ -317,7 +317,7 @@ export type ApiKeyPermissionMaxOrderByAggregateInput = {
 export type ApiKeyPermissionMinOrderByAggregateInput = {
   apiKeyId?: Prisma.SortOrder
   permissionId?: Prisma.SortOrder
-  tenantId?: Prisma.SortOrder
+  organizationId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   createdBy?: Prisma.SortOrder
 }
@@ -450,7 +450,7 @@ export type ApiKeyPermissionScalarWhereInput = {
   NOT?: Prisma.ApiKeyPermissionScalarWhereInput | Prisma.ApiKeyPermissionScalarWhereInput[]
   apiKeyId?: Prisma.UuidFilter<"ApiKeyPermission"> | string
   permissionId?: Prisma.UuidFilter<"ApiKeyPermission"> | string
-  tenantId?: Prisma.UuidFilter<"ApiKeyPermission"> | string
+  organizationId?: Prisma.UuidFilter<"ApiKeyPermission"> | string
   createdAt?: Prisma.DateTimeFilter<"ApiKeyPermission"> | Date | string
   createdBy?: Prisma.UuidFilter<"ApiKeyPermission"> | string
 }
@@ -463,7 +463,7 @@ export type ApiKeyPermissionCreateWithoutPermissionInput = {
 
 export type ApiKeyPermissionUncheckedCreateWithoutPermissionInput = {
   apiKeyId: string
-  tenantId: string
+  organizationId: string
   createdAt?: Date | string
   createdBy: string
 }
@@ -520,7 +520,7 @@ export type ApiKeyPermissionUncheckedUpdateManyWithoutApiKeyInput = {
 
 export type ApiKeyPermissionCreateManyPermissionInput = {
   apiKeyId: string
-  tenantId: string
+  organizationId: string
   createdAt?: Date | string
   createdBy: string
 }
@@ -533,14 +533,14 @@ export type ApiKeyPermissionUpdateWithoutPermissionInput = {
 
 export type ApiKeyPermissionUncheckedUpdateWithoutPermissionInput = {
   apiKeyId?: Prisma.StringFieldUpdateOperationsInput | string
-  tenantId?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdBy?: Prisma.StringFieldUpdateOperationsInput | string
 }
 
 export type ApiKeyPermissionUncheckedUpdateManyWithoutPermissionInput = {
   apiKeyId?: Prisma.StringFieldUpdateOperationsInput | string
-  tenantId?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdBy?: Prisma.StringFieldUpdateOperationsInput | string
 }
@@ -550,65 +550,65 @@ export type ApiKeyPermissionUncheckedUpdateManyWithoutPermissionInput = {
 export type ApiKeyPermissionSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   apiKeyId?: boolean
   permissionId?: boolean
-  tenantId?: boolean
+  organizationId?: boolean
   createdAt?: boolean
   createdBy?: boolean
-  permission?: boolean | Prisma.PermissionDefaultArgs<ExtArgs>
   apiKey?: boolean | Prisma.ApiKeyDefaultArgs<ExtArgs>
+  permission?: boolean | Prisma.PermissionDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["apiKeyPermission"]>
 
 export type ApiKeyPermissionSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   apiKeyId?: boolean
   permissionId?: boolean
-  tenantId?: boolean
+  organizationId?: boolean
   createdAt?: boolean
   createdBy?: boolean
-  permission?: boolean | Prisma.PermissionDefaultArgs<ExtArgs>
   apiKey?: boolean | Prisma.ApiKeyDefaultArgs<ExtArgs>
+  permission?: boolean | Prisma.PermissionDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["apiKeyPermission"]>
 
 export type ApiKeyPermissionSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   apiKeyId?: boolean
   permissionId?: boolean
-  tenantId?: boolean
+  organizationId?: boolean
   createdAt?: boolean
   createdBy?: boolean
-  permission?: boolean | Prisma.PermissionDefaultArgs<ExtArgs>
   apiKey?: boolean | Prisma.ApiKeyDefaultArgs<ExtArgs>
+  permission?: boolean | Prisma.PermissionDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["apiKeyPermission"]>
 
 export type ApiKeyPermissionSelectScalar = {
   apiKeyId?: boolean
   permissionId?: boolean
-  tenantId?: boolean
+  organizationId?: boolean
   createdAt?: boolean
   createdBy?: boolean
 }
 
-export type ApiKeyPermissionOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"apiKeyId" | "permissionId" | "tenantId" | "createdAt" | "createdBy", ExtArgs["result"]["apiKeyPermission"]>
+export type ApiKeyPermissionOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"apiKeyId" | "permissionId" | "organizationId" | "createdAt" | "createdBy", ExtArgs["result"]["apiKeyPermission"]>
 export type ApiKeyPermissionInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  permission?: boolean | Prisma.PermissionDefaultArgs<ExtArgs>
   apiKey?: boolean | Prisma.ApiKeyDefaultArgs<ExtArgs>
+  permission?: boolean | Prisma.PermissionDefaultArgs<ExtArgs>
 }
 export type ApiKeyPermissionIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  permission?: boolean | Prisma.PermissionDefaultArgs<ExtArgs>
   apiKey?: boolean | Prisma.ApiKeyDefaultArgs<ExtArgs>
+  permission?: boolean | Prisma.PermissionDefaultArgs<ExtArgs>
 }
 export type ApiKeyPermissionIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  permission?: boolean | Prisma.PermissionDefaultArgs<ExtArgs>
   apiKey?: boolean | Prisma.ApiKeyDefaultArgs<ExtArgs>
+  permission?: boolean | Prisma.PermissionDefaultArgs<ExtArgs>
 }
 
 export type $ApiKeyPermissionPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "ApiKeyPermission"
   objects: {
-    permission: Prisma.$PermissionPayload<ExtArgs>
     apiKey: Prisma.$ApiKeyPayload<ExtArgs>
+    permission: Prisma.$PermissionPayload<ExtArgs>
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     apiKeyId: string
     permissionId: string
-    tenantId: string
+    organizationId: string
     createdAt: Date
     createdBy: string
   }, ExtArgs["result"]["apiKeyPermission"]>
@@ -1005,8 +1005,8 @@ readonly fields: ApiKeyPermissionFieldRefs;
  */
 export interface Prisma__ApiKeyPermissionClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
-  permission<T extends Prisma.PermissionDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.PermissionDefaultArgs<ExtArgs>>): Prisma.Prisma__PermissionClient<runtime.Types.Result.GetResult<Prisma.$PermissionPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   apiKey<T extends Prisma.ApiKeyDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ApiKeyDefaultArgs<ExtArgs>>): Prisma.Prisma__ApiKeyClient<runtime.Types.Result.GetResult<Prisma.$ApiKeyPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  permission<T extends Prisma.PermissionDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.PermissionDefaultArgs<ExtArgs>>): Prisma.Prisma__PermissionClient<runtime.Types.Result.GetResult<Prisma.$PermissionPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1038,7 +1038,7 @@ export interface Prisma__ApiKeyPermissionClient<T, Null = never, ExtArgs extends
 export interface ApiKeyPermissionFieldRefs {
   readonly apiKeyId: Prisma.FieldRef<"ApiKeyPermission", 'String'>
   readonly permissionId: Prisma.FieldRef<"ApiKeyPermission", 'String'>
-  readonly tenantId: Prisma.FieldRef<"ApiKeyPermission", 'String'>
+  readonly organizationId: Prisma.FieldRef<"ApiKeyPermission", 'String'>
   readonly createdAt: Prisma.FieldRef<"ApiKeyPermission", 'DateTime'>
   readonly createdBy: Prisma.FieldRef<"ApiKeyPermission", 'String'>
 }

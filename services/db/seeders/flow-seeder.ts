@@ -1,17 +1,17 @@
 import { faker } from "@faker-js/faker";
 import { BaseSeeder } from "./base-seeder";
-import type { Tenant, Project, Flow } from "../client/client";
+import type { Organization, Project, Flow } from "../client/client";
 
 export class FlowSeeder extends BaseSeeder {
-  private tenants: Tenant[] = [];
+  private organizations: Organization[] = [];
   private projects: Project[] = [];
 
   get name(): string {
     return "Flow";
   }
 
-  setTenants(tenants: Tenant[]): void {
-    this.tenants = tenants;
+  setOrganizations(organizations: Organization[]): void {
+    this.organizations = organizations;
   }
 
   setProjects(projects: Project[]): void {
@@ -21,21 +21,35 @@ export class FlowSeeder extends BaseSeeder {
   async seedBaseData(): Promise<Flow[]> {
     const flows: Flow[] = [];
 
-    // Create a test flow for each tenant's first project
-    for (const tenant of this.tenants) {
-      const project = this.projects.find(p => p.tenantId === tenant.id);
+    // Create a test flow for each organization's first project
+    for (const organization of this.organizations) {
+      const project = this.projects.find(p => p.organizationId === organization.id);
       if (!project) continue;
 
       // Create a stable test flow with a fixed UUID
-      const testFlow = await this.prisma.flow.create({
-        data: {
-          id: "2f96fac5-b95b-43dd-883a-339cb4311eb9", // Fixed valid UUID for testing
-          tenantId: tenant.id,
-          projectTenantId: tenant.id,
+      const testFlowId = "2f96fac5-b95b-43dd-883a-339cb4311eb9"; // Fixed valid UUID for testing
+      const testFlow = await this.prisma.flow.upsert({
+        where: {
+          flowId: {
+            organizationId: organization.id,
+            id: testFlowId,
+          },
+        },
+        update: {
           projectId: project.id,
           name: "test-persistence-flow",
           description: "Test flow for persistence testing",
           version: "1.0.0",
+          status: "active",
+        },
+        create: {
+          id: testFlowId,
+          organizationId: organization.id,
+          projectId: project.id,
+          name: "test-persistence-flow",
+          description: "Test flow for persistence testing",
+          version: "1.0.0",
+          status: "active",
           specification: {
             id: "test-persistence-flow",
             name: "Test Persistence Flow",
@@ -75,7 +89,7 @@ export class FlowSeeder extends BaseSeeder {
   }
 
   async seedTestData(): Promise<Flow[]> {
-    if (!this.config.generateTestData || this.tenants.length === 0) {
+    if (!this.config.generateTestData || this.organizations.length === 0) {
       return [];
     }
 
@@ -159,12 +173,12 @@ export class FlowSeeder extends BaseSeeder {
     return await this.prisma.flow.create({
       data: {
         id: this.generateUUID(),
-        tenantId: project.tenantId,
-        projectTenantId: project.tenantId,
+        organizationId: project.organizationId,
         projectId: project.id,
         name: flowName,
         description: faker.lorem.sentence(),
         version: version,
+        status: "active",
         specification: specification,
         createdBy: this.generateUUID(),
         createdAt: faker.date.past(),

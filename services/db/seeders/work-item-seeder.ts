@@ -16,6 +16,7 @@ export class WorkItemSeeder extends BaseSeeder {
   private projects: ProjectModel[] = [];
   private users: UserModel[] = [];
   private workspaces: any[] = [];
+  private flowExecutions: any[] = [];
   private itemReviews: any[] = [];
   private documentVersions: any[] = [];
   private fieldVersions: any[] = [];
@@ -46,6 +47,13 @@ export class WorkItemSeeder extends BaseSeeder {
    */
   setUsers(users: UserModel[]): void {
     this.users = users;
+  }
+  
+  /**
+   * Set flow executions from persistence seeder
+   */
+  setFlowExecutions(flowExecutions: any[]): void {
+    this.flowExecutions = flowExecutions;
   }
 
   /**
@@ -187,6 +195,12 @@ export class WorkItemSeeder extends BaseSeeder {
             project as ProjectModel & { organization: OrganizationModel },
             forceQueued,
           );
+          
+          if (!workItem) {
+            // Skip if no flow execution available
+            break;
+          }
+          
           workItems.push(workItem);
 
           // Create tags for this work item
@@ -268,13 +282,25 @@ export class WorkItemSeeder extends BaseSeeder {
         },
       });
 
+      // Get a flow execution for this organization
+      const orgFlowExecutions = this.flowExecutions.filter(
+        (fe: any) => fe.organizationId === project.organizationId
+      );
+      
+      if (orgFlowExecutions.length === 0) {
+        this.seedLogger.warn(`No flow executions found for organization ${project.organizationId}, skipping work item creation`);
+        return null; // Skip creating work item if no flow executions
+      }
+      
+      const flowExecutionId = faker.helpers.arrayElement(orgFlowExecutions).id;
+        
       // Create the work item
       const workItem = await tx.item.create({
         data: {
           organizationId: project.organizationId,
           displayId: counter.lastValue,
           projectId: project.id,
-          flowExecutionId: faker.string.uuid(), // Generate a fake flow execution ID for seeding
+          flowExecutionId: flowExecutionId,
           assignedTo: assignedTo.id,
           assignedBy: assignedBy.id,
           lastUpdatedBy: lastUpdatedBy.id,

@@ -19,7 +19,7 @@ class EntityContext:
     run_id: str
     activity_id: Optional[str] = None
     activity_type: Optional[str] = None
-    tenant_id: Optional[str] = None
+    organization_id: Optional[str] = None
     flow_execution_id: Optional[str] = None
     timestamp: Optional[datetime] = None
 

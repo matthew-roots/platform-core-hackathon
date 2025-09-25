@@ -36,16 +36,16 @@ async function seedData() {
   console.log('Starting database seeding...');
 
   try {
-    // Create a test tenant first
-    const tenantId = '11111111-1111-4111-8111-111111111111';
+    // Create a test organization first
+    const organizationId = '11111111-1111-4111-8111-111111111111';
     const systemUserId = '22222222-2222-4222-8222-222222222222';
     
-    const tenant = await prisma.tenant.upsert({
-      where: { id: tenantId },
+    const organization = await prisma.organization.upsert({
+      where: { id: organizationId },
       update: {},
       create: {
-        id: tenantId,
-        name: "Test Tenant",
+        id: organizationId,
+        name: "Test Organization",
         createdAt: new Date(),
         updatedAt: new Date(),
         createdBy: systemUserId,

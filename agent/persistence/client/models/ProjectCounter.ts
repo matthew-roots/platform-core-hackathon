@@ -34,21 +34,21 @@ export type ProjectCounterSumAggregateOutputType = {
 }
 
 export type ProjectCounterMinAggregateOutputType = {
-  tenantId: string | null
+  organizationId: string | null
   projectId: string | null
   lastValue: number | null
   updatedAt: Date | null
 }
 
 export type ProjectCounterMaxAggregateOutputType = {
-  tenantId: string | null
+  organizationId: string | null
   projectId: string | null
   lastValue: number | null
   updatedAt: Date | null
 }
 
 export type ProjectCounterCountAggregateOutputType = {
-  tenantId: number
+  organizationId: number
   projectId: number
   lastValue: number
   updatedAt: number
@@ -65,21 +65,21 @@ export type ProjectCounterSumAggregateInputType = {
 }
 
 export type ProjectCounterMinAggregateInputType = {
-  tenantId?: true
+  organizationId?: true
   projectId?: true
   lastValue?: true
   updatedAt?: true
 }
 
 export type ProjectCounterMaxAggregateInputType = {
-  tenantId?: true
+  organizationId?: true
   projectId?: true
   lastValue?: true
   updatedAt?: true
 }
 
 export type ProjectCounterCountAggregateInputType = {
-  tenantId?: true
+  organizationId?: true
   projectId?: true
   lastValue?: true
   updatedAt?: true
@@ -173,7 +173,7 @@ export type ProjectCounterGroupByArgs<ExtArgs extends runtime.Types.Extensions.I
 }
 
 export type ProjectCounterGroupByOutputType = {
-  tenantId: string
+  organizationId: string
   projectId: string
   lastValue: number
   updatedAt: Date
@@ -203,38 +203,38 @@ export type ProjectCounterWhereInput = {
   AND?: Prisma.ProjectCounterWhereInput | Prisma.ProjectCounterWhereInput[]
   OR?: Prisma.ProjectCounterWhereInput[]
   NOT?: Prisma.ProjectCounterWhereInput | Prisma.ProjectCounterWhereInput[]
-  tenantId?: Prisma.UuidFilter<"ProjectCounter"> | string
+  organizationId?: Prisma.UuidFilter<"ProjectCounter"> | string
   projectId?: Prisma.UuidFilter<"ProjectCounter"> | string
   lastValue?: Prisma.IntFilter<"ProjectCounter"> | number
   updatedAt?: Prisma.DateTimeFilter<"ProjectCounter"> | Date | string
-  tenant?: Prisma.XOR<Prisma.TenantScalarRelationFilter, Prisma.TenantWhereInput>
+  organization?: Prisma.XOR<Prisma.OrganizationScalarRelationFilter, Prisma.OrganizationWhereInput>
   project?: Prisma.XOR<Prisma.ProjectScalarRelationFilter, Prisma.ProjectWhereInput>
 }
 
 export type ProjectCounterOrderByWithRelationInput = {
-  tenantId?: Prisma.SortOrder
+  organizationId?: Prisma.SortOrder
   projectId?: Prisma.SortOrder
   lastValue?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
-  tenant?: Prisma.TenantOrderByWithRelationInput
+  organization?: Prisma.OrganizationOrderByWithRelationInput
   project?: Prisma.ProjectOrderByWithRelationInput
 }
 
 export type ProjectCounterWhereUniqueInput = Prisma.AtLeast<{
-  tenantId_projectId?: Prisma.ProjectCounterTenantIdProjectIdCompoundUniqueInput
+  organizationId_projectId?: Prisma.ProjectCounterOrganizationIdProjectIdCompoundUniqueInput
   AND?: Prisma.ProjectCounterWhereInput | Prisma.ProjectCounterWhereInput[]
   OR?: Prisma.ProjectCounterWhereInput[]
   NOT?: Prisma.ProjectCounterWhereInput | Prisma.ProjectCounterWhereInput[]
-  tenantId?: Prisma.UuidFilter<"ProjectCounter"> | string
+  organizationId?: Prisma.UuidFilter<"ProjectCounter"> | string
   projectId?: Prisma.UuidFilter<"ProjectCounter"> | string
   lastValue?: Prisma.IntFilter<"ProjectCounter"> | number
   updatedAt?: Prisma.DateTimeFilter<"ProjectCounter"> | Date | string
-  tenant?: Prisma.XOR<Prisma.TenantScalarRelationFilter, Prisma.TenantWhereInput>
+  organization?: Prisma.XOR<Prisma.OrganizationScalarRelationFilter, Prisma.OrganizationWhereInput>
   project?: Prisma.XOR<Prisma.ProjectScalarRelationFilter, Prisma.ProjectWhereInput>
-}, "tenantId_projectId">
+}, "organizationId_projectId">
 
 export type ProjectCounterOrderByWithAggregationInput = {
-  tenantId?: Prisma.SortOrder
+  organizationId?: Prisma.SortOrder
   projectId?: Prisma.SortOrder
   lastValue?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -249,7 +249,7 @@ export type ProjectCounterScalarWhereWithAggregatesInput = {
   AND?: Prisma.ProjectCounterScalarWhereWithAggregatesInput | Prisma.ProjectCounterScalarWhereWithAggregatesInput[]
   OR?: Prisma.ProjectCounterScalarWhereWithAggregatesInput[]
   NOT?: Prisma.ProjectCounterScalarWhereWithAggregatesInput | Prisma.ProjectCounterScalarWhereWithAggregatesInput[]
-  tenantId?: Prisma.UuidWithAggregatesFilter<"ProjectCounter"> | string
+  organizationId?: Prisma.UuidWithAggregatesFilter<"ProjectCounter"> | string
   projectId?: Prisma.UuidWithAggregatesFilter<"ProjectCounter"> | string
   lastValue?: Prisma.IntWithAggregatesFilter<"ProjectCounter"> | number
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"ProjectCounter"> | Date | string
@@ -258,12 +258,12 @@ export type ProjectCounterScalarWhereWithAggregatesInput = {
 export type ProjectCounterCreateInput = {
   lastValue?: number
   updatedAt?: Date | string
-  tenant: Prisma.TenantCreateNestedOneWithoutProjectCountersInput
+  organization: Prisma.OrganizationCreateNestedOneWithoutProjectCountersInput
   project: Prisma.ProjectCreateNestedOneWithoutProjectCountersInput
 }
 
 export type ProjectCounterUncheckedCreateInput = {
-  tenantId: string
+  organizationId: string
   projectId: string
   lastValue?: number
   updatedAt?: Date | string
@@ -272,19 +272,19 @@ export type ProjectCounterUncheckedCreateInput = {
 export type ProjectCounterUpdateInput = {
   lastValue?: Prisma.IntFieldUpdateOperationsInput | number
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  tenant?: Prisma.TenantUpdateOneRequiredWithoutProjectCountersNestedInput
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutProjectCountersNestedInput
   project?: Prisma.ProjectUpdateOneRequiredWithoutProjectCountersNestedInput
 }
 
 export type ProjectCounterUncheckedUpdateInput = {
-  tenantId?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
   projectId?: Prisma.StringFieldUpdateOperationsInput | string
   lastValue?: Prisma.IntFieldUpdateOperationsInput | number
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type ProjectCounterCreateManyInput = {
-  tenantId: string
+  organizationId: string
   projectId: string
   lastValue?: number
   updatedAt?: Date | string
@@ -296,7 +296,7 @@ export type ProjectCounterUpdateManyMutationInput = {
 }
 
 export type ProjectCounterUncheckedUpdateManyInput = {
-  tenantId?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
   projectId?: Prisma.StringFieldUpdateOperationsInput | string
   lastValue?: Prisma.IntFieldUpdateOperationsInput | number
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -312,13 +312,13 @@ export type ProjectCounterOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
 }
 
-export type ProjectCounterTenantIdProjectIdCompoundUniqueInput = {
-  tenantId: string
+export type ProjectCounterOrganizationIdProjectIdCompoundUniqueInput = {
+  organizationId: string
   projectId: string
 }
 
 export type ProjectCounterCountOrderByAggregateInput = {
-  tenantId?: Prisma.SortOrder
+  organizationId?: Prisma.SortOrder
   projectId?: Prisma.SortOrder
   lastValue?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -329,14 +329,14 @@ export type ProjectCounterAvgOrderByAggregateInput = {
 }
 
 export type ProjectCounterMaxOrderByAggregateInput = {
-  tenantId?: Prisma.SortOrder
+  organizationId?: Prisma.SortOrder
   projectId?: Prisma.SortOrder
   lastValue?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
 
 export type ProjectCounterMinOrderByAggregateInput = {
-  tenantId?: Prisma.SortOrder
+  organizationId?: Prisma.SortOrder
   projectId?: Prisma.SortOrder
   lastValue?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -346,45 +346,45 @@ export type ProjectCounterSumOrderByAggregateInput = {
   lastValue?: Prisma.SortOrder
 }
 
-export type ProjectCounterCreateNestedManyWithoutTenantInput = {
-  create?: Prisma.XOR<Prisma.ProjectCounterCreateWithoutTenantInput, Prisma.ProjectCounterUncheckedCreateWithoutTenantInput> | Prisma.ProjectCounterCreateWithoutTenantInput[] | Prisma.ProjectCounterUncheckedCreateWithoutTenantInput[]
-  connectOrCreate?: Prisma.ProjectCounterCreateOrConnectWithoutTenantInput | Prisma.ProjectCounterCreateOrConnectWithoutTenantInput[]
-  createMany?: Prisma.ProjectCounterCreateManyTenantInputEnvelope
+export type ProjectCounterCreateNestedManyWithoutOrganizationInput = {
+  create?: Prisma.XOR<Prisma.ProjectCounterCreateWithoutOrganizationInput, Prisma.ProjectCounterUncheckedCreateWithoutOrganizationInput> | Prisma.ProjectCounterCreateWithoutOrganizationInput[] | Prisma.ProjectCounterUncheckedCreateWithoutOrganizationInput[]
+  connectOrCreate?: Prisma.ProjectCounterCreateOrConnectWithoutOrganizationInput | Prisma.ProjectCounterCreateOrConnectWithoutOrganizationInput[]
+  createMany?: Prisma.ProjectCounterCreateManyOrganizationInputEnvelope
   connect?: Prisma.ProjectCounterWhereUniqueInput | Prisma.ProjectCounterWhereUniqueInput[]
 }
 
-export type ProjectCounterUncheckedCreateNestedManyWithoutTenantInput = {
-  create?: Prisma.XOR<Prisma.ProjectCounterCreateWithoutTenantInput, Prisma.ProjectCounterUncheckedCreateWithoutTenantInput> | Prisma.ProjectCounterCreateWithoutTenantInput[] | Prisma.ProjectCounterUncheckedCreateWithoutTenantInput[]
-  connectOrCreate?: Prisma.ProjectCounterCreateOrConnectWithoutTenantInput | Prisma.ProjectCounterCreateOrConnectWithoutTenantInput[]
-  createMany?: Prisma.ProjectCounterCreateManyTenantInputEnvelope
+export type ProjectCounterUncheckedCreateNestedManyWithoutOrganizationInput = {
+  create?: Prisma.XOR<Prisma.ProjectCounterCreateWithoutOrganizationInput, Prisma.ProjectCounterUncheckedCreateWithoutOrganizationInput> | Prisma.ProjectCounterCreateWithoutOrganizationInput[] | Prisma.ProjectCounterUncheckedCreateWithoutOrganizationInput[]
+  connectOrCreate?: Prisma.ProjectCounterCreateOrConnectWithoutOrganizationInput | Prisma.ProjectCounterCreateOrConnectWithoutOrganizationInput[]
+  createMany?: Prisma.ProjectCounterCreateManyOrganizationInputEnvelope
   connect?: Prisma.ProjectCounterWhereUniqueInput | Prisma.ProjectCounterWhereUniqueInput[]
 }
 
-export type ProjectCounterUpdateManyWithoutTenantNestedInput = {
-  create?: Prisma.XOR<Prisma.ProjectCounterCreateWithoutTenantInput, Prisma.ProjectCounterUncheckedCreateWithoutTenantInput> | Prisma.ProjectCounterCreateWithoutTenantInput[] | Prisma.ProjectCounterUncheckedCreateWithoutTenantInput[]
-  connectOrCreate?: Prisma.ProjectCounterCreateOrConnectWithoutTenantInput | Prisma.ProjectCounterCreateOrConnectWithoutTenantInput[]
-  upsert?: Prisma.ProjectCounterUpsertWithWhereUniqueWithoutTenantInput | Prisma.ProjectCounterUpsertWithWhereUniqueWithoutTenantInput[]
-  createMany?: Prisma.ProjectCounterCreateManyTenantInputEnvelope
+export type ProjectCounterUpdateManyWithoutOrganizationNestedInput = {
+  create?: Prisma.XOR<Prisma.ProjectCounterCreateWithoutOrganizationInput, Prisma.ProjectCounterUncheckedCreateWithoutOrganizationInput> | Prisma.ProjectCounterCreateWithoutOrganizationInput[] | Prisma.ProjectCounterUncheckedCreateWithoutOrganizationInput[]
+  connectOrCreate?: Prisma.ProjectCounterCreateOrConnectWithoutOrganizationInput | Prisma.ProjectCounterCreateOrConnectWithoutOrganizationInput[]
+  upsert?: Prisma.ProjectCounterUpsertWithWhereUniqueWithoutOrganizationInput | Prisma.ProjectCounterUpsertWithWhereUniqueWithoutOrganizationInput[]
+  createMany?: Prisma.ProjectCounterCreateManyOrganizationInputEnvelope
   set?: Prisma.ProjectCounterWhereUniqueInput | Prisma.ProjectCounterWhereUniqueInput[]
   disconnect?: Prisma.ProjectCounterWhereUniqueInput | Prisma.ProjectCounterWhereUniqueInput[]
   delete?: Prisma.ProjectCounterWhereUniqueInput | Prisma.ProjectCounterWhereUniqueInput[]
   connect?: Prisma.ProjectCounterWhereUniqueInput | Prisma.ProjectCounterWhereUniqueInput[]
-  update?: Prisma.ProjectCounterUpdateWithWhereUniqueWithoutTenantInput | Prisma.ProjectCounterUpdateWithWhereUniqueWithoutTenantInput[]
-  updateMany?: Prisma.ProjectCounterUpdateManyWithWhereWithoutTenantInput | Prisma.ProjectCounterUpdateManyWithWhereWithoutTenantInput[]
+  update?: Prisma.ProjectCounterUpdateWithWhereUniqueWithoutOrganizationInput | Prisma.ProjectCounterUpdateWithWhereUniqueWithoutOrganizationInput[]
+  updateMany?: Prisma.ProjectCounterUpdateManyWithWhereWithoutOrganizationInput | Prisma.ProjectCounterUpdateManyWithWhereWithoutOrganizationInput[]
   deleteMany?: Prisma.ProjectCounterScalarWhereInput | Prisma.ProjectCounterScalarWhereInput[]
 }
 
-export type ProjectCounterUncheckedUpdateManyWithoutTenantNestedInput = {
-  create?: Prisma.XOR<Prisma.ProjectCounterCreateWithoutTenantInput, Prisma.ProjectCounterUncheckedCreateWithoutTenantInput> | Prisma.ProjectCounterCreateWithoutTenantInput[] | Prisma.ProjectCounterUncheckedCreateWithoutTenantInput[]
-  connectOrCreate?: Prisma.ProjectCounterCreateOrConnectWithoutTenantInput | Prisma.ProjectCounterCreateOrConnectWithoutTenantInput[]
-  upsert?: Prisma.ProjectCounterUpsertWithWhereUniqueWithoutTenantInput | Prisma.ProjectCounterUpsertWithWhereUniqueWithoutTenantInput[]
-  createMany?: Prisma.ProjectCounterCreateManyTenantInputEnvelope
+export type ProjectCounterUncheckedUpdateManyWithoutOrganizationNestedInput = {
+  create?: Prisma.XOR<Prisma.ProjectCounterCreateWithoutOrganizationInput, Prisma.ProjectCounterUncheckedCreateWithoutOrganizationInput> | Prisma.ProjectCounterCreateWithoutOrganizationInput[] | Prisma.ProjectCounterUncheckedCreateWithoutOrganizationInput[]
+  connectOrCreate?: Prisma.ProjectCounterCreateOrConnectWithoutOrganizationInput | Prisma.ProjectCounterCreateOrConnectWithoutOrganizationInput[]
+  upsert?: Prisma.ProjectCounterUpsertWithWhereUniqueWithoutOrganizationInput | Prisma.ProjectCounterUpsertWithWhereUniqueWithoutOrganizationInput[]
+  createMany?: Prisma.ProjectCounterCreateManyOrganizationInputEnvelope
   set?: Prisma.ProjectCounterWhereUniqueInput | Prisma.ProjectCounterWhereUniqueInput[]
   disconnect?: Prisma.ProjectCounterWhereUniqueInput | Prisma.ProjectCounterWhereUniqueInput[]
   delete?: Prisma.ProjectCounterWhereUniqueInput | Prisma.ProjectCounterWhereUniqueInput[]
   connect?: Prisma.ProjectCounterWhereUniqueInput | Prisma.ProjectCounterWhereUniqueInput[]
-  update?: Prisma.ProjectCounterUpdateWithWhereUniqueWithoutTenantInput | Prisma.ProjectCounterUpdateWithWhereUniqueWithoutTenantInput[]
-  updateMany?: Prisma.ProjectCounterUpdateManyWithWhereWithoutTenantInput | Prisma.ProjectCounterUpdateManyWithWhereWithoutTenantInput[]
+  update?: Prisma.ProjectCounterUpdateWithWhereUniqueWithoutOrganizationInput | Prisma.ProjectCounterUpdateWithWhereUniqueWithoutOrganizationInput[]
+  updateMany?: Prisma.ProjectCounterUpdateManyWithWhereWithoutOrganizationInput | Prisma.ProjectCounterUpdateManyWithWhereWithoutOrganizationInput[]
   deleteMany?: Prisma.ProjectCounterScalarWhereInput | Prisma.ProjectCounterScalarWhereInput[]
 }
 
@@ -430,49 +430,49 @@ export type ProjectCounterUncheckedUpdateManyWithoutProjectNestedInput = {
   deleteMany?: Prisma.ProjectCounterScalarWhereInput | Prisma.ProjectCounterScalarWhereInput[]
 }
 
-export type ProjectCounterCreateWithoutTenantInput = {
+export type ProjectCounterCreateWithoutOrganizationInput = {
   lastValue?: number
   updatedAt?: Date | string
   project: Prisma.ProjectCreateNestedOneWithoutProjectCountersInput
 }
 
-export type ProjectCounterUncheckedCreateWithoutTenantInput = {
+export type ProjectCounterUncheckedCreateWithoutOrganizationInput = {
   projectId: string
   lastValue?: number
   updatedAt?: Date | string
 }
 
-export type ProjectCounterCreateOrConnectWithoutTenantInput = {
+export type ProjectCounterCreateOrConnectWithoutOrganizationInput = {
   where: Prisma.ProjectCounterWhereUniqueInput
-  create: Prisma.XOR<Prisma.ProjectCounterCreateWithoutTenantInput, Prisma.ProjectCounterUncheckedCreateWithoutTenantInput>
+  create: Prisma.XOR<Prisma.ProjectCounterCreateWithoutOrganizationInput, Prisma.ProjectCounterUncheckedCreateWithoutOrganizationInput>
 }
 
-export type ProjectCounterCreateManyTenantInputEnvelope = {
-  data: Prisma.ProjectCounterCreateManyTenantInput | Prisma.ProjectCounterCreateManyTenantInput[]
+export type ProjectCounterCreateManyOrganizationInputEnvelope = {
+  data: Prisma.ProjectCounterCreateManyOrganizationInput | Prisma.ProjectCounterCreateManyOrganizationInput[]
   skipDuplicates?: boolean
 }
 
-export type ProjectCounterUpsertWithWhereUniqueWithoutTenantInput = {
+export type ProjectCounterUpsertWithWhereUniqueWithoutOrganizationInput = {
   where: Prisma.ProjectCounterWhereUniqueInput
-  update: Prisma.XOR<Prisma.ProjectCounterUpdateWithoutTenantInput, Prisma.ProjectCounterUncheckedUpdateWithoutTenantInput>
-  create: Prisma.XOR<Prisma.ProjectCounterCreateWithoutTenantInput, Prisma.ProjectCounterUncheckedCreateWithoutTenantInput>
+  update: Prisma.XOR<Prisma.ProjectCounterUpdateWithoutOrganizationInput, Prisma.ProjectCounterUncheckedUpdateWithoutOrganizationInput>
+  create: Prisma.XOR<Prisma.ProjectCounterCreateWithoutOrganizationInput, Prisma.ProjectCounterUncheckedCreateWithoutOrganizationInput>
 }
 
-export type ProjectCounterUpdateWithWhereUniqueWithoutTenantInput = {
+export type ProjectCounterUpdateWithWhereUniqueWithoutOrganizationInput = {
   where: Prisma.ProjectCounterWhereUniqueInput
-  data: Prisma.XOR<Prisma.ProjectCounterUpdateWithoutTenantInput, Prisma.ProjectCounterUncheckedUpdateWithoutTenantInput>
+  data: Prisma.XOR<Prisma.ProjectCounterUpdateWithoutOrganizationInput, Prisma.ProjectCounterUncheckedUpdateWithoutOrganizationInput>
 }
 
-export type ProjectCounterUpdateManyWithWhereWithoutTenantInput = {
+export type ProjectCounterUpdateManyWithWhereWithoutOrganizationInput = {
   where: Prisma.ProjectCounterScalarWhereInput
-  data: Prisma.XOR<Prisma.ProjectCounterUpdateManyMutationInput, Prisma.ProjectCounterUncheckedUpdateManyWithoutTenantInput>
+  data: Prisma.XOR<Prisma.ProjectCounterUpdateManyMutationInput, Prisma.ProjectCounterUncheckedUpdateManyWithoutOrganizationInput>
 }
 
 export type ProjectCounterScalarWhereInput = {
   AND?: Prisma.ProjectCounterScalarWhereInput | Prisma.ProjectCounterScalarWhereInput[]
   OR?: Prisma.ProjectCounterScalarWhereInput[]
   NOT?: Prisma.ProjectCounterScalarWhereInput | Prisma.ProjectCounterScalarWhereInput[]
-  tenantId?: Prisma.UuidFilter<"ProjectCounter"> | string
+  organizationId?: Prisma.UuidFilter<"ProjectCounter"> | string
   projectId?: Prisma.UuidFilter<"ProjectCounter"> | string
   lastValue?: Prisma.IntFilter<"ProjectCounter"> | number
   updatedAt?: Prisma.DateTimeFilter<"ProjectCounter"> | Date | string
@@ -481,7 +481,7 @@ export type ProjectCounterScalarWhereInput = {
 export type ProjectCounterCreateWithoutProjectInput = {
   lastValue?: number
   updatedAt?: Date | string
-  tenant: Prisma.TenantCreateNestedOneWithoutProjectCountersInput
+  organization: Prisma.OrganizationCreateNestedOneWithoutProjectCountersInput
 }
 
 export type ProjectCounterUncheckedCreateWithoutProjectInput = {
@@ -515,25 +515,25 @@ export type ProjectCounterUpdateManyWithWhereWithoutProjectInput = {
   data: Prisma.XOR<Prisma.ProjectCounterUpdateManyMutationInput, Prisma.ProjectCounterUncheckedUpdateManyWithoutProjectInput>
 }
 
-export type ProjectCounterCreateManyTenantInput = {
+export type ProjectCounterCreateManyOrganizationInput = {
   projectId: string
   lastValue?: number
   updatedAt?: Date | string
 }
 
-export type ProjectCounterUpdateWithoutTenantInput = {
+export type ProjectCounterUpdateWithoutOrganizationInput = {
   lastValue?: Prisma.IntFieldUpdateOperationsInput | number
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   project?: Prisma.ProjectUpdateOneRequiredWithoutProjectCountersNestedInput
 }
 
-export type ProjectCounterUncheckedUpdateWithoutTenantInput = {
+export type ProjectCounterUncheckedUpdateWithoutOrganizationInput = {
   projectId?: Prisma.StringFieldUpdateOperationsInput | string
   lastValue?: Prisma.IntFieldUpdateOperationsInput | number
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
-export type ProjectCounterUncheckedUpdateManyWithoutTenantInput = {
+export type ProjectCounterUncheckedUpdateManyWithoutOrganizationInput = {
   projectId?: Prisma.StringFieldUpdateOperationsInput | string
   lastValue?: Prisma.IntFieldUpdateOperationsInput | number
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -547,7 +547,7 @@ export type ProjectCounterCreateManyProjectInput = {
 export type ProjectCounterUpdateWithoutProjectInput = {
   lastValue?: Prisma.IntFieldUpdateOperationsInput | number
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  tenant?: Prisma.TenantUpdateOneRequiredWithoutProjectCountersNestedInput
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutProjectCountersNestedInput
 }
 
 export type ProjectCounterUncheckedUpdateWithoutProjectInput = {
@@ -563,61 +563,61 @@ export type ProjectCounterUncheckedUpdateManyWithoutProjectInput = {
 
 
 export type ProjectCounterSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
-  tenantId?: boolean
+  organizationId?: boolean
   projectId?: boolean
   lastValue?: boolean
   updatedAt?: boolean
-  tenant?: boolean | Prisma.TenantDefaultArgs<ExtArgs>
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   project?: boolean | Prisma.ProjectDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["projectCounter"]>
 
 export type ProjectCounterSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
-  tenantId?: boolean
+  organizationId?: boolean
   projectId?: boolean
   lastValue?: boolean
   updatedAt?: boolean
-  tenant?: boolean | Prisma.TenantDefaultArgs<ExtArgs>
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   project?: boolean | Prisma.ProjectDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["projectCounter"]>
 
 export type ProjectCounterSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
-  tenantId?: boolean
+  organizationId?: boolean
   projectId?: boolean
   lastValue?: boolean
   updatedAt?: boolean
-  tenant?: boolean | Prisma.TenantDefaultArgs<ExtArgs>
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   project?: boolean | Prisma.ProjectDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["projectCounter"]>
 
 export type ProjectCounterSelectScalar = {
-  tenantId?: boolean
+  organizationId?: boolean
   projectId?: boolean
   lastValue?: boolean
   updatedAt?: boolean
 }
 
-export type ProjectCounterOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"tenantId" | "projectId" | "lastValue" | "updatedAt", ExtArgs["result"]["projectCounter"]>
+export type ProjectCounterOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"organizationId" | "projectId" | "lastValue" | "updatedAt", ExtArgs["result"]["projectCounter"]>
 export type ProjectCounterInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  tenant?: boolean | Prisma.TenantDefaultArgs<ExtArgs>
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   project?: boolean | Prisma.ProjectDefaultArgs<ExtArgs>
 }
 export type ProjectCounterIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  tenant?: boolean | Prisma.TenantDefaultArgs<ExtArgs>
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   project?: boolean | Prisma.ProjectDefaultArgs<ExtArgs>
 }
 export type ProjectCounterIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  tenant?: boolean | Prisma.TenantDefaultArgs<ExtArgs>
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   project?: boolean | Prisma.ProjectDefaultArgs<ExtArgs>
 }
 
 export type $ProjectCounterPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "ProjectCounter"
   objects: {
-    tenant: Prisma.$TenantPayload<ExtArgs>
+    organization: Prisma.$OrganizationPayload<ExtArgs>
     project: Prisma.$ProjectPayload<ExtArgs>
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
-    tenantId: string
+    organizationId: string
     projectId: string
     lastValue: number
     updatedAt: Date
@@ -704,8 +704,8 @@ export interface ProjectCounterDelegate<ExtArgs extends runtime.Types.Extensions
    * // Get first 10 ProjectCounters
    * const projectCounters = await prisma.projectCounter.findMany({ take: 10 })
    * 
-   * // Only select the `tenantId`
-   * const projectCounterWithTenantIdOnly = await prisma.projectCounter.findMany({ select: { tenantId: true } })
+   * // Only select the `organizationId`
+   * const projectCounterWithOrganizationIdOnly = await prisma.projectCounter.findMany({ select: { organizationId: true } })
    * 
    */
   findMany<T extends ProjectCounterFindManyArgs>(args?: Prisma.SelectSubset<T, ProjectCounterFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ProjectCounterPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
@@ -749,9 +749,9 @@ export interface ProjectCounterDelegate<ExtArgs extends runtime.Types.Extensions
    *   ]
    * })
    * 
-   * // Create many ProjectCounters and only return the `tenantId`
-   * const projectCounterWithTenantIdOnly = await prisma.projectCounter.createManyAndReturn({
-   *   select: { tenantId: true },
+   * // Create many ProjectCounters and only return the `organizationId`
+   * const projectCounterWithOrganizationIdOnly = await prisma.projectCounter.createManyAndReturn({
+   *   select: { organizationId: true },
    *   data: [
    *     // ... provide data here
    *   ]
@@ -840,9 +840,9 @@ export interface ProjectCounterDelegate<ExtArgs extends runtime.Types.Extensions
    *   ]
    * })
    * 
-   * // Update zero or more ProjectCounters and only return the `tenantId`
-   * const projectCounterWithTenantIdOnly = await prisma.projectCounter.updateManyAndReturn({
-   *   select: { tenantId: true },
+   * // Update zero or more ProjectCounters and only return the `organizationId`
+   * const projectCounterWithOrganizationIdOnly = await prisma.projectCounter.updateManyAndReturn({
+   *   select: { organizationId: true },
    *   where: {
    *     // ... provide filter here
    *   },
@@ -1015,7 +1015,7 @@ readonly fields: ProjectCounterFieldRefs;
  */
 export interface Prisma__ProjectCounterClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
-  tenant<T extends Prisma.TenantDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.TenantDefaultArgs<ExtArgs>>): Prisma.Prisma__TenantClient<runtime.Types.Result.GetResult<Prisma.$TenantPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  organization<T extends Prisma.OrganizationDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.OrganizationDefaultArgs<ExtArgs>>): Prisma.Prisma__OrganizationClient<runtime.Types.Result.GetResult<Prisma.$OrganizationPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   project<T extends Prisma.ProjectDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ProjectDefaultArgs<ExtArgs>>): Prisma.Prisma__ProjectClient<runtime.Types.Result.GetResult<Prisma.$ProjectPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
@@ -1046,7 +1046,7 @@ export interface Prisma__ProjectCounterClient<T, Null = never, ExtArgs extends r
  * Fields of the ProjectCounter model
  */
 export interface ProjectCounterFieldRefs {
-  readonly tenantId: Prisma.FieldRef<"ProjectCounter", 'String'>
+  readonly organizationId: Prisma.FieldRef<"ProjectCounter", 'String'>
   readonly projectId: Prisma.FieldRef<"ProjectCounter", 'String'>
   readonly lastValue: Prisma.FieldRef<"ProjectCounter", 'Int'>
   readonly updatedAt: Prisma.FieldRef<"ProjectCounter", 'DateTime'>

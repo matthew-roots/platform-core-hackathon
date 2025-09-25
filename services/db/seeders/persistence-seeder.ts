@@ -1,6 +1,6 @@
 import { faker } from "@faker-js/faker";
 import { BaseSeeder } from "./base-seeder";
-import type { Tenant, FlowExecution, StepExecution, Item, Document, Field, Artifact, Checkpoint } from "../client/client";
+import type { Organization, Flow, FlowExecution, StepExecution, Item, Document, Field, Artifact, Checkpoint } from "../client/client";
 
 interface PersistenceData {
   flowExecutions: FlowExecution[];
@@ -13,14 +13,24 @@ interface PersistenceData {
 }
 
 export class PersistenceSeeder extends BaseSeeder {
-  private tenants: Tenant[] = [];
+  private organizations: Organization[] = [];
+  private flows: Flow[] = [];
+  private flowExecutions: FlowExecution[] = [];
 
   get name(): string {
     return "Persistence";
   }
+  
+  getFlowExecutions(): FlowExecution[] {
+    return this.flowExecutions;
+  }
 
-  setTenants(tenants: Tenant[]): void {
-    this.tenants = tenants;
+  setOrganizations(organizations: Organization[]): void {
+    this.organizations = organizations;
+  }
+  
+  setFlows(flows: Flow[]): void {
+    this.flows = flows;
   }
 
   async seedBaseData(): Promise<any[]> {
@@ -29,22 +39,24 @@ export class PersistenceSeeder extends BaseSeeder {
   }
 
   async seedTestData(): Promise<PersistenceData[]> {
-    if (!this.config.generateTestData || this.tenants.length === 0) {
+    if (!this.config.generateTestData || this.organizations.length === 0) {
       return [];
     }
 
     const persistenceData: PersistenceData[] = [];
 
-    // Create persistence data for each tenant
-    for (const tenant of this.tenants) {
-      const data = await this.createPersistenceDataForTenant(tenant);
+    // Create persistence data for each organization
+    for (const organization of this.organizations) {
+      const data = await this.createPersistenceDataForOrganization(organization);
       persistenceData.push(data);
+      // Store flow executions for later use
+      this.flowExecutions.push(...data.flowExecutions);
     }
 
     return persistenceData;
   }
 
-  private async createPersistenceDataForTenant(tenant: Tenant): Promise<PersistenceData> {
+  private async createPersistenceDataForOrganization(organization: Organization): Promise<PersistenceData> {
     const flowExecutionCount = this.config.dataAmounts.small;
     const flowExecutions: FlowExecution[] = [];
     const stepExecutions: StepExecution[] = [];
@@ -56,48 +68,50 @@ export class PersistenceSeeder extends BaseSeeder {
 
     // Create flow executions
     for (let i = 0; i < flowExecutionCount; i++) {
-      const flowExecution = await this.createFlowExecution(tenant);
-      flowExecutions.push(flowExecution);
+      const flowExecution = await this.createFlowExecution(organization);
+      if (flowExecution) {
+        flowExecutions.push(flowExecution);
 
-      // Create step executions for each flow
-      const stepCount = faker.number.int({ min: 3, max: 8 });
-      for (let j = 0; j < stepCount; j++) {
-        const stepExecution = await this.createStepExecution(flowExecution, tenant);
-        stepExecutions.push(stepExecution);
-      }
+        // Create step executions for each flow
+        const stepCount = faker.number.int({ min: 3, max: 8 });
+        for (let j = 0; j < stepCount; j++) {
+          const stepExecution = await this.createStepExecution(flowExecution, organization);
+          stepExecutions.push(stepExecution);
+        }
 
-      // Create items for this flow execution
-      const itemCount = faker.number.int({ min: 5, max: 15 });
-      for (let k = 0; k < itemCount; k++) {
-        const item = await this.createItem(flowExecution, tenant, stepExecutions);
+        // Create items for this flow execution
+        const itemCount = faker.number.int({ min: 5, max: 15 });
+        for (let k = 0; k < itemCount; k++) {
+          const item = await this.createItem(flowExecution, organization, stepExecutions);
         items.push(item);
 
         // Create documents for each item
         const docCount = faker.number.int({ min: 1, max: 4 });
         for (let l = 0; l < docCount; l++) {
-          const document = await this.createDocument(item, flowExecution, tenant, stepExecutions);
+          const document = await this.createDocument(item, flowExecution, organization, stepExecutions);
           documents.push(document);
 
           // Create fields for each document
           const fieldCount = faker.number.int({ min: 3, max: 10 });
           for (let m = 0; m < fieldCount; m++) {
-            const field = await this.createField(document, item, tenant);
+            const field = await this.createField(document, item, organization);
             fields.push(field);
           }
 
           // Create artifacts for some documents
           if (faker.datatype.boolean(0.7)) {
-            const artifact = await this.createArtifact(tenant, item, document, flowExecution, stepExecutions);
+            const artifact = await this.createArtifact(organization, item, document, flowExecution, stepExecutions);
             artifacts.push(artifact);
           }
         }
       }
 
-      // Create checkpoints for this flow execution
-      const checkpointCount = faker.number.int({ min: 2, max: 6 });
-      for (let n = 0; n < checkpointCount; n++) {
-        const checkpoint = await this.createCheckpoint(flowExecution, stepExecutions, n);
-        checkpoints.push(checkpoint);
+        // Create checkpoints for this flow execution
+        const checkpointCount = faker.number.int({ min: 2, max: 6 });
+        for (let n = 0; n < checkpointCount; n++) {
+          const checkpoint = await this.createCheckpoint(flowExecution, stepExecutions, n);
+          checkpoints.push(checkpoint);
+        }
       }
     }
 
@@ -112,7 +126,15 @@ export class PersistenceSeeder extends BaseSeeder {
     };
   }
 
-  private async createFlowExecution(tenant: Tenant): Promise<FlowExecution> {
+  private async createFlowExecution(organization: Organization): Promise<FlowExecution | null> {
+    // Find a flow for this organization
+    const orgFlows = this.flows.filter((f: any) => f.organizationId === organization.id);
+    if (orgFlows.length === 0) {
+      this.seedLogger.warn(`No flows found for organization ${organization.id}, skipping flow execution creation`);
+      return null;
+    }
+    const flow = faker.helpers.arrayElement(orgFlows);
+    
     const startedAt = faker.date.past();
     const isCompleted = faker.datatype.boolean(0.7);
     const isFailed = !isCompleted && faker.datatype.boolean(0.2);
@@ -136,8 +158,8 @@ export class PersistenceSeeder extends BaseSeeder {
     return await this.prisma.flowExecution.create({
       data: {
         id: this.generateUUID(),
-        tenantId: tenant.id,
-        flowId: "2f96fac5-b95b-43dd-883a-339cb4311eb9", // Use seeded flow ID (valid UUID)
+        organizationId: organization.id,
+        flowId: flow.id,
         status: isCompleted ? 'completed' : isFailed ? 'failed' : faker.helpers.arrayElement(['running', 'paused', 'waiting']),
         startedAt,
         completedAt,
@@ -176,7 +198,7 @@ export class PersistenceSeeder extends BaseSeeder {
     });
   }
 
-  private async createStepExecution(flowExecution: FlowExecution, tenant: Tenant): Promise<StepExecution> {
+  private async createStepExecution(flowExecution: FlowExecution, organization: Organization): Promise<StepExecution> {
     const startedAt = faker.date.between({ 
       from: flowExecution.startedAt || new Date(), 
       to: flowExecution.completedAt || flowExecution.failedAt || new Date() 
@@ -203,7 +225,7 @@ export class PersistenceSeeder extends BaseSeeder {
       data: {
         id: this.generateUUID(),
         flowExecutionId: flowExecution.id,
-        tenantId: tenant.id,
+        organizationId: organization.id,
         stepId: this.generateUUID(),
         status: isCompleted ? 'completed' : isFailed ? 'failed' : faker.helpers.arrayElement(['running', 'waiting', 'retrying']),
         startedAt,
@@ -245,7 +267,7 @@ export class PersistenceSeeder extends BaseSeeder {
 
   private async createItem(
     flowExecution: FlowExecution, 
-    tenant: Tenant, 
+    organization: Organization, 
     stepExecutions: StepExecution[]
   ): Promise<Item> {
     const stepExecution = faker.helpers.arrayElement([null, ...stepExecutions.filter(s => s.flowExecutionId === flowExecution.id)]);
@@ -262,7 +284,7 @@ export class PersistenceSeeder extends BaseSeeder {
     return await this.prisma.item.create({
       data: {
         id: this.generateUUID(),
-        tenantId: tenant.id,
+        organizationId: organization.id,
         flowExecutionId: flowExecution.id,
         stepExecutionId: stepExecution?.id || null,
         externalId: `${itemType}-${faker.string.alphanumeric(8)}`,
@@ -292,7 +314,7 @@ export class PersistenceSeeder extends BaseSeeder {
   private async createDocument(
     item: Item, 
     flowExecution: FlowExecution, 
-    tenant: Tenant, 
+    organization: Organization, 
     stepExecutions: StepExecution[]
   ): Promise<Document> {
     const stepExecution = faker.helpers.arrayElement([null, ...stepExecutions.filter(s => s.flowExecutionId === flowExecution.id)]);
@@ -312,7 +334,7 @@ export class PersistenceSeeder extends BaseSeeder {
       data: {
         id: this.generateUUID(),
         itemId: item.id,
-        tenantId: tenant.id,
+        organizationId: organization.id,
         flowExecutionId: flowExecution.id,
         stepExecutionId: stepExecution?.id || null,
         externalId: `doc-${faker.string.alphanumeric(12)}`,
@@ -320,7 +342,7 @@ export class PersistenceSeeder extends BaseSeeder {
         name: `${faker.system.fileName({ extensionCount: 0 })}.${docType}`,
         mimeType,
         size,
-        storageUri: `blob://${tenant.id}/${item.id}/${faker.string.uuid()}.${docType}`,
+        storageUri: `blob://${organization.id}/${item.id}/${faker.string.uuid()}.${docType}`,
         content: docType === 'text' ? faker.lorem.paragraphs(3) : null,
         status: faker.helpers.arrayElement(['pending', 'processing', 'completed', 'failed']),
         pageCount,
@@ -332,7 +354,7 @@ export class PersistenceSeeder extends BaseSeeder {
     });
   }
 
-  private async createField(document: Document, item: Item, tenant: Tenant): Promise<Field> {
+  private async createField(document: Document, item: Item, organization: Organization): Promise<Field> {
     const fieldKey = faker.helpers.arrayElement([
       'invoice_number', 'date', 'amount', 'vendor', 'tax_amount', 
       'currency', 'due_date', 'line_items', 'subtotal', 'description'
@@ -378,7 +400,7 @@ export class PersistenceSeeder extends BaseSeeder {
         id: this.generateUUID(),
         documentId: document.id,
         itemId: item.id,
-        tenantId: tenant.id,
+        organizationId: organization.id,
         key: fieldKey,
         type: fieldType,
         value,
@@ -407,7 +429,7 @@ export class PersistenceSeeder extends BaseSeeder {
   }
 
   private async createArtifact(
-    tenant: Tenant,
+    organization: Organization,
     item?: Item,
     document?: Document,
     flowExecution?: FlowExecution,
@@ -418,12 +440,12 @@ export class PersistenceSeeder extends BaseSeeder {
     const storageType = faker.helpers.arrayElement(['blob', 's3', 'gcs', 'local']);
     
     const size = BigInt(faker.number.int({ min: 1024, max: 52428800 })); // 1KB to 50MB
-    const uri = `${storageType}://${tenant.id}/artifacts/${faker.string.uuid()}.${artifactType}`;
+    const uri = `${storageType}://${organization.id}/artifacts/${faker.string.uuid()}.${artifactType}`;
 
     return await this.prisma.artifact.create({
       data: {
         id: this.generateUUID(),
-        tenantId: tenant.id,
+        organizationId: organization.id,
         itemId: item?.id || null,
         documentId: document?.id || null,
         flowExecutionId: flowExecution?.id || null,

@@ -290,7 +290,6 @@ Table items {
   agentSummary String
   agentProcessingTime Int
 
-
   indexes {
     (organizationId, id) [pk]
   }
@@ -372,18 +371,6 @@ Table field_version {
   items items [not null]
 }
 
-Table document {
-  id String [pk]
-  workspaceId String [not null]
-  name String [not null]
-  description String
-  currentVersionId String [unique]
-  createdAt DateTime [default: `now()`, not null]
-  workspace workspaces [not null]
-  currentVersion document_version
-  versions document_version [not null]
-}
-
 Table document_version {
   id String [pk]
   documentId String [not null]
@@ -391,9 +378,14 @@ Table document_version {
   sourceArtifactId String
   metadata Json
   createdAt DateTime [default: `now()`, not null]
-  document document [not null]
-  currentDocument document
+  document documents [not null]
+  currentDocument documents
   items items [not null]
+  documentOrganizationId String
+
+  indexes {
+    (documentOrganizationId, documentId) [unique]
+  }
 }
 
 Table project_counters {
@@ -433,15 +425,15 @@ Table configurations {
 }
 
 Table workspaces {
-  id String [not null]
+  id String [pk]
   organizationId String [not null]
   name String [not null]
   description String
   createdAt DateTime [default: `now()`, not null]
   files files [not null]
+  Document documents [not null]
 
   indexes {
-    (organizationId, id) [pk]
     (organizationId, name) [unique]
   }
 }
@@ -546,20 +538,16 @@ Table log_metrics {
   unit String
   tags Json
   createdAt DateTime [default: `now()`, not null]
-
   flowExecutions flow_executions
   flows flows
-  files files [not null]
-  Document document [not null]
 
   indexes {
     (organizationId, id) [pk]
-    (organizationId, name) [unique]
   }
 }
 
 Table files {
-  id String [pk]
+  id String [unique, not null]
   organizationId String [not null]
   workspaceId String [not null]
   filename String [not null]
@@ -576,13 +564,12 @@ Table files {
   deletedBy String
   organization organizations [not null]
   workspace workspaces [not null]
-  Item items  
+  Item items
   ItemReview item_review [not null]
 
   indexes {
     (organizationId, id) [pk]
   }
-
 }
 
 Table log_sessions {
@@ -607,7 +594,7 @@ Table log_sessions {
 }
 
 Table documents {
-  id String [not null]
+  id String [unique, not null]
   itemId String [not null]
   organizationId String [not null]
   flowExecutionId String [not null]
@@ -631,6 +618,10 @@ Table documents {
   stepExecution step_executions
   fields fields [not null]
   artifacts artifacts [not null]
+  DocumentVersion document_version [not null]
+  currentVersion document_version
+  Workspace workspaces
+  workspaceId String
 
   indexes {
     (organizationId, id) [pk]
@@ -752,7 +743,6 @@ Table flows {
   updatedBy String
   deletedAt DateTime
   deletedBy String
-  
   flowExecutions flow_executions [not null]
   flowLogs flow_logs [not null]
   logMetrics log_metrics [not null]
@@ -778,7 +768,6 @@ Table trigger_rules {
   updatedBy String
   deletedAt DateTime
   deletedBy String
-
   matchers trigger_rule_matchers [not null]
 }
 
@@ -895,7 +884,6 @@ Enum DestinationType {
   ARTIFACT
   STEP_EXECUTION
   WORK_ITEM
-
 }
 
 Ref: api_key_permissions.(organizationId, apiKeyId) > api_keys.(organizationId, id) [delete: Cascade]
@@ -950,6 +938,22 @@ Ref: item_tags.organizationId > organizations.id
 
 Ref: item_tags.(organizationId, itemId) > items.(organizationId, id) [delete: Cascade]
 
+Ref: item_review.(itemOrganizationId, itemId) > items.(organizationId, id)
+
+Ref: item_review.fileId > files.id
+
+Ref: field_extraction.itemReviewId > item_review.id
+
+Ref: field_extraction.currentVersionId - field_version.id
+
+Ref: field_version.fieldExtractionId - field_extraction.id
+
+Ref: field_version.parentVersionId - field_version.id
+
+Ref: document_version.documentId > documents.id
+
+Ref: document_version.(documentOrganizationId, documentId) > documents.(organizationId, id)
+
 Ref: project_counters.organizationId > organizations.id
 
 Ref: project_counters.(organizationId, projectId) > projects.(organizationId, id)
@@ -978,7 +982,7 @@ Ref: log_metrics.(organizationId, flowId) > flows.(organizationId, id)
 
 Ref: files.organizationId > organizations.id
 
-Ref: files.(organizationId, workspaceId) > workspaces.(organizationId, id)
+Ref: files.workspaceId > workspaces.id
 
 Ref: files.(itemOrganizationId, itemId) > items.(organizationId, id)
 
@@ -989,6 +993,8 @@ Ref: documents.organizationId > organizations.id
 Ref: documents.(organizationId, flowExecutionId) > flow_executions.(organizationId, id) [delete: Cascade]
 
 Ref: documents.(organizationId, stepExecutionId) > step_executions.(organizationId, id)
+
+Ref: documents.workspaceId > workspaces.id
 
 Ref: fields.(organizationId, documentId) > documents.(organizationId, id) [delete: Cascade]
 
@@ -1008,38 +1014,8 @@ Ref: checkpoints.(organizationId, flowExecutionId) > flow_executions.(organizati
 
 Ref: checkpoints.(organizationId, stepExecutionId) > step_executions.(organizationId, id)
 
-Ref: item_review.(itemOrganizationId, itemId) > items.(organizationId, id)
-
-Ref: item_review.fileId > files.id
-
-Ref: field_extraction.itemReviewId > item_review.id
-
-Ref: field_extraction.currentVersionId - field_version.id
-
-Ref: field_version.fieldExtractionId - field_extraction.id
-
-Ref: field_version.parentVersionId - field_version.id
-
-Ref: document.workspaceId > workspaces.id
-
-Ref: document.currentVersionId - document_version.id
-
-Ref: document_version.documentId - document.id
-
-Ref: project_counters.organizationId > organizations.id
-
-Ref: project_counters.(organizationId, projectId) > projects.(organizationId, id)
-
-Ref: configurations.organizationId > organizations.id
-
-Ref: configurations.(organizationId, projectId) > projects.(organizationId, id) [delete: Cascade]
-
-Ref: files.organizationId > organizations.id
-
 Ref: flows.organizationId > organizations.id
 
 Ref: flows.(organizationId, projectId) > projects.(organizationId, id)
-
-Ref: files.(itemOrganizationId, itemId) > items.(organizationId, id)
 
 Ref: trigger_rule_matchers.triggerRuleId > trigger_rules.id [delete: Cascade]

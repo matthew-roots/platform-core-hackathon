@@ -11,19 +11,19 @@ def check_database():
         port=9500,
         database="core",
         user="2w9a6",
-        password="shadow-d2ns6loa7g8no9e7ifqg"
+        password="local"
     )
     cursor = conn.cursor(cursor_factory=RealDictCursor)
     
     print("=== DATABASE CONTENT CHECK ===")
     
     # Check flow executions
-    cursor.execute("SELECT COUNT(*) as count FROM workflows.flow_executions")
+    cursor.execute("SELECT COUNT(*) as count FROM workflow.flow_executions")
     flow_count = cursor.fetchone()['count']
     print(f"Flow executions: {flow_count}")
     
     # Check step executions  
-    cursor.execute("SELECT COUNT(*) as count FROM workflows.step_executions")
+    cursor.execute("SELECT COUNT(*) as count FROM workflow.step_executions")
     step_count = cursor.fetchone()['count']
     print(f"Step executions: {step_count}")
     
@@ -33,12 +33,12 @@ def check_database():
     print(f"Work items: {items_count}")
     
     # Check documents
-    cursor.execute("SELECT COUNT(*) as count FROM workflows.documents")
+    cursor.execute("SELECT COUNT(*) as count FROM workflow.documents")
     docs_count = cursor.fetchone()['count']
     print(f"Documents: {docs_count}")
     
     # Check fields
-    cursor.execute("SELECT COUNT(*) as count FROM workflows.fields")
+    cursor.execute("SELECT COUNT(*) as count FROM workflow.fields")
     fields_count = cursor.fetchone()['count']
     print(f"Fields: {fields_count}")
     
@@ -46,7 +46,7 @@ def check_database():
     print("\n=== RECENT FLOW EXECUTIONS ===")
     cursor.execute("""
         SELECT id, status, temporal_workflow_id, started_at 
-        FROM workflows.flow_executions 
+        FROM workflow.flow_executions 
         ORDER BY started_at DESC 
         LIMIT 5
     """)
@@ -57,7 +57,7 @@ def check_database():
     print("\n=== RECENT STEP EXECUTIONS ===")
     cursor.execute("""
         SELECT id, step_name, status, started_at 
-        FROM workflows.step_executions 
+        FROM workflow.step_executions 
         ORDER BY started_at DESC 
         LIMIT 5
     """)
@@ -67,14 +67,14 @@ def check_database():
     # Show recent work items (last 10 minutes)
     print("\n=== RECENT WORK ITEMS (last 10 minutes) ===")
     cursor.execute("""
-        SELECT id, type, status, created_at 
+        SELECT id, display_id, status, created_at 
         FROM item.items 
         WHERE created_at > NOW() - INTERVAL '10 minutes'
         ORDER BY created_at DESC 
         LIMIT 5
     """)
     for row in cursor.fetchall():
-        print(f"  {row['id'][:8]}... | {row['type']} | {row['status']} | {row['created_at']}")
+        print(f"  {row['id'][:8]}... | #{row['display_id']} | {row['status']} | {row['created_at']}")
     
     cursor.close()
     conn.close()
