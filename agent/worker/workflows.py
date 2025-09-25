@@ -39,6 +39,7 @@ with workflow.unsafe.sandbox_unrestricted():
     from utils.runtime_expression import evaluate_runtime_expression
     from utils.schema_validation import validate_schema
     from utils.task_handlers import (
+        handle_task_condition,
         handle_task_import,
         handle_task_input,
         handle_task_output,
@@ -339,6 +340,13 @@ class DSLWorkflow:
             and task.metadata
             and task.metadata.get("type") == "module"
         ):
+            if not handle_task_condition(ref, task, self.state, self.logger):
+                self.logger.info(
+                    f"Skipping task {ref} due to condition evaluating to False."
+                )
+                self.handle_task_directive(task)
+                return  # skip task execution
+
             # handle custom module (i.e. CallLLMWorkflow, FormatODRWorkflow, DocPrepWorkflow)
             workflow_id = workflow.info().workflow_id
             subflow_id = str(workflow.uuid4())
