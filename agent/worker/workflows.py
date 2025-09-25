@@ -631,7 +631,7 @@ class EncoreRunWorkflow:
         variables["$execution"] = {
             "flowId": flow_id,
             "configurationId": config_id,
-            "tenantId": input.organization_id,
+            "organizationId": input.organization_id,
             "executedAt": workflow.now().isoformat(),
         }
 
