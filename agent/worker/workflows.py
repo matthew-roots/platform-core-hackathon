@@ -370,11 +370,13 @@ class DSLWorkflow:
                 item_id = args.get("item")
                 project = args.get("project")
                 reviewer = args.get("reviewer")
+                exception_reason = args.get("exception_reason")
                 updates = {
                     "projectId": project,
-                    "assignedTo": reviewer,
                     "status": "REVIEW",
                 }
+                if reviewer:
+                    updates["assignedTo"] = reviewer
                 results = await workflow.execute_local_activity_method(
                     EncoreActivities.update_item,
                     args=[item_id, updates],
@@ -383,7 +385,10 @@ class DSLWorkflow:
                 self.logger.info(
                     f"Set item {item_id} to REVIEW status, assigned to {reviewer}"
                 )
-                module_output = {"item": results}
+                module_output = {
+                    "item": results,
+                    "exception_reason": exception_reason,
+                }
 
                 # pause workflow
                 self.__hitl_approval_code = str(args.get("approval_code"))
