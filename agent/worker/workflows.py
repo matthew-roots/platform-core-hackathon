@@ -368,31 +368,43 @@ class DSLWorkflow:
             if re.match(r"^(review):(\d+[.]\d+[.]\d+)", task.call):
                 # set item status to REVIEW and assignedToUser/assignedTo to reviewer_id
                 item_id = args.get("item")
-                project = args.get("project")
-                reviewer = args.get("reviewer")
+                project_id = args.get("project")
+                reviewer_id = args.get("reviewer")
                 exception_reason = args.get("exception_reason")
                 updates = {
-                    "projectId": project,
+                    "projectId": project_id,
                     "status": "REVIEW",
                 }
-                if reviewer:
-                    updates["assignedTo"] = reviewer
+                if reviewer_id:
+                    updates["assignedTo"] = reviewer_id
                 results = await workflow.execute_local_activity_method(
                     EncoreActivities.update_item,
                     args=[item_id, updates],
                     start_to_close_timeout=timedelta(minutes=1),
                 )
                 self.logger.info(
-                    f"Set item {item_id} to REVIEW status, assigned to {reviewer}"
+                    f"Set item {item_id} to REVIEW status, assigned to {reviewer_id}"
                 )
                 module_output = {
-                    "item": results,
+                    "item": {
+                        "before": results,
+                    },
                     "exception_reason": exception_reason,
                 }
 
                 # pause workflow
                 self.__hitl_approval_code = str(args.get("approval_code"))
                 await workflow.wait_condition(lambda: self.__hitl_next == "continue")
+
+                # fetch updated item after review
+                results = await workflow.execute_local_activity_method(
+                    EncoreActivities.get_item,
+                    args=[item_id, project_id],
+                    start_to_close_timeout=timedelta(minutes=1),
+                )
+                module_output["item"]["after"] = results
+
+                # update output with signaled approval result
                 module_output["approved"] = self.__hitl_approved
 
                 # re-arm HITL state
