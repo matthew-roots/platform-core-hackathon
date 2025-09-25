@@ -475,13 +475,15 @@ class EncoreActivities:
         token: str = None,
         payload: dict = None,
         params: dict = None,
+        headers: dict = None,
     ) -> dict:
         # prepare url
         base_url = os.getenv("ENCORE_API_URL", "http://localhost:4000")
         url = urljoin(base_url, endpoint)
 
         # prepare headers
-        headers = {}
+        if headers is None:
+            headers = {}
         if api_key:
             headers["X-API-Key"] = api_key
         if token:
@@ -584,5 +586,28 @@ class EncoreActivities:
                 "eventSource": event_source,
                 "enabled": "true",
             },
+        )
+        return result.get("data", {})
+
+    @activity.defn
+    async def update_item(self, item_id: UUID | str, updates: dict) -> dict:
+        """PATCH /items/:id"""
+        result = await self.encore_request(
+            method=HTTPMethod.PATCH,
+            endpoint=f"/items/{item_id}",
+            api_key=self.api_key,
+            payload=json.dumps(updates),
+            headers={"Content-Type": "application/json"},
+        )
+        return result.get("data", {})
+
+    @activity.defn
+    async def get_item(self, item_id: UUID | str, project_id: UUID | str) -> dict:
+        """GET /items/:id"""
+        result = await self.encore_request(
+            method=HTTPMethod.GET,
+            endpoint=f"/items/{item_id}",
+            api_key=self.api_key,
+            params={"projectId": str(project_id)},
         )
         return result.get("data", {})
