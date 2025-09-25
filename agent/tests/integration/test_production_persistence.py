@@ -81,7 +81,6 @@ class TestDataWorkflow:
                     "id": str(workflow.uuid4()),
                     "organizationId": organization_id,
                     "flowExecutionId": flow_execution_id,
-                    "externalId": f"ext-{dataset_name}-1",
                     "type": "invoice",
                     "status": "pending",
                     "data": {
@@ -94,7 +93,6 @@ class TestDataWorkflow:
                     "id": str(workflow.uuid4()),
                     "organizationId": organization_id,
                     "flowExecutionId": flow_execution_id,
-                    "externalId": f"ext-{dataset_name}-2",
                     "type": "order",
                     "status": "processing",
                     "data": {
@@ -131,17 +129,11 @@ class TestDataWorkflow:
                     "name": "invoice_number",
                     "value": f"INV-{dataset_name}-001",
                     "fieldType": "text",
-                    "confidence": 0.95,
-                    "boundingBox": {
-                        "x": 100,
-                        "y": 200,
-                        "width": 150,
-                        "height": 30
-                    }
+                    "confidence": 0.95
                 },
                 {
-                    "id": f"field-{dataset_name}-2",
-                    "documentId": f"doc-{dataset_name}-1",
+                    "id": str(workflow.uuid4()),
+                    "documentId": None,
                     "organizationId": organization_id,
                     "flowExecutionId": flow_execution_id,
                     "name": "total_amount",
@@ -193,7 +185,7 @@ async def check_database_contents():
     
     # Get sample work items
     cursor.execute("""
-        SELECT id, external_id, type, status
+        SELECT id, type, status
         FROM item.items
         WHERE created_at > NOW() - INTERVAL '5 minutes'
         ORDER BY created_at DESC
@@ -213,7 +205,7 @@ async def check_database_contents():
     
     # Get sample fields
     cursor.execute("""
-        SELECT id, key, value, type
+        SELECT id, name, value, field_type
         FROM workflow.fields
         WHERE created_at > NOW() - INTERVAL '5 minutes'
         ORDER BY created_at DESC
@@ -342,7 +334,7 @@ async def run_production_persistence_test(persistence_handle=None):
         if db_results['sample_items']:
             print("\n📦 Sample work items:")
             for item in db_results['sample_items']:
-                print(f"  - {item['external_id']} (type: {item['type']}, status: {item['status']})")
+                print(f"  - ID: {item['id'][:8]}... (type: {item['type']}, status: {item['status']})")
         
         if db_results['sample_documents']:
             print("\n📄 Sample documents:")
@@ -352,7 +344,7 @@ async def run_production_persistence_test(persistence_handle=None):
         if db_results['sample_fields']:
             print("\n📝 Sample fields:")
             for field in db_results['sample_fields']:
-                print(f"  - {field['key']}: {field['value']} (type: {field['type']})")
+                print(f"  - {field['name']}: {field['value']} (type: {field['field_type']})")
         
         # Validate
         success = (
