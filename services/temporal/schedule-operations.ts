@@ -35,7 +35,7 @@ export function convertOverlapPolicy(policy?: string): ScheduleOverlapPolicy {
 /**
  * Get default workflow arguments for schedules
  */
-function getDefaultWorkflowArgs(): any[] {
+function getDefaultWorkflowArgs(): unknown[] {
   return [
     {
       variables: {},
@@ -369,8 +369,25 @@ export async function getTemporalScheduleDetails(
           ? Number(description.state.remainingActions)
           : undefined,
       },
-      runtimeSpec: description.spec, // Store the full Temporal spec
-      runtimePolicies: description.policies, // Store the full Temporal policies
+      runtimeSpec: {
+        // Transform Temporal's spec to our expected format
+        cronExpressions: (description.spec as any).cronExpressions,
+        intervals: (description.spec as any).intervals?.map((interval: any) => ({
+          every: interval.every?.toString() || interval.every, // Convert number to string if needed
+          offset: interval.offset?.toString() || interval.offset,
+        })),
+        calendars: (description.spec as any).calendars,
+        skip: (description.spec as any).skip,
+        startAt: description.spec.startAt?.toISOString(),
+        endAt: description.spec.endAt?.toISOString(),
+        jitter: (description.spec as any).jitter?.toString(),
+        timezone: (description.spec as any).timezone,
+      },
+      runtimePolicies: {
+        overlap: description.policies.overlap,
+        catchupWindow: description.policies.catchupWindow?.toString(),
+        pauseOnFailure: description.policies.pauseOnFailure,
+      },
       workflowDetails: {
         workflowId: (description.action as any)?.workflowId || "unknown",
         workflowType: (description.action as any)?.workflowType || "unknown",

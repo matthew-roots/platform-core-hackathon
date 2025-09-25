@@ -14,6 +14,7 @@ import { CreateScheduleDto } from "./dto/create-schedule.dto";
 import { ListSchedulesDto } from "./dto/list-schedules.dto";
 import { UpdateScheduleDto } from "./dto/update-schedule.dto";
 import { ScheduleByIdDto } from "./dto/schedule-by-id.dto";
+import { ScheduleActionDto } from "./dto/schedule-action.dto";
 import { ScheduleResponseDto } from "./dto/schedule-response.dto";
 
 export class ScheduleController {
@@ -114,7 +115,7 @@ export class ScheduleController {
   }
 
   @ApiPermission(scheduleEntity, "update")
-  static async pauseSchedule({ id }: ScheduleByIdDto) {
+  static async pauseSchedule({ id }: ScheduleActionDto) {
     const authData = getAuthDataOrThrow();
 
     await scheduleService.pause(authData.organizationId, id);
@@ -122,7 +123,7 @@ export class ScheduleController {
   }
 
   @ApiPermission(scheduleEntity, "update")
-  static async unpauseSchedule({ id }: ScheduleByIdDto) {
+  static async unpauseSchedule({ id }: ScheduleActionDto) {
     const authData = getAuthDataOrThrow();
 
     await scheduleService.unpause(authData.organizationId, id);
@@ -130,7 +131,7 @@ export class ScheduleController {
   }
 
   @ApiPermission(scheduleEntity, "read")
-  static async triggerSchedule({ id }: ScheduleByIdDto) {
+  static async triggerSchedule({ id }: ScheduleActionDto) {
     const authData = getAuthDataOrThrow();
 
     await scheduleService.trigger(authData.organizationId, id);

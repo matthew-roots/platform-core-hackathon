@@ -1,3 +1,10 @@
+/**
+ * Schedule Details Response DTO
+ * Represents the full details of a schedule as returned from Temporal
+ */
+
+import type { ScheduleSpec, SchedulePolicies } from "./schedule-options.dto";
+
 export interface TemporalScheduleDetails {
   scheduleId: string;
   state: {
@@ -5,8 +12,8 @@ export interface TemporalScheduleDetails {
     note?: string;
     remainingActions?: number;
   };
-  runtimeSpec: any;
-  runtimePolicies: any;
+  runtimeSpec: ScheduleSpec;
+  runtimePolicies: SchedulePolicies;
   workflowDetails: {
     workflowId: string;
     workflowType: string;

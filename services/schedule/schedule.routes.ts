@@ -4,6 +4,7 @@ import { CreateScheduleDto } from "./dto/create-schedule.dto";
 import { ListSchedulesDto } from "./dto/list-schedules.dto";
 import { UpdateScheduleDto } from "./dto/update-schedule.dto";
 import { ScheduleByIdDto } from "./dto/schedule-by-id.dto";
+import { ScheduleActionDto } from "./dto/schedule-action.dto";
 import { ScheduleResponseDto } from "./dto/schedule-response.dto";
 import type {
   SingleResponse,
@@ -92,7 +93,7 @@ export const deleteSchedule = api<ScheduleByIdDto, NoContentResponse>(
 /**
  * Pause a schedule
  */
-export const pauseSchedule = api<ScheduleByIdDto, NoContentResponse>(
+export const pauseSchedule = api<ScheduleActionDto, NoContentResponse>(
   {
     auth: true,
     expose: true,
@@ -105,7 +106,7 @@ export const pauseSchedule = api<ScheduleByIdDto, NoContentResponse>(
 /**
  * Unpause a schedule
  */
-export const unpauseSchedule = api<ScheduleByIdDto, NoContentResponse>(
+export const unpauseSchedule = api<ScheduleActionDto, NoContentResponse>(
   {
     auth: true,
     expose: true,
@@ -118,7 +119,7 @@ export const unpauseSchedule = api<ScheduleByIdDto, NoContentResponse>(
 /**
  * Trigger a schedule manually
  */
-export const triggerSchedule = api<ScheduleByIdDto, NoContentResponse>(
+export const triggerSchedule = api<ScheduleActionDto, NoContentResponse>(
   {
     auth: true,
     expose: true,
