@@ -1,0 +1,74 @@
+{
+  "type": "object",
+  "input": {
+    "type": "object",
+    "properties": {
+      "workflowId": {
+        "type": "string",
+        "title": "Workflow ID",
+        "description": "The ID of the workflow this trigger will start"
+      },
+      "eventSource": {
+        "type": "string",
+        "title": "Event Source",
+        "description": "The source that will trigger this workflow",
+        "enum": ["HTTP_DIRECT", "GRAPH_MESSAGE", "STORAGE_SFTP"],
+        "default": "HTTP_DIRECT"
+      },
+      "eventType": {
+        "type": "string",
+        "title": "Event Type",
+        "description": "The specific type of event to listen for",
+        "default": "http"
+      },
+      "enabled": {
+        "type": "boolean",
+        "title": "Enabled",
+        "description": "Whether this trigger rule is active",
+        "default": true
+      },
+      "matchers": {
+        "type": "array",
+        "title": "Matchers",
+        "description": "Rules that determine when this trigger should fire",
+        "items": {
+          "type": "object",
+          "properties": {
+            "field": {
+              "type": "string",
+              "title": "Field",
+              "description": "The field to match against"
+            },
+            "operator": {
+              "type": "string",
+              "title": "Operator",
+              "description": "The comparison operator to use",
+              "enum": [
+                "EQUALS",
+                "CONTAINS",
+                "REGEX",
+                "STARTS_WITH",
+                "ENDS_WITH"
+              ],
+              "default": "EQUALS"
+            },
+            "value": {
+              "type": "string",
+              "title": "Value",
+              "description": "The value to match against"
+            },
+            "caseSensitive": {
+              "type": "boolean",
+              "title": "Case Sensitive",
+              "description": "Whether the match should be case sensitive",
+              "default": false
+            }
+          },
+          "required": ["field", "operator", "value"]
+        },
+        "default": []
+      }
+    },
+    "required": ["eventSource", "eventType"]
+  }
+}

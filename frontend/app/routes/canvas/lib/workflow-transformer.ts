@@ -70,9 +70,13 @@ export function serialize(context: WorkflowContext): ServerlessWorkflowDSL {
     edgeMap.get(edge.source)!.push(edge);
   });
 
-  // Find starting nodes (no incoming edges)
+  // Find starting nodes (no incoming edges), excluding trigger nodes from DSL
   const incomingEdges = new Set(edges.map(e => e.target));
-  const startingNodes = nodes.filter(node => !incomingEdges.has(node.id));
+  const startingNodes = nodes.filter(node => {
+    const nodeDefinition = nodeRegistry[node.data.type];
+    const isTriggerNode = nodeDefinition?.category === 'trigger';
+    return !incomingEdges.has(node.id) && !isTriggerNode;
+  });
 
   // Process nodes in execution order
   const processed = new Set<string>();
@@ -85,6 +89,9 @@ export function serialize(context: WorkflowContext): ServerlessWorkflowDSL {
 
     const nodeDefinition = nodeRegistry[node.data.type];
     if (!nodeDefinition) return null;
+
+    // Skip trigger nodes in DSL generation
+    if (nodeDefinition.category === 'trigger') return null;
 
     const stepName = node.data.label || node.id;
     const nodeConfig = node.data.config || {};

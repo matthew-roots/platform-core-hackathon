@@ -17,14 +17,19 @@ import { workflowMachine } from '../machines/workflowMachine';
 import { Canvas } from './Canvas';
 import { StepsLibrary } from './StepsLibrary';
 import { ConfigurationModal } from './ConfigurationModal';
-import { DebugControls } from './DebugControls';
+import { VariablesPanel } from './VariablesPanel';
+import { Navigation } from './Navigation';
+import { WorkflowExecutionControls } from './WorkflowExecutionControls';
+import { WorkflowRunsModal } from './WorkflowRunsModal';
 import { serialize } from '../lib/workflow-transformer';
 import type { NodeData } from '../lib/workflow-transformer';
 
 export function WorkflowEditor() {
   const [state, send] = useMachine(workflowMachine);
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const [isStepsLibraryOpen, setIsStepsLibraryOpen] = useState(true);
+  const [isStepsLibraryOpen, setIsStepsLibraryOpen] = useState(false);
+  const [isVariablesPanelOpen, setIsVariablesPanelOpen] = useState(false);
+  const [isRunsModalOpen, setIsRunsModalOpen] = useState(false);
   
   // ReactFlow state management
   const [nodes, setNodes, onNodesChange] = useNodesState(state.context.nodes);
@@ -137,29 +142,34 @@ export function WorkflowEditor() {
     setIsStepsLibraryOpen(prev => !prev);
   }, []);
 
+  const toggleVariablesPanel = useCallback(() => {
+    setIsVariablesPanelOpen(prev => !prev);
+  }, []);
+
   const handleClearCanvas = useCallback(() => {
     if (window.confirm('Are you sure you want to clear the entire canvas? This action cannot be undone.')) {
       send({ type: 'CANVAS.CLEAR' });
     }
   }, [send]);
 
-  const handleSaveWorkflow = useCallback(() => {
+  const handleViewRuns = useCallback(() => {
+    setIsRunsModalOpen(true);
+  }, []);
+
+  const handleRunWorkflow = useCallback(() => {
+    // TODO: Implement workflow execution
     const dsl = serialize(state.context);
-    
-    // Create and download JSON file
-    const blob = new Blob([JSON.stringify(dsl, null, 2)], { type: 'application/json' });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = `${dsl.document.name || 'workflow'}.json`;
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    URL.revokeObjectURL(url);
-    
-    // Also log to console for debugging
-    console.log('Workflow DSL:', dsl);
+    console.log('Running workflow:', dsl);
   }, [state.context]);
+
+  const handleCloseRunsModal = useCallback(() => {
+    setIsRunsModalOpen(false);
+  }, []);
+
+  const handleRefreshRuns = useCallback(() => {
+    // TODO: Implement refresh functionality with API call
+    console.log('Refreshing workflow runs...');
+  }, []);
 
   // Get selected node data
   const selectedNodeData = state.context.selectedNodeId
@@ -168,38 +178,39 @@ export function WorkflowEditor() {
 
   return (
     <div className="h-screen flex relative">
-      {/* Steps Library Sidebar */}
-      <StepsLibrary 
-        onAddNode={handleAddNode} 
-        isOpen={isStepsLibraryOpen}
-        onToggle={toggleStepsLibrary}
+      {/* Navigation Sidebar */}
+      <Navigation 
+        onToggleStepsLibrary={toggleStepsLibrary}
+        onToggleVariablesPanel={toggleVariablesPanel}
+        isStepsLibraryOpen={isStepsLibraryOpen}
+        isVariablesPanelOpen={isVariablesPanelOpen}
       />
       
+      {/* Steps Library Sidebar */}
+      {isStepsLibraryOpen && (
+        <StepsLibrary 
+          onAddNode={handleAddNode} 
+          isOpen={isStepsLibraryOpen}
+          onToggle={toggleStepsLibrary}
+        />
+      )}
+      
       {/* Main Canvas Area */}
-      <div 
-        className="flex-1 relative transition-all duration-300"
-        style={{ 
-          marginLeft: isStepsLibraryOpen ? '0' : '4rem',
-        }}
-      >
+      <div className="flex-1 relative">
         {/* Canvas Toolbar */}
         <div className="absolute top-4 right-4 z-10 flex gap-2">
           <button
             onClick={handleClearCanvas}
-            className="flex items-center gap-2 px-3 py-2 bg-red-600 hover:bg-red-700 text-white rounded-md shadow-md transition-colors"
+            className="p-2 bg-gray-200 hover:bg-red-100 text-gray-600 hover:text-red-600 rounded shadow-sm transition-colors opacity-60 hover:opacity-100"
             title="Clear Canvas"
           >
-            <Trash02 className="h-4 w-4" />
-            Clear Canvas
+            <Trash02 className="h-3 w-3" />
           </button>
           
-          <button
-            onClick={handleSaveWorkflow}
-            className="flex items-center gap-2 px-3 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-md shadow-md transition-colors"
-            title="Save Workflow"
-          >
-            Save Workflow
-          </button>
+          <WorkflowExecutionControls
+            onViewRuns={handleViewRuns}
+            onRunWorkflow={handleRunWorkflow}
+          />
         </div>
 
         <Canvas
@@ -213,8 +224,14 @@ export function WorkflowEditor() {
           onPaneClick={handlePaneClick}
         />
         
-        {/* Debug Controls */}
-        <DebugControls />
+        {/* Variables Panel */}
+        {isVariablesPanelOpen && (
+          <VariablesPanel 
+            flowId="test-workflow"
+            environmentId="dev"
+            onClose={() => setIsVariablesPanelOpen(false)}
+          />
+        )}
       </div>
       
       {/* Configuration Modal */}
@@ -229,6 +246,34 @@ export function WorkflowEditor() {
         onSaveNodeConfig={handleSaveNodeConfig}
         onSaveGlobalSettings={handleSaveGlobalSettings}
         onUpdateNodeConfig={handleUpdateNodeConfig}
+      />
+
+      {/* Workflow Runs Modal */}
+      <WorkflowRunsModal
+        isOpen={isRunsModalOpen}
+        onClose={handleCloseRunsModal}
+        flowId="test-workflow"
+        executions={[
+          // Mock data for now - will be replaced with actual API call
+          {
+            id: '1',
+            status: 'failed',
+            startedAt: '2025-09-19T09:21:52.000Z',
+            error: 'Processing failed at Outlook Trigger: API timeout occurred during...'
+          },
+          {
+            id: '2',
+            status: 'failed', 
+            startedAt: '2025-09-19T08:50:20.000Z',
+            error: 'Processing failed at Human-in-the-Loop Review: Data validation error...'
+          },
+          {
+            id: '3',
+            status: 'success',
+            startedAt: '2024-01-15T14:30:22.000Z'
+          }
+        ]}
+        onRefresh={handleRefreshRuns}
       />
     </div>
   );

@@ -4,7 +4,6 @@ import {
   ChevronRight,
   ChevronLeft,
   Plus,
-  Menu01,
   Settings01,
   File01,
   Globe01,
@@ -46,6 +45,7 @@ const getCategoryIcon = (categoryKey: string): string => {
 // Get category display name based on category key
 const getCategoryDisplayName = (categoryKey: string): string => {
   switch (categoryKey) {
+    case "trigger":
     case "triggers":
       return "Triggers";
     case "processing":
@@ -142,22 +142,7 @@ export function StepsLibrary({
   // Remove the duplicate function definition below
 
   if (!isOpen) {
-    return (
-      <div
-        className="fixed top-16 left-0 bg-white border-r-2 border-gray-200 z-40 flex flex-col items-center w-16"
-        style={{ height: "calc(100vh - 4rem)" }}
-      >
-        {onToggle && (
-          <button
-            onClick={onToggle}
-            className="p-2 hover:bg-gray-100 rounded-md transition-colors mt-3"
-            title="Open Steps Library"
-          >
-            <Menu01 className="h-5 w-5 text-gray-600" />
-          </button>
-        )}
-      </div>
-    );
+    return null;
   }
 
   return (
@@ -168,15 +153,9 @@ export function StepsLibrary({
       {/* Header */}
       <div className="flex items-center justify-between p-4 border-b border-gray-200">
         <div className="flex items-center space-x-2">
-          <div className="w-6 h-6 bg-gray-800 rounded flex items-center justify-center">
-            <Plus className="h-4 w-4 text-white" />
-          </div>
           <h2 className="text-lg font-semibold text-gray-900">Steps Library</h2>
         </div>
         <div className="flex items-center space-x-2">
-          <button className="p-1 hover:bg-gray-100 rounded">
-            <Plus className="h-4 w-4 text-gray-600" />
-          </button>
           {onToggle && (
             <button
               onClick={onToggle}
@@ -251,6 +230,7 @@ function CategorySection({
 }: CategorySectionProps) {
   const getCategoryColor = (categoryId: string) => {
     switch (categoryId) {
+      case "trigger":
       case "triggers":
         return "text-blue-600 bg-blue-50";
       case "processing":
@@ -357,7 +337,7 @@ function NodeItem({ nodeType, definition, onAdd, categoryId }: NodeItemProps) {
                     : categoryId === "execution"
                       ? "rgb(254 242 242)"
                       : "rgb(249 250 251)",
-          color:  
+          color:
             categoryId === "processing"
               ? "rgb(147 51 234)"
               : categoryId === "logic"

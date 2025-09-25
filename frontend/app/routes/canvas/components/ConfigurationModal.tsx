@@ -1,7 +1,6 @@
 import React from "react";
 import { X } from "@untitledui/icons";
 import {
-  DialogTrigger,
   ModalOverlay,
   Modal,
   Dialog,
@@ -13,6 +12,7 @@ import { GlobalSettingsPanel } from "./GlobalSettingsPanel";
 import type { NodeData, GlobalSettings } from "../lib/workflow-transformer";
 import type { Node, Edge } from "@xyflow/react";
 import { getNodeDefinition } from "../lib/nodeRegistry";
+import { useCreateTriggerRule } from "../../../queries/triggers";
 
 interface ConfigurationModalProps {
   isOpen: boolean;
@@ -46,10 +46,52 @@ export function ConfigurationModal({
     selectedNodeData?.config || {},
   );
 
+  // TanStack Query hook for creating trigger rules
+  const createTriggerMutation = useCreateTriggerRule();
+
   // Update local config when selected node changes
   React.useEffect(() => {
     setCurrentNodeConfig(selectedNodeData?.config || {});
   }, [selectedNodeData]);
+
+  // Handle saving trigger nodes by calling the API
+  const handleSave = async () => {
+    if (!selectedNodeData || !selectedNodeId) return;
+
+    const nodeDefinition = getNodeDefinition(selectedNodeData.type);
+    const isTriggerNode = nodeDefinition?.category === "trigger";
+
+    if (isTriggerNode) {
+      // Extract trigger configuration from the node config
+      const triggerConfig = currentNodeConfig.input || {};
+
+      // Use TanStack Query mutation
+      createTriggerMutation.mutate({
+        workflowId: triggerConfig.workflowId || "temp-workflow-id", // TODO: Get from context
+        eventSource: triggerConfig.eventSource || "HTTP_DIRECT",
+        eventType: triggerConfig.eventType || "http",
+        enabled:
+          triggerConfig.enabled !== undefined ? triggerConfig.enabled : true,
+        matchers: triggerConfig.matchers || [],
+      }, {
+        onSuccess: () => {
+          console.log("Trigger rule created successfully");
+          // Save to local config for UI state and close modal
+          onSaveNodeConfig(currentNodeConfig);
+          onClose();
+        },
+        onError: (error) => {
+          console.error("Failed to create trigger rule:", error);
+          // Could show a toast notification here
+          alert("Failed to create trigger rule. Please try again.");
+        }
+      });
+    } else {
+      // Regular node save
+      onSaveNodeConfig(currentNodeConfig);
+      onClose();
+    }
+  };
 
   if (!isOpen) return null;
 
@@ -228,41 +270,76 @@ export function ConfigurationModal({
             <div className="flex-1 min-h-0 overflow-hidden flex flex-col">
               {selectedNodeData ? (
                 <>
-                  {/* Three Panel Layout */}
-                  <div className="grid grid-cols-3 flex-1 min-h-0">
-                    {/* Inputs Panel */}
-                    <div className="border-r border-gray-200 overflow-auto">
-                      <InputsPanel
-                        nodeData={selectedNodeData}
-                        allNodes={allNodes}
-                        allEdges={allEdges}
-                        currentNodeId={selectedNodeId || undefined}
-                      />
-                    </div>
+                  {(() => {
+                    const nodeDefinition = getNodeDefinition(
+                      selectedNodeData.type,
+                    );
+                    const isTriggerNode =
+                      nodeDefinition?.category === "trigger";
 
-                    {/* Center - Node Properties Configuration */}
-                    <div className="border-r border-gray-200 overflow-auto p-4">
-                      <FormPanel
-                        nodeData={{
-                          ...selectedNodeData,
-                          config: currentNodeConfig,
-                        }}
-                        onSave={onSaveNodeConfig}
-                        onPropertyChange={handlePropertyConfigChange}
-                      />
-                    </div>
+                    return isTriggerNode ? (
+                      /* Two Panel Layout for Trigger Nodes */
+                      <div className="grid grid-cols-2 flex-1 min-h-0">
+                        {/* Inputs Panel */}
+                        <div className="border-r border-gray-200 overflow-auto">
+                          <InputsPanel
+                            nodeData={selectedNodeData}
+                            allNodes={allNodes}
+                            allEdges={allEdges}
+                            currentNodeId={selectedNodeId || undefined}
+                          />
+                        </div>
 
-                    {/* Right Sidebar - Node Outputs */}
-                    <div className="overflow-auto">
-                      <OutputsPanel
-                        nodeData={{
-                          ...selectedNodeData,
-                          config: currentNodeConfig,
-                        }}
-                        viewMode={outputViewMode}
-                      />
-                    </div>
-                  </div>
+                        {/* Center - Node Properties Configuration */}
+                        <div className="overflow-auto p-4">
+                          <FormPanel
+                            nodeData={{
+                              ...selectedNodeData,
+                              config: currentNodeConfig,
+                            }}
+                            onSave={onSaveNodeConfig}
+                            onPropertyChange={handlePropertyConfigChange}
+                          />
+                        </div>
+                      </div>
+                    ) : (
+                      /* Three Panel Layout for Regular Nodes */
+                      <div className="grid grid-cols-3 flex-1 min-h-0">
+                        {/* Inputs Panel */}
+                        <div className="border-r border-gray-200 overflow-auto">
+                          <InputsPanel
+                            nodeData={selectedNodeData}
+                            allNodes={allNodes}
+                            allEdges={allEdges}
+                            currentNodeId={selectedNodeId || undefined}
+                          />
+                        </div>
+
+                        {/* Center - Node Properties Configuration */}
+                        <div className="border-r border-gray-200 overflow-auto p-4">
+                          <FormPanel
+                            nodeData={{
+                              ...selectedNodeData,
+                              config: currentNodeConfig,
+                            }}
+                            onSave={onSaveNodeConfig}
+                            onPropertyChange={handlePropertyConfigChange}
+                          />
+                        </div>
+
+                        {/* Right Sidebar - Node Outputs */}
+                        <div className="overflow-auto">
+                          <OutputsPanel
+                            nodeData={{
+                              ...selectedNodeData,
+                              config: currentNodeConfig,
+                            }}
+                            viewMode={outputViewMode}
+                          />
+                        </div>
+                      </div>
+                    );
+                  })()}
 
                   {/* Footer with Save/Cancel buttons */}
                   <div className="flex items-center justify-between p-6 border-t border-gray-200 flex-shrink-0">
@@ -275,10 +352,11 @@ export function ConfigurationModal({
                         Cancel
                       </button>
                       <button
-                        onClick={() => onSaveNodeConfig(currentNodeConfig)}
-                        className="px-4 py-2 bg-blue-600 text-white rounded-lg text-sm font-medium hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        onClick={handleSave}
+                        disabled={createTriggerMutation.isPending}
+                        className="px-4 py-2 bg-blue-600 text-white rounded-lg text-sm font-medium hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:opacity-50 disabled:cursor-not-allowed"
                       >
-                        Save
+                        {createTriggerMutation.isPending ? "Creating..." : "Save"}
                       </button>
                     </div>
                   </div>

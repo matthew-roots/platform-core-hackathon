@@ -41,11 +41,13 @@ export default class Client {
     public readonly identity_provider: identity_provider.ServiceClient
     public readonly organization: organization.ServiceClient
     public readonly permission: permission.ServiceClient
+    public readonly persistence: persistence.ServiceClient
     public readonly project: project.ServiceClient
     public readonly role: role.ServiceClient
     public readonly schedule: schedule.ServiceClient
     public readonly secret: secret.ServiceClient
     public readonly token: token.ServiceClient
+    public readonly trigger_service: trigger_service.ServiceClient
     public readonly user: user.ServiceClient
     public readonly user_identity: user_identity.ServiceClient
     public readonly uuidgen: uuidgen.ServiceClient
@@ -73,11 +75,13 @@ export default class Client {
         this.identity_provider = new identity_provider.ServiceClient(base)
         this.organization = new organization.ServiceClient(base)
         this.permission = new permission.ServiceClient(base)
+        this.persistence = new persistence.ServiceClient(base)
         this.project = new project.ServiceClient(base)
         this.role = new role.ServiceClient(base)
         this.schedule = new schedule.ServiceClient(base)
         this.secret = new secret.ServiceClient(base)
         this.token = new token.ServiceClient(base)
+        this.trigger_service = new trigger_service.ServiceClient(base)
         this.user = new user.ServiceClient(base)
         this.user_identity = new user_identity.ServiceClient(base)
         this.uuidgen = new uuidgen.ServiceClient(base)
@@ -316,7 +320,8 @@ export namespace file {
  */
 import {
     createFlow as api_flow_flow_routes_createFlow,
-    getFlowById as api_flow_flow_routes_getFlowById
+    getFlowById as api_flow_flow_routes_getFlowById,
+    runFlow as api_flow_flow_routes_runFlow
 } from "~backend/flow/flow.routes";
 
 export namespace flow {
@@ -328,6 +333,7 @@ export namespace flow {
             this.baseClient = baseClient
             this.createFlow = this.createFlow.bind(this)
             this.getFlowById = this.getFlowById.bind(this)
+            this.runFlow = this.runFlow.bind(this)
         }
 
         /**
@@ -346,6 +352,21 @@ export namespace flow {
             // Now make the actual call to the API
             const resp = await this.baseClient.callTypedAPI(`/flow/${encodeURIComponent(params.flowId)}`, {method: "GET", body: undefined})
             return JSON.parse(await resp.text(), dateReviver) as ResponseType<typeof api_flow_flow_routes_getFlowById>
+        }
+
+        /**
+         * Run flow endpoint
+         */
+        public async runFlow(params: RequestType<typeof api_flow_flow_routes_runFlow>): Promise<ResponseType<typeof api_flow_flow_routes_runFlow>> {
+            // Construct the body with only the fields which we want encoded within the body (excluding query string or header fields)
+            const body: Record<string, any> = {
+                configurationId: params.configurationId,
+                variables:       params.variables,
+            }
+
+            // Now make the actual call to the API
+            const resp = await this.baseClient.callTypedAPI(`/flow/${encodeURIComponent(params.id)}/run`, {method: "POST", body: JSON.stringify(body)})
+            return JSON.parse(await resp.text(), dateReviver) as ResponseType<typeof api_flow_flow_routes_runFlow>
         }
     }
 }
@@ -524,6 +545,224 @@ export namespace permission {
             // Now make the actual call to the API
             const resp = await this.baseClient.callTypedAPI(`/permission`, {query, method: "GET", body: undefined})
             return JSON.parse(await resp.text(), dateReviver) as ResponseType<typeof api_permission_permission_routes_listPermissions>
+        }
+    }
+}
+
+/**
+ * Import the endpoint handlers to derive the types for the client.
+ */
+import {
+    getExecution as api_persistence_executions_controller_getExecution,
+    getExecutionTimeline as api_persistence_executions_controller_getExecutionTimeline,
+    getStepExecutions as api_persistence_executions_controller_getStepExecutions,
+    getWorkflowExecutions as api_persistence_executions_controller_getWorkflowExecutions
+} from "~backend/persistence/executions.controller";
+import {
+    getItem as api_persistence_items_controller_getItem,
+    getItemDocuments as api_persistence_items_controller_getItemDocuments,
+    getItemFields as api_persistence_items_controller_getItemFields,
+    listItems as api_persistence_items_controller_listItems,
+    testPersistence as api_persistence_items_controller_testPersistence,
+    updateItem as api_persistence_items_controller_updateItem
+} from "~backend/persistence/items.controller";
+import {
+    getEntityHierarchy as api_persistence_relationships_controller_getEntityHierarchy,
+    getRelatedEntities as api_persistence_relationships_controller_getRelatedEntities,
+    searchEntities as api_persistence_relationships_controller_searchEntities
+} from "~backend/persistence/relationships.controller";
+
+export namespace persistence {
+
+    export class ServiceClient {
+        private baseClient: BaseClient
+
+        constructor(baseClient: BaseClient) {
+            this.baseClient = baseClient
+            this.getEntityHierarchy = this.getEntityHierarchy.bind(this)
+            this.getExecution = this.getExecution.bind(this)
+            this.getExecutionTimeline = this.getExecutionTimeline.bind(this)
+            this.getItem = this.getItem.bind(this)
+            this.getItemDocuments = this.getItemDocuments.bind(this)
+            this.getItemFields = this.getItemFields.bind(this)
+            this.getRelatedEntities = this.getRelatedEntities.bind(this)
+            this.getStepExecutions = this.getStepExecutions.bind(this)
+            this.getWorkflowExecutions = this.getWorkflowExecutions.bind(this)
+            this.listItems = this.listItems.bind(this)
+            this.searchEntities = this.searchEntities.bind(this)
+            this.testPersistence = this.testPersistence.bind(this)
+            this.updateItem = this.updateItem.bind(this)
+        }
+
+        public async getEntityHierarchy(params: RequestType<typeof api_persistence_relationships_controller_getEntityHierarchy>): Promise<ResponseType<typeof api_persistence_relationships_controller_getEntityHierarchy>> {
+            // Convert our params into the objects we need for the request
+            const query = makeRecord<string, string | string[]>({
+                depth:     params.depth === undefined ? undefined : String(params.depth),
+                direction: params.direction === undefined ? undefined : String(params.direction),
+            })
+
+            // Now make the actual call to the API
+            const resp = await this.baseClient.callTypedAPI(`/api/entities/${encodeURIComponent(params.entityType)}/${encodeURIComponent(params.id)}/hierarchy`, {query, method: "GET", body: undefined})
+            return JSON.parse(await resp.text(), dateReviver) as ResponseType<typeof api_persistence_relationships_controller_getEntityHierarchy>
+        }
+
+        public async getExecution(params: RequestType<typeof api_persistence_executions_controller_getExecution>): Promise<ResponseType<typeof api_persistence_executions_controller_getExecution>> {
+            // Convert our params into the objects we need for the request
+            const query = makeRecord<string, string | string[]>({
+                include: params.include,
+            })
+
+            // Now make the actual call to the API
+            const resp = await this.baseClient.callTypedAPI(`/api/executions/${encodeURIComponent(params.id)}`, {query, method: "GET", body: undefined})
+            return JSON.parse(await resp.text(), dateReviver) as ResponseType<typeof api_persistence_executions_controller_getExecution>
+        }
+
+        public async getExecutionTimeline(params: { id: string }): Promise<ResponseType<typeof api_persistence_executions_controller_getExecutionTimeline>> {
+            // Now make the actual call to the API
+            const resp = await this.baseClient.callTypedAPI(`/api/executions/${encodeURIComponent(params.id)}/timeline`, {method: "GET", body: undefined})
+            return JSON.parse(await resp.text(), dateReviver) as ResponseType<typeof api_persistence_executions_controller_getExecutionTimeline>
+        }
+
+        public async getItem(params: RequestType<typeof api_persistence_items_controller_getItem>): Promise<ResponseType<typeof api_persistence_items_controller_getItem>> {
+            // Convert our params into the objects we need for the request
+            const query = makeRecord<string, string | string[]>({
+                include: params.include,
+            })
+
+            // Now make the actual call to the API
+            const resp = await this.baseClient.callTypedAPI(`/api/items/${encodeURIComponent(params.id)}`, {query, method: "GET", body: undefined})
+            return JSON.parse(await resp.text(), dateReviver) as ResponseType<typeof api_persistence_items_controller_getItem>
+        }
+
+        public async getItemDocuments(params: RequestType<typeof api_persistence_items_controller_getItemDocuments>): Promise<ResponseType<typeof api_persistence_items_controller_getItemDocuments>> {
+            // Convert our params into the objects we need for the request
+            const query = makeRecord<string, string | string[]>({
+                limit: params.limit === undefined ? undefined : String(params.limit),
+                page:  params.page === undefined ? undefined : String(params.page),
+                type:  params.type,
+            })
+
+            // Now make the actual call to the API
+            const resp = await this.baseClient.callTypedAPI(`/api/items/${encodeURIComponent(params.id)}/documents`, {query, method: "GET", body: undefined})
+            return JSON.parse(await resp.text(), dateReviver) as ResponseType<typeof api_persistence_items_controller_getItemDocuments>
+        }
+
+        public async getItemFields(params: RequestType<typeof api_persistence_items_controller_getItemFields>): Promise<ResponseType<typeof api_persistence_items_controller_getItemFields>> {
+            // Convert our params into the objects we need for the request
+            const query = makeRecord<string, string | string[]>({
+                include: params.include,
+            })
+
+            // Now make the actual call to the API
+            const resp = await this.baseClient.callTypedAPI(`/api/items/${encodeURIComponent(params.id)}/fields`, {query, method: "GET", body: undefined})
+            return JSON.parse(await resp.text(), dateReviver) as ResponseType<typeof api_persistence_items_controller_getItemFields>
+        }
+
+        /**
+         * API Routes
+         */
+        public async getRelatedEntities(params: RequestType<typeof api_persistence_relationships_controller_getRelatedEntities>): Promise<ResponseType<typeof api_persistence_relationships_controller_getRelatedEntities>> {
+            // Convert our params into the objects we need for the request
+            const query = makeRecord<string, string | string[]>({
+                include:       params.include,
+                limit:         params.limit === undefined ? undefined : String(params.limit),
+                page:          params.page === undefined ? undefined : String(params.page),
+                relationTypes: params.relationTypes,
+            })
+
+            // Now make the actual call to the API
+            const resp = await this.baseClient.callTypedAPI(`/api/entities/${encodeURIComponent(params.entityType)}/${encodeURIComponent(params.id)}/related`, {query, method: "GET", body: undefined})
+            return JSON.parse(await resp.text(), dateReviver) as ResponseType<typeof api_persistence_relationships_controller_getRelatedEntities>
+        }
+
+        public async getStepExecutions(params: RequestType<typeof api_persistence_executions_controller_getStepExecutions>): Promise<ResponseType<typeof api_persistence_executions_controller_getStepExecutions>> {
+            // Convert our params into the objects we need for the request
+            const query = makeRecord<string, string | string[]>({
+                limit:  params.limit === undefined ? undefined : String(params.limit),
+                page:   params.page === undefined ? undefined : String(params.page),
+                status: params.status,
+            })
+
+            // Now make the actual call to the API
+            const resp = await this.baseClient.callTypedAPI(`/api/steps/${encodeURIComponent(params.stepId)}/executions`, {query, method: "GET", body: undefined})
+            return JSON.parse(await resp.text(), dateReviver) as ResponseType<typeof api_persistence_executions_controller_getStepExecutions>
+        }
+
+        /**
+         * API Routes
+         */
+        public async getWorkflowExecutions(params: RequestType<typeof api_persistence_executions_controller_getWorkflowExecutions>): Promise<ResponseType<typeof api_persistence_executions_controller_getWorkflowExecutions>> {
+            // Convert our params into the objects we need for the request
+            const query = makeRecord<string, string | string[]>({
+                endDate:   params.endDate,
+                include:   params.include,
+                limit:     params.limit === undefined ? undefined : String(params.limit),
+                page:      params.page === undefined ? undefined : String(params.page),
+                startDate: params.startDate,
+                status:    params.status,
+            })
+
+            // Now make the actual call to the API
+            const resp = await this.baseClient.callTypedAPI(`/api/workflows/${encodeURIComponent(params.workflowId)}/executions`, {query, method: "GET", body: undefined})
+            return JSON.parse(await resp.text(), dateReviver) as ResponseType<typeof api_persistence_executions_controller_getWorkflowExecutions>
+        }
+
+        public async listItems(params: RequestType<typeof api_persistence_items_controller_listItems>): Promise<ResponseType<typeof api_persistence_items_controller_listItems>> {
+            // Convert our params into the objects we need for the request
+            const query = makeRecord<string, string | string[]>({
+                include:   params.include,
+                limit:     params.limit === undefined ? undefined : String(params.limit),
+                page:      params.page === undefined ? undefined : String(params.page),
+                projectId: params.projectId,
+                search:    params.search,
+                sortBy:    params.sortBy,
+                sortOrder: params.sortOrder === undefined ? undefined : String(params.sortOrder),
+                status:    params.status,
+                type:      params.type,
+            })
+
+            // Now make the actual call to the API
+            const resp = await this.baseClient.callTypedAPI(`/api/items`, {query, method: "GET", body: undefined})
+            return JSON.parse(await resp.text(), dateReviver) as ResponseType<typeof api_persistence_items_controller_listItems>
+        }
+
+        public async searchEntities(params: RequestType<typeof api_persistence_relationships_controller_searchEntities>): Promise<ResponseType<typeof api_persistence_relationships_controller_searchEntities>> {
+            // Convert our params into the objects we need for the request
+            const query = makeRecord<string, string | string[]>({
+                include:   params.include,
+                limit:     params.limit === undefined ? undefined : String(params.limit),
+                page:      params.page === undefined ? undefined : String(params.page),
+                projectId: params.projectId,
+                query:     params.query,
+                types:     params.types,
+            })
+
+            // Now make the actual call to the API
+            const resp = await this.baseClient.callTypedAPI(`/api/entities/search`, {query, method: "GET", body: undefined})
+            return JSON.parse(await resp.text(), dateReviver) as ResponseType<typeof api_persistence_relationships_controller_searchEntities>
+        }
+
+        /**
+         * Test endpoint without auth
+         */
+        public async testPersistence(): Promise<ResponseType<typeof api_persistence_items_controller_testPersistence>> {
+            // Now make the actual call to the API
+            const resp = await this.baseClient.callTypedAPI(`/api/persistence/test`, {method: "GET", body: undefined})
+            return JSON.parse(await resp.text(), dateReviver) as ResponseType<typeof api_persistence_items_controller_testPersistence>
+        }
+
+        public async updateItem(params: RequestType<typeof api_persistence_items_controller_updateItem>): Promise<ResponseType<typeof api_persistence_items_controller_updateItem>> {
+            // Construct the body with only the fields which we want encoded within the body (excluding query string or header fields)
+            const body: Record<string, any> = {
+                assignedTo: params.assignedTo,
+                metadata:   params.metadata,
+                priority:   params.priority,
+                status:     params.status,
+            }
+
+            // Now make the actual call to the API
+            const resp = await this.baseClient.callTypedAPI(`/api/items/${encodeURIComponent(params.id)}`, {method: "PUT", body: JSON.stringify(body)})
+            return JSON.parse(await resp.text(), dateReviver) as ResponseType<typeof api_persistence_items_controller_updateItem>
         }
     }
 }
@@ -1038,6 +1277,141 @@ export namespace token {
  * Import the endpoint handlers to derive the types for the client.
  */
 import {
+    createTriggerRule as api_trigger_service_trigger_routes_createTriggerRule,
+    deleteTriggerRule as api_trigger_service_trigger_routes_deleteTriggerRule,
+    getTriggerRule as api_trigger_service_trigger_routes_getTriggerRule,
+    getTriggerRulesByEventType as api_trigger_service_trigger_routes_getTriggerRulesByEventType,
+    listTriggerRules as api_trigger_service_trigger_routes_listTriggerRules,
+    toggleTriggerRuleStatus as api_trigger_service_trigger_routes_toggleTriggerRuleStatus,
+    updateTriggerRule as api_trigger_service_trigger_routes_updateTriggerRule
+} from "~backend/trigger-service/trigger.routes";
+
+export namespace trigger_service {
+
+    export class ServiceClient {
+        private baseClient: BaseClient
+
+        constructor(baseClient: BaseClient) {
+            this.baseClient = baseClient
+            this.createTriggerRule = this.createTriggerRule.bind(this)
+            this.deleteTriggerRule = this.deleteTriggerRule.bind(this)
+            this.getTriggerRule = this.getTriggerRule.bind(this)
+            this.getTriggerRulesByEventType = this.getTriggerRulesByEventType.bind(this)
+            this.listTriggerRules = this.listTriggerRules.bind(this)
+            this.toggleTriggerRuleStatus = this.toggleTriggerRuleStatus.bind(this)
+            this.updateTriggerRule = this.updateTriggerRule.bind(this)
+        }
+
+        /**
+         * Create a new trigger rule
+         */
+        public async createTriggerRule(params: RequestType<typeof api_trigger_service_trigger_routes_createTriggerRule>): Promise<ResponseType<typeof api_trigger_service_trigger_routes_createTriggerRule>> {
+            // Now make the actual call to the API
+            const resp = await this.baseClient.callTypedAPI(`/trigger-rules`, {method: "POST", body: JSON.stringify(params)})
+            return JSON.parse(await resp.text(), dateReviver) as ResponseType<typeof api_trigger_service_trigger_routes_createTriggerRule>
+        }
+
+        /**
+         * Delete trigger rule by ID
+         */
+        public async deleteTriggerRule(params: RequestType<typeof api_trigger_service_trigger_routes_deleteTriggerRule>): Promise<ResponseType<typeof api_trigger_service_trigger_routes_deleteTriggerRule>> {
+            // Convert our params into the objects we need for the request
+            const query = makeRecord<string, string | string[]>({
+                organizationId: params.organizationId,
+            })
+
+            // Now make the actual call to the API
+            const resp = await this.baseClient.callTypedAPI(`/trigger-rules/${encodeURIComponent(params.id)}`, {query, method: "DELETE", body: undefined})
+            return JSON.parse(await resp.text(), dateReviver) as ResponseType<typeof api_trigger_service_trigger_routes_deleteTriggerRule>
+        }
+
+        /**
+         * Get trigger rule by ID
+         */
+        public async getTriggerRule(params: RequestType<typeof api_trigger_service_trigger_routes_getTriggerRule>): Promise<ResponseType<typeof api_trigger_service_trigger_routes_getTriggerRule>> {
+            // Convert our params into the objects we need for the request
+            const query = makeRecord<string, string | string[]>({
+                organizationId: params.organizationId,
+            })
+
+            // Now make the actual call to the API
+            const resp = await this.baseClient.callTypedAPI(`/trigger-rules/${encodeURIComponent(params.id)}`, {query, method: "GET", body: undefined})
+            return JSON.parse(await resp.text(), dateReviver) as ResponseType<typeof api_trigger_service_trigger_routes_getTriggerRule>
+        }
+
+        /**
+         * Get trigger rules by event type
+         */
+        public async getTriggerRulesByEventType(params: RequestType<typeof api_trigger_service_trigger_routes_getTriggerRulesByEventType>): Promise<ResponseType<typeof api_trigger_service_trigger_routes_getTriggerRulesByEventType>> {
+            // Convert our params into the objects we need for the request
+            const query = makeRecord<string, string | string[]>({
+                eventSource:    String(params.eventSource),
+                eventType:      params.eventType,
+                organizationId: params.organizationId,
+            })
+
+            // Now make the actual call to the API
+            const resp = await this.baseClient.callTypedAPI(`/trigger-rules/by-event`, {query, method: "GET", body: undefined})
+            return JSON.parse(await resp.text(), dateReviver) as ResponseType<typeof api_trigger_service_trigger_routes_getTriggerRulesByEventType>
+        }
+
+        /**
+         * List trigger rules
+         */
+        public async listTriggerRules(params: RequestType<typeof api_trigger_service_trigger_routes_listTriggerRules>): Promise<ResponseType<typeof api_trigger_service_trigger_routes_listTriggerRules>> {
+            // Convert our params into the objects we need for the request
+            const query = makeRecord<string, string | string[]>({
+                enabled:        params.enabled === undefined ? undefined : String(params.enabled),
+                eventSource:    params.eventSource === undefined ? undefined : String(params.eventSource),
+                organizationId: params.organizationId,
+                page:           params.page === undefined ? undefined : String(params.page),
+                workflowId:     params.workflowId,
+            })
+
+            // Now make the actual call to the API
+            const resp = await this.baseClient.callTypedAPI(`/trigger-rules`, {query, method: "GET", body: undefined})
+            return JSON.parse(await resp.text(), dateReviver) as ResponseType<typeof api_trigger_service_trigger_routes_listTriggerRules>
+        }
+
+        /**
+         * Toggle trigger rule status
+         */
+        public async toggleTriggerRuleStatus(params: RequestType<typeof api_trigger_service_trigger_routes_toggleTriggerRuleStatus>): Promise<ResponseType<typeof api_trigger_service_trigger_routes_toggleTriggerRuleStatus>> {
+            // Construct the body with only the fields which we want encoded within the body (excluding query string or header fields)
+            const body: Record<string, any> = {
+                enabled:        params.enabled,
+                organizationId: params.organizationId,
+            }
+
+            // Now make the actual call to the API
+            const resp = await this.baseClient.callTypedAPI(`/trigger-rules/${encodeURIComponent(params.id)}/toggle`, {method: "POST", body: JSON.stringify(body)})
+            return JSON.parse(await resp.text(), dateReviver) as ResponseType<typeof api_trigger_service_trigger_routes_toggleTriggerRuleStatus>
+        }
+
+        /**
+         * Update trigger rule by ID
+         */
+        public async updateTriggerRule(params: RequestType<typeof api_trigger_service_trigger_routes_updateTriggerRule>): Promise<ResponseType<typeof api_trigger_service_trigger_routes_updateTriggerRule>> {
+            // Construct the body with only the fields which we want encoded within the body (excluding query string or header fields)
+            const body: Record<string, any> = {
+                enabled:        params.enabled,
+                eventSource:    params.eventSource,
+                eventType:      params.eventType,
+                matchers:       params.matchers,
+                organizationId: params.organizationId,
+            }
+
+            // Now make the actual call to the API
+            const resp = await this.baseClient.callTypedAPI(`/trigger-rules/${encodeURIComponent(params.id)}`, {method: "PUT", body: JSON.stringify(body)})
+            return JSON.parse(await resp.text(), dateReviver) as ResponseType<typeof api_trigger_service_trigger_routes_updateTriggerRule>
+        }
+    }
+}
+
+/**
+ * Import the endpoint handlers to derive the types for the client.
+ */
+import {
     createUser as api_user_user_routes_createUser,
     deleteUser as api_user_user_routes_deleteUser,
     getUserById as api_user_user_routes_getUserById,
@@ -1186,6 +1560,14 @@ export namespace uuidgen {
  * Import the endpoint handlers to derive the types for the client.
  */
 import {
+    getDocumentById as api_work_item_item_documents_controller_getDocumentById,
+    getItemDocuments as api_work_item_item_documents_controller_getItemDocuments,
+    getItemFields as api_work_item_item_documents_controller_getItemFields,
+    getItemWithDocuments as api_work_item_item_documents_controller_getItemWithDocuments,
+    getItemWithFields as api_work_item_item_documents_controller_getItemWithFields,
+    getItemWithFieldsAndDocuments as api_work_item_item_documents_controller_getItemWithFieldsAndDocuments
+} from "~backend/controllers/item-documents.controller";
+import {
     createItem as api_work_item_item_controller_createItem,
     deleteItem as api_work_item_item_controller_deleteItem,
     getItemById as api_work_item_item_controller_getItemById,
@@ -1214,7 +1596,13 @@ export namespace work_item {
             this.createItem = this.createItem.bind(this)
             this.createTag = this.createTag.bind(this)
             this.deleteItem = this.deleteItem.bind(this)
+            this.getDocumentById = this.getDocumentById.bind(this)
             this.getItemById = this.getItemById.bind(this)
+            this.getItemDocuments = this.getItemDocuments.bind(this)
+            this.getItemFields = this.getItemFields.bind(this)
+            this.getItemWithDocuments = this.getItemWithDocuments.bind(this)
+            this.getItemWithFields = this.getItemWithFields.bind(this)
+            this.getItemWithFieldsAndDocuments = this.getItemWithFieldsAndDocuments.bind(this)
             this.getItemsByProjectId = this.getItemsByProjectId.bind(this)
             this.getItemsByTag = this.getItemsByTag.bind(this)
             this.getTagsForItem = this.getTagsForItem.bind(this)
@@ -1271,6 +1659,21 @@ export namespace work_item {
         }
 
         /**
+         * Get a specific document by ID
+         */
+        public async getDocumentById(params: RequestType<typeof api_work_item_item_documents_controller_getDocumentById>): Promise<ResponseType<typeof api_work_item_item_documents_controller_getDocumentById>> {
+            // Convert our params into the objects we need for the request
+            const query = makeRecord<string, string | string[]>({
+                includeFields: params.includeFields === undefined ? undefined : String(params.includeFields),
+                projectId:     params.projectId,
+            })
+
+            // Now make the actual call to the API
+            const resp = await this.baseClient.callTypedAPI(`/items/${encodeURIComponent(params.itemId)}/documents/${encodeURIComponent(params.id)}`, {query, method: "GET", body: undefined})
+            return JSON.parse(await resp.text(), dateReviver) as ResponseType<typeof api_work_item_item_documents_controller_getDocumentById>
+        }
+
+        /**
          * Get item by ID
          */
         public async getItemById(params: RequestType<typeof api_work_item_item_controller_getItemById>): Promise<ResponseType<typeof api_work_item_item_controller_getItemById>> {
@@ -1282,6 +1685,85 @@ export namespace work_item {
             // Now make the actual call to the API
             const resp = await this.baseClient.callTypedAPI(`/items/${encodeURIComponent(params.id)}`, {query, method: "GET", body: undefined})
             return JSON.parse(await resp.text(), dateReviver) as ResponseType<typeof api_work_item_item_controller_getItemById>
+        }
+
+        /**
+         * Get documents for a specific item
+         */
+        public async getItemDocuments(params: RequestType<typeof api_work_item_item_documents_controller_getItemDocuments>): Promise<ResponseType<typeof api_work_item_item_documents_controller_getItemDocuments>> {
+            // Convert our params into the objects we need for the request
+            const query = makeRecord<string, string | string[]>({
+                includeFields: params.includeFields === undefined ? undefined : String(params.includeFields),
+                projectId:     params.projectId,
+                status:        params.status,
+                type:          params.type,
+            })
+
+            // Now make the actual call to the API
+            const resp = await this.baseClient.callTypedAPI(`/items/${encodeURIComponent(params.id)}/documents`, {query, method: "GET", body: undefined})
+            return JSON.parse(await resp.text(), dateReviver) as ResponseType<typeof api_work_item_item_documents_controller_getItemDocuments>
+        }
+
+        /**
+         * Get fields for a specific item
+         */
+        public async getItemFields(params: RequestType<typeof api_work_item_item_documents_controller_getItemFields>): Promise<ResponseType<typeof api_work_item_item_documents_controller_getItemFields>> {
+            // Convert our params into the objects we need for the request
+            const query = makeRecord<string, string | string[]>({
+                documentId: params.documentId,
+                key:        params.key,
+                projectId:  params.projectId,
+                type:       params.type,
+            })
+
+            // Now make the actual call to the API
+            const resp = await this.baseClient.callTypedAPI(`/items/${encodeURIComponent(params.id)}/fields`, {query, method: "GET", body: undefined})
+            return JSON.parse(await resp.text(), dateReviver) as ResponseType<typeof api_work_item_item_documents_controller_getItemFields>
+        }
+
+        /**
+         * Get item by ID with documents and fields
+         */
+        public async getItemWithDocuments(params: RequestType<typeof api_work_item_item_documents_controller_getItemWithDocuments>): Promise<ResponseType<typeof api_work_item_item_documents_controller_getItemWithDocuments>> {
+            // Convert our params into the objects we need for the request
+            const query = makeRecord<string, string | string[]>({
+                includeFields: params.includeFields === undefined ? undefined : String(params.includeFields),
+                projectId:     params.projectId,
+            })
+
+            // Now make the actual call to the API
+            const resp = await this.baseClient.callTypedAPI(`/items/${encodeURIComponent(params.id)}/full`, {query, method: "GET", body: undefined})
+            return JSON.parse(await resp.text(), dateReviver) as ResponseType<typeof api_work_item_item_documents_controller_getItemWithDocuments>
+        }
+
+        /**
+         * Get item by ID with all fields (from all documents)
+         */
+        public async getItemWithFields(params: RequestType<typeof api_work_item_item_documents_controller_getItemWithFields>): Promise<ResponseType<typeof api_work_item_item_documents_controller_getItemWithFields>> {
+            // Convert our params into the objects we need for the request
+            const query = makeRecord<string, string | string[]>({
+                includeFields: params.includeFields === undefined ? undefined : String(params.includeFields),
+                projectId:     params.projectId,
+            })
+
+            // Now make the actual call to the API
+            const resp = await this.baseClient.callTypedAPI(`/items/${encodeURIComponent(params.id)}/with-fields`, {query, method: "GET", body: undefined})
+            return JSON.parse(await resp.text(), dateReviver) as ResponseType<typeof api_work_item_item_documents_controller_getItemWithFields>
+        }
+
+        /**
+         * Get item by ID with both documents and all fields
+         */
+        public async getItemWithFieldsAndDocuments(params: RequestType<typeof api_work_item_item_documents_controller_getItemWithFieldsAndDocuments>): Promise<ResponseType<typeof api_work_item_item_documents_controller_getItemWithFieldsAndDocuments>> {
+            // Convert our params into the objects we need for the request
+            const query = makeRecord<string, string | string[]>({
+                includeFields: params.includeFields === undefined ? undefined : String(params.includeFields),
+                projectId:     params.projectId,
+            })
+
+            // Now make the actual call to the API
+            const resp = await this.baseClient.callTypedAPI(`/items/${encodeURIComponent(params.id)}/with-fields-and-documents`, {query, method: "GET", body: undefined})
+            return JSON.parse(await resp.text(), dateReviver) as ResponseType<typeof api_work_item_item_documents_controller_getItemWithFieldsAndDocuments>
         }
 
         /**
@@ -1405,6 +1887,8 @@ export namespace work_item {
  */
 import {
     executeWorkflow as api_workflow_workflow_routes_executeWorkflow,
+    getFlowExecutions as api_workflow_workflow_routes_getFlowExecutions,
+    getStepExecutions as api_workflow_workflow_routes_getStepExecutions,
     getWorkflowStatus as api_workflow_workflow_routes_getWorkflowStatus
 } from "~backend/workflow/workflow.routes";
 
@@ -1416,6 +1900,8 @@ export namespace workflow {
         constructor(baseClient: BaseClient) {
             this.baseClient = baseClient
             this.executeWorkflow = this.executeWorkflow.bind(this)
+            this.getFlowExecutions = this.getFlowExecutions.bind(this)
+            this.getStepExecutions = this.getStepExecutions.bind(this)
             this.getWorkflowStatus = this.getWorkflowStatus.bind(this)
         }
 
@@ -1423,6 +1909,18 @@ export namespace workflow {
             // Now make the actual call to the API
             const resp = await this.baseClient.callTypedAPI(`/workflow/execute`, {method: "POST", body: JSON.stringify(params)})
             return JSON.parse(await resp.text(), dateReviver) as ResponseType<typeof api_workflow_workflow_routes_executeWorkflow>
+        }
+
+        public async getFlowExecutions(params: { flowId: string }): Promise<ResponseType<typeof api_workflow_workflow_routes_getFlowExecutions>> {
+            // Now make the actual call to the API
+            const resp = await this.baseClient.callTypedAPI(`/workflow/flow/${encodeURIComponent(params.flowId)}/executions`, {method: "GET", body: undefined})
+            return JSON.parse(await resp.text(), dateReviver) as ResponseType<typeof api_workflow_workflow_routes_getFlowExecutions>
+        }
+
+        public async getStepExecutions(params: { flowExecutionId: string }): Promise<ResponseType<typeof api_workflow_workflow_routes_getStepExecutions>> {
+            // Now make the actual call to the API
+            const resp = await this.baseClient.callTypedAPI(`/workflow/execution/${encodeURIComponent(params.flowExecutionId)}/steps`, {method: "GET", body: undefined})
+            return JSON.parse(await resp.text(), dateReviver) as ResponseType<typeof api_workflow_workflow_routes_getStepExecutions>
         }
 
         public async getWorkflowStatus(params: { workflowId: string }): Promise<ResponseType<typeof api_workflow_workflow_routes_getWorkflowStatus>> {

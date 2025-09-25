@@ -20,6 +20,9 @@ import ifSchema from '../steps/control/if@1.0.0/schema.json';
 import humanInLoopManifest from '../steps/execution/human_in_loop@1.0.0/manifest';
 import humanInLoopSchema from '../steps/execution/human_in_loop@1.0.0/schema.json';
 
+import triggerRuleManifest from '../steps/trigger/trigger_rule@1.0.0/manifest';
+import triggerRuleSchema from '../steps/trigger/trigger_rule@1.0.0/schema.json';
+
 export interface NodeDefinition {
   title: string;
   icon: string;
@@ -54,6 +57,11 @@ export const nodeRegistry: NodeRegistry = {
     schema: humanInLoopSchema,
     category: 'execution'
   },
+  'trigger/trigger_rule@1.0.0': {
+    ...triggerRuleManifest,
+    schema: triggerRuleSchema,
+    category: 'trigger'
+  },
   // IGPT Nodes - Document Processing
   'igpt/fnol_data_extraction@1.0.0': {
     ...fnolDataExtractionManifest,
@@ -82,13 +90,13 @@ export function getAllNodeTypes(): string[] {
 
 export function getNodesByCategory(): Record<string, Array<{ type: string; definition: NodeDefinition }>> {
   const categories: Record<string, Array<{ type: string; definition: NodeDefinition }>> = {};
-  
+
   Object.entries(nodeRegistry).forEach(([type, definition]) => {
     if (!categories[definition.category]) {
       categories[definition.category] = [];
     }
     categories[definition.category].push({ type, definition });
   });
-  
+
   return categories;
 }
