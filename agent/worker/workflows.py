@@ -71,13 +71,14 @@ class DSLWorkflow:
         self.logger = workflow.logger
         self.__hitl_approved = False
         self.__hitl_approval_code = None
+        self.__hitl_next = None
 
     @workflow.signal(dynamic=True)
     def dynamic_signal(self, name: str, args: Sequence[RawValue]) -> None:
         self.logger.warning(f"Received unhandled signal: {name} with args: {args}")
 
     @workflow.signal
-    def hitl_approve(self, approval_code: str = None) -> None:
+    def hitl_approve(self, approval_code: str = None, approved: bool = False) -> None:
         # Called by your app/service when the human approves
         if self.__hitl_approval_code is None:
             self.logger.warning("HITL approval code not set, ignoring approval signal.")
@@ -87,7 +88,9 @@ class DSLWorkflow:
                 "HITL approval code does not match, ignoring approval signal."
             )
             return
-        self.__hitl_approved = True
+        self.__hitl_approved = approved
+        # TODO: replace with task directive
+        self.__hitl_next = "continue"
 
     @workflow.query
     def get_current_ref(self) -> str:
@@ -355,47 +358,84 @@ class DSLWorkflow:
             workflow.logger.info(f"Task metadata: {task.model_dump()}")
             workflow.logger.info(f"Ref: {ref}")
 
-            manifest_item = MODULE_MANIFEST.get(task.call)
+            # Pre-task actions
+            handle_task_import(ref, task, self.state, self.logger)
+            handle_task_input(ref, task, self.state, self.logger)
+            args = resolve_task_parameters(task.with_, self.state.variables)
 
-            if manifest_item:
-                # Pre-task actions
-                handle_task_import(ref, task, self.state, self.logger)
-                handle_task_input(ref, task, self.state, self.logger)
-                args = resolve_task_parameters(task.with_, self.state.variables)
-                child_handle = await workflow.start_child_workflow(
-                    # ref workflow by class name to avoid import overhead of dependencies
-                    workflow=manifest_item.workflow,
-                    arg=args,
-                    id=this_id,
-                    task_queue=manifest_item.task_queue,
-                )
-                self.child_workflow_ids[child_handle.id] = {
-                    "name": ref.split("/").pop(),
-                    "status": WorkflowExecutionStatus.RUNNING.name,
-                    "outputs": None,
+            # Human-in-the-loop
+            # TODO: move to own module
+            if re.match(r"^(review):(\d+[.]\d+[.]\d+)", task.call):
+                # set item status to REVIEW and assignedToUser/assignedTo to reviewer_id
+                item_id = args.get("item")
+                project = args.get("project")
+                reviewer = args.get("reviewer")
+                updates = {
+                    "projectId": project,
+                    "assignedTo": reviewer,
+                    "status": "REVIEW",
                 }
+                results = await workflow.execute_local_activity_method(
+                    EncoreActivities.update_item,
+                    args=[item_id, updates],
+                    start_to_close_timeout=timedelta(minutes=1),
+                )
+                self.logger.info(
+                    f"Set item {item_id} to REVIEW status, assigned to {reviewer}"
+                )
+                module_output = {"item": results}
 
-                try:
-                    module_output = await child_handle
-                except Exception:
-                    self.child_workflow_ids[child_handle.id]["status"] = (
-                        WorkflowExecutionStatus.FAILED.name
+                # pause workflow
+                self.__hitl_approval_code = str(args.get("approval_code"))
+                await workflow.wait_condition(lambda: self.__hitl_next == "continue")
+                module_output["approved"] = self.__hitl_approved
+
+                # re-arm HITL state
+                self.__hitl_approved = False
+                self.__hitl_approval_code = None
+                self.__hitl_next = None
+
+            # Custom modules
+            else:
+                manifest_item = MODULE_MANIFEST.get(task.call)
+
+                if manifest_item:
+                    child_handle = await workflow.start_child_workflow(
+                        # ref workflow by class name to avoid import overhead of dependencies
+                        workflow=manifest_item.workflow,
+                        arg=args,
+                        id=this_id,
+                        task_queue=manifest_item.task_queue,
                     )
-                else:
-                    self.child_workflow_ids[child_handle.id]["status"] = (
-                        WorkflowExecutionStatus.COMPLETED.name
-                    )
-                    self.child_workflow_ids[child_handle.id]["outputs"] = module_output
+                    self.child_workflow_ids[child_handle.id] = {
+                        "name": ref.split("/").pop(),
+                        "status": WorkflowExecutionStatus.RUNNING.name,
+                        "outputs": None,
+                    }
 
-                # flush raw_input
-                self.state.clear_raw_values()
-                # NOTE: Child workflow output should always be a dict
-                if module_output is None or isinstance(module_output, dict):
-                    self.state.raw_output = module_output or {}
+                    try:
+                        module_output = await child_handle
+                    except Exception:
+                        self.child_workflow_ids[child_handle.id]["status"] = (
+                            WorkflowExecutionStatus.FAILED.name
+                        )
+                    else:
+                        self.child_workflow_ids[child_handle.id]["status"] = (
+                            WorkflowExecutionStatus.COMPLETED.name
+                        )
+                        self.child_workflow_ids[child_handle.id]["outputs"] = (
+                            module_output
+                        )
 
-                # Post-task actions
-                handle_task_output(ref, task, self.state, module_output, self.logger)
-                handle_task_export(ref, task, self.state, module_output, self.logger)
+                    # flush raw_input
+                    self.state.clear_raw_values()
+                    # NOTE: Child workflow output should always be a dict
+                    if module_output is None or isinstance(module_output, dict):
+                        self.state.raw_output = module_output or {}
+
+            # Post-task actions
+            handle_task_output(ref, task, self.state, module_output, self.logger)
+            handle_task_export(ref, task, self.state, module_output, self.logger)
 
         # Rest of task types
         else:
