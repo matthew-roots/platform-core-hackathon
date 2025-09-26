@@ -8,7 +8,8 @@ import {
 } from "@untitledui/icons";
 import { Button } from "@/components/base/buttons/button";
 import { Table } from "@/components/application/table/table";
-import { IGPTFieldConfigModal } from "../IGPTFieldConfigModal";
+import { IGPTFieldConfigModal } from "./IGPTFieldConfigModal";
+import { FileUploader } from "../FileUploader";
 
 // Types for the extracted data structure
 interface ExtractionResult {
@@ -338,14 +339,7 @@ export function IGPTConfigurationTable({
 
           {/* Document upload area */}
           <div className="px-6 py-4 border-b border-gray-200">
-            <div className="border-2 border-dashed border-gray-300 rounded-lg p-6 text-center bg-gray-50">
-              <div className="text-gray-600 text-sm mb-2">
-                Drag and drop documents here to test field extraction
-              </div>
-              <div className="text-gray-500 text-xs">
-                Supported formats: EML, PDF, DOC, DOCX, XLS, XLSX, ZIP
-              </div>
-            </div>
+            <FileUploader />
           </div>
 
           {/* Table */}
@@ -464,7 +458,7 @@ export function IGPTConfigurationTable({
               fieldConfig={editingField || undefined}
               documentTypeConfig={documentTypeConfig}
               isDocumentType={editingField?.key === "documentType"}
-              onSave={(config) => {
+              onSave={(config: FieldConfiguration) => {
                 if (editingField?.key === "documentType") {
                   setDocumentTypeConfig({
                     enabled: documentTypeConfig.enabled,

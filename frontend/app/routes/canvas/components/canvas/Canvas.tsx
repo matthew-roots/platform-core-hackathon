@@ -1,7 +1,6 @@
 import React from "react";
 import {
   ReactFlow,
-  Controls,
   Background,
   BackgroundVariant,
   type Edge,
@@ -55,7 +54,6 @@ export function Canvas({
         fitView
         attributionPosition="top-right"
       >
-        <Controls />
         <Background variant={BackgroundVariant.Dots} gap={12} size={1} />
       </ReactFlow>
     </div>

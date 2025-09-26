@@ -1,6 +1,3 @@
-
-//TODO: Refactor this to use the updated file upload service. Understand how this will interact with the trigger service.
-
 import { useState, useEffect } from "react";
 import { FileUpload } from "@/components/application/file-upload/file-upload-base";
 import { useFileUpload, type FileUploadItem } from "@/hooks/use-file-upload";
