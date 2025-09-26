@@ -9,7 +9,7 @@ export const createFlow = api<CreateFlowDto, SingleResponse<FlowResponseDto>>(
   {
     method: "POST",
     path: "/flow/create",
-    auth: false,
+    auth: true,
     expose: true,
   },
   FlowController.createFlow,
@@ -23,7 +23,7 @@ export const getFlowById = api<
   {
     method: "GET",
     path: "/flow/:flowId",
-    auth: false,
+    auth: true,
     expose: true,
   },
   async (req) => FlowController.getFlowById(req.flowId),
@@ -37,7 +37,7 @@ export const runFlow = api<
   {
     method: "POST",
     path: "/flow/:id/run",
-    auth: true, // Enable authentication for proper organization access
+    auth: true,
     expose: true,
   },
   FlowController.runFlow,

@@ -1006,7 +1006,7 @@ model Schedule {
 }
 
 model Flow {
-  id             String  @db.Uuid
+  id             String  @default(uuid(7)) @db.Uuid
   organizationId String  @map("organization_id") @db.Uuid
   projectId      String  @map("project_id") @db.Uuid
   name           String  @db.VarChar(255)

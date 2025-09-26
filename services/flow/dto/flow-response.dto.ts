@@ -4,7 +4,7 @@ export interface FlowResponseDto {
   description?: string;
   category?: string;
   configuration?: any;
-  isActive: boolean;
+  status: string;
   createdBy: string;
   createdAt: Date;
 }
