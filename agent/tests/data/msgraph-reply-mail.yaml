@@ -1,0 +1,98 @@
+document:
+  dsl: 1.0.0
+  namespace: default
+  name: msgraph-send-mail
+  version: 0.1.0
+
+use:
+  secrets:
+    - MSGRAPH_CLIENT_SECRET
+
+input:
+  schema:
+    format: json
+    document:
+      type: object
+      required:
+        - msgraph_client_id
+        - msgraph_tenant_id
+        - msgraph_user
+        - msgraph_inbox
+      properties:
+        msgraph_client_id:
+          type: string
+        msgraph_tenant_id:
+          type: string
+        msgraph_user:
+          type: string
+        msgraph_inbox:
+          type: string
+
+do:
+  - setVariables:
+      set:
+        client_id: "${ .msgraph_client_id }"
+        tenant_id: "${ .msgraph_tenant_id }"
+        msgraph_user: "${ .msgraph_user }"
+        msgraph_inbox: "${ .msgraph_inbox }"
+      export:
+        as:
+          client_id: "${ .client_id }"
+          tenant_id: "${ .tenant_id }"
+          msgraph_user: "${ .msgraph_user }"
+          msgraph_inbox: "${ .msgraph_inbox }"
+  - getToken:
+      call: http
+      with:
+        method: post
+        endpoint: ${ "https://login.microsoftonline.com/\($input.tenant_id)/oauth2/v2.0/token" }
+        body:
+          scope: https://graph.microsoft.com/.default
+          grant_type: client_credentials
+          client_id: ${ .client_id }
+          client_secret: ${ $secrets.MSGRAPH_CLIENT_SECRET }
+      export:
+        as:
+          access_token: "${ .access_token }" # this will be available anywhere in the workflow as $context.access_token
+
+  - getEmailIds:
+      call: http
+      input:
+        from:
+          access_token: "${ $context.access_token }"
+          msgraph_user: "${ $context.msgraph_user }"
+          msgraph_inbox: "${ $context.msgraph_inbox }"
+      with:
+        method: get
+        endpoint: ${ "https://graph.microsoft.com/v1.0/users/\($input.msgraph_user)/mailFolders/\($input.msgraph_inbox)/messages?$select=id" }
+        headers:
+          Prefer: IdType="ImmutableId"
+          Authorization: ${ "Bearer \($input.access_token)" }
+      output:
+        as:
+          email_ids: "${  [ .value[].id ] }"
+
+  # https://learn.microsoft.com/en-us/graph/api/message-reply?view=graph-rest-1.0&tabs=http
+  - replyEmail:
+      call: http
+      input:
+        from:
+          access_token: "${ $context.access_token }"
+          msgraph_user: "${ $context.msgraph_user }"
+          msgraph_inbox: "${ $context.msgraph_inbox }"
+          email_id: "${ .email_ids[-1] }"
+      with:
+        method: post
+        endpoint: ${ "https://graph.microsoft.com/v1.0/users/\($input.msgraph_user)/messages/\($input.email_id)/reply" }
+        headers:
+          Prefer: IdType="ImmutableId"
+          Authorization: ${ "Bearer \($input.access_token)" }
+          Content-Type: application/json
+        output: response
+        body: |
+          {
+            "comment": "This is an automated reply from MS Graph API"
+          }
+      output:
+        as:
+          success: "${ .statusCode == 202 }"
