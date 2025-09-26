@@ -21,10 +21,11 @@ DISPATCH_OUTLOOK_EVENT_GRID_CREATED_URL = os.getenv(
     "DISPATCH_OUTLOOK_EVENT_GRID_CREATED_URL",
     "http://localhost:7071/runtime/webhooks/EventGrid?functionName=dispatch_outlook_event_grid_created",
 )
+MSGRAPH_POLLING_SCHEDULE = os.getenv("MSGRAPH_POLLING_SCHEDULE", "0 */2 * * * *")  # Runs every 2 minutes
 
 
 @cron_msgraph_poller_bp.timer_trigger(
-    schedule="0 */2 * * * *",  # Runs every 2 minutes
+    schedule=MSGRAPH_POLLING_SCHEDULE,
     arg_name="timer_info",
     run_on_startup=False,
     use_monitor=True,
