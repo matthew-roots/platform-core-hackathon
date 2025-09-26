@@ -7,14 +7,14 @@ the Trigger Dispatch HTTP trigger function.
 
 import asyncio
 import os
+
 import azure.functions as func
 
 from blueprints.clients import dispatched_messages_table_client
+from blueprints.cron_msgraph_poller import cron_msgraph_poller_bp
 from blueprints.dispatch_http import dispatch_http_bp
 from blueprints.dispatch_outlook_event_grid import dispatch_outlook_event_grid_bp
 from blueprints.health import health_bp
-from blueprints.cron_msgraph_poller import cron_msgraph_poller_bp
-
 
 asyncio.create_task(dispatched_messages_table_client.ensure_table_exists())
 

@@ -1,12 +1,12 @@
 import os
+
 from azure.identity.aio import ClientSecretCredential
 from msgraph import GraphServiceClient
 from msgraph.generated.models.message import Message
-from msgraph.generated.users.users_request_builder import UsersRequestBuilder
 from msgraph.generated.users.item.messages.messages_request_builder import (
     MessagesRequestBuilder,
 )
-
+from msgraph.generated.users.users_request_builder import UsersRequestBuilder
 
 _client: GraphServiceClient | None = None
 

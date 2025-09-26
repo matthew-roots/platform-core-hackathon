@@ -1,15 +1,15 @@
+import asyncio
 import logging
 import os
-from datetime import datetime
+from datetime import UTC, datetime
 from uuid import uuid4
+
+import aiohttp
 import azure.functions as func
 from azure.core.exceptions import ResourceNotFoundError
-from azure_functions_worker.bindings.context import Context  # noqa: F401
 from msgraph.generated.models.message import Message
 
 from blueprints.clients import dispatched_messages_table_client, outlook_msgraph_client
-from blueprints.dispatch_outlook_event_grid import dispatch_outlook_event_grid_created
-
 
 logger = logging.getLogger(__name__)
 # Create the blueprint
@@ -17,6 +17,10 @@ cron_msgraph_poller_bp = func.Blueprint()
 
 MSGRAPH_TENANT_ID = os.getenv("MSGRAPH_TENANT_ID")
 MSGRAPH_USER_ID = os.getenv("MSGRAPH_USER_ID")
+DISPATCH_OUTLOOK_EVENT_GRID_CREATED_URL = os.getenv(
+    "DISPATCH_OUTLOOK_EVENT_GRID_CREATED_URL",
+    "http://localhost:7071/runtime/webhooks/EventGrid?functionName=dispatch_outlook_event_grid_created",
+)
 
 
 @cron_msgraph_poller_bp.timer_trigger(
@@ -38,59 +42,66 @@ async def cron_msgraph_poller(
     if timer_info.past_due:
         logger.warning(f"Timer execution was past due at {formatted_time}")
 
-    dispatched_messages_client = (
-        dispatched_messages_table_client.get_client()
-    )  # Ensure the table client is initialized
-    for message in await outlook_msgraph_client.get_inbox_messages(MSGRAPH_USER_ID):
-        logger.info(
-            f"Processing message ID: {message.id}, Subject: {message.subject}, Is Read: {message.is_read}"
-        )
-        if not message.is_read:
-            # Check if the message has already been dispatched
-            row_key = f"{MSGRAPH_USER_ID}:{message.id}"
-            existing_entity = None
-            try:
-                existing_entity = await dispatched_messages_client.get_entity(
-                    partition_key=MSGRAPH_TENANT_ID, row_key=row_key
-                )
-            except ResourceNotFoundError:
-                pass  # Entity does not exist, which is expected for new messages
-
-            if existing_entity:
-                logger.info(
-                    f"Message ID: {message.id} has already been dispatched. Skipping."
-                )
-                continue
-
-            event_grid_event = create_event_grid_event(message)
-            event_grid_context = Context(
-                "dispatch_outlook_event_grid_created",
-                context.function_directory,
-                uuid4().hex,
-                context.thread_local_storage,
-                context.trace_context,
-                context.retry_context,
-            )
-            await dispatch_outlook_event_grid_created(
-                event_grid_event, event_grid_context
-            )
-
-            # Add an entry to the dispatchedMessages table
-            entity = {
-                "PartitionKey": MSGRAPH_TENANT_ID,
-                "RowKey": row_key,
-                "MessageId": message.id,
-            }
-            await dispatched_messages_table_client.get_client().create_entity(
-                entity=entity
-            )
-            logger.info(
-                f"Dispatched and logged message ID: {message.id} to table storage."
-            )
-        else:
-            logger.debug(f"Message ID: {message.id} is already read. No action taken.")
+    await asyncio.gather(*[task async for task in dispatch_outlook_events()])
 
     logger.info(f"Next timer schedule: {timer_info.schedule_status}")
+
+
+async def dispatch_outlook_events():
+    for message in await outlook_msgraph_client.get_inbox_messages(MSGRAPH_USER_ID):
+        if not message.is_read:
+            yield dispatch_outlook_message(message)
+
+
+async def dispatch_outlook_message(message: Message) -> None:
+    dispatched_messages_client = dispatched_messages_table_client.get_client()
+    # Check if the message has already been dispatched
+    row_key = f"{MSGRAPH_USER_ID}:{message.id}"
+    existing_entity = None
+    try:
+        existing_entity = await dispatched_messages_client.get_entity(
+            partition_key=MSGRAPH_TENANT_ID, row_key=row_key
+        )
+    except ResourceNotFoundError:
+        pass  # Entity does not exist, which is expected for new messages
+
+    if not existing_entity:
+        event_grid_event = create_event_grid_event(message)
+        event_grid_event_json = {
+            "id": event_grid_event.id,
+            "topic": event_grid_event.topic,
+            "data": event_grid_event.get_json(),
+            "subject": event_grid_event.subject,
+            "eventType": event_grid_event.event_type,
+            "eventTime": event_grid_event.event_time.isoformat(),
+            "dataVersion": event_grid_event.data_version,
+        }
+        async with aiohttp.ClientSession() as session:
+            async with session.post(
+                url=DISPATCH_OUTLOOK_EVENT_GRID_CREATED_URL,
+                json=event_grid_event_json,
+                headers={
+                    "Content-Type": "application/json",
+                    "aeg-event-type": "Notification",
+                },
+            ) as response:
+                if response.status == 202:
+                    logger.info(
+                        f"Successfully dispatched message ID: {message.id} to Event Grid."
+                    )
+                else:
+                    logger.error(
+                        f"Failed to dispatch message ID: {message.id}. Status code: {response.status}\nResponse: {await response.text()}"
+                    )
+
+        # Add an entry to the dispatchedMessages table
+        entity = {
+            "PartitionKey": MSGRAPH_TENANT_ID,
+            "RowKey": row_key,
+            "MessageId": message.id,
+        }
+        await dispatched_messages_table_client.get_client().create_entity(entity=entity)
+        logger.info(f"Dispatched and logged message ID: {message.id} to table storage.")
 
 
 def create_event_grid_event(message: Message) -> func.EventGridEvent:
@@ -103,8 +114,6 @@ def create_event_grid_event(message: Message) -> func.EventGridEvent:
     Returns:
         func.EventGridEvent: Properly formatted EventGrid event
     """
-    from uuid import uuid4
-    from datetime import UTC, datetime
 
     # Create the event ID
     event_id = str(uuid4())
