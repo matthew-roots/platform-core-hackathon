@@ -4,7 +4,7 @@ import type { FlowResponseDto } from "./dto/flow-response.dto";
 import type { RunFlowBodyDto } from "./dto/run-flow.dto";
 import { APIError, ErrCode } from "encore.dev/api";
 import { getAuthDataOrThrow } from "@/auth/utils/check-access";
-import { getTemporalClient } from "@/schedule/temporal/client";
+import { getTemporalClient } from "@/temporal/client";
 import { secret } from "encore.dev/config";
 import log from "encore.dev/log";
 
