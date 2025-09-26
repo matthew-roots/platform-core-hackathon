@@ -1,0 +1,80 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Manual File Upload",
+  "input": {
+    "type": "object",
+    "properties": {
+      "allowedFileTypes": {
+        "type": "array",
+        "title": "Allowed File Types",
+        "description": "List of allowed file extensions (e.g., .pdf, .docx, .txt)",
+        "items": {
+          "type": "string"
+        },
+        "default": [".pdf", ".docx", ".txt", ".jpg", ".png"]
+      },
+      "maxFileSize": {
+        "type": "number",
+        "title": "Maximum File Size (MB)",
+        "description": "Maximum file size allowed in megabytes",
+        "default": 10,
+        "minimum": 1,
+        "maximum": 100
+      },
+      "maxFiles": {
+        "type": "number",
+        "title": "Maximum Number of Files",
+        "description": "Maximum number of files that can be uploaded",
+        "default": 5,
+        "minimum": 1,
+        "maximum": 20
+      }
+    },
+    "required": []
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "files": {
+        "type": "array",
+        "title": "Uploaded Files",
+        "description": "Array of successfully uploaded files",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "title": "File ID",
+              "description": "Unique identifier for the uploaded file"
+            },
+            "name": {
+              "type": "string",
+              "title": "File Name",
+              "description": "Original name of the uploaded file"
+            },
+            "size": {
+              "type": "number",
+              "title": "File Size",
+              "description": "Size of the file in bytes"
+            },
+            "type": {
+              "type": "string",
+              "title": "File Type",
+              "description": "MIME type of the uploaded file"
+            },
+            "storageId": {
+              "type": "string",
+              "title": "Storage ID",
+              "description": "Internal storage identifier for the file"
+            }
+          }
+        }
+      },
+      "totalFiles": {
+        "type": "number",
+        "title": "Total Files Uploaded",
+        "description": "Total number of files successfully uploaded"
+      }
+    }
+  }
+}

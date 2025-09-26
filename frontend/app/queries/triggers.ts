@@ -1,47 +1,67 @@
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import Client, { Local } from '../../service-client';
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { apiClient as client } from "api/client";
 
-const client = new Client(Local);
+// ================================
+// MANUAL TYPE DEFINITIONS
+// ================================
+// These types are manually defined to work around the Encore client generator
+// issue where RequestType<typeof ...> resolves to 'any' instead of proper types
 
-// Query Keys
+interface CreateTriggerRuleParams {
+  name: string;
+  description?: string;
+  eventType: string;
+  conditions?: Record<string, any>;
+  actions?: Record<string, any>;
+  isActive?: boolean;
+  projectId: string;
+}
+
+interface ListTriggerRulesParams {
+  projectId?: string;
+  eventType?: string;
+  isActive?: boolean;
+  limit?: number;
+  offset?: number;
+}
+
+interface UpdateTriggerRuleParams {
+  id: string;
+  name?: string;
+  description?: string;
+  eventType?: string;
+  conditions?: Record<string, any>;
+  actions?: Record<string, any>;
+  isActive?: boolean;
+}
+
+interface DeleteTriggerRuleParams {
+  id: string;
+}
+
+// ================================
+// QUERY KEYS
+// ================================
 export const triggerKeys = {
-  all: ['triggers'] as const,
-  lists: () => [...triggerKeys.all, 'list'] as const,
+  all: ["triggers"] as const,
+  lists: () => [...triggerKeys.all, "list"] as const,
   list: (filters: string) => [...triggerKeys.lists(), { filters }] as const,
-  details: () => [...triggerKeys.all, 'detail'] as const,
+  details: () => [...triggerKeys.all, "detail"] as const,
   detail: (id: string) => [...triggerKeys.details(), id] as const,
 };
 
-// API Functions
-const triggerApi = {
-  create: (data: Parameters<typeof client.trigger_service.createTriggerRule>[0]) =>
-    client.trigger_service.createTriggerRule(data),
-
-  list: (params?: Parameters<typeof client.trigger_service.listTriggerRules>[0]) =>
-    client.trigger_service.listTriggerRules(params || {}),
-
-  getById: (params: Parameters<typeof client.trigger_service.getTriggerRule>[0]) =>
-    client.trigger_service.getTriggerRule(params),
-
-  update: (params: Parameters<typeof client.trigger_service.updateTriggerRule>[0]) =>
-    client.trigger_service.updateTriggerRule(params),
-
-  delete: (params: Parameters<typeof client.trigger_service.deleteTriggerRule>[0]) =>
-    client.trigger_service.deleteTriggerRule(params),
-};
-
 // Query Hooks
-export const useTriggerRules = (params?: Parameters<typeof client.trigger_service.listTriggerRules>[0]) => {
+export const useTriggerRules = (params?: ListTriggerRulesParams) => {
   return useQuery({
     queryKey: triggerKeys.list(JSON.stringify(params)),
-    queryFn: () => triggerApi.list(params),
+    queryFn: () => client.trigger_service.listTriggerRules(params),
   });
 };
 
 export const useTriggerRule = (id: string, enabled = true) => {
   return useQuery({
     queryKey: triggerKeys.detail(id),
-    queryFn: () => triggerApi.getById({ id }),
+    queryFn: () => client.trigger_service.getTriggerRule({ id }),
     enabled: enabled && !!id,
   });
 };
@@ -51,9 +71,8 @@ export const useCreateTriggerRule = () => {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: triggerApi.create,
+    mutationFn: client.trigger_service.createTriggerRule,
     onSuccess: () => {
-      // Invalidate and refetch trigger lists
       queryClient.invalidateQueries({ queryKey: triggerKeys.lists() });
     },
   });
@@ -63,7 +82,7 @@ export const useUpdateTriggerRule = () => {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: triggerApi.update,
+    mutationFn: client.trigger_service.updateTriggerRule,
     onSuccess: (data, variables) => {
       // Update the specific trigger in cache
       queryClient.setQueryData(triggerKeys.detail(variables.id), data);
@@ -77,7 +96,7 @@ export const useDeleteTriggerRule = () => {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: triggerApi.delete,
+    mutationFn: client.trigger_service.deleteTriggerRule,
     onSuccess: (_, variables) => {
       // Remove from cache
       queryClient.removeQueries({ queryKey: triggerKeys.detail(variables.id) });

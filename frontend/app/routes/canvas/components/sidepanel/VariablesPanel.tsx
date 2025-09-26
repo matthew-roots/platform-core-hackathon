@@ -39,13 +39,11 @@ interface VariablesPanelProps {
 
 export function VariablesPanel({
   configurationId = "019986d5-4091-72c0-ad7f-e0feffe87ee4",
-  environmentId = "01998691-78be-7a26-ac0f-77fe19898320",
+  environmentId = import.meta.env.VITE_ENVIRONMENT_ID,
   onClose,
   initialPosition = { x: 80, y: 250 },
 }: VariablesPanelProps) {
   // API hooks
-
-  console.log("environmentId", environmentId);
 
   const { configuration, secrets, isLoading, error } = useFlowVariables({
     configurationId,
@@ -54,6 +52,9 @@ export function VariablesPanel({
   });
   const createConfigMutation = useCreateConfiguration();
   const createSecretMutation = useUpsertSecretVariable();
+  const name = "Your workflow configuration";
+
+  const projectId = import.meta.env.VITE_DEFAULT_PROJECT_ID;
 
   // Creation handlers
   const handleCreateLocal = () => {
@@ -62,9 +63,9 @@ export function VariablesPanel({
 
     if (key && value && configurationId) {
       createConfigMutation.mutate({
-        configurationId,
-        key,
-        value,
+        name,
+        projectId,
+        configuration: [key, value],
         description: `Local variable for configuration ${configurationId}`,
       });
     }
@@ -79,7 +80,6 @@ export function VariablesPanel({
         environmentId,
         key,
         value,
-        scope: "global", // Simplified since we don't have flowId context
       });
     }
   };

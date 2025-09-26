@@ -1,12 +1,48 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import Client, { Local } from "../../service-client";
+import { apiClient as client } from "api/client";
 
-// Create client with API key authentication
-const client = new Client(Local, {
-  auth: {
-    apiKey: "aCq994mAI0YyHm8XjdowU9Nfezjoc7D20uK7zHybHag",
-  },
-});
+// ================================
+// MANUAL TYPE DEFINITIONS
+// ================================
+// These types are manually defined to work around the Encore client generator
+// issue where RequestType<typeof ...> resolves to 'any' instead of proper types
+
+interface CreateConfigurationParams {
+  name: string;
+  description?: string;
+  configuration?: Record<string, any>;
+  flowId?: string;
+  projectId: string;
+}
+
+interface UpdateConfigurationParams {
+  id: string;
+  name?: string;
+  description?: string;
+  configuration?: Record<string, any>;
+}
+
+interface ListConfigurationsParams {
+  projectId?: string;
+  flowId?: string;
+  limit?: number;
+  offset?: number;
+}
+
+interface ListVariablesParams {
+  environmentId: string;
+  includeSecrets?: boolean;
+  limit?: number;
+  offset?: number;
+}
+
+interface UpsertVariableParams {
+  environmentId: string;
+  key: string;
+  value: string;
+  isSecret?: boolean;
+  description?: string;
+}
 
 // ================================
 // QUERY KEY FACTORIES
@@ -32,23 +68,28 @@ export const variableKeys = {
 // ================================
 
 const configurationApi = {
+  // getConfiguration likely has explicit { id: string } type
   getById: (
     params: Parameters<typeof client.configuration.getConfiguration>[0],
   ) => client.configuration.getConfiguration(params),
-  create: (
-    params: Parameters<typeof client.configuration.createConfiguration>[0],
-  ) => client.configuration.createConfiguration(params),
-  update: (
-    params: Parameters<typeof client.configuration.updateConfiguration>[0],
-  ) => client.configuration.updateConfiguration(params),
+
+  // Use manual type (falls back to 'any' due to RequestType<typeof ...>)
+  create: (params: CreateConfigurationParams) =>
+    client.configuration.createConfiguration(params),
+
+  // Use manual type (falls back to 'any' due to RequestType<typeof ...>)
+  update: (params: UpdateConfigurationParams) =>
+    client.configuration.updateConfiguration(params),
 };
 
 const secretApi = {
-  listVariables: (params: Parameters<typeof client.secret.listVariables>[0]) =>
+  // Use manual type (falls back to 'any' due to RequestType<typeof ...>)
+  listVariables: (params: ListVariablesParams) =>
     client.secret.listVariables(params),
-  upsertVariable: (
-    params: Parameters<typeof client.secret.upsertVariable>[0],
-  ) => client.secret.upsertVariable(params),
+
+  // Use manual type (falls back to 'any' due to RequestType<typeof ...>)
+  upsertVariable: (params: UpsertVariableParams) =>
+    client.secret.upsertVariable(params),
 };
 
 // ================================
@@ -109,9 +150,7 @@ export const useUpdateConfiguration = () => {
 /**
  * List secrets from secret service (using hardcoded environment ID)
  */
-export const useSecretVariables = (
-  params: Parameters<typeof secretApi.listVariables>[0],
-) => {
+export const useSecretVariables = (params: ListVariablesParams) => {
   const { environmentId, ...queryParams } = params;
 
   return useQuery({

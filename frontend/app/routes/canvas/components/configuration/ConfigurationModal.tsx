@@ -9,6 +9,7 @@ import { FormPanel } from "./FormPanel";
 import { InputsPanel } from "./InputsPanel";
 import { OutputsPanel } from "./OutputsPanel";
 import { IGPTConfigurationTable } from "./IGPTConfigurationTable";
+import { FileUploader } from "../FileUploader";
 import type { NodeData } from "../../lib/workflow-transformer";
 import type { Node, Edge } from "@xyflow/react";
 import { getNodeDefinition } from "../../lib/nodeRegistry";
@@ -274,9 +275,59 @@ export function ConfigurationModal({
     return currentNodeConfig.output || {};
   };
 
+  // Check if this is the Manual File Upload node that needs specialized modal
+  const isManualFileUpload = selectedNodeData?.type === "Manual File Upload";
+
   // Check if this is the IGPT node type that needs specialized modal
   const isIGPTDocumentExtraction =
     selectedNodeData?.type === "iGPT: Document Classification and Extraction";
+
+  // If it's the Manual File Upload node, render the FileUploader instead of the modal
+  if (isManualFileUpload) {
+    return (
+      <ModalOverlay isOpen={isOpen} onOpenChange={onClose}>
+        <Modal className="flex justify-center">
+          <Dialog className="w-full max-w-2xl">
+            <div className="bg-white rounded-xl shadow-xl flex flex-col w-full overflow-hidden">
+              {/* Header */}
+              <div className="flex items-center justify-between p-6 border-b border-gray-200 flex-shrink-0">
+                <div>
+                  <h2 className="text-lg font-semibold text-gray-900">
+                    📁 Manual File Upload
+                  </h2>
+                  <p className="text-sm text-gray-600 mt-1">
+                    Upload files to trigger workflow execution
+                  </p>
+                </div>
+                <button
+                  onClick={onClose}
+                  className="p-2 bg-white hover:bg-gray-50 border border-gray-300 rounded transition-colors"
+                  title="Close"
+                >
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
+
+              {/* FileUploader Content */}
+              <div className="p-6 flex-1">
+                <FileUploader isDisabled={false} />
+              </div>
+
+              {/* Footer */}
+              <div className="flex items-center justify-end p-6 border-t border-gray-200 flex-shrink-0">
+                <button
+                  onClick={onClose}
+                  className="px-4 py-2 bg-blue-600 text-white rounded-lg text-sm font-medium hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                >
+                  Done
+                </button>
+              </div>
+            </div>
+          </Dialog>
+        </Modal>
+      </ModalOverlay>
+    );
+  }
 
   // If it's the IGPT node, render the specialized modal instead
   if (isIGPTDocumentExtraction) {

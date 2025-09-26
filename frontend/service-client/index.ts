@@ -281,6 +281,7 @@ export namespace domain_hint {
 /**
  * Import the endpoint handlers to derive the types for the client.
  */
+import { base64Upload as api_file_base64_base64Upload } from "~backend/file/base64";
 import { getFile as api_file_file_routes_getFile } from "~backend/file/file.routes";
 
 export namespace file {
@@ -290,8 +291,18 @@ export namespace file {
 
         constructor(baseClient: BaseClient) {
             this.baseClient = baseClient
+            this.base64Upload = this.base64Upload.bind(this)
             this.getFile = this.getFile.bind(this)
             this.uploadFiles = this.uploadFiles.bind(this)
+        }
+
+        /**
+         * Simple base64 file upload endpoint
+         */
+        public async base64Upload(params: RequestType<typeof api_file_base64_base64Upload>): Promise<ResponseType<typeof api_file_base64_base64Upload>> {
+            // Now make the actual call to the API
+            const resp = await this.baseClient.callTypedAPI(`/base64-upload`, {method: "POST", body: JSON.stringify(params)})
+            return JSON.parse(await resp.text(), dateReviver) as ResponseType<typeof api_file_base64_base64Upload>
         }
 
         /**
@@ -1394,11 +1405,12 @@ export namespace trigger_service {
         public async updateTriggerRule(params: RequestType<typeof api_trigger_service_trigger_routes_updateTriggerRule>): Promise<ResponseType<typeof api_trigger_service_trigger_routes_updateTriggerRule>> {
             // Construct the body with only the fields which we want encoded within the body (excluding query string or header fields)
             const body: Record<string, any> = {
-                enabled:        params.enabled,
-                eventSource:    params.eventSource,
-                eventType:      params.eventType,
-                matchers:       params.matchers,
-                organizationId: params.organizationId,
+                configurationId: params.configurationId,
+                enabled:         params.enabled,
+                eventSource:     params.eventSource,
+                eventType:       params.eventType,
+                matchers:        params.matchers,
+                organizationId:  params.organizationId,
             }
 
             // Now make the actual call to the API
