@@ -12,7 +12,7 @@ This guide makes it easy for Windows developers to bootstrap the platform inside
 
 1. Open the repository in VS Code and run **Dev Containers: Reopen in Container**.
 2. Wait for the container to finish provisioning. The integrated terminal prompt should look like `roots ➜` and the workspace root should be `/workspaces/platform-core`.
-3. The container bootstrap runs `pnpm install` across the workspace. Re-run it manually only if you update dependencies.
+3. The container bootstrap runs `pnpm install` across the workspace. If you ever need to run it manually, execute `pnpm install` from the repository root.
 
 ## Starting the Frontend
 
@@ -35,6 +35,6 @@ pnpm dev
 
 - `pnpm test` – run the full test suite inside the container.
 - `pnpm lint` – lint the monorepo.
-- `make dev` (from the repo root) – start the full backend stack if you need API support.
+- `cd services && make dev` – start the full backend stack if you need API support.
 
 Refer back to the main `README.md` for deeper workflows and service-specific instructions.
