@@ -38,13 +38,15 @@ interface VariablesPanelProps {
 }
 
 export function VariablesPanel({
-  configurationId = "default-config",
-  environmentId = "dev", // Hardcoded for now
+  configurationId = "019986d5-4091-72c0-ad7f-e0feffe87ee4",
+  environmentId = "01998691-78be-7a26-ac0f-77fe19898320",
   onClose,
-  onConfigurationCreated,
-  initialPosition = { x: 80, y: 250 }, // Position next to function icon button (moved down)
+  initialPosition = { x: 80, y: 250 },
 }: VariablesPanelProps) {
   // API hooks
+
+  console.log("environmentId", environmentId);
+
   const { configuration, secrets, isLoading, error } = useFlowVariables({
     configurationId,
     environmentId,

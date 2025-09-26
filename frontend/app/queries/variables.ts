@@ -1,22 +1,30 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import Client, { Local } from '../../service-client';
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import Client, { Local } from "../../service-client";
 
-const client = new Client(Local);
+// Create client with API key authentication
+const client = new Client(Local, {
+  auth: {
+    apiKey: "aCq994mAI0YyHm8XjdowU9Nfezjoc7D20uK7zHybHag",
+  },
+});
 
 // ================================
 // QUERY KEY FACTORIES
 // ================================
 
 export const variableKeys = {
-  all: ['variables'] as const,
+  all: ["variables"] as const,
 
   // Configuration service keys (single configuration per flow)
-  configuration: (configurationId: string) => [...variableKeys.all, 'configuration', configurationId] as const,
-  configurationByFlow: (flowId: string) => [...variableKeys.all, 'configuration', 'flow', flowId] as const,
+  configuration: (configurationId: string) =>
+    [...variableKeys.all, "configuration", configurationId] as const,
+  configurationByFlow: (flowId: string) =>
+    [...variableKeys.all, "configuration", "flow", flowId] as const,
 
   // Secret service keys (hardcoded environment)
-  secrets: () => [...variableKeys.all, 'secrets'] as const,
-  secretsByEnvironment: (environmentId: string) => [...variableKeys.secrets(), 'environment', environmentId] as const,
+  secrets: () => [...variableKeys.all, "secrets"] as const,
+  secretsByEnvironment: (environmentId: string) =>
+    [...variableKeys.secrets(), "environment", environmentId] as const,
 };
 
 // ================================
@@ -24,19 +32,23 @@ export const variableKeys = {
 // ================================
 
 const configurationApi = {
-  getById: (params: Parameters<typeof client.configuration.getConfiguration>[0]) =>
-    client.configuration.getConfiguration(params),
-  create: (params: Parameters<typeof client.configuration.createConfiguration>[0]) =>
-    client.configuration.createConfiguration(params),
-  update: (params: Parameters<typeof client.configuration.updateConfiguration>[0]) =>
-    client.configuration.updateConfiguration(params),
+  getById: (
+    params: Parameters<typeof client.configuration.getConfiguration>[0],
+  ) => client.configuration.getConfiguration(params),
+  create: (
+    params: Parameters<typeof client.configuration.createConfiguration>[0],
+  ) => client.configuration.createConfiguration(params),
+  update: (
+    params: Parameters<typeof client.configuration.updateConfiguration>[0],
+  ) => client.configuration.updateConfiguration(params),
 };
 
 const secretApi = {
   listVariables: (params: Parameters<typeof client.secret.listVariables>[0]) =>
     client.secret.listVariables(params),
-  upsertVariable: (params: Parameters<typeof client.secret.upsertVariable>[0]) =>
-    client.secret.upsertVariable(params),
+  upsertVariable: (
+    params: Parameters<typeof client.secret.upsertVariable>[0],
+  ) => client.secret.upsertVariable(params),
 };
 
 // ================================
@@ -65,8 +77,11 @@ export const useCreateConfiguration = () => {
     mutationFn: configurationApi.create,
     onSuccess: (data, variables) => {
       // Set the new configuration data in cache if it has an id
-      if (data && typeof data === 'object' && 'id' in data) {
-        queryClient.setQueryData(variableKeys.configuration(String(data.id)), data);
+      if (data && typeof data === "object" && "id" in data) {
+        queryClient.setQueryData(
+          variableKeys.configuration(String(data.id)),
+          data,
+        );
       }
     },
   });
@@ -87,7 +102,6 @@ export const useUpdateConfiguration = () => {
   });
 };
 
-
 // ================================
 // SECRET SERVICE HOOKS
 // ================================
@@ -95,11 +109,16 @@ export const useUpdateConfiguration = () => {
 /**
  * List secrets from secret service (using hardcoded environment ID)
  */
-export const useSecretVariables = (params: Parameters<typeof secretApi.listVariables>[0]) => {
+export const useSecretVariables = (
+  params: Parameters<typeof secretApi.listVariables>[0],
+) => {
   const { environmentId, ...queryParams } = params;
 
   return useQuery({
-    queryKey: [...variableKeys.secretsByEnvironment(environmentId), queryParams],
+    queryKey: [
+      ...variableKeys.secretsByEnvironment(environmentId),
+      queryParams,
+    ],
     queryFn: () => secretApi.listVariables(params),
     enabled: !!environmentId,
     staleTime: 2 * 60 * 1000, // 2 minutes - secrets might change more frequently
@@ -117,14 +136,11 @@ export const useUpsertSecretVariable = () => {
     onSuccess: (data, variables) => {
       // Invalidate secret variables list for this environment
       queryClient.invalidateQueries({
-        queryKey: variableKeys.secretsByEnvironment(variables.environmentId)
+        queryKey: variableKeys.secretsByEnvironment(variables.environmentId),
       });
     },
   });
 };
-
-
-
 
 // ================================
 // COMBINED HOOKS FOR UI
@@ -141,11 +157,11 @@ export const useFlowVariables = (params: {
   const { configurationId, environmentId, includeSecrets = true } = params;
 
   // Get local variables from configuration service (single configuration with key-value pairs)
-  const configurationQuery = useConfiguration(configurationId || '');
+  const configurationQuery = useConfiguration(configurationId || "");
 
   // Get secrets from secret service (using hardcoded environment ID)
   const secretsQuery = useSecretVariables({
-    environmentId: environmentId || '',
+    environmentId: environmentId || "",
     includeSecrets,
   });
 
@@ -161,7 +177,9 @@ export const useFlowVariables = (params: {
     secretsError: secretsQuery.error,
 
     // Combined loading state
-    isLoading: configurationQuery.isLoading || (environmentId ? secretsQuery.isLoading : false),
+    isLoading:
+      configurationQuery.isLoading ||
+      (environmentId ? secretsQuery.isLoading : false),
 
     // Combined error state
     error: configurationQuery.error || secretsQuery.error,
@@ -175,4 +193,3 @@ export const useFlowVariables = (params: {
     },
   };
 };
-

@@ -1,11 +1,11 @@
-import type { NodeDefinition } from '../../../lib/nodeRegistry';
+import type { NodeDefinition } from "../../../lib/nodeRegistry";
 
 const TriggerRuleManifest: NodeDefinition = {
-  title: 'Trigger Rule',
-  icon: '🚀',
+  title: "Trigger Rule",
+  icon: "🚀",
   controlFlow: null,
   schema: {}, // Will be populated from schema.json
-  category: 'trigger'
+  category: "trigger",
 };
 
 export default TriggerRuleManifest;

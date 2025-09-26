@@ -298,8 +298,6 @@ export function WorkflowEditor() {
         {/* Variables Panel */}
         {isVariablesPanelOpen && (
           <VariablesPanel
-            configurationId="test-configuration"
-            environmentId="dev"
             onClose={() => setIsVariablesPanelOpen(false)}
             onConfigurationCreated={(configId) =>
               setCurrentConfigurationId(configId)

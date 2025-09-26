@@ -25,6 +25,30 @@ interface ConfigurationModalProps {
   onUpdateNodeConfig?: (nodeId: string, config: any) => void;
 }
 
+// Helper function to merge schema defaults with current config
+const mergeSchemaDefaults = (schema: any, currentConfig: any): any => {
+  if (!schema || !schema.input || !schema.input.properties) {
+    return currentConfig;
+  }
+
+  const merged = { ...currentConfig };
+  
+  // Ensure input object exists
+  if (!merged.input) {
+    merged.input = {};
+  }
+
+  // Apply defaults from schema
+  Object.keys(schema.input.properties).forEach(key => {
+    const property = schema.input.properties[key];
+    if (property.default !== undefined && merged.input[key] === undefined) {
+      merged.input[key] = property.default;
+    }
+  });
+
+  return merged;
+};
+
 export function ConfigurationModal({
   isOpen,
   onClose,
@@ -38,16 +62,31 @@ export function ConfigurationModal({
   const [outputViewMode, setOutputViewMode] = React.useState<"schema" | "json">(
     "schema",
   );
-  const [currentNodeConfig, setCurrentNodeConfig] = React.useState(
-    selectedNodeData?.config || {},
-  );
+  
+  // Initialize config with schema defaults merged in
+  const getInitialConfig = () => {
+    if (!selectedNodeData) return {};
+    
+    const nodeDefinition = getNodeDefinition(selectedNodeData.type);
+    const baseConfig = selectedNodeData?.config || {};
+    
+    // Merge schema defaults if available
+    if (nodeDefinition?.schema) {
+      return mergeSchemaDefaults(nodeDefinition.schema, baseConfig);
+    }
+    
+    return baseConfig;
+  };
+
+  const [currentNodeConfig, setCurrentNodeConfig] = React.useState(getInitialConfig());
 
   // TanStack Query hook for creating trigger rules
   const createTriggerMutation = useCreateTriggerRule();
 
   // Update local config when selected node changes
   React.useEffect(() => {
-    setCurrentNodeConfig(selectedNodeData?.config || {});
+    const newConfig = getInitialConfig();
+    setCurrentNodeConfig(newConfig);
   }, [selectedNodeData]);
 
   // Handle saving trigger nodes by calling the API
