@@ -6,15 +6,15 @@ the Azure Table Storage table used for tracking dispatched messages.
 """
 
 import os
-from typing import Optional
 
-from azure.data.tables.aio import TableClient
 from azure.core.credentials import AzureNamedKeyCredential
+from azure.data.tables.aio import TableClient
 from azure.identity.aio import DefaultAzureCredential
 
-
 # Environment variables for Azure Table Storage configuration
-TABLE_STORAGE_CONNECTION_STRING = os.getenv("AZURE_TABLE_STORAGE_CONNECTION_STRING")
+TABLE_STORAGE_CONNECTION_STRING = os.getenv(
+    "AZURE_TABLE_STORAGE_CONNECTION_STRING"
+) or os.getenv("AZURE_STORAGE_CONNECTION_STRING")
 TABLE_STORAGE_ACCOUNT_NAME = os.getenv("AZURE_TABLE_STORAGE_ACCOUNT_NAME")
 TABLE_STORAGE_ACCOUNT_KEY = os.getenv("AZURE_TABLE_STORAGE_ACCOUNT_KEY")
 TABLE_STORAGE_ACCOUNT_URL = os.getenv("AZURE_TABLE_STORAGE_ACCOUNT_URL")
@@ -23,7 +23,7 @@ TABLE_STORAGE_ACCOUNT_URL = os.getenv("AZURE_TABLE_STORAGE_ACCOUNT_URL")
 DISPATCHED_MESSAGES_TABLE_NAME = "dispatchedMessages"
 
 # Global client instances
-_table_client: Optional[TableClient] = None
+_table_client: TableClient | None = None
 
 
 def get_client() -> TableClient:

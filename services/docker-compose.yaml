@@ -221,6 +221,13 @@ services:
       TEMPORAL_CLUSTER_NAMESPACE: ${TEMPORAL_CLUSTER_NAMESPACE:-default}
       TEMPORAL_CLUSTER_TASK_QUEUE: local-task-queue
       AZURE_STORAGE_CONNECTION_STRING: DefaultEndpointsProtocol=http;AccountKey=Eby8vdM02xNOcqFlqUwJPLlmEtlCDXJ1OUzFT50uSRZ6IFsuFq2UVErCz4I6tq/K1SZFPTOtr/KBHBeksoGMGw==;AccountName=devstoreaccount1;BlobEndpoint=http://platform-azurite:10000/devstoreaccount1;QueueEndpoint=http://platform-azurite:10001/devstoreaccount1;TableEndpoint=http://platform-azurite:10002/devstoreaccount1
+      # [Optional] in order to use azure function app timer trigger to emulate msgraph -> event grid
+      MSGRAPH_TENANT_ID: "0e39e77c-3baf-4f4d-a6c5-312fcc53d5bd"
+      MSGRAPH_CLIENT_ID: "782edac9-3abc-4084-810b-44b6a8373b3b"
+      MSGRAPH_CLIENT_SECRET: ${MSGRAPH_CLIENT_SECRET}
+      MSGRAPH_USER_ID: "adf94d60-b8d3-4ce2-8852-f37fc0423c2c" # agentic.dev@rootsautomation.com
+      OUTLOOK_EVENT_HUB_CONNECTION_STRING: http://localhost:7071/runtime/webhooks/EventGrid?functionName=dispatch_outlook_event_grid_created,
+      OUTLOOK_EVENT_HUB_NAME": outlook-events
     depends_on:
       - temporal
       - platform-azurite-init
