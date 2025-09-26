@@ -18,15 +18,15 @@ This guide makes it easy for Windows developers to bootstrap the platform inside
 
 ```bash
 cd frontend
-pnpm dev -- --host 0.0.0.0
+pnpm dev
 ```
 
-- VS Code automatically forwards port `5173`; the `--host 0.0.0.0` flag is required so Windows machines can reach the dev server.
+- VS Code automatically forwards port `5173`, and the Vite config binds to `0.0.0.0` so Windows machines can reach the dev server without extra flags.
 - The dev server becomes available at [http://localhost:5173](http://localhost:5173).
 
 ## Troubleshooting
 
-- **Browser spins forever** – confirm the dev server was started with `--host 0.0.0.0` and that VS Code shows the forwarded port.
+- **Browser spins forever** – confirm the dev server is running and that VS Code shows the forwarded port.
 - **Terminal or UI feels frozen** – open the Command Palette and run **Developer: Reload Window**. This restarts a busy extension host without rebuilding the container.
 - **High CPU usage** – check the *Processes* panel in VS Code or run `top` inside the container. Extension processes using 90%+ CPU often settle after a window reload.
 - **Dev tools request 404s** – Chrome may request `/.well-known/appspecific/com.chrome.devtools.json` and `/favicon.ico`. Add placeholder files under `frontend/public/` if you want to silence the log noise.
@@ -38,4 +38,3 @@ pnpm dev -- --host 0.0.0.0
 - `make dev` (from the repo root) – start the full backend stack if you need API support.
 
 Refer back to the main `README.md` for deeper workflows and service-specific instructions.
-

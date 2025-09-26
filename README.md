@@ -128,7 +128,7 @@ To get started with local development, follow these steps:
 
    ```bash
    cd frontend
-   pnpm dev -- --host 0.0.0.0
+   pnpm dev
    cd ..
    ```
 
@@ -175,10 +175,10 @@ If you only need to work on the frontend and don't need the backend services, yo
     ```bash
     cd frontend
     pnpm install # skip inside the dev container; dependencies are already installed
-    pnpm dev -- --host 0.0.0.0
+    pnpm dev
     ```
 
-    The frontend will be available at [http://localhost:5173](http://localhost:5173). The `--host 0.0.0.0` flag ensures the server is reachable through VS Code/Codespaces port forwarding on Windows.
+    The frontend will be available at [http://localhost:5173](http://localhost:5173). The dev server is preconfigured to bind to `0.0.0.0`, so VS Code/Codespaces port forwarding works on Windows without extra flags.
 
     If the terminal becomes unresponsive, the quickest fix is usually **Developer: Reload Window** in VS Code.
 
