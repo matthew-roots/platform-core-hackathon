@@ -83,6 +83,7 @@ async def dispatch_outlook_message(message: Message) -> None:
                 headers={
                     "Content-Type": "application/json",
                     "aeg-event-type": "Notification",
+                    "x-functions-key": "test",
                 },
             ) as response:
                 if response.status == 202:
