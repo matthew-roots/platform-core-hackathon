@@ -233,7 +233,7 @@ services:
       MSGRAPH_CLIENT_ID: "782edac9-3abc-4084-810b-44b6a8373b3b"
       MSGRAPH_CLIENT_SECRET: ${MSGRAPH_CLIENT_SECRET}
       MSGRAPH_USER_ID: "adf94d60-b8d3-4ce2-8852-f37fc0423c2c" # agentic.dev@rootsautomation.com
-      DISPATCH_OUTLOOK_EVENT_GRID_CREATED_URL: "http://localhost:80/runtime/webhooks/EventGrid?functionName=dispatch_outlook_event_grid_created"
+      DISPATCH_OUTLOOK_EVENT_GRID_CREATED_URL: "http://localhost:80/api/dispatch_outlook_cloud_event"
     depends_on:
       - temporal
       - platform-azurite-init

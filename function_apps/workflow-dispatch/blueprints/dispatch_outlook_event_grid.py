@@ -28,8 +28,7 @@ dispatch_outlook_event_grid_bp = func.Blueprint()
 logger = logging.getLogger(__name__)
 
 
-@dispatch_outlook_event_grid_bp.http_trigger(
-    name="dispatch_outlook_cloud_event",
+@dispatch_outlook_event_grid_bp.route(
     route="dispatch_outlook_cloud_event",
     methods=["POST"],
 )
@@ -56,6 +55,7 @@ async def dispatch_outlook_cloud_event(
 
     except ValueError as e:
         logger.error(f"Malformed Outlook Cloud Event. " f"Error: {e}")
+        logger.error(f"Request content: {req.get_body().decode()}")
         return func.HttpResponse(f"Malformed Outlook Cloud Event: {e}", status_code=400)
 
     except ValidationError as e:

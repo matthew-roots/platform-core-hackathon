@@ -19,7 +19,7 @@ MSGRAPH_TENANT_ID = os.getenv("MSGRAPH_TENANT_ID")
 MSGRAPH_USER_ID = os.getenv("MSGRAPH_USER_ID")
 DISPATCH_OUTLOOK_EVENT_GRID_CREATED_URL = os.getenv(
     "DISPATCH_OUTLOOK_EVENT_GRID_CREATED_URL",
-    "http://localhost:7071/runtime/webhooks/EventGrid?functionName=dispatch_outlook_event_grid_created",
+    "http://localhost:7071/api/dispatch_outlook_cloud_event",
 )
 MSGRAPH_POLLING_SCHEDULE = os.getenv(
     "MSGRAPH_POLLING_SCHEDULE", "0 */2 * * * *"
@@ -69,27 +69,17 @@ async def dispatch_outlook_message(message: Message) -> None:
         pass  # Entity does not exist, which is expected for new messages
 
     if not existing_entity:
-        event_grid_event = create_event_grid_event(message)
-        event_grid_event_json = {
-            "id": event_grid_event.id,
-            "topic": event_grid_event.topic,
-            "data": event_grid_event.get_json(),
-            "subject": event_grid_event.subject,
-            "eventType": event_grid_event.event_type,
-            "eventTime": event_grid_event.event_time.isoformat(),
-            "dataVersion": event_grid_event.data_version,
-        }
+        cloud_event = create_cloud_event(message)
         async with aiohttp.ClientSession() as session:
             async with session.post(
                 url=DISPATCH_OUTLOOK_EVENT_GRID_CREATED_URL,
-                json=event_grid_event_json,
+                json=cloud_event,
                 headers={
                     "Content-Type": "application/json",
-                    "aeg-event-type": "Notification",
                     "x-functions-key": "test",
                 },
             ) as response:
-                if response.status == 202:
+                if response.status == 200:
                     logger.info(
                         f"Successfully dispatched message ID: {message.id} to Event Grid."
                     )
@@ -108,34 +98,33 @@ async def dispatch_outlook_message(message: Message) -> None:
         logger.info(f"Dispatched and logged message ID: {message.id} to table storage.")
 
 
-def create_event_grid_event(message: Message) -> func.EventGridEvent:
+def create_cloud_event(message: Message) -> dict:
     """
-    Create an EventGridEvent from a Microsoft Graph Message.
+    Create a CloudEvent from a Microsoft Graph Message.
 
     Args:
         message: Microsoft Graph Message object
 
     Returns:
-        func.EventGridEvent: Properly formatted EventGrid event
+        dict: Properly formatted CloudEvent for Microsoft Graph message
     """
-
     # Create the event ID
     event_id = str(uuid4())
+
+    # Create the source (should be the Microsoft Graph resource)
+    source = f"https://graph.microsoft.com/v1.0/users/{MSGRAPH_USER_ID}/messages/{message.id}"
 
     # Create the subject (Users/{user-id}/Messages/{message-id})
     subject = f"Users/{MSGRAPH_USER_ID}/Messages/{message.id}"
 
-    # Create the topic (organizations/{tenant-id}/applications/{app-id})
-    topic = f"/organizations/{MSGRAPH_TENANT_ID}/applications/msgraph-poller"
-
     # Get current time for event time
-    event_time = datetime.now(tz=UTC)
+    event_time = datetime.now(tz=UTC).isoformat()
 
-    # Create the data payload matching the expected GraphMessageData structure
+    # Create the data payload matching Microsoft Graph notification structure
     event_data = {
         "@odata.type": "#Microsoft.OutlookServices.Notification",
         "Id": message.id,
-        "SubscriptionExpirationDateTime": datetime.now(tz=UTC).isoformat(),
+        "SubscriptionExpirationDateTime": event_time,
         "ChangeType": "created",
         "subscriptionId": "msgraph-poller-subscription",
         "resource": subject,
@@ -180,18 +169,18 @@ def create_event_grid_event(message: Message) -> func.EventGridEvent:
         },
     }
 
-    # Create the EventGridEvent
-    event_grid_event = func.EventGridEvent(
+    # Create the CloudEvent with Microsoft Graph event type
+    cloud_event = dict(
         id=event_id,
-        topic=topic,
+        source=source,
+        type="Microsoft.Graph.MessageCreated",
         data=event_data,
         subject=subject,
-        event_type="Microsoft.Graph.MessageCreated",
-        event_time=event_time,
-        data_version="1.0",
+        time=event_time,
+        datacontenttype="application/json",
     )
 
     logger.info(
-        f"Created EventGrid event for message ID: {message.id}, Subject: {message.subject}"
+        f"Created CloudEvent for message ID: {message.id}, Subject: {message.subject}"
     )
-    return event_grid_event
+    return cloud_event
