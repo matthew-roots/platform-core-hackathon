@@ -53,9 +53,7 @@ export default function App() {
   return (
     <QueryClientProvider client={queryClient}>
       <ThemeProvider>
-        <FeatureFlagProvider>
-          <Outlet />
-        </FeatureFlagProvider>
+        <Outlet />
       </ThemeProvider>
       <ReactQueryDevtools initialIsOpen={false} />
     </QueryClientProvider>
