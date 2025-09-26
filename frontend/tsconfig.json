@@ -29,6 +29,9 @@
       "~backend/routes/variable.routes": [
         "../services/secret/routes/variable.routes.ts"
       ],
+      "~backend/controllers/item-documents.controller": [
+        "../services/work-item/infrastructure/controllers/item-documents.controller.ts"
+      ],
       "~backend/controllers/item.controller": [
         "../services/work-item/infrastructure/controllers/item.controller.ts"
       ],
