@@ -128,9 +128,13 @@ To get started with local development, follow these steps:
 
    ```bash
    cd frontend
-   make dev
+   pnpm dev
    cd ..
    ```
+
+   > The dev container build runs `pnpm install` for you; rerun it only after dependency changes.
+
+   > If the VS Code window or terminal feels sluggish, use **Developer: Reload Window** or restart the dev container to clear a busy extension host.
 
 8. **Lint code:**
 
@@ -149,6 +153,38 @@ To get started with local development, follow these steps:
    ```
 
 10. **Explore the services:**
+
+    - Temporal UI: [http://localhost:8233](http://localhost:8233)
+    - Temporal Server: [http://localhost:7233](http://localhost:7233)
+    - PostgreSQL (Temporal): [http://localhost:5432](http://localhost:5432)
+    - Azurite Blob: [http://localhost:10000](http://localhost:10000)
+    - Azurite Queue: [http://localhost:10001](http://localhost:10001)
+    - Azurite Table: [http://localhost:10002](http://localhost:10002)
+    - Encore Dashboard: [http://localhost:9400](http://localhost:9400) (when running)
+    - Prisma Studio: [http://localhost:5555](http://localhost:5555) (when running)
+    - Frontend Dev Server: [http://localhost:5173](http://localhost:5173) (when running)
+
+### Frontend-Only Development
+
+If you only need to work on the frontend and don't need the backend services, you can use this simplified setup:
+
+1. **Follow steps 1-4 above** to set up the dev container.
+
+2. **Start just the frontend:**
+
+    ```bash
+    cd frontend
+    pnpm install # skip inside the dev container; dependencies are already installed
+    pnpm dev
+    ```
+
+    The frontend will be available at [http://localhost:5173](http://localhost:5173). The dev server is preconfigured to bind to `0.0.0.0`, so VS Code/Codespaces port forwarding works on Windows without extra flags.
+
+    If the terminal becomes unresponsive, the quickest fix is usually **Developer: Reload Window** in VS Code.
+
+    **Note:** Without the backend services running, some features may not work, but you can develop and test UI components, routing, and styling.
+
+3. **Explore the services:**
 
     - Temporal UI: [http://localhost:8233](http://localhost:8233)
     - Temporal Server: [http://localhost:7233](http://localhost:7233)
