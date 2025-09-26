@@ -214,13 +214,26 @@ services:
       replicas: 1
     ports:
       - 9080:80
+    volumes:
+      # Used by msgraph_poller function app to store azure function secrets.
+      # Required when using timer trigger to send event grid events via webhook
+      # on host.docker.internal
+      - ./test-workflow-dispatch-host.json:/azure-functions-host/Secrets/host.json:ro
     environment:
       AzureWebJobsStorage: DefaultEndpointsProtocol=http;AccountKey=Eby8vdM02xNOcqFlqUwJPLlmEtlCDXJ1OUzFT50uSRZ6IFsuFq2UVErCz4I6tq/K1SZFPTOtr/KBHBeksoGMGw==;AccountName=devstoreaccount1;BlobEndpoint=http://platform-azurite:10000/devstoreaccount1;QueueEndpoint=http://platform-azurite:10001/devstoreaccount1;TableEndpoint=http://platform-azurite:10002/devstoreaccount1
+      AzureWebJobsSecretStorageType: files
       ENCORE_API_BASE_URL: http://host.docker.internal:4000/
       TEMPORAL_CLUSTER_URL: temporal:7233
       TEMPORAL_CLUSTER_NAMESPACE: ${TEMPORAL_CLUSTER_NAMESPACE:-default}
       TEMPORAL_CLUSTER_TASK_QUEUE: local-task-queue
+      TEMPORAL_CLUSTER_API_KEY: ${TEMPORAL_CLUSTER_API_KEY:-unused}
       AZURE_STORAGE_CONNECTION_STRING: DefaultEndpointsProtocol=http;AccountKey=Eby8vdM02xNOcqFlqUwJPLlmEtlCDXJ1OUzFT50uSRZ6IFsuFq2UVErCz4I6tq/K1SZFPTOtr/KBHBeksoGMGw==;AccountName=devstoreaccount1;BlobEndpoint=http://platform-azurite:10000/devstoreaccount1;QueueEndpoint=http://platform-azurite:10001/devstoreaccount1;TableEndpoint=http://platform-azurite:10002/devstoreaccount1
+      # [Optional] in order to use azure function app timer trigger to emulate msgraph -> event grid
+      MSGRAPH_TENANT_ID: "0e39e77c-3baf-4f4d-a6c5-312fcc53d5bd"
+      MSGRAPH_CLIENT_ID: "782edac9-3abc-4084-810b-44b6a8373b3b"
+      MSGRAPH_CLIENT_SECRET: ${MSGRAPH_CLIENT_SECRET}
+      MSGRAPH_USER_ID: "adf94d60-b8d3-4ce2-8852-f37fc0423c2c" # agentic.dev@rootsautomation.com
+      DISPATCH_OUTLOOK_EVENT_GRID_CREATED_URL: "http://localhost:80/api/dispatch_outlook_cloud_event"
     depends_on:
       - temporal
       - platform-azurite-init

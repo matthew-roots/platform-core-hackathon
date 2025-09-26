@@ -14,6 +14,16 @@
       "envFile": "${workspaceFolder}/.env"
     },
     {
+      "name": "Python Debugger: Workflow Dispatch Function App",
+      "type": "debugpy",
+      "request": "attach",
+      "preLaunchTask": "Run Workflow Dispatch Function App",
+      "justMyCode": false,
+      "connect": {
+        "port": 9091
+      }
+    },
+    {
       "name": "Temporal: Debug Worker",
       "type": "debugpy",
       "request": "launch",

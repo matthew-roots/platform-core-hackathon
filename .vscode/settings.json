@@ -50,5 +50,13 @@
     "statusBarItem.hoverBackground": "#8b37ff",
     "statusBarItem.remoteBackground": "#321660",
     "statusBarItem.remoteForeground": "#e7e7e7"
-  }
+  },
+  "azureFunctions.deploySubpath": "function_apps/workflow-dispatch",
+  "azureFunctions.scmDoBuildDuringDeployment": true,
+  "azureFunctions.pythonVenv": ".venv",
+  "azureFunctions.projectLanguage": "Python",
+  "azureFunctions.projectRuntime": "~4",
+  "debug.internalConsoleOptions": "neverOpen",
+  "azureFunctions.projectLanguageModel": 2,
+  "azureFunctions.projectSubpath": "function_apps/workflow-dispatch"
 }

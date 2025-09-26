@@ -5,10 +5,12 @@ description = "Roots Platform Workflow Dispatcher"
 readme = "README.md"
 requires-python = ">=3.12,<3.13"
 dependencies = [
+    "azure-data-tables>=12.7.0",
     "azure-eventgrid>=4.22.0",
     "azure-eventhub>=5.15.0",
     "azure-functions>=1.23.0",
     "azure-identity>=1.25.0",
+    "msgraph-sdk>=1.45.0",
     "pydantic>=2.11.9",
     "temporalio>=1.17.0",
 ]
