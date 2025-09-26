@@ -10,6 +10,7 @@ from datetime import UTC, datetime
 from uuid import uuid4
 
 import azure.functions as func
+from azure.core.messaging import CloudEvent
 from pydantic import ValidationError
 from temporalio.client import WorkflowHandle
 
@@ -25,6 +26,45 @@ from .dto.agent import (
 dispatch_outlook_event_grid_bp = func.Blueprint()
 
 logger = logging.getLogger(__name__)
+
+
+@dispatch_outlook_event_grid_bp.http_trigger(
+    name="dispatch_outlook_cloud_event",
+    route="dispatch_outlook_cloud_event",
+    methods=["POST"],
+)
+async def dispatch_outlook_cloud_event(
+    req: func.HttpRequest, context: func.Context
+) -> func.HttpResponse:
+    """
+    HTTP trigger to receive Microsoft Outlook events via Cloud Events.
+
+    This function receives Graph message events (emails) in Cloud Events format
+    and dispatches them to the appropriate workflow via Temporal.
+
+    Args:
+        req: The HTTP request containing the Cloud Event
+        context: Azure Function execution context
+
+    Returns:
+        HTTP response indicating success or failure
+    """
+    try:
+        event = CloudEvent.from_dict(req.get_json())
+        await _process_outlook_cloud_event(event, context)
+        return func.HttpResponse("Event processed successfully.", status_code=200)
+
+    except ValueError as e:
+        logger.error(f"Malformed Outlook Cloud Event. " f"Error: {e}")
+        return func.HttpResponse(f"Malformed Outlook Cloud Event: {e}", status_code=400)
+
+    except ValidationError as e:
+        logger.error(f"Validation error processing Outlook Cloud Event. " f"Error: {e}")
+        return func.HttpResponse(f"Validation error: {e}", status_code=400)
+
+    except Exception as e:
+        logger.error(f"Unexpected error processing Outlook Cloud Event. " f"Error: {e}")
+        return func.HttpResponse(f"Internal server error: {e}", status_code=500)
 
 
 @dispatch_outlook_event_grid_bp.event_grid_trigger(
@@ -213,3 +253,30 @@ async def _process_outlook_event_grid_event(
             f"Error: {e}"
         )
         raise
+
+
+async def _process_outlook_cloud_event(
+    event: CloudEvent, context: func.Context
+) -> None:
+    """
+    Process Microsoft Outlook events received as Cloud Events.
+
+    This function receives Graph message events (emails) in Cloud Events format
+    and dispatches them to the appropriate workflow via Temporal.
+
+    Args:
+        event: The Cloud Event containing Graph message data
+        context: Azure Function execution context
+    """
+    # Convert Cloud Event to EventGridEvent format for reuse of existing logic
+    event_grid_event = func.EventGridEvent(
+        id=event.id,
+        topic=event.source or "",
+        subject=event.subject or "",
+        event_type=event.type,
+        event_time=event.time or datetime.now(tz=UTC),
+        data=event.data,
+        data_version="1.0",
+    )
+
+    await _process_outlook_event_grid_event(event_grid_event, context)
