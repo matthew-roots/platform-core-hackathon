@@ -20,7 +20,7 @@ import type { ProcessRequestDto } from "../dto";
 export async function* processStreamingRequest(
   sessionId: string,
   userId: string,
-  tenantId: string,
+  organizationId: string,
   request: ProcessRequestDto,
   currentState: ConversationState,
   config: RunnableConfig
@@ -47,7 +47,7 @@ export async function* processStreamingRequest(
   yield* processStreamingRequestWithChunks(
     sessionId,
     userId,
-    tenantId,
+    organizationId,
     request,
     currentState,
     config
@@ -60,7 +60,7 @@ export async function* processStreamingRequest(
 export async function* processStreamingRequestWithChunks(
   sessionId: string,
   userId: string,
-  tenantId: string,
+  organizationId: string,
   request: ProcessRequestDto,
   currentState: ConversationState,
   config: RunnableConfig
@@ -91,7 +91,7 @@ export async function* processStreamingRequestWithChunks(
     log.info("🚀 Processing streaming with workflow chunks", {
       sessionId,
       userId,
-      tenantId,
+      organizationId,
       messageLength: request.message.length,
       conversationStep: request.conversation_step,
     });
@@ -103,12 +103,12 @@ export async function* processStreamingRequestWithChunks(
 
     // Check if this is a refinement request
     const { detectRefinementIntent } = await import('./conversation-graph');
-    const isRefinementMode = request.conversation_step === 'refinement' || 
-                           detectRefinementIntent(request.message, currentState);
-    
+    const isRefinementMode = request.conversation_step === 'refinement' ||
+      detectRefinementIntent(request.message, currentState);
+
     // Extract currentWorkflow from context if provided
     const currentWorkflow = request.context?.currentWorkflow;
-    
+
     if (isRefinementMode) {
       log.info("🔄 Refinement mode detected", {
         sessionId,
@@ -129,14 +129,14 @@ export async function* processStreamingRequestWithChunks(
         specification: currentWorkflow,
         refinementNotes: "User-provided workflow for refinement"
       };
-      
+
       currentState.workflowDrafts = [
         ...(currentState.workflowDrafts || []),
         newDraft
       ];
       currentState.workflowSpec = currentWorkflow;
       currentState.currentWorkflowVersion = newDraft.version;
-      
+
       log.info("📝 Updated state with user-provided workflow", {
         sessionId,
         version: newDraft.version,
@@ -168,7 +168,7 @@ export async function* processStreamingRequestWithChunks(
     // First, analyze intent without streaming
     const intentConfig = { ...config, recursionLimit: 5 };
     const intentResult = await analyzeIntentNode(updatedState, intentConfig);
-    
+
     // Create state after intent analysis with null/undefined safety
     const stateAfterIntent: ConversationState = {
       ...updatedState,
@@ -177,13 +177,13 @@ export async function* processStreamingRequestWithChunks(
     };
 
     // Check if this is a workflow request
-    const isWorkflowRequest = stateAfterIntent.intent?.includes('workflow') || 
-                             request.message.toLowerCase().includes('workflow') ||
-                             request.message.toLowerCase().includes('create') ||
-                             request.message.toLowerCase().includes('build') ||
-                             request.message.toLowerCase().includes('process') ||
-                             request.message.toLowerCase().includes('automate');
-    
+    const isWorkflowRequest = stateAfterIntent.intent?.includes('workflow') ||
+      request.message.toLowerCase().includes('workflow') ||
+      request.message.toLowerCase().includes('create') ||
+      request.message.toLowerCase().includes('build') ||
+      request.message.toLowerCase().includes('process') ||
+      request.message.toLowerCase().includes('automate');
+
     log.info("🌊 Intent analyzed, starting streaming with workflow chunks", {
       sessionId,
       intent: stateAfterIntent.intent,
@@ -198,28 +198,28 @@ export async function* processStreamingRequestWithChunks(
       const enhancedIterator = processEnhancedStreamingRequest(
         sessionId,
         userId,
-        tenantId,
+        organizationId,
         request,
         stateAfterIntent,
         config
       );
-      
+
       let workflowChunksSent = 0;
       let textComplete = false;
       let workflowComplete = false;
       let lastContent = '';
       let lastWorkflowSpec: any = null;
       let lastEnhancedChunk: any = null;
-      
+
       // Process enhanced stream chunks
       for await (const enhancedChunk of enhancedIterator) {
         // Track the last enhanced chunk for final processing
         lastEnhancedChunk = enhancedChunk;
-        
+
         // Convert enhanced chunk format to expected output format
         if (enhancedChunk.type === 'workflow_chunk' && enhancedChunk.workflowChunk) {
           workflowChunksSent++;
-          
+
           log.info("🎯 Forwarding workflow chunk from enhanced stream", {
             sessionId,
             phase: enhancedChunk.workflowChunk.phase,
@@ -227,13 +227,13 @@ export async function* processStreamingRequestWithChunks(
             component: enhancedChunk.workflowChunk.component,
             chunkNumber: workflowChunksSent
           });
-          
+
           // Track workflow completion
           if (enhancedChunk.workflowChunk.phase === 'complete') {
             workflowComplete = true;
             lastWorkflowSpec = enhancedChunk.workflowChunk.partialSpec || enhancedChunk.workflowSpec;
           }
-          
+
           // Yield workflow chunk
           hasStreamedContent = true;
           yield {
@@ -252,7 +252,7 @@ export async function* processStreamingRequestWithChunks(
           if (enhancedChunk.content) {
             lastContent = enhancedChunk.content;
           }
-          
+
           // Update final state
           if (enhancedChunk.state) {
             finalState = {
@@ -260,12 +260,12 @@ export async function* processStreamingRequestWithChunks(
               ...enhancedChunk.state,
             };
           }
-          
+
           // Track text completion
           if (enhancedChunk.finished) {
             textComplete = true;
           }
-          
+
           // Yield text chunk
           hasStreamedContent = true;
           yield {
@@ -286,7 +286,7 @@ export async function* processStreamingRequestWithChunks(
             state: stateAfterIntent,
           };
         }
-        
+
         // Check if both streams are complete
         if (textComplete && (workflowComplete || workflowChunksSent >= 15)) {
           log.info("✅ Both streams complete, sending final chunk", {
@@ -295,7 +295,7 @@ export async function* processStreamingRequestWithChunks(
             workflowComplete,
             totalWorkflowChunks: workflowChunksSent
           });
-          
+
           // Send final chunk
           yield {
             delta: '',
@@ -320,7 +320,7 @@ export async function* processStreamingRequestWithChunks(
     } else {
       // For non-workflow requests, use regular streaming
       const streamingIterator = generateStreamingResponseNode(stateAfterIntent, config);
-      
+
       for await (const chunk of streamingIterator) {
         hasStreamedContent = true;
         // Update final state with each chunk
@@ -328,7 +328,7 @@ export async function* processStreamingRequestWithChunks(
           ...stateAfterIntent,
           ...chunk.state,
         } : stateAfterIntent;
-        
+
         // Yield chunk in the expected format
         yield {
           delta: chunk.delta,
@@ -347,13 +347,13 @@ export async function* processStreamingRequestWithChunks(
           finishReason: chunk.finished ? "stop" : undefined,
           state: finalState,
         };
-        
+
         if (chunk.finished) {
           break;
         }
       }
     }
-    
+
     log.info("✅ Streaming with chunks completed successfully", {
       sessionId,
       hasStreamedContent,
@@ -390,7 +390,7 @@ export async function* processStreamingRequestWithChunks(
 export async function* processStreamingRequestClean(
   sessionId: string,
   userId: string,
-  tenantId: string,
+  organizationId: string,
   request: ProcessRequestDto,
   currentState: ConversationState,
   config: RunnableConfig
@@ -416,7 +416,7 @@ export async function* processStreamingRequestClean(
     log.info("🚀 Processing streaming conversation request", {
       sessionId,
       userId,
-      tenantId,
+      organizationId,
       messageLength: request.message.length,
     });
 
@@ -443,7 +443,7 @@ export async function* processStreamingRequestClean(
     // First, analyze intent without streaming
     const intentConfig = { ...config, recursionLimit: 5 };
     const intentResult = await analyzeIntentNode(updatedState, intentConfig);
-    
+
     // Create state after intent analysis with null/undefined safety
     const stateAfterIntent: ConversationState = {
       ...updatedState,
@@ -459,14 +459,14 @@ export async function* processStreamingRequestClean(
 
     // Now stream the response using the new streaming node
     const streamingIterator = generateStreamingResponseNode(stateAfterIntent, config);
-    
+
     let hasStreamedContent = false;
     let finalState: ConversationState | null = null;
 
     // Stream tokens directly from the OpenAI streaming node
     for await (const chunk of streamingIterator) {
       hasStreamedContent = true;
-      
+
       // Update final state with each chunk - add null/undefined safety
       if (chunk.state && typeof chunk.state === 'object') {
         finalState = {
@@ -498,7 +498,7 @@ export async function* processStreamingRequestClean(
         break;
       }
     }
-    
+
     log.info("✅ Token-level streaming completed successfully", {
       sessionId,
       hasStreamedContent,

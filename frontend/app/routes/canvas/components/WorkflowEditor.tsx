@@ -193,7 +193,7 @@ export function WorkflowEditor() {
     : null;
 
   return (
-    <div className="h-screen flex relative">
+    <div className="h-full flex relative">
       {/* Steps Library Sidebar */}
       <StepsLibrary
         onAddNode={handleAddNode}

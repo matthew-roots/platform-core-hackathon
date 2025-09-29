@@ -31,8 +31,8 @@ const ConversationStateAnnotation = Annotation.Root({
   // Core state information
   sessionId: Annotation<string>,
   userId: Annotation<string>,
-  tenantId: Annotation<string>,
-  
+  organizationId: Annotation<string>,
+
   // Conversation flow - messages should use a reducer to concatenate
   messages: Annotation<BaseMessage[]>({
     reducer: (left: BaseMessage[], right: BaseMessage | BaseMessage[]) => {
@@ -43,11 +43,11 @@ const ConversationStateAnnotation = Annotation.Root({
     },
     default: () => [],
   }),
-  
+
   currentStep: Annotation<string>,
   intent: Annotation<string | undefined>,
   confidence: Annotation<number>,
-  
+
   // Context and entities
   entities: Annotation<Record<string, any>>,
   requirements: Annotation<Record<string, any>>,
@@ -62,7 +62,7 @@ const ConversationStateAnnotation = Annotation.Root({
   }> | undefined>,
   currentWorkflowVersion: Annotation<number | undefined>,
   recommendations: Annotation<Array<Record<string, any>> | undefined>,
-  
+
   // Metadata
   progress: Annotation<{
     completionPercentage: number;
@@ -70,16 +70,16 @@ const ConversationStateAnnotation = Annotation.Root({
     remainingTasks: number;
   }>,
   metadata: Annotation<Record<string, any>>,
-  
+
   // Error handling
   errorCount: Annotation<number>,
   retryCount: Annotation<number>,
-  
+
   // Final response
   finalResponse: Annotation<string | undefined>,
   action: Annotation<string | undefined>,
   readyToDeploy: Annotation<boolean>,
-  
+
   // Streaming state
   streaming: Annotation<boolean>,
   streamComplete: Annotation<boolean>,
@@ -99,7 +99,7 @@ export class ConversationWorkflow {
     this.checkpointer = hybridCheckpointer;
     this.graph = this.buildGraph();
     this.compiled = this.graph.compile({ checkpointer: this.checkpointer });
-    
+
     log.info("ConversationWorkflow initialized with persistent checkpointer", {
       stats: this.checkpointer.getStats()
     });
@@ -204,7 +204,7 @@ export class ConversationWorkflow {
     // Check multiple ways to exit the loop
     const messageCount = state.messages.length;
     const requirementCount = Object.keys(state.requirements).length;
-    
+
     // Force exit after any reasonable attempt
     if (messageCount >= 2 || requirementCount >= 3) {
       log.info("🔄 Requirements gathering timeout - moving to response generation", {
@@ -241,7 +241,7 @@ export class ConversationWorkflow {
   async processRequest(
     sessionId: string,
     userId: string,
-    tenantId: string,
+    organizationId: string,
     request: ProcessRequestDto
   ): Promise<{
     response: string;
@@ -259,25 +259,25 @@ export class ConversationWorkflow {
       log.info("🚀 Processing conversation request", {
         sessionId,
         userId,
-        tenantId,
+        organizationId,
         messageLength: request.message.length
       });
 
       // Create thread configuration with recursion limit
       const config: RunnableConfig = {
-        configurable: { 
+        configurable: {
           thread_id: sessionId,
           user_id: userId,
-          tenant_id: tenantId,
+          organization_id: organizationId,
         },
         recursionLimit: 10, // Prevent infinite loops
       };
 
       // Get current state or create initial state
       const checkpoints = await this.compiled.getStateHistory(config);
-      const currentState = checkpoints.length > 0 ? 
-        checkpoints[0].values : 
-        createInitialState(sessionId, userId, tenantId, request);
+      const currentState = checkpoints.length > 0 ?
+        checkpoints[0].values :
+        createInitialState(sessionId, userId, organizationId, request);
 
       // Add user message to state
       const updatedState: ConversationState = {
@@ -341,7 +341,7 @@ export class ConversationWorkflow {
   async *processStreamingRequest(
     sessionId: string,
     userId: string,
-    tenantId: string,
+    organizationId: string,
     request: ProcessRequestDto
   ): AsyncIterableIterator<{
     delta: string;
@@ -365,7 +365,7 @@ export class ConversationWorkflow {
       log.info("🚀 Processing streaming conversation request", {
         sessionId,
         userId,
-        tenantId,
+        organizationId,
         messageLength: request.message.length,
         conversationStep: request.conversation_step,
       });
@@ -373,23 +373,23 @@ export class ConversationWorkflow {
       // Get current state or create initial state
       let currentState: ConversationState;
       let isRefinementMode = false;
-      
+
       try {
         const checkpoint = await this.checkpointer.getTuple({
-          configurable: { 
+          configurable: {
             thread_id: sessionId,
           },
         });
-        
+
         if (checkpoint && checkpoint[0]?.channel_values) {
           currentState = checkpoint[0].channel_values as ConversationState;
-          
+
           // Check if this is a refinement request
           // Import detectRefinementIntent function from conversation-graph
           const { detectRefinementIntent } = await import('./conversation-graph');
-          isRefinementMode = request.conversation_step === 'refinement' || 
-                           detectRefinementIntent(request.message, currentState);
-          
+          isRefinementMode = request.conversation_step === 'refinement' ||
+            detectRefinementIntent(request.message, currentState);
+
           log.info("📚 Retrieved existing conversation state", {
             sessionId,
             workflowDraftsCount: currentState.workflowDrafts?.length || 0,
@@ -398,29 +398,29 @@ export class ConversationWorkflow {
             conversationStep: request.conversation_step
           });
         } else {
-          currentState = createInitialState(sessionId, userId, tenantId, request);
+          currentState = createInitialState(sessionId, userId, organizationId, request);
           log.info("🆕 Created new conversation state", { sessionId });
         }
       } catch (error) {
         log.error("Failed to retrieve state, creating new", { sessionId, error });
-        currentState = createInitialState(sessionId, userId, tenantId, request);
+        currentState = createInitialState(sessionId, userId, organizationId, request);
       }
 
       // Configure the request
-      const config = { 
-        configurable: { 
+      const config = {
+        configurable: {
           thread_id: sessionId,
           user_id: userId,
-          tenant_id: tenantId,
+          organization_id: organizationId,
         },
-        recursionLimit: 5 
+        recursionLimit: 5
       };
 
       // Use enhanced streaming from conversation-workflow-streaming.ts
       const enhancedIterator = processEnhancedStreamingRequest(
         sessionId,
         userId,
-        tenantId,
+        organizationId,
         request,
         currentState,
         config
@@ -432,7 +432,7 @@ export class ConversationWorkflow {
       // Stream chunks from enhanced streaming
       for await (const chunk of enhancedIterator) {
         hasStreamedContent = true;
-        
+
         // Update final state if provided
         if (chunk.state) {
           finalState = chunk.state;
@@ -458,7 +458,7 @@ export class ConversationWorkflow {
           break;
         }
       }
-      
+
       // Save final state to checkpointer after streaming completes
       if (finalState && hasStreamedContent) {
         try {
@@ -468,20 +468,20 @@ export class ConversationWorkflow {
             channel_versions: {},
             versions_seen: {},
           };
-          
+
           const metadata = {
             source: "streaming",
             thread_id: sessionId,
             timestamp: new Date().toISOString(),
             workflowDrafts: finalState.workflowDrafts?.length || 0,
           };
-          
+
           await this.checkpointer.put(
             { configurable: { thread_id: sessionId } },
             checkpoint,
             metadata
           );
-          
+
           log.info("💾 Saved conversation state to checkpointer", {
             sessionId,
             workflowDraftsCount: finalState.workflowDrafts?.length || 0,
@@ -494,7 +494,7 @@ export class ConversationWorkflow {
           });
         }
       }
-      
+
       log.info("✅ Enhanced streaming completed successfully", {
         sessionId,
         hasStreamedContent,
@@ -528,18 +528,18 @@ export class ConversationWorkflow {
   /**
    * Get conversation state for a session
    */
-  async getConversationState(sessionId: string, userId: string, tenantId: string): Promise<ConversationState | null> {
+  async getConversationState(sessionId: string, userId: string, organizationId: string): Promise<ConversationState | null> {
     try {
       const config: RunnableConfig = {
-        configurable: { 
+        configurable: {
           thread_id: sessionId,
           user_id: userId,
-          tenant_id: tenantId,
+          organization_id: organizationId,
         },
       };
 
       const checkpoints = await this.compiled.getStateHistory(config);
-      
+
       if (checkpoints.length > 0) {
         return checkpoints[0].values;
       }
@@ -557,21 +557,21 @@ export class ConversationWorkflow {
   /**
    * Reset conversation state for a session
    */
-  async resetConversationState(sessionId: string, userId: string, tenantId: string): Promise<void> {
+  async resetConversationState(sessionId: string, userId: string, organizationId: string): Promise<void> {
     try {
       const config: RunnableConfig = {
-        configurable: { 
+        configurable: {
           thread_id: sessionId,
           user_id: userId,
-          tenant_id: tenantId,
+          organization_id: organizationId,
         },
       };
 
       // Clear the checkpoint for this thread
       // Note: In a production system, you might want to keep the checkpoint but mark it as reset
-      await this.checkpointer.put(config, 
+      await this.checkpointer.put(config,
         { configurable: { thread_id: sessionId }, metadata: {} },
-        createInitialState(sessionId, userId, tenantId)
+        createInitialState(sessionId, userId, organizationId)
       );
 
       log.info("Conversation state reset", { sessionId });
