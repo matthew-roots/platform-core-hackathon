@@ -1,16 +1,45 @@
 {
-  "extends": "../tsconfig.frontend.json",
+  "extends": "../tsconfig.json",
   "include": [
     "**/*",
     "**/.server/**/*",
     "**/.client/**/*",
     ".react-router/types/**/*"
   ],
+  "references": [
+    { "path": "../services" }
+    // { "path": "../types" },
+    // { "path": "../libraries" }
+  ],
   "compilerOptions": {
     "baseUrl": ".",
+    "lib": ["esnext", "dom", "dom.iterable"],
+    "jsx": "react-jsx",
+
+    /* Module Resolution Options */
+    "esModuleInterop": true,
+    "resolveJsonModule": true,
+
     "paths": {
       "@/*": ["./app/*"],
-      "@frontend/app-shell": ["./app/app-shell"]
+      "@frontend/app-shell": ["./app/app-shell"],
+      "~backend/routes/environment.routes": [
+        "../services/secret/routes/environment.routes.ts"
+      ],
+      "~backend/routes/variable.routes": [
+        "../services/secret/routes/variable.routes.ts"
+      ],
+      "~backend/controllers/item-documents.controller": [
+        "../services/work-item/infrastructure/controllers/item-documents.controller.ts"
+      ],
+      "~backend/controllers/item.controller": [
+        "../services/work-item/infrastructure/controllers/item.controller.ts"
+      ],
+      "~backend/controllers/tag.controller": [
+        "../services/work-item/infrastructure/controllers/tag.controller.ts"
+      ],
+      "~backend/*": ["../services/*"],
+      "~encore/*": ["../services/encore.gen/*"]
     }
   }
 }

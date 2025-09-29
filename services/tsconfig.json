@@ -2,6 +2,9 @@
   "extends": "../tsconfig.json",
   "compilerOptions": {
     "baseUrl": ".",
+    "composite": true,
+    "declaration": true, // <-- Generates .d.ts files for type checking
+    "declarationMap": true, // <-- Improves "Go to Definition" in editors
     "paths": {
       "~encore/*": ["./encore.gen/*"],
       "!tests/*": ["../tests/*"],
