@@ -560,6 +560,7 @@ class EncoreActivities:
         result = await self.encore_request(
             method=HTTPMethod.GET,
             endpoint=f"/flow/{flow_id}",
+            api_key=self.api_key,
         )
         return result.get("data", {})
 
