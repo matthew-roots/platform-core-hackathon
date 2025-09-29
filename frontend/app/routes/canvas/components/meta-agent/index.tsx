@@ -20,8 +20,9 @@ import clsx from "clsx";
 const DEFAULT_CONFIG = {
   // Don't specify apiUrl - let it use the current host for proxy to work
   tenantId: "00000000-ad77-4eeb-83c9-c76a06be1187",
+  organizationId: "00000000-4497-4b69-b09f-2ac2d956dd37",
   userId: "00000000-0000-4000-8000-000000000000",
-  apiKey: "6hbg1KrvgzQUPqrKbB23u3U_wEk6bM0kKkewJ85qseg",
+  apiKey: "oZWvIVXcu-VeACKk73HAtnHlCTwj1V8355ss7jM_omo",
 };
 
 interface ErrorBoundaryState {

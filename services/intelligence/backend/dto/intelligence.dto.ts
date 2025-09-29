@@ -49,7 +49,7 @@ export interface RecommendationRequestDto {
   requirements: Record<string, any>;
   similar_workflows: Array<Record<string, any>>;
   user_context: Record<string, any>;
-  tenant_id: string;
+  organization_id: string;
 }
 
 export interface SynthesisRequestDto {
@@ -158,7 +158,7 @@ export interface ProcessStreamResponseDto {
   metadata: {
     startTime: number;
     userId: string;
-    tenantId: string;
+    organizationId: string;
   };
 }
 
@@ -267,7 +267,7 @@ export interface ErrorResponseDto {
 
 export interface SessionState {
   session_id: string;
-  tenant_id: string;
+  organization_id: string;
   user_id: string;
   created_at: string;
   last_activity: string;

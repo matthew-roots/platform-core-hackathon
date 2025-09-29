@@ -104,7 +104,7 @@ export class IntelligenceService implements IIntelligenceService {
 
       log.info('Processing intelligence request', {
         sessionId: request.session_id,
-        tenantId: request.tenant_id,
+        tenantId: request.organization_id,
         userId: request.user_id,
         conversationStep: request.conversation_step,
         messageLength: request.message.length,
@@ -115,7 +115,7 @@ export class IntelligenceService implements IIntelligenceService {
       if (!session) {
         await this.sessionService.createSession(
           request.session_id,
-          request.tenant_id,
+          request.organization_id,
           request.user_id,
           request.context
         );
@@ -128,7 +128,7 @@ export class IntelligenceService implements IIntelligenceService {
       const context = await this.contextManager.getContext(
         request.session_id,
         request.user_id,
-        request.tenant_id
+        request.organization_id
       );
 
       // Add user message to context
@@ -147,7 +147,7 @@ export class IntelligenceService implements IIntelligenceService {
       const response = await this.langGraphStateManager.processRequest(
         request.session_id,
         request.user_id,
-        request.tenant_id,
+        request.organization_id,
         request
       );
 
@@ -212,7 +212,7 @@ export class IntelligenceService implements IIntelligenceService {
 
       log.info('Processing streaming intelligence request', {
         sessionId: request.session_id,
-        tenantId: request.tenant_id,
+        organizationId: request.organization_id,
         userId: request.user_id,
         conversationStep: request.conversation_step,
         messageLength: request.message.length,
@@ -227,7 +227,7 @@ export class IntelligenceService implements IIntelligenceService {
       if (!session) {
         await this.sessionService.createSession(
           request.session_id,
-          request.tenant_id,
+          request.organization_id,
           request.user_id,
           request.context
         );
@@ -240,7 +240,7 @@ export class IntelligenceService implements IIntelligenceService {
       const context = await this.contextManager.getContext(
         request.session_id,
         request.user_id,
-        request.tenant_id
+        request.organization_id
       );
 
       // Add user message to context
@@ -260,7 +260,7 @@ export class IntelligenceService implements IIntelligenceService {
       const streamResponse = await this.langGraphStateManager.processStreamingRequest(
         request.session_id,
         request.user_id,
-        request.tenant_id,
+        request.organization_id,
         request
       );
 
@@ -286,7 +286,7 @@ export class IntelligenceService implements IIntelligenceService {
         metadata: {
           startTime,
           userId: request.user_id,
-          tenantId: request.tenant_id,
+          organizationId: request.organization_id,
         },
       };
     }
@@ -430,7 +430,7 @@ export class IntelligenceService implements IIntelligenceService {
         requirements: context.requirements || {},
         similar_workflows: [],
         user_context: context.entities || {},
-        tenant_id: request.tenant_id,
+        organization_id: request.organization_id,
       };
 
       const recommendations = await this.recommendationService.generateRecommendations(recommendationRequest);

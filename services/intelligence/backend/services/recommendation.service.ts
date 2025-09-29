@@ -119,12 +119,12 @@ export class RecommendationService {
       const cacheKey = this.cache.generateKey({
         requirements: request.requirements,
         userContext: request.user_context,
-        tenantId: request.tenant_id,
+        organizationId: request.organization_id,
       });
 
       const cached = this.cache.get(cacheKey);
       if (cached) {
-        log.debug('Recommendations served from cache', { tenantId: request.tenant_id });
+        log.debug('Recommendations served from cache', { organizationId: request.organization_id });
         return this.convertToDto(cached);
       }
 
@@ -132,7 +132,7 @@ export class RecommendationService {
       const patternAnalysis = await this.patternService.analyzePatterns(
         request.requirements,
         request.similar_workflows,
-        request.tenant_id
+        request.organization_id
       );
 
       // Generate recommendations using hybrid approach
@@ -175,12 +175,12 @@ export class RecommendationService {
 
       // Cache the result
       this.cache.set(cacheKey, result, 1800, { // 30 minutes
-        tenantId: request.tenant_id,
+        organizationId: request.organization_id,
         requirementHash: this.hashRequirements(request.requirements),
       });
 
       log.info('Recommendations generated', {
-        tenantId: request.tenant_id,
+        organizationId: request.organization_id,
         recommendationCount: recommendations.length,
         confidence: result.confidence,
         complexity,
@@ -190,7 +190,7 @@ export class RecommendationService {
       return this.convertToDto(result);
     } catch (error) {
       log.error('Recommendation generation failed', {
-        tenantId: request.tenant_id,
+        organizationId: request.organization_id,
         error: error instanceof Error ? error.message : String(error),
       });
 

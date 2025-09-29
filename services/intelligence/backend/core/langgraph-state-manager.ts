@@ -11,7 +11,7 @@ import log from "encore.dev/log";
 export interface LangGraphSession {
   sessionId: string;
   userId: string;
-  tenantId: string;
+  organizationId: string;
   workflow: ConversationWorkflow;
   lastActivity: Date;
   messageCount: number;
@@ -21,7 +21,7 @@ export interface LangGraphSession {
 export interface ConversationContext {
   sessionId: string;
   userId: string;
-  tenantId: string;
+  organizationId: string;
   intent?: string;
   confidence: number;
   entities: Record<string, any>;
@@ -50,10 +50,10 @@ export class LangGraphStateManager {
 
   constructor() {
     this.workflow = getConversationWorkflow();
-    
+
     // Setup cleanup interval
     setInterval(() => this.cleanup(), 30 * 60 * 1000); // 30 minutes
-    
+
     log.info("LangGraph State Manager initialized");
   }
 
@@ -63,33 +63,33 @@ export class LangGraphStateManager {
   getOrCreateSession(
     sessionId: string,
     userId: string,
-    tenantId: string
+    organizationId: string
   ): LangGraphSession {
     let session = this.sessions.get(sessionId);
-    
+
     if (!session) {
       session = {
         sessionId,
         userId,
-        tenantId,
+        organizationId,
         workflow: this.workflow,
         lastActivity: new Date(),
         messageCount: 0,
         metadata: {},
       };
-      
+
       this.sessions.set(sessionId, session);
-      
+
       log.info("Created new LangGraph session", {
         sessionId,
         userId,
-        tenantId
+        organizationId
       });
     } else {
       // Update activity
       session.lastActivity = new Date();
     }
-    
+
     return session;
   }
 
@@ -99,7 +99,7 @@ export class LangGraphStateManager {
   async processRequest(
     sessionId: string,
     userId: string,
-    tenantId: string,
+    organizationId: string,
     request: ProcessRequestDto
   ): Promise<{
     message: string;
@@ -116,7 +116,7 @@ export class LangGraphStateManager {
   }> {
     try {
       // Get or create session
-      const session = this.getOrCreateSession(sessionId, userId, tenantId);
+      const session = this.getOrCreateSession(sessionId, userId, organizationId);
       session.messageCount++;
 
       log.info("Processing request with LangGraph", {
@@ -129,7 +129,7 @@ export class LangGraphStateManager {
       const result = await this.workflow.processRequest(
         sessionId,
         userId,
-        tenantId,
+        organizationId,
         request
       );
 
@@ -178,7 +178,7 @@ export class LangGraphStateManager {
   async processStreamingRequest(
     sessionId: string,
     userId: string,
-    tenantId: string,
+    organizationId: string,
     request: ProcessRequestDto
   ): Promise<{
     stream: AsyncIterableIterator<{
@@ -203,7 +203,7 @@ export class LangGraphStateManager {
     metadata: {
       startTime: number;
       userId: string;
-      tenantId: string;
+      organizationId: string;
     };
   }> {
     const startTime = Date.now();
@@ -211,12 +211,12 @@ export class LangGraphStateManager {
 
     try {
       // Get or create session
-      const session = this.getOrCreateSession(sessionId, userId, tenantId);
+      const session = this.getOrCreateSession(sessionId, userId, organizationId);
       session.messageCount++;
 
       // Log workflow context for debugging
       const hasCurrentWorkflow = !!request.context?.currentWorkflow;
-      
+
       log.info("Processing streaming request with LangGraph", {
         sessionId,
         requestId,
@@ -232,7 +232,7 @@ export class LangGraphStateManager {
       const streamIterator = this.workflow.processStreamingRequest(
         sessionId,
         userId,
-        tenantId,
+        organizationId,
         request
       );
 
@@ -268,7 +268,7 @@ export class LangGraphStateManager {
         metadata: {
           startTime,
           userId,
-          tenantId,
+          organizationId,
         },
       };
     } catch (error) {
@@ -303,7 +303,7 @@ export class LangGraphStateManager {
         metadata: {
           startTime,
           userId,
-          tenantId,
+          organizationId,
         },
       };
     }
@@ -312,10 +312,10 @@ export class LangGraphStateManager {
   /**
    * Get conversation state for compatibility with existing code
    */
-  async getConversationState(sessionId: string, userId: string, tenantId: string): Promise<ConversationContext | null> {
+  async getConversationState(sessionId: string, userId: string, organizationId: string): Promise<ConversationContext | null> {
     try {
-      const state = await this.workflow.getConversationState(sessionId, userId, tenantId);
-      
+      const state = await this.workflow.getConversationState(sessionId, userId, organizationId);
+
       if (!state) {
         return null;
       }
@@ -324,7 +324,7 @@ export class LangGraphStateManager {
       return {
         sessionId: state.sessionId,
         userId: state.userId,
-        tenantId: state.tenantId,
+        organizationId: state.organizationId,
         intent: state.intent,
         confidence: state.confidence,
         entities: state.entities,
@@ -360,7 +360,7 @@ export class LangGraphStateManager {
     can: (event: string) => boolean;
   } {
     const session = this.sessions.get(sessionId);
-    
+
     if (!session) {
       return {
         value: 'ready_for_request', // Changed from 'idle' to ensure LLM streaming is enabled
@@ -384,7 +384,7 @@ export class LangGraphStateManager {
   async sendEvent(
     sessionId: string,
     userId: string,
-    tenantId: string,
+    organizationId: string,
     event: {
       type: string;
       intent?: string;
@@ -402,9 +402,9 @@ export class LangGraphStateManager {
 
       // For LangGraph, events are processed through the normal request flow
       // We don't need explicit event handling like XState
-      
+
       // Return the current step or a default
-      const state = await this.workflow.getConversationState(sessionId, userId, tenantId);
+      const state = await this.workflow.getConversationState(sessionId, userId, organizationId);
       return state?.currentStep || 'analyzing_intent';
     } catch (error) {
       log.error("Failed to send event to LangGraph", {
@@ -421,7 +421,7 @@ export class LangGraphStateManager {
    */
   isInState(sessionId: string, state: string | string[]): boolean {
     const session = this.sessions.get(sessionId);
-    
+
     if (!session) {
       // Return true for states that should enable streaming
       const streamingStates = ['ready_for_request', 'analyzing_intent', 'generating_response'];
@@ -434,7 +434,7 @@ export class LangGraphStateManager {
     // For LangGraph, we use a more flexible state checking approach
     // Always return true for states that should enable streaming
     const streamingStates = ['ready_for_request', 'analyzing_intent', 'generating_response'];
-    
+
     if (Array.isArray(state)) {
       return state.some(s => streamingStates.includes(s));
     }
@@ -444,9 +444,9 @@ export class LangGraphStateManager {
   /**
    * Get current conversation step
    */
-  async getCurrentStep(sessionId: string, userId: string, tenantId: string): Promise<string> {
+  async getCurrentStep(sessionId: string, userId: string, organizationId: string): Promise<string> {
     try {
-      const state = await this.workflow.getConversationState(sessionId, userId, tenantId);
+      const state = await this.workflow.getConversationState(sessionId, userId, organizationId);
       return state?.currentStep || 'analyzing_intent';
     } catch (error) {
       log.error("Failed to get current step", {
@@ -460,13 +460,13 @@ export class LangGraphStateManager {
   /**
    * Get conversation progress
    */
-  async getProgress(sessionId: string, userId: string, tenantId: string): Promise<{
+  async getProgress(sessionId: string, userId: string, organizationId: string): Promise<{
     completionPercentage: number;
     currentPhase: string;
     remainingTasks: number;
   }> {
     try {
-      const state = await this.workflow.getConversationState(sessionId, userId, tenantId);
+      const state = await this.workflow.getConversationState(sessionId, userId, organizationId);
       return state?.progress || {
         completionPercentage: 0,
         currentPhase: 'initialization',
@@ -488,10 +488,10 @@ export class LangGraphStateManager {
   /**
    * Reset conversation state
    */
-  async resetConversation(sessionId: string, userId: string, tenantId: string): Promise<void> {
+  async resetConversation(sessionId: string, userId: string, organizationId: string): Promise<void> {
     try {
-      await this.workflow.resetConversationState(sessionId, userId, tenantId);
-      
+      await this.workflow.resetConversationState(sessionId, userId, organizationId);
+
       // Also reset session metadata
       const session = this.sessions.get(sessionId);
       if (session) {
@@ -528,18 +528,18 @@ export class LangGraphStateManager {
   cleanup(): number {
     const before = this.sessions.size;
     const cutoff = Date.now() - (30 * 60 * 1000); // 30 minutes
-    
+
     for (const [sessionId, session] of this.sessions) {
       if (session.lastActivity.getTime() < cutoff) {
         this.sessions.delete(sessionId);
       }
     }
-    
+
     const cleaned = before - this.sessions.size;
     if (cleaned > 0) {
       log.info('Cleaned up inactive LangGraph sessions', { count: cleaned });
     }
-    
+
     return cleaned;
   }
 

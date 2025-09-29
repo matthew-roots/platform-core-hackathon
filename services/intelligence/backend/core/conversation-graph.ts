@@ -46,14 +46,14 @@ export interface ConversationState {
   // Core state information
   sessionId: string;
   userId: string;
-  tenantId: string;
-  
+  organizationId: string;
+
   // Conversation flow
   messages: BaseMessage[];
   currentStep: string;
   intent?: string;
   confidence: number;
-  
+
   // Context and entities
   entities: Record<string, any>;
   requirements: Record<string, any>;
@@ -68,7 +68,7 @@ export interface ConversationState {
   }>; // Track multiple workflow drafts with change tracking
   currentWorkflowVersion?: number; // Track which version is current
   recommendations?: Array<Record<string, any>>;
-  
+
   // Metadata
   progress: {
     completionPercentage: number;
@@ -76,16 +76,16 @@ export interface ConversationState {
     remainingTasks: number;
   };
   metadata: Record<string, any>;
-  
+
   // Error handling
   errorCount: number;
   retryCount: number;
-  
+
   // Final response
   finalResponse?: string;
   action?: string;
   readyToDeploy: boolean;
-  
+
   // Streaming metadata
   streaming?: boolean;
   streamComplete?: boolean;
@@ -95,16 +95,16 @@ export interface ConversationState {
 export function createInitialState(
   sessionId: string,
   userId: string,
-  tenantId: string,
+  organizationId: string,
   request?: ProcessRequestDto
 ): ConversationState {
   // Extract current workflow context if provided
   const currentWorkflow = request?.context?.currentWorkflow;
   const refinementContext = request?.context?.refinementContext;
-  
+
   // Initialize workflow-related state based on context
   let workflowState: Partial<ConversationState> = {};
-  
+
   if (currentWorkflow) {
     // This is a workflow refinement session
     workflowState = {
@@ -125,7 +125,7 @@ export function createInitialState(
         remainingTasks: 3, // Fewer tasks needed for refinement
       },
     };
-    
+
     log.info("Initialized conversation state with existing workflow for refinement", {
       sessionId,
       workflowId: currentWorkflow.workflowId,
@@ -137,7 +137,7 @@ export function createInitialState(
   return {
     sessionId,
     userId,
-    tenantId,
+    organizationId,
     messages: [],
     currentStep: "analyzing_intent",
     confidence: 0,
@@ -177,7 +177,7 @@ export function createInitialState(
  */
 function getLLMInstance(): ChatOpenAI | ChatAnthropic {
   const config = getLLMConfig();
-  
+
   // Prefer Azure OpenAI for streaming capabilities
   if (config.openai.apiKey) {
     // For Azure OpenAI, we need to use the deployment name as the model
@@ -198,7 +198,7 @@ function getLLMInstance(): ChatOpenAI | ChatAnthropic {
         .replace('https://', '')
         .replace('.openai.azure.com/', '')
         .replace('.openai.azure.com', '');
-      
+
       log.info("Configuring Azure OpenAI for LangGraph", {
         endpoint: config.openai.endpoint,
         instanceName,
@@ -208,7 +208,7 @@ function getLLMInstance(): ChatOpenAI | ChatAnthropic {
         hasApiKey: !!config.openai.apiKey,
         apiKeyLength: config.openai.apiKey?.length || 0
       });
-      
+
       // Use AzureChatOpenAI for Azure deployments
       return new AzureChatOpenAI({
         azureOpenAIApiKey: config.openai.apiKey,
@@ -227,19 +227,19 @@ function getLLMInstance(): ChatOpenAI | ChatAnthropic {
       if (config.openai.baseURL) {
         llmConfig.openAIApiBase = config.openai.baseURL;
       }
-      
+
       log.info("Configuring standard OpenAI for LangGraph", {
         model: llmConfig.model,
         baseURL: config.openai.baseURL
       });
-      
+
       return new ChatOpenAI(llmConfig);
     }
   } else if (config.anthropic.apiKey) {
     log.info("Configuring Anthropic for LangGraph", {
       model: config.anthropic.model
     });
-    
+
     return new ChatAnthropic({
       model: config.anthropic.model,
       anthropicApiKey: config.anthropic.apiKey,
@@ -260,7 +260,7 @@ export const analyzeIntentNode = traceable(async function analyzeIntentNode(
   state: ConversationState,
   config?: RunnableConfig
 ): Promise<Partial<ConversationState>> {
-  log.info("🔍 Analyzing intent", { 
+  log.info("🔍 Analyzing intent", {
     sessionId: state.sessionId,
     messageCount: state.messages.length,
     streaming: state.streaming
@@ -268,7 +268,7 @@ export const analyzeIntentNode = traceable(async function analyzeIntentNode(
 
   try {
     const llm = getLLMInstance();
-    
+
     // Get the latest user message
     const userMessage = state.messages.filter(m => getMessageType(m) === "human").slice(-1)[0];
     if (!userMessage) {
@@ -309,33 +309,33 @@ Important guidelines:
     ];
 
     const response = await llm.invoke(messages, { timeout: 15000 });
-    
+
     // Parse the JSON response
     let analysisResult;
     try {
       const cleanContent = response.content.toString().replace(/```json|```/g, '').trim();
       analysisResult = JSON.parse(cleanContent);
-      
+
       // Ensure confidence is reasonable for workflow-related queries
       if (analysisResult.workflow_related && analysisResult.confidence < 0.6) {
         analysisResult.confidence = 0.7; // Boost confidence for workflow-related queries
-        log.info("Boosted confidence for workflow-related query", { 
+        log.info("Boosted confidence for workflow-related query", {
           originalConfidence: analysisResult.confidence,
-          newConfidence: 0.7 
+          newConfidence: 0.7
         });
       }
-      
+
     } catch (parseError) {
-      log.warn("Failed to parse intent analysis JSON, using enhanced fallback", { 
+      log.warn("Failed to parse intent analysis JSON, using enhanced fallback", {
         content: response.content,
-        error: parseError 
+        error: parseError
       });
-      
+
       // Enhanced fallback analysis based on keywords
       const lowerMessage = userMessageText.toLowerCase();
       const workflowKeywords = ['workflow', 'automation', 'automate', 'process', 'schedule', 'trigger', 'task', 'pipeline'];
       const hasWorkflowKeywords = workflowKeywords.some(keyword => lowerMessage.includes(keyword));
-      
+
       analysisResult = {
         primary_intent: hasWorkflowKeywords ? "create_workflow" : "ask_question",
         confidence: hasWorkflowKeywords ? 0.7 : 0.5,
@@ -363,14 +363,14 @@ Important guidelines:
     return {
       intent: analysisResult.primary_intent,
       confidence: analysisResult.confidence,
-      entities: { 
-        ...state.entities, 
+      entities: {
+        ...state.entities,
         ...analysisResult.entities,
         originalMessage: userMessageText,
         keywordsFound: analysisResult.keywords_found || []
       },
-      metadata: { 
-        ...state.metadata, 
+      metadata: {
+        ...state.metadata,
         intentAnalysis: analysisResult,
         analysisTimestamp: new Date().toISOString()
       },
@@ -378,9 +378,9 @@ Important guidelines:
       progress: updateProgress("analyzing_intent", state.progress),
     };
   } catch (error) {
-    log.error("❌ Intent analysis failed", { 
-      sessionId: state.sessionId, 
-      error: error instanceof Error ? error.message : String(error) 
+    log.error("❌ Intent analysis failed", {
+      sessionId: state.sessionId,
+      error: error instanceof Error ? error.message : String(error)
     });
 
     return {
@@ -411,7 +411,7 @@ export async function* generateStreamingResponseNode(
   finished: boolean;
   state: Partial<ConversationState>;
 }> {
-  log.info("🌊 Starting token-level streaming response generation", { 
+  log.info("🌊 Starting token-level streaming response generation", {
     sessionId: state.sessionId,
     intent: state.intent,
     streaming: true
@@ -419,10 +419,10 @@ export async function* generateStreamingResponseNode(
 
   try {
     const llm = getLLMInstance();
-    
+
     // Build context-aware system prompt
     const systemPrompt = buildSystemPrompt(state);
-    
+
     // Get the latest user message for context
     const userMessage = state.messages.filter(m => getMessageType(m) === "human").slice(-1)[0];
     if (!userMessage) {
@@ -437,45 +437,45 @@ export async function* generateStreamingResponseNode(
 
     // Determine action based on intent
     const action = determineActionFromIntent(state.intent || "unknown");
-    
+
     // Check if we should generate workflow
     const userMessageText = userMessage.content.toString();
-    
+
     // Check if this is a refinement request  
-    const isRefinementRequest = detectRefinementIntent(userMessageText, state) || 
-                               state.metadata?.conversationStep === 'refinement';
-    
-    const hasWorkflowType = state.entities.workflow_type || 
-                            userMessageText.match(/(e-commerce|order|customer|payment|inventory|shipping|email|notification|process|automat|workflow|business|stripe|fedex|sendgrid|slack|rollback|error)/i);
+    const isRefinementRequest = detectRefinementIntent(userMessageText, state) ||
+      state.metadata?.conversationStep === 'refinement';
+
+    const hasWorkflowType = state.entities.workflow_type ||
+      userMessageText.match(/(e-commerce|order|customer|payment|inventory|shipping|email|notification|process|automat|workflow|business|stripe|fedex|sendgrid|slack|rollback|error)/i);
     const hasActionableContent = userMessageText.match(/(validate|check|send|process|handle|retry|error|add|include|create|generate|build|automat)/i) ||
-                                 userMessageText.length > 30 ||
-                                 Object.keys(state.requirements).length > 0;
+      userMessageText.length > 30 ||
+      Object.keys(state.requirements).length > 0;
     const shouldGenerateWorkflow = (hasWorkflowType && hasActionableContent) || isRefinementRequest;
-    
+
     // Start workflow generation in parallel (non-blocking)
     let workflowGenerator: AsyncIterableIterator<ProgressiveWorkflowChunk> | null = null;
     let workflowSpec: any = undefined;
     let updatedWorkflowDrafts = state.workflowDrafts || [];
     let workflowChunks: ProgressiveWorkflowChunk[] = [];
     let workflowGenerationStarted = false;
-    
+
     if (shouldGenerateWorkflow) {
       const wantsNewWorkflow = userMessageText.match(/^(create|build|make|design|i need|i want|start)\s+(a\s+)?(new\s+)?workflow/i);
       const isFirstMessage = state.messages.length <= 2;
       // Check if we have a currentWorkflow from the frontend (passed via metadata)
       const currentWorkflowFromFrontend = state.metadata?.currentWorkflow;
-      
-      const latestDraft = updatedWorkflowDrafts.length > 0 ? 
+
+      const latestDraft = updatedWorkflowDrafts.length > 0 ?
         updatedWorkflowDrafts[updatedWorkflowDrafts.length - 1] : null;
-      
+
       // Use currentWorkflow from frontend if provided and in refinement mode
-      const previousSpec = (isRefinementRequest && currentWorkflowFromFrontend) ? 
+      const previousSpec = (isRefinementRequest && currentWorkflowFromFrontend) ?
         currentWorkflowFromFrontend :
-        (isRefinementRequest && latestDraft) ? 
-          latestDraft.specification : 
-          (!wantsNewWorkflow && !isFirstMessage && latestDraft) ? 
+        (isRefinementRequest && latestDraft) ?
+          latestDraft.specification :
+          (!wantsNewWorkflow && !isFirstMessage && latestDraft) ?
             latestDraft.specification : null;
-      
+
       if (isRefinementRequest && currentWorkflowFromFrontend) {
         log.info("📝 Using current workflow from frontend for streaming refinement", {
           sessionId: state.sessionId,
@@ -484,7 +484,7 @@ export async function* generateStreamingResponseNode(
           stateCount: currentWorkflowFromFrontend.states?.length || 0
         });
       }
-      
+
       log.info("🎯 Starting parallel workflow generation", {
         sessionId: state.sessionId,
         shouldGenerate: shouldGenerateWorkflow,
@@ -495,7 +495,7 @@ export async function* generateStreamingResponseNode(
         conversationStep: state.metadata?.conversationStep,
         existingDrafts: updatedWorkflowDrafts.length
       });
-      
+
       // Start progressive workflow generation
       workflowGenerator = generateProgressiveWorkflow(
         state,
@@ -505,7 +505,7 @@ export async function* generateStreamingResponseNode(
       );
       workflowGenerationStarted = true;
     }
-    
+
     // Start OpenAI token streaming
     const stream = await llm.stream(conversationMessages, {
       timeout: 30000,
@@ -514,7 +514,7 @@ export async function* generateStreamingResponseNode(
     let accumulatedContent = "";
     let tokenCount = 0;
     let workflowComplete = false;
-    
+
     // Create async iterators for both streams
     const textIterator = stream[Symbol.asyncIterator]();
     let workflowIterator: AsyncIterator<ProgressiveWorkflowChunk> | null = null;
@@ -525,14 +525,14 @@ export async function* generateStreamingResponseNode(
     // Stream tokens with interleaved workflow chunks using a simpler approach
     let workflowChunkIndex = 0;
     let workflowChunkBuffer: ProgressiveWorkflowChunk[] = [];
-    
+
     // Start workflow generation async but don't wait for it
     if (workflowGenerator) {
       (async () => {
         try {
           for await (const workflowChunk of workflowGenerator!) {
             workflowChunkBuffer.push(workflowChunk);
-            
+
             log.info("📋 Workflow chunk buffered", {
               sessionId: state.sessionId,
               phase: workflowChunk.phase,
@@ -540,11 +540,11 @@ export async function* generateStreamingResponseNode(
               component: workflowChunk.component,
               buffered: workflowChunkBuffer.length
             });
-            
+
             if (workflowChunk.phase === 'complete') {
               workflowComplete = true;
               workflowSpec = workflowChunk.data;
-              
+
               updatedWorkflowDrafts.push({
                 version: updatedWorkflowDrafts.length + 1,
                 generatedAt: new Date().toISOString(),
@@ -568,28 +568,28 @@ export async function* generateStreamingResponseNode(
     // Stream tokens and periodically check for workflow chunks
     for await (const chunk of stream) {
       const delta = chunk.content?.toString() || "";
-      
+
       if (delta) {
         accumulatedContent += delta;
         tokenCount++;
-        
+
         // Check if we have new workflow chunks to yield
         while (workflowChunkIndex < workflowChunkBuffer.length) {
           const workflowChunk = workflowChunkBuffer[workflowChunkIndex++];
           workflowChunks.push(workflowChunk);
-          
+
           log.info("🎯 Workflow chunk generated and being yielded", {
             sessionId: state.sessionId,
             phase: workflowChunk.phase,
             progress: workflowChunk.progress,
             component: workflowChunk.component
           });
-          
+
           // Update workflow spec progressively  
           if (workflowChunk.phase !== 'complete') {
             workflowSpec = workflowChunk.partialSpec;
           }
-          
+
           // Yield workflow chunk as separate message with workflowChunk field
           yield {
             delta: '', // No text delta for workflow chunks
@@ -605,7 +605,7 @@ export async function* generateStreamingResponseNode(
               workflowChunk: workflowChunk, // Include the chunk in state for streaming wrapper
             }
           };
-          
+
           if (workflowChunk.phase === 'complete') {
             log.info("✅ Workflow generation completed", {
               sessionId: state.sessionId,
@@ -615,7 +615,7 @@ export async function* generateStreamingResponseNode(
             });
           }
         }
-        
+
         // Always yield text chunk
         yield {
           delta,
@@ -632,24 +632,24 @@ export async function* generateStreamingResponseNode(
         };
       }
     }
-    
+
     // Process any remaining workflow chunks after text streaming completes
     while (workflowChunkIndex < workflowChunkBuffer.length) {
       const workflowChunk = workflowChunkBuffer[workflowChunkIndex++];
       workflowChunks.push(workflowChunk);
-      
+
       log.info("🎯 Final workflow chunk being yielded", {
         sessionId: state.sessionId,
         phase: workflowChunk.phase,
         progress: workflowChunk.progress,
         component: workflowChunk.component
       });
-      
+
       // Update workflow spec progressively  
       if (workflowChunk.phase !== 'complete') {
         workflowSpec = workflowChunk.partialSpec;
       }
-      
+
       // Yield workflow chunk
       yield {
         delta: '',
@@ -665,7 +665,7 @@ export async function* generateStreamingResponseNode(
           workflowChunk: workflowChunk,
         }
       };
-      
+
       if (workflowChunk.phase === 'complete') {
         log.info("✅ Final workflow generation completed", {
           sessionId: state.sessionId,
@@ -680,13 +680,13 @@ export async function* generateStreamingResponseNode(
     if (workflowComplete && workflowSpec) {
       const draftNumber = updatedWorkflowDrafts.length;
       const isRefinement = workflowChunks.some(c => c.phase === 'metadata' && c.data.version !== '1.0.0');
-      
+
       let draftMessage = `\n\n**🎯 ${isRefinement ? 'Refined' : 'New'} Workflow Draft #${draftNumber}:**\n`;
       draftMessage += `- Name: ${workflowSpec.name}\n`;
       draftMessage += `- States: ${workflowSpec.states?.length || 0} workflow states\n`;
       draftMessage += `- Functions: ${workflowSpec.functions?.length || 0} API integrations\n`;
       draftMessage += `- Version: ${workflowSpec.version}`;
-      
+
       accumulatedContent += draftMessage;
     }
 
@@ -698,10 +698,10 @@ export async function* generateStreamingResponseNode(
       state: {
         finalResponse: accumulatedContent,
         action,
-        currentStep: determineNextStep({ 
+        currentStep: determineNextStep({
           primary_intent: state.intent || "unknown",
           confidence: state.confidence,
-          workflow_related: state.intent?.includes('workflow') || false 
+          workflow_related: state.intent?.includes('workflow') || false
         }),
         progress: updateProgress(action === 'create_workflow' ? 'generating_workflow' : 'generating_response', state.progress),
         streamComplete: true,
@@ -718,10 +718,10 @@ export async function* generateStreamingResponseNode(
     });
 
   } catch (error) {
-    log.error("❌ Streaming response generation failed", { 
-      sessionId: state.sessionId, 
+    log.error("❌ Streaming response generation failed", {
+      sessionId: state.sessionId,
       intent: state.intent,
-      error: error instanceof Error ? error.message : String(error) 
+      error: error instanceof Error ? error.message : String(error)
     });
 
     // Yield error response
@@ -748,7 +748,7 @@ export const generateResponseNode = traceable(async function generateResponseNod
   state: ConversationState,
   config?: RunnableConfig
 ): Promise<Partial<ConversationState>> {
-  log.info("🤖 Generating contextual response", { 
+  log.info("🤖 Generating contextual response", {
     sessionId: state.sessionId,
     intent: state.intent,
     step: state.currentStep,
@@ -759,10 +759,10 @@ export const generateResponseNode = traceable(async function generateResponseNod
 
   try {
     const llm = getLLMInstance();
-    
+
     // Build context-aware system prompt
     const systemPrompt = buildSystemPrompt(state);
-    
+
     // Get the latest user message for context
     const userMessage = state.messages.filter(m => getMessageType(m) === "human").slice(-1)[0];
     if (!userMessage) {
@@ -777,16 +777,16 @@ export const generateResponseNode = traceable(async function generateResponseNod
 
     // Determine action based on intent
     const action = determineActionFromIntent(state.intent || "unknown");
-    
+
     // Generate response - handle both streaming and non-streaming modes
     let finalResponse: string;
-    
+
     if (state.streaming) {
-      log.info("🌊 Starting streaming response generation", { 
+      log.info("🌊 Starting streaming response generation", {
         sessionId: state.sessionId,
         intent: state.intent
       });
-      
+
       // For streaming mode, we'll accumulate the response and store it in state
       // The actual token-level streaming will be handled by the workflow's streaming method
       finalResponse = await streamResponseGeneration(llm, conversationMessages, state);
@@ -794,135 +794,135 @@ export const generateResponseNode = traceable(async function generateResponseNod
       const response = await llm.invoke(conversationMessages, {
         timeout: 30000,
       });
-      
+
       finalResponse = response.content?.toString() || "";
     }
 
     // Proactively generate workflow specifications when enough information is available
     let workflowSpec: any = undefined;
     let updatedWorkflowDrafts = state.workflowDrafts || [];
-    
+
     // Make workflow generation more proactive - detect workflow patterns regardless of intent
     const userMessageText = userMessage.content.toString();
-    
+
     // Check if this is a refinement request
-    const isRefinementRequest = detectRefinementIntent(userMessageText, state) || 
-                               state.metadata?.conversationStep === 'refinement';
-    
+    const isRefinementRequest = detectRefinementIntent(userMessageText, state) ||
+      state.metadata?.conversationStep === 'refinement';
+
     // More aggressive workflow generation - generate on any workflow-related content
-    const hasWorkflowType = state.entities.workflow_type || 
-                            userMessageText.match(/(e-commerce|order|customer|payment|inventory|shipping|email|notification|process|automat|workflow|business|stripe|fedex|sendgrid|slack|rollback|error)/i);
+    const hasWorkflowType = state.entities.workflow_type ||
+      userMessageText.match(/(e-commerce|order|customer|payment|inventory|shipping|email|notification|process|automat|workflow|business|stripe|fedex|sendgrid|slack|rollback|error)/i);
     const hasActionableContent = userMessageText.match(/(validate|check|send|process|handle|retry|error|add|include|create|generate|build|automat)/i) ||
-                                 userMessageText.length > 30 || // Long messages likely have requirements
-                                 Object.keys(state.requirements).length > 0;
-    
+      userMessageText.length > 30 || // Long messages likely have requirements
+      Object.keys(state.requirements).length > 0;
+
     // Generate workflow if we have ANY workflow indicators and actionable content, or if it's a refinement request
     if ((hasWorkflowType && hasActionableContent) || isRefinementRequest) {
       log.info("🎯 Proactively generating workflow specification", {
-          sessionId: state.sessionId,
-          workflowType: state.entities.workflow_type,
-          requirementCount: Object.keys(state.requirements).length,
-          messageLength: userMessageText.length,
-          existingDrafts: updatedWorkflowDrafts.length
+        sessionId: state.sessionId,
+        workflowType: state.entities.workflow_type,
+        requirementCount: Object.keys(state.requirements).length,
+        messageLength: userMessageText.length,
+        existingDrafts: updatedWorkflowDrafts.length
+      });
+
+      try {
+        // Check if we have a currentWorkflow from the frontend (passed via metadata)
+        const currentWorkflowFromFrontend = state.metadata?.currentWorkflow;
+
+        // Get the latest workflow spec - prefer the one from frontend if in refinement mode
+        const latestDraft = updatedWorkflowDrafts.length > 0 ?
+          updatedWorkflowDrafts[updatedWorkflowDrafts.length - 1] : null;
+
+        // Use currentWorkflow from frontend if provided and in refinement mode
+        const previousSpec = (isRefinementRequest && currentWorkflowFromFrontend) ?
+          currentWorkflowFromFrontend :
+          latestDraft?.specification;
+
+        if (isRefinementRequest && currentWorkflowFromFrontend) {
+          log.info("📝 Using current workflow from frontend for refinement", {
+            sessionId: state.sessionId,
+            workflowId: currentWorkflowFromFrontend.id,
+            workflowName: currentWorkflowFromFrontend.name,
+            stateCount: currentWorkflowFromFrontend.states?.length || 0
+          });
+        }
+
+        // Generate or refine Serverless Workflow 1.0.0 specification
+        const workflowResult = await generateServerlessWorkflowSpec(
+          state,
+          userMessageText,
+          llm,
+          previousSpec
+        );
+
+        workflowSpec = workflowResult.spec;
+
+        // Add to drafts history with change tracking
+        updatedWorkflowDrafts.push({
+          version: updatedWorkflowDrafts.length + 1,
+          generatedAt: new Date().toISOString(),
+          triggerMessage: userMessageText.substring(0, 100),
+          specification: workflowSpec,
+          changes: workflowResult.changes,
+          refinementNotes: workflowResult.refinementNotes
         });
-        
-        try {
-          // Check if we have a currentWorkflow from the frontend (passed via metadata)
-          const currentWorkflowFromFrontend = state.metadata?.currentWorkflow;
-          
-          // Get the latest workflow spec - prefer the one from frontend if in refinement mode
-          const latestDraft = updatedWorkflowDrafts.length > 0 ? 
-            updatedWorkflowDrafts[updatedWorkflowDrafts.length - 1] : null;
-          
-          // Use currentWorkflow from frontend if provided and in refinement mode
-          const previousSpec = (isRefinementRequest && currentWorkflowFromFrontend) ? 
-            currentWorkflowFromFrontend : 
-            latestDraft?.specification;
-          
-          if (isRefinementRequest && currentWorkflowFromFrontend) {
-            log.info("📝 Using current workflow from frontend for refinement", {
-              sessionId: state.sessionId,
-              workflowId: currentWorkflowFromFrontend.id,
-              workflowName: currentWorkflowFromFrontend.name,
-              stateCount: currentWorkflowFromFrontend.states?.length || 0
+
+        // Enhance response to mention the workflow draft
+        const draftNumber = updatedWorkflowDrafts.length;
+        const isRefinement = !!previousSpec;
+
+        let draftMessage = `I've ${isRefinement ? 'refined' : 'created'} workflow draft #${draftNumber} based on your ${isRefinement ? 'latest' : ''} requirements. ${finalResponse}\n\n`;
+        draftMessage += `**🎯 ${isRefinement ? 'Refined' : 'New'} Workflow Draft #${draftNumber}:**\n`;
+        draftMessage += `- Name: ${workflowSpec.name}\n`;
+        draftMessage += `- States: ${workflowSpec.states?.length || 0} workflow states\n`;
+        draftMessage += `- Functions: ${workflowSpec.functions?.length || 0} API integrations\n`;
+        draftMessage += `- Version: ${workflowSpec.version}\n\n`;
+
+        if (isRefinement) {
+          draftMessage += `This draft builds on draft #${draftNumber - 1} and incorporates your new requirements.\n`;
+
+          if (workflowResult.changes && workflowResult.changes.length > 0) {
+            draftMessage += `\n**Changes in this version:**\n`;
+            workflowResult.changes.forEach(change => {
+              draftMessage += `- ${change}\n`;
             });
           }
-          
-          // Generate or refine Serverless Workflow 1.0.0 specification
-          const workflowResult = await generateServerlessWorkflowSpec(
-            state, 
-            userMessageText, 
-            llm,
-            previousSpec
-          );
-          
-          workflowSpec = workflowResult.spec;
-          
-          // Add to drafts history with change tracking
-          updatedWorkflowDrafts.push({
-            version: updatedWorkflowDrafts.length + 1,
-            generatedAt: new Date().toISOString(),
-            triggerMessage: userMessageText.substring(0, 100),
-            specification: workflowSpec,
-            changes: workflowResult.changes,
-            refinementNotes: workflowResult.refinementNotes
-          });
-          
-          // Enhance response to mention the workflow draft
-          const draftNumber = updatedWorkflowDrafts.length;
-          const isRefinement = !!previousSpec;
-          
-          let draftMessage = `I've ${isRefinement ? 'refined' : 'created'} workflow draft #${draftNumber} based on your ${isRefinement ? 'latest' : ''} requirements. ${finalResponse}\n\n`;
-          draftMessage += `**🎯 ${isRefinement ? 'Refined' : 'New'} Workflow Draft #${draftNumber}:**\n`;
-          draftMessage += `- Name: ${workflowSpec.name}\n`;
-          draftMessage += `- States: ${workflowSpec.states?.length || 0} workflow states\n`;
-          draftMessage += `- Functions: ${workflowSpec.functions?.length || 0} API integrations\n`;
-          draftMessage += `- Version: ${workflowSpec.version}\n\n`;
-          
-          if (isRefinement) {
-            draftMessage += `This draft builds on draft #${draftNumber - 1} and incorporates your new requirements.\n`;
-            
-            if (workflowResult.changes && workflowResult.changes.length > 0) {
-              draftMessage += `\n**Changes in this version:**\n`;
-              workflowResult.changes.forEach(change => {
-                draftMessage += `- ${change}\n`;
-              });
-            }
-          } else {
-            draftMessage += `This is the initial draft based on your requirements.\n`;
-          }
-          
-          draftMessage += `\nI can continue refining it as we add more details.`;
-          
-          finalResponse = draftMessage;
-          
-          log.info("✅ Proactive workflow specification generated", {
-            sessionId: state.sessionId,
-            workflowName: workflowSpec.name,
-            stateCount: workflowSpec.states?.length || 0,
-            draftNumber: draftNumber,
-            isRefinement,
-            changesCount: workflowResult.changes?.length || 0
-          });
-        } catch (error) {
-          log.warn("⚠️ Proactive workflow generation failed, continuing with regular response", {
-            sessionId: state.sessionId,
-            error: error.message
-          });
+        } else {
+          draftMessage += `This is the initial draft based on your requirements.\n`;
         }
+
+        draftMessage += `\nI can continue refining it as we add more details.`;
+
+        finalResponse = draftMessage;
+
+        log.info("✅ Proactive workflow specification generated", {
+          sessionId: state.sessionId,
+          workflowName: workflowSpec.name,
+          stateCount: workflowSpec.states?.length || 0,
+          draftNumber: draftNumber,
+          isRefinement,
+          changesCount: workflowResult.changes?.length || 0
+        });
+      } catch (error) {
+        log.warn("⚠️ Proactive workflow generation failed, continuing with regular response", {
+          sessionId: state.sessionId,
+          error: error.message
+        });
       }
-      
-      // Add workflow-specific context
-      if (userMessageText.toLowerCase().includes('automation') || 
-          userMessageText.toLowerCase().includes('workflow') ||
-          userMessageText.toLowerCase().includes('process')) {
-        
-        // Ensure the response acknowledges the specific workflow requirements
-        if (!finalResponse.includes('workflow') && !finalResponse.includes('automation')) {
-          finalResponse = `I understand you're interested in creating a workflow automation. ${finalResponse}`;
-        }
+    }
+
+    // Add workflow-specific context
+    if (userMessageText.toLowerCase().includes('automation') ||
+      userMessageText.toLowerCase().includes('workflow') ||
+      userMessageText.toLowerCase().includes('process')) {
+
+      // Ensure the response acknowledges the specific workflow requirements
+      if (!finalResponse.includes('workflow') && !finalResponse.includes('automation')) {
+        finalResponse = `I understand you're interested in creating a workflow automation. ${finalResponse}`;
       }
-    
+    }
+
     log.info("✅ Contextual response generated", {
       sessionId: state.sessionId,
       intent: state.intent,
@@ -935,10 +935,10 @@ export const generateResponseNode = traceable(async function generateResponseNod
     return {
       finalResponse,
       action,
-      currentStep: determineNextStep({ 
+      currentStep: determineNextStep({
         primary_intent: state.intent || "unknown",
         confidence: state.confidence,
-        workflow_related: state.intent?.includes('workflow') || false 
+        workflow_related: state.intent?.includes('workflow') || false
       }),
       progress: updateProgress(action === 'create_workflow' ? 'generating_workflow' : 'generating_response', state.progress),
       streamComplete: true, // Mark as complete for the state manager
@@ -946,10 +946,10 @@ export const generateResponseNode = traceable(async function generateResponseNod
       workflowDrafts: updatedWorkflowDrafts, // Include updated drafts history
     };
   } catch (error) {
-    log.error("❌ Response generation failed", { 
-      sessionId: state.sessionId, 
+    log.error("❌ Response generation failed", {
+      sessionId: state.sessionId,
       intent: state.intent,
-      error: error instanceof Error ? error.message : String(error) 
+      error: error instanceof Error ? error.message : String(error)
     });
 
     return {
@@ -974,14 +974,14 @@ export const gatherRequirementsNode = traceable(async function gatherRequirement
   state: ConversationState,
   config?: RunnableConfig
 ): Promise<Partial<ConversationState>> {
-  log.info("📋 Gathering requirements", { 
+  log.info("📋 Gathering requirements", {
     sessionId: state.sessionId,
-    existingRequirements: Object.keys(state.requirements).length 
+    existingRequirements: Object.keys(state.requirements).length
   });
 
   try {
     const llm = getLLMInstance();
-    
+
     const systemPrompt = new SystemMessage(`You are a workflow requirements analyst. 
     
 Based on the conversation, extract and structure workflow requirements. Respond with JSON:
@@ -1004,7 +1004,7 @@ Based on the conversation, extract and structure workflow requirements. Respond 
     ];
 
     const response = await llm.invoke(messages);
-    
+
     let requirementsResult;
     try {
       const cleanContent = response.content.toString().replace(/```json|```/g, '').trim();
@@ -1026,7 +1026,7 @@ Based on the conversation, extract and structure workflow requirements. Respond 
 
     // Determine if we have enough requirements
     const shouldMoveToGeneration = requirementsResult.completeness_score > 0.7;
-    
+
     log.info("✅ Requirements processed", {
       sessionId: state.sessionId,
       completeness: requirementsResult.completeness_score,
@@ -1036,16 +1036,16 @@ Based on the conversation, extract and structure workflow requirements. Respond 
     return {
       requirements: updatedRequirements,
       currentStep: shouldMoveToGeneration ? "generating_workflow" : "gathering_requirements",
-      finalResponse: shouldMoveToGeneration 
+      finalResponse: shouldMoveToGeneration
         ? "Great! I have enough information to create your workflow. Let me generate a specification for you."
         : requirementsResult.next_question,
       action: shouldMoveToGeneration ? "create_workflow" : "gather_requirements",
       progress: updateProgress("gathering_requirements", state.progress),
     };
   } catch (error) {
-    log.error("❌ Requirements gathering failed", { 
-      sessionId: state.sessionId, 
-      error: error instanceof Error ? error.message : String(error) 
+    log.error("❌ Requirements gathering failed", {
+      sessionId: state.sessionId,
+      error: error instanceof Error ? error.message : String(error)
     });
 
     return {
@@ -1069,14 +1069,14 @@ export const generateWorkflowNode = traceable(async function generateWorkflowNod
   state: ConversationState,
   config?: RunnableConfig
 ): Promise<Partial<ConversationState>> {
-  log.info("⚙️ Generating workflow specification", { 
+  log.info("⚙️ Generating workflow specification", {
     sessionId: state.sessionId,
-    requirementCount: Object.keys(state.requirements).length 
+    requirementCount: Object.keys(state.requirements).length
   });
 
   try {
     const llm = getLLMInstance();
-    
+
     const systemPrompt = new SystemMessage(`You are a workflow architect. Create a detailed Serverless Workflow 1.0.0 specification.
 
 Based on the requirements, generate a complete workflow specification with:
@@ -1115,7 +1115,7 @@ Respond with a detailed explanation of the workflow design and its components.`)
         },
         {
           id: "complete",
-          name: "Complete Process", 
+          name: "Complete Process",
           type: "completion",
           description: "Finalize workflow execution",
         },
@@ -1138,9 +1138,9 @@ Respond with a detailed explanation of the workflow design and its components.`)
       progress: updateProgress("creating_workflow", state.progress),
     };
   } catch (error) {
-    log.error("❌ Workflow generation failed", { 
-      sessionId: state.sessionId, 
-      error: error instanceof Error ? error.message : String(error) 
+    log.error("❌ Workflow generation failed", {
+      sessionId: state.sessionId,
+      error: error instanceof Error ? error.message : String(error)
     });
 
     return {
@@ -1164,9 +1164,9 @@ export const errorHandlingNode = traceable(async function errorHandlingNode(
   state: ConversationState,
   config?: RunnableConfig
 ): Promise<Partial<ConversationState>> {
-  log.info("🔧 Handling error state", { 
+  log.info("🔧 Handling error state", {
     sessionId: state.sessionId,
-    errorCount: state.errorCount 
+    errorCount: state.errorCount
   });
 
   if (state.errorCount > 3) {
@@ -1203,19 +1203,19 @@ async function streamResponseGeneration(
   try {
     // Use streaming instead of invoke for token-level streaming
     let accumulatedContent = '';
-    
+
     // Use LangChain's streaming capability 
     const stream = await llm.stream(messages, {
       timeout: 30000,
     });
-    
+
     for await (const chunk of stream) {
       const content = chunk.content || '';
       if (content) {
         accumulatedContent += content;
       }
     }
-    
+
     return accumulatedContent;
   } catch (error) {
     log.error("❌ Streaming response generation failed", {
@@ -1239,11 +1239,11 @@ async function generateServerlessWorkflowSpec(
 ): Promise<{ spec: any; changes?: string[]; refinementNotes?: string }> {
   // Check if we have a previous specification to refine
   const isRefinement = !!previousSpec;
-  
+
   const systemPrompt = new SystemMessage(`You are a Serverless Workflow 1.0.0 specification expert. 
 
-${isRefinement ? 
-`REFINEMENT MODE: You are MODIFYING an existing workflow specification based on new requirements.
+${isRefinement ?
+      `REFINEMENT MODE: You are MODIFYING an existing workflow specification based on new requirements.
 
 CRITICAL: You MUST maintain the SAME workflow, not create a new one!
 
@@ -1270,7 +1270,7 @@ Based on this request, ENHANCE the existing workflow by:
 Example: If the workflow processes tickets and user asks for "routing", ADD routing states but KEEP ticket processing.
 
 After the JSON, provide a CHANGES section listing what was modified.` :
-`CREATE MODE: Create a new Serverless Workflow specification from scratch.
+      `CREATE MODE: Create a new Serverless Workflow specification from scratch.
 
 Create a valid Serverless Workflow specification in JSON format based on the user's requirements.`}
 
@@ -1292,21 +1292,21 @@ Respond with:
 2. If refining, add "CHANGES:" section listing what was modified`);
 
   const userPrompt = new HumanMessage(
-    isRefinement ? 
-    `Enhance the existing "${previousSpec.name}" workflow by adding the following capabilities: "${userMessage}". Remember to KEEP all existing functionality and ADD the new requirements.` :
-    `Create a Serverless Workflow 1.0.0 specification for: "${userMessage}"`
+    isRefinement ?
+      `Enhance the existing "${previousSpec.name}" workflow by adding the following capabilities: "${userMessage}". Remember to KEEP all existing functionality and ADD the new requirements.` :
+      `Create a Serverless Workflow 1.0.0 specification for: "${userMessage}"`
   );
-  
+
   const response = await llm.invoke([systemPrompt, userPrompt], { timeout: 15000 });
-  
+
   // Try to parse the JSON response and extract changes
   let workflowSpec;
   let changes: string[] = [];
   let refinementNotes = '';
-  
+
   try {
     const responseContent = response.content.toString();
-    
+
     // Extract changes section if present
     const changesMatch = responseContent.match(/CHANGES:([\s\S]*?)(?=\n\n|$)/);
     if (changesMatch) {
@@ -1316,17 +1316,17 @@ Respond with:
         .filter(line => line.length > 0);
       refinementNotes = `Refined based on: "${userMessage.substring(0, 100)}..."`;
     }
-    
+
     // Extract JSON part
-    const jsonMatch = responseContent.match(/```json([\s\S]*?)```/) || 
-                      responseContent.match(/\{[\s\S]*\}/);
-    
+    const jsonMatch = responseContent.match(/```json([\s\S]*?)```/) ||
+      responseContent.match(/\{[\s\S]*\}/);
+
     if (jsonMatch) {
       const cleanContent = (jsonMatch[1] || jsonMatch[0])
         .replace(/```json|```/g, '')
         .trim();
       workflowSpec = JSON.parse(cleanContent);
-      
+
       // If refining, ensure we maintain the same workflow identity
       if (isRefinement && previousSpec) {
         // Preserve the original ID if the LLM changed it
@@ -1337,7 +1337,7 @@ Respond with:
           });
           workflowSpec.id = previousSpec.id;
         }
-        
+
         // Ensure version is incremented
         if (!workflowSpec.version || workflowSpec.version === previousSpec.version) {
           const versionParts = (previousSpec.version || '1.0.0').split('.');
@@ -1349,17 +1349,17 @@ Respond with:
       throw new Error("No JSON found in response");
     }
   } catch (parseError) {
-    log.warn("Failed to parse workflow spec, using fallback", { 
+    log.warn("Failed to parse workflow spec, using fallback", {
       error: parseError,
       isRefinement,
       previousSpecExists: !!previousSpec
     });
-    
+
     // Fallback to a basic workflow structure or enhanced previous spec
-    const workflowName = state.entities.workflow_type || 
-                         userMessage.match(/(e-commerce|order|customer|payment)/i)?.[0] + ' workflow' ||
-                         'Generated Workflow';
-    
+    const workflowName = state.entities.workflow_type ||
+      userMessage.match(/(e-commerce|order|customer|payment)/i)?.[0] + ' workflow' ||
+      'Generated Workflow';
+
     workflowSpec = {
       id: workflowName.toLowerCase().replace(/\s+/g, '-'),
       version: '1.0.0',
@@ -1374,7 +1374,7 @@ Respond with:
           type: 'rest'
         },
         {
-          name: 'checkInventory', 
+          name: 'checkInventory',
           operation: 'specs/inventory-api.yaml#checkStock',
           type: 'rest'
         },
@@ -1404,7 +1404,7 @@ Respond with:
         },
         {
           name: 'CheckInventory',
-          type: 'operation', 
+          type: 'operation',
           actions: [
             {
               name: 'checkStock',
@@ -1439,7 +1439,7 @@ Respond with:
       ]
     };
   }
-  
+
   // Ensure the workflow has required fields
   if (!workflowSpec.id) {
     workflowSpec.id = (workflowSpec.name || 'workflow').toLowerCase().replace(/\s+/g, '-');
@@ -1450,14 +1450,14 @@ Respond with:
   if (!workflowSpec.version) {
     workflowSpec.version = '1.0.0';
   }
-  
+
   // If this is a refinement, increment the version
   if (isRefinement && previousSpec?.version) {
     const versionParts = previousSpec.version.split('.');
     const patch = parseInt(versionParts[2] || '0') + 1;
     workflowSpec.version = `${versionParts[0]}.${versionParts[1]}.${patch}`;
   }
-  
+
   return {
     spec: workflowSpec,
     changes: changes.length > 0 ? changes : undefined,
@@ -1474,11 +1474,11 @@ export function getLatestWorkflowDraft(state: ConversationState): {
 } {
   // Check both old and new state structures for compatibility
   const drafts = state.workflowDrafts || state.workflowManagement?.drafts;
-  
+
   if (!drafts || drafts.length === 0) {
     return { draft: null, version: 0 };
   }
-  
+
   const latestDraft = drafts[drafts.length - 1];
   return { draft: latestDraft, version: latestDraft.version };
 }
@@ -1496,13 +1496,13 @@ export function detectRefinementIntent(message: string, state: ConversationState
     'what about', 'how about', 'consider', 'include error handling',
     'add retry', 'add rollback', 'add compensation'
   ];
-  
+
   const lowerMessage = message.toLowerCase();
   const hasRefinementKeyword = refinementKeywords.some(keyword => lowerMessage.includes(keyword));
   // Fix: Check both old and new state structures for backward compatibility
-  const hasExistingDrafts = (state.workflowDrafts && state.workflowDrafts.length > 0) || 
-                            (state.workflowManagement?.drafts && state.workflowManagement.drafts.length > 0);
-  
+  const hasExistingDrafts = (state.workflowDrafts && state.workflowDrafts.length > 0) ||
+    (state.workflowManagement?.drafts && state.workflowManagement.drafts.length > 0);
+
   return hasExistingDrafts && hasRefinementKeyword;
 }
 
@@ -1511,28 +1511,28 @@ export function detectRefinementIntent(message: string, state: ConversationState
  */
 export function generateWorkflowChangelog(drafts: ConversationState['workflowDrafts']): string {
   if (!drafts || drafts.length === 0) return '';
-  
+
   let changelog = '## Workflow Evolution:\n\n';
-  
+
   drafts.forEach((draft, index) => {
     changelog += `### Version ${draft.version} (Draft #${index + 1})\n`;
     changelog += `- Generated: ${new Date(draft.generatedAt).toLocaleString()}\n`;
     changelog += `- Trigger: "${draft.triggerMessage}"\n`;
-    
+
     if (draft.changes && draft.changes.length > 0) {
       changelog += `- Changes:\n`;
       draft.changes.forEach(change => {
         changelog += `  - ${change}\n`;
       });
     }
-    
+
     if (draft.refinementNotes) {
       changelog += `- Notes: ${draft.refinementNotes}\n`;
     }
-    
+
     changelog += '\n';
   });
-  
+
   return changelog;
 }
 
@@ -1550,7 +1550,7 @@ function buildSystemPrompt(state: ConversationState): string {
   const workflowDraftCount = state.workflowDrafts?.length || 0;
   const latestDraft = getLatestWorkflowDraft(state);
   const hasExistingWorkflow = latestDraft.draft !== null;
-  
+
   const basePrompt = `You are an expert AI workflow automation assistant with deep expertise in business process automation and Serverless Workflow 1.0.0 specification.
 
 Your core mission is to help users create, modify, and understand workflow automations by:
@@ -1641,7 +1641,7 @@ function determineActionFromIntent(intent: string): string {
     ask_question: "provide_guidance",
     request_help: "provide_guidance",
   };
-  
+
   return actionMap[intent] || "continue_conversation";
 }
 
@@ -1655,10 +1655,10 @@ function updateProgress(step: string, currentProgress: ConversationState['progre
     completed: { percentage: 100, phase: "completed", tasks: 0 },
   };
 
-  const stepInfo = progressMap[step] || { 
-    percentage: currentProgress.completionPercentage, 
-    phase: currentProgress.currentPhase, 
-    tasks: currentProgress.remainingTasks 
+  const stepInfo = progressMap[step] || {
+    percentage: currentProgress.completionPercentage,
+    phase: currentProgress.currentPhase,
+    tasks: currentProgress.remainingTasks
   };
 
   return {

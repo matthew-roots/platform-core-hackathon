@@ -241,13 +241,13 @@ export class SessionService {
 
   async createSession(
     sessionId: string,
-    tenantId: string,
+    organizationId: string,
     userId: string,
     context: Record<string, any> = {}
   ): Promise<SessionState> {
     const session: SessionState = {
       session_id: sessionId,
-      tenant_id: tenantId,
+      organization_id: organizationId,
       user_id: userId,
       created_at: new Date().toISOString(),
       last_activity: new Date().toISOString(),
@@ -258,7 +258,7 @@ export class SessionService {
 
     await this.store.set(sessionId, session, 3600); // 1 hour TTL
 
-    log.info("Session created", { sessionId, tenantId, userId });
+    log.info("Session created", { sessionId, organizationId, userId });
     return session;
   }
 

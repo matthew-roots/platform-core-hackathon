@@ -73,7 +73,7 @@ export class IntelligenceStreamClient {
     const wsProtocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
     // const wsHost = process.env.REACT_APP_WS_HOST || 'localhost:4000';
     const wsHost = 'localhost:4000';
-    const wsUrl = `${wsProtocol}//${wsHost}/intelligence/websocket/enhanced-stream?${params.toString()}`;
+    const wsUrl = `${wsProtocol}//${wsHost}/intelligence/websocket/stream?${params.toString()}`;
 
     this.ws = new WebSocket(wsUrl);
 

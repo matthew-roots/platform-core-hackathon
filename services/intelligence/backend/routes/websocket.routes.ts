@@ -16,9 +16,9 @@ import {
   validateRequired,
   validateString,
   validateSessionId,
-  validateTenantId,
   validateUserId,
   sanitizeInput,
+  validateOrganizationId,
 } from "../middleware/error.middleware";
 import { SessionService } from "../services/session.service";
 import { MetricsService, RequestMetric } from "../services/metrics.service";
@@ -66,27 +66,28 @@ export const processWebSocketStream = api.streamOut<ProcessRequestDto, ProcessSt
       }
 
       log.info("WebSocket auth successful", {
-        tenantId: authData.tenantId,
+        organizationId: authData.organizationId,
         userId: authData.userID,
       });
 
       // Validate required fields
       validateRequired(request.session_id, "session_id");
-      validateRequired(request.tenant_id, "tenant_id");
+      validateRequired(request.organization_id, "organization_id");
       validateRequired(request.user_id, "user_id");
       validateRequired(request.message, "message");
       validateRequired(request.conversation_step, "conversation_step");
 
       // Validate and sanitize input
       const sessionId = validateSessionId(request.session_id);
-      const tenantId = validateTenantId(request.tenant_id);
+      // const tenantId = validateTenantId(request.tenant_id);
+      const organizationId = validateOrganizationId(request.organization_id);
       const userId = validateUserId(request.user_id);
       const message = sanitizeInput(validateString(request.message, "message"));
       const conversationStep = validateString(request.conversation_step, "conversation_step");
 
-      // Check tenant access - ensure the API key has access to this tenant
-      if (authData.tenantId && authData.tenantId !== tenantId) {
-        throw new Error("Access denied: tenant mismatch");
+      // Check organization access - ensure the API key has access to this organization
+      if (authData.organizationId && authData.organizationId !== organizationId) {
+        throw new Error("Access denied: organization mismatch");
       }
 
       // Get or create session
@@ -94,11 +95,11 @@ export const processWebSocketStream = api.streamOut<ProcessRequestDto, ProcessSt
       if (!session) {
         session = await sessionService.createSession(
           sessionId,
-          tenantId,
+          organizationId,
           userId,
           request.context || {}
         );
-        log.info("Created new session for WebSocket streaming", { sessionId, tenantId, userId });
+        log.info("Created new session for WebSocket streaming", { sessionId, organizationId, userId });
       } else {
         await sessionService.updateActivity(sessionId);
         log.debug("Updated session activity for WebSocket streaming", { sessionId });
@@ -116,7 +117,7 @@ export const processWebSocketStream = api.streamOut<ProcessRequestDto, ProcessSt
 
       log.info("Processing WebSocket streaming intelligence request", {
         sessionId,
-        tenantId,
+        organizationId,
         userId,
         conversationStep,
         messageLength: message.length,
@@ -141,7 +142,7 @@ export const processWebSocketStream = api.streamOut<ProcessRequestDto, ProcessSt
       // Create streaming request with proper session context
       const streamingRequest: ProcessRequestDto = {
         session_id: sessionId,
-        tenant_id: tenantId,
+        organization_id: organizationId,
         user_id: userId,
         message,
         conversation_step: conversationStep,
@@ -231,7 +232,7 @@ export const processWebSocketStream = api.streamOut<ProcessRequestDto, ProcessSt
         processingTime: Date.now() - startTime,
         timestamp: Date.now(),
         sessionId: request?.session_id,
-        tenantId: request?.tenant_id,
+        organizationId: request?.organization_id,
         userId: request?.user_id,
         error,
       };
