@@ -26,11 +26,8 @@ export const getItemsByTag = tagController.getItemsByTag;
 
 // Export API endpoints - Document and Field Management
 export const getItemWithDocuments = itemDocumentsController.getItemWithDocuments;
-export const getItemWithFields = itemDocumentsController.getItemWithFields;
-export const getItemWithFieldsAndDocuments = itemDocumentsController.getItemWithFieldsAndDocuments;
 export const getItemDocuments = itemDocumentsController.getItemDocuments;
 export const getItemFields = itemDocumentsController.getItemFields;
-export const getDocumentById = itemDocumentsController.getDocumentById;
 
 // Service health check
 export const healthCheck = api(

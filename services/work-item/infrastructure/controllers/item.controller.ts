@@ -15,7 +15,6 @@ import {
   SingleResponse,
   PaginatedListResponse,
 } from "@roots-ai/platform-types/responses";
-import { IsUUID } from "@/types/validations";
 import { getDependencyContainer } from "@/work-item/infrastructure/config/dependencies";
 import {
   paginatedResponse,
@@ -81,7 +80,7 @@ export const createItem = api<
  * Get item by ID
  */
 export const getItemById = api<
-  { id: string & IsUUID; projectId: string & IsUUID },
+  { id: string; projectId: string },
   SingleResponse<ItemResponseDto>
 >(
   { method: "GET", path: "/items/:id", expose: true },
@@ -89,8 +88,8 @@ export const getItemById = api<
     id,
     projectId,
   }: {
-    id: string & IsUUID;
-    projectId: string & IsUUID;
+    id: string;
+    projectId: string;
   }): Promise<SingleResponse<ItemResponseDto>> => {
     let auth;
     try {
@@ -101,7 +100,10 @@ export const getItemById = api<
         itemId: id,
         organizationId: auth.organizationId,
       });
-      const item = await getItemUseCase.executeById(id, auth.organizationId);
+      const item = await getItemUseCase.executeByIdWithFullData(
+        id,
+        auth.organizationId,
+      );
       return singleResponse<ItemResponseDto>({
         data: ItemResponseMapper.toResponseDto(item),
       });
@@ -123,14 +125,14 @@ export const getItemById = api<
  * Get items by project ID with optional filtering and pagination
  */
 export const getItemsByProjectId = api<
-  { projectId: string & IsUUID },
+  { projectId: string },
   PaginatedListResponse<ItemResponseDto>
 >(
   { method: "GET", path: "/projects/:projectId/items", expose: true },
   async ({
     projectId,
   }: {
-    projectId: string & IsUUID;
+    projectId: string;
   }): Promise<PaginatedListResponse<ItemResponseDto>> => {
     let auth;
     try {
@@ -142,7 +144,7 @@ export const getItemsByProjectId = api<
         organizationId: auth.organizationId,
       };
 
-      const result = await listItemsUseCase.executeByProject(
+      const result = await listItemsUseCase.executeByProjectWithFullData(
         projectId,
         filters,
       );
@@ -170,14 +172,14 @@ export const getItemsByProjectId = api<
  * Update item
  */
 export const updateItem = api<
-  { id: string & IsUUID; projectId: string & IsUUID } & UpdateItemRequestDto,
+  { id: string; projectId: string } & UpdateItemRequestDto,
   SingleResponse<ItemResponseDto>
 >(
   { method: "PATCH", path: "/items/:id", expose: true },
   async (
     params: {
-      id: string & IsUUID;
-      projectId: string & IsUUID;
+      id: string;
+      projectId: string;
     } & UpdateItemRequestDto,
   ): Promise<SingleResponse<ItemResponseDto>> => {
     let auth;
@@ -213,7 +215,7 @@ export const updateItem = api<
  * Delete item
  */
 export const deleteItem = api<
-  { id: string & IsUUID; projectId: string & IsUUID },
+  { id: string; projectId: string },
   void
 >(
   { method: "DELETE", path: "/items/:id", expose: true },
@@ -221,8 +223,8 @@ export const deleteItem = api<
     id,
     projectId,
   }: {
-    id: string & IsUUID;
-    projectId: string & IsUUID;
+    id: string;
+    projectId: string;
   }): Promise<void> => {
     // Use log.info for immediate console output
     log.info("DELETE CONTROLLER CALLED", { itemId: id });
@@ -256,11 +258,12 @@ export const deleteItem = api<
 /**
  * Grid search items for AG Grid
  */
-export const gridSearchItems = api<
-  GridSearchRequestDto,
-  GridSearchResponseDto
->(
-  { method: "POST", path: "/projects/:projectId/items/grid-search", expose: true },
+export const gridSearchItems = api<GridSearchRequestDto, GridSearchResponseDto>(
+  {
+    method: "POST",
+    path: "/projects/:projectId/items/grid-search",
+    expose: true,
+  },
   async (params: GridSearchRequestDto): Promise<GridSearchResponseDto> => {
     let auth;
     try {
@@ -277,7 +280,10 @@ export const gridSearchItems = api<
         hasSort: !!params.sortModel,
       });
 
-      const result = await gridSearchItemsUseCase.execute(params, auth.organizationId);
+      const result = await gridSearchItemsUseCase.execute(
+        params,
+        auth.organizationId,
+      );
 
       return result;
     } catch (err) {

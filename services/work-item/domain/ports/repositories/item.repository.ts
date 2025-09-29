@@ -17,6 +17,10 @@ export interface ItemRepository {
   // CRUD operations
   create(data: CreateItemInput): Promise<Item>;
   findById(id: string, organizationId: string): Promise<Item | null>;
+  findByIdWithFullData(
+    id: string,
+    organizationId: string,
+  ): Promise<Item | null>;
   findByDisplayId(
     projectId: string,
     displayId: number,
@@ -32,6 +36,10 @@ export interface ItemRepository {
 
   // Specialized operations
   findByProjectId(
+    projectId: string,
+    filters?: ItemFilters,
+  ): Promise<ItemPaginated>;
+  findByProjectIdWithFullData(
     projectId: string,
     filters?: ItemFilters,
   ): Promise<ItemPaginated>;

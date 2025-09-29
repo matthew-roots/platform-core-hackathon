@@ -1,16 +1,8 @@
 import log from "encore.dev/log";
 import { api, APIError, ErrCode } from "encore.dev/api";
 import { Query } from "encore.dev/api";
-import { prisma } from "@/db/connection";
-import { IsUUID } from "@/types/validations";
-import {
-  SingleResponse,
-  PaginatedListResponse,
-} from "@roots-ai/platform-types/responses";
-import {
-  singleResponse,
-  paginatedResponse,
-} from "@roots-ai/platform-libraries/utils/utils";
+import { SingleResponse } from "@roots-ai/platform-types/responses";
+import { singleResponse } from "@roots-ai/platform-libraries/utils/utils";
 import {
   getAuthDataOrThrow,
   checkOrganizationAccess,
@@ -18,19 +10,41 @@ import {
 } from "@/auth/utils/check-access";
 import {
   ItemWithDocumentsDto,
-  ItemWithFieldsDto,
-  ItemWithFieldsAndDocumentsDto,
-  DocumentDto,
-  FieldDto,
-  GetItemWithDocumentsParams,
-  GetItemDocumentsParams,
-  GetItemFieldsParams,
   DocumentsListResponseDto,
   FieldsListResponseDto,
 } from "@/work-item/application/dtos/item-with-documents.dto";
+import { ItemResponseMapper } from "@/work-item/infrastructure/mappers/item-response.mapper";
+import { getDependencyContainer } from "@/work-item/infrastructure/config/dependencies";
+
+// Get dependencies from the container
+const container = getDependencyContainer();
+const { getItemUseCase } = container;
+
+// Request parameter interfaces for Encore validation
+export interface GetItemWithDocumentsParams {
+  id: string;
+  projectId: string;
+  includeFields?: Query<boolean>;
+}
+
+export interface GetItemDocumentsParams {
+  id: string;
+  projectId: string;
+  type?: Query<string>;
+  status?: Query<string>;
+  includeFields?: Query<boolean>;
+}
+
+export interface GetItemFieldsParams {
+  id: string;
+  projectId: string;
+  documentId?: Query<string>;
+  key?: Query<string>;
+  type?: Query<string>;
+}
 
 /**
- * Get item by ID with documents and fields
+ * Get item by ID with documents and optionally fields
  */
 export const getItemWithDocuments = api<
   GetItemWithDocumentsParams,
@@ -54,80 +68,23 @@ export const getItemWithDocuments = api<
         includeFields,
       });
 
-      // Fetch item with documents and optionally fields
-      const item = await prisma.item.findUnique({
-        where: { 
-          id,
-          organizationId: auth.organizationId,
-        },
-        include: {
-          documents: includeFields ? {
-            include: {
-              fields: true,
-            },
-          } : true,
-        },
-      });
+      // Use the repository to get the item with full data (includes documents and reviews)
+      const item = await getItemUseCase.executeByIdWithFullData(
+        id,
+        auth.organizationId,
+      );
 
       if (!item) {
         throw new APIError(ErrCode.NotFound, `Item with ID ${id} not found`);
       }
 
-      // Map to DTO structure
+      // Convert to response DTO using the mapper
+      const itemResponse = ItemResponseMapper.toResponseDto(item);
+
+      // Create the enhanced response with documents
       const response: ItemWithDocumentsDto = {
-        id: item.id,
-        organizationId: item.organizationId,
-        displayId: undefined, // These fields need to be mapped from actual item structure
-        projectId: item.flowExecutionId, // Using flowExecutionId as proxy for projectId
-        automationId: item.externalId || "",
-        clientId: item.externalId || "",
-        data: item.data as Record<string, any>,
-        assignedTo: "",
-        assignedBy: "",
-        locked: false,
-        lockedBy: "",
-        priority: 0,
-        lastUpdatedBy: "",
-        statusId: item.status === "completed" ? 3 : item.status === "processing" ? 2 : 1,
-        attempts: 0,
-        nextReviewDate: null,
-        deletedAt: null,
-        createdAt: item.createdAt,
-        updatedAt: item.updatedAt,
-        documents: item.documents?.map(doc => ({
-          id: doc.id,
-          itemId: doc.itemId,
-          organizationId: doc.organizationId,
-          type: doc.type,
-          name: doc.name,
-          mimeType: doc.mimeType,
-          size: doc.size ? Number(doc.size) : undefined,
-          storageUri: doc.storageUri,
-          content: doc.content,
-          status: doc.status,
-          pageCount: doc.pageCount,
-          language: doc.language,
-          createdAt: doc.createdAt,
-          updatedAt: doc.updatedAt,
-          processedAt: doc.processedAt,
-          fields: includeFields && 'fields' in doc ? doc.fields?.map(field => ({
-            id: field.id,
-            documentId: field.documentId,
-            itemId: field.itemId,
-            key: field.key,
-            type: field.type,
-            value: field.value,
-            confidence: field.confidence,
-            boundingBox: field.boundingBox,
-            pageNumber: field.pageNumber,
-            isValid: field.isValid,
-            validationError: field.validationError,
-            createdAt: field.createdAt,
-            updatedAt: field.updatedAt,
-            extractedAt: field.extractedAt,
-            validatedAt: field.validatedAt,
-          })) : undefined,
-        })),
+        ...itemResponse,
+        documents: itemResponse.documents || [],
       };
 
       return singleResponse<ItemWithDocumentsDto>({ data: response });
@@ -171,68 +128,41 @@ export const getItemDocuments = api<
         organizationId: auth.organizationId,
         type,
         status,
+        includeFields,
       });
 
-      // Build where clause
-      const where: any = {
-        itemId: id,
-        organizationId: auth.organizationId,
-      };
-      
-      if (type) where.type = type;
-      if (status) where.status = status;
+      // Get the item with full data to access documents
+      const item = await getItemUseCase.executeByIdWithFullData(
+        id,
+        auth.organizationId,
+      );
 
-      // Fetch documents
-      const documents = await prisma.document.findMany({
-        where,
-        include: includeFields ? {
-          fields: true,
-        } : undefined,
-        orderBy: { createdAt: 'desc' },
-      });
+      if (!item) {
+        throw new APIError(ErrCode.NotFound, `Item with ID ${id} not found`);
+      }
 
-      const total = await prisma.document.count({ where });
+      // Filter documents based on query parameters
+      let filteredDocuments = item.documents || [];
 
-      // Map to DTO structure
-      const documentDtos: DocumentDto[] = documents.map(doc => ({
-        id: doc.id,
-        itemId: doc.itemId,
-        organizationId: doc.organizationId,
-        type: doc.type,
-        name: doc.name,
-        mimeType: doc.mimeType,
-        size: doc.size,
-        storageUri: doc.storageUri,
-        content: doc.content,
-        status: doc.status,
-        pageCount: doc.pageCount,
-        language: doc.language,
-        createdAt: doc.createdAt,
-        updatedAt: doc.updatedAt,
-        processedAt: doc.processedAt,
-        fields: includeFields && 'fields' in doc ? doc.fields?.map(field => ({
-          id: field.id,
-          documentId: field.documentId,
-          itemId: field.itemId,
-          key: field.key,
-          type: field.type,
-          value: field.value,
-          confidence: field.confidence,
-          boundingBox: field.boundingBox,
-          pageNumber: field.pageNumber,
-          isValid: field.isValid,
-          validationError: field.validationError,
-          createdAt: field.createdAt,
-          updatedAt: field.updatedAt,
-          extractedAt: field.extractedAt,
-          validatedAt: field.validatedAt,
-        })) : undefined,
-      }));
+      if (type) {
+        filteredDocuments = filteredDocuments.filter(doc => doc.type === type);
+      }
+
+      if (status) {
+        filteredDocuments = filteredDocuments.filter(doc => doc.status === status);
+      }
+
+      // Convert to response DTOs using the mapper
+      const itemResponse = ItemResponseMapper.toResponseDto(item);
+      const documentDtos = filteredDocuments.map(doc => {
+        // Find the corresponding DTO from the mapped response
+        return itemResponse.documents?.find(d => d.id === doc.id);
+      }).filter((dto): dto is NonNullable<typeof dto> => dto !== undefined);
 
       return singleResponse<DocumentsListResponseDto>({
         data: {
           documents: documentDtos,
-          total,
+          total: documentDtos.length,
         },
       });
     } catch (err) {
@@ -278,50 +208,68 @@ export const getItemFields = api<
         type,
       });
 
-      // Build where clause
-      const where: any = {
-        itemId: id,
-        organizationId: auth.organizationId,
-      };
+      // Get the item with full data to access documents and fields
+      const item = await getItemUseCase.executeByIdWithFullData(
+        id,
+        auth.organizationId,
+      );
+
+      if (!item) {
+        throw new APIError(ErrCode.NotFound, `Item with ID ${id} not found`);
+      }
+
+      // Collect all fields from all documents
+      let allFields: any[] = [];
       
-      if (documentId) where.documentId = documentId;
-      if (key) where.key = key;
-      if (type) where.type = type;
+      for (const document of item.documents || []) {
+        if (document.fields) {
+          allFields = allFields.concat(document.fields);
+        }
+      }
 
-      // Fetch fields
-      const fields = await prisma.field.findMany({
-        where,
-        orderBy: [
-          { documentId: 'asc' },
-          { key: 'asc' },
-        ],
-      });
+      // Apply filters
+      if (documentId) {
+        allFields = allFields.filter(field => field.documentId === documentId);
+      }
 
-      const total = await prisma.field.count({ where });
+      if (key) {
+        allFields = allFields.filter(field => field.key === key);
+      }
 
-      // Map to DTO structure
-      const fieldDtos: FieldDto[] = fields.map(field => ({
-        id: field.id,
-        documentId: field.documentId,
-        itemId: field.itemId,
-        key: field.key,
-        type: field.type,
-        value: field.value,
-        confidence: field.confidence,
-        boundingBox: field.boundingBox,
-        pageNumber: field.pageNumber,
-        isValid: field.isValid,
-        validationError: field.validationError,
-        createdAt: field.createdAt,
-        updatedAt: field.updatedAt,
-        extractedAt: field.extractedAt,
-        validatedAt: field.validatedAt,
-      }));
+      if (type) {
+        allFields = allFields.filter(field => field.type === type);
+      }
+
+      // Convert to response DTOs using the mapper
+      const itemResponse = ItemResponseMapper.toResponseDto(item);
+      const fieldDtos: any[] = [];
+
+      // Collect field DTOs from all documents
+      for (const documentDto of itemResponse.documents || []) {
+        if (documentDto.fields) {
+          fieldDtos.push(...documentDto.fields);
+        }
+      }
+
+      // Apply the same filters to DTOs
+      let filteredFieldDtos = fieldDtos;
+
+      if (documentId) {
+        filteredFieldDtos = filteredFieldDtos.filter(field => field.documentId === documentId);
+      }
+
+      if (key) {
+        filteredFieldDtos = filteredFieldDtos.filter(field => field.key === key);
+      }
+
+      if (type) {
+        filteredFieldDtos = filteredFieldDtos.filter(field => field.type === type);
+      }
 
       return singleResponse<FieldsListResponseDto>({
         data: {
-          fields: fieldDtos,
-          total,
+          fields: filteredFieldDtos,
+          total: filteredFieldDtos.length,
         },
       });
     } catch (err) {
@@ -334,323 +282,6 @@ export const getItemFields = api<
         organizationId: auth?.organizationId,
       });
       throw new APIError(ErrCode.Internal, "Failed to get item fields");
-    }
-  },
-);
-
-/**
- * Get a specific document by ID
- */
-export const getDocumentById = api<
-  { id: string & IsUUID; itemId: string & IsUUID; projectId: string & IsUUID; includeFields?: Query<boolean> },
-  SingleResponse<DocumentDto>
->(
-  { method: "GET", path: "/items/:itemId/documents/:id", expose: true },
-  async ({
-    id,
-    itemId,
-    projectId,
-    includeFields = false,
-  }): Promise<SingleResponse<DocumentDto>> => {
-    let auth;
-    try {
-      auth = getAuthDataOrThrow();
-      checkOrganizationAccess(auth.organizationId);
-      checkProjectAccess(projectId);
-      
-      log.debug("Getting document by ID", {
-        documentId: id,
-        itemId,
-        organizationId: auth.organizationId,
-      });
-
-      // Fetch document
-      const document = await prisma.document.findUnique({
-        where: {
-          id,
-          itemId,
-          organizationId: auth.organizationId,
-        },
-        include: includeFields ? {
-          fields: true,
-        } : undefined,
-      });
-
-      if (!document) {
-        throw new APIError(ErrCode.NotFound, `Document with ID ${id} not found`);
-      }
-
-      // Map to DTO structure
-      const documentDto: DocumentDto = {
-        id: document.id,
-        itemId: document.itemId,
-        organizationId: document.organizationId,
-        type: document.type,
-        name: document.name,
-        mimeType: document.mimeType,
-        size: document.size ? Number(document.size) : undefined,
-        storageUri: document.storageUri,
-        content: document.content,
-        status: document.status,
-        pageCount: document.pageCount,
-        language: document.language,
-        createdAt: document.createdAt,
-        updatedAt: document.updatedAt,
-        processedAt: document.processedAt,
-        fields: includeFields && 'fields' in document ? document.fields?.map(field => ({
-          id: field.id,
-          documentId: field.documentId,
-          itemId: field.itemId,
-          key: field.key,
-          type: field.type,
-          value: field.value,
-          confidence: field.confidence,
-          boundingBox: field.boundingBox,
-          pageNumber: field.pageNumber,
-          isValid: field.isValid,
-          validationError: field.validationError,
-          createdAt: field.createdAt,
-          updatedAt: field.updatedAt,
-          extractedAt: field.extractedAt,
-          validatedAt: field.validatedAt,
-        })) : undefined,
-      };
-
-      return singleResponse<DocumentDto>({ data: documentDto });
-    } catch (err) {
-      if (err instanceof APIError) {
-        throw err;
-      }
-      log.error("Failed to get document", {
-        error: err,
-        documentId: id,
-        organizationId: auth?.organizationId,
-      });
-      throw new APIError(ErrCode.Internal, "Failed to get document");
-    }
-  },
-);
-
-/**
- * Get item by ID with all fields (from all documents)
- */
-export const getItemWithFields = api<
-  GetItemWithDocumentsParams,
-  SingleResponse<ItemWithFieldsDto>
->(
-  { method: "GET", path: "/items/:id/with-fields", expose: true },
-  async ({
-    id,
-    projectId,
-  }: GetItemWithDocumentsParams): Promise<SingleResponse<ItemWithFieldsDto>> => {
-    let auth;
-    try {
-      auth = getAuthDataOrThrow();
-      checkOrganizationAccess(auth.organizationId);
-      checkProjectAccess(projectId);
-      
-      log.debug("Getting item with fields", {
-        itemId: id,
-        organizationId: auth.organizationId,
-      });
-
-      // Fetch item
-      const item = await prisma.item.findUnique({
-        where: { 
-          id,
-          organizationId: auth.organizationId,
-        },
-      });
-
-      if (!item) {
-        throw new APIError(ErrCode.NotFound, `Item with ID ${id} not found`);
-      }
-
-      // Fetch all fields for this item
-      const fields = await prisma.field.findMany({
-        where: {
-          itemId: id,
-          organizationId: auth.organizationId,
-        },
-        orderBy: [
-          { documentId: 'asc' },
-          { key: 'asc' },
-        ],
-      });
-
-      // Map to DTO structure
-      const response: ItemWithFieldsDto = {
-        id: item.id,
-        organizationId: item.organizationId,
-        displayId: undefined,
-        projectId: item.flowExecutionId,
-        automationId: item.externalId || "",
-        clientId: item.externalId || "",
-        data: item.data as Record<string, any>,
-        assignedTo: "",
-        assignedBy: "",
-        locked: false,
-        lockedBy: "",
-        priority: 0,
-        lastUpdatedBy: "",
-        statusId: item.status === "completed" ? 3 : item.status === "processing" ? 2 : 1,
-        attempts: 0,
-        nextReviewDate: null,
-        deletedAt: null,
-        createdAt: item.createdAt,
-        updatedAt: item.updatedAt,
-        fields: fields.map(field => ({
-          id: field.id,
-          documentId: field.documentId,
-          itemId: field.itemId,
-          key: field.key,
-          type: field.type,
-          value: field.value,
-          confidence: field.confidence,
-          boundingBox: field.boundingBox,
-          pageNumber: field.pageNumber,
-          isValid: field.isValid,
-          validationError: field.validationError,
-          createdAt: field.createdAt,
-          updatedAt: field.updatedAt,
-          extractedAt: field.extractedAt,
-          validatedAt: field.validatedAt,
-        })),
-      };
-
-      return singleResponse<ItemWithFieldsDto>({ data: response });
-    } catch (err) {
-      if (err instanceof APIError) {
-        throw err;
-      }
-      log.error("Failed to get item with fields", {
-        error: err,
-        itemId: id,
-        organizationId: auth?.organizationId,
-      });
-      throw new APIError(ErrCode.Internal, "Failed to get item with fields");
-    }
-  },
-);
-
-/**
- * Get item by ID with both documents and all fields
- */
-export const getItemWithFieldsAndDocuments = api<
-  GetItemWithDocumentsParams,
-  SingleResponse<ItemWithFieldsAndDocumentsDto>
->(
-  { method: "GET", path: "/items/:id/with-fields-and-documents", expose: true },
-  async ({
-    id,
-    projectId,
-  }: GetItemWithDocumentsParams): Promise<SingleResponse<ItemWithFieldsAndDocumentsDto>> => {
-    let auth;
-    try {
-      auth = getAuthDataOrThrow();
-      checkOrganizationAccess(auth.organizationId);
-      checkProjectAccess(projectId);
-      
-      log.debug("Getting item with fields and documents", {
-        itemId: id,
-        organizationId: auth.organizationId,
-      });
-
-      // Fetch item with documents
-      const item = await prisma.item.findUnique({
-        where: { 
-          id,
-          organizationId: auth.organizationId,
-        },
-        include: {
-          documents: true,
-        },
-      });
-
-      if (!item) {
-        throw new APIError(ErrCode.NotFound, `Item with ID ${id} not found`);
-      }
-
-      // Fetch all fields for this item
-      const fields = await prisma.field.findMany({
-        where: {
-          itemId: id,
-          organizationId: auth.organizationId,
-        },
-        orderBy: [
-          { documentId: 'asc' },
-          { key: 'asc' },
-        ],
-      });
-
-      // Map to DTO structure
-      const response: ItemWithFieldsAndDocumentsDto = {
-        id: item.id,
-        organizationId: item.organizationId,
-        displayId: undefined,
-        projectId: item.flowExecutionId,
-        automationId: item.externalId || "",
-        clientId: item.externalId || "",
-        data: item.data as Record<string, any>,
-        assignedTo: "",
-        assignedBy: "",
-        locked: false,
-        lockedBy: "",
-        priority: 0,
-        lastUpdatedBy: "",
-        statusId: item.status === "completed" ? 3 : item.status === "processing" ? 2 : 1,
-        attempts: 0,
-        nextReviewDate: null,
-        deletedAt: null,
-        createdAt: item.createdAt,
-        updatedAt: item.updatedAt,
-        fields: fields.map(field => ({
-          id: field.id,
-          documentId: field.documentId,
-          itemId: field.itemId,
-          key: field.key,
-          type: field.type,
-          value: field.value,
-          confidence: field.confidence,
-          boundingBox: field.boundingBox,
-          pageNumber: field.pageNumber,
-          isValid: field.isValid,
-          validationError: field.validationError,
-          createdAt: field.createdAt,
-          updatedAt: field.updatedAt,
-          extractedAt: field.extractedAt,
-          validatedAt: field.validatedAt,
-        })),
-        documents: item.documents?.map(doc => ({
-          id: doc.id,
-          itemId: doc.itemId,
-          organizationId: doc.organizationId,
-          type: doc.type,
-          name: doc.name,
-          mimeType: doc.mimeType,
-          size: doc.size ? Number(doc.size) : undefined,
-          storageUri: doc.storageUri,
-          content: doc.content,
-          status: doc.status,
-          pageCount: doc.pageCount,
-          language: doc.language,
-          createdAt: doc.createdAt,
-          updatedAt: doc.updatedAt,
-          processedAt: doc.processedAt,
-        })),
-      };
-
-      return singleResponse<ItemWithFieldsAndDocumentsDto>({ data: response });
-    } catch (err) {
-      if (err instanceof APIError) {
-        throw err;
-      }
-      log.error("Failed to get item with fields and documents", {
-        error: err,
-        itemId: id,
-        organizationId: auth?.organizationId,
-      });
-      throw new APIError(ErrCode.Internal, "Failed to get item with fields and documents");
     }
   },
 );
