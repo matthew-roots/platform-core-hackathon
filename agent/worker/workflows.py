@@ -1,4 +1,5 @@
 import asyncio
+import json
 import re
 from datetime import timedelta
 from typing import Any, Sequence
@@ -576,12 +577,25 @@ class DSLWorkflow:
 def evaluate_trigger_matchers(
     matchers: list[MatchingRule | dict], context: TriggerEvents
 ) -> bool:
+    context_data = context.model_dump(mode="json")
+
+    # If context has a body that's bytes, decode it to JSON for JSONPath queries
+    if hasattr(context, "body") and isinstance(context.body, bytes):
+        try:
+            body_str = context.body.decode("utf-8")
+            body_json = json.loads(body_str)
+            context_data["body"] = body_json
+        except (UnicodeDecodeError, json.JSONDecodeError):
+            # If decoding fails, keep the original body
+            pass
+
     for matcher in matchers:
         if isinstance(matcher, dict):
             matcher = MatchingRule.model_validate(matcher)
 
-        # extract target field value using jsonpath
-        match_targets = jsonpath.findall(matcher.field, context.model_dump(mode="json"))
+        # extract target field value using jsonpath (use our modified context_data)
+        match_targets = jsonpath.findall(matcher.field, context_data)
+
         if not match_targets:
             return False
 
