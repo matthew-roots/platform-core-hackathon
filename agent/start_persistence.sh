@@ -13,27 +13,11 @@ check_process() {
 }
 
 # Move to agent directory
-cd /Users/peteraleksa/repos/platform-core/agent
+# cd /Users/<username>/repos/platform-core/agent
 
-# Step 1: Start Python Persistence Worker with workflow (runs PersistenceWorkflow and activities)
-echo -e "\n${YELLOW}1. Starting Python Persistence Worker with workflow...${NC}"
-
-uv run python3 -m domains.persistence.worker --start-workflow &
-PYTHON_WORKER_PID=$!
-
-# Wait a moment for it to start
-sleep 2
-
-if ps -p $PYTHON_WORKER_PID > /dev/null; then
-    echo -e "${GREEN}✓ Python persistence worker started (PID: $PYTHON_WORKER_PID)${NC}"
-else
-    echo -e "${RED}✗ Python persistence worker failed to start${NC}"
-    exit 1
-fi
-
-# Step 2: Start TypeScript Persistence Worker
+# Step 1: Start TypeScript Persistence Worker
 # The persistence-activities queue is handled by the TypeScript worker that does actual DB operations
-echo -e "\n${YELLOW}2. Starting TypeScript Persistence Worker...${NC}"
+echo -e "\n${YELLOW}1. Starting TypeScript Persistence Worker...${NC}"
 
 cd ./persistence
 
@@ -103,11 +87,9 @@ echo -e "${GREEN}Persistence System Started Successfully!${NC}"
 echo -e "${GREEN}========================================${NC}"
 echo ""
 echo "Workers running:"
-if [ ! -z "$PYTHON_WORKER_PID" ]; then
-    echo "  - Python Persistence Worker (PID: $PYTHON_WORKER_PID)"
-    echo "    • Workflow: persistence-workflow"
-    echo "    • Task Queue: persistence-queue"
-fi
+echo "  - Python Persistence Worker: Handled by docker-compose (worker-persistence service)"
+echo "    • Workflow: persistence-workflow"
+echo "    • Task Queue: persistence-queue"
 if [ ! -z "$TS_WORKER_PID" ]; then
     echo "  - TypeScript Persistence Worker (PID: $TS_WORKER_PID)"
     echo "    • Task Queue: persistence-activities"
@@ -117,11 +99,14 @@ echo ""
 echo "The persistence workflow 'persistence-workflow' is now running."
 echo "Your application workflows can send signals to it for persistence."
 echo ""
-echo "To stop all workers, run:"
-echo "  kill $PYTHON_WORKER_PID $TS_WORKER_PID"
+echo "To stop workers, run:"
+if [ ! -z "$TS_WORKER_PID" ]; then
+    echo "  kill $TS_WORKER_PID  # (TypeScript worker)"
+fi
+echo "  docker-compose stop worker-persistence  # (Python worker)"
 echo ""
 echo "Press Ctrl+C to stop all workers..."
 
 # Wait for Ctrl+C
-trap "echo 'Stopping workers...'; kill $PYTHON_WORKER_PID $TS_WORKER_PID 2>/dev/null; exit" INT
+trap "echo 'Stopping workers...'; kill $TS_WORKER_PID 2>/dev/null; exit" INT
 wait

@@ -1,5 +1,7 @@
 {
-  "editor.defaultFormatter": "biomejs.biome",
+  // These are languages not fully supported by Biome yet
+  // https://biomejs.dev/internals/language-support/
+  // For everything else, Biome is the default formatter
   "[dockercompose]": {
     "editor.defaultFormatter": "esbenp.prettier-vscode"
   },
@@ -26,6 +28,7 @@
   "editor.codeActionsOnSave": {
     "source.fixAll.biome": "explicit"
   },
+  "editor.defaultFormatter": "biomejs.biome",
   "editor.formatOnSave": true,
   "makefile.configureOnOpen": false,
   "python.testing.cwd": "${workspaceFolder}/agent",

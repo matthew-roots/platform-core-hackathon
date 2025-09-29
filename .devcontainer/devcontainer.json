@@ -1,5 +1,5 @@
 {
-  "name": "Platform Core Development",
+  "name": "Platform Core",
   "dockerComposeFile": "docker-compose.devcontainer.yaml",
   "service": "devcontainer",
   "workspaceFolder": "/workspaces/platform-core",

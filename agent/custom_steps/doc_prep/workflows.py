@@ -42,7 +42,7 @@ class UnpackWorkflow(ModuleWorkflow):
             raise ValueError("Missing required 'file' parameter in workflow args")
 
         unpacked_files = await workflow.execute_activity(
-            split_file, blob_url, start_to_close_timeout=timedelta(seconds=60)
+            split_file, blob_url, start_to_close_timeout=timedelta(seconds=180)
         )
         return {"unpacked_files": unpacked_files}
 

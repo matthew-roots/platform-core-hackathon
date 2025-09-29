@@ -6,43 +6,42 @@ WORKDIR /app
 # Copy only requirements first (leveraging Docker's caching mechanism)
 COPY pyproject.toml .
 
-# Install Python packages
+# Main worker stage
 RUN uv sync \
     --no-dev \
     --no-cache \
     --compile-bytecode
-
-# Main worker stage
 FROM base AS worker-main
-
 COPY . .
-
 ENTRYPOINT ["uv", "run", "--no-default-groups", "-m", "worker.run"]
+
+
+# Persistence worker stage
+FROM base AS worker-persistence
+RUN uv sync \
+    --no-dev \
+    --no-cache \
+    --compile-bytecode
+COPY . .
+ENTRYPOINT ["uv", "run", "--no-default-groups", "-m", "domains.persistence.worker"]
+
 
 # Doc Prep worker stage
 FROM base AS worker-docprep
-
-# Install Python packages
 RUN uv sync \
     --group docprep \
     --no-dev \
     --no-cache \
     --compile-bytecode
-
 COPY . .
-
 ENTRYPOINT ["uv", "run", "--no-default-groups", "-m", "custom_steps.doc_prep.worker"]
 
 # LLM Extraction worker stage
 FROM base AS worker-extraction
-
-# Install Python packages
 RUN uv sync \
     --group ai \
     --no-dev \
     --no-cache \
     --compile-bytecode
-
 COPY . .
-
 ENTRYPOINT ["uv", "run", "--no-default-groups", "-m", "custom_steps.llm_extraction.worker"]
