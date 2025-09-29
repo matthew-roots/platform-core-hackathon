@@ -73,6 +73,31 @@ export const flowService = {
     };
   },
 
+  async listByProjectId(projectId: string): Promise<FlowResponseDto[]> {
+    const authData = getAuthDataOrThrow();
+
+    const flows = await prisma.flow.findMany({
+      where: {
+        organizationId: authData.organizationId,
+        projectId: projectId,
+      },
+      orderBy: {
+        createdAt: "desc",
+      },
+    });
+
+    return flows.map((flow) => ({
+      id: flow.id,
+      name: flow.name,
+      description: flow.description ?? undefined,
+      category: flow.category ?? undefined,
+      configuration: flow.configuration ?? undefined,
+      status: flow.status,
+      createdBy: flow.createdBy,
+      createdAt: flow.createdAt,
+    }));
+  },
+
   async runFlow(
     flowId: string,
     { configurationId, variables = {} }: RunFlowBodyDto,
