@@ -29,6 +29,7 @@ This document outlines the greenfield implementation plan for enhancing the plat
 
 - **Vercel AI SDK Core**: Streaming and provider abstraction for LLM calls
 - **Vercel AI SDK UI**: React hooks (`useChat`) for frontend
+- **Native Message Types**: Using Vercel's `Message` type instead of custom DTOs
 - **Server-Sent Events (SSE)**: Replacing WebSocket for frontend streaming
 - **LangGraph**: Preserved multi-agent orchestration system
 - **Zod**: Type-safe schema validation
@@ -118,6 +119,9 @@ Each agent:
 - Greenfield implementation (no migration or compatibility layers)
 - LangGraph supervisor and agent architecture preserved exactly
 - Vercel AI SDK replaces WebSocket streaming to frontend
+- Native Vercel AI SDK types used throughout (no custom DTOs)
+- `Message[]` format replaces `ProcessRequestDto`
+- `StreamingTextResponse` replaces `ProcessStreamChunkDto`
 - Agents use Vercel AI SDK internally for LLM calls
 
 ## Documentation Requirements

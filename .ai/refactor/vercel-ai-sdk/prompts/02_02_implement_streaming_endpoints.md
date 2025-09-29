@@ -8,13 +8,14 @@
 Replace the WebSocket streaming to frontend with Vercel AI SDK's SSE format, while keeping ALL LangGraph architecture intact. Also update LangGraph agents to use Vercel AI SDK for their internal LLM calls.
 
 ## Context
-- Currently the system uses WebSocket streaming at `/intelligence/ai/stream` (using Encore's `api.streamOut`)
+- Currently the system uses WebSocket streaming at `/intelligence/ai/stream` with custom DTOs (`ProcessRequestDto`, `ProcessStreamChunkDto`)
 - Keep existing LangGraph supervisor and agent architecture unchanged
-- Replace WebSocket endpoints with Vercel AI SDK SSE format at new paths:
-  - `/intelligence/ai/stream` → `/intelligence/chat` (main chat endpoint)
-  - `/intelligence/ai/sse` → `/intelligence/assistant` (optional assistant endpoint)
-- Update agents to use Vercel AI SDK's `generateText`/`generateObject` internally instead of direct provider calls
-- Preserve all existing authentication, session management, and organization context
+- Replace WebSocket endpoints and custom DTOs with Vercel AI SDK's native types:
+  - `/intelligence/ai/stream` → `/intelligence/chat` (uses Vercel's `Message[]` format)
+  - No more `ProcessRequestDto` - use Vercel's `{ messages: Message[] }`
+  - No more `ProcessStreamChunkDto` - use Vercel's `StreamingTextResponse`
+- Update agents to use Vercel AI SDK's `generateText`/`generateObject` internally
+- Preserve authentication, session management, and organization context (add via headers/body)
 
 ## Instructions
 
@@ -54,16 +55,18 @@ export async function POST(request: Request) {
     const authHeader = request.headers.get('authorization');
     const { organizationId, userId } = await authService.validateToken(authHeader);
     
-    // Get messages and configuration from request
+    // Get messages using Vercel AI SDK's standard format (NOT custom DTOs)
+    // Vercel sends: { messages: Message[], ... }
     const { messages, sessionId, config } = await request.json();
     
     // Create a streamable value for Vercel AI SDK
     const stream = createStreamableValue('');
     
-    // Invoke your existing LangGraph supervisor
+    // Invoke your existing LangGraph supervisor with Vercel's Message format
+    // Note: messages are already in Vercel AI SDK Message format
     const graphStream = await supervisorGraph.streamEvents(
       {
-        messages,
+        messages, // Vercel AI SDK Message[] format
         organizationId,
         userId,
         sessionId,
@@ -98,7 +101,8 @@ export async function POST(request: Request) {
       }
     })();
     
-    // Return as Vercel AI SDK streaming response
+    // Return as Vercel AI SDK streaming response (no custom DTOs needed)
+    // Vercel handles all the SSE formatting internally
     return new StreamingTextResponse(stream.value);
     
   } catch (error) {

@@ -16,9 +16,9 @@ Run these prompts simultaneously as they don't depend on each other:
 
 - **01_02_create_type_definitions.md** - Agent: `agentic-llm-architect`
 
-  - Create TypeScript interfaces
-  - Define AI SDK types
-  - Set up data structures
+  - Define minimal type wrappers for Vercel AI SDK
+  - Use native `Message` type (no custom DTOs)
+  - Organization context and agent metadata only
 
 ### Phase 2: Backend Implementation (Parallel Execution)
 
@@ -32,9 +32,9 @@ Run after Phase 1 completes:
 
 - **02_02_implement_streaming_endpoints.md** - Agent: `api`
 
-  - Create streaming routes
-  - Implement SSE endpoints
-  - Add authentication
+  - Replace WebSocket with SSE endpoints
+  - Use Vercel's native `Message[]` format
+  - Return `StreamingTextResponse` (no custom chunks)
 
 ### Phase 3: Frontend Implementation (Parallel Execution)
 
@@ -96,8 +96,8 @@ Run after Phase 2 completes:
 ### Backend
 
 - `services/intelligence/backend/services/ai-core.service.ts` - Core AI service
-- `services/intelligence/backend/routes/ai-stream.routes.ts` - Streaming endpoints
-- `services/types/ai-sdk.types.ts` - Type definitions
+- `services/intelligence/routes/chat.ts` - Chat endpoint using native Vercel format
+- `services/types/ai-sdk.types.ts` - Minimal type wrappers (uses Vercel's native types)
 
 ### Frontend - Core
 

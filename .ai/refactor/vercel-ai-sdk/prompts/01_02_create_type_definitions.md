@@ -8,7 +8,7 @@
 Create comprehensive type definitions for AI SDK integration that will serve as the foundation for the intelligence service's data structures.
 
 ## Context
-This is a greenfield implementation. We're creating new type definitions for the AI SDK integration that will form the foundation of our intelligence service's data structures.
+This is a greenfield implementation using Vercel AI SDK's native types. We'll use Vercel's built-in `Message` type and streaming protocol instead of creating custom DTOs. We only need to define types for provider configuration, agent metadata, and organization context.
 
 ## Instructions
 
@@ -16,59 +16,15 @@ This is a greenfield implementation. We're creating new type definitions for the
 Create `services/types/ai-sdk.types.ts`:
 
 ```typescript
-import type { CoreMessage, ToolCall, ToolResult } from 'ai';
+import type { Message } from 'ai';
 
-// Define our own DTO types for the intelligence service
-export interface ProcessRequestDto {
-  message: string;
+// Organization context that wraps Vercel AI SDK requests
+export interface OrganizationContext {
   organizationId: string;
+  userId: string;
   sessionId?: string;
-  context?: any;
-  model?: string;
-}
-
-export interface ProcessStreamChunkDto {
-  id: string;
-  type: string;
-  content?: string;
-  delta?: string;
-  finished?: boolean;
-  error?: string;
-  timestamp: number;
-  metadata?: any;
-}
-
-// Core AI SDK message types
-export interface AIMessage extends CoreMessage {
-  id: string;
-  organizationId: string;
-  sessionId?: string;
-  metadata?: {
-    workflowId?: string;
-    agentType?: 'intent' | 'workflow' | 'refinement' | 'validation';
-    confidence?: number;
-  };
-}
-
-// Stream event types for compatibility
-export interface AIStreamEvent {
-  type: 'text' | 'tool_call' | 'tool_result' | 'workflow_chunk' | 'error' | 'finish';
-  id: string;
-  data: any;
-  timestamp: number;
-}
-
-// Tool/Function definitions
-export interface AIToolDefinition {
-  name: string;
-  description: string;
-  parameters: Record<string, any>; // Zod schema
-  execute: (params: any) => Promise<any>;
-  metadata?: {
-    agent?: string;
-    category?: string;
-    requiresAuth?: boolean;
-  };
+  tenantId?: string;
+  projectId?: string;
 }
 
 // Provider configuration
@@ -82,43 +38,47 @@ export interface AIProviderConfig {
   streamingEnabled?: boolean;
 }
 
-// Conversion interfaces
-export interface MessageConverter {
-  toAIMessage(dto: ProcessRequestDto): AIMessage[];
-  fromAIMessage(message: CoreMessage): ProcessRequestDto;
-  toStreamChunk(event: AIStreamEvent): ProcessStreamChunkDto;
-  fromStreamChunk(chunk: ProcessStreamChunkDto): AIStreamEvent;
-}
-
-// Session state for AI interactions
-export interface AISessionState {
-  sessionId: string;
-  organizationId: string;
-  messages: AIMessage[];
-  context: {
-    workflowDrafts?: any[];
-    currentIntent?: string;
-    agentStack?: string[];
-  };
-  metadata: Record<string, any>;
-}
-
-// Agent-specific types
-export interface AIAgent {
+// Agent metadata for LangGraph agents
+export interface AgentMetadata {
   id: string;
   name: string;
+  type: 'intent' | 'workflow' | 'refinement' | 'validation' | 'supervisor';
   systemPrompt: string;
-  tools: AIToolDefinition[];
   model?: string;
   temperature?: number;
+  confidence?: number;
 }
 
-// Workflow generation types
+// Workflow generation context for streaming
 export interface WorkflowGenerationContext {
   phase: 'metadata' | 'skeleton' | 'states' | 'functions' | 'validation' | 'complete';
   progress: number;
   partialSpec: any;
   errors?: string[];
+  workflowId?: string;
+  version?: number;
+}
+
+// Enhanced message with organization context
+export interface EnhancedMessage extends Message {
+  metadata?: {
+    organizationId?: string;
+    sessionId?: string;
+    agentType?: AgentMetadata['type'];
+    workflowContext?: WorkflowGenerationContext;
+    confidence?: number;
+  };
+}
+
+// Request wrapper for Vercel AI SDK endpoints
+export interface AIRequestContext {
+  messages: Message[];  // Standard Vercel AI SDK messages
+  context?: OrganizationContext;
+  config?: {
+    provider?: string;
+    model?: string;
+    temperature?: number;
+  };
 }
 ```
 
@@ -126,67 +86,23 @@ export interface WorkflowGenerationContext {
 Create `frontend/app/types/ai-sdk.types.ts`:
 
 ```typescript
-import type { Message, CreateMessage, UseAssistantHelpers } from '@ai-sdk/react';
+import type { Message, CreateMessage } from 'ai';
+import type { UseChatHelpers } from 'ai/react';
 
-// UI State types for chat components
-export interface AIChatUIState {
-  messages: UIMessage[];
-  isStreaming: boolean;
-  isLoading: boolean;
-  error?: Error;
-  canSend: boolean;
-}
-
+// Enhanced message type for UI display
 export interface UIMessage extends Message {
-  id: string;
   status?: 'pending' | 'streaming' | 'complete' | 'error';
-  toolInvocations?: ToolInvocation[];
-  workflowChunks?: WorkflowChunk[];
   metadata?: {
     duration?: number;
     model?: string;
     tokenCount?: number;
+    workflowChunk?: WorkflowChunk;
+    agentType?: string;
+    confidence?: number;
   };
 }
 
-// Hook return types
-export interface UseAIChatReturn {
-  messages: UIMessage[];
-  input: string;
-  setInput: (input: string) => void;
-  append: (message: CreateMessage) => Promise<void>;
-  reload: () => Promise<void>;
-  stop: () => void;
-  isLoading: boolean;
-  error?: Error;
-  // Custom additions
-  clearMessages: () => void;
-  exportChat: () => string;
-  importChat: (data: string) => void;
-}
-
-// Stream handling types
-export interface StreamHandler {
-  onStart?: () => void;
-  onToken?: (token: string) => void;
-  onToolCall?: (tool: ToolInvocation) => void;
-  onWorkflowChunk?: (chunk: WorkflowChunk) => void;
-  onComplete?: (message: UIMessage) => void;
-  onError?: (error: Error) => void;
-}
-
-// Tool invocation types
-export interface ToolInvocation {
-  id: string;
-  toolName: string;
-  args: Record<string, any>;
-  result?: any;
-  status: 'pending' | 'running' | 'complete' | 'error';
-  startTime: number;
-  endTime?: number;
-}
-
-// Workflow chunk types
+// Workflow chunk for progressive rendering
 export interface WorkflowChunk {
   id: string;
   type: 'workflow_chunk';
@@ -197,7 +113,7 @@ export interface WorkflowChunk {
   timestamp: number;
 }
 
-// Canvas integration types
+// Canvas integration for workflow visualization
 export interface CanvasAction {
   type: 'create_node' | 'update_node' | 'delete_node' | 'create_edge';
   payload: any;
@@ -205,43 +121,42 @@ export interface CanvasAction {
   timestamp: number;
 }
 
-// XState integration types
+// XState context for state management
 export interface AIStateMachineContext {
-  messages: UIMessage[];
-  currentTool?: ToolInvocation;
+  messages: Message[];  // Use native Message type
   workflowSpec?: any;
   error?: Error;
+  connectionStatus: 'connected' | 'connecting' | 'disconnected';
   retryCount: number;
+}
+
+// Custom hook options extending Vercel's
+export interface UseAIChatOptions {
+  sessionId?: string;
+  organizationId?: string;
+  onWorkflowChunk?: (chunk: WorkflowChunk) => void;
+  enableStreaming?: boolean;
+  autoRetry?: boolean;
 }
 ```
 
-### 3. Create Shared Types
+### 3. Create Shared Configuration Types
 Create `libraries/ai-sdk-shared/types.ts`:
 
 ```typescript
-// Shared enums
+// Provider enum
 export enum AIProvider {
   OpenAI = 'openai',
   Anthropic = 'anthropic',
   Azure = 'azure'
 }
 
-export enum StreamEventType {
-  Text = 'text',
-  ToolCall = 'tool_call',
-  ToolResult = 'tool_result',
-  WorkflowChunk = 'workflow_chunk',
-  Error = 'error',
-  Finish = 'finish'
-}
-
-// Shared interfaces
+// Global AI configuration
 export interface AIConfig {
   defaultProvider: AIProvider;
   providers: Record<AIProvider, ProviderConfig>;
   streaming: {
     enabled: boolean;
-    chunkSize: number;
     timeout: number;
   };
   retry: {
@@ -261,7 +176,7 @@ export interface ProviderConfig {
   };
 }
 
-// Error types
+// Error types for better error handling
 export interface AIError extends Error {
   code: 'PROVIDER_ERROR' | 'RATE_LIMIT' | 'INVALID_RESPONSE' | 'TIMEOUT';
   provider?: AIProvider;
@@ -280,23 +195,31 @@ export interface AIError extends Error {
 ## Validation
 ```typescript
 // Test type imports
-import { AIMessage, AIStreamEvent } from '@/types/ai-sdk.types';
-import { UIMessage, UseAIChatReturn } from '@/app/types/ai-sdk.types';
+import { Message } from 'ai';
+import { OrganizationContext, AgentMetadata } from '@/types/ai-sdk.types';
+import { UIMessage, WorkflowChunk } from '@/app/types/ai-sdk.types';
 
-// Verify type creation
-const testMessage: AIMessage = {
+// Verify native Vercel types work
+const message: Message = {
   id: '1',
   role: 'user',
-  content: 'test',
-  organizationId: 'org-1'
+  content: 'test'
 };
 
-// Test stream event
-const event: AIStreamEvent = {
-  type: 'text',
-  id: '1',
-  data: 'Hello',
-  timestamp: Date.now()
+// Test our context wrapper
+const context: OrganizationContext = {
+  organizationId: 'org-1',
+  userId: 'user-1',
+  sessionId: 'session-1'
+};
+
+// Test UI message extension
+const uiMessage: UIMessage = {
+  ...message,
+  status: 'complete',
+  metadata: {
+    agentType: 'workflow'
+  }
 };
 ```
 
