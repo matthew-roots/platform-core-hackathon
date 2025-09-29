@@ -195,10 +195,11 @@ class DSLActivities:
             headers=response.headers,
             content=content,
         )
+        http_response.model_dump()
         if output == HttpOutput.RAW:
             output_response = b64content
         elif output == HttpOutput.RESPONSE:
-            output_response = http_response.model_dump(by_alias=True)
+            output_response = http_response.model_dump(by_alias=True, mode="json")
         elif output == HttpOutput.CONTENT:
             output_response = content
         return output_response
@@ -338,10 +339,10 @@ class DSLActivities:
         # Handle Temporal serialization - reconstruct models if they arrive as dicts
         if isinstance(task, dict):
             task = self._reconstruct_task(task)
-        
+
         if isinstance(state, dict):
             state = State(**state)
-        
+
         # https://github.com/serverlessworkflow/specification/blob/main/dsl.md#runtime-expression-arguments
         allowed_arguments = {  # noqa
             RuntimeExpressionArg.CONTEXT,
@@ -412,7 +413,7 @@ class DSLActivities:
         # Handle Temporal serialization - reconstruct State if it arrives as dict
         if isinstance(state, dict):
             state = State(**state)
-        
+
         result = evaluate_runtime_expression(expression, state.variables)
         return result
 
@@ -423,10 +424,10 @@ class DSLActivities:
         # Handle Temporal serialization - reconstruct models if they arrive as dicts
         if isinstance(task, dict):
             task = RunTask(**task)
-        
+
         if isinstance(state, dict):
             state = State(**state)
-        
+
         workflow = task.run.workflow
         try:
             yaml_content = Path(f"tests/data/{workflow.name}.yaml").read_text()
