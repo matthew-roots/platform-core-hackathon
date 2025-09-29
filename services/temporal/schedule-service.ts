@@ -5,7 +5,10 @@
  */
 
 import log from "encore.dev/log";
-import { ScheduleConfiguration } from "../dto/create-schedule.dto";
+import type {
+  ScheduleOptions,
+  TemporalScheduleDetails,
+} from "./schedule-operations";
 import {
   createTemporalSchedule,
   updateTemporalSchedule,
@@ -14,8 +17,7 @@ import {
   unpauseTemporalSchedule,
   triggerTemporalSchedule,
   getTemporalScheduleDetails,
-  TemporalScheduleDetails,
-} from "./operations";
+} from "./schedule-operations";
 
 export class TemporalScheduleService {
   /**
@@ -26,7 +28,6 @@ export class TemporalScheduleService {
   static generateTemporalScheduleId(
     organizationId: string,
     scheduleId: string,
-    flowId?: string,
   ): string {
     return `schedule-${organizationId}-${scheduleId}`;
   }
@@ -34,10 +35,10 @@ export class TemporalScheduleService {
   /**
    * Create a schedule both in database and Temporal
    */
-  static async createSchedule(
+  static async createScheduleInTemporal(
     organizationId: string,
     scheduleId: string,
-    configuration: ScheduleConfiguration,
+    configuration: ScheduleOptions,
   ): Promise<string> {
     const temporalScheduleId = this.generateTemporalScheduleId(
       organizationId,
@@ -71,10 +72,10 @@ export class TemporalScheduleService {
   /**
    * Update a schedule in Temporal
    */
-  static async updateSchedule(
+  static async updateScheduleInTemporal(
     organizationId: string,
     scheduleId: string,
-    configuration: ScheduleConfiguration,
+    configuration: ScheduleOptions,
   ): Promise<void> {
     const temporalScheduleId = this.generateTemporalScheduleId(
       organizationId,
@@ -289,7 +290,7 @@ export class TemporalScheduleService {
     organizationId: string,
     scheduleId: string,
     dbIsActive: boolean,
-    configuration?: ScheduleConfiguration,
+    configuration?: ScheduleOptions,
   ): Promise<{
     dbState: boolean;
     temporalState: boolean | null;
@@ -315,7 +316,7 @@ export class TemporalScheduleService {
             scheduleId,
           });
 
-          await this.createSchedule(organizationId, scheduleId, configuration);
+          await this.createScheduleInTemporal(organizationId, scheduleId, configuration);
           actions.push("created_temporal_schedule");
 
           // Re-fetch details after creation
@@ -392,3 +393,6 @@ export class TemporalScheduleService {
     }
   }
 }
+
+// Export types for other services to use
+export type { ScheduleOptions, TemporalScheduleDetails };

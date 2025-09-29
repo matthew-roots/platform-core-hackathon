@@ -8,70 +8,15 @@ import { getTemporalClient } from "./client";
 import { ScheduleOverlapPolicy } from "@temporalio/client";
 import log from "encore.dev/log";
 import { secret } from "encore.dev/config";
-import { ScheduleConfiguration } from "../dto/create-schedule.dto";
+import type { ScheduleOptions } from "./dto/schedule-options.dto";
+import type { TemporalScheduleDetails } from "./dto/schedule-details.dto";
 
 // Configuration from secrets
 const DSLWorkflowType = secret("DSLWorkflowType");
 const DSLTaskQueue = secret("DSLTaskQueue");
 
-export interface TemporalScheduleDetails {
-  scheduleId: string;
-  spec: {
-    intervals?: Array<{
-      every?: string;
-      offset?: string;
-    }>;
-    calendars?: Array<{
-      hour?: number[];
-      dayOfWeek?: string[]; // "MONDAY", "TUESDAY", etc.
-      dayOfMonth?: number[];
-      month?: number[];
-      year?: number[];
-      comment?: string;
-    }>;
-    cronExpressions?: string[];
-    startAt?: string;
-    endAt?: string;
-    jitter?: string;
-    timezone?: string;
-  };
-  action: {
-    workflowType: string;
-    workflowId?: string;
-    taskQueue: string;
-    args?: any[];
-    memo?: Record<string, any>;
-    searchAttributes?: Record<string, any>;
-  };
-  policies: {
-    overlapPolicy: string;
-    catchupWindow?: string;
-    pauseOnFailure?: boolean;
-  };
-  state: {
-    paused: boolean;
-    note?: string;
-    remainingActions?: number;
-  };
-  info: {
-    nextActionTimes: string[]; // ISO date strings for next 5 scheduled runs
-    recentActions: Array<{
-      scheduledAt: string;
-      takenAt: string;
-      action: {
-        type: string;
-        workflowId?: string;
-        runId?: string;
-      };
-    }>;
-    numActionsTaken: number;
-    numActionsMissedCatchupWindow: number;
-    numActionsSkippedOverlap: number;
-    createdAt: string;
-    lastUpdatedAt?: string;
-  };
-}
-
+// Export types for other services to use
+export type { ScheduleOptions, TemporalScheduleDetails };
 /**
  * Convert string overlap policy to Temporal enum
  */
@@ -90,7 +35,7 @@ export function convertOverlapPolicy(policy?: string): ScheduleOverlapPolicy {
 /**
  * Get default workflow arguments for schedules
  */
-function getDefaultWorkflowArgs(): any[] {
+function getDefaultWorkflowArgs(): unknown[] {
   return [
     {
       variables: {},
@@ -120,7 +65,7 @@ function getDefaultWorkflowArgs(): any[] {
  */
 export async function createTemporalSchedule(
   scheduleId: string,
-  configuration: ScheduleConfiguration,
+  configuration: ScheduleOptions,
 ): Promise<void> {
   try {
     const client = await getTemporalClient();
@@ -230,7 +175,7 @@ export async function createTemporalSchedule(
  */
 export async function updateTemporalSchedule(
   scheduleId: string,
-  configuration: ScheduleConfiguration,
+  configuration: ScheduleOptions,
 ): Promise<void> {
   try {
     const client = await getTemporalClient();
@@ -417,47 +362,36 @@ export async function getTemporalScheduleDetails(
 
     return {
       scheduleId,
-      spec: {
-        // Using any for Temporal's complex internal types that aren't fully exported
-        intervals: description.spec.intervals?.map((interval: any) => ({
-          every: interval.every,
-          offset: interval.offset,
-        })),
-        calendars: description.spec.calendars?.map((cal: any) => ({
-          hour: cal.hour,
-          dayOfWeek: cal.dayOfWeek,
-          dayOfMonth: cal.dayOfMonth,
-          month: cal.month,
-          year: cal.year,
-          comment: cal.comment,
-        })),
-        // Temporal's ScheduleSpec type doesn't expose cronExpressions in TypeScript
-        cronExpressions: (description.spec as any).cronExpressions || [],
-        startAt: description.spec.startAt?.toISOString(),
-        endAt: description.spec.endAt?.toISOString(),
-        jitter: description.spec.jitter?.toString(),
-        timezone: description.spec.timezone || "UTC",
-      },
-      action: {
-        // Temporal's action type is complex and not fully exported
-        workflowType: (description.action as any)?.workflowType || "unknown",
-        workflowId: (description.action as any)?.workflowId,
-        taskQueue: (description.action as any)?.taskQueue || "unknown",
-        args: (description.action as any)?.args,
-        memo: (description.action as any)?.memo,
-        searchAttributes: (description.action as any)?.searchAttributes,
-      },
-      policies: {
-        overlapPolicy: description.policies.overlap?.toString() || "SKIP",
-        catchupWindow: description.policies.catchupWindow?.toString(),
-        pauseOnFailure: description.policies.pauseOnFailure || false,
-      },
       state: {
         paused: description.state.paused || false,
         note: description.state.note,
         remainingActions: description.state.remainingActions
           ? Number(description.state.remainingActions)
           : undefined,
+      },
+      runtimeSpec: {
+        // Transform Temporal's spec to our expected format
+        cronExpressions: (description.spec as any).cronExpressions,
+        intervals: (description.spec as any).intervals?.map((interval: any) => ({
+          every: interval.every?.toString() || interval.every, // Convert number to string if needed
+          offset: interval.offset?.toString() || interval.offset,
+        })),
+        calendars: (description.spec as any).calendars,
+        skip: (description.spec as any).skip,
+        startAt: description.spec.startAt?.toISOString(),
+        endAt: description.spec.endAt?.toISOString(),
+        jitter: (description.spec as any).jitter?.toString(),
+        timezone: (description.spec as any).timezone,
+      },
+      runtimePolicies: {
+        overlap: description.policies.overlap,
+        catchupWindow: description.policies.catchupWindow?.toString(),
+        pauseOnFailure: description.policies.pauseOnFailure,
+      },
+      workflowDetails: {
+        workflowId: (description.action as any)?.workflowId || "unknown",
+        workflowType: (description.action as any)?.workflowType || "unknown",
+        taskQueue: (description.action as any)?.taskQueue || "unknown",
       },
       info: {
         nextActionTimes: (description.info?.nextActionTimes || []).map(

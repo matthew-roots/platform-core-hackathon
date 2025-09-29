@@ -5,12 +5,11 @@ import { prisma } from "@/db/connection";
 import type { ScheduleService } from "./schedule.interfaces";
 import {
   CreateScheduleDto,
-  ScheduleConfiguration,
 } from "./dto/create-schedule.dto";
 import { ListSchedulesDto } from "./dto/list-schedules.dto";
 import { UpdateScheduleDto } from "./dto/update-schedule.dto";
 import { ScheduleResponseDto } from "./dto/schedule-response.dto";
-import { TemporalScheduleService } from "./temporal/service";
+import { TemporalScheduleService } from "../temporal/schedule-service";
 import { getAuthDataOrThrow } from "@/auth/utils/check-access";
 import {
   ScheduleOrderByWithRelationInput,
@@ -115,7 +114,7 @@ export const scheduleService: ScheduleService<ScheduleResponseDto> = {
       if (schedule.isActive && data.configuration) {
         try {
           const temporalScheduleId =
-            await TemporalScheduleService.createSchedule(
+            await TemporalScheduleService.createScheduleInTemporal(
               organizationId,
               schedule.id,
               data.configuration,
@@ -240,7 +239,7 @@ export const scheduleService: ScheduleService<ScheduleResponseDto> = {
           } catch (unpauseError) {
             // If unpause failed, try to create the schedule
             const temporalScheduleId =
-              await TemporalScheduleService.createSchedule(
+              await TemporalScheduleService.createScheduleInTemporal(
                 organizationId,
                 id,
                 newConfiguration,
@@ -268,7 +267,7 @@ export const scheduleService: ScheduleService<ScheduleResponseDto> = {
         } else if (isNowActive && newConfiguration) {
           // Schedule is active and configuration might have changed - try update first, create if needed
           try {
-            await TemporalScheduleService.updateSchedule(
+            await TemporalScheduleService.updateScheduleInTemporal(
               organizationId,
               id,
               newConfiguration,
@@ -280,7 +279,7 @@ export const scheduleService: ScheduleService<ScheduleResponseDto> = {
           } catch (updateError) {
             // If update failed, try to create the schedule
             const temporalScheduleId =
-              await TemporalScheduleService.createSchedule(
+              await TemporalScheduleService.createScheduleInTemporal(
                 organizationId,
                 id,
                 newConfiguration,
@@ -509,10 +508,10 @@ export const scheduleService: ScheduleService<ScheduleResponseDto> = {
           // Try to create it if we have configuration
           if (schedule.configuration) {
             const temporalScheduleId =
-              await TemporalScheduleService.createSchedule(
+              await TemporalScheduleService.createScheduleInTemporal(
                 organizationId,
                 id,
-                schedule.configuration as unknown as ScheduleConfiguration,
+                schedule.configuration as any,
               );
 
             // Only update temporalName if it's not already set
@@ -612,7 +611,7 @@ export const scheduleService: ScheduleService<ScheduleResponseDto> = {
       organizationId,
       id,
       schedule.isActive,
-      schedule.configuration as unknown as ScheduleConfiguration,
+      schedule.configuration as any,
     );
 
     log.info("Schedule state synchronized", {
