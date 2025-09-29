@@ -1,9 +1,6 @@
 import { useState, useCallback } from "react";
-import Client, { Local } from "../../service-client";
+import { apiClient as client } from "../../service-client/client";
 import { getAppContext } from "@/utils/app-context";
-
-// Initialize the service client
-const client = new Client(Local);
 
 // Types for the hook
 export interface FileUploadItem {

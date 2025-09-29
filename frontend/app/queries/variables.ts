@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { apiClient as client } from "api/client";
+import { apiClient as client } from "service-client/client";
 
 // ================================
 // MANUAL TYPE DEFINITIONS

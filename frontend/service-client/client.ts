@@ -1,4 +1,4 @@
-import Client, { Local } from "../service-client";
+import Client, { Local } from ".";
 
 const apiKey = import.meta.env.VITE_ENCORE_API_KEY;
 

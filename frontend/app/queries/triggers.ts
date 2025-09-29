@@ -1,5 +1,5 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { apiClient as client } from "api/client";
+import { apiClient as client } from "service-client/client";
 
 // ================================
 // MANUAL TYPE DEFINITIONS
@@ -7,36 +7,12 @@ import { apiClient as client } from "api/client";
 // These types are manually defined to work around the Encore client generator
 // issue where RequestType<typeof ...> resolves to 'any' instead of proper types
 
-interface CreateTriggerRuleParams {
-  name: string;
-  description?: string;
-  eventType: string;
-  conditions?: Record<string, any>;
-  actions?: Record<string, any>;
-  isActive?: boolean;
-  projectId: string;
-}
-
 interface ListTriggerRulesParams {
   projectId?: string;
   eventType?: string;
   isActive?: boolean;
   limit?: number;
   offset?: number;
-}
-
-interface UpdateTriggerRuleParams {
-  id: string;
-  name?: string;
-  description?: string;
-  eventType?: string;
-  conditions?: Record<string, any>;
-  actions?: Record<string, any>;
-  isActive?: boolean;
-}
-
-interface DeleteTriggerRuleParams {
-  id: string;
 }
 
 // ================================
@@ -51,7 +27,7 @@ export const triggerKeys = {
 };
 
 // Query Hooks
-export const useTriggerRules = (params?: ListTriggerRulesParams) => {
+export const useListTriggerRules = (params?: ListTriggerRulesParams) => {
   return useQuery({
     queryKey: triggerKeys.list(JSON.stringify(params)),
     queryFn: () => client.trigger_service.listTriggerRules(params),

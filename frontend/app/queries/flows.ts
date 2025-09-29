@@ -1,36 +1,5 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { apiClient as client } from "api/client";
-
-// ================================
-// MANUAL TYPE DEFINITIONS
-// ================================
-// These types are manually defined to work around the Encore client generator
-// issue where RequestType<typeof ...> resolves to 'any' instead of proper types
-
-interface CreateFlowParams {
-  name: string;
-  description?: string;
-  workflowDefinition?: string;
-  projectId: string;
-}
-
-interface RunFlowParams {
-  id: string;
-  configurationId?: string;
-  variables?: Record<string, any>;
-}
-
-interface GetFlowExecutionsParams {
-  flowId: string;
-  limit?: number;
-  offset?: number;
-}
-
-interface GetStepExecutionsParams {
-  flowExecutionId: string;
-  limit?: number;
-  offset?: number;
-}
+import { apiClient as client } from "../../service-client/client";
 
 interface ExecuteWorkflowParams {
   workflowJSON: Record<string, any>;
