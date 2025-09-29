@@ -29,6 +29,20 @@ export const getFlowById = api<
   async (req) => FlowController.getFlowById(req.flowId),
 );
 
+// List flows by project ID endpoint
+export const listFlowsByProjectId = api<
+  { projectId: string },
+  SingleResponse<FlowResponseDto[]>
+>(
+  {
+    method: "GET",
+    path: "/project/:projectId/flows",
+    auth: true,
+    expose: true,
+  },
+  async (req) => FlowController.listFlowsByProjectId(req.projectId),
+);
+
 // Run flow endpoint
 export const runFlow = api<
   { id: string; configurationId?: string; variables?: Record<string, any> },
