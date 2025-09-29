@@ -12,7 +12,7 @@ import { getAuthData } from "~encore/auth";
 import {
   validateRequired,
   validateString,
-  validateTenantId,
+  validateOrganizationId,
   validateSessionId,
   validateUserId,
   sanitizeInput,
@@ -37,7 +37,7 @@ export const getWorkflowForRefinement = api(
     path: "/intelligence/workflow/:workflowId/refinement",
     auth: true,
   },
-  async (params: { workflowId: string; tenantId: string }): Promise<CurrentWorkflowStateDto> => {
+  async (params: { workflowId: string; organizationId: string }): Promise<CurrentWorkflowStateDto> => {
     const startTime = Date.now();
     let statusCode = 200;
     let error: string | undefined;
@@ -51,27 +51,27 @@ export const getWorkflowForRefinement = api(
 
       // Validate required fields
       validateRequired(params.workflowId, "workflowId");
-      validateRequired(params.tenantId, "tenantId");
+      validateRequired(params.organizationId, "organizationId");
 
       // Validate and sanitize input
       const workflowId = validateString(params.workflowId, "workflowId");
-      const tenantId = validateTenantId(params.tenantId);
+      const organizationId = validateOrganizationId(params.organizationId);
 
-      // Check tenant access
-      if (authData.tenantId && authData.tenantId !== tenantId) {
-        throw new Error("Access denied: tenant mismatch");
+      // Check organization access
+      if (authData.organizationId && authData.organizationId !== organizationId) {
+        throw new Error("Access denied: organization mismatch");
       }
 
       log.info("Retrieving workflow for refinement", {
         workflowId,
-        tenantId,
+        organizationId,
         userId: authData.userID,
       });
 
       // Get workflow from workflow service
       const workflowResponse = await workflow.getWorkflowById({ // TODO
         workflowId,
-        tenantId,
+        organizationId,
       });
 
       if (!workflowResponse.data) {
@@ -99,7 +99,7 @@ export const getWorkflowForRefinement = api(
         metadata: {
           name: workflowData.name,
           description: workflowData.description,
-          tenantId: workflowData.metadata.tenantId,
+          organizationId: workflowData.metadata.organizationId,
           projectId: workflowData.metadata.projectId,
           ownerId: workflowData.metadata.ownerId,
           status: workflowData.metadata.status,
@@ -137,7 +137,7 @@ export const getWorkflowForRefinement = api(
         statusCode,
         processingTime: Date.now() - startTime,
         timestamp: Date.now(),
-        tenantId: params?.tenantId,
+        organizationId: params?.organizationId,
         error,
       };
       metricsService.recordRequest(metric);
@@ -169,26 +169,26 @@ export const startWorkflowRefinement = api.streamOut<WorkflowStreamingRequestDto
 
       // Validate required fields
       validateRequired(request.sessionId, "sessionId");
-      validateRequired(request.tenantId, "tenantId");
+      validateRequired(request.organizationId, "organizationId");
       validateRequired(request.userId, "userId");
       validateRequired(request.message, "message");
       validateRequired(request.conversationStep, "conversationStep");
 
       // Validate and sanitize input
       const sessionId = validateSessionId(request.sessionId);
-      const tenantId = validateTenantId(request.tenantId);
+      const organizationId = validateOrganizationId(request.organizationId);
       const userId = validateUserId(request.userId);
       const message = sanitizeInput(validateString(request.message, "message"));
       const conversationStep = validateString(request.conversationStep, "conversationStep");
 
-      // Check tenant access
-      if (authData.tenantId && authData.tenantId !== tenantId) {
-        throw new Error("Access denied: tenant mismatch");
+      // Check organization access
+      if (authData.organizationId && authData.organizationId !== organizationId) {
+        throw new Error("Access denied: organization mismatch");
       }
 
       log.info("Starting workflow refinement session", {
         sessionId,
-        tenantId,
+        organizationId,
         userId,
         workflowId: request.currentWorkflow?.workflowId,
         currentVersion: request.currentWorkflow?.versionInfo?.currentVersion,
@@ -202,11 +202,11 @@ export const startWorkflowRefinement = api.streamOut<WorkflowStreamingRequestDto
       if (!session) {
         session = await sessionService.createSession(
           sessionId,
-          tenantId,
+          organizationId,
           userId,
           { currentWorkflow: request.currentWorkflow }
         );
-        log.info("Created new session for workflow refinement", { sessionId, tenantId, userId });
+        log.info("Created new session for workflow refinement", { sessionId, organizationId, userId });
       } else {
         // Update session activity
         await sessionService.updateActivity(sessionId);
@@ -262,7 +262,7 @@ export const startWorkflowRefinement = api.streamOut<WorkflowStreamingRequestDto
         statusCode,
         processingTime: Date.now() - startTime,
         timestamp: Date.now(),
-        tenantId: request?.tenantId,
+        organizationId: request?.organizationId,
         error,
       };
       metricsService.recordRequest(metric);

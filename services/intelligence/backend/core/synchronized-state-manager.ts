@@ -31,7 +31,7 @@ export class SynchronizedStateManager {
   private saveTimers: Map<string, NodeJS.Timeout> = new Map();
   private stateCache: Map<string, ConversationState> = new Map();
   private updateQueue: Map<string, Promise<void>> = new Map();
-  
+
   private defaultOptions: StateSyncOptions = {
     saveInterval: 2000, // Save every 2 seconds
     batchUpdates: true,
@@ -44,40 +44,40 @@ export class SynchronizedStateManager {
   async initializeState(
     sessionId: string,
     userId: string,
-    tenantId: string,
+    organizationId: string,
     config: RunnableConfig
   ): Promise<ConversationState> {
     try {
       // Try to load from hybrid store (Redis -> PostgreSQL)
       const checkpoint = await hybridCheckpointer.getTuple(config);
-      
+
       if (checkpoint) {
         const [checkpointData, metadata] = checkpoint;
         const state = checkpointData.channel_values as ConversationState;
-        
+
         // Restore revisions to manager
         if (state.workflowDrafts && state.workflowDrafts.length > 0) {
           workflowRevisionManager.restoreFromState(sessionId, state);
         }
-        
+
         // Cache the state
         this.stateCache.set(sessionId, state);
-        
+
         log.info("📚 Initialized state from PostgreSQL", {
           sessionId,
           messageCount: state.messages?.length || 0,
           workflowDraftsCount: state.workflowDrafts?.length || 0,
           currentStep: state.currentStep,
         });
-        
+
         return state;
       }
-      
+
       // Create new state if not found
       const newState: ConversationState = {
         sessionId,
         userId,
-        tenantId,
+        organizationId,
         messages: [],
         currentStep: "analyzing_intent",
         confidence: 0,
@@ -93,15 +93,15 @@ export class SynchronizedStateManager {
         retryCount: 0,
         readyToDeploy: false,
       };
-      
+
       // Cache the new state
       this.stateCache.set(sessionId, newState);
-      
+
       // Save initial state to hybrid store
       await this.saveStateToHybridStore(sessionId, newState, config);
-      
+
       log.info("🆕 Created new state", { sessionId });
-      
+
       return newState;
     } catch (error) {
       log.error("Failed to initialize state", {
@@ -121,19 +121,19 @@ export class SynchronizedStateManager {
     options?: Partial<StateSyncOptions>
   ): Promise<void> {
     const opts = { ...this.defaultOptions, ...options };
-    
+
     // Add to pending updates
     if (!this.pendingUpdates.has(sessionId)) {
       this.pendingUpdates.set(sessionId, []);
     }
     this.pendingUpdates.get(sessionId)!.push(update);
-    
+
     log.debug("📝 Queued state update", {
       sessionId,
       updateType: update.type,
       pendingCount: this.pendingUpdates.get(sessionId)!.length,
     });
-    
+
     // Process updates based on options
     if (opts.batchUpdates) {
       this.scheduleBatchSave(sessionId, opts.saveInterval);
@@ -150,12 +150,12 @@ export class SynchronizedStateManager {
     if (this.saveTimers.has(sessionId)) {
       clearTimeout(this.saveTimers.get(sessionId)!);
     }
-    
+
     // Set new timer
     const timer = setTimeout(() => {
       this.processBatchUpdates(sessionId);
     }, interval);
-    
+
     this.saveTimers.set(sessionId, timer);
   }
 
@@ -167,10 +167,10 @@ export class SynchronizedStateManager {
     if (!updates || updates.length === 0) {
       return;
     }
-    
+
     // Clear pending updates
     this.pendingUpdates.set(sessionId, []);
-    
+
     try {
       // Get current state
       let state = this.stateCache.get(sessionId);
@@ -178,26 +178,26 @@ export class SynchronizedStateManager {
         log.error("State not found in cache", { sessionId });
         return;
       }
-      
+
       // Apply all updates
       for (const update of updates) {
         state = await this.applyUpdate(state, update);
       }
-      
+
       // Update cache
       this.stateCache.set(sessionId, state);
-      
+
       // Save to PostgreSQL
       const config: RunnableConfig = {
         configurable: {
           thread_id: sessionId,
           user_id: state.userId,
-          tenant_id: state.tenantId,
+          organization_id: state.organizationId,
         },
       };
-      
+
       await this.saveStateToHybridStore(sessionId, state, config);
-      
+
       log.info("✅ Batch updates processed", {
         sessionId,
         updateCount: updates.length,
@@ -217,16 +217,16 @@ export class SynchronizedStateManager {
   private async processUpdatesImmediately(sessionId: string): Promise<void> {
     // Ensure sequential processing
     const existingQueue = this.updateQueue.get(sessionId);
-    
+
     const processPromise = (async () => {
       // Wait for existing queue to complete
       if (existingQueue) {
         await existingQueue;
       }
-      
+
       await this.processBatchUpdates(sessionId);
     })();
-    
+
     this.updateQueue.set(sessionId, processPromise);
     await processPromise;
     this.updateQueue.delete(sessionId);
@@ -245,7 +245,7 @@ export class SynchronizedStateManager {
           ...state,
           messages: [...(state.messages || []), update.data as BaseMessage],
         };
-      
+
       case 'workflow':
         const workflowData = update.data;
         const revision = workflowRevisionManager.createRevision(
@@ -255,33 +255,33 @@ export class SynchronizedStateManager {
           workflowData.metadata || { source: 'refinement' },
           state.workflowDrafts
         );
-        
+
         return {
           ...state,
           workflowSpec: workflowData.specification,
           workflowDrafts: workflowRevisionManager.exportToState(state.sessionId),
           currentWorkflowVersion: revision.version,
         };
-      
+
       case 'metadata':
         return {
           ...state,
           metadata: { ...state.metadata, ...update.data },
         };
-      
+
       case 'progress':
         return {
           ...state,
           progress: update.data,
         };
-      
+
       case 'complete':
         return {
           ...state,
           ...update.data,
           streamComplete: true,
         };
-      
+
       default:
         log.warn("Unknown update type", { type: update.type });
         return state;
@@ -303,7 +303,7 @@ export class SynchronizedStateManager {
         channel_versions: {},
         versions_seen: {},
       };
-      
+
       const metadata = {
         source: "synchronized",
         thread_id: sessionId,
@@ -311,9 +311,9 @@ export class SynchronizedStateManager {
         workflowDrafts: state.workflowDrafts?.length || 0,
         messages: state.messages?.length || 0,
       };
-      
+
       await hybridCheckpointer.put(config, checkpoint, metadata);
-      
+
       log.debug("💾 State saved to hybrid store", {
         sessionId,
         workflowDrafts: state.workflowDrafts?.length || 0,
@@ -344,17 +344,17 @@ export class SynchronizedStateManager {
       log.warn("No state to save", { sessionId });
       return;
     }
-    
+
     const config: RunnableConfig = {
       configurable: {
         thread_id: sessionId,
         user_id: state.userId,
-        tenant_id: state.tenantId,
+        organization_id: state.organizationId,
       },
     };
-    
+
     await this.saveStateToPostgres(sessionId, state, config);
-    
+
     log.info("🔄 Force saved state", {
       sessionId,
       workflowDrafts: state.workflowDrafts?.length || 0,
@@ -375,7 +375,7 @@ export class SynchronizedStateManager {
       log.error("State not found for workflow revision", { sessionId });
       return;
     }
-    
+
     // Create revision through manager
     const revision = workflowRevisionManager.createRevision(
       sessionId,
@@ -384,7 +384,7 @@ export class SynchronizedStateManager {
       metadata,
       state.workflowDrafts
     );
-    
+
     // Update state
     const updatedState: ConversationState = {
       ...state,
@@ -392,21 +392,21 @@ export class SynchronizedStateManager {
       workflowDrafts: workflowRevisionManager.exportToState(sessionId),
       currentWorkflowVersion: revision.version,
     };
-    
+
     // Update cache
     this.stateCache.set(sessionId, updatedState);
-    
+
     // Save immediately for workflow updates
     const config: RunnableConfig = {
       configurable: {
         thread_id: sessionId,
         user_id: state.userId,
-        tenant_id: state.tenantId,
+        organization_id: state.organizationId,
       },
     };
-    
+
     await this.saveStateToPostgres(sessionId, updatedState, config);
-    
+
     log.info("📋 Added workflow revision", {
       sessionId,
       version: revision.version,
@@ -423,19 +423,19 @@ export class SynchronizedStateManager {
       clearTimeout(this.saveTimers.get(sessionId)!);
       this.saveTimers.delete(sessionId);
     }
-    
+
     // Clear pending updates
     this.pendingUpdates.delete(sessionId);
-    
+
     // Clear cache
     this.stateCache.delete(sessionId);
-    
+
     // Clear revision manager
     workflowRevisionManager.clearSession(sessionId);
-    
+
     // Clear from hybrid store
     await hybridCheckpointer.clearThread(sessionId);
-    
+
     log.info("🗑️ Cleared session", { sessionId });
   }
 
@@ -452,7 +452,7 @@ export class SynchronizedStateManager {
     for (const updates of this.pendingUpdates.values()) {
       totalPending += updates.length;
     }
-    
+
     return {
       activeSessions: this.stateCache.size,
       pendingUpdates: totalPending,
@@ -470,17 +470,17 @@ export class SynchronizedStateManager {
       clearTimeout(timer);
     }
     this.saveTimers.clear();
-    
+
     // Process any pending updates
     for (const sessionId of this.pendingUpdates.keys()) {
       await this.processBatchUpdates(sessionId);
     }
-    
+
     // Clear caches
     this.pendingUpdates.clear();
     this.stateCache.clear();
     this.updateQueue.clear();
-    
+
     log.info("🧹 Synchronized state manager cleaned up");
   }
 }

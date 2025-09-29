@@ -20,7 +20,7 @@ interface GlobalStateProviderProps {
   children: React.ReactNode;
   initialSession?: {
     userId: string;
-    tenantId: string;
+    organizationId: string;
     workflowId?: string;
     permissions?: string[];
   };
@@ -35,7 +35,7 @@ export function GlobalStateProvider({
       ? {
           session: {
             userId: initialSession.userId,
-            tenantId: initialSession.tenantId,
+            organizationId: initialSession.organizationId,
             workflowId: initialSession.workflowId || null,
             permissions: initialSession.permissions || [],
           },
@@ -51,7 +51,7 @@ export function GlobalStateProvider({
           type: "SESSION.INITIALIZE",
           session: {
             userId: initialSession.userId,
-            tenantId: initialSession.tenantId,
+            organizationId: initialSession.organizationId,
             workflowId: initialSession.workflowId || null,
             permissions: initialSession.permissions || [],
           },
@@ -61,7 +61,7 @@ export function GlobalStateProvider({
           type: "SESSION.INITIALIZE",
           session: {
             userId: "default-user",
-            tenantId: "default-tenant",
+            organizationId: "default-organization",
             workflowId: null,
             permissions: [],
           },
@@ -201,7 +201,7 @@ export function useSessionState() {
 
   return {
     userId: context.session.userId,
-    tenantId: context.session.tenantId,
+    organizationId: context.session.organizationId,
     workflowId: context.session.workflowId,
     permissions: context.session.permissions,
 

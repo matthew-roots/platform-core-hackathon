@@ -11,32 +11,32 @@ graph TB
         WS[WebSocket Handler]
         SSE[SSE Stream Manager]
     end
-    
+
     subgraph "Hybrid Core"
         HC[Hybrid Controller]
         DI[Dialogue Intelligence]
         GO[Graph Orchestrator]
         KI[Knowledge Interface]
     end
-    
+
     subgraph "Execution Engines"
         SE[Simple Flow Engine]
         CE[Complex Graph Engine]
         PE[Pattern Matcher]
     end
-    
+
     subgraph "Knowledge Persistence"
         PG[PostgreSQL JSONB]
         VE[Vector Embeddings]
         GP[Graph Patterns]
     end
-    
+
     subgraph "Intelligence Layer"
         NLU[NLU Processor]
         IG[Intent Gateway]
         CG[Context Generator]
     end
-    
+
     API --> HC
     WS --> HC
     SSE --> HC
@@ -51,12 +51,14 @@ graph TB
 ## Core Design Principles
 
 ### 1. Native Hybrid Architecture
+
 - No legacy adapters or compatibility layers
 - Unified state model from the start
 - Single source of truth for all conversation data
 - Stream-first design with backpressure handling
 
 ### 2. Knowledge-First Design
+
 ```typescript
 interface ConversationKnowledge {
   entities: Map<string, Entity>;
@@ -68,12 +70,13 @@ interface ConversationKnowledge {
 ```
 
 ### 3. Intelligent Routing
+
 ```typescript
-type RouteDecision = 
-  | { type: 'simple'; handler: SimpleFlowHandler }
-  | { type: 'complex'; graph: GraphDefinition }
-  | { type: 'pattern'; template: PatternTemplate }
-  | { type: 'clarification'; dialogue: DialogueTree };
+type RouteDecision =
+  | { type: "simple"; handler: SimpleFlowHandler }
+  | { type: "complex"; graph: GraphDefinition }
+  | { type: "pattern"; template: PatternTemplate }
+  | { type: "clarification"; dialogue: DialogueTree };
 ```
 
 ## Implementation Phases
@@ -81,6 +84,7 @@ type RouteDecision =
 ### Phase 1: Core Infrastructure (Week 1)
 
 #### 1.1 Database Schema
+
 ```sql
 -- Main conversation storage
 CREATE TABLE conversations (
@@ -121,6 +125,7 @@ CREATE INDEX idx_knowledge_graph ON conversations USING gin (knowledge_graph);
 ```
 
 #### 1.2 Core Types
+
 ```typescript
 // Pure functional state management
 interface HybridState {
@@ -149,44 +154,45 @@ interface KnowledgeGraph {
 ### Phase 2: Hybrid Controller (Week 2)
 
 #### 2.1 Main Controller
+
 ```typescript
 export class HybridController {
   private readonly router: IntelligentRouter;
   private readonly knowledge: KnowledgeManager;
   private readonly stream: StreamManager;
-  
+
   async processMessage(
     message: UserMessage,
-    context: SessionContext
+    context: SessionContext,
   ): AsyncGenerator<StreamChunk> {
     // Enrich message with knowledge
     const enriched = await this.knowledge.enrich(message, context);
-    
+
     // Determine routing strategy
     const route = await this.router.analyze(enriched);
-    
+
     // Execute with streaming
-    yield* this.executeRoute(route, enriched);
-    
+    yield * this.executeRoute(route, enriched);
+
     // Update knowledge graph
     await this.knowledge.persist(enriched, route.result);
   }
-  
-  private async* executeRoute(
+
+  private async *executeRoute(
     route: RouteDecision,
-    message: EnrichedMessage
+    message: EnrichedMessage,
   ): AsyncGenerator<StreamChunk> {
     switch (route.type) {
-      case 'simple':
+      case "simple":
         yield* this.executeSimpleFlow(route.handler, message);
         break;
-      case 'complex':
+      case "complex":
         yield* this.executeGraphFlow(route.graph, message);
         break;
-      case 'pattern':
+      case "pattern":
         yield* this.executePattern(route.template, message);
         break;
-      case 'clarification':
+      case "clarification":
         yield* this.executeClarification(route.dialogue, message);
         break;
     }
@@ -195,40 +201,41 @@ export class HybridController {
 ```
 
 #### 2.2 Intelligent Router
+
 ```typescript
 export class IntelligentRouter {
   async analyze(message: EnrichedMessage): Promise<RouteDecision> {
     const features = await this.extractFeatures(message);
-    
+
     // Check for known patterns first
     const pattern = await this.patternMatcher.match(features);
     if (pattern && pattern.confidence > 0.8) {
-      return { type: 'pattern', template: pattern.template };
+      return { type: "pattern", template: pattern.template };
     }
-    
+
     // Analyze complexity
     const complexity = this.computeComplexity(features);
-    
+
     // Check for ambiguity
     if (features.ambiguity > 0.5) {
-      return { 
-        type: 'clarification', 
-        dialogue: this.buildClarificationTree(features)
+      return {
+        type: "clarification",
+        dialogue: this.buildClarificationTree(features),
       };
     }
-    
+
     // Route based on complexity
     if (complexity < 0.3) {
-      return { 
-        type: 'simple', 
-        handler: this.selectSimpleHandler(features)
+      return {
+        type: "simple",
+        handler: this.selectSimpleHandler(features),
       };
     }
-    
+
     // Complex multi-step flow
     return {
-      type: 'complex',
-      graph: this.buildGraph(features)
+      type: "complex",
+      graph: this.buildGraph(features),
     };
   }
 }
@@ -237,11 +244,12 @@ export class IntelligentRouter {
 ### Phase 3: Knowledge Graph MCP Server (Week 3)
 
 #### 3.1 MCP Server Implementation
+
 ```typescript
 export class KnowledgeGraphMCPServer {
   private readonly db: PostgreSQLClient;
   private readonly vectorStore: PGVector;
-  
+
   // Core MCP tools
   tools = {
     // Entity management
@@ -249,32 +257,33 @@ export class KnowledgeGraphMCPServer {
     updateEntity: this.updateEntity.bind(this),
     deleteEntity: this.deleteEntity.bind(this),
     findEntities: this.findEntities.bind(this),
-    
+
     // Relationship management
     createRelationship: this.createRelationship.bind(this),
     removeRelationship: this.removeRelationship.bind(this),
     traverseGraph: this.traverseGraph.bind(this),
-    
+
     // Pattern operations
     storePattern: this.storePattern.bind(this),
     matchPattern: this.matchPattern.bind(this),
     updatePatternSuccess: this.updatePatternSuccess.bind(this),
-    
+
     // Semantic search
     semanticSearch: this.semanticSearch.bind(this),
     findSimilar: this.findSimilar.bind(this),
-    
+
     // User knowledge
     updatePreferences: this.updatePreferences.bind(this),
     getLearnedPatterns: this.getLearnedPatterns.bind(this),
   };
-  
+
   async createEntity(params: CreateEntityParams): Promise<Entity> {
     const embedding = await this.generateEmbedding(params.content);
-    
+
     const entity = await this.db.transaction(async (tx) => {
       // Store in JSONB
-      const result = await tx.query(`
+      const result = await tx.query(
+        `
         UPDATE conversations 
         SET knowledge_graph = jsonb_set(
           knowledge_graph,
@@ -283,34 +292,36 @@ export class KnowledgeGraphMCPServer {
         )
         WHERE session_id = $2
         RETURNING knowledge_graph->'entities'->-1 as entity
-      `, [JSON.stringify(params), params.sessionId]);
-      
+      `,
+        [JSON.stringify(params), params.sessionId],
+      );
+
       // Store embedding
       await this.vectorStore.insert({
         id: result.entity.id,
         vector: embedding,
-        metadata: params
+        metadata: params,
       });
-      
+
       return result.entity;
     });
-    
+
     return entity;
   }
-  
+
   async semanticSearch(params: SemanticSearchParams): Promise<SearchResult[]> {
     const queryEmbedding = await this.generateEmbedding(params.query);
-    
+
     const results = await this.vectorStore.search({
       vector: queryEmbedding,
       topK: params.limit || 10,
-      filter: params.filter
+      filter: params.filter,
     });
-    
-    return results.map(r => ({
+
+    return results.map((r) => ({
       entity: r.metadata,
       similarity: r.score,
-      relationships: this.getRelationships(r.id)
+      relationships: this.getRelationships(r.id),
     }));
   }
 }
@@ -319,102 +330,104 @@ export class KnowledgeGraphMCPServer {
 ### Phase 4: Execution Engines (Week 4)
 
 #### 4.1 Simple Flow Engine
+
 ```typescript
 export class SimpleFlowEngine {
-  async* execute(
+  async *execute(
     handler: SimpleFlowHandler,
-    message: EnrichedMessage
+    message: EnrichedMessage,
   ): AsyncGenerator<StreamChunk> {
     // Direct response generation
     const response = await handler.process(message);
-    
+
     // Stream tokens
     for await (const token of this.tokenizer.stream(response)) {
       yield {
-        type: 'token',
+        type: "token",
         content: token,
-        metadata: { engine: 'simple' }
+        metadata: { engine: "simple" },
       };
     }
-    
+
     // Final metadata
     yield {
-      type: 'metadata',
+      type: "metadata",
       content: null,
       metadata: {
-        engine: 'simple',
+        engine: "simple",
         latency: performance.now() - startTime,
-        tokens: response.length
-      }
+        tokens: response.length,
+      },
     };
   }
 }
 ```
 
 #### 4.2 Complex Graph Engine
+
 ```typescript
 export class ComplexGraphEngine {
   private readonly graph: StateGraph<HybridState>;
-  
-  async* execute(
+
+  async *execute(
     graphDef: GraphDefinition,
-    message: EnrichedMessage
+    message: EnrichedMessage,
   ): AsyncGenerator<StreamChunk> {
     // Build graph dynamically
     const graph = this.buildGraph(graphDef);
-    
+
     // Create initial state
     const initialState: HybridState = {
       conversation: this.initConversation(message),
       knowledge: await this.loadKnowledge(message.sessionId),
       routing: graphDef.routing,
-      stream: { buffer: [], position: 0 }
+      stream: { buffer: [], position: 0 },
     };
-    
+
     // Execute with streaming
     const stream = await graph.streamEvents(initialState, {
       version: "v2",
-      streamMode: "messages"
+      streamMode: "messages",
     });
-    
+
     for await (const event of stream) {
       if (event.event === "on_chain_stream") {
         yield {
-          type: 'token',
+          type: "token",
           content: event.data.chunk,
           metadata: {
-            engine: 'complex',
+            engine: "complex",
             node: event.name,
-            step: event.metadata?.step
-          }
+            step: event.metadata?.step,
+          },
         };
       }
     }
   }
-  
+
   private buildGraph(definition: GraphDefinition): StateGraph<HybridState> {
     const graph = new StateGraph<HybridState>({
-      channels: hybridStateChannels
+      channels: hybridStateChannels,
     });
-    
+
     // Add nodes dynamically based on definition
     for (const node of definition.nodes) {
       graph.addNode(node.id, this.createNodeHandler(node));
     }
-    
+
     // Add edges
     for (const edge of definition.edges) {
       if (edge.condition) {
         graph.addConditionalEdges(
           edge.from,
           this.createCondition(edge.condition),
-          edge.toMap
+          edge.toMap,
         );
       } else {
         graph.addEdge(edge.from, edge.to);
       }
     }
-    
+
     return graph.compile();
   }
 }
@@ -423,46 +436,45 @@ export class ComplexGraphEngine {
 ### Phase 5: Pattern Learning System (Week 5)
 
 #### 5.1 Pattern Matcher
+
 ```typescript
 export class PatternMatcher {
   private readonly patterns: PatternLibrary;
   private readonly threshold = 0.75;
-  
+
   async match(features: MessageFeatures): Promise<Pattern | null> {
     // Get candidate patterns
     const candidates = await this.getCandidates(features);
-    
+
     // Score each pattern
     const scored = await Promise.all(
       candidates.map(async (pattern) => ({
         pattern,
-        score: await this.scorePattern(pattern, features)
-      }))
+        score: await this.scorePattern(pattern, features),
+      })),
     );
-    
+
     // Select best match above threshold
-    const best = scored.reduce((max, curr) => 
-      curr.score > max.score ? curr : max
+    const best = scored.reduce((max, curr) =>
+      curr.score > max.score ? curr : max,
     );
-    
+
     if (best.score > this.threshold) {
       // Update usage statistics
       await this.updateUsageStats(best.pattern);
       return best.pattern;
     }
-    
+
     return null;
   }
-  
-  async learn(
-    interaction: CompletedInteraction
-  ): Promise<void> {
+
+  async learn(interaction: CompletedInteraction): Promise<void> {
     // Extract pattern from successful interaction
     const pattern = this.extractPattern(interaction);
-    
+
     // Check if similar pattern exists
     const similar = await this.findSimilar(pattern);
-    
+
     if (similar && similar.similarity > 0.9) {
       // Merge with existing pattern
       await this.mergePatterns(similar.pattern, pattern);
@@ -477,32 +489,34 @@ export class PatternMatcher {
 ## API Design
 
 ### Stream-Native REST API
+
 ```typescript
 // POST /api/conversation/stream
 export async function* streamConversation(
-  req: StreamRequest
+  req: StreamRequest,
 ): AsyncGenerator<StreamResponse> {
   const controller = new HybridController();
-  
+
   for await (const chunk of controller.processMessage(
     req.message,
-    req.context
+    req.context,
   )) {
     yield {
       id: generateEventId(),
       type: chunk.type,
       data: chunk.content,
       metadata: chunk.metadata,
-      timestamp: Date.now()
+      timestamp: Date.now(),
     };
   }
 }
 ```
 
 ### WebSocket Protocol
+
 ```typescript
 interface WSMessage {
-  type: 'message' | 'control' | 'knowledge';
+  type: "message" | "control" | "knowledge";
   payload: any;
   metadata: {
     sessionId: string;
@@ -515,6 +529,7 @@ interface WSMessage {
 ## Performance Targets
 
 ### Latency Goals
+
 - Simple queries: < 30ms first token
 - Complex flows: < 100ms first token
 - Pattern matching: < 20ms
@@ -522,12 +537,14 @@ interface WSMessage {
 - Semantic search: < 100ms for 10K entities
 
 ### Throughput
+
 - 1000+ concurrent sessions
 - 10K+ messages/second
 - Sub-second pattern learning
 - Real-time knowledge updates
 
 ### Resource Efficiency
+
 - < 100MB memory per session
 - < 5% CPU for idle sessions
 - Automatic session cleanup
@@ -536,35 +553,38 @@ interface WSMessage {
 ## Testing Strategy
 
 ### Unit Tests
+
 ```typescript
-describe('HybridController', () => {
-  it('routes simple queries to simple engine', async () => {
+describe("HybridController", () => {
+  it("routes simple queries to simple engine", async () => {
     const controller = new HybridController();
     const result = await controller.processMessage(
       { text: "What's the weather?" },
-      mockContext
+      mockContext,
     );
-    expect(result.engine).toBe('simple');
+    expect(result.engine).toBe("simple");
   });
-  
-  it('handles ambiguous queries with clarification', async () => {
+
+  it("handles ambiguous queries with clarification", async () => {
     const controller = new HybridController();
     const result = await controller.processMessage(
       { text: "Set it up" },
-      mockContext
+      mockContext,
     );
-    expect(result.type).toBe('clarification');
+    expect(result.type).toBe("clarification");
   });
 });
 ```
 
 ### Integration Tests
+
 - End-to-end conversation flows
 - Knowledge persistence verification
 - Pattern learning validation
 - Stream integrity checks
 
 ### Load Tests
+
 - Simulate 1000 concurrent users
 - Measure latency under load
 - Test pattern library scaling
@@ -583,6 +603,7 @@ Since this is greenfield:
 ## Monitoring & Observability
 
 ### Key Metrics
+
 ```typescript
 interface ConversationMetrics {
   latency: HistogramMetric;
@@ -595,6 +616,7 @@ interface ConversationMetrics {
 ```
 
 ### Tracing
+
 - OpenTelemetry integration
 - Distributed tracing across engines
 - Knowledge graph query tracing
@@ -603,18 +625,20 @@ interface ConversationMetrics {
 ## Security & Privacy
 
 ### Data Protection
+
 - Encryption at rest for knowledge graphs
-- Session isolation in multi-tenant setup
+- Session isolation in multi-organization setup
 - PII detection and masking
 - Audit logging for knowledge access
 
 ### Rate Limiting
+
 ```typescript
 const rateLimits = {
-  messages: '100/minute',
-  knowledgeQueries: '1000/minute',
-  patternLearning: '10/minute',
-  semanticSearch: '50/minute'
+  messages: "100/minute",
+  knowledgeQueries: "1000/minute",
+  patternLearning: "10/minute",
+  semanticSearch: "50/minute",
 };
 ```
 

@@ -6,12 +6,12 @@
 import { api } from "encore.dev/api";
 import log from "encore.dev/log";
 import { RecommendationRequestDto, RecommendationResponseDto } from "../dto";
-import { requireAuth, validateTenantAccess } from "../middleware/auth.middleware";
+import { requireAuth, validateOrganizationAccess } from "../middleware/auth.middleware";
 import {
   handleError,
   validateRequired,
   validateObject,
-  validateTenantId,
+  validateOrganizationId,
 } from "../middleware/error.middleware";
 import { MetricsService, RequestMetric } from "../services/metrics.service";
 import { getIntelligenceService } from "../services/intelligence.service";
@@ -45,7 +45,7 @@ export const generateRecommendations = api(
       validateRequired(request.requirements, "requirements");
       validateRequired(request.similar_workflows, "similar_workflows");
       validateRequired(request.user_context, "user_context");
-      validateRequired(request.tenant_id, "tenant_id");
+      validateRequired(request.organization_id, "organization_id");
 
       // Validate types
       const requirements = validateObject(request.requirements, "requirements");
@@ -53,14 +53,14 @@ export const generateRecommendations = api(
         ? request.similar_workflows
         : [];
       const userContext = validateObject(request.user_context, "user_context");
-      const tenantId = validateTenantId(request.tenant_id);
+      const organizationId = validateOrganizationId(request.organization_id);
 
-      // Check tenant access
-      validateTenantAccess(authContext, tenantId);
+      // Check organization access
+      validateOrganizationAccess(authContext, organizationId);
 
       log.info("Generating workflow recommendations", {
         userId: authContext.userId,
-        tenantId,
+        organizationId,
         requirementsKeys: Object.keys(requirements),
         similarWorkflowCount: similarWorkflows.length,
         userContextKeys: Object.keys(userContext),
@@ -71,12 +71,12 @@ export const generateRecommendations = api(
         requirements,
         similar_workflows: similarWorkflows,
         user_context: userContext,
-        tenant_id: tenantId,
+        organization_id: organizationId,
       });
 
       log.info("Recommendations generated successfully", {
         userId: authContext.userId,
-        tenantId,
+        organizationId,
         recommendationCount: response.recommendations.length,
         confidence: response.confidence,
         complexity: response.complexity,
@@ -92,13 +92,13 @@ export const generateRecommendations = api(
 
       log.error("Error generating recommendations", {
         error,
-        tenantId: request?.tenant_id,
+        organizationId: request?.organization_id,
         processingTime: Date.now() - startTime,
       });
 
       handleError(err, {
         endpoint: "/intelligence/generate-recommendations",
-        tenantId: request?.tenant_id,
+        organizationId: request?.organization_id,
       });
     } finally {
       // Record metrics
@@ -108,7 +108,7 @@ export const generateRecommendations = api(
         statusCode,
         processingTime: Date.now() - startTime,
         timestamp: Date.now(),
-        tenantId: request?.tenant_id,
+        organizationId: request?.organization_id,
         error,
       };
       metricsService.recordRequest(metric);
@@ -129,7 +129,7 @@ export const getOptimizationSuggestions = api(
   async (request: {
     workflow_spec: Record<string, any>;
     performance_metrics?: Record<string, any>;
-    tenant_id: string;
+    organization_id: string;
     optimization_goals?: string[];
   }): Promise<{
     suggestions: Array<{
@@ -160,17 +160,17 @@ export const getOptimizationSuggestions = api(
 
       // Validate required fields
       validateRequired(request.workflow_spec, "workflow_spec");
-      validateRequired(request.tenant_id, "tenant_id");
+      validateRequired(request.organization_id, "organization_id");
 
       const workflowSpec = validateObject(request.workflow_spec, "workflow_spec");
-      const tenantId = validateTenantId(request.tenant_id);
+      const organizationId = validateOrganizationId(request.organization_id);
 
-      // Check tenant access
-      validateTenantAccess(authContext, tenantId);
+      // Check organization access
+      validateOrganizationAccess(authContext, organizationId);
 
       log.info("Generating optimization suggestions", {
         userId: authContext.userId,
-        tenantId,
+        organizationId,
         workflowName: workflowSpec.name || "unnamed",
         hasMetrics: !!request.performance_metrics,
         goalCount: request.optimization_goals?.length || 0,
@@ -240,7 +240,7 @@ export const getOptimizationSuggestions = api(
 
       log.info("Optimization suggestions generated", {
         userId: authContext.userId,
-        tenantId,
+        organizationId,
         suggestionCount: suggestions.length,
         confidence: response.confidence,
         processingTime: Date.now() - startTime,
@@ -254,13 +254,13 @@ export const getOptimizationSuggestions = api(
 
       log.error("Error generating optimization suggestions", {
         error,
-        tenantId: request?.tenant_id,
+        organizationId: request?.organization_id,
         processingTime: Date.now() - startTime,
       });
 
       handleError(err, {
         endpoint: "/intelligence/optimize-workflow",
-        tenantId: request?.tenant_id,
+        organizationId: request?.organization_id,
       });
     } finally {
       // Record metrics
@@ -270,7 +270,7 @@ export const getOptimizationSuggestions = api(
         statusCode,
         processingTime: Date.now() - startTime,
         timestamp: Date.now(),
-        tenantId: request?.tenant_id,
+        organizationId: request?.organization_id,
         error,
       };
       metricsService.recordRequest(metric);
@@ -293,7 +293,7 @@ export const getTemplateRecommendations = api(
     industry?: string;
     complexity_preference: "simple" | "moderate" | "advanced";
     required_features?: string[];
-    tenant_id: string;
+    organization_id: string;
   }): Promise<{
     templates: Array<{
       id: string;
@@ -325,12 +325,12 @@ export const getTemplateRecommendations = api(
       // Validate required fields
       validateRequired(request.use_case, "use_case");
       validateRequired(request.complexity_preference, "complexity_preference");
-      validateRequired(request.tenant_id, "tenant_id");
+      validateRequired(request.organization_id, "organization_id");
 
-      const tenantId = validateTenantId(request.tenant_id);
+      const organizationId = validateOrganizationId(request.organization_id);
 
-      // Check tenant access
-      validateTenantAccess(authContext, tenantId);
+      // Check organization access
+      validateOrganizationAccess(authContext, organizationId);
 
       const validComplexities = ["simple", "moderate", "advanced"];
       if (!validComplexities.includes(request.complexity_preference)) {
@@ -339,7 +339,7 @@ export const getTemplateRecommendations = api(
 
       log.info("Getting template recommendations", {
         userId: authContext.userId,
-        tenantId,
+        organizationId,
         useCase: request.use_case,
         industry: request.industry,
         complexity: request.complexity_preference,
@@ -436,7 +436,7 @@ export const getTemplateRecommendations = api(
 
       log.info("Template recommendations generated", {
         userId: authContext.userId,
-        tenantId,
+        organizationId,
         templateCount: response.templates.length,
         processingTime: Date.now() - startTime,
       });
@@ -449,13 +449,13 @@ export const getTemplateRecommendations = api(
 
       log.error("Error getting template recommendations", {
         error,
-        tenantId: request?.tenant_id,
+        organizationId: request?.organization_id,
         processingTime: Date.now() - startTime,
       });
 
       handleError(err, {
         endpoint: "/intelligence/recommend-templates",
-        tenantId: request?.tenant_id,
+        organizationId: request?.organization_id,
       });
     } finally {
       // Record metrics
@@ -465,7 +465,7 @@ export const getTemplateRecommendations = api(
         statusCode,
         processingTime: Date.now() - startTime,
         timestamp: Date.now(),
-        tenantId: request?.tenant_id,
+        organizationId: request?.organization_id,
         error,
       };
       metricsService.recordRequest(metric);

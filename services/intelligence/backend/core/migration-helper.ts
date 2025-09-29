@@ -70,7 +70,7 @@ export class MigrationHelper {
       // Process in batches
       for (let i = 0; i < sessions.length; i += opts.batchSize) {
         const batch = sessions.slice(i, i + opts.batchSize);
-        
+
         log.info(`Processing batch ${Math.floor(i / opts.batchSize) + 1}`, {
           batchSize: batch.length,
           progress: `${i + batch.length}/${sessions.length}`,
@@ -106,11 +106,11 @@ export class MigrationHelper {
       log.error("Migration failed", {
         error: error instanceof Error ? error.message : String(error),
       });
-      
+
       result.success = false;
       result.errors.push(error instanceof Error ? error.message : String(error));
       result.duration = Date.now() - startTime;
-      
+
       return result;
     }
   }
@@ -131,7 +131,7 @@ export class MigrationHelper {
       };
 
       const checkpoint = await persistentCheckpointer.getTuple(config);
-      
+
       if (!checkpoint) {
         log.warn("No checkpoint found for session", { sessionId });
         return;
@@ -152,7 +152,7 @@ export class MigrationHelper {
           configurable: {
             thread_id: sessionId,
             user_id: state?.userId || 'unknown',
-            tenant_id: state?.tenantId || 'unknown',
+            organization_id: state?.organizationId || 'unknown',
           },
         };
 
@@ -170,7 +170,7 @@ export class MigrationHelper {
       // Validate migration if requested
       if (options.validateMigration && !options.dryRun) {
         const postgresCheckpoint = await postgresCheckpointer.getTuple(config);
-        
+
         if (!postgresCheckpoint) {
           throw new Error("Failed to retrieve migrated checkpoint");
         }
@@ -276,7 +276,7 @@ export class MigrationHelper {
       log.error("Migration verification failed", {
         error: error instanceof Error ? error.message : String(error),
       });
-      
+
       issues.push(`Verification error: ${error instanceof Error ? error.message : String(error)}`);
       return { valid: false, issues };
     }
@@ -287,7 +287,7 @@ export class MigrationHelper {
    */
   async createBackup(filePath?: string): Promise<string> {
     const backupPath = filePath || `/tmp/checkpoint_backup_${Date.now()}.json`;
-    
+
     try {
       const stats = persistentCheckpointer.getStats();
       const backup: any = {
@@ -348,12 +348,12 @@ export class MigrationHelper {
       for (const [sessionId, data] of Object.entries(backup.sessions)) {
         const sessionData = data as any;
         const state = sessionData.checkpoint.channel_values as ConversationState;
-        
+
         const config: RunnableConfig = {
           configurable: {
             thread_id: sessionId,
             user_id: state?.userId || 'unknown',
-            tenant_id: state?.tenantId || 'unknown',
+            organization_id: state?.organizationId || 'unknown',
           },
         };
 
@@ -389,26 +389,26 @@ export class MigrationHelper {
   }> {
     const inMemoryStats = persistentCheckpointer.getStats();
     const postgresStats = await postgresCheckpointer.getStats();
-    
+
     const unmigrated: string[] = [];
-    
+
     for (const sessionId of inMemoryStats.sessions) {
       const config: RunnableConfig = {
         configurable: {
           thread_id: sessionId,
         },
       };
-      
+
       const postgresCheckpoint = await postgresCheckpointer.getTuple(config);
       if (!postgresCheckpoint) {
         unmigrated.push(sessionId);
       }
     }
-    
+
     const migrationProgress = inMemoryStats.totalSessions > 0
       ? ((inMemoryStats.totalSessions - unmigrated.length) / inMemoryStats.totalSessions) * 100
       : 100;
-    
+
     return {
       inMemorySessions: inMemoryStats.totalSessions,
       postgresSessions: postgresStats.totalThreads,

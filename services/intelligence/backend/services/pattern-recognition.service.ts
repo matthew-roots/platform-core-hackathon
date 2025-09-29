@@ -299,7 +299,7 @@ export class PatternRecognitionService {
   async analyzePatterns(
     currentRequirements: Record<string, any>,
     existingWorkflows: Array<Record<string, any>> = [],
-    tenantId?: string
+    organizationId?: string
   ): Promise<PatternAnalysis> {
     const startTime = Date.now();
     this.analysisCount++;
@@ -309,12 +309,12 @@ export class PatternRecognitionService {
       const cacheKey = this.cache.generateKey({
         requirements: currentRequirements,
         workflowCount: existingWorkflows.length,
-        tenantId,
+        organizationId,
       });
 
       const cached = this.cache.get(cacheKey);
       if (cached) {
-        log.debug('Pattern analysis served from cache', { tenantId });
+        log.debug('Pattern analysis served from cache', { organizationId });
         return cached;
       }
 
@@ -336,12 +336,12 @@ export class PatternRecognitionService {
 
       // Cache the result
       this.cache.set(cacheKey, result, 1800, { // 30 minutes
-        tenantId,
+        organizationId,
         requirementHash: this.hashRequirements(currentRequirements),
       });
 
       log.info('Pattern analysis completed', {
-        tenantId,
+        organizationId,
         detectedPatterns: detectedPatterns.length,
         similarWorkflows: similarityScores.length,
         processingTime: result.processingTime,
@@ -349,8 +349,8 @@ export class PatternRecognitionService {
 
       return result;
     } catch (error) {
-      log.error('Pattern analysis failed', { tenantId, error });
-      
+      log.error('Pattern analysis failed', { organizationId, error });
+
       // Return fallback analysis
       return {
         detectedPatterns: [],
@@ -633,7 +633,7 @@ export class PatternRecognitionService {
       .replace(/[^\w\s]/g, ' ')
       .split(/\s+/)
       .filter(word => word.length > 3);
-    
+
     return [...new Set(words)];
   }
 
@@ -641,16 +641,16 @@ export class PatternRecognitionService {
     // Simplified semantic similarity based on field overlap
     const reqFields = new Set(Object.keys(req));
     const workflowFields = new Set(Object.keys(workflow));
-    
+
     const commonFields = new Set([...reqFields].filter(f => workflowFields.has(f)));
     const totalFields = new Set([...reqFields, ...workflowFields]);
-    
+
     return totalFields.size > 0 ? commonFields.size / totalFields.size : 0;
   }
 
   private identifyMatchingAspects(req: Record<string, any>, workflow: Record<string, any>): string[] {
     const aspects: string[] = [];
-    
+
     // Check for matching field values
     for (const [key, value] of Object.entries(req)) {
       if (workflow[key] === value) {
@@ -663,7 +663,7 @@ export class PatternRecognitionService {
 
   private identifyDifferences(req: Record<string, any>, workflow: Record<string, any>): string[] {
     const differences: string[] = [];
-    
+
     for (const [key, value] of Object.entries(req)) {
       if (workflow[key] && workflow[key] !== value) {
         differences.push(`${key}: ${value} vs ${workflow[key]}`);
@@ -688,7 +688,7 @@ export class PatternRecognitionService {
       integration: 73,
       monitoring: 56,
     };
-    
+
     return frequencies[category] || 30;
   }
 
@@ -796,7 +796,7 @@ export class PatternRecognitionService {
     minSuccessRate?: number;
   }): WorkflowPattern[] {
     const patterns = Array.from(this.patterns.values());
-    
+
     return patterns.filter(pattern => {
       if (criteria.type && pattern.type !== criteria.type) return false;
       if (criteria.domain && !pattern.metadata.domains.includes(criteria.domain)) return false;

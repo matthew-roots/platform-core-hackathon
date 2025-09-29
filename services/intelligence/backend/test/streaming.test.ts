@@ -12,7 +12,7 @@ describe('Intelligence Streaming API', () => {
 
   const testRequest: ProcessRequestDto = {
     session_id: 'test_session_123',
-    tenant_id: 'test_tenant_456',
+    organization_id: 'test_organization_456',
     user_id: 'test_user_789',
     message: 'Create a workflow for data processing',
     conversation_step: 'requirements_gathering',
@@ -30,31 +30,31 @@ describe('Intelligence Streaming API', () => {
 
   it('should process streaming request and return stream response', async () => {
     const response = await intelligenceService.processStreamingRequest(testRequest);
-    
+
     expect(response).toBeDefined();
     expect(response.sessionId).toBe(testRequest.session_id);
     expect(response.requestId).toBeDefined();
     expect(response.metadata).toBeDefined();
     expect(response.metadata.userId).toBe(testRequest.user_id);
-    expect(response.metadata.tenantId).toBe(testRequest.tenant_id);
+    expect(response.metadata.organizationId).toBe(testRequest.organization_id);
     expect(response.stream).toBeDefined();
   });
 
   it('should stream chunks with proper structure', async () => {
     const response = await intelligenceService.processStreamingRequest(testRequest);
     const chunks: ProcessStreamChunkDto[] = [];
-    
+
     // Collect all chunks
     for await (const chunk of response.stream) {
       chunks.push(chunk);
-      
+
       // Verify chunk structure
       expect(chunk).toBeDefined();
       expect(typeof chunk.delta).toBe('string');
       expect(typeof chunk.content).toBe('string');
       expect(typeof chunk.finished).toBe('boolean');
       expect(typeof chunk.processingTime).toBe('number');
-      
+
       if (chunk.finished) {
         expect(chunk.action).toBeDefined();
         expect(chunk.conversation_context).toBeDefined();
@@ -65,20 +65,20 @@ describe('Intelligence Streaming API', () => {
         break;
       }
     }
-    
+
     // Should have at least one chunk
     expect(chunks.length).toBeGreaterThan(0);
-    
+
     // Last chunk should be marked as finished
     const lastChunk = chunks[chunks.length - 1];
     expect(lastChunk.finished).toBe(true);
-    
+
     // Final content should be accumulated from all deltas
     const accumulatedContent = chunks.reduce((acc, chunk, index) => {
       if (index === 0) return chunk.delta;
       return acc + ' ' + chunk.delta;
     }, '');
-    
+
     expect(lastChunk.content).toContain(accumulatedContent.trim());
   });
 
@@ -90,12 +90,12 @@ describe('Intelligence Streaming API', () => {
 
     const response = await intelligenceService.processStreamingRequest(invalidRequest);
     const chunks: ProcessStreamChunkDto[] = [];
-    
+
     for await (const chunk of response.stream) {
       chunks.push(chunk);
       if (chunk.finished) break;
     }
-    
+
     expect(chunks.length).toBeGreaterThan(0);
     const errorChunk = chunks[chunks.length - 1];
     expect(errorChunk.finished).toBe(true);
@@ -111,7 +111,7 @@ describe('Intelligence Streaming API', () => {
     };
 
     const response = await intelligenceService.processStreamingRequest(workflowRequest);
-    
+
     for await (const chunk of response.stream) {
       if (chunk.finished) {
         // Should include workflow spec for workflow creation
@@ -131,7 +131,7 @@ describe('Intelligence Streaming API', () => {
     };
 
     const response = await intelligenceService.processStreamingRequest(recommendationRequest);
-    
+
     for await (const chunk of response.stream) {
       if (chunk.finished) {
         // Should include recommendations
@@ -147,12 +147,12 @@ describe('Intelligence Streaming API', () => {
   it('should maintain conversation context across streaming chunks', async () => {
     const response = await intelligenceService.processStreamingRequest(testRequest);
     let conversationContext;
-    
+
     for await (const chunk of response.stream) {
       if (chunk.conversation_context) {
         conversationContext = chunk.conversation_context;
       }
-      
+
       if (chunk.finished) {
         expect(conversationContext).toBeDefined();
         expect(conversationContext?.step).toBeDefined();
@@ -165,11 +165,11 @@ describe('Intelligence Streaming API', () => {
   it('should track processing time correctly', async () => {
     const response = await intelligenceService.processStreamingRequest(testRequest);
     let lastProcessingTime = 0;
-    
+
     for await (const chunk of response.stream) {
       expect(chunk.processingTime).toBeGreaterThanOrEqual(lastProcessingTime);
       lastProcessingTime = chunk.processingTime;
-      
+
       if (chunk.finished) {
         expect(chunk.processingTime).toBeGreaterThan(0);
         break;

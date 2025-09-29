@@ -25,12 +25,12 @@ export interface EnhancedStreamChunk {
   delta?: string;
   content?: string;
   finished?: boolean;
-  
+
   // Workflow streaming  
   workflowChunk?: WorkflowChunk;
   workflowProgress?: number;
   workflowPhase?: string;
-  
+
   // Metadata
   processingTime: number;
   action?: string;
@@ -43,7 +43,7 @@ export interface EnhancedStreamChunk {
   workflowSpec?: any;
   recommendations?: any[];
   finishReason?: string;
-  
+
   // Enhanced workflow revision context for streaming
   revisionContext?: {
     isRefinement: boolean;
@@ -61,7 +61,7 @@ export interface EnhancedStreamChunk {
  */
 function getLLMInstance(): ChatOpenAI | AzureChatOpenAI | ChatAnthropic {
   const config = getLLMConfig();
-  
+
   // Prefer Azure OpenAI for streaming capabilities
   if (config.openai.apiKey) {
     const llmConfig: any = {
@@ -79,7 +79,7 @@ function getLLMInstance(): ChatOpenAI | AzureChatOpenAI | ChatAnthropic {
         .replace('https://', '')
         .replace('.openai.azure.com/', '')
         .replace('.openai.azure.com', '');
-      
+
       log.info("Configuring Azure OpenAI for workflow generation", {
         endpoint: config.openai.endpoint,
         instanceName,
@@ -89,7 +89,7 @@ function getLLMInstance(): ChatOpenAI | AzureChatOpenAI | ChatAnthropic {
         hasApiKey: !!config.openai.apiKey,
         apiKeyLength: config.openai.apiKey?.length || 0
       });
-      
+
       // Use AzureChatOpenAI for Azure deployments
       return new AzureChatOpenAI({
         azureOpenAIApiKey: config.openai.apiKey,
@@ -107,19 +107,19 @@ function getLLMInstance(): ChatOpenAI | AzureChatOpenAI | ChatAnthropic {
       if (config.openai.baseURL) {
         llmConfig.openAIApiBase = config.openai.baseURL;
       }
-      
+
       log.info("Configuring standard OpenAI for workflow generation", {
         model: llmConfig.model,
         baseURL: config.openai.baseURL
       });
-      
+
       return new ChatOpenAI(llmConfig);
     }
   } else if (config.anthropic.apiKey) {
     log.info("Configuring Anthropic for workflow generation", {
       model: config.anthropic.model
     });
-    
+
     return new ChatAnthropic({
       model: config.anthropic.model,
       anthropicApiKey: config.anthropic.apiKey,
@@ -145,7 +145,7 @@ function getLLMInstance(): ChatOpenAI | AzureChatOpenAI | ChatAnthropic {
 export async function* processEnhancedStreamingRequest(
   sessionId: string,
   userId: string,
-  tenantId: string,
+  organizationId: string,
   request: ProcessRequestDto,
   currentState: ConversationState,
   config: RunnableConfig
@@ -156,7 +156,7 @@ export async function* processEnhancedStreamingRequest(
     log.info("🚀 Starting enhanced streaming with parallel workflow generation", {
       sessionId,
       userId,
-      tenantId,
+      organizationId,
       messageLength: request.message.length,
     });
 
@@ -181,7 +181,7 @@ export async function* processEnhancedStreamingRequest(
     // Analyze intent first
     const intentConfig = { ...config, recursionLimit: 5 };
     const intentResult = await analyzeIntentNode(updatedState, intentConfig);
-    
+
     const stateAfterIntent: ConversationState = {
       ...updatedState,
       ...intentResult,
@@ -209,16 +209,16 @@ export async function* processEnhancedStreamingRequest(
     const isRefinementSession = stateAfterIntent.metadata?.isRefinementSession;
     const baseWorkflowId = stateAfterIntent.metadata?.originalWorkflowId;
     const baseVersion = stateAfterIntent.metadata?.baseVersion;
-    
+
     // Determine if we should generate workflow in parallel
     const shouldGenerateWorkflow = isRefinementSession ||
-                                   stateAfterIntent.intent?.includes('workflow') || 
-                                   request.message.toLowerCase().includes('workflow') ||
-                                   request.message.toLowerCase().includes('create') ||
-                                   request.message.toLowerCase().includes('build') ||
-                                   request.message.toLowerCase().includes('process') ||
-                                   request.message.toLowerCase().includes('automate') ||
-                                   stateAfterIntent.action === 'workflow_creation';
+      stateAfterIntent.intent?.includes('workflow') ||
+      request.message.toLowerCase().includes('workflow') ||
+      request.message.toLowerCase().includes('create') ||
+      request.message.toLowerCase().includes('build') ||
+      request.message.toLowerCase().includes('process') ||
+      request.message.toLowerCase().includes('automate') ||
+      stateAfterIntent.action === 'workflow_creation';
 
     if (isRefinementSession) {
       log.info("🔄 Detected workflow refinement session", {
@@ -231,12 +231,12 @@ export async function* processEnhancedStreamingRequest(
 
     // Start text streaming immediately
     const textStreamingIterator = generateStreamingResponseNode(stateAfterIntent, config);
-    
+
     // Start workflow generation in parallel if needed
     let workflowGenerator: AsyncIterableIterator<ProgressiveWorkflowChunk> | null = null;
     if (shouldGenerateWorkflow) {
       const llm = getLLMInstance();  // Get LangChain LLM instance (ChatOpenAI or AzureChatOpenAI)
-      
+
       // Use the progressive workflow generator that actually works
       workflowGenerator = generateProgressiveWorkflow(
         stateAfterIntent,
@@ -293,12 +293,12 @@ async function* mergeTextAndWorkflowStreams(
   state: ConversationState,
   startTime: number
 ): AsyncIterableIterator<EnhancedStreamChunk> {
-  
+
   let textComplete = false;
   let workflowComplete = false;
   let lastTextChunk: any = null;
   let lastWorkflowSpec: any = null;
-  
+
   // Create async generator wrappers that we can iterate
   const textGenerator = (async function* () {
     try {
@@ -316,7 +316,7 @@ async function* mergeTextAndWorkflowStreams(
       textComplete = true;
     }
   })();
-  
+
   const workflowGenerator = workflowIterator ? (async function* () {
     try {
       for await (const chunk of workflowIterator) {
@@ -335,24 +335,24 @@ async function* mergeTextAndWorkflowStreams(
       workflowComplete = true;
     }
   })() : null;
-  
+
   // If no workflow iterator, mark as complete
   if (!workflowIterator) {
     workflowComplete = true;
   }
-  
+
   // Process both streams concurrently
   const textPromises: Promise<any>[] = [];
   const workflowPromises: Promise<any>[] = [];
-  
+
   // Create promises for next chunks
   const getNextTextChunk = () => textGenerator.next();
   const getNextWorkflowChunk = () => workflowGenerator ? workflowGenerator.next() : Promise.resolve({ done: true, value: null });
-  
+
   // Keep track of pending promises
   let pendingTextPromise: Promise<any> | null = null;
   let pendingWorkflowPromise: Promise<any> | null = null;
-  
+
   while (!textComplete || !workflowComplete) {
     try {
       // Start fetching if not already fetching
@@ -362,7 +362,7 @@ async function* mergeTextAndWorkflowStreams(
       if (!pendingWorkflowPromise && !workflowComplete) {
         pendingWorkflowPromise = getNextWorkflowChunk();
       }
-      
+
       // Build array of active promises
       const activePromises: Promise<any>[] = [];
       if (pendingTextPromise) {
@@ -371,19 +371,19 @@ async function* mergeTextAndWorkflowStreams(
       if (pendingWorkflowPromise) {
         activePromises.push(pendingWorkflowPromise.then(result => ({ source: 'workflow', result })));
       }
-      
+
       // If no active promises, we're done
       if (activePromises.length === 0) {
         break;
       }
-      
+
       // Wait for the next available chunk
       const { source, result } = await Promise.race(activePromises);
-      
+
       if (source === 'text' && !result.done) {
         const { chunk } = result.value;
         pendingTextPromise = null; // Clear the promise so we can fetch next
-        
+
         yield {
           type: 'text',
           delta: chunk.delta,
@@ -401,7 +401,7 @@ async function* mergeTextAndWorkflowStreams(
           recommendations: chunk.state?.recommendations,
           finishReason: chunk.finished ? "stop" : undefined,
         };
-        
+
         if (chunk.finished) {
           textComplete = true;
         }
@@ -411,7 +411,7 @@ async function* mergeTextAndWorkflowStreams(
       } else if (source === 'workflow' && !result.done) {
         const { chunk } = result.value;
         pendingWorkflowPromise = null; // Clear the promise so we can fetch next
-        
+
         yield {
           type: 'workflow_chunk',
           workflowChunk: chunk,
@@ -427,7 +427,7 @@ async function* mergeTextAndWorkflowStreams(
           readyToDeploy: chunk.phase === 'complete' && chunk.isValid,
           workflowSpec: chunk.partialSpec || lastWorkflowSpec,
         };
-        
+
         if (chunk.phase === 'complete') {
           workflowComplete = true;
         }
@@ -435,14 +435,14 @@ async function* mergeTextAndWorkflowStreams(
         workflowComplete = true;
         pendingWorkflowPromise = null;
       }
-      
+
       // Small delay to prevent overwhelming the client
       if (!textComplete || !workflowComplete) {
         await new Promise(resolve => setTimeout(resolve, 5));
       }
-      
+
     } catch (error) {
-      log.error("Error in stream merging", { 
+      log.error("Error in stream merging", {
         error: error instanceof Error ? error.message : String(error),
         textComplete,
         workflowComplete
@@ -450,7 +450,7 @@ async function* mergeTextAndWorkflowStreams(
       break;
     }
   }
-  
+
   // Send final completion chunk
   if (textComplete && workflowComplete) {
     yield {
@@ -496,44 +496,44 @@ export async function* mergeStreamsRealTime(
   state: ConversationState,
   startTime: number
 ): AsyncIterableIterator<EnhancedStreamChunk> {
-  
+
   const activeIterators = new Map<string, AsyncIterableIterator<any>>();
   activeIterators.set('text', textIterator);
   if (workflowIterator) {
     activeIterators.set('workflow', workflowIterator);
   }
-  
+
   const pendingPromises = new Map<string, Promise<{ value: any; done: boolean }>>();
   let textComplete = false;
   let workflowComplete = false;
   let workflowChunkCount = 0;
-  
+
   // Initialize promises
   for (const [key, iterator] of activeIterators) {
     pendingPromises.set(key, iterator.next());
   }
-  
+
   while (pendingPromises.size > 0) {
     // Race all pending promises
     const raceEntries = Array.from(pendingPromises.entries()).map(
       ([key, promise]) => promise.then(result => ({ key, result }))
     );
-    
+
     const { key, result } = await Promise.race(raceEntries);
-    
+
     if (result.done) {
       // Iterator is complete
       log.info(`Stream ${key} completed`, { key, workflowChunkCount });
-      
+
       if (key === 'text') {
         textComplete = true;
       } else if (key === 'workflow') {
         workflowComplete = true;
       }
-      
+
       pendingPromises.delete(key);
       activeIterators.delete(key);
-      
+
       // If text is done but workflow isn't, continue processing workflow
       if (textComplete && !workflowComplete && pendingPromises.has('workflow')) {
         log.info("Text complete, continuing with workflow chunks", { workflowChunkCount });
@@ -560,7 +560,7 @@ export async function* mergeStreamsRealTime(
           recommendations: textChunk.state?.recommendations,
           finishReason: textChunk.finished && (!workflowIterator || workflowComplete) ? "stop" : undefined,
         };
-        
+
         // Mark text as complete if chunk says it's finished
         if (textChunk.finished) {
           textComplete = true;
@@ -568,7 +568,7 @@ export async function* mergeStreamsRealTime(
       } else if (key === 'workflow') {
         const progressiveChunk = result.value as ProgressiveWorkflowChunk;
         workflowChunkCount++;
-        
+
         // Convert ProgressiveWorkflowChunk to WorkflowChunk format with revision context
         const workflowChunk: WorkflowChunk = {
           type: 'workflow_chunk',
@@ -592,7 +592,7 @@ export async function* mergeStreamsRealTime(
             isIncremental: false,
           }
         };
-        
+
         log.info("Yielding workflow chunk", {
           phase: workflowChunk.phase,
           progress: workflowChunk.progress,
@@ -601,7 +601,7 @@ export async function* mergeStreamsRealTime(
           hasFunctions: progressiveChunk.partialSpec?.functions?.length || 0,
           isRefinement: !!state.metadata?.isRefinementSession,
         });
-        
+
         yield {
           type: 'workflow_chunk',
           workflowChunk,
@@ -623,28 +623,28 @@ export async function* mergeStreamsRealTime(
             baseVersion: state.metadata?.baseVersion,
             targetVersion: state.metadata?.isRefinementSession ? (state.metadata.baseVersion || 0) + 1 : 1,
             changeType: state.metadata?.isRefinementSession ? 'refine' : 'create',
-            preservedElements: state.entities?.refinementContext?.preserveExisting ? 
-              Object.keys(state.workflowSpec || {}).filter(key => 
+            preservedElements: state.entities?.refinementContext?.preserveExisting ?
+              Object.keys(state.workflowSpec || {}).filter(key =>
                 !progressiveChunk.changes?.includes(key)
               ) : [],
             modifiedElements: progressiveChunk.changes || [],
           },
         };
-        
+
         // Mark workflow as complete if we hit the complete phase
         if (workflowChunk.phase === 'complete' || workflowChunk.progress === 100) {
           workflowComplete = true;
-          
+
           // Track complete workflow
           if (workflowChunk.partialSpec && workflowChunk.isValid) {
             const config: RunnableConfig = {
               configurable: {
                 thread_id: state.sessionId,
                 user_id: state.userId,
-                tenant_id: state.tenantId,
+                organization_id: state.organizationId,
               },
             };
-            
+
             await incrementalStateTracker.trackWorkflow(
               state.sessionId,
               workflowChunk.partialSpec,
@@ -652,7 +652,7 @@ export async function* mergeStreamsRealTime(
               state,
               config
             );
-            
+
             log.info("📋 Tracked complete workflow", {
               sessionId: state.sessionId,
               hasStates: workflowChunk.partialSpec.states?.length || 0,
@@ -661,7 +661,7 @@ export async function* mergeStreamsRealTime(
           }
         }
       }
-      
+
       // Queue next chunk from this iterator
       const iterator = activeIterators.get(key);
       if (iterator && !result.done) {
@@ -669,7 +669,7 @@ export async function* mergeStreamsRealTime(
       }
     }
   }
-  
+
   // Log completion status
   log.info("Stream merging complete", {
     textComplete,

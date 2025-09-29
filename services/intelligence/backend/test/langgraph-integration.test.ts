@@ -9,7 +9,7 @@ import type { ProcessRequestDto } from '../dto';
 
 describe('LangGraph Integration Tests', () => {
   let stateManager: ReturnType<typeof getLangGraphStateManager>;
-  
+
   beforeEach(() => {
     stateManager = getLangGraphStateManager();
     vi.clearAllMocks();
@@ -19,14 +19,14 @@ describe('LangGraph Integration Tests', () => {
     it('should return streaming-enabled state for new sessions', () => {
       const sessionId = 'test-session-1';
       const state = stateManager.getState(sessionId);
-      
+
       expect(state.value).toBe('ready_for_request');
       expect(state.can('process')).toBe(true);
     });
 
     it('should return true for streaming states in isInState check', () => {
       const sessionId = 'test-session-2';
-      
+
       expect(stateManager.isInState(sessionId, 'ready_for_request')).toBe(true);
       expect(stateManager.isInState(sessionId, 'analyzing_intent')).toBe(true);
       expect(stateManager.isInState(sessionId, 'generating_response')).toBe(true);
@@ -38,7 +38,7 @@ describe('LangGraph Integration Tests', () => {
     it('should process workflow-related requests with high confidence', async () => {
       const request: ProcessRequestDto = {
         session_id: 'test-workflow-session',
-        tenant_id: 'tenant-123',
+        organization_id: 'organization-123',
         user_id: 'user-456',
         message: 'I need to create a workflow that processes customer data automatically',
         conversation_step: 'initial',
@@ -48,7 +48,7 @@ describe('LangGraph Integration Tests', () => {
       const result = await stateManager.processRequest(
         request.session_id,
         request.user_id,
-        request.tenant_id,
+        request.organization_id,
         request
       );
 
@@ -62,7 +62,7 @@ describe('LangGraph Integration Tests', () => {
     it('should handle streaming requests properly', async () => {
       const request: ProcessRequestDto = {
         session_id: 'test-streaming-session',
-        tenant_id: 'tenant-123',
+        organization_id: 'organization-123',
         user_id: 'user-456',
         message: 'Help me automate my email processing workflow',
         conversation_step: 'initial',
@@ -73,14 +73,14 @@ describe('LangGraph Integration Tests', () => {
       const streamResponse = await stateManager.processStreamingRequest(
         request.session_id,
         request.user_id,
-        request.tenant_id,
+        request.organization_id,
         request
       );
 
       expect(streamResponse.stream).toBeDefined();
       expect(streamResponse.sessionId).toBe(request.session_id);
       expect(streamResponse.requestId).toBeDefined();
-      
+
       // Test streaming chunks
       const chunks: any[] = [];
       for await (const chunk of streamResponse.stream) {
@@ -111,7 +111,7 @@ describe('LangGraph Integration Tests', () => {
       for (const message of workflowMessages) {
         const request: ProcessRequestDto = {
           session_id: `intent-test-${Date.now()}`,
-          tenant_id: 'tenant-123',
+          organization_id: 'organization-123',
           user_id: 'user-456',
           message,
           conversation_step: 'initial',
@@ -121,7 +121,7 @@ describe('LangGraph Integration Tests', () => {
         const result = await stateManager.processRequest(
           request.session_id,
           request.user_id,
-          request.tenant_id,
+          request.organization_id,
           request
         );
 
@@ -136,7 +136,7 @@ describe('LangGraph Integration Tests', () => {
     it('should handle malformed requests gracefully', async () => {
       const request: ProcessRequestDto = {
         session_id: 'error-test-session',
-        tenant_id: 'tenant-123',
+        organization_id: 'organization-123',
         user_id: 'user-456',
         message: '', // Empty message
         conversation_step: 'initial',
@@ -146,7 +146,7 @@ describe('LangGraph Integration Tests', () => {
       const result = await stateManager.processRequest(
         request.session_id,
         request.user_id,
-        request.tenant_id,
+        request.organization_id,
         request
       );
 

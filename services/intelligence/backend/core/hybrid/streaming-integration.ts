@@ -37,7 +37,7 @@ const DEFAULT_CONFIG: IntegrationConfig = {
 export class StreamingIntegration {
   private hybridController: HybridController;
   private config: IntegrationConfig;
-  
+
   constructor(
     hybridController: HybridController = new HybridController(),
     config: Partial<IntegrationConfig> = {}
@@ -45,7 +45,7 @@ export class StreamingIntegration {
     this.hybridController = hybridController;
     this.config = { ...DEFAULT_CONFIG, ...config };
   }
-  
+
   /**
    * Enhance existing stream with knowledge graph context
    * This wraps the existing stream without modifying its behavior
@@ -57,15 +57,15 @@ export class StreamingIntegration {
     const startTime = performance.now();
     let enrichedMessage: EnrichedMessage | null = null;
     let enrichmentComplete = false;
-    
+
     // Start enrichment async with timeout
     const enrichmentPromise = this.enrichWithTimeout(
       request.message,
       request.session_id,
-      request.tenant_id,
+      request.organization_id,
       request.user_id
     );
-    
+
     // Handle enrichment completion
     enrichmentPromise.then(enriched => {
       enrichedMessage = enriched;
@@ -82,21 +82,21 @@ export class StreamingIntegration {
         error: error instanceof Error ? error.message : String(error)
       });
     });
-    
+
     // Stream context packet if enabled and enrichment is fast enough
     if (this.config.streamContextPackets) {
       // Wait briefly for enrichment (non-blocking)
       await this.waitBriefly(20); // 20ms wait
-      
+
       if (enrichedMessage) {
         yield this.createContextChunk(enrichedMessage, request.session_id);
       }
     }
-    
+
     // Stream original chunks with optional enhancement
     let chunkCount = 0;
     let fullResponse = "";
-    
+
     for await (const chunk of originalStream) {
       // Add enrichment metadata if available
       if (enrichedMessage && 'metadata' in chunk && chunk.metadata) {
@@ -107,16 +107,16 @@ export class StreamingIntegration {
           confidence: enrichedMessage.confidence
         };
       }
-      
+
       // Collect response for persistence
       if (chunk.content) {
         fullResponse += chunk.content;
       }
-      
+
       yield chunk;
       chunkCount++;
     }
-    
+
     // Persist interaction async after streaming completes
     if (this.config.persistAsync && enrichedMessage && fullResponse) {
       this.persistInteractionAsync(enrichedMessage, fullResponse, {
@@ -125,7 +125,7 @@ export class StreamingIntegration {
         enrichmentComplete
       });
     }
-    
+
     log.info("Enhanced streaming completed", {
       sessionId: request.session_id,
       chunkCount,
@@ -133,7 +133,7 @@ export class StreamingIntegration {
       totalTime: performance.now() - startTime
     });
   }
-  
+
   /**
    * Integrate with multi-level streaming
    */
@@ -144,16 +144,16 @@ export class StreamingIntegration {
     if (!this.config.enableKnowledgeGraph) {
       return null;
     }
-    
+
     try {
       // Enrich message
       const enriched = await this.enrichWithTimeout(
         request.message,
         request.session_id,
-        request.tenant_id,
+        request.organization_id,
         request.user_id
       );
-      
+
       // Emit enrichment as state update through existing stream manager
       if (enriched && streamManager) {
         const contextPacket: StreamPacket = {
@@ -176,10 +176,10 @@ export class StreamingIntegration {
             agent: "hybrid-controller"
           }
         };
-        
+
         await streamManager.emit(contextPacket);
       }
-      
+
       return enriched;
     } catch (error) {
       log.error("Failed to enhance multi-level stream", {
@@ -189,32 +189,32 @@ export class StreamingIntegration {
       return null;
     }
   }
-  
+
   /**
    * Create context for existing state
    */
   async enrichState(
     state: EnhancedState,
     sessionId: string,
-    tenantId: string,
+    organizationId: string,
     userId: string
   ): Promise<EnhancedState> {
     if (!this.config.enableKnowledgeGraph) {
       return state;
     }
-    
+
     try {
       // Get the latest message from state
       const latestMessage = state.messages?.[state.messages.length - 1]?.content || "";
-      
+
       // Enrich with knowledge graph
       const enriched = await this.enrichWithTimeout(
         latestMessage,
         sessionId,
-        tenantId,
+        organizationId,
         userId
       );
-      
+
       if (enriched) {
         // Enhance state with context
         return {
@@ -242,26 +242,26 @@ export class StreamingIntegration {
         error: error instanceof Error ? error.message : String(error)
       });
     }
-    
+
     return state;
   }
-  
+
   // Private helper methods
-  
+
   private async enrichWithTimeout(
     message: string,
     sessionId: string,
-    tenantId: string,
+    organizationId: string,
     userId: string
   ): Promise<EnrichedMessage | null> {
     return Promise.race([
-      this.hybridController.enrichMessage(message, sessionId, tenantId, userId),
-      new Promise<null>((resolve) => 
+      this.hybridController.enrichMessage(message, sessionId, organizationId, userId),
+      new Promise<null>((resolve) =>
         setTimeout(() => resolve(null), this.config.enrichmentTimeout)
       )
     ]);
   }
-  
+
   private createContextChunk(
     enrichedMessage: EnrichedMessage,
     sessionId: string
@@ -284,7 +284,7 @@ export class StreamingIntegration {
       done: false
     };
   }
-  
+
   private async persistInteractionAsync(
     enrichedMessage: EnrichedMessage,
     response: string,
@@ -299,7 +299,7 @@ export class StreamingIntegration {
         });
       });
   }
-  
+
   private async waitBriefly(ms: number): Promise<void> {
     return new Promise(resolve => setTimeout(resolve, ms));
   }

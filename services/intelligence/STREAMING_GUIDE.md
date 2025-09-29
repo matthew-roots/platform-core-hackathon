@@ -20,7 +20,7 @@ Encore.ts streaming follows this pattern:
 ### URL Format
 
 ```
-ws://127.0.0.1:4000/intelligence/process/stream?session_id=...&tenant_id=...&user_id=...&message=...&conversation_step=...&context=...
+ws://127.0.0.1:4000/intelligence/process/stream?session_id=...&organization_id=...&user_id=...&message=...&conversation_step=...&context=...
 ```
 
 ### Authentication
@@ -28,9 +28,9 @@ ws://127.0.0.1:4000/intelligence/process/stream?session_id=...&tenant_id=...&use
 ```javascript
 const ws = new WebSocket(wsUrl, {
   headers: {
-    'X-API-Key': 'your-api-key-here',
-    'Content-Type': 'application/json',
-  }
+    "X-API-Key": "your-api-key-here",
+    "Content-Type": "application/json",
+  },
 });
 ```
 
@@ -44,6 +44,7 @@ node test-streaming.js
 ```
 
 Expected output:
+
 ```
 🧪 Quick WebSocket Test
 ========================
@@ -65,6 +66,7 @@ node demo-streaming.js
 ```
 
 Features:
+
 - Real-time message streaming
 - Conversation context preservation
 - Performance metrics
@@ -75,28 +77,29 @@ Features:
 Use the advanced TypeScript client:
 
 ```typescript
-import { EncoreStreamingClient } from './streaming-client';
+import { EncoreStreamingClient } from "./streaming-client";
 
 const client = new EncoreStreamingClient({
-  apiKey: 'your-api-key',
-  baseUrl: 'ws://127.0.0.1:4000',
-  timeout: 60000
+  apiKey: "your-api-key",
+  baseUrl: "ws://127.0.0.1:4000",
+  timeout: 60000,
 });
 
 await client.streamProcessRequest(request, {
-  onChunk: (chunk) => console.log('Delta:', chunk.delta),
-  onComplete: (finalChunk) => console.log('Done:', finalChunk.action),
-  onError: (error) => console.error('Error:', error.message)
+  onChunk: (chunk) => console.log("Delta:", chunk.delta),
+  onComplete: (finalChunk) => console.log("Done:", finalChunk.action),
+  onError: (error) => console.error("Error:", error.message),
 });
 ```
 
 ## 📦 Message Format
 
 ### Request (Handshake)
+
 ```typescript
 interface ProcessRequestDto {
   session_id: string;
-  tenant_id: string;
+  organization_id: string;
   user_id: string;
   message: string;
   conversation_step: string;
@@ -106,22 +109,23 @@ interface ProcessRequestDto {
 ```
 
 ### Response (Streaming Chunks)
+
 ```typescript
 interface ProcessStreamChunkDto {
-  delta: string;                    // Incremental text content
-  content: string;                  // Full content so far
-  finished: boolean;                // True when stream is complete
-  action?: string;                  // AI-determined action
-  workflow_spec?: Record<string, any>;      // Generated workflow
-  recommendations?: Array<Record<string, any>>;  // AI recommendations
+  delta: string; // Incremental text content
+  content: string; // Full content so far
+  finished: boolean; // True when stream is complete
+  action?: string; // AI-determined action
+  workflow_spec?: Record<string, any>; // Generated workflow
+  recommendations?: Array<Record<string, any>>; // AI recommendations
   conversation_context?: {
     step: string;
     intent?: string;
     confidence: number;
   };
-  ready_to_deploy?: boolean;        // Workflow deployment readiness
-  finishReason?: string;           // Completion reason
-  processingTime?: number;         // Processing time in ms
+  ready_to_deploy?: boolean; // Workflow deployment readiness
+  finishReason?: string; // Completion reason
+  processingTime?: number; // Processing time in ms
 }
 ```
 
@@ -131,35 +135,41 @@ interface ProcessStreamChunkDto {
 
 ```javascript
 const handshakeData = {
-  session_id: 'session-123',
-  tenant_id: 'tenant-456',
-  user_id: 'user-789',
-  message: 'Hello!',
-  conversation_step: 'initial'
+  session_id: "session-123",
+  organization_id: "organization-456",
+  user_id: "user-789",
+  message: "Hello!",
+  conversation_step: "initial",
 };
 
 const queryParams = new URLSearchParams();
 Object.entries(handshakeData).forEach(([key, value]) => {
-  queryParams.append(key, typeof value === 'object' ? JSON.stringify(value) : String(value));
+  queryParams.append(
+    key,
+    typeof value === "object" ? JSON.stringify(value) : String(value),
+  );
 });
 
 const wsUrl = `ws://127.0.0.1:4000/intelligence/process/stream?${queryParams.toString()}`;
 const ws = new WebSocket(wsUrl, {
-  headers: { 'X-API-Key': 'your-api-key' }
+  headers: { "X-API-Key": "your-api-key" },
 });
 ```
 
 ### Method 2: HTTP POST Fallback
 
 ```javascript
-const response = await fetch('http://127.0.0.1:4000/intelligence/process/stream', {
-  method: 'POST',
-  headers: {
-    'Content-Type': 'application/json',
-    'X-API-Key': 'your-api-key',
+const response = await fetch(
+  "http://127.0.0.1:4000/intelligence/process/stream",
+  {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "X-API-Key": "your-api-key",
+    },
+    body: JSON.stringify(handshakeData),
   },
-  body: JSON.stringify(handshakeData)
-});
+);
 ```
 
 ## 🔍 Debugging Tips
@@ -167,7 +177,7 @@ const response = await fetch('http://127.0.0.1:4000/intelligence/process/stream'
 ### Connection Issues
 
 1. **401 Unauthorized**: Check your API key
-2. **403 Forbidden**: Verify tenant permissions
+2. **403 Forbidden**: Verify organization permissions
 3. **404 Not Found**: Confirm endpoint path
 4. **400 Bad Request**: Validate handshake data format
 
@@ -183,13 +193,13 @@ make dev
 ### Network Debugging
 
 ```javascript
-ws.on('error', (error) => {
-  console.error('WebSocket error:', error.message);
-  
-  if (error.message.includes('401')) {
-    console.log('💡 Check API key authentication');
-  } else if (error.message.includes('ECONNREFUSED')) {
-    console.log('💡 Is the server running on localhost:4000?');
+ws.on("error", (error) => {
+  console.error("WebSocket error:", error.message);
+
+  if (error.message.includes("401")) {
+    console.log("💡 Check API key authentication");
+  } else if (error.message.includes("ECONNREFUSED")) {
+    console.log("💡 Is the server running on localhost:4000?");
   }
 });
 ```
@@ -221,9 +231,9 @@ headers: {
 }
 ```
 
-### Tenant Isolation
+### Organization Isolation
 
-All requests are tenant-scoped. Ensure your API key has access to the specified `tenant_id`.
+All requests are organization-scoped. Ensure your API key has access to the specified `organization_id`.
 
 ## 🔄 Error Handling
 
@@ -233,7 +243,7 @@ All requests are tenant-scoped. Ensure your API key has access to the specified 
 try {
   await client.streamProcessRequest(request, options);
 } catch (error) {
-  console.log('🔄 Trying HTTP fallback...');
+  console.log("🔄 Trying HTTP fallback...");
   await client.streamViaHttp(request, options);
 }
 ```
@@ -247,7 +257,9 @@ async function withRetry(fn, maxRetries = 3) {
       return await fn();
     } catch (error) {
       if (i === maxRetries - 1) throw error;
-      await new Promise(resolve => setTimeout(resolve, 1000 * Math.pow(2, i)));
+      await new Promise((resolve) =>
+        setTimeout(resolve, 1000 * Math.pow(2, i)),
+      );
     }
   }
 }
@@ -282,7 +294,7 @@ function StreamingChat() {
 
   const sendMessage = async (text) => {
     const client = new EncoreStreamingClient({...});
-    
+
     await client.streamProcessRequest({
       message: text,
       ...otherProps
@@ -314,7 +326,7 @@ function StreamingChat() {
 class IntelligenceProxy {
   async streamToClient(req, res) {
     const client = new EncoreStreamingClient({...});
-    
+
     res.writeHead(200, {
       'Content-Type': 'text/event-stream',
       'Cache-Control': 'no-cache',
@@ -343,14 +355,14 @@ const metrics = {
   firstChunkTime: 0,
   totalTime: 0,
   chunkCount: 0,
-  totalBytes: 0
+  totalBytes: 0,
 };
 
-ws.on('open', () => {
+ws.on("open", () => {
   metrics.connectionTime = Date.now() - startTime;
 });
 
-ws.on('message', (data) => {
+ws.on("message", (data) => {
   if (metrics.chunkCount === 0) {
     metrics.firstChunkTime = Date.now() - startTime;
   }
@@ -362,6 +374,7 @@ ws.on('message', (data) => {
 ### Server-side Monitoring
 
 Check the Encore dashboard at `http://localhost:9400` for:
+
 - Request traces
 - Performance metrics
 - Error rates
@@ -381,7 +394,7 @@ If you encounter issues:
 
 1. Check server logs with `make dev`
 2. Verify API key permissions
-3. Confirm tenant access
+3. Confirm organization access
 4. Test with the provided examples
 5. Review Encore.ts streaming documentation
 

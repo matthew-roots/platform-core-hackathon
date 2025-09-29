@@ -24,7 +24,7 @@ Main streaming endpoint that supports both new workflow creation and refinement.
   "message": "Add error handling to the workflow",
   "sessionId": "unique-session-id",
   "userId": "user-id",
-  "tenantId": "tenant-id",
+  "organizationId": "organization-id",
   "conversation_step": "refinement",
   "context": {
     "currentWorkflow": {
@@ -61,22 +61,24 @@ The endpoint returns Server-Sent Events (SSE) with the following chunk structure
 
 ```typescript
 interface ProcessStreamChunkDto {
-  type: 'text' | 'workflow' | 'complete';
-  delta: string;                    // Incremental text content
-  content: string;                   // Accumulated text content
-  workflowSpec?: any;               // Updated workflow specification
-  workflowChunk?: {                 // Progressive workflow updates
+  type: "text" | "workflow" | "complete";
+  delta: string; // Incremental text content
+  content: string; // Accumulated text content
+  workflowSpec?: any; // Updated workflow specification
+  workflowChunk?: {
+    // Progressive workflow updates
     phase: string;
     component: string;
     data: any;
     progress: number;
   };
-  revisionContext?: {               // Revision tracking information
+  revisionContext?: {
+    // Revision tracking information
     isRefinement: boolean;
     baseWorkflowId: string;
     baseVersion: string;
     currentVersion: string;
-    changeType: 'incremental' | 'major';
+    changeType: "incremental" | "major";
     changeCount: number;
     preservedStates: number;
     newStates: number;
@@ -91,6 +93,7 @@ interface ProcessStreamChunkDto {
 ### Automatic Detection
 
 The system automatically detects refinement intent when:
+
 - The message contains refinement keywords (add, modify, update, change, remove, etc.)
 - A `currentWorkflow` is provided in the context
 - The conversation step is set to `"refinement"`
@@ -99,6 +102,7 @@ The system automatically detects refinement intent when:
 ### Refinement Keywords
 
 The following keywords trigger refinement mode:
+
 - **Addition**: add, include, also, additionally, extend
 - **Modification**: modify, update, change, adjust, refine, enhance, improve
 - **Removal**: remove, delete, exclude, drop
@@ -107,6 +111,7 @@ The following keywords trigger refinement mode:
 ### LLM Behavior
 
 When refining, the LLM:
+
 1. **Preserves** the workflow ID and base structure
 2. **Maintains** all existing states unless explicitly asked to remove them
 3. **Increments** the version number (e.g., 1.0.0 → 1.1.0)
@@ -136,8 +141,8 @@ interface WorkflowDraft {
   generatedAt: string;
   triggerMessage: string;
   specification: WorkflowSpec;
-  changes?: string[];           // List of changes made
-  refinementNotes?: string;      // Context about the refinement
+  changes?: string[]; // List of changes made
+  refinementNotes?: string; // Context about the refinement
 }
 ```
 
@@ -147,58 +152,61 @@ interface WorkflowDraft {
 
 ```typescript
 async function refineWorkflow(currentWorkflow: any, refinementRequest: string) {
-  const response = await fetch('http://localhost:4000/intelligence/process/stream', {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      'X-API-Key': 'your-api-key'
+  const response = await fetch(
+    "http://localhost:4000/intelligence/process/stream",
+    {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "X-API-Key": "your-api-key",
+      },
+      body: JSON.stringify({
+        message: refinementRequest,
+        sessionId: "session-123",
+        userId: "user-456",
+        organizationId: "organization-789",
+        conversation_step: "refinement",
+        context: {
+          currentWorkflow: currentWorkflow,
+          refinementContext: {
+            isRefinement: true,
+            baseWorkflowId: currentWorkflow.id,
+            baseVersion: currentWorkflow.version,
+            isIncremental: true,
+          },
+        },
+      }),
     },
-    body: JSON.stringify({
-      message: refinementRequest,
-      sessionId: 'session-123',
-      userId: 'user-456',
-      tenantId: 'tenant-789',
-      conversation_step: 'refinement',
-      context: {
-        currentWorkflow: currentWorkflow,
-        refinementContext: {
-          isRefinement: true,
-          baseWorkflowId: currentWorkflow.id,
-          baseVersion: currentWorkflow.version,
-          isIncremental: true
-        }
-      }
-    })
-  });
+  );
 
   // Process streaming response
   const reader = response.body.getReader();
   const decoder = new TextDecoder();
-  
+
   while (true) {
     const { done, value } = await reader.read();
     if (done) break;
-    
+
     const chunk = decoder.decode(value);
-    const lines = chunk.split('\n');
-    
+    const lines = chunk.split("\n");
+
     for (const line of lines) {
-      if (line.startsWith('data: ')) {
+      if (line.startsWith("data: ")) {
         const data = JSON.parse(line.slice(6));
-        
+
         // Handle text updates
         if (data.delta) {
-          console.log('Assistant:', data.delta);
+          console.log("Assistant:", data.delta);
         }
-        
+
         // Handle workflow updates
         if (data.workflowSpec) {
-          console.log('Updated workflow:', data.workflowSpec);
+          console.log("Updated workflow:", data.workflowSpec);
         }
-        
+
         // Check revision context
         if (data.revisionContext) {
-          console.log('Revision info:', data.revisionContext);
+          console.log("Revision info:", data.revisionContext);
         }
       }
     }
@@ -212,71 +220,71 @@ async function refineWorkflow(currentWorkflow: any, refinementRequest: string) {
 function WorkflowRefinementChat() {
   const [currentWorkflow, setCurrentWorkflow] = useState(initialWorkflow);
   const [messages, setMessages] = useState([]);
-  
+
   const handleRefinement = async (userMessage) => {
     // Add user message to chat
-    setMessages(prev => [...prev, { role: 'user', content: userMessage }]);
-    
+    setMessages((prev) => [...prev, { role: "user", content: userMessage }]);
+
     // Send refinement request
-    const response = await fetch('/intelligence/process/stream', {
-      method: 'POST',
+    const response = await fetch("/intelligence/process/stream", {
+      method: "POST",
       headers: {
-        'Content-Type': 'application/json',
-        'X-API-Key': apiKey
+        "Content-Type": "application/json",
+        "X-API-Key": apiKey,
       },
       body: JSON.stringify({
         message: userMessage,
         sessionId: sessionId,
         userId: userId,
-        tenantId: tenantId,
-        conversation_step: 'refinement',
+        organizationId: organizationId,
+        conversation_step: "refinement",
         context: {
           currentWorkflow: currentWorkflow,
           refinementContext: {
             isRefinement: true,
             baseWorkflowId: currentWorkflow.id,
             baseVersion: currentWorkflow.version,
-            isIncremental: true
-          }
-        }
-      })
+            isIncremental: true,
+          },
+        },
+      }),
     });
-    
+
     // Process streaming response
     const reader = response.body.getReader();
-    let assistantMessage = '';
-    
+    let assistantMessage = "";
+
     while (true) {
       const { done, value } = await reader.read();
       if (done) break;
-      
+
       // Parse and handle chunks
       const text = new TextDecoder().decode(value);
       const data = parseSSE(text);
-      
+
       if (data.delta) {
         assistantMessage += data.delta;
       }
-      
+
       if (data.workflowSpec) {
         setCurrentWorkflow(data.workflowSpec);
       }
     }
-    
+
     // Add assistant response
-    setMessages(prev => [...prev, { 
-      role: 'assistant', 
-      content: assistantMessage 
-    }]);
+    setMessages((prev) => [
+      ...prev,
+      {
+        role: "assistant",
+        content: assistantMessage,
+      },
+    ]);
   };
-  
+
   return (
     <div>
       <WorkflowVisualizer workflow={currentWorkflow} />
-      <ChatInterface 
-        messages={messages} 
-        onSendMessage={handleRefinement}
-      />
+      <ChatInterface messages={messages} onSendMessage={handleRefinement} />
     </div>
   );
 }
@@ -291,7 +299,9 @@ When requesting refinements, always include the complete current workflow in the
 ```json
 {
   "context": {
-    "currentWorkflow": { /* complete workflow spec */ }
+    "currentWorkflow": {
+      /* complete workflow spec */
+    }
   }
 }
 ```
@@ -299,6 +309,7 @@ When requesting refinements, always include the complete current workflow in the
 ### 2. Use Specific Refinement Language
 
 Be specific about what changes you want:
+
 - ✅ "Add error handling to the payment processing state"
 - ✅ "Remove the inventory check state"
 - ✅ "Change the validation timeout to 30 seconds"
@@ -323,10 +334,10 @@ Process both text and workflow updates in parallel:
 ```typescript
 // Handle both text and workflow updates
 for await (const chunk of streamResponse) {
-  if (chunk.type === 'text') {
+  if (chunk.type === "text") {
     updateChatUI(chunk.delta);
   }
-  if (chunk.type === 'workflow') {
+  if (chunk.type === "workflow") {
     updateWorkflowVisualization(chunk.workflowChunk);
   }
 }
@@ -337,19 +348,23 @@ for await (const chunk of streamResponse) {
 ### Common Errors
 
 1. **Missing Current Workflow**
+
    ```json
    {
      "error": "Refinement requested but no current workflow provided"
    }
    ```
+
    Solution: Include `currentWorkflow` in the context
 
 2. **Invalid Workflow Structure**
+
    ```json
    {
      "error": "Current workflow validation failed"
    }
    ```
+
    Solution: Ensure the workflow follows Serverless Workflow 1.0.0 spec
 
 3. **Session Not Found**
@@ -394,7 +409,7 @@ curl -X POST http://localhost:4000/intelligence/process/stream \
     "message": "Create a payment processing workflow",
     "sessionId": "test-session",
     "userId": "test-user",
-    "tenantId": "test-tenant"
+    "organizationId": "test-organization"
   }'
 
 # Refine the workflow
@@ -405,10 +420,10 @@ curl -X POST http://localhost:4000/intelligence/process/stream \
     "message": "Add error handling for payment failures",
     "sessionId": "test-session",
     "userId": "test-user",
-    "tenantId": "test-tenant",
+    "organizationId": "test-organization",
     "conversation_step": "refinement",
     "context": {
-      "currentWorkflow": { 
+      "currentWorkflow": {
         "id": "payment-workflow",
         "name": "Payment Processing",
         "version": "1.0.0",
@@ -485,6 +500,7 @@ If you have existing workflows without revision tracking:
 ## Support
 
 For issues or questions about the Workflow Refinement API:
+
 - Check the test files: `services/intelligence/backend/test/workflow-refinement.test.ts`
 - Review examples: `services/test-workflow-refinement-ux.html`
 - Check logs: `encore logs --service=intelligence`

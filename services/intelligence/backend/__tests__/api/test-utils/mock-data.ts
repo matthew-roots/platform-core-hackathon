@@ -3,8 +3,8 @@
  * Reusable test data for intelligence service API tests
  */
 
-import type { 
-  ProcessRequestDto, 
+import type {
+  ProcessRequestDto,
   ProcessResponseDto,
   ProcessStreamChunkDto,
   SessionInfoResponseDto,
@@ -12,7 +12,7 @@ import type {
   WorkflowRevisionInfoDto
 } from '@/dto';
 
-export const TEST_TENANT_ID = 'test-tenant-123';
+export const TEST_ORGANIZATION_ID = 'test-organization-123';
 export const TEST_USER_ID = 'test-user-123';
 export const TEST_SESSION_ID = 'test-session-123';
 
@@ -138,7 +138,7 @@ export const mockWorkflowRevision: WorkflowRevisionInfoDto = {
 
 export const createMockProcessRequest = (overrides: Partial<ProcessRequestDto> = {}): ProcessRequestDto => ({
   session_id: TEST_SESSION_ID,
-  tenant_id: TEST_TENANT_ID,
+  organization_id: TEST_ORGANIZATION_ID,
   user_id: TEST_USER_ID,
   message: 'Create a workflow for data processing',
   conversation_step: 'initial',
@@ -161,7 +161,7 @@ export const createMockProcessResponse = (overrides: Partial<ProcessResponseDto>
 
 export const createMockRefinementRequest = (overrides: Partial<ProcessRequestDto> = {}): ProcessRequestDto => ({
   session_id: TEST_SESSION_ID,
-  tenant_id: TEST_TENANT_ID,
+  organization_id: TEST_ORGANIZATION_ID,
   user_id: TEST_USER_ID,
   message: 'Add error handling to the workflow',
   conversation_step: 'refinement',
@@ -222,14 +222,14 @@ export const mockStreamingLLMResponse = async function* (): AsyncGenerator<Proce
     finished: false,
     type: 'analysis'
   });
-  
+
   yield createMockStreamChunk({
     delta: ' Creating workflow structure...',
     content: 'Analyzing your request... Creating workflow structure...',
     finished: false,
     type: 'generation'
   });
-  
+
   yield createMockStreamChunk({
     delta: ' Finalizing workflow...',
     content: 'Analyzing your request... Creating workflow structure... Finalizing workflow...',

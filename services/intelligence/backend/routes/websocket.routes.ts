@@ -79,7 +79,7 @@ export const processWebSocketStream = api.streamOut<ProcessRequestDto, ProcessSt
 
       // Validate and sanitize input
       const sessionId = validateSessionId(request.session_id);
-      // const tenantId = validateTenantId(request.tenant_id);
+      // const organizationId = validateOrganizationId(request.organization_id);
       const organizationId = validateOrganizationId(request.organization_id);
       const userId = validateUserId(request.user_id);
       const message = sanitizeInput(validateString(request.message, "message"));

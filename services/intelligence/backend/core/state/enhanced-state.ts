@@ -10,12 +10,12 @@ import { BaseMessage } from "@langchain/core/messages";
 import type { ProcessRequestDto } from "../../dto";
 
 /**
- * Session metadata for tracking user and tenant context
+ * Session metadata for tracking user and organization context
  */
 export interface SessionMetadata {
   sessionId: string;
   userId: string;
-  tenantId: string;
+  organizationId: string;
   startTime: string;
   lastActivityTime: string;
   sessionType: "conversation" | "workflow_creation" | "workflow_refinement" | "deployment";
@@ -196,12 +196,12 @@ export const EnhancedStateAnnotation = Annotation.Root({
     reducer: (curr, next) => [...curr, ...next],
     default: () => [],
   }),
-  
+
   // Session information
   sessionMetadata: Annotation<SessionMetadata>({
     reducer: (curr, next) => ({ ...curr, ...next }),
   }),
-  
+
   // Understanding and intent
   understanding: Annotation<UnderstandingContext>({
     reducer: (curr, next) => ({
@@ -222,7 +222,7 @@ export const EnhancedStateAnnotation = Annotation.Root({
       contextualHistory: [],
     }),
   }),
-  
+
   // Workflow management
   workflow: Annotation<WorkflowManagement>({
     reducer: (curr, next) => ({
@@ -236,7 +236,7 @@ export const EnhancedStateAnnotation = Annotation.Root({
       deploymentReady: false,
     }),
   }),
-  
+
   // Agent coordination
   coordination: Annotation<AgentCoordination>({
     reducer: (curr, next) => {
@@ -265,7 +265,7 @@ export const EnhancedStateAnnotation = Annotation.Root({
       parallelExecutions: [],
     }),
   }),
-  
+
   // RAG context
   rag: Annotation<RAGContext>({
     reducer: (curr, next) => ({
@@ -288,7 +288,7 @@ export const EnhancedStateAnnotation = Annotation.Root({
       cacheMisses: 0,
     }),
   }),
-  
+
   // Streaming configuration
   streaming: Annotation<StreamingState>({
     reducer: (curr, next) => ({
@@ -305,7 +305,7 @@ export const EnhancedStateAnnotation = Annotation.Root({
       completedChunks: 0,
     }),
   }),
-  
+
   // Error recovery
   errorRecovery: Annotation<ErrorRecovery>({
     reducer: (curr, next) => ({
@@ -323,7 +323,7 @@ export const EnhancedStateAnnotation = Annotation.Root({
       fallbackActivated: false,
     }),
   }),
-  
+
   // Performance metrics
   metrics: Annotation<PerformanceMetrics>({
     reducer: (curr, next) => {
@@ -357,13 +357,13 @@ export const EnhancedStateAnnotation = Annotation.Root({
       },
     }),
   }),
-  
+
   // Final response tracking
   finalResponse: Annotation<string | null>({
     reducer: (curr, next) => next || curr,
     default: () => null,
   }),
-  
+
   // Deployment action
   action: Annotation<string | null>({
     reducer: (curr, next) => next || curr,
@@ -382,17 +382,17 @@ export type EnhancedState = typeof EnhancedStateAnnotation.State;
 export function createEnhancedState(
   sessionId: string,
   userId: string,
-  tenantId: string,
+  organizationId: string,
   request?: ProcessRequestDto
 ): EnhancedState {
   const now = new Date().toISOString();
-  
+
   // Determine session type based on context
   let sessionType: SessionMetadata["sessionType"] = "conversation";
   if (request?.context?.currentWorkflow) {
     sessionType = request.context.refinementContext ? "workflow_refinement" : "workflow_creation";
   }
-  
+
   // Extract workflow context if available
   const currentWorkflow = request?.context?.currentWorkflow;
   const workflowState: Partial<WorkflowManagement> = currentWorkflow ? {
@@ -408,13 +408,13 @@ export function createEnhancedState(
     currentVersion: currentWorkflow.versionInfo.currentVersion,
     deploymentReady: false,
   } : undefined;
-  
+
   return {
     messages: [],
     sessionMetadata: {
       sessionId,
       userId,
-      tenantId,
+      organizationId,
       startTime: now,
       lastActivityTime: now,
       sessionType,
@@ -507,7 +507,7 @@ export class StatePersistence {
     };
     return JSON.stringify(serializable);
   }
-  
+
   /**
    * Deserialize state from persistence
    */
@@ -523,13 +523,13 @@ export class StatePersistence {
       },
     };
   }
-  
+
   /**
    * Merge two states with conflict resolution
    */
   static merge(current: EnhancedState, incoming: Partial<EnhancedState>): EnhancedState {
     const merged = { ...current };
-    
+
     // Use annotation reducers for proper merging
     Object.entries(incoming).forEach(([key, value]) => {
       if (value !== undefined) {
@@ -541,7 +541,7 @@ export class StatePersistence {
         }
       }
     });
-    
+
     return merged;
   }
 }

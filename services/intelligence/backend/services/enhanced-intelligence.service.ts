@@ -34,7 +34,7 @@ export class EnhancedIntelligenceService implements IntelligenceService {
   private baseService: IntelligenceService;
   private config: EnhancedConfig;
   private enrichmentCache: Map<string, EnrichedMessage> = new Map();
-  
+
   constructor(config: Partial<EnhancedConfig> = {}) {
     this.baseService = getIntelligenceService();
     this.config = {
@@ -45,29 +45,29 @@ export class EnhancedIntelligenceService implements IntelligenceService {
       ...config
     };
   }
-  
+
   /**
    * Process request with enhanced context management
    */
   async processRequest(request: ProcessRequestDto): Promise<ProcessResponseDto> {
     const startTime = performance.now();
-    
+
     // Run enrichment in parallel with base processing
     const enrichmentPromise = this.config.enableKnowledgeGraph
       ? this.enrichRequest(request)
       : Promise.resolve(null);
-    
+
     // Process through base service
     const response = await this.baseService.processRequest(request);
-    
+
     // Wait for enrichment (with timeout)
     const enriched = await Promise.race([
       enrichmentPromise,
-      new Promise<EnrichedMessage | null>(resolve => 
+      new Promise<EnrichedMessage | null>(resolve =>
         setTimeout(() => resolve(null), this.config.maxEnrichmentLatency)
       )
     ]);
-    
+
     // Enhance response with context if available
     if (enriched) {
       response.conversation_context = {
@@ -76,12 +76,12 @@ export class EnhancedIntelligenceService implements IntelligenceService {
         confidence: Math.max(response.conversation_context.confidence, enriched.confidence),
         enriched: true
       };
-      
+
       // Store enrichment for pattern learning
       if (this.config.enablePatternLearning) {
         this.learnFromInteraction(enriched, response);
       }
-      
+
       log.info("Request processed with knowledge graph enrichment", {
         sessionId: request.session_id,
         topic: enriched.topic,
@@ -89,10 +89,10 @@ export class EnhancedIntelligenceService implements IntelligenceService {
         processingTime: performance.now() - startTime
       });
     }
-    
+
     return response;
   }
-  
+
   /**
    * Stream request with enhanced context injection
    */
@@ -100,23 +100,23 @@ export class EnhancedIntelligenceService implements IntelligenceService {
     request: ProcessRequestDto
   ): AsyncGenerator<ProcessStreamChunkDto> {
     const startTime = performance.now();
-    
+
     // Start enrichment early
     const enrichmentPromise = this.config.enableKnowledgeGraph
       ? this.enrichRequest(request)
       : Promise.resolve(null);
-    
+
     // Get base stream
     const baseStream = this.baseService.streamRequest(request);
-    
+
     // Wait briefly for enrichment
     const enriched = await Promise.race([
       enrichmentPromise,
-      new Promise<EnrichedMessage | null>(resolve => 
+      new Promise<EnrichedMessage | null>(resolve =>
         setTimeout(() => resolve(null), 50) // 50ms max wait
       )
     ]);
-    
+
     // Inject context chunk if enrichment completed quickly
     if (enriched && this.config.enableKnowledgeGraph) {
       yield {
@@ -133,7 +133,7 @@ export class EnhancedIntelligenceService implements IntelligenceService {
         done: false
       };
     }
-    
+
     // Stream enhanced chunks
     let fullResponse = "";
     for await (const chunk of baseStream) {
@@ -141,7 +141,7 @@ export class EnhancedIntelligenceService implements IntelligenceService {
       if (chunk.content) {
         fullResponse += chunk.content;
       }
-      
+
       // Add enrichment metadata if available
       if (enriched && chunk.metadata) {
         chunk.metadata = {
@@ -150,17 +150,17 @@ export class EnhancedIntelligenceService implements IntelligenceService {
           contextEnriched: true
         };
       }
-      
+
       yield chunk;
     }
-    
+
     // Persist interaction after streaming
     if (enriched && fullResponse) {
       await this.persistInteraction(enriched, fullResponse, {
         streamingTime: performance.now() - startTime
       });
     }
-    
+
     log.info("Enhanced streaming completed", {
       sessionId: request.session_id,
       hadEnrichment: !!enriched,
@@ -168,31 +168,31 @@ export class EnhancedIntelligenceService implements IntelligenceService {
       totalTime: performance.now() - startTime
     });
   }
-  
+
   /**
    * Analyze intent with context awareness
    */
   async analyzeIntent(message: string, context?: any): Promise<any> {
     // Use base service for intent analysis
     const baseIntent = await this.baseService.analyzeIntent(message, context);
-    
+
     // Enhance with historical patterns if available
     if (this.config.enableKnowledgeGraph && context?.sessionId) {
       try {
         const enriched = await hybridController.enrichMessage(
           message,
           context.sessionId,
-          context.tenantId || "default",
+          context.organizationId || "default",
           context.userId || "unknown"
         );
-        
+
         if (enriched.patterns.length > 0) {
           // Adjust intent confidence based on pattern matches
           baseIntent.confidence = Math.min(
             1.0,
             baseIntent.confidence + (0.1 * enriched.patterns.length)
           );
-          
+
           baseIntent.patterns = enriched.patterns.map(p => p.type || p.id);
         }
       } catch (error) {
@@ -201,23 +201,23 @@ export class EnhancedIntelligenceService implements IntelligenceService {
         });
       }
     }
-    
+
     return baseIntent;
   }
-  
+
   /**
    * Recommend workflow with context-aware suggestions
    */
   async recommendWorkflow(context: any): Promise<any> {
     const baseRecommendation = await this.baseService.recommendWorkflow(context);
-    
+
     // Enhance recommendations with knowledge graph insights
     if (this.config.enableKnowledgeGraph && context?.sessionId) {
       try {
         // Get enriched context
-        const cacheKey = `${context.sessionId}:${context.tenantId}`;
+        const cacheKey = `${context.sessionId}:${context.organizationId}`;
         const enriched = this.enrichmentCache.get(cacheKey);
-        
+
         if (enriched && enriched.patterns.length > 0) {
           // Add pattern-based recommendations
           const patternRecommendations = enriched.patterns
@@ -227,7 +227,7 @@ export class EnhancedIntelligenceService implements IntelligenceService {
               confidence: p.confidence || 0.7,
               source: "pattern_matching"
             }));
-          
+
           if (patternRecommendations.length > 0) {
             baseRecommendation.additionalSuggestions = patternRecommendations;
           }
@@ -238,38 +238,38 @@ export class EnhancedIntelligenceService implements IntelligenceService {
         });
       }
     }
-    
+
     return baseRecommendation;
   }
-  
+
   /**
    * Synthesize response with context awareness
    */
   async synthesizeResponse(components: any[]): Promise<string> {
     return this.baseService.synthesizeResponse(components);
   }
-  
+
   // Private helper methods
-  
+
   private async enrichRequest(request: ProcessRequestDto): Promise<EnrichedMessage | null> {
     try {
       const enriched = await hybridController.enrichMessage(
         request.message,
         request.session_id,
-        request.tenant_id,
+        request.organization_id,
         request.user_id
       );
-      
+
       // Cache for later use
-      const cacheKey = `${request.session_id}:${request.tenant_id}`;
+      const cacheKey = `${request.session_id}:${request.organization_id}`;
       this.enrichmentCache.set(cacheKey, enriched);
-      
+
       // Clean old cache entries
       if (this.enrichmentCache.size > 100) {
         const firstKey = this.enrichmentCache.keys().next().value;
         this.enrichmentCache.delete(firstKey);
       }
-      
+
       return enriched;
     } catch (error) {
       log.error("Failed to enrich request", {
@@ -279,7 +279,7 @@ export class EnhancedIntelligenceService implements IntelligenceService {
       return null;
     }
   }
-  
+
   private async persistInteraction(
     enriched: EnrichedMessage,
     response: string,
@@ -298,7 +298,7 @@ export class EnhancedIntelligenceService implements IntelligenceService {
       });
     }
   }
-  
+
   private async learnFromInteraction(
     enriched: EnrichedMessage,
     response: ProcessResponseDto
@@ -313,7 +313,7 @@ export class EnhancedIntelligenceService implements IntelligenceService {
       success: response.ready_to_deploy
     });
   }
-  
+
   /**
    * Process a streaming conversational request through the intelligence layer
    * with knowledge graph enrichment
@@ -321,7 +321,7 @@ export class EnhancedIntelligenceService implements IntelligenceService {
   async processStreamingRequest(request: ProcessRequestDto): Promise<ProcessStreamResponseDto> {
     const startTime = Date.now();
     const requestId = `req_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
-    
+
     try {
       log.info('Processing streaming request with hybrid intelligence', {
         sessionId: request.session_id,
@@ -330,10 +330,10 @@ export class EnhancedIntelligenceService implements IntelligenceService {
         hasKnowledgeGraph: this.config.enableKnowledgeGraph,
         hasPatternLearning: this.config.enablePatternLearning
       });
-      
+
       // Enrich the request with knowledge graph context
       const enriched = await this.enrichWithKnowledgeGraph(request);
-      
+
       // Update the request with enriched context
       const enrichedRequest: ProcessRequestDto = {
         ...request,
@@ -346,10 +346,10 @@ export class EnhancedIntelligenceService implements IntelligenceService {
           confidence: enriched.confidence
         }
       };
-      
+
       // Pass to base intelligence service for streaming processing
       const streamResponse = await this.baseService.processStreamingRequest(enrichedRequest);
-      
+
       // Learn from the interaction asynchronously
       if (this.config.enablePatternLearning && streamResponse.finalContext) {
         // Don't await - let it run in background
@@ -366,15 +366,15 @@ export class EnhancedIntelligenceService implements IntelligenceService {
           log.error('Failed to learn from streaming interaction', { error: err });
         });
       }
-      
+
       return streamResponse;
     } catch (error) {
-      log.error('Error processing streaming request with enhanced intelligence', { 
+      log.error('Error processing streaming request with enhanced intelligence', {
         error,
         sessionId: request.session_id,
         requestId
       });
-      
+
       // Fall back to base service if enhancement fails
       return this.baseService.processStreamingRequest(request);
     }

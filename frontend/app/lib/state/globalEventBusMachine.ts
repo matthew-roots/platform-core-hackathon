@@ -118,7 +118,7 @@ export const globalEventBusMachine = createMachine({
     },
     session: {
       userId: '',
-      tenantId: '',
+      organizationId: '',
       workflowId: null,
       permissions: [],
     },

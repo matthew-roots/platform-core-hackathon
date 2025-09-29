@@ -33,7 +33,7 @@ export class IncrementalStateTracker {
   private saveTimers = new Map<string, NodeJS.Timeout>();
   private stateSnapshots = new Map<string, ConversationState>();
   private saveCounter = new Map<string, number>();
-  
+
   // Save strategies for different change types
   private strategies: Record<StateChange['type'], SaveStrategy> = {
     workflow: { immediate: true, debounceMs: 0, batchSize: 1 },
@@ -57,13 +57,13 @@ export class IncrementalStateTracker {
       this.changeBuffer.set(sessionId, []);
     }
     this.changeBuffer.get(sessionId)!.push(change);
-    
+
     // Update snapshot
     this.stateSnapshots.set(sessionId, state);
-    
+
     // Get strategy for this change type
     const strategy = this.strategies[change.type];
-    
+
     log.debug("📝 Tracked state change", {
       sessionId,
       changeType: change.type,
@@ -71,7 +71,7 @@ export class IncrementalStateTracker {
       immediate: strategy.immediate,
       bufferSize: this.changeBuffer.get(sessionId)!.length,
     });
-    
+
     // Handle based on strategy
     if (strategy.immediate) {
       await this.saveImmediately(sessionId, config);
@@ -97,7 +97,7 @@ export class IncrementalStateTracker {
       clearTimeout(this.saveTimers.get(sessionId)!);
       this.saveTimers.delete(sessionId);
     }
-    
+
     await this.performSave(sessionId, config);
   }
 
@@ -113,13 +113,13 @@ export class IncrementalStateTracker {
     if (this.saveTimers.has(sessionId)) {
       clearTimeout(this.saveTimers.get(sessionId)!);
     }
-    
+
     // Set new timer
     const timer = setTimeout(async () => {
       await this.performSave(sessionId, config);
       this.saveTimers.delete(sessionId);
     }, debounceMs);
-    
+
     this.saveTimers.set(sessionId, timer);
   }
 
@@ -132,11 +132,11 @@ export class IncrementalStateTracker {
   ): Promise<void> {
     const state = this.stateSnapshots.get(sessionId);
     const changes = this.changeBuffer.get(sessionId);
-    
+
     if (!state || !changes || changes.length === 0) {
       return;
     }
-    
+
     try {
       // Create checkpoint
       const checkpoint = {
@@ -145,7 +145,7 @@ export class IncrementalStateTracker {
         channel_versions: {},
         versions_seen: {},
       };
-      
+
       // Add metadata about changes
       const metadata = {
         source: "incremental",
@@ -155,17 +155,17 @@ export class IncrementalStateTracker {
         changeTypes: [...new Set(changes.map(c => c.type))],
         saveNumber: this.incrementSaveCounter(sessionId),
       };
-      
+
       // Save to hybrid store
       await hybridCheckpointer.put(config, checkpoint, metadata);
-      
+
       log.info("💾 Incremental save completed", {
         sessionId,
         changesProcessed: changes.length,
         saveNumber: metadata.saveNumber,
         changeTypes: metadata.changeTypes,
       });
-      
+
       // Clear buffer after successful save
       this.changeBuffer.set(sessionId, []);
     } catch (error) {
@@ -174,7 +174,7 @@ export class IncrementalStateTracker {
         error: error instanceof Error ? error.message : String(error),
         pendingChanges: changes.length,
       });
-      
+
       // Keep changes in buffer for retry
     }
   }
@@ -220,7 +220,7 @@ export class IncrementalStateTracker {
       { source: 'refinement' },
       state.workflowDrafts
     );
-    
+
     // Update state with new workflow
     const updatedState: ConversationState = {
       ...state,
@@ -228,7 +228,7 @@ export class IncrementalStateTracker {
       workflowDrafts: workflowRevisionManager.exportToState(sessionId),
       currentWorkflowVersion: revision.version,
     };
-    
+
     await this.trackChange(
       sessionId,
       {
@@ -286,15 +286,15 @@ export class IncrementalStateTracker {
         totalSaves: this.saveCounter.get(sessionId) || 0,
       };
     }
-    
+
     let totalPending = 0;
     let totalSaves = 0;
-    
+
     for (const [sid, changes] of this.changeBuffer) {
       totalPending += changes.length;
       totalSaves += this.saveCounter.get(sid) || 0;
     }
-    
+
     return {
       sessions: this.stateSnapshots.size,
       pendingChanges: totalPending,
@@ -308,7 +308,7 @@ export class IncrementalStateTracker {
    */
   async forceSaveAll(): Promise<void> {
     const sessions = Array.from(this.changeBuffer.keys());
-    
+
     for (const sessionId of sessions) {
       const state = this.stateSnapshots.get(sessionId);
       if (state) {
@@ -316,14 +316,14 @@ export class IncrementalStateTracker {
           configurable: {
             thread_id: sessionId,
             user_id: state.userId,
-            tenant_id: state.tenantId,
+            organization_id: state.organizationId,
           },
         };
-        
+
         await this.saveImmediately(sessionId, config);
       }
     }
-    
+
     log.info("🔄 Force saved all pending changes", {
       sessionCount: sessions.length,
     });
@@ -338,12 +338,12 @@ export class IncrementalStateTracker {
       clearTimeout(this.saveTimers.get(sessionId)!);
       this.saveTimers.delete(sessionId);
     }
-    
+
     // Clear buffers
     this.changeBuffer.delete(sessionId);
     this.stateSnapshots.delete(sessionId);
     this.saveCounter.delete(sessionId);
-    
+
     log.debug("🗑️ Cleared incremental tracker for session", { sessionId });
   }
 
@@ -363,18 +363,18 @@ export class IncrementalStateTracker {
   async cleanup(): Promise<void> {
     // Save all pending changes
     await this.forceSaveAll();
-    
+
     // Clear all timers
     for (const timer of this.saveTimers.values()) {
       clearTimeout(timer);
     }
-    
+
     // Clear all data
     this.changeBuffer.clear();
     this.stateSnapshots.clear();
     this.saveTimers.clear();
     this.saveCounter.clear();
-    
+
     log.info("🧹 Incremental state tracker cleaned up");
   }
 }

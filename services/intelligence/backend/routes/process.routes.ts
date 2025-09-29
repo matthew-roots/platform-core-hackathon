@@ -18,7 +18,7 @@ import {
   validateRequired,
   validateString,
   validateSessionId,
-  validateTenantId,
+  validateOrganizationId,
   validateUserId,
   sanitizeInput,
 } from "../middleware/error.middleware";
@@ -64,21 +64,21 @@ export const processRequest = api(
 
       // Validate required fields
       validateRequired(request.session_id, "session_id");
-      validateRequired(request.tenant_id, "tenant_id");
+      validateRequired(request.organization_id, "organization_id");
       validateRequired(request.user_id, "user_id");
       validateRequired(request.message, "message");
       validateRequired(request.conversation_step, "conversation_step");
 
       // Validate and sanitize input
       const sessionId = validateSessionId(request.session_id);
-      const tenantId = validateTenantId(request.tenant_id);
+      const organizationId = validateOrganizationId(request.organization_id);
       const userId = validateUserId(request.user_id);
       const message = sanitizeInput(validateString(request.message, "message"));
       const conversationStep = validateString(request.conversation_step, "conversation_step");
 
-      // Check tenant access - ensure the API key has access to this tenant
-      if (authData.tenantId && authData.tenantId !== tenantId) {
-        throw new Error("Access denied: tenant mismatch");
+      // Check organization access - ensure the API key has access to this organization
+      if (authData.organizationId && authData.organizationId !== organizationId) {
+        throw new Error("Access denied: organization mismatch");
       }
 
       // Enhanced logging for workflow context
@@ -92,7 +92,7 @@ export const processRequest = api(
 
       log.info("Processing intelligence request", {
         sessionId,
-        tenantId,
+        organizationId,
         userId,
         conversationStep,
         messageLength: message.length,
@@ -106,11 +106,11 @@ export const processRequest = api(
       if (!session) {
         session = await sessionService.createSession(
           sessionId,
-          tenantId,
+          organizationId,
           userId,
           request.context || {}
         );
-        log.info("Created new session", { sessionId, tenantId, userId });
+        log.info("Created new session", { sessionId, organizationId, userId });
       } else {
         // Update session activity
         await sessionService.updateActivity(sessionId);
@@ -120,7 +120,7 @@ export const processRequest = api(
       // Process the request through the intelligence service
       const response = await intelligenceService.processRequest({
         session_id: sessionId,
-        tenant_id: tenantId,
+        organization_id: organizationId,
         user_id: userId,
         message,
         conversation_step: conversationStep,
@@ -182,7 +182,7 @@ export const processRequest = api(
         processingTime: Date.now() - startTime,
         timestamp: Date.now(),
         sessionId: request?.session_id,
-        tenantId: request?.tenant_id,
+        organizationId: request?.organization_id,
         userId: request?.user_id,
         error,
       };
@@ -217,21 +217,21 @@ export const processStreamingRequest = api.streamOut<ProcessRequestDto, ProcessS
 
       // Validate required fields
       validateRequired(request.session_id, "session_id");
-      validateRequired(request.tenant_id, "tenant_id");
+      validateRequired(request.organization_id, "organization_id");
       validateRequired(request.user_id, "user_id");
       validateRequired(request.message, "message");
       validateRequired(request.conversation_step, "conversation_step");
 
       // Validate and sanitize input
       const sessionId = validateSessionId(request.session_id);
-      const tenantId = validateTenantId(request.tenant_id);
+      const organizationId = validateOrganizationId(request.organization_id);
       const userId = validateUserId(request.user_id);
       const message = sanitizeInput(validateString(request.message, "message"));
       const conversationStep = validateString(request.conversation_step, "conversation_step");
 
-      // Check tenant access - ensure the API key has access to this tenant
-      if (authData.tenantId && authData.tenantId !== tenantId) {
-        throw new Error("Access denied: tenant mismatch");
+      // Check organization access - ensure the API key has access to this organization
+      if (authData.organizationId && authData.organizationId !== organizationId) {
+        throw new Error("Access denied: organization mismatch");
       }
 
       // Get or create session (THIS WAS MISSING!)
@@ -239,11 +239,11 @@ export const processStreamingRequest = api.streamOut<ProcessRequestDto, ProcessS
       if (!session) {
         session = await sessionService.createSession(
           sessionId,
-          tenantId,
+          organizationId,
           userId,
           request.context || {}
         );
-        log.info("Created new session for streaming", { sessionId, tenantId, userId });
+        log.info("Created new session for streaming", { sessionId, organizationId, userId });
       } else {
         // Update session activity
         await sessionService.updateActivity(sessionId);
@@ -262,7 +262,7 @@ export const processStreamingRequest = api.streamOut<ProcessRequestDto, ProcessS
 
       log.info("Processing streaming intelligence request", {
         sessionId,
-        tenantId,
+        organizationId,
         userId,
         conversationStep,
         messageLength: message.length,
@@ -276,7 +276,7 @@ export const processStreamingRequest = api.streamOut<ProcessRequestDto, ProcessS
       // Create streaming request with proper session context
       const streamingRequest: ProcessRequestDto = {
         session_id: sessionId,
-        tenant_id: tenantId,
+        organization_id: organizationId,
         user_id: userId,
         message,
         conversation_step: conversationStep,
@@ -397,7 +397,7 @@ export const processStreamingRequest = api.streamOut<ProcessRequestDto, ProcessS
         processingTime: Date.now() - startTime,
         timestamp: Date.now(),
         sessionId: request?.session_id,
-        tenantId: request?.tenant_id,
+        organizationId: request?.organization_id,
         userId: request?.user_id,
         error,
       };

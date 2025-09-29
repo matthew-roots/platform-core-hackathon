@@ -7,8 +7,8 @@ import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { processRequest, processStreamingRequest } from '@/routes/process.routes';
 import { SessionService } from '@/services/session.service';
 import { getIntelligenceService } from '@/services/intelligence.service';
-import type { 
-  ProcessRequestDto, 
+import type {
+  ProcessRequestDto,
   ProcessResponseDto,
   ProcessStreamChunkDto
 } from '@/dto';
@@ -20,7 +20,7 @@ import {
   createMockSession,
   mockCurrentWorkflowState,
   mockWorkflowRevision,
-  TEST_TENANT_ID,
+  TEST_ORGANIZATION_ID,
   TEST_USER_ID,
   TEST_SESSION_ID
 } from './test-utils/mock-data';
@@ -89,7 +89,7 @@ describe('Process Endpoint API Integration Tests', () => {
       // Verify service calls
       expect(mockSessionService.createSession).toHaveBeenCalledWith(
         TEST_SESSION_ID,
-        TEST_TENANT_ID,
+        TEST_ORGANIZATION_ID,
         TEST_USER_ID,
         {}
       );
@@ -134,7 +134,7 @@ describe('Process Endpoint API Integration Tests', () => {
                 transition: 'ProcessData'
               },
               {
-                name: 'ProcessData', 
+                name: 'ProcessData',
                 type: 'operation',
                 actionMode: 'sequential',
                 onErrors: [{ errorRef: 'ProcessingError', transition: 'HandleProcessingError' }],
@@ -143,7 +143,7 @@ describe('Process Endpoint API Integration Tests', () => {
               },
               {
                 name: 'SendResponse',
-                type: 'operation', 
+                type: 'operation',
                 actionMode: 'sequential',
                 onErrors: [{ errorRef: 'ResponseError', transition: 'HandleResponseError' }],
                 actions: mockCurrentWorkflowState.specification.states[2].actions,
@@ -160,7 +160,7 @@ describe('Process Endpoint API Integration Tests', () => {
               {
                 name: 'HandleProcessingError',
                 type: 'operation',
-                actionMode: 'sequential', 
+                actionMode: 'sequential',
                 actions: [{ name: 'logError', functionRef: { refName: 'logErrorFunction' } }],
                 end: true
               },
@@ -175,7 +175,7 @@ describe('Process Endpoint API Integration Tests', () => {
           },
           changes: [
             'Added error handling to ValidateInput state',
-            'Added error handling to ProcessData state', 
+            'Added error handling to ProcessData state',
             'Added error handling to SendResponse state',
             'Added HandleValidationError state',
             'Added HandleProcessingError state',
@@ -197,7 +197,7 @@ describe('Process Endpoint API Integration Tests', () => {
       expect(response.workflowRevision).toBeDefined();
 
       const states = response.workflowRevision!.specification.states;
-      
+
       // Verify original states are preserved
       const originalStateNames = mockCurrentWorkflowState.specification.states.map(s => s.name);
       originalStateNames.forEach(stateName => {
@@ -324,25 +324,25 @@ describe('Process Endpoint API Integration Tests', () => {
       expect(response.action).toBe('error');
       expect(response.workflowRevision!.version).toBe(1); // No version increment
       expect(response.ready_to_deploy).toBe(false);
-      
+
       // Verify original workflow is preserved
       const originalStateNames = mockCurrentWorkflowState.specification.states.map(s => s.name);
       const responseStateNames = response.workflowRevision!.specification.states.map(s => s.name);
       expect(responseStateNames).toEqual(originalStateNames);
     });
 
-    it('should validate tenant access', async () => {
-      // Mock auth data with different tenant
+    it('should validate organization access', async () => {
+      // Mock auth data with different organization
       vi.mocked(require('~encore/auth').getAuthData).mockReturnValue({
         userID: TEST_USER_ID,
-        tenantID: 'different-tenant',
+        organizationID: 'different-organization',
         roles: ['user']
       });
 
       const request = createMockProcessRequest();
 
       // Act & Assert
-      await expect(processRequest(request)).rejects.toThrow('Access denied: tenant mismatch');
+      await expect(processRequest(request)).rejects.toThrow('Access denied: organization mismatch');
     });
 
     it('should require authentication', async () => {
@@ -417,7 +417,7 @@ describe('Process Endpoint API Integration Tests', () => {
         metadata: {
           startTime: Date.now(),
           userId: TEST_USER_ID,
-          tenantId: TEST_TENANT_ID
+          organizationId: TEST_ORGANIZATION_ID
         }
       });
 
@@ -495,7 +495,7 @@ describe('Process Endpoint API Integration Tests', () => {
         })(),
         requestId: 'test-request-123',
         sessionId: TEST_SESSION_ID,
-        metadata: { startTime: Date.now(), userId: TEST_USER_ID, tenantId: TEST_TENANT_ID }
+        metadata: { startTime: Date.now(), userId: TEST_USER_ID, organizationId: TEST_ORGANIZATION_ID }
       });
 
       // Act
