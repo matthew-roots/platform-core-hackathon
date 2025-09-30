@@ -17,7 +17,6 @@ import {
   WorkItemSeeder,
   WorkspaceSeeder,
   ItemReviewSeeder,
-  DocumentSeeder,
   FieldExtractionSeeder,
 } from "./seeders";
 
@@ -118,10 +117,12 @@ export class SeedOrchestrator {
       const { test: userOrganizationRelations } =
         await userOrganizationSeeder.run();
 
-      // 10. Persistence data (needs organizations and flows)
+      // 10. Persistence data (needs organizations, flows, users, and projects)
       const persistenceSeeder = new PersistenceSeeder(this.prisma, config);
       persistenceSeeder.setOrganizations(organizations);
       persistenceSeeder.setFlows(allFlows);
+      persistenceSeeder.setUsers(allUsers);
+      persistenceSeeder.setProjects(projects);
       const { test: persistenceData } = await persistenceSeeder.run();
       const flowExecutions = persistenceSeeder.getFlowExecutions();
       this.logger.info("Flow executions created", {

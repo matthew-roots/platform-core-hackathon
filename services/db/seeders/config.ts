@@ -11,6 +11,8 @@ export interface SeedConfig {
     apiKeys: number;
     maxPermissionsPerUser: number;
     maxRolesPerOrganization: number;
+    flowsPerProject: number; // Number of test flows per project
+    flowExecutionsPerOrganization: number; // Number of flow executions per organization
   };
   defaults: {
     defaultUserId: string;
@@ -54,6 +56,8 @@ export function createSeedConfig(environment?: Environment): SeedConfig {
       apiKeys: 0,
       maxPermissionsPerUser: 0,
       maxRolesPerOrganization: 0,
+      flowsPerProject: 0,
+      flowExecutionsPerOrganization: 0,
     },
     defaults: {
       defaultUserId: "00000000-0000-4000-8000-000000000000",
@@ -82,6 +86,8 @@ export function createSeedConfig(environment?: Environment): SeedConfig {
           apiKeys: 3,
           maxPermissionsPerUser: 3,
           maxRolesPerOrganization: 2,
+          flowsPerProject: 2,
+          flowExecutionsPerOrganization: 2,
         },
       };
 
@@ -100,6 +106,8 @@ export function createSeedConfig(environment?: Environment): SeedConfig {
           apiKeys: 10,
           maxPermissionsPerUser: 5,
           maxRolesPerOrganization: 3,
+          flowsPerProject: 3,
+          flowExecutionsPerOrganization: 3,
         },
       };
   }

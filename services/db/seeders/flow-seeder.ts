@@ -15,7 +15,7 @@ export class FlowSeeder extends BaseSeeder {
   private projects: Project[] = [];
 
   // List of workflow YAML files to seed from agent/tests/data/
-  private workflowFiles = ['doc_ai.yaml', 'doc_ai_split.yaml'];
+  private workflowFiles = ["doc_ai.yaml", "doc_ai_split.yaml"];
 
   get name(): string {
     return "Flow";
@@ -38,8 +38,8 @@ export class FlowSeeder extends BaseSeeder {
     description: string;
     specification: any;
   } {
-    const yamlPath = join(__dirname, '../../../agent/tests/data', filename);
-    const yamlContent = readFileSync(yamlPath, 'utf8');
+    const yamlPath = join(__dirname, "../../../agent/tests/data", filename);
+    const yamlContent = readFileSync(yamlPath, "utf8");
     const parsed = yaml.load(yamlContent) as any;
 
     const doc = parsed.document;
@@ -57,7 +57,7 @@ export class FlowSeeder extends BaseSeeder {
    * Generate a deterministic UUID based on workflow name for stable seeding
    */
   private generateDeterministicUUID(name: string): string {
-    const hash = createHash('sha256').update(name).digest('hex');
+    const hash = createHash("sha256").update(name).digest("hex");
     // Format as UUID v4: xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx
     return `${hash.substring(0, 8)}-${hash.substring(8, 12)}-4${hash.substring(13, 16)}-${hash.substring(16, 20)}-${hash.substring(20, 32)}`;
   }
@@ -67,11 +67,13 @@ export class FlowSeeder extends BaseSeeder {
 
     // Create a test flow for each organization's first project
     for (const organization of this.organizations) {
-      const project = this.projects.find(p => p.organizationId === organization.id);
+      const project = this.projects.find(
+        (p) => p.organizationId === organization.id,
+      );
       if (!project) continue;
 
-      // Create a stable test flow with a fixed UUID
-      const testFlowId = "2f96fac5-b95b-43dd-883a-339cb4311eb9"; // Fixed valid UUID for testing
+      // Create a stable test flow with unique UUID per organization
+      const testFlowId = this.generateUUID();
       const testFlow = await this.prisma.flow.upsert({
         where: {
           flowId: {
@@ -110,14 +112,14 @@ export class FlowSeeder extends BaseSeeder {
                     functionRef: {
                       refName: "process",
                       arguments: {
-                        data: "${ .input }"
-                      }
-                    }
-                  }
+                        data: "${ .input }",
+                      },
+                    },
+                  },
                 ],
-                end: true
-              }
-            ]
+                end: true,
+              },
+            ],
           },
           createdBy: this.generateUUID(),
           createdAt: new Date(),
@@ -177,8 +179,8 @@ export class FlowSeeder extends BaseSeeder {
 
     // Create additional test flows for each project
     for (const project of this.projects) {
-      const flowCount = this.config.dataAmounts.small;
-      
+      const flowCount = this.config.dataAmounts.flowsPerProject;
+
       for (let i = 0; i < flowCount; i++) {
         const flow = await this.createFlow(project);
         flows.push(flow);
@@ -190,24 +192,33 @@ export class FlowSeeder extends BaseSeeder {
 
   private async createFlow(project: Project): Promise<Flow> {
     const flowName = faker.helpers.arrayElement([
-      'invoice-processing',
-      'document-extraction',
-      'order-fulfillment',
-      'payment-reconciliation',
-      'customer-onboarding',
-      'data-validation',
-      'report-generation',
-      'email-processing',
+      "invoice-processing",
+      "document-extraction",
+      "order-fulfillment",
+      "payment-reconciliation",
+      "customer-onboarding",
+      "data-validation",
+      "report-generation",
+      "email-processing",
     ]);
 
     const version = `${faker.number.int({ min: 1, max: 3 })}.${faker.number.int({ min: 0, max: 9 })}.${faker.number.int({ min: 0, max: 20 })}`;
-    
+
     const specification = {
       id: `${flowName}-${version}`,
       name: faker.helpers.arrayElement([
-        `${flowName.split('-').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ')} Workflow`,
-        `Automated ${flowName.split('-').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ')}`,
-        `${flowName.split('-').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ')} Process`,
+        `${flowName
+          .split("-")
+          .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
+          .join(" ")} Workflow`,
+        `Automated ${flowName
+          .split("-")
+          .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
+          .join(" ")}`,
+        `${flowName
+          .split("-")
+          .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
+          .join(" ")} Process`,
       ]),
       version: version,
       start: "initial",
@@ -223,12 +234,12 @@ export class FlowSeeder extends BaseSeeder {
                 refName: "validate",
                 arguments: {
                   schema: "${ .schema }",
-                  data: "${ .input }"
-                }
-              }
-            }
+                  data: "${ .input }",
+                },
+              },
+            },
           ],
-          transition: "process"
+          transition: "process",
         },
         {
           name: "process",
@@ -238,16 +249,16 @@ export class FlowSeeder extends BaseSeeder {
             {
               name: "mainProcess",
               functionRef: {
-                refName: flowName.replace('-', '_'),
+                refName: flowName.replace("-", "_"),
                 arguments: {
-                  data: "${ .validated_data }"
-                }
-              }
-            }
+                  data: "${ .validated_data }",
+                },
+              },
+            },
           ],
-          end: true
-        }
-      ]
+          end: true,
+        },
+      ],
     };
 
     return await this.prisma.flow.create({
