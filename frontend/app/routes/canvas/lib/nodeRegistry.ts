@@ -80,6 +80,23 @@ export const nodeRegistry: NodeRegistry = {
   },
 };
 
+// Create a mapping from display names to technical type identifiers
+export const nodeTypeMapping: Record<string, string> = {
+  "HTTP Request": "http@1.0.0",
+  "Switch": "control/conditional_switch@1.0.0",
+  "If Logic": "control/if@1.0.0",
+  "Human in the Loop": "execution/human_in_loop@1.0.0",
+  "Trigger": "trigger/trigger_rule@1.0.0",
+  "Manual File Upload": "trigger/manual_file_upload@1.0.0",
+  "IGPT: Classification": "igpt/classification@1.0.0",
+  "iGPT: Document Classification and Extraction": "igpt/doc-classification-and-extraction@1.0.0",
+};
+
+// Create reverse mapping from technical types to display names
+export const reverseNodeTypeMapping: Record<string, string> = Object.fromEntries(
+  Object.entries(nodeTypeMapping).map(([displayName, techType]) => [techType, displayName])
+);
+
 export function getNodeDefinition(
   nodeType: string,
 ): NodeDefinition | undefined {

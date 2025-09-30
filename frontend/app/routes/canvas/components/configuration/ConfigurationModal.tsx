@@ -278,6 +278,35 @@ export function ConfigurationModal({
   // Check if this is the Manual File Upload node that needs specialized modal
   const isManualFileUpload = selectedNodeData?.type === "Manual File Upload";
 
+  // Handler for when files are uploaded in the FileUploader
+  const handleFilesUploaded = (uploadedFiles: any[]) => {
+    if (!selectedNodeId) return;
+
+    // Transform uploaded files to match the schema format
+    const files = uploadedFiles.map(file => ({
+      id: file.id,
+      name: file.name,
+      size: file.size,
+      type: file.type,
+      storageId: file.uploadResult?.storageId || file.uploadResult?.id
+    }));
+
+    // Create the output configuration according to the schema
+    const outputConfig = {
+      files: files,
+      totalFiles: files.length
+    };
+
+    // Save to node configuration
+    const updatedConfig = {
+      ...selectedNodeData?.config,
+      output: outputConfig
+    };
+
+    onSaveNodeConfig(updatedConfig);
+    console.log("Saved uploaded files to node config:", outputConfig);
+  };
+
   // Check if this is the IGPT node type that needs specialized modal
   const isIGPTDocumentExtraction =
     selectedNodeData?.type === "iGPT: Document Classification and Extraction";
@@ -310,7 +339,10 @@ export function ConfigurationModal({
 
               {/* FileUploader Content */}
               <div className="p-6 flex-1">
-                <FileUploader isDisabled={false} />
+                <FileUploader 
+                  isDisabled={false} 
+                  onFilesUploaded={handleFilesUploaded}
+                />
               </div>
 
               {/* Footer */}

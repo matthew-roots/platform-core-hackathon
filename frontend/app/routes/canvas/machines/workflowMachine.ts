@@ -1,7 +1,7 @@
 import { createMachine, assign } from 'xstate';
 import type { Node, Edge } from '@xyflow/react';
 import type { WorkflowContext, NodeData } from '../lib/workflow-transformer';
-import { getNodeDefinition } from '../lib/nodeRegistry';
+import { getNodeDefinition, nodeTypeMapping } from '../lib/nodeRegistry';
 
 // Events
 export type WorkflowEvent =
@@ -38,12 +38,15 @@ export const workflowMachine = createMachine({
         'NODE.ADD': {
           actions: assign(({ context, event }) => {
             const nodeDefinition = getNodeDefinition(event.nodeType);
-            if (!nodeDefinition) return context;
+            if (!nodeDefinition) {
+              return context;
+            }
 
             const nodeId = generateNodeId();
-            const stepName = event.nodeType.split('/').pop()?.split('@')[0] || nodeId;
+            const stepName = event.nodeType.split('/').pop()?.split('@')[0] || event.nodeType;
 
-            // Calculate position
+            const technicalType = nodeTypeMapping[event.nodeType] || event.nodeType;
+
             let xPosition = 100;
             if (context.latestNodeId) {
               const latestNode = context.nodes.find(n => n.id === context.latestNodeId);
@@ -57,8 +60,9 @@ export const workflowMachine = createMachine({
               type: 'custom',
               position: { x: xPosition, y: 100 },
               data: {
-                label: stepName,
+                label: event.nodeType,
                 type: event.nodeType,
+                technicalType: technicalType,
                 config: {
                   input: {},
                   output: {},
@@ -76,7 +80,6 @@ export const workflowMachine = createMachine({
             const newNodes = [...context.nodes, newNode];
             const newEdges = [...context.edges];
 
-            // Connect to the latest node if it exists
             if (context.latestNodeId) {
               const edge: Edge = {
                 id: `${context.latestNodeId}-${nodeId}`,

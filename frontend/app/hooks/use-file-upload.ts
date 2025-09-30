@@ -95,8 +95,9 @@ export const useFileUpload = (): UseFileUploadReturn => {
         });
         setProgress(initialProgress);
 
-        // Get app context for metadata
-        const { organizationId, workspaceId, userId } = getAppContext();
+        const organizationId = import.meta.env.VITE_DEFAULT_ORGANIZATION_ID;
+        const workspaceId = import.meta.env.VITE_DEFAULT_WORKSPACE_ID;
+        const userId = import.meta.env.VITE_DEFAULT_USER_ID;
 
         // Create FormData
         const formData = new FormData();

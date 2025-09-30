@@ -1,9 +1,10 @@
 import type { Node, Edge } from '@xyflow/react';
-import { nodeRegistry } from './nodeRegistry';
+import { nodeRegistry, reverseNodeTypeMapping } from './nodeRegistry';
 
 export interface NodeData extends Record<string, unknown> {
   label?: string;
   type: string;
+  technicalType?: string;
   config?: {
     input?: Record<string, any>;
     output?: Record<string, any>;
@@ -64,10 +65,33 @@ export function serialize(context: WorkflowContext): ServerlessWorkflowDSL {
 
   // Find starting nodes (no incoming edges), excluding trigger nodes from DSL
   const incomingEdges = new Set(edges.map(e => e.target));
+  
+  // Find all trigger nodes
+  const triggerNodes = new Set<string>();
+  nodes.forEach(node => {
+    const typeToCheck = node.data.technicalType || node.data.type;
+    const displayName = reverseNodeTypeMapping[typeToCheck] || node.data.type;
+    const nodeDefinition = nodeRegistry[displayName];
+    if (nodeDefinition?.category === 'trigger') {
+      triggerNodes.add(node.id);
+    }
+  });
+
+  // Find edges that come FROM trigger nodes
+  const edgesFromTriggers = new Set<string>();
+  edges.forEach(edge => {
+    if (triggerNodes.has(edge.source)) {
+      edgesFromTriggers.add(edge.target);
+    }
+  });
+
   const startingNodes = nodes.filter(node => {
-    const nodeDefinition = nodeRegistry[node.data.type];
+    const typeToCheck = node.data.technicalType || node.data.type;
+    const displayName = reverseNodeTypeMapping[typeToCheck] || node.data.type;
+    const nodeDefinition = nodeRegistry[displayName];
     const isTriggerNode = nodeDefinition?.category === 'trigger';
-    return !incomingEdges.has(node.id) && !isTriggerNode;
+    const hasNonTriggerIncomingEdge = incomingEdges.has(node.id) && !edgesFromTriggers.has(node.id);
+    return !isTriggerNode && !hasNonTriggerIncomingEdge;
   });
 
   // Process nodes in execution order
@@ -79,10 +103,11 @@ export function serialize(context: WorkflowContext): ServerlessWorkflowDSL {
     const node = nodeMap.get(nodeId);
     if (!node) return null;
 
-    const nodeDefinition = nodeRegistry[node.data.type];
+    const typeToCheck = node.data.technicalType || node.data.type;
+    const displayName = reverseNodeTypeMapping[typeToCheck] || node.data.type;
+    const nodeDefinition = nodeRegistry[displayName];
     if (!nodeDefinition) return null;
 
-    // Skip trigger nodes in DSL generation
     if (nodeDefinition.category === 'trigger') return null;
 
     const stepName = node.data.label || node.id;
@@ -110,14 +135,11 @@ export function serialize(context: WorkflowContext): ServerlessWorkflowDSL {
       };
       return step;
     } else if (nodeDefinition.controlFlow === 'if') {
-      // Handle if condition
       const outgoingEdges = edgeMap.get(nodeId) || [];
       const inputConfig = nodeConfig.input || {};
 
-      // Build the condition expression from the input configuration
       const conditionExpression = `${inputConfig.leftOperand || ''} ${inputConfig.operator === 'equals' ? '==' : '!='} ${inputConfig.rightOperand || ''}`;
 
-      // Find true and false branches
       const trueBranch = outgoingEdges.find(edge => edge.sourceHandle === 'true');
       const falseBranch = outgoingEdges.find(edge => edge.sourceHandle === 'false');
 
@@ -129,10 +151,9 @@ export function serialize(context: WorkflowContext): ServerlessWorkflowDSL {
       };
       return step;
     } else {
-      // Handle regular step
       const step: Record<string, any> = {};
       step[stepName] = {
-        call: node.data.type,
+        call: node.data.technicalType || node.data.type,
         with: nodeConfig.input || {},
       };
 

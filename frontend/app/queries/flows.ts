@@ -80,7 +80,7 @@ export const useExecuteWorkflow = () => {
   return useMutation({
     mutationFn: (params: ExecuteWorkflowParams) =>
       client.workflow.executeWorkflow({
-        workflowJSON: params.workflowJSON,
+        workflowJson: params.workflowJSON,
         variables: params.variables || {},
       }),
     onSuccess: (data) => {

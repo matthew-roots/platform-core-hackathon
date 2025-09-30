@@ -1,102 +1,159 @@
 import React, { useState } from "react";
 import {
   ChevronDown,
-  ChevronRight,
   ChevronLeft,
-  Plus,
-  Settings01,
-  File01,
-  Globe01,
-  GitBranch01,
-  Zap,
-  Database01,
-  Upload01,
-  Copy01,
-  RefreshCcw01,
-  HelpCircle,
-  Repeat01,
-  PauseSquare,
-  Shield01,
-  Heart,
-  CreditCard01,
   Mail01,
   Clock,
+  Globe01,
+  Upload01,
+  Database01,
+  GitBranch01,
+  Zap,
+  Settings01,
+  File01,
+  Code01,
+  User01,
+  Link01,
+  ChevronRight,
 } from "@untitledui/icons";
 import { getNodesByCategory } from "../../lib/nodeRegistry";
 
-// Get category icon based on category name
-const getCategoryIcon = (categoryKey: string): string => {
+// Get category icon and color based on category name
+const getCategoryConfig = (categoryKey: string) => {
   switch (categoryKey) {
     case "triggers":
-      return "Zap";
-    case "processing":
-      return "Database01";
-    case "logic":
-      return "GitBranch01";
-    case "actions":
-      return "Upload01";
-    case "execution":
-      return "Settings01";
-    default:
-      return "FileText";
-  }
-};
-
-// Get category display name based on category key
-const getCategoryDisplayName = (categoryKey: string): string => {
-  switch (categoryKey) {
     case "trigger":
-    case "triggers":
-      return "Triggers";
+      return {
+        icon: Zap,
+        color: "bg-orange-500",
+        label: "Triggers",
+      };
     case "processing":
-      return "Document Processing";
+    case "data":
+      return {
+        icon: Database01,
+        color: "bg-green-500",
+        label: "Data",
+      };
     case "logic":
-      return "Logic";
+      return {
+        icon: GitBranch01,
+        color: "bg-purple-500",
+        label: "Logic",
+      };
     case "actions":
-      return "Actions";
+      return {
+        icon: Link01,
+        color: "bg-red-500",
+        label: "Integration",
+      };
     case "execution":
-      return "Execution";
+      return {
+        icon: Settings01,
+        color: "bg-gray-500",
+        label: "Execution",
+      };
+    case "integration":
+      return {
+        icon: Link01,
+        color: "bg-red-500",
+        label: "Integration",
+      };
+    case "idp":
+      return {
+        icon: File01,
+        color: "bg-blue-500",
+        label: "IDP",
+      };
     default:
-      return categoryKey.charAt(0).toUpperCase() + categoryKey.slice(1);
+      return {
+        icon: Settings01,
+        color: "bg-gray-500",
+        label: categoryKey.charAt(0).toUpperCase() + categoryKey.slice(1),
+      };
   }
 };
 
 // Icon mapping function to get the actual icon component
-const getIconComponent = (iconName: string) => {
-  const iconMap: Record<string, React.ComponentType<{ className?: string }>> = {
-    upload: Upload01,
-    brain: Settings01, // Using Settings01 as substitute for brain/AI
-    branch: GitBranch01,
-    "upload-cloud": Upload01,
-    extract: Copy01, // Using Copy01 as substitute for extract
-    Zap,
-    Database01,
-    GitBranch01,
-    FileText: File01,
-    Mail01,
-    Clock,
-    Webhook: Upload01, // Using Upload01 as substitute for Webhook
-    Upload01,
-    RefreshCcw01,
-    FileCode01: File01,
-    HelpCircle,
-    Shuffle01: Copy01,
-    Repeat01,
-    PauseCircle: PauseSquare,
-    Shield01,
-    ScanLine: File01,
-    ClipboardList: Copy01,
-    Brain01: Settings01,
-    Heart,
-    Receipt: CreditCard01,
-    Cpu: Settings01,
-    ScanText: File01,
-    Globe: Globe01,
-    GitFork: GitBranch01,
+function getNodeIcon(
+  iconName?: string,
+): React.ComponentType<{ className?: string }> {
+  if (!iconName) {
+    return File01;
+  }
+
+  // Direct emoji mappings
+  const emojiMap: Record<
+    string,
+    React.ComponentType<{ className?: string }>
+  > = {
+    "👤": User01,
+    "🚀": Zap,
+    "📁": Upload01,
+    "🤖": Settings01,
   };
 
-  return iconMap[iconName] || Plus; // Default fallback icon
-};
+  // Check emoji mapping first
+  if (emojiMap[iconName]) {
+    return emojiMap[iconName];
+  }
+
+  // Direct component name mappings (including all available icons)
+  const iconMap: Record<string, React.ComponentType<{ className?: string }>> = {
+    GitBranch01: GitBranch01,
+    Settings01: Settings01,
+    Mail01: Mail01,
+    Clock: Clock,
+    Globe01: Globe01,
+    Upload01: Upload01,
+    Database01: Database01,
+    Zap: Zap,
+    File01: File01,
+    Code01: Code01,
+    User01: User01,
+    Link01: Link01,
+  };
+
+  // Check direct component name mapping
+  if (iconMap[iconName]) {
+    return iconMap[iconName];
+  }
+
+  // Fallback pattern mappings for common node types
+  const fallbackMap: Record<
+    string,
+    React.ComponentType<{ className?: string }>
+  > = {
+    trigger: Zap,
+    http: Globe01,
+    email: Mail01,
+    database: Database01,
+    upload: Upload01,
+    code: Code01,
+    user: User01,
+    switch: User01,
+    schedule: Clock,
+    git: GitBranch01,
+    ai: Settings01,
+    file: File01,
+    link: Link01,
+  };
+
+  // Try lowercase mapping
+  const lowerIconName = iconName.toLowerCase();
+  if (fallbackMap[lowerIconName]) {
+    return fallbackMap[lowerIconName];
+  }
+
+  // Find partial matches
+  for (const [key, icon] of Object.entries(fallbackMap)) {
+    if (lowerIconName.includes(key) || key.includes(lowerIconName)) {
+      return icon;
+    }
+  }
+
+  return File01;
+}
 
 interface StepsLibraryProps {
   onAddNode: (nodeType: string) => void;
@@ -109,12 +166,13 @@ export function StepsLibrary({
   isOpen = true,
   onToggle,
 }: StepsLibraryProps) {
+  const nodesByCategory = getNodesByCategory();
+
+  // Initialize with all available categories expanded by default
   const [expandedCategories, setExpandedCategories] = useState<Set<string>>(
-    new Set(["triggers", "processing", "logic", "actions", "execution"]), // Start with all categories expanded
+    new Set(Object.keys(nodesByCategory)),
   );
   const [searchQuery, setSearchQuery] = useState("");
-
-  const nodesByCategory = getNodesByCategory();
 
   const toggleCategory = (categoryId: string) => {
     const newExpanded = new Set(expandedCategories);
@@ -129,7 +187,7 @@ export function StepsLibrary({
   const filteredCategories = Object.entries(nodesByCategory)
     .map(([category, nodes]) => ({
       id: category,
-      title: getCategoryDisplayName(category),
+      config: getCategoryConfig(category),
       nodes: nodes.filter(
         ({ type, definition }) =>
           definition.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -138,46 +196,43 @@ export function StepsLibrary({
     }))
     .filter((category) => category.nodes.length > 0);
 
-  // Helper function to get display names for categories (moved above as getCategoryDisplayName)
-  // Remove the duplicate function definition below
-
   if (!isOpen) {
-    return null;
+    return (
+      <div className="w-12 bg-white border-r border-gray-200 flex flex-col items-center py-4">
+        {onToggle && (
+          <button
+            onClick={onToggle}
+            className="p-2 hover:bg-gray-100 rounded-md transition-colors"
+            title="Open Steps Library"
+          >
+            <ChevronRight className="h-5 w-5 text-gray-600" />
+          </button>
+        )}
+      </div>
+    );
   }
 
   return (
-    <div
-      className="w-80 bg-white border-r-2 border-gray-200 flex flex-col"
-      style={{ height: "100vh" }}
-    >
+    <div className="w-[456px] bg-white border-r border-gray-200 flex flex-col h-full">
       {/* Header */}
-      <div className="flex items-center justify-between p-4 border-b border-gray-200">
-        <div className="flex items-center space-x-2">
-          <h2 className="text-lg font-semibold text-gray-900">Steps Library</h2>
+      <div className="flex-shrink-0 flex items-center justify-between p-4 border-b border-gray-200">
+        <div className="flex items-center gap-2">
+          <span className="text-sm font-medium text-gray-700">Nodes</span>
         </div>
-        <div className="flex items-center space-x-2">
-          {onToggle && (
-            <button
-              onClick={onToggle}
-              className="p-1 hover:bg-gray-100 rounded"
-            >
-              <ChevronLeft className="h-4 w-4 text-gray-600" />
-            </button>
-          )}
-        </div>
+        {onToggle && (
+          <button
+            onClick={onToggle}
+            className="p-1 hover:bg-gray-100 rounded transition-colors"
+          >
+            <ChevronLeft className="h-4 w-4 text-gray-500" />
+          </button>
+        )}
       </div>
 
       {/* Search */}
-      <div className="p-4 border-b border-gray-200">
+      <div className="flex-shrink-0 p-4 border-b border-gray-200">
         <div className="relative">
-          <input
-            type="text"
-            placeholder="Search steps"
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full pl-8 pr-4 py-2 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-          />
-          <div className="absolute inset-y-0 left-0 flex items-center pl-3">
+          <div className="absolute left-3 top-1/2 transform -translate-y-1/2">
             <svg
               className="h-4 w-4 text-gray-400"
               fill="none"
@@ -192,11 +247,18 @@ export function StepsLibrary({
               />
             </svg>
           </div>
+          <input
+            type="text"
+            placeholder="Search nodes"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            className="w-full pl-10 pr-3 py-2 text-sm bg-gray-100 border-0 rounded-2xl focus:outline-none focus:ring-2 focus:ring-blue-500 placeholder-gray-500"
+          />
         </div>
       </div>
 
-      {/* Categories */}
-      <div className="flex-1 overflow-y-auto">
+      {/* Categories - Scrollable Content */}
+      <div className="flex-1 overflow-y-scroll min-h-0 h-0">
         {filteredCategories.map((category) => (
           <CategorySection
             key={category.id}
@@ -214,7 +276,11 @@ export function StepsLibrary({
 interface CategorySectionProps {
   category: {
     id: string;
-    title: string;
+    config: {
+      icon: React.ComponentType<{ className?: string }>;
+      color: string;
+      label: string;
+    };
     nodes: Array<{ type: string; definition: any }>;
   };
   isExpanded: boolean;
@@ -228,64 +294,42 @@ function CategorySection({
   onToggle,
   onAddNode,
 }: CategorySectionProps) {
-  const getCategoryColor = (categoryId: string) => {
-    switch (categoryId) {
-      case "trigger":
-      case "triggers":
-        return "text-blue-600 bg-blue-50";
-      case "processing":
-        return "text-purple-600 bg-purple-50";
-      case "logic":
-        return "text-orange-600 bg-orange-50";
-      case "actions":
-        return "text-green-600 bg-green-50";
-      case "execution":
-        return "text-red-600 bg-red-50";
-      default:
-        return "text-gray-600 bg-gray-50";
-    }
-  };
+  const IconComponent = category.config.icon;
 
   return (
-    <div className="border-b border-gray-100 last:border-b-0">
+    <div className="border-b border-gray-100">
       {/* Category Header */}
       <button
         onClick={onToggle}
-        className="w-full flex items-center justify-between p-3 hover:bg-gray-50 transition-colors"
+        className="w-full flex items-center justify-between px-4 py-3 hover:bg-gray-50 transition-colors"
       >
-        <div className="flex items-center space-x-3">
-          <div
-            className={`w-6 h-6 rounded-full flex items-center justify-center text-xs ${getCategoryColor(category.id)}`}
-          >
-            {(() => {
-              const iconName = getCategoryIcon(category.id);
-              const IconComponent = getIconComponent(iconName);
-              return <IconComponent className="h-3 w-3" />;
-            })()}
-          </div>
-          <span className="font-medium text-gray-900 text-sm">
-            {category.title}
+        <div className="flex items-center gap-2">
+          <div className={`w-2 h-2 rounded-full ${category.config.color}`} />
+          <span className="text-sm font-medium text-gray-900">
+            {category.config.label}
           </span>
         </div>
         {isExpanded ? (
-          <ChevronDown className="h-4 w-4 text-gray-500" />
+          <ChevronDown className="h-4 w-4 text-gray-400" />
         ) : (
-          <ChevronRight className="h-4 w-4 text-gray-500" />
+          <ChevronRight className="h-4 w-4 text-gray-400" />
         )}
       </button>
 
       {/* Category Nodes */}
       {isExpanded && (
-        <div className="bg-gray-50/50">
-          {category.nodes.map(({ type, definition }) => (
-            <NodeItem
-              key={type}
-              nodeType={type}
-              definition={definition}
-              categoryId={category.id}
-              onAdd={() => onAddNode(type)}
-            />
-          ))}
+        <div className="px-4 pb-4">
+          <div className="grid grid-cols-2 gap-3">
+            {category.nodes.map(({ type, definition }) => (
+              <NodeItem
+                key={type}
+                nodeType={type}
+                definition={definition}
+                categoryColor={category.config.color}
+                onAdd={() => onAddNode(type)}
+              />
+            ))}
+          </div>
         </div>
       )}
     </div>
@@ -295,72 +339,75 @@ function CategorySection({
 interface NodeItemProps {
   nodeType: string;
   definition: any;
+  categoryColor: string;
   onAdd: () => void;
-  categoryId: string;
 }
 
-function NodeItem({ nodeType, definition, onAdd, categoryId }: NodeItemProps) {
-  const getNodeColor = (categoryId: string) => {
-    switch (categoryId) {
-      case "triggers":
-        return "text-blue-600 bg-blue-50";
-      case "processing":
-        return "text-purple-600 bg-purple-50";
-      case "logic":
-        return "text-orange-600 bg-orange-50";
-      case "actions":
-        return "text-green-600 bg-green-50";
-      case "execution":
-        return "text-red-600 bg-red-50";
-      default:
-        return "text-gray-600 bg-gray-50";
-    }
+function NodeItem({
+  nodeType,
+  definition,
+  categoryColor,
+  onAdd,
+}: NodeItemProps) {
+  // Helper function to check if icon exists in mapping
+  const hasIcon = (iconName: string) => {
+    const iconMap: Record<
+      string,
+      React.ComponentType<{ className?: string }>
+    > = {
+      GitBranch01: GitBranch01,
+      Settings01: Settings01,
+      Mail01: Mail01,
+      Clock: Clock,
+      Globe01: Globe01,
+      Upload01: Upload01,
+      Database01: Database01,
+      Zap: Zap,
+      File01: File01,
+      Code01: Code01,
+      User01: User01,
+      Link01: Link01,
+      "👤": User01,
+      "🚀": Zap,
+      "📁": Upload01,
+      "🤖": Settings01,
+    };
+    return iconName in iconMap;
   };
+
+  // Try multiple strategies to get an icon
+  let iconName = definition.icon;
+
+  // If no direct icon match, try node type and title based mapping
+  if (!iconName || !hasIcon(iconName)) {
+    const fallbackName =
+      nodeType.toLowerCase().replace(/\s+/g, "-") ||
+      definition.title?.toLowerCase().replace(/\s+/g, "-") ||
+      "file";
+    iconName = fallbackName;
+  }
+
+  const IconComponent = getNodeIcon(iconName);
 
   return (
     <button
       onClick={onAdd}
-      className="w-full flex items-center space-x-3 p-3 pl-12 hover:bg-white transition-colors text-left border-b border-gray-100 last:border-b-0"
+      className="w-full bg-white hover:bg-gray-50 transition-colors text-left p-3 rounded-lg"
     >
-      <div
-        className={`flex-shrink-0 w-6 h-6 rounded flex items-center justify-center text-xs ${getNodeColor(categoryId)}`}
-        style={{
-          backgroundColor:
-            categoryId === "processing"
-              ? "rgb(250 245 255)"
-              : categoryId === "logic"
-                ? "rgb(255 247 237)"
-                : categoryId === "actions"
-                  ? "rgb(240 253 244)"
-                  : categoryId === "triggers"
-                    ? "rgb(239 246 255)"
-                    : categoryId === "execution"
-                      ? "rgb(254 242 242)"
-                      : "rgb(249 250 251)",
-          color:
-            categoryId === "processing"
-              ? "rgb(147 51 234)"
-              : categoryId === "logic"
-                ? "rgb(234 88 12)"
-                : categoryId === "actions"
-                  ? "rgb(22 163 74)"
-                  : categoryId === "triggers"
-                    ? "rgb(37 99 235)"
-                    : categoryId === "execution"
-                      ? "rgb(220 38 38)"
-                      : "rgb(75 85 99)",
-        }}
-      >
-        {(() => {
-          const IconComponent = getIconComponent(definition.icon);
-          return <IconComponent className="h-4 w-4" />;
-        })()}
-      </div>
-      <div className="flex-1 min-w-0">
-        <p className="text-sm font-medium text-gray-900 truncate">
-          {definition.title}
-        </p>
-        <p className="text-xs text-gray-500 truncate">{nodeType}</p>
+      <div className="flex items-start gap-3">
+        <div
+          className={`flex-shrink-0 w-8 h-8 ${categoryColor} rounded-lg flex items-center justify-center`}
+        >
+          <IconComponent className="h-4 w-4 text-white" />
+        </div>
+        <div className="flex-1 min-w-0">
+          <p className="text-sm font-medium text-gray-900 truncate">
+            {definition.title}
+          </p>
+          <p className="text-xs text-gray-500 truncate mt-0.5">
+            {definition.description || nodeType}
+          </p>
+        </div>
       </div>
     </button>
   );

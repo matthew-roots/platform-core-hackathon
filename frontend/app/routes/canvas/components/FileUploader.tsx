@@ -20,7 +20,10 @@ interface UploadedFile {
   originalFile?: File;
 }
 
-export const FileUploader = (props: { isDisabled?: boolean }) => {
+export const FileUploader = (props: { 
+  isDisabled?: boolean;
+  onFilesUploaded?: (files: UploadedFile[]) => void;
+}) => {
   const [uploadedFiles, setUploadedFiles] = useState<UploadedFile[]>([]);
   const { uploadFiles, isUploading, progress, error, reset } = useFileUpload();
 
@@ -50,8 +53,8 @@ export const FileUploader = (props: { isDisabled?: boolean }) => {
       const result = await uploadFiles(filesToUpload);
 
       // Update uploaded files with results
-      setUploadedFiles((prev) =>
-        prev.map((uploadedFile) => {
+      setUploadedFiles((prev) => {
+        const updatedFiles = prev.map((uploadedFile) => {
           const fileResult = result.files.find(
             (r) => r.originalFileId === uploadedFile.id,
           );
@@ -67,8 +70,18 @@ export const FileUploader = (props: { isDisabled?: boolean }) => {
           }
 
           return uploadedFile;
-        }),
-      );
+        });
+
+        // Call the callback with successfully uploaded files
+        if (result.success && props.onFilesUploaded) {
+          const successfulFiles = updatedFiles.filter(file => 
+            file.uploadResult && file.uploadResult.success
+          );
+          props.onFilesUploaded(successfulFiles);
+        }
+
+        return updatedFiles;
+      });
 
       if (result.success) {
         console.log("Upload successful:", result);
