@@ -17,7 +17,7 @@ export const Local: BaseURL = "http://localhost:4000"
  * Environment returns a BaseURL for calling the cloud environment with the given name.
  */
 export function Environment(name: string): BaseURL {
-    return `https://${name}-cxp7c.encr.app`
+    return `https://${name}-ebg4q.encr.app`
 }
 
 /**
@@ -30,7 +30,7 @@ export function PreviewEnv(pr: number | string): BaseURL {
 const BROWSER = typeof globalThis === "object" && ("window" in globalThis);
 
 /**
- * Client is an API client for the cxp7c Encore application.
+ * Client is an API client for the ebg4q Encore application.
  */
 export default class Client {
     public readonly api_key: api_key.ServiceClient
@@ -2222,7 +2222,7 @@ class BaseClient {
         // Add User-Agent header if the script is running in the server
         // because browsers do not allow setting User-Agent headers to requests
         if (!BROWSER) {
-            this.headers["User-Agent"] = "cxp7c-Generated-TS-Client (Encore/v1.50.0)";
+            this.headers["User-Agent"] = "ebg4q-Generated-TS-Client (Encore/v1.50.0)";
         }
 
         this.requestInit = options.requestInit ?? {};

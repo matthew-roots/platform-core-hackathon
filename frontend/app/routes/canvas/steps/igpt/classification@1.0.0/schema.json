@@ -1,0 +1,53 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "IGPT: Classification",
+  "input": {
+    "type": "object",
+    "properties": {
+      "documents": {
+        "type": "string",
+        "title": "Documents",
+        "description": "Input documents to process (PDF, images, text files)"
+      },
+      "prompt": {
+        "type": "string",
+        "title": "Classification Prompt",
+        "description": "The prompt to use for FNOL data extraction and document classification"
+      },
+      "fields": {
+        "type": "array",
+        "title": "Fields to Extract",
+        "description": "Define the specific fields you want to extract from FNOL documents",
+        "items": {
+          "type": "object",
+          "properties": {
+            "key": {
+              "type": "string",
+              "title": "Field Name"
+            },
+            "description": {
+              "type": "string",
+              "title": "Description"
+            },
+            "field_type": {
+              "type": "string",
+              "title": "Field Type",
+              "enum": ["string", "number", "boolean", "date"]
+            }
+          },
+          "required": ["key", "description", "field_type"]
+        }
+      }
+    },
+    "required": ["documents", "prompt", "fields"]
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "extracted_data": {
+        "type": "object",
+        "description": "Dynamic fields based on user configuration"
+      }
+    }
+  }
+}

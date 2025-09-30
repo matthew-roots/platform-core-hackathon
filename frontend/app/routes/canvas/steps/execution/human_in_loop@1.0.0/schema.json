@@ -1,0 +1,20 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Human in the Loop",
+  "input": {
+    "type": "object",
+    "properties": {
+      "reviewer": {
+        "type": "string",
+        "title": "Reviewer",
+        "description": "The person responsible for reviewing this workflow step"
+      },
+      "exceptionReason": {
+        "type": "string",
+        "title": "Exception Reason",
+        "description": "The reason this workflow requires human intervention"
+      }
+    },
+    "required": ["reviewer", "exceptionReason"]
+  }
+}
