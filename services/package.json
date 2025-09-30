@@ -22,6 +22,7 @@
     "@biomejs/biome": "catalog:",
     "@faker-js/faker": "^9.9.0",
     "@types/busboy": "^1.5.4",
+    "@types/json-schema": "^7.0.15",
     "@types/jsonwebtoken": "^9.0.10",
     "@types/node": "^22.17.1",
     "@types/ws": "catalog:",
@@ -34,8 +35,9 @@
     "vitest": "catalog:"
   },
   "dependencies": {
+    "@ai-sdk/anthropic": "catalog:",
     "@ai-sdk/azure": "^2.0.35",
-    "@ai-sdk/openai": "^2.0.35",
+    "@ai-sdk/openai": "catalog:",
     "@anthropic-ai/sdk": "^0.24.3",
     "@azure/cosmos": "^4.5.0",
     "@azure/data-tables": "^13.3.1",

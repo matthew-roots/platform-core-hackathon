@@ -10,6 +10,10 @@
     "typecheck": "react-router typegen && tsc"
   },
   "dependencies": {
+    "ai": "catalog:",
+    "@ai-sdk/react": "catalog:",
+    "@ai-sdk/openai": "catalog:",
+    "@ai-sdk/anthropic": "catalog:",
     "@react-aria/utils": "catalog:",
     "@react-router/node": "catalog:",
     "@react-router/serve": "catalog:",
