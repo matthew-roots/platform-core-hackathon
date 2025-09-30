@@ -41,6 +41,16 @@ export class ItemService {
   }
 
   /**
+   * Find item by ID with full nested data (documents, reviews, assigned user)
+   */
+  async findItemByIdWithFullData(
+    id: string,
+    organizationId: string,
+  ): Promise<Item | null> {
+    return this.itemRepository.findByIdWithFullData(id, organizationId);
+  }
+
+  /**
    * Find item by project ID and display ID
    */
   async findItemByDisplayId(
@@ -70,6 +80,16 @@ export class ItemService {
     filters?: ItemFilters,
   ): Promise<ItemPaginated> {
     return this.itemRepository.findByProjectId(projectId, filters);
+  }
+
+  /**
+   * List items for a specific project with full nested data
+   */
+  async listItemsByProjectWithFullData(
+    projectId: string,
+    filters?: ItemFilters,
+  ): Promise<ItemPaginated> {
+    return this.itemRepository.findByProjectIdWithFullData(projectId, filters);
   }
 
   /**

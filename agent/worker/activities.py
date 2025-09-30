@@ -195,10 +195,11 @@ class DSLActivities:
             headers=response.headers,
             content=content,
         )
+        http_response.model_dump()
         if output == HttpOutput.RAW:
             output_response = b64content
         elif output == HttpOutput.RESPONSE:
-            output_response = http_response.model_dump(by_alias=True)
+            output_response = http_response.model_dump(by_alias=True, mode="json")
         elif output == HttpOutput.CONTENT:
             output_response = content
         return output_response
@@ -338,10 +339,10 @@ class DSLActivities:
         # Handle Temporal serialization - reconstruct models if they arrive as dicts
         if isinstance(task, dict):
             task = self._reconstruct_task(task)
-        
+
         if isinstance(state, dict):
             state = State(**state)
-        
+
         # https://github.com/serverlessworkflow/specification/blob/main/dsl.md#runtime-expression-arguments
         allowed_arguments = {  # noqa
             RuntimeExpressionArg.CONTEXT,
@@ -412,7 +413,7 @@ class DSLActivities:
         # Handle Temporal serialization - reconstruct State if it arrives as dict
         if isinstance(state, dict):
             state = State(**state)
-        
+
         result = evaluate_runtime_expression(expression, state.variables)
         return result
 
@@ -423,10 +424,10 @@ class DSLActivities:
         # Handle Temporal serialization - reconstruct models if they arrive as dicts
         if isinstance(task, dict):
             task = RunTask(**task)
-        
+
         if isinstance(state, dict):
             state = State(**state)
-        
+
         workflow = task.run.workflow
         try:
             yaml_content = Path(f"tests/data/{workflow.name}.yaml").read_text()
@@ -475,13 +476,15 @@ class EncoreActivities:
         token: str = None,
         payload: dict = None,
         params: dict = None,
+        headers: dict = None,
     ) -> dict:
         # prepare url
         base_url = os.getenv("ENCORE_API_URL", "http://localhost:4000")
         url = urljoin(base_url, endpoint)
 
         # prepare headers
-        headers = {}
+        if headers is None:
+            headers = {}
         if api_key:
             headers["X-API-Key"] = api_key
         if token:
@@ -557,6 +560,7 @@ class EncoreActivities:
         result = await self.encore_request(
             method=HTTPMethod.GET,
             endpoint=f"/flow/{flow_id}",
+            api_key=self.api_key,
         )
         return result.get("data", {})
 
@@ -584,5 +588,28 @@ class EncoreActivities:
                 "eventSource": event_source,
                 "enabled": "true",
             },
+        )
+        return result.get("data", {})
+
+    @activity.defn
+    async def update_item(self, item_id: UUID | str, updates: dict) -> dict:
+        """PATCH /items/:id"""
+        result = await self.encore_request(
+            method=HTTPMethod.PATCH,
+            endpoint=f"/items/{item_id}",
+            api_key=self.api_key,
+            payload=json.dumps(updates),
+            headers={"Content-Type": "application/json"},
+        )
+        return result.get("data", {})
+
+    @activity.defn
+    async def get_item(self, item_id: UUID | str, project_id: UUID | str) -> dict:
+        """GET /items/:id"""
+        result = await self.encore_request(
+            method=HTTPMethod.GET,
+            endpoint=f"/items/{item_id}",
+            api_key=self.api_key,
+            params={"projectId": str(project_id)},
         )
         return result.get("data", {})

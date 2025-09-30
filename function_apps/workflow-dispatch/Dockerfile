@@ -1,4 +1,5 @@
-FROM mcr.microsoft.com/azure-functions/python:4-python3.12
+# This image is not supported on Apple Silicon, so we force amd64
+FROM --platform=linux/amd64 mcr.microsoft.com/azure-functions/python:4-python3.12
 
 ENV AzureWebJobsScriptRoot=/home/site/wwwroot \
     AzureFunctionsJobHost__Logging__Console__IsEnabled=true \

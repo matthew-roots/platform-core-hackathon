@@ -346,7 +346,9 @@ async def test_hitl_workflow(
                 while True:
                     ref = await handle.query(DSLWorkflow.get_current_ref)
                     if ref == "/do/1/hitlStep":
-                        await handle.signal(DSLWorkflow.hitl_approve, approval_code)
+                        await handle.signal(
+                            DSLWorkflow.hitl_approve, args=[approval_code, True]
+                        )
                         break
 
                 # verify the resulting state

@@ -1,0 +1,229 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "iGPT: Document Classification and Extraction",
+  "input": {
+    "type": "object",
+    "properties": {
+      "documentType": {
+        "type": "object",
+        "title": "Document Type Configuration",
+        "description": "Configuration for document type classification",
+        "properties": {
+          "enabled": {
+            "type": "boolean",
+            "title": "Enable Document Type Classification",
+            "default": true
+          },
+          "extractFromAllDocuments": {
+            "type": "boolean",
+            "title": "Extract from All Documents",
+            "description": "When enabled, this field will be extracted from the email body AND each attachment. When disabled, the field will only be extracted from the parent email.",
+            "default": true
+          },
+          "confidenceThreshold": {
+            "type": "number",
+            "title": "Confidence Threshold",
+            "description": "Minimum confidence score required (0.0 - 1.0)",
+            "minimum": 0,
+            "maximum": 1,
+            "default": 0.8
+          },
+          "classifications": {
+            "type": "array",
+            "title": "Document Type Classifications",
+            "description": "Define the possible document type values",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "title": "Classification Name"
+                },
+                "description": {
+                  "type": "string",
+                  "title": "Description"
+                }
+              },
+              "required": ["name", "description"]
+            },
+            "default": [
+              {
+                "name": "Auto Accident Claim",
+                "description": "body of email for auto accident"
+              },
+              {
+                "name": "Police Report",
+                "description": "report from the PD"
+              },
+              {
+                "name": "Damage Photos",
+                "description": "photos for damage of claim"
+              },
+              {
+                "name": "Medical Treatment Claim",
+                "description": "docs for medical claims"
+              },
+              {
+                "name": "Medical Records",
+                "description": "docs for medical records and reports"
+              },
+              {
+                "name": "Medical Invoice",
+                "description": "invoice for medical expenses"
+              }
+            ]
+          },
+          "validationRules": {
+            "type": "array",
+            "title": "Validation Rules",
+            "description": "Custom validation rules for document type field",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "title": "Rule Name"
+                },
+                "condition": {
+                  "type": "string",
+                  "title": "Condition",
+                  "enum": [
+                    "is_null",
+                    "below_threshold",
+                    "equals",
+                    "not_equals",
+                    "contains",
+                    "not_contains"
+                  ]
+                },
+                "value": {
+                  "type": "string",
+                  "title": "Comparison Value"
+                },
+                "severity": {
+                  "type": "string",
+                  "title": "Severity",
+                  "enum": ["error", "warning", "info"],
+                  "default": "error"
+                },
+                "errorMessage": {
+                  "type": "string",
+                  "title": "Error Message for Reviewer"
+                }
+              },
+              "required": ["name", "condition", "severity", "errorMessage"]
+            }
+          }
+        },
+        "required": ["enabled", "classifications"]
+      },
+      "fields": {
+        "type": "array",
+        "title": "Fields to Extract",
+        "description": "Define additional fields you want to extract from documents",
+        "items": {
+          "type": "object",
+          "properties": {
+            "key": {
+              "type": "string",
+              "title": "Field Name"
+            },
+            "description": {
+              "type": "string",
+              "title": "Description"
+            },
+            "field_type": {
+              "type": "string",
+              "title": "Field Type",
+              "enum": ["string", "number", "boolean", "date"]
+            },
+            "extractFromAllDocuments": {
+              "type": "boolean",
+              "title": "Extract from All Documents",
+              "description": "When enabled, this field will be extracted from the email body AND each attachment. When disabled, the field will only be extracted from the parent email.",
+              "default": true
+            },
+            "confidenceThreshold": {
+              "type": "number",
+              "title": "Confidence Threshold",
+              "description": "Minimum confidence score required (0.0 - 1.0)",
+              "minimum": 0,
+              "maximum": 1,
+              "default": 0.8
+            },
+            "validationRules": {
+              "type": "array",
+              "title": "Validation Rules",
+              "description": "Custom validation rules for this field",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "title": "Rule Name"
+                  },
+                  "condition": {
+                    "type": "string",
+                    "title": "Condition",
+                    "enum": [
+                      "is_null",
+                      "below_threshold",
+                      "equals",
+                      "not_equals",
+                      "contains",
+                      "not_contains"
+                    ]
+                  },
+                  "value": {
+                    "type": "string",
+                    "title": "Comparison Value"
+                  },
+                  "severity": {
+                    "type": "string",
+                    "title": "Severity",
+                    "enum": ["error", "warning", "info"],
+                    "default": "error"
+                  },
+                  "errorMessage": {
+                    "type": "string",
+                    "title": "Error Message for Reviewer"
+                  }
+                },
+                "required": ["name", "condition", "severity", "errorMessage"]
+              }
+            }
+          },
+          "required": ["key", "description", "field_type"]
+        }
+      }
+    },
+    "required": ["documentType"]
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "documentType": {
+        "type": "object",
+        "description": "Document type classification result",
+        "properties": {
+          "value": {
+            "type": "string",
+            "description": "Classified document type"
+          },
+          "confidenceScore": {
+            "type": "number",
+            "description": "Classification confidence score (0.0 - 1.0)"
+          }
+        }
+      },
+      "extracted_data": {
+        "type": "object",
+        "description": "Dynamic fields based on user configuration - each field will have {value: string, confidenceScore: number}"
+      },
+      "metadata": {
+        "type": "object",
+        "description": "Processing metadata and context"
+      }
+    }
+  }
+}

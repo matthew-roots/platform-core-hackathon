@@ -6,6 +6,7 @@ import {
   CreateItemInput,
   UpdateItemInput,
   EmbeddedTag,
+  EmbeddedDocument,
 } from "@/work-item/domain/entities/item.entity";
 import {
   ItemRepository,
@@ -22,8 +23,35 @@ import { IsUUID } from "@roots-ai/platform-types/validations";
 import { PostgresCounterService } from "@/work-item/infrastructure/adapters/services/postgres-counter.service";
 
 // Type for Item with included relations
-type ItemWithTags = Prisma.ItemGetPayload<{
-  include: { tags: true }
+type ItemWithEnhancedData = Prisma.ItemGetPayload<{
+  include: {
+    tags: true;
+    assignedToUser: {
+      select: {
+        id: true;
+        firstName: true;
+        lastName: true;
+        email: true;
+      };
+    };
+    Document: {
+      include: {
+        fields: true;
+      };
+    };
+    itemReviews: {
+      include: {
+        fieldExtractions: true;
+      };
+    };
+  };
+}>;
+
+// Type for Item with basic relations (for backward compatibility)
+type ItemWithBasicData = Prisma.ItemGetPayload<{
+  include: {
+    tags: true;
+  };
 }>;
 
 // System user UUID for operations not performed by a specific user
@@ -68,13 +96,79 @@ export class PostgresItemRepository implements ItemRepository {
         },
         include: {
           tags: true,
+          assignedToUser: {
+            select: {
+              id: true,
+              firstName: true,
+              lastName: true,
+              email: true,
+            },
+          },
+          Document: {
+            include: {
+              fields: true,
+            },
+          },
+          itemReviews: {
+            include: {
+              fieldExtractions: true,
+            },
+          },
         },
       });
 
-      return this.mapToItem(workItem as ItemWithTags);
+      return this.mapToEnhancedItem(workItem as ItemWithEnhancedData);
     } catch (error) {
       log.error("Failed to create work item", { error, data });
       throw new Error(`Failed to create work item: ${error}`);
+    }
+  }
+
+  /**
+   * Find work item by ID with enhanced data (includes documents, reviews, user details)
+   */
+  async findByIdWithFullData(
+    id: string,
+    organizationId: string,
+  ): Promise<Item | null> {
+    try {
+      const item = await prisma.item.findUnique({
+        where: {
+          itemId: {
+            organizationId: organizationId as string & IsUUID,
+            id: id as string & IsUUID,
+          },
+        },
+        include: {
+          tags: true,
+          assignedToUser: {
+            select: {
+              id: true,
+              firstName: true,
+              lastName: true,
+              email: true,
+            },
+          },
+          Document: {
+            include: {
+              fields: true,
+            },
+          },
+          itemReviews: {
+            include: {
+              fieldExtractions: true,
+            },
+          },
+        },
+      });
+      return item ? this.mapToEnhancedItem(item as ItemWithEnhancedData) : null;
+    } catch (error) {
+      log.error("Failed to find work item by ID with full data", {
+        error,
+        id,
+        organizationId,
+      });
+      throw new Error(`Failed to find work item: ${error}`);
     }
   }
 
@@ -92,9 +186,27 @@ export class PostgresItemRepository implements ItemRepository {
         },
         include: {
           tags: true,
+          assignedToUser: {
+            select: {
+              id: true,
+              firstName: true,
+              lastName: true,
+              email: true,
+            },
+          },
+          Document: {
+            include: {
+              fields: true,
+            },
+          },
+          itemReviews: {
+            include: {
+              fieldExtractions: true,
+            },
+          },
         },
       });
-      return item ? this.mapToItem(item as ItemWithTags) : null;
+      return item ? this.mapToEnhancedItem(item as ItemWithEnhancedData) : null;
     } catch (error) {
       log.error("Failed to find work item by ID", {
         error,
@@ -125,7 +237,7 @@ export class PostgresItemRepository implements ItemRepository {
         },
       });
 
-      return item ? this.mapToItem(item as ItemWithTags) : null;
+      return item ? this.mapToItem(item as ItemWithBasicData) : null;
     } catch (error) {
       log.error("Failed to find work item by display ID", {
         error,
@@ -178,7 +290,9 @@ export class PostgresItemRepository implements ItemRepository {
         prisma.item.count({ where }),
       ]);
 
-      const items = workItems.map((item) => this.mapToItem(item as ItemWithTags));
+      const items = workItems.map((item) =>
+        this.mapToItem(item as ItemWithBasicData),
+      );
 
       return {
         items,
@@ -239,7 +353,7 @@ export class PostgresItemRepository implements ItemRepository {
         },
       });
 
-      return this.mapToItem(item as ItemWithTags);
+      return this.mapToItem(item as ItemWithBasicData);
     } catch (error) {
       log.error("Failed to update work item", {
         error,
@@ -276,6 +390,83 @@ export class PostgresItemRepository implements ItemRepository {
   /**
    * Find work items by project ID
    */
+  /**
+   * Find items by project ID with enhanced data (includes documents, reviews, user details)
+   */
+  async findByProjectIdWithFullData(
+    projectId: string,
+    filters?: ItemFilters,
+  ): Promise<ItemPaginated> {
+    try {
+      const page = filters?.page || 1;
+      const limit = filters?.limit || 20;
+      const offset = (page - 1) * limit;
+
+      const where: Prisma.ItemWhereInput = {
+        organizationId: filters?.organizationId as string & IsUUID,
+        projectId: projectId as string & IsUUID,
+        deletedAt: null,
+      };
+
+      if (filters?.status) {
+        where.status = filters.status;
+      }
+      if (filters?.assignedTo) {
+        where.assignedTo = filters.assignedTo as string & IsUUID;
+      }
+
+      const [items, total] = await Promise.all([
+        prisma.item.findMany({
+          where,
+          include: {
+            tags: true,
+            assignedToUser: {
+              select: {
+                id: true,
+                firstName: true,
+                lastName: true,
+                email: true,
+              },
+            },
+            Document: {
+              include: {
+                fields: true,
+              },
+            },
+            itemReviews: {
+              include: {
+                fieldExtractions: true,
+              },
+            },
+          },
+          orderBy: { createdAt: "desc" },
+          skip: offset,
+          take: limit,
+        }),
+        prisma.item.count({ where }),
+      ]);
+
+      const mappedItems = items.map((item) =>
+        this.mapToEnhancedItem(item as ItemWithEnhancedData),
+      );
+
+      return {
+        items: mappedItems,
+        total,
+        page,
+        limit,
+        hasMore: total > page * limit,
+      };
+    } catch (error) {
+      log.error("Failed to find items by project ID with full data", {
+        error,
+        projectId,
+        filters,
+      });
+      throw new Error(`Failed to find items: ${error}`);
+    }
+  }
+
   async findByProjectId(
     projectId: string,
     filters?: ItemFilters,
@@ -338,7 +529,7 @@ export class PostgresItemRepository implements ItemRepository {
         take: 100, // Reasonable limit for candidate selection
       });
 
-      return items.map((item) => this.mapToItem(item as ItemWithTags));
+      return items.map((item) => this.mapToItem(item as ItemWithBasicData));
     } catch (error) {
       log.error("Failed to find candidate items", { error, filters });
       throw new Error(`Failed to find candidate items: ${error}`);
@@ -346,18 +537,92 @@ export class PostgresItemRepository implements ItemRepository {
   }
 
   /**
-   * Map Prisma Item to domain Item entity
+   * Map Prisma Item with enhanced data to domain Item entity
    */
-  private mapToItem(
-    item: Prisma.ItemGetPayload<{
-      include: { tags: true; files: true };
-    }>,
-  ): Item {
+  private mapToEnhancedItem(item: ItemWithEnhancedData): Item {
     const tags: EmbeddedTag[] = item.tags.map((tag) => ({
       id: tag.id,
       value: tag.value,
       createdAt: tag.createdAt,
       updatedAt: tag.updatedAt,
+    }));
+
+    const assignedToUser = {
+      id: item.assignedToUser.id as string & IsUUID,
+      firstName: item.assignedToUser.firstName,
+      lastName: item.assignedToUser.lastName,
+      email: item.assignedToUser.email,
+    };
+
+    const documents: EmbeddedDocument[] = item.Document.map((doc) => ({
+      id: doc.id as string & IsUUID,
+      itemId: doc.itemId as string & IsUUID,
+      organizationId: doc.organizationId as string & IsUUID,
+      flowExecutionId: doc.flowExecutionId as string & IsUUID,
+      stepExecutionId: doc.stepExecutionId as string | null,
+      externalId: doc.externalId,
+      type: doc.type,
+      name: doc.name,
+      mimeType: doc.mimeType,
+      size: doc.size === null ? null : Number(doc.size),
+      storageUri: doc.storageUri,
+      content: doc.content,
+      status: doc.status,
+      pageCount: doc.pageCount,
+      language: doc.language,
+      createdAt: doc.createdAt,
+      updatedAt: doc.updatedAt,
+      processedAt: doc.processedAt,
+      fields: doc.fields.map((field) => ({
+        id: field.id as string & IsUUID,
+        documentId: field.documentId as string & IsUUID,
+        itemId: field.itemId as string & IsUUID,
+        organizationId: field.organizationId as string & IsUUID,
+        key: field.key,
+        type: field.type,
+        value: field.value,
+        confidence: field.confidence,
+        boundingBox: field.boundingBox,
+        pageNumber: field.pageNumber,
+        isValid: field.isValid,
+        validationError: field.validationError,
+        createdAt: field.createdAt,
+        updatedAt: field.updatedAt,
+        extractedAt: field.extractedAt,
+        validatedAt: field.validatedAt,
+      })),
+    }));
+
+    const itemReviews = item.itemReviews.map((review) => ({
+      id: review.id as string & IsUUID,
+      itemOrganizationId: review.itemOrganizationId as string & IsUUID,
+      itemId: review.itemId as string & IsUUID,
+      fileId: review.fileId as string & IsUUID,
+      flowExecutionId: review.flowExecutionId as string & IsUUID,
+      temporalActivityId: review.temporalActivityId,
+      itemNumber: review.itemNumber,
+      status: review.status.toString(),
+      agentName: review.agentName,
+      agentVersion: review.agentVersion,
+      totalFields: review.totalFields,
+      completedFields: review.completedFields,
+      requiredFields: review.requiredFields,
+      fieldsNeedReview: review.fieldsNeedReview,
+      completionPercentage: review.completionPercentage,
+      assignedTo: review.assignedTo,
+      createdAt: review.createdAt,
+      submittedAt: review.submittedAt,
+      completedAt: review.completedAt,
+      fieldExtractions: review.fieldExtractions.map((extraction) => ({
+        id: extraction.id as string & IsUUID,
+        itemReviewId: extraction.itemReviewId as string & IsUUID,
+        currentVersionId: extraction.currentVersionId as string | null,
+        temporalActivityId: extraction.temporalActivityId,
+        status: extraction.status.toString(),
+        requiresReview: extraction.requiresReview,
+        createdAt: extraction.createdAt,
+        lastUpdated: extraction.lastUpdated,
+      })),
     }));
 
     return {
@@ -373,15 +638,63 @@ export class PostgresItemRepository implements ItemRepository {
       updatedAt: item.updatedAt,
       deletedAt: item.deletedAt,
       tags,
+      agentSummary: item.agentSummary,
+      agentProcessingTime: item.agentProcessingTime,
+      assignedToUser,
+      documents,
+      itemReviews,
+    };
+  }
+
+  /**
+   * Map Prisma Item to domain Item entity (legacy method for backward compatibility)
+   */
+  private mapToItem(item: ItemWithBasicData): Item {
+    const tags: EmbeddedTag[] = item.tags.map((tag) => ({
+      id: tag.id,
+      value: tag.value,
+      createdAt: tag.createdAt,
+      updatedAt: tag.updatedAt,
+    }));
+
+    // For backward compatibility, provide default values for enhanced fields
+    const defaultUser = {
+      id: item.assignedTo,
+      firstName: null,
+      lastName: null,
+      email: "unknown@example.com",
+    };
+
+    return {
+      id: item.id as string & IsUUID,
+      organizationId: item.organizationId as string & IsUUID,
+      displayId: item.displayId,
+      projectId: item.projectId as string & IsUUID,
+      assignedTo: item.assignedTo as string & IsUUID,
+      assignedBy: item.assignedBy as string & IsUUID,
+      lastUpdatedBy: item.lastUpdatedBy as string & IsUUID,
+      status: item.status,
+      createdAt: item.createdAt,
+      updatedAt: item.updatedAt,
+      deletedAt: item.deletedAt,
+      tags,
+      agentSummary: null,
+      agentProcessingTime: null,
+      assignedToUser: defaultUser,
+      documents: [],
+      itemReviews: [],
     };
   }
 
   /**
    * Search items for AG Grid with advanced filtering, sorting, and pagination
    */
-  async searchItemsForGrid(filters: GridSearchFilters): Promise<GridSearchPaginated> {
+  async searchItemsForGrid(
+    filters: GridSearchFilters,
+  ): Promise<GridSearchPaginated> {
     try {
-      const { startRow, endRow, sortField, sortDirection, ...searchFilters } = filters;
+      const { startRow, endRow, sortField, sortDirection, ...searchFilters } =
+        filters;
       const limit = endRow - startRow;
 
       // Build base where clause
@@ -403,7 +716,9 @@ export class PostgresItemRepository implements ItemRepository {
       // Apply user filters
       if (searchFilters.assignedTo) {
         if (Array.isArray(searchFilters.assignedTo)) {
-          where.assignedTo = { in: searchFilters.assignedTo as (string & IsUUID)[] };
+          where.assignedTo = {
+            in: searchFilters.assignedTo as (string & IsUUID)[],
+          };
         } else {
           where.assignedTo = searchFilters.assignedTo as string & IsUUID;
         }
@@ -411,7 +726,9 @@ export class PostgresItemRepository implements ItemRepository {
 
       if (searchFilters.assignedBy) {
         if (Array.isArray(searchFilters.assignedBy)) {
-          where.assignedBy = { in: searchFilters.assignedBy as (string & IsUUID)[] };
+          where.assignedBy = {
+            in: searchFilters.assignedBy as (string & IsUUID)[],
+          };
         } else {
           where.assignedBy = searchFilters.assignedBy as string & IsUUID;
         }
@@ -419,7 +736,9 @@ export class PostgresItemRepository implements ItemRepository {
 
       if (searchFilters.lastUpdatedBy) {
         if (Array.isArray(searchFilters.lastUpdatedBy)) {
-          where.lastUpdatedBy = { in: searchFilters.lastUpdatedBy as (string & IsUUID)[] };
+          where.lastUpdatedBy = {
+            in: searchFilters.lastUpdatedBy as (string & IsUUID)[],
+          };
         } else {
           where.lastUpdatedBy = searchFilters.lastUpdatedBy as string & IsUUID;
         }
@@ -459,11 +778,16 @@ export class PostgresItemRepository implements ItemRepository {
 
       // Apply global text search (searches across multiple fields)
       if (searchFilters.searchText || searchFilters.globalFilter) {
-        const searchTerm = searchFilters.searchText || searchFilters.globalFilter;
+        const searchTerm =
+          searchFilters.searchText || searchFilters.globalFilter;
         // Note: This is a simplified text search. In production, you might want to use
         // PostgreSQL full-text search or a dedicated search engine like Elasticsearch
         where.OR = [
-          { displayId: isNaN(Number(searchTerm)) ? undefined : Number(searchTerm) },
+          {
+            displayId: isNaN(Number(searchTerm))
+              ? undefined
+              : Number(searchTerm),
+          },
           // Add more searchable fields as needed
         ].filter(Boolean);
       }
@@ -471,35 +795,35 @@ export class PostgresItemRepository implements ItemRepository {
       // Build order by clause
       const orderBy: Prisma.ItemOrderByWithRelationInput[] = [];
       if (sortField && sortDirection) {
-        const direction = sortDirection === 'desc' ? 'desc' : 'asc';
+        const direction = sortDirection === "desc" ? "desc" : "asc";
 
         switch (sortField) {
-          case 'displayId':
+          case "displayId":
             orderBy.push({ displayId: direction });
             break;
-          case 'status':
+          case "status":
             orderBy.push({ status: direction });
             break;
-          case 'assignedTo':
+          case "assignedTo":
             orderBy.push({ assignedTo: direction });
             break;
-          case 'assignedBy':
+          case "assignedBy":
             orderBy.push({ assignedBy: direction });
             break;
-          case 'lastUpdatedBy':
+          case "lastUpdatedBy":
             orderBy.push({ lastUpdatedBy: direction });
             break;
-          case 'createdAt':
+          case "createdAt":
             orderBy.push({ createdAt: direction });
             break;
-          case 'updatedAt':
+          case "updatedAt":
             orderBy.push({ updatedAt: direction });
             break;
           default:
-            orderBy.push({ createdAt: 'desc' });
+            orderBy.push({ createdAt: "desc" });
         }
       } else {
-        orderBy.push({ createdAt: 'desc' });
+        orderBy.push({ createdAt: "desc" });
       }
 
       // Execute queries
@@ -569,25 +893,33 @@ export class PostgresItemRepository implements ItemRepository {
       // Map to grid row DTOs with resolved entity relationships
       const gridRows: ItemGridRowDto[] = items.map((item) => {
         // Helper function to format user display name
-        const formatUserName = (user: { firstName: string | null; lastName: string | null; email: string } | null): string => {
-          if (!user) return '';
-          const fullName = `${user.firstName || ''} ${user.lastName || ''}`.trim();
+        const formatUserName = (
+          user: {
+            firstName: string | null;
+            lastName: string | null;
+            email: string;
+          } | null,
+        ): string => {
+          if (!user) return "";
+          const fullName =
+            `${user.firstName || ""} ${user.lastName || ""}`.trim();
           return fullName || user.email;
         };
 
         // Format item review information
-        const reviewSummary = item.itemReviews?.map((review) => ({
-          id: review.id,
-          status: review.status,
-          createdAt: review.createdAt
-        })) || [];
+        const reviewSummary =
+          item.itemReviews?.map((review) => ({
+            id: review.id,
+            status: review.status,
+            createdAt: review.createdAt,
+          })) || [];
 
         // Format document information - DocumentVersion is an array
         const documentSummary = Array.isArray(item.DocumentVersion)
           ? item.DocumentVersion.map((docVersion) => ({
               id: docVersion.id,
               versionNumber: docVersion.versionNumber,
-              documentName: docVersion.document?.name || 'Unknown Document'
+              documentName: docVersion.document?.name || "Unknown Document",
             }))
           : [];
 
@@ -596,7 +928,7 @@ export class PostgresItemRepository implements ItemRepository {
           ? item.FieldVersion.map((fieldVersion) => ({
               id: fieldVersion.id,
               status: fieldVersion.status,
-              extractionStatus: fieldVersion.fieldExtraction?.status
+              extractionStatus: fieldVersion.fieldExtraction?.status,
             }))
           : [];
 
@@ -616,7 +948,9 @@ export class PostgresItemRepository implements ItemRepository {
           // Computed fields with resolved entities
           statusDisplay: this.getStatusDisplay(item.status),
           reviewCount: item.itemReviews?.length || 0,
-          documentCount: Array.isArray(item.DocumentVersion) ? item.DocumentVersion.length : 0,
+          documentCount: Array.isArray(item.DocumentVersion)
+            ? item.DocumentVersion.length
+            : 0,
           tagCount: item.tags?.length || 0,
 
           // Resolved user names
@@ -651,20 +985,20 @@ export class PostgresItemRepository implements ItemRepository {
    */
   private getStatusDisplay(status: string): string {
     switch (status) {
-      case 'QUEUED':
-        return 'Queued';
-      case 'IN_PROGRESS':
-        return 'In Progress';
-      case 'COMPLETE':
-        return 'Complete';
-      case 'DEFERRED':
-        return 'Deferred';
-      case 'REVIEW':
-        return 'Under Review';
-      case 'CLOSED':
-        return 'Closed';
-      case 'FAILED':
-        return 'Failed';
+      case "QUEUED":
+        return "Queued";
+      case "IN_PROGRESS":
+        return "In Progress";
+      case "COMPLETE":
+        return "Complete";
+      case "DEFERRED":
+        return "Deferred";
+      case "REVIEW":
+        return "Under Review";
+      case "CLOSED":
+        return "Closed";
+      case "FAILED":
+        return "Failed";
       default:
         return status;
     }

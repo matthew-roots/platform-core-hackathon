@@ -86,6 +86,16 @@ export const createTestItem = (overrides?: Partial<Item>): Item => ({
   createdAt: new Date(),
   updatedAt: new Date(),
   tags: [],
+  agentSummary: null,
+  agentProcessingTime: null,
+  assignedToUser: {
+    id: TEST_UUIDS.USER_1 as string & IsUUID,
+    firstName: "Test",
+    lastName: "User",
+    email: "test@example.com",
+  },
+  documents: [],
+  itemReviews: [],
   ...overrides,
 });
 

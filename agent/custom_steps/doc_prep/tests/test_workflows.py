@@ -4,7 +4,7 @@ import pytest
 from temporalio.worker import Worker
 from temporalio.testing import WorkflowEnvironment
 
-from custom_steps.doc_prep.activities import run_ocr
+from custom_steps.doc_prep.ocr_preparations import run_ocr
 from custom_steps.doc_prep.workflows import OCRWorkflow, UnpackWorkflow
 
 

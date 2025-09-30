@@ -6,7 +6,8 @@ from temporalio.worker import Worker
 
 from core.base_worker import create_persistence_enabled_worker
 from worker.client import get_temporal_client
-from .activities import split_file, split_pdf, run_ocr
+from .file_preparations import split_file
+from .ocr_preparations import split_pages, run_ocr
 from .workflows import UnpackWorkflow, OCRWorkflow
 from config import (
     TEMPORAL_MAX_CONCURRENT_WORKER_ACTIVITIES,
@@ -25,7 +26,7 @@ async def main() -> None:
             client,
             task_queue=UnpackWorkflow.task_queue,
             workflows=[UnpackWorkflow, OCRWorkflow],
-            activities=[split_file, split_pdf, run_ocr],
+            activities=[split_file, split_pages, run_ocr],
             activity_executor=executor,
             max_concurrent_activities=max_concurrent_activities,
             persistence_workflow_id="persistence-workflow",

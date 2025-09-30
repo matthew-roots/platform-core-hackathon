@@ -8,6 +8,8 @@ import {
   UpdateItemInput,
 } from "@/work-item/domain/entities/item.entity";
 import { ItemFilters } from "@/work-item/domain/ports/repositories/item.repository";
+import { IsUUID } from "@roots-ai/platform-types/validations";
+import { v7 as uuidv7 } from "uuid";
 /**
  * Request mappers for converting DTOs to domain input objects
  */
@@ -20,11 +22,11 @@ export class ItemRequestMapper {
     organizationId: string,
   ): CreateItemInput {
     return {
-      organizationId: organizationId,
-      projectId: dto.projectId,
-      flowExecutionId: dto.flowExecutionId,
-      assignedTo: dto.assignedTo,
-      assignedBy: dto.assignedBy,
+      organizationId: organizationId as string & IsUUID,
+      projectId: dto.projectId as string & IsUUID,
+      flowExecutionId: uuidv7() as string & IsUUID, // Generate a placeholder flow execution ID
+      assignedTo: dto.assignedTo as string & IsUUID,
+      assignedBy: dto.assignedBy as string & IsUUID,
       status: dto.status,
     };
   }

@@ -2,6 +2,7 @@ export interface TriggerRuleResponseDto {
   id: string;
   organizationId: string;
   workflowId: string;
+  configurationId?: string;
   eventSource: "GRAPH_MESSAGE" | "STORAGE_SFTP" | "HTTP_DIRECT";
   eventType?: string;
   enabled: boolean;

@@ -1,0 +1,38 @@
+document:
+  dsl: 1.0.0
+  namespace: default
+  name: doc-prep-workflow
+  version: 1.0.0
+
+output:
+  as:
+    medical: ${ $context.medical_invoice_extraction_results }
+    police: ${ $context.police_report_extraction_results }
+
+do:
+  - set_inputs:
+      set:
+        blob_url: http://platform-azurite:10000/devstoreaccount1/uploads/demands_sample.txt
+  - file_unpacker:
+      call: unpack:1.0.0
+      with:
+        file: ${ .blob_url }
+      output:
+        as:
+          unpacked_files: ${ .unpacked_files }
+      metadata:
+        type: "module"
+  - process_each_file:
+      for:
+        each: file
+        in: ${ .unpacked_files }
+      do:
+        - ocr_step:
+            call: ocr:1.0.0
+            with:
+              file_url: ${ $file.publicUrl }
+            export:
+              as:
+                ocr_results: ${ .ocr_results }
+            metadata:
+              type: "module"

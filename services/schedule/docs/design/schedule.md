@@ -111,7 +111,10 @@ CREATE TABLE schedule (
 The `configuration` JSONB field stores the complete schedule definition:
 
 ```typescript
-interface ScheduleConfiguration {
+// Note: These interfaces are defined in /services/temporal/dto/
+// and imported by the schedule service for type safety
+
+interface ScheduleOptions {
   spec: ScheduleSpec; // When to run (intervals, cron, calendar)
   action: ScheduleAction; // What to execute (args only, type/queue from env)
   policies?: SchedulePolicies; // Retry, overlap, catchup policies
@@ -123,18 +126,18 @@ interface ScheduleConfiguration {
 #### 4.2.3 API Schemas
 
 ```typescript
+// Note: Core interfaces are defined in /services/temporal/dto/ 
+// The schedule service imports and uses these types for type safety
+
 // Core schedule creation request
-export interface CreateScheduleRequest {
-  scheduleId: string;
-  flowId: string; // Reference to flow being scheduled
-  spec: ScheduleSpec;
-  action: ScheduleAction;
-  policies?: SchedulePolicies;
-  memo?: Record<string, any>;
-  searchAttributes?: Record<string, any>;
+export interface CreateScheduleDto {
+  flowId: string; // Reference to flow being scheduled (with UUID validation)
+  isActive?: boolean; // Whether schedule should be active immediately
+  temporalName?: string; // Optional custom temporal schedule name
+  configuration: ScheduleOptions; // Complete schedule configuration
 }
 
-// Schedule specification (when to run)
+// Schedule specification (when to run) - defined in temporal service
 export interface ScheduleSpec {
   intervals?: Array<{
     every: string; // "30s", "5m", "1h", "1d"
@@ -149,33 +152,31 @@ export interface ScheduleSpec {
   timezone?: string; // IANA timezone
 }
 
-// What to execute (environment-driven)
+// What to execute (environment-driven) - defined in temporal service
 export interface ScheduleAction {
   args?: any[]; // workflowType and taskQueue are environment-driven
 }
 
 // Schedule management operations
-export interface UpdateScheduleRequest {
-  scheduleId: string;
-  spec?: Partial<ScheduleSpec>;
-  policies?: Partial<SchedulePolicies>;
-  memo?: Record<string, any>;
+export interface UpdateScheduleDto {
+  id: string; // Schedule ID (with UUID validation)
+  flowId?: string; // Optional flow ID update (with UUID validation)
+  isActive?: boolean; // Optional active state update
+  configuration?: ScheduleOptions; // Optional configuration update
 }
 
-export interface ScheduleDetailsResponse {
-  scheduleId: string;
-  flowId: string;
+export interface ScheduleResponseDto {
+  id: string;
+  organizationId: string;
+  flowId?: string;
   isActive: boolean;
-  spec: ScheduleSpec;
-  action: ScheduleAction;
-  policies: SchedulePolicies;
-  memo: Record<string, any>;
-  info: ScheduleInfo; // From Temporal (execution history, next runs)
-  state: ScheduleState; // From Temporal (current state)
-  createdAt: string;
-  updatedAt: string;
+  temporalName?: string;
+  configuration: ScheduleOptions; // Complete schedule configuration
+  createdAt: Date;
   createdBy: string;
-  temporalName?: string; // Temporal schedule ID
+  updatedAt?: Date;
+  updatedBy?: string;
+  temporal?: TemporalScheduleDetails; // Optional temporal runtime details
 }
 ```
 

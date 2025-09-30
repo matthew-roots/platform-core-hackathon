@@ -1,4 +1,4 @@
-import { Client, Connection } from "@temporalio/client";
+import { getTemporalClient } from "@/temporal/client";
 import { APIError } from "encore.dev/api";
 import { prisma } from "@/db/connection";
 import type {
@@ -19,36 +19,6 @@ import type {
   StepExecutionsResponseDto,
   StepExecutionDto,
 } from "./dto/step-execution.dto";
-
-let temporalClient: Client | null = null;
-
-/**
- * Get or create the Temporal client instance
- */
-async function getTemporalClient(): Promise<Client> {
-  if (!temporalClient) {
-    try {
-      // Use hardcoded values for now to match working test
-      const host = "localhost:7233";
-      const namespace = "default";
-
-      const connection = await Connection.connect({
-        address: host,
-        tls: false,
-      });
-
-      temporalClient = new Client({
-        connection,
-        namespace: namespace,
-      });
-    } catch (error) {
-      console.error("Failed to connect to Temporal:", error);
-      throw error;
-    }
-  }
-
-  return temporalClient;
-}
 
 export const workflowService = {
   async getWorkflowStatus(

@@ -9,11 +9,12 @@ import { getAuthDataOrThrow } from "@/auth/utils/check-access";
 import { APIError } from "encore.dev/api";
 import log from "encore.dev/log";
 import { scheduleService } from "./schedule.service";
-import { TemporalScheduleService } from "./temporal/service";
+import { TemporalScheduleService } from "../temporal/schedule-service";
 import { CreateScheduleDto } from "./dto/create-schedule.dto";
 import { ListSchedulesDto } from "./dto/list-schedules.dto";
 import { UpdateScheduleDto } from "./dto/update-schedule.dto";
 import { ScheduleByIdDto } from "./dto/schedule-by-id.dto";
+import { ScheduleActionDto } from "./dto/schedule-action.dto";
 import { ScheduleResponseDto } from "./dto/schedule-response.dto";
 
 export class ScheduleController {
@@ -82,13 +83,9 @@ export class ScheduleController {
         schedule.temporal = {
           scheduleId: temporalDetails.scheduleId,
           state: temporalDetails.state,
-          runtimeSpec: temporalDetails.spec,
-          runtimePolicies: temporalDetails.policies,
-          workflowDetails: {
-            workflowId: temporalDetails.action.args?.[0]?.workflowId || "",
-            workflowType: temporalDetails.action.workflowType || "",
-            taskQueue: temporalDetails.action.taskQueue || "",
-          },
+          runtimeSpec: temporalDetails.runtimeSpec,
+          runtimePolicies: temporalDetails.runtimePolicies,
+          workflowDetails: temporalDetails.workflowDetails,
           info: temporalDetails.info,
         };
       }
@@ -118,7 +115,7 @@ export class ScheduleController {
   }
 
   @ApiPermission(scheduleEntity, "update")
-  static async pauseSchedule({ id }: ScheduleByIdDto) {
+  static async pauseSchedule({ id }: ScheduleActionDto) {
     const authData = getAuthDataOrThrow();
 
     await scheduleService.pause(authData.organizationId, id);
@@ -126,7 +123,7 @@ export class ScheduleController {
   }
 
   @ApiPermission(scheduleEntity, "update")
-  static async unpauseSchedule({ id }: ScheduleByIdDto) {
+  static async unpauseSchedule({ id }: ScheduleActionDto) {
     const authData = getAuthDataOrThrow();
 
     await scheduleService.unpause(authData.organizationId, id);
@@ -134,7 +131,7 @@ export class ScheduleController {
   }
 
   @ApiPermission(scheduleEntity, "read")
-  static async triggerSchedule({ id }: ScheduleByIdDto) {
+  static async triggerSchedule({ id }: ScheduleActionDto) {
     const authData = getAuthDataOrThrow();
 
     await scheduleService.trigger(authData.organizationId, id);

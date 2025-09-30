@@ -51,6 +51,28 @@ export class FlowController {
     }
   }
 
+  static async listFlowsByProjectId(
+    projectId: string,
+  ): Promise<SingleResponse<FlowResponseDto[]>> {
+    log.info("Fetching flows by project ID", { projectId });
+
+    try {
+      const flows = await flowService.listByProjectId(projectId);
+      log.info("Flows fetched successfully", {
+        projectId,
+        flowCount: flows.length,
+      });
+
+      return singleResponse({ data: flows });
+    } catch (error) {
+      log.error("Failed to fetch flows for project", {
+        error: error instanceof Error ? error.message : "Unknown error",
+        projectId,
+      });
+      throw error;
+    }
+  }
+
   static async runFlow({
     id,
     configurationId,

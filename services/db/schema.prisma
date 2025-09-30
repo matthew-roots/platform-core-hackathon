@@ -524,6 +524,7 @@ model Configuration {
   id             String  @default(uuid(7)) @db.Uuid
   organizationId String  @map("organization_id") @db.Uuid
   projectId      String  @map("project_id") @db.Uuid
+  flowId         String? @map("flow_id") @db.Uuid
   name           String  @db.VarChar(255)
   environmentId  String  @map("environment_id") @db.Uuid
   description    String? @db.VarChar(1000)
@@ -538,11 +539,13 @@ model Configuration {
 
   organization Organization @relation(fields: [organizationId], references: [id])
   project      Project      @relation(fields: [organizationId, projectId], references: [organizationId, id], onDelete: Cascade)
+  flow         Flow?        @relation(fields: [organizationId, flowId], references: [organizationId, id], onDelete: Cascade)
 
   @@id(name: "configurationId", [organizationId, id])
   @@unique([organizationId, projectId, name, environmentId, deletedAt], name: "configurationNameUnique", map: "configurations_name_unique")
   @@index([organizationId, projectId])
   @@index([organizationId, projectId, environmentId])
+  @@index([organizationId, flowId])
   @@map("configurations")
   @@schema("workflow")
 }
@@ -1006,7 +1009,7 @@ model Schedule {
 }
 
 model Flow {
-  id             String  @unique @db.Uuid
+  id             String  @default(uuid(7)) @db.Uuid
   organizationId String  @map("organization_id") @db.Uuid
   projectId      String  @map("project_id") @db.Uuid
   name           String  @db.VarChar(255)
@@ -1015,7 +1018,6 @@ model Flow {
   status         String  @db.VarChar(50)
   specification  Json
   category       String? @db.VarChar(255)
-  configuration  Json?
 
   createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
   createdBy String    @map("created_by") @db.Uuid
@@ -1025,6 +1027,7 @@ model Flow {
   deletedBy String?   @map("deleted_by") @db.Uuid
 
   // Relations
+  configurations Configuration[]
   flowExecutions FlowExecution[]
   flowLogs       flow_logs[]
   logMetrics     log_metrics[]
@@ -1297,18 +1300,19 @@ enum MatchOperator {
 }
 
 model TriggerRule {
-  id             String      @id @default(uuid(7)) @db.Uuid
-  organizationId String      @map("organization_id") @db.Uuid
-  workflowId     String      @map("workflow_id") @db.Uuid
-  eventSource    EventSource @map("event_source")
-  eventType      String?     @map("event_type") @db.VarChar(255)
-  enabled        Boolean     @default(true)
-  createdAt      DateTime    @default(now()) @map("created_at") @db.Timestamptz(6)
-  createdBy      String?     @map("created_by") @db.Uuid
-  updatedAt      DateTime?   @updatedAt @map("updated_at") @db.Timestamptz(6)
-  updatedBy      String?     @map("updated_by") @db.Uuid
-  deletedAt      DateTime?   @map("deleted_at") @db.Timestamptz(6)
-  deletedBy      String?     @map("deleted_by") @db.Uuid
+  id              String      @id @default(uuid(7)) @db.Uuid
+  organizationId  String      @map("organization_id") @db.Uuid
+  workflowId      String      @map("workflow_id") @db.Uuid
+  configurationId String?     @map("configuration_id") @db.Uuid
+  eventSource     EventSource @map("event_source")
+  eventType       String?     @map("event_type") @db.VarChar(255)
+  enabled         Boolean     @default(true)
+  createdAt       DateTime    @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy       String?     @map("created_by") @db.Uuid
+  updatedAt       DateTime?   @updatedAt @map("updated_at") @db.Timestamptz(6)
+  updatedBy       String?     @map("updated_by") @db.Uuid
+  deletedAt       DateTime?   @map("deleted_at") @db.Timestamptz(6)
+  deletedBy       String?     @map("deleted_by") @db.Uuid
 
   matchers TriggerRuleMatcher[]
 

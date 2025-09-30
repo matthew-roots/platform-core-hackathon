@@ -16,7 +16,8 @@ from temporalio import workflow
 # Import activity, passing it through the sandbox without reloading the module
 with workflow.unsafe.imports_passed_through():
     from custom_steps.classes import ModuleWorkflow
-    from custom_steps.doc_prep.activities import split_file, split_pdf, run_ocr
+    from custom_steps.doc_prep.file_preparations import split_file
+    from custom_steps.doc_prep.ocr_preparations import split_pages, run_ocr
 
 
 @workflow.defn
@@ -41,7 +42,7 @@ class UnpackWorkflow(ModuleWorkflow):
             raise ValueError("Missing required 'file' parameter in workflow args")
 
         unpacked_files = await workflow.execute_activity(
-            split_file, blob_url, start_to_close_timeout=timedelta(seconds=60)
+            split_file, blob_url, start_to_close_timeout=timedelta(seconds=180)
         )
         return {"unpacked_files": unpacked_files}
 
@@ -68,9 +69,9 @@ class OCRWorkflow(ModuleWorkflow):
         if not file_url:
             raise ValueError("Missing required 'file_url' parameter in workflow args")
 
-        # Split PDF into pages
+        # Split document into pages
         page_urls = await workflow.execute_activity(
-            split_pdf, file_url, start_to_close_timeout=timedelta(seconds=60)
+            split_pages, file_url, start_to_close_timeout=timedelta(seconds=120)
         )
 
         # Run OCR on all pages in parallel

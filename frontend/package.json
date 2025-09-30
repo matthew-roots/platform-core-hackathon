@@ -1,6 +1,5 @@
 {
-  "name": "frontend",
-  "description": "Roots Platform V2",
+  "name": "@roots-ai/platform-frontend",
   "private": true,
   "type": "module",
   "scripts": {
@@ -18,6 +17,7 @@
     "@react-router/node": "catalog:",
     "@react-router/serve": "catalog:",
     "@react-types/overlays": "catalog:",
+    "@roots-ai/platform-types": "workspace:*",
     "@serverlessworkflow/sdk": "^1.0.1",
     "@tailwindcss/typography": "catalog:",
     "@tailwindcss/vite": "catalog:",
@@ -27,6 +27,7 @@
     "@xstate/react": "catalog:",
     "@xstate/store": "catalog:",
     "@xyflow/react": "catalog:",
+    "encore.dev": "catalog:",
     "clsx": "catalog:",
     "highlight.js": "catalog:",
     "idb-keyval": "catalog:",

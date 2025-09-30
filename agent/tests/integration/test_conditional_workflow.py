@@ -13,7 +13,10 @@ from temporalio.worker import Worker
 from dsl.models import Workflow
 from dsl.classes import DSLInput
 from worker.workflows import DSLWorkflow
-from custom_steps.doc_prep.activities import split_file, run_ocr
+from custom_steps.doc_prep.file_preparations import split_file
+from custom_steps.doc_prep.ocr_preparations import run_ocr
+
+# from custom_steps.doc_prep.activities import split_file, run_ocr
 from custom_steps.llm_extraction.activities import download_ocr_json, extract_with_llm
 from custom_steps.doc_prep.workflows import UnpackWorkflow, OCRWorkflow
 from custom_steps.llm_extraction.workflows import LLMExtractionWorkflow

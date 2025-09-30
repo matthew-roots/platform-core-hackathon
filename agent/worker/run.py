@@ -38,6 +38,8 @@ async def main() -> None:
                 encore_activities.get_flow,
                 encore_activities.get_configuration,
                 encore_activities.list_trigger_rules,
+                encore_activities.update_item,
+                encore_activities.get_item,
             ]
             async with create_persistence_enabled_worker(
                 client,

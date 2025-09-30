@@ -6,6 +6,7 @@ import NavLink from "../ui/NavLink";
 
 export default function Header() {
   const navigationItems = [
+    { to: "/dashboard", label: "Dashboard" },
     { to: "/canvas", label: "Canvas" },
     { to: "/items", label: "Items" },
     { to: "/analytics", label: "Analytics" },

@@ -1,4 +1,5 @@
 import asyncio
+import json
 import re
 from datetime import timedelta
 from typing import Any, Sequence
@@ -39,6 +40,7 @@ with workflow.unsafe.sandbox_unrestricted():
     from utils.runtime_expression import evaluate_runtime_expression
     from utils.schema_validation import validate_schema
     from utils.task_handlers import (
+        handle_task_condition,
         handle_task_import,
         handle_task_input,
         handle_task_output,
@@ -70,13 +72,14 @@ class DSLWorkflow:
         self.logger = workflow.logger
         self.__hitl_approved = False
         self.__hitl_approval_code = None
+        self.__hitl_next = None
 
     @workflow.signal(dynamic=True)
     def dynamic_signal(self, name: str, args: Sequence[RawValue]) -> None:
         self.logger.warning(f"Received unhandled signal: {name} with args: {args}")
 
     @workflow.signal
-    def hitl_approve(self, approval_code: str = None) -> None:
+    def hitl_approve(self, approval_code: str = None, approved: bool = False) -> None:
         # Called by your app/service when the human approves
         if self.__hitl_approval_code is None:
             self.logger.warning("HITL approval code not set, ignoring approval signal.")
@@ -86,7 +89,9 @@ class DSLWorkflow:
                 "HITL approval code does not match, ignoring approval signal."
             )
             return
-        self.__hitl_approved = True
+        self.__hitl_approved = approved
+        # TODO: replace with task directive
+        self.__hitl_next = "continue"
 
     @workflow.query
     def get_current_ref(self) -> str:
@@ -339,6 +344,13 @@ class DSLWorkflow:
             and task.metadata
             and task.metadata.get("type") == "module"
         ):
+            if not handle_task_condition(ref, task, self.state, self.logger):
+                self.logger.info(
+                    f"Skipping task {ref} due to condition evaluating to False."
+                )
+                self.handle_task_directive(task)
+                return  # skip task execution
+
             # handle custom module (i.e. CallLLMWorkflow, FormatODRWorkflow, DocPrepWorkflow)
             workflow_id = workflow.info().workflow_id
             subflow_id = str(workflow.uuid4())
@@ -347,47 +359,106 @@ class DSLWorkflow:
             workflow.logger.info(f"Task metadata: {task.model_dump()}")
             workflow.logger.info(f"Ref: {ref}")
 
-            manifest_item = MODULE_MANIFEST.get(task.call)
+            # Pre-task actions
+            handle_task_import(ref, task, self.state, self.logger)
+            handle_task_input(ref, task, self.state, self.logger)
+            args = resolve_task_parameters(task.with_, self.state.variables)
 
-            if manifest_item:
-                # Pre-task actions
-                handle_task_import(ref, task, self.state, self.logger)
-                handle_task_input(ref, task, self.state, self.logger)
-                args = resolve_task_parameters(task.with_, self.state.variables)
-                child_handle = await workflow.start_child_workflow(
-                    # ref workflow by class name to avoid import overhead of dependencies
-                    workflow=manifest_item.workflow,
-                    arg=args,
-                    id=this_id,
-                    task_queue=manifest_item.task_queue,
+            # Inject $execution metadata into args for child workflows
+            if self.state.execution:
+                args[RuntimeExpressionArg.EXECUTION.value] = self.state.execution
+
+            # flush raw_input
+            self.state.clear_raw_values()
+
+            # Human-in-the-loop
+            # TODO: move to own module
+            if re.match(r"^(review):(\d+[.]\d+[.]\d+)", task.call):
+                # set item status to REVIEW and assignedToUser/assignedTo to reviewer_id
+                item_id = args.get("item")
+                project_id = args.get("project")
+                reviewer_id = args.get("reviewer")
+                exception_reason = args.get("exception_reason")
+                updates = {
+                    "projectId": project_id,
+                    "status": "REVIEW",
+                }
+                if reviewer_id:
+                    updates["assignedTo"] = reviewer_id
+                results = await workflow.execute_local_activity_method(
+                    EncoreActivities.update_item,
+                    args=[item_id, updates],
+                    start_to_close_timeout=timedelta(minutes=1),
                 )
-                self.child_workflow_ids[child_handle.id] = {
-                    "name": ref.split("/").pop(),
-                    "status": WorkflowExecutionStatus.RUNNING.name,
-                    "outputs": None,
+                self.logger.info(
+                    f"Set item {item_id} to REVIEW status, assigned to {reviewer_id}"
+                )
+                module_output = {
+                    "item": {
+                        "before": results,
+                    },
+                    "exception_reason": exception_reason,
                 }
 
-                try:
-                    module_output = await child_handle
-                except Exception:
-                    self.child_workflow_ids[child_handle.id]["status"] = (
-                        WorkflowExecutionStatus.FAILED.name
-                    )
-                else:
-                    self.child_workflow_ids[child_handle.id]["status"] = (
-                        WorkflowExecutionStatus.COMPLETED.name
-                    )
-                    self.child_workflow_ids[child_handle.id]["outputs"] = module_output
+                # pause workflow
+                self.__hitl_approval_code = str(args.get("approval_code"))
+                await workflow.wait_condition(lambda: self.__hitl_next == "continue")
 
-                # flush raw_input
-                self.state.clear_raw_values()
-                # NOTE: Child workflow output should always be a dict
-                if module_output is None or isinstance(module_output, dict):
-                    self.state.raw_output = module_output or {}
+                # fetch updated item after review
+                results = await workflow.execute_local_activity_method(
+                    EncoreActivities.get_item,
+                    args=[item_id, project_id],
+                    start_to_close_timeout=timedelta(minutes=1),
+                )
+                module_output["item"]["after"] = results
 
-                # Post-task actions
-                handle_task_output(ref, task, self.state, module_output, self.logger)
-                handle_task_export(ref, task, self.state, module_output, self.logger)
+                # update output with signaled approval result
+                module_output["approved"] = self.__hitl_approved
+
+                # re-arm HITL state
+                self.__hitl_approved = False
+                self.__hitl_approval_code = None
+                self.__hitl_next = None
+
+            # Custom modules
+            else:
+                manifest_item = MODULE_MANIFEST.get(task.call)
+
+                if manifest_item:
+                    child_handle = await workflow.start_child_workflow(
+                        # ref workflow by class name to avoid import overhead of dependencies
+                        workflow=manifest_item.workflow,
+                        arg=args,
+                        id=this_id,
+                        task_queue=manifest_item.task_queue,
+                    )
+                    self.child_workflow_ids[child_handle.id] = {
+                        "name": ref.split("/").pop(),
+                        "status": WorkflowExecutionStatus.RUNNING.name,
+                        "outputs": None,
+                    }
+
+                    try:
+                        module_output = await child_handle
+                    except Exception:
+                        self.child_workflow_ids[child_handle.id]["status"] = (
+                            WorkflowExecutionStatus.FAILED.name
+                        )
+                    else:
+                        self.child_workflow_ids[child_handle.id]["status"] = (
+                            WorkflowExecutionStatus.COMPLETED.name
+                        )
+                        self.child_workflow_ids[child_handle.id]["outputs"] = (
+                            module_output
+                        )
+
+                    # NOTE: Child workflow output should always be a dict
+                    if module_output is None or isinstance(module_output, dict):
+                        self.state.raw_output = module_output or {}
+
+            # Post-task actions
+            handle_task_output(ref, task, self.state, module_output, self.logger)
+            handle_task_export(ref, task, self.state, module_output, self.logger)
 
         # Rest of task types
         else:
@@ -510,12 +581,34 @@ class DSLWorkflow:
 def evaluate_trigger_matchers(
     matchers: list[MatchingRule | dict], context: TriggerEvents
 ) -> bool:
+    context_data = context.model_dump(mode="json")
+
+    # If context_data has a body that's Base64 encoded string, decode it to JSON for JSONPath queries
+    if "body" in context_data and isinstance(context_data["body"], str):
+        try:
+            import base64
+
+            # Try to decode as Base64 first
+            body_bytes = base64.b64decode(context_data["body"])
+            body_str = body_bytes.decode("utf-8")
+            body_json = json.loads(body_str)
+            context_data["body"] = body_json
+        except (ValueError, UnicodeDecodeError, json.JSONDecodeError):
+            # If Base64 decoding fails, try direct JSON parsing
+            try:
+                body_json = json.loads(context_data["body"])
+                context_data["body"] = body_json
+            except json.JSONDecodeError:
+                # If both fail, keep the original body string
+                pass
+
     for matcher in matchers:
         if isinstance(matcher, dict):
             matcher = MatchingRule.model_validate(matcher)
 
-        # extract target field value using jsonpath
-        match_targets = jsonpath.findall(matcher.field, context.model_dump(mode="json"))
+        # extract target field value using jsonpath (use our modified context_data)
+        match_targets = jsonpath.findall(matcher.field, context_data)
+
         if not match_targets:
             return False
 
@@ -596,7 +689,7 @@ class EncoreRunWorkflow:
         flow_results = results[1]
         config_results = results[2] if len(results) > 2 else None
 
-        workflow_json = flow_results.get("configuration", {})
+        workflow_json = flow_results.get("specification", {})
         id = str(uuid_results[0])
 
         # Merge variables: configuration variables (if any) + request variables
@@ -623,7 +716,7 @@ class EncoreRunWorkflow:
         variables["$execution"] = {
             "flowId": flow_id,
             "configurationId": config_id,
-            "tenantId": input.organization_id,
+            "organizationId": input.organization_id,
             "executedAt": workflow.now().isoformat(),
         }
 
@@ -717,7 +810,7 @@ class TriggerWorkflow:
 
             # gather and unpack results
             uuid_results, flow_results, *config_results = await asyncio.gather(*futures)
-            workflow_json = flow_results.get("configuration", {})
+            workflow_json = flow_results.get("specification", {})
             variables = config_results[0].get("value", {}) if config_results else {}
             id = str(uuid_results[0])
             dsl_workflow = Workflow.model_validate(workflow_json)

@@ -15,6 +15,7 @@ export class ApiKeySeeder extends BaseSeeder {
   private permissions: PermissionModel[] = [];
   private roles: RoleModel[] = [];
   private apiKeyMap = new Map<string, string>(); // Map of apiKeyId to full apiKey
+  private projectsWithFlows: string[] = []; // Project IDs that have flows
 
   get name(): string {
     return "ApiKey";
@@ -32,6 +33,13 @@ export class ApiKeySeeder extends BaseSeeder {
    */
   setProjects(projects: ProjectModel[]): void {
     this.projects = projects;
+  }
+
+  /**
+   * Set project IDs that have flows (these will be prioritized in API key assignment)
+   */
+  setProjectsWithFlows(projectIds: string[]): void {
+    this.projectsWithFlows = projectIds;
   }
 
   /**
@@ -62,19 +70,55 @@ export class ApiKeySeeder extends BaseSeeder {
     for (let i = 0; i < count; i++) {
       try {
         const { apiKey, apiKeyHash, apiKeyPrefix } = await generateApiKeyData();
-        const organization = faker.helpers.arrayElement(this.organizations);
+
+        // For first API key, use flow project's org if available
+        let organization: OrganizationModel;
+        if (i === 0 && this.projectsWithFlows.length > 0) {
+          const flowProject = this.projects.find(p => p.id === this.projectsWithFlows[0]);
+          organization = flowProject
+            ? this.organizations.find(o => o.id === flowProject.organizationId)!
+            : faker.helpers.arrayElement(this.organizations);
+        } else {
+          organization = faker.helpers.arrayElement(this.organizations);
+        }
 
         // Get projects for this organization
         const organizationProjects = this.projects.filter(
           (p) => p.organizationId === organization.id,
         );
-        const selectedProjects =
-          organizationProjects.length > 0
-            ? faker.helpers.arrayElements(organizationProjects, {
-                min: 1,
-                max: Math.min(3, organizationProjects.length),
-              })
-            : [];
+
+        // Prioritize projects with flows, then add random others
+        const orgProjectsWithFlows = organizationProjects.filter(p =>
+          this.projectsWithFlows.includes(p.id)
+        );
+        const orgProjectsWithoutFlows = organizationProjects.filter(p =>
+          !this.projectsWithFlows.includes(p.id)
+        );
+
+        const selectedProjects: ProjectModel[] = [];
+
+        // Always include projects with flows first
+        if (orgProjectsWithFlows.length > 0) {
+          selectedProjects.push(...orgProjectsWithFlows);
+        }
+
+        // Add random projects without flows if we haven't hit max (3)
+        const remainingSlots = Math.min(3, organizationProjects.length) - selectedProjects.length;
+        if (remainingSlots > 0 && orgProjectsWithoutFlows.length > 0) {
+          const additionalProjects = faker.helpers.arrayElements(orgProjectsWithoutFlows, {
+            min: 0,
+            max: Math.min(remainingSlots, orgProjectsWithoutFlows.length),
+          });
+          selectedProjects.push(...additionalProjects);
+        }
+
+        // If no projects at all, fall back to random selection
+        if (selectedProjects.length === 0 && organizationProjects.length > 0) {
+          selectedProjects.push(...faker.helpers.arrayElements(organizationProjects, {
+            min: 1,
+            max: Math.min(3, organizationProjects.length),
+          }));
+        }
 
         // Get random permissions (2-5 permissions)
         const selectedPermissions =

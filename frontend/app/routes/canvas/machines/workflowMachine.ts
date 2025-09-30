@@ -1,7 +1,7 @@
 import { createMachine, assign } from 'xstate';
 import type { Node, Edge } from '@xyflow/react';
-import type { WorkflowContext, GlobalSettings, NodeData } from '../lib/workflow-transformer';
-import { getNodeDefinition } from '../lib/nodeRegistry';
+import type { WorkflowContext, NodeData } from '../lib/workflow-transformer';
+import { getNodeDefinition, nodeTypeMapping } from '../lib/nodeRegistry';
 
 // Events
 export type WorkflowEvent =
@@ -10,7 +10,6 @@ export type WorkflowEvent =
   | { type: 'NODE.DESELECT' }
   | { type: 'CONFIG.SAVE'; nodeId: string; config: any }
   | { type: 'CONFIG.UPDATE'; nodeId: string; config: any }
-  | { type: 'GLOBAL_SETTINGS.SAVE'; settings: GlobalSettings }
   | { type: 'NODES.UPDATE'; nodes: Node<NodeData>[] }
   | { type: 'EDGES.UPDATE'; edges: Edge[] }
   | { type: 'CANVAS.CLEAR' };
@@ -31,13 +30,7 @@ export const workflowMachine = createMachine({
     nodes: [],
     edges: [],
     latestNodeId: null,
-    selectedNodeId: null,
-    globalSettings: {
-      name: '',
-      version: '1.0.0',
-      namespace: 'default',
-      output: {}
-    }
+    selectedNodeId: null
   },
   states: {
     idle: {
@@ -45,12 +38,15 @@ export const workflowMachine = createMachine({
         'NODE.ADD': {
           actions: assign(({ context, event }) => {
             const nodeDefinition = getNodeDefinition(event.nodeType);
-            if (!nodeDefinition) return context;
+            if (!nodeDefinition) {
+              return context;
+            }
 
             const nodeId = generateNodeId();
-            const stepName = event.nodeType.split('/').pop()?.split('@')[0] || nodeId;
-            
-            // Calculate position
+            const stepName = event.nodeType.split('/').pop()?.split('@')[0] || event.nodeType;
+
+            const technicalType = nodeTypeMapping[event.nodeType] || event.nodeType;
+
             let xPosition = 100;
             if (context.latestNodeId) {
               const latestNode = context.nodes.find(n => n.id === context.latestNodeId);
@@ -64,14 +60,18 @@ export const workflowMachine = createMachine({
               type: 'custom',
               position: { x: xPosition, y: 100 },
               data: {
-                label: stepName,
+                label: event.nodeType,
                 type: event.nodeType,
+                technicalType: technicalType,
                 config: {
                   input: {},
                   output: {},
                   properties: {},
                   cases: nodeDefinition.controlFlow === 'switch' ? [
                     { name: 'default', condition: 'true' }
+                  ] : nodeDefinition.controlFlow === 'if' ? [
+                    { name: 'true', condition: 'true' },
+                    { name: 'false', condition: 'false' }
                   ] : undefined
                 }
               }
@@ -80,7 +80,6 @@ export const workflowMachine = createMachine({
             const newNodes = [...context.nodes, newNode];
             const newEdges = [...context.edges];
 
-            // Connect to the latest node if it exists
             if (context.latestNodeId) {
               const edge: Edge = {
                 id: `${context.latestNodeId}-${nodeId}`,
@@ -152,12 +151,6 @@ export const workflowMachine = createMachine({
               nodes: updatedNodes
             };
           })
-        },
-        'GLOBAL_SETTINGS.SAVE': {
-          actions: assign(({ context, event }) => ({
-            ...context,
-            globalSettings: event.settings
-          }))
         },
         'NODES.UPDATE': {
           actions: assign(({ context, event }) => ({

@@ -67,7 +67,7 @@ db-reset: db-env ## Reset database
 	encore db reset core
 
 db-seed: db-env ## Seed database
-	encore exec -- npx tsx ./db/seed.ts
+	ENCORE_LOG=info encore exec -- npx tsx ./db/seed.ts
 
 db-seed-dev: db-env ## Seed database for development
 	encore exec -- npx tsx ./db/seed.ts development

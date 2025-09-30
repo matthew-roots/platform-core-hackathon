@@ -1,0 +1,25 @@
+document:
+  dsl: 1.0.0
+  namespace: default
+  name: hitl-workflow
+  version: 1.0.0
+
+do:
+  - set_inputs:
+      set:
+        confidence_score: 75
+
+  - review:
+      call: review:1.0.0
+      if: ${ .confidence_score < 95 }
+      with:
+        item: "019980e1-c666-7048-af4a-534cd1e36c74"
+        project: "00000000-496c-4017-be83-79b6e006eb90"
+        approval_code: "12345"
+        reviewer: "00000000-76a0-46be-8118-70c05a61bfde"
+        exception_reason: "Low confidence score"
+      metadata:
+        type: "module"
+      output:
+        as:
+          review_results: ${ . }

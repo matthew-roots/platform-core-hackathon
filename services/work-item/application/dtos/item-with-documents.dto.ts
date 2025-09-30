@@ -2,80 +2,44 @@
  * Enhanced DTOs for Item operations with Documents and Fields
  */
 
-import { IsUUID } from "@/types/validations";
-import { ItemResponseDto } from "./item.dto";
-
-// Document and Field DTOs
-export interface FieldDto {
-  id: string;
-  documentId: string;
-  itemId: string;
-  key: string;
-  type: string;
-  value: any;
-  confidence?: number;
-  boundingBox?: any;
-  pageNumber?: number;
-  isValid: boolean;
-  validationError?: string;
-  createdAt: Date;
-  updatedAt: Date;
-  extractedAt?: Date;
-  validatedAt?: Date;
-}
-
-export interface DocumentDto {
-  id: string;
-  itemId: string;
-  organizationId: string;
-  type: string;
-  name: string;
-  mimeType?: string;
-  size?: number;
-  storageUri?: string;
-  content?: string;
-  status: string;
-  pageCount?: number;
-  language?: string;
-  createdAt: Date;
-  updatedAt: Date;
-  processedAt?: Date;
-  fields?: FieldDto[];
-}
+import { ItemResponseDto, DocumentDto, FieldDto } from "./item.dto";
 
 // Enhanced Item Response with Documents and/or Fields
 export interface ItemWithDocumentsDto extends ItemResponseDto {
-  documents?: DocumentDto[];
+  /**
+   * List of documents associated with this item
+   */
+  documents: DocumentDto[];
 }
 
 export interface ItemWithFieldsDto extends ItemResponseDto {
-  fields?: FieldDto[];
+  fields: FieldDto[];
 }
 
 export interface ItemWithFieldsAndDocumentsDto extends ItemResponseDto {
-  fields?: FieldDto[];
-  documents?: DocumentDto[];
+  fields: FieldDto[];
+  documents: DocumentDto[];
 }
 
 // Request DTOs for document operations
 export interface GetItemWithDocumentsParams {
-  id: string & IsUUID;
-  projectId: string & IsUUID;
+  id: string;
+  projectId: string;
   includeFields?: boolean;
 }
 
 export interface GetItemDocumentsParams {
-  id: string & IsUUID;
-  projectId: string & IsUUID;
+  id: string;
+  projectId: string;
   type?: string;
   status?: string;
   includeFields?: boolean;
 }
 
 export interface GetItemFieldsParams {
-  id: string & IsUUID;
-  projectId: string & IsUUID;
-  documentId?: string & IsUUID;
+  id: string;
+  projectId: string;
+  documentId?: string;
   key?: string;
   type?: string;
 }

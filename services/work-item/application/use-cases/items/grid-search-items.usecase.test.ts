@@ -15,6 +15,8 @@ const mockRepository: ItemRepository = {
   findByProjectId: vi.fn(),
   assignItem: vi.fn(),
   searchItemsForGrid: vi.fn(),
+  findByIdWithFullData: vi.fn(),
+  findByProjectIdWithFullData: vi.fn(),
 };
 
 describe("GridSearchItemsUseCase", () => {

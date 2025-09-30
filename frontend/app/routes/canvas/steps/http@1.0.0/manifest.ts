@@ -1,6 +1,6 @@
 export default {
   title: 'HTTP Request',
-  icon: '🌐', // Actions category
+  icon: '🌐',
   category: 'actions',
   controlFlow: null
 };

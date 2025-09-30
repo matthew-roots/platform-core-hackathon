@@ -21,6 +21,24 @@ export class GetItemUseCase {
   }
 
   /**
+   * Get item by ID with full nested data
+   */
+  async executeByIdWithFullData(
+    id: string,
+    organizationId: string,
+  ): Promise<Item> {
+    const item = await this.itemService.findItemByIdWithFullData(
+      id,
+      organizationId,
+    );
+    if (!item) {
+      throw new APIError(ErrCode.NotFound, `Item with ID ${id} not found`);
+    }
+
+    return item;
+  }
+
+  /**
    * Get item by project ID and display ID
    */
   async executeByDisplayId(
