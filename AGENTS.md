@@ -91,7 +91,7 @@ The platform follows a microservices architecture using Encore.ts services:
 #### Core Services
 
 - **auth**: Authentication and authorization handler
-- **tenant**: Multi-tenant management with projects
+- **organization**: Multi-organization management with projects
 - **user**: User management and identity
 - **permission/role**: RBAC system for access control
 - **work-item**: Document and flow management (using Cosmos DB)
@@ -106,7 +106,7 @@ The platform follows a microservices architecture using Encore.ts services:
 
 ### Key Architectural Patterns
 
-1. **Multi-Tenancy**: All API operations are tenant-scoped with single tenant access per request
+1. **Multi-Tenancy**: All API operations are organization-scoped with single organization access per request
 2. **Authentication Flow**: Token-based auth with support for API keys and SSO
 3. **Service Communication**: Services communicate via Encore's type-safe client imports from `~encore/clients`
 4. **Database Access**:
@@ -152,7 +152,7 @@ platform-core/
 
 - Use Encore.ts API patterns (`api()`, `api.raw()`, `api.streamIn()`, etc.)
 - Follow existing DTO patterns for request/response types
-- Maintain tenant isolation in all operations
+- Maintain organization isolation in all operations
 - Use Prisma for all PostgreSQL operations
 - Follow existing error handling patterns with `APIError`
 - Keep services focused on single domains
@@ -162,22 +162,26 @@ platform-core/
 The `agent/` directory contains a Temporal-based workflow engine with both DSL and document processing capabilities:
 
 1. **DSL Implementation** (`agent/dsl/`):
+
    - Complete Serverless Workflow 1.0.0 specification
    - Models for tasks, flow control, data handling
 
 2. **Document Processing Module** (`agent/workers/document_processing/`, `agent/workflows/document_processing/`, `agent/activities/document_processing/`):
+
    - **Workflows**: DocumentProcessingWorkflow (main orchestration), PageProcessingWorkflow (OCR), CreditManagementWorkflow (billing)
    - **Activities**: Upload validation, OCR processing (AWS Textract), structured data extraction, page coordination, status tracking, credit management
    - **Workers**: Separate workers for document processing, OCR, and credit management for independent scaling
    - **Integration**: Can be invoked as subflows from DSL workflows
 
 3. **Core Activities** (`agent/activities/`):
+
    - HTTP calls, script execution, expression evaluation
    - Intelligence activities for AI-powered processing
    - MCP activities for platform integration
    - Each activity is a separate async function
 
 4. **Workflows** (`agent/workflows/`):
+
    - DSL workflow orchestration with complex flow control
    - Document processing workflows for complete pipeline
    - Fork/join, switch, try/catch, loops support
@@ -191,18 +195,21 @@ The `agent/` directory contains a Temporal-based workflow engine with both DSL a
 ### Key Patterns & Conventions
 
 1. **API Design**:
+
    - All endpoints organization-scoped
    - Use `OrganizationParams` for organization context
    - Return JSON API compliant responses
    - Authentication required on all endpoints
 
 2. **TypeScript Conventions**:
+
    - Strict mode enabled
    - Use Biome for formatting (80 char lines, 2 spaces)
    - Prefer type imports: `import type { ... }`
    - Services use dependency injection pattern
 
 3. **Python Conventions**:
+
    - Use `ruff` for linting/formatting
    - Type hints required (Pydantic models)
    - Async/await patterns throughout
@@ -223,16 +230,19 @@ The platform provides a complete workflow management system combining TypeScript
 The TypeScript workflow service provides:
 
 1. **REST API Endpoints** (Currently Implemented):
+
    - `POST /workflow/validate`: Validate Serverless Workflow 1.0.0 specs
    - `POST /workflow/create`: Create new workflows with PostgreSQL storage
    - `POST /workflow/simulate`: Test workflows with sample data
 
    **Planned Endpoints**:
+
    - `PUT /workflow/:id`: Update workflows with version control
    - `GET /workflow/:id`: Retrieve workflow details with version history
    - `GET /workflows`: List workflows with filtering
 
 2. **Key Features**:
+
    - Serverless Workflow 1.0.0 specification validation
    - Workflow simulation without Temporal execution
    - Version management using RFC 6902 JSON Patches
@@ -296,11 +306,13 @@ PostgreSQL  Validation   DSL Parsing    Execution    Task Results
 ### Common Development Tasks
 
 1. **Adding a New Service**:
+
    - Create directory in `services/`
    - Define service with Encore decorators
    - Add to `encore.app` configuration
 
 2. **Adding a New Workflow Activity**:
+
    - Create activity function in `agent/activities/` (or `agent/activities/document_processing/` for document-specific)
    - Register in `agent/worker/run.py` (or specific worker file for document processing)
    - Add corresponding DSL model if needed
@@ -308,37 +320,39 @@ PostgreSQL  Validation   DSL Parsing    Execution    Task Results
    - Add simulation support in `agent/utils/workflow_simulation.py`
 
 3. **Using Document Processing as Subflow**:
+
    - Custom workflows can be invoked from DSL workflows using the `do` task
    - Example:
-  
+
      ```yaml
      do:
-     - callDocPrep:
-         call: doc_prep:1.0.0
-         with:
-           file: ${ .blob_url }
-         output:
-           as:
-             ocr_results: ${ . }
-         metadata:
-           type: "module"
-     - callLLMExtraction:
-         call: llm_extraction:1.0.0
-         with:
-           json_files: ${ .ocr_results.json_files }
-           prompt: "Extract the following information from this document"
-           fields:
-             - key: "date"
-               description: "The date of the document"
-               field_type: "date"
-             - key: "amount"
-               description: "The total amount or value"
-               field_type: "number"
+       - callDocPrep:
+           call: doc_prep:1.0.0
+           with:
+             file: ${ .blob_url }
+           output:
+             as:
+               ocr_results: ${ . }
+           metadata:
+             type: "module"
+       - callLLMExtraction:
+           call: llm_extraction:1.0.0
+           with:
+             json_files: ${ .ocr_results.json_files }
+             prompt: "Extract the following information from this document"
+             fields:
+               - key: "date"
+                 description: "The date of the document"
+                 field_type: "date"
+               - key: "amount"
+                 description: "The total amount or value"
+                 field_type: "number"
      ```
 
    - Ensure document processing workers are running for subflow execution
 
 4. **Modifying Database Schema**:
+
    - Edit `schema.prisma`
    - Run `make db-migrate`
    - Update corresponding TypeScript types

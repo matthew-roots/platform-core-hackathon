@@ -193,7 +193,7 @@ function App() {
     <GlobalStateProvider
       initialSession={{
         userId: "user-123",
-        tenantId: "tenant-456",
+        organizationId: "organization-456",
         workflowId: "workflow-789",
         permissions: ["canvas.edit", "chat.use"],
       }}
@@ -277,7 +277,7 @@ function TestPage() {
 ```json
 {
   "session_id": "session-123",
-  "tenant_id": "tenant-456",
+  "organization_id": "organization-456",
   "user_id": "user-789",
   "message": "Add an input node to my workflow",
   "conversation_step": "user_input",
