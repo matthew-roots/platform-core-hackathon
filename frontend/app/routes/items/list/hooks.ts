@@ -1,5 +1,7 @@
 import { useState } from "react";
 import type { FilterTab } from "./types";
+import { useListItemsByProjectId } from "../../../queries/items";
+import type { WorkItem, ItemsStats } from "./types";
 
 export const useItemsFiltering = () => {
   const [activeFilter, setActiveFilter] = useState<FilterTab>("all");
@@ -10,11 +12,7 @@ export const useItemsFiltering = () => {
   };
 };
 
-import { useListItemsByProjectId } from "../../../queries/items";
-import type { ExtendedWorkItem, ItemsStats } from "./types";
-
-// Mock project ID - in real app this would come from auth/route context
-const MOCK_PROJECT_ID = "00000000-4576-445e-baa7-3b08c24b8fc1";
+const projectId = import.meta.env.VITE_DEFAULT_PROJECT_ID;
 
 // Mock data matching the Figma design exactly
 const mockStats: ItemsStats = {
@@ -28,15 +26,25 @@ const mockStats: ItemsStats = {
 };
 
 export const useItemsData = () => {
-  const { data: items = [], isLoading, error } = useListItemsByProjectId({
-    projectId: MOCK_PROJECT_ID
-  });
+  const { data, isLoading, error } = useListItemsByProjectId(projectId);
 
-  const filteredItems: ExtendedWorkItem[] = items as ExtendedWorkItem[];
+  const items: WorkItem[] = data?.data || [];
   const stats = mockStats;
 
+  console.log("📊 useItemsData hook:", {
+    hasData: !!data,
+    isLoading,
+    error,
+    itemsCount: items.length,
+    firstItemStatus: items[0]?.status,
+    projectId,
+    // Log all item statuses to see if updates are reflected
+    allStatuses: items.map(item => ({ id: item.id, status: item.status })),
+    timestamp: new Date().toISOString(),
+  });
+
   return {
-    items: filteredItems,
+    items: items,
     stats,
     isLoading,
     error,

@@ -4,16 +4,6 @@ export interface WorkItem {
   [key: string]: any;
 }
 
-// Extended interface to maintain compatibility with existing mock data and display logic
-export interface ExtendedWorkItem extends WorkItem {
-  summary?: string;
-  description?: string;
-  itemId?: string;
-  agentProcessingTime?: number;
-  isComplete?: boolean;
-  reviewer?: string;
-}
-
 export interface ItemsStats {
   requiresReview: number;
   inProgress: number;
