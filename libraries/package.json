@@ -4,6 +4,9 @@
   "private": true,
   "type": "module",
   "dependencies": {
+    "ai": "catalog:",
+    "@ai-sdk/openai": "catalog:",
+    "@ai-sdk/anthropic": "catalog:",
     "@azure/logger": "catalog:",
     "@roots-ai/platform-types": "workspace:*",
     "encore.dev": "catalog:"
