@@ -35,23 +35,18 @@ export default function ItemsIndexPage() {
 
   return (
     <div className="bg-[#fdfdfd] min-h-screen">
-      {/* Page Header */}
       <div className="bg-white border-b border-[#e9eaeb] px-6 py-6">
         <ItemsPageHeader />
       </div>
 
-      {/* Main Content */}
       <div className="px-20 py-6">
-        {/* Statistics Cards */}
         <ItemsStatsCards stats={stats} />
 
-        {/* Table Section */}
         <TableCard.Root size="md">
           <TableCard.Header
             title="Work Items"
             contentTrailing={
               <div className="flex items-center gap-3">
-                {/* Filter Tabs */}
                 <Tabs
                   selectedKey={activeFilter}
                   onSelectionChange={(key) => setActiveFilter(key as FilterTab)}

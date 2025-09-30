@@ -1,17 +1,32 @@
-import { Route } from ".react-router/types/app/routes/items/components/item/+types";
 import { Breadcrumbs } from "@/components/application/breadcrumbs/breadcrumbs";
 import { Tabs } from "@/components/application/tabs/tabs";
 import { useState } from "react";
 import type { Key } from "react-aria-components";
 import ItemReview from "../review";
+import { ItemInsights } from "../insights/ItemInsights";
 import { List, File06, ClockRewind, MagicWand02 } from "@untitledui/icons";
-interface WorkItemProps {
-  itemId: string;
-}
+import { getItemByIdQuery } from "../../../queries/items";
+import { queryClient } from "@frontend/app-shell";
+import { useLoaderData } from "react-router";
 
 export async function loader({ params }: { params: { itemId: string } }) {
-  // can load item related data here using the params.itemId from the url
-  return { itemId: params.itemId! };
+  const projectId = import.meta.env.VITE_DEFAULT_PROJECT_ID;
+
+  try {
+    await queryClient.ensureQueryData(
+      getItemByIdQuery({
+        id: params.itemId!,
+        projectId: projectId,
+      }),
+    );
+
+    return {
+      itemId: params.itemId!,
+      projectId: projectId,
+    };
+  } catch (error) {
+    throw new Response("Item not found", { status: 404 });
+  }
 }
 
 const tabs = [
@@ -50,8 +65,9 @@ const tabs = [
   },
 ];
 
-function WorkItem({ params }: Route.ComponentProps) {
+function WorkItem() {
   const [activeTab, setActiveTab] = useState<Key>("insights");
+  const { itemId, projectId } = useLoaderData<typeof loader>();
 
   return (
     <div className="px-6 py-4 flex flex-col w-full h-full space-between bg-white">
@@ -59,15 +75,15 @@ function WorkItem({ params }: Route.ComponentProps) {
         <Breadcrumbs>
           <Breadcrumbs.Item href="/">Home</Breadcrumbs.Item>
           <Breadcrumbs.Item href="/items">Work Items</Breadcrumbs.Item>
-          <Breadcrumbs.Item href={`/items/${params.itemId}`}>
-            Work Item {params.itemId}
+          <Breadcrumbs.Item href={`/items/${itemId}`}>
+            Work Item {itemId}
           </Breadcrumbs.Item>
         </Breadcrumbs>
       </div>
       <Tabs
         selectedKey={activeTab}
         onSelectionChange={setActiveTab}
-        className="flex justify-center items-center w-full px-12 h-full"
+        className="flex flex-col w-full px-12 h-full"
       >
         <div className="flex justify-center items-center w-full">
           <hr className="border-t border-gray-300 w-full" />
@@ -83,15 +99,22 @@ function WorkItem({ params }: Route.ComponentProps) {
           </Tabs.List>
           <hr className="border-t border-gray-300 w-full" />
         </div>
-        <div className="w-full h-full p-4">
-          <Tabs.Panel id="insights">Insights Content</Tabs.Panel>
-          <Tabs.Panel id="review" className="h-full w-full">
-            <ItemReview itemId={params.itemId!} />
+        <div className="w-full flex-1 p-4 overflow-hidden">
+          <Tabs.Panel id="insights" className="h-full w-full overflow-y-auto">
+            <ItemInsights itemId={itemId} />
           </Tabs.Panel>
-          <Tabs.Panel id="revision-history">
+          <Tabs.Panel id="review" className="h-full w-full overflow-y-auto">
+            <ItemReview itemId={itemId} />
+          </Tabs.Panel>
+          <Tabs.Panel
+            id="revision-history"
+            className="h-full w-full overflow-y-auto"
+          >
             Revision History Content
           </Tabs.Panel>
-          <Tabs.Panel id="progress">Progress Content</Tabs.Panel>
+          <Tabs.Panel id="progress" className="h-full w-full overflow-y-auto">
+            Progress Content
+          </Tabs.Panel>
         </div>
       </Tabs>
     </div>

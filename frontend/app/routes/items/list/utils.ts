@@ -8,23 +8,41 @@ export const getStatusConfig = (status: WorkItem['status']) => {
         className: 'bg-blue-50 text-blue-700 border-blue-200',
         dotColor: 'bg-blue-500'
       };
-    case 'in_progress':
+    case 'IN_PROGRESS':
       return {
         label: 'In Progress',
         className: 'bg-blue-50 text-blue-700 border-blue-200',
         dotColor: 'bg-blue-500'
       };
-    case 'COMPLETED':
+    case 'DEFERRED':
       return {
-        label: 'Completed',
+        label: 'Deferred',
+        className: 'bg-yellow-50 text-yellow-700 border-yellow-200',
+        dotColor: 'bg-yellow-500'
+      };
+    case 'REVIEW':
+      return {
+        label: 'Review',
+        className: 'bg-purple-50 text-purple-700 border-purple-200',
+        dotColor: 'bg-purple-500'
+      };
+    case 'COMPLETE':
+      return {
+        label: 'Complete',
         className: 'bg-[#ecfdf3] text-[#067647] border-[#abefc6]',
         dotColor: 'bg-[#17b26a]'
+      };
+    case 'CLOSED':
+      return {
+        label: 'Closed',
+        className: 'bg-gray-50 text-gray-700 border-gray-200',
+        dotColor: 'bg-gray-500'
       };
     case 'FAILED':
       return {
         label: 'Failed',
-        className: 'bg-gray-50 text-gray-700 border-gray-200',
-        dotColor: 'bg-gray-500'
+        className: 'bg-red-50 text-red-700 border-red-200',
+        dotColor: 'bg-red-500'
       };
     default:
       return {
@@ -45,15 +63,21 @@ export const getProgressPercentage = (processingTime?: number): number => {
 };
 
 export const getStatusColor = (status: string) => {
-  switch (status.toLowerCase()) {
-    case 'completed':
+  switch (status) {
+    case 'COMPLETE':
       return 'bg-green-500';
-    case 'in progress':
-    case 'in_progress':
+    case 'IN_PROGRESS':
       return 'bg-blue-500';
-    case 'not started':
-    case 'not_started':
-      return 'bg-gray-400';
+    case 'QUEUED':
+      return 'bg-blue-400';
+    case 'DEFERRED':
+      return 'bg-yellow-500';
+    case 'REVIEW':
+      return 'bg-purple-500';
+    case 'CLOSED':
+      return 'bg-gray-500';
+    case 'FAILED':
+      return 'bg-red-500';
     default:
       return 'bg-gray-400';
   }
