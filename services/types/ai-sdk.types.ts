@@ -29,7 +29,6 @@ import type {
 
 import type {
   JSONSchema7,
-  JSONSchema7Definition,
 } from 'json-schema';
 
 // Re-export core types for convenience
@@ -742,7 +741,6 @@ export interface OrganizationContext {
   organizationId: string;
   userId: string;
   sessionId?: string;
-  organizationId?: string;
   projectId?: string;
 }
 
