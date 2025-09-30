@@ -1,0 +1,18 @@
+@import "tailwindcss";
+@import "highlight.js/styles/github.css"; /* or any other theme you prefer */
+
+/* Custom code block styling */
+.prose pre {
+  @apply bg-gray-900 text-gray-100;
+}
+
+.prose code {
+  @apply text-xs;
+}
+
+.prose h1,
+.prose h2,
+.prose h3,
+.prose h4 {
+  @apply text-gray-900;
+}

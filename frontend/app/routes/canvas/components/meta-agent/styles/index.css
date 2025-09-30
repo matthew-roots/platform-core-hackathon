@@ -1,0 +1,95 @@
+@import "tailwindcss";
+
+:root {
+  /* roots.ai Color Scheme */
+  --primary-dark: #321660;
+  --primary-vibrant: #8b37ff;
+  --purple-light: #8b5cf6;
+  --secondary-light: #f3f3ff;
+  --accent-green: #66f395;
+  --accent-purple: #b783ff;
+  --gradient-dark: linear-gradient(135deg, #321660 0%, #24076f 100%);
+  --gradient-main: linear-gradient(135deg, #482a7d 0%, #2a0b56 100%);
+  --gradient-light: linear-gradient(135deg, #f5dbba 0%, #aed7e8 100%);
+  --linear2: linear-gradient(135deg, #a424fc 0%, #667eea 100%);
+  --text-primary: #ffffff;
+  --text-secondary: #f3f3ff;
+  --text-dark: #321660;
+
+  /* Additional UI Colors */
+  --bg-primary: #ffffff;
+  --bg-light: #f2f8fa;
+  --bg-secondary: #f8fafc;
+  --border-light: #e2e8f0;
+  --border-medium: #cbd5e1;
+  --text-muted: #64748b;
+  --text-normal: #334155;
+
+  /* Status Colors */
+  --success: #10b981;
+  --warning: #f59e0b;
+  --error: #ef4444;
+  --info: #3b82f6;
+}
+
+/* Utility Classes for Tailwind */
+
+.bg-primary-dark {
+  background-color: var(--primary-dark);
+}
+
+.bg-primary-vibrant {
+  background-color: var(--primary-vibrant);
+}
+
+.bg-purple-light {
+  background-color: var(--purple-light);
+}
+
+.text-primary-vibrant {
+  color: var(--primary-vibrant);
+}
+
+.text-primary-dark {
+  color: var(--primary-dark);
+}
+
+.border-primary-vibrant {
+  border-color: var(--primary-vibrant);
+}
+
+.ring-primary-vibrant {
+  --tw-ring-color: var(--primary-vibrant);
+}
+
+.agent-window-shadow {
+  box-shadow:
+    0 4px 8px -1px rgba(0, 0, 0, 0.15),
+    0 10px 15px -3px rgba(0, 0, 0, 0.1);
+}
+
+.horizontal-scroll-fade-mask,
+.vertical-scroll-fade-mask {
+  animation-timeline: --scroll-fade;
+  animation-fill-mode: both;
+  animation-name: edge-fade;
+  animation-timing-function: linear;
+}
+
+.custom-scrollbar::-webkit-scrollbar {
+  width: 6px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  padding-top: 5px;
+  background: var(--border-medium);
+  border-radius: 3px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: var(--text-muted);
+}

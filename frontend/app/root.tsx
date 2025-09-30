@@ -14,6 +14,7 @@ import {
   queryClient,
   ThemeProvider,
 } from "@frontend/app-shell";
+import { GlobalStateProvider } from "./lib/state/GlobalStateProvider";
 import type { LinksFunction } from "react-router";
 import "./styles/globals.css";
 

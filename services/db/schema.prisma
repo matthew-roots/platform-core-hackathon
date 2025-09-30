@@ -1,7 +1,7 @@
 datasource db {
   provider = "postgresql"
   url      = env("CORE_DB_URL_SHADOW")
-  schemas  = ["identity", "permissions", "organization", "item", "workflow"]
+  schemas  = ["identity", "permissions", "organization", "item", "workflow", "meta_agent"]
 }
 
 generator client {
@@ -1039,6 +1039,69 @@ model Flow {
   @@index([organizationId, projectId])
   @@map("flows")
   @@schema("workflow")
+}
+
+// Meta-Agent Conversation Models
+model ConversationSession {
+  id                String                @id @default(uuid(7)) @db.Uuid
+  organizationId    String                @map("organization_id") @db.Uuid
+  projectId         String?               @map("project_id") @db.Uuid
+  userId            String                @map("user_id") @db.Uuid
+  state             String                @db.VarChar(20) // "ACTIVE", "COMPLETED", "ABANDONED"
+  conversationStep  String                @map("conversation_step") @db.VarChar(50) // "UNDERSTANDING", "TASK_EXTRACTION", etc.
+  context           Json                  @db.JsonB
+  extractedEntities Json                  @map("extracted_entities") @db.JsonB
+  workflowSpec      Json?                 @map("workflow_spec") @db.JsonB
+  messageCount      Int                   @default(0) @map("message_count")
+  lastActivity      DateTime              @default(now()) @map("last_activity") @db.Timestamptz(6)
+  createdAt         DateTime              @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy         String                @map("created_by") @db.Uuid
+  updatedAt         DateTime?             @updatedAt @map("updated_at") @db.Timestamptz(6)
+  updatedBy         String?               @map("updated_by") @db.Uuid
+  messages          ConversationMessage[]
+
+  @@index([organizationId])
+  @@index([userId])
+  @@index([organizationId, userId])
+  @@index([state])
+  @@map("conversation_sessions")
+  @@schema("meta_agent")
+}
+
+model ConversationMessage {
+  id        String              @id @default(uuid(7)) @db.Uuid
+  sessionId String              @map("session_id") @db.Uuid
+  role      String              @db.VarChar(20) // "USER", "ASSISTANT"
+  content   String              @db.Text
+  metadata  Json?               @db.JsonB
+  timestamp DateTime            @default(now()) @db.Timestamptz(6)
+  session   ConversationSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+
+  @@index([sessionId])
+  @@index([timestamp])
+  @@map("conversation_messages")
+  @@schema("meta_agent")
+}
+
+// LangGraph Checkpoint Models
+model LanggraphCheckpoint {
+  id         String                @id @default(uuid(7)) @db.Uuid
+  threadId   String                @map("thread_id") @db.VarChar(255)
+  checkpoint Json                  @db.JsonB
+  metadata   Json                  @default("{}") @db.JsonB
+  version    Int                   @default(1)
+  hash       String                @db.VarChar(64)
+  parentId   String?               @map("parent_id") @db.Uuid
+  createdAt  DateTime              @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt  DateTime              @updatedAt @map("updated_at") @db.Timestamptz(6)
+  parent     LanggraphCheckpoint?  @relation("CheckpointParent", fields: [parentId], references: [id])
+  children   LanggraphCheckpoint[] @relation("CheckpointParent")
+
+  @@index([threadId, version(sort: Desc)])
+  @@index([threadId, createdAt(sort: Desc)])
+  @@index([parentId])
+  @@map("langgraph_checkpoints")
+  @@schema("meta_agent")
 }
 
 enum EventSource {
