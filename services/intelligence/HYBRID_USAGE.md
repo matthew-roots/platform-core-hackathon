@@ -7,7 +7,7 @@ The Hybrid Conversation System enhances the intelligence service with conversati
 ## Key Features
 
 - **Conversational Memory**: Persistent context across sessions using the knowledge graph
-- **Pattern Learning**: Learns from successful interactions to improve future responses  
+- **Pattern Learning**: Learns from successful interactions to improve future responses
 - **Topic Tracking**: Maintains conversation topic awareness across turns
 - **Zero-Disruption Integration**: Works alongside existing streaming without modifications
 - **Graceful Degradation**: Continues functioning if knowledge graph is unavailable
@@ -44,11 +44,11 @@ const intelligenceService = getEnhancedIntelligenceService();
 // Use exactly like the regular intelligence service
 const response = await intelligenceService.processRequest({
   session_id: "session-123",
-  tenant_id: "tenant-456",
+  organization_id: "organization-456",
   user_id: "user-789",
   message: "Create a workflow for claim processing",
   conversation_step: "initial",
-  context: {}
+  context: {},
 });
 ```
 
@@ -75,10 +75,10 @@ for await (const chunk of stream) {
 
 ```typescript
 const intelligenceService = getEnhancedIntelligenceService({
-  enableKnowledgeGraph: true,    // Enable knowledge graph integration
-  enablePatternLearning: true,   // Learn from interactions
-  enableTopicTracking: true,     // Track conversation topics
-  maxEnrichmentLatency: 100      // Max ms to wait for enrichment
+  enableKnowledgeGraph: true, // Enable knowledge graph integration
+  enablePatternLearning: true, // Learn from interactions
+  enableTopicTracking: true, // Track conversation topics
+  maxEnrichmentLatency: 100, // Max ms to wait for enrichment
 });
 ```
 
@@ -103,10 +103,13 @@ To add hybrid features to existing routes with minimal changes:
 ```typescript
 // In your existing route file
 import { getIntelligenceService } from "../services/intelligence.service";
-import { isHybridEnabled, getEnhancedIntelligenceService } from "../core/hybrid";
+import {
+  isHybridEnabled,
+  getEnhancedIntelligenceService,
+} from "../core/hybrid";
 
 // Conditionally use enhanced service
-const intelligenceService = isHybridEnabled() 
+const intelligenceService = isHybridEnabled()
   ? getEnhancedIntelligenceService()
   : getIntelligenceService();
 
@@ -124,8 +127,8 @@ import { hybridController } from "../core/hybrid/hybrid-controller";
 const enriched = await hybridController.enrichMessage(
   message,
   sessionId,
-  tenantId,
-  userId
+  organizationId,
+  userId,
 );
 
 // Access enrichment data
@@ -146,7 +149,7 @@ import { streamingIntegration } from "../core/hybrid/streaming-integration";
 // Enhance an existing stream
 const enhancedStream = streamingIntegration.enhanceStream(
   originalStream,
-  request
+  request,
 );
 
 // Use the enhanced stream
@@ -209,21 +212,25 @@ pnpm test hybrid-integration.test.ts
 ## Migration Path
 
 ### Phase 1: Shadow Mode
+
 - Deploy with `ENABLE_KNOWLEDGE_GRAPH=true`
 - Monitor enrichment latency and success rate
 - Collect patterns and context without using them
 
 ### Phase 2: Context Injection
+
 - Enable context packets in streams
 - Monitor client compatibility
 - Measure improvement in response quality
 
 ### Phase 3: Pattern Learning
+
 - Enable `ENABLE_PATTERN_LEARNING=true`
 - Monitor pattern match rates
 - Tune confidence thresholds
 
 ### Phase 4: Full Integration
+
 - Enable all features
 - Remove fallback to base service
 - Optimize enrichment latency
@@ -231,16 +238,19 @@ pnpm test hybrid-integration.test.ts
 ## Troubleshooting
 
 ### High Enrichment Latency
+
 - Check knowledge graph service health
 - Reduce `MAX_ENRICHMENT_LATENCY` to fail faster
 - Check network latency to knowledge graph
 
 ### Missing Context
+
 - Verify knowledge graph is running
 - Check session graph creation
-- Verify tenant/session IDs are correct
+- Verify organization/session IDs are correct
 
 ### Stream Disruption
+
 - Ensure client handles context packets
 - Check for errors in enrichment
 - Verify timeout configuration

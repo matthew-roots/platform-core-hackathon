@@ -7,18 +7,19 @@ This guide provides a complete implementation plan for refactoring the intellige
 ### Architecture Translation
 
 The refactored service will transform:
+
 - **From**: Monolithic 2000+ line conversation-graph.ts with complex state management
 - **To**: Hierarchical multi-agent system with supervisor pattern, specialized agents, and distributed state management
 
 ### Component Mapping
 
-| Current Component | New LangGraph Component | Purpose |
-|------------------|------------------------|---------|
-| conversation-graph.ts | SupervisorGraph + AgentGraphs | Orchestration and agent coordination |
-| enhanced-streaming-node.ts | StreamingManager + SSEAdapter | Real-time streaming with backpressure |
-| streaming-workflow-generator.ts | WorkflowAgent | Progressive workflow generation |
-| redis-checkpointer.ts | HybridCheckpointer | PostgreSQL + Redis state management |
-| intent-parser.ts | IntentAgent | Intent extraction and analysis |
+| Current Component               | New LangGraph Component       | Purpose                               |
+| ------------------------------- | ----------------------------- | ------------------------------------- |
+| conversation-graph.ts           | SupervisorGraph + AgentGraphs | Orchestration and agent coordination  |
+| enhanced-streaming-node.ts      | StreamingManager + SSEAdapter | Real-time streaming with backpressure |
+| streaming-workflow-generator.ts | WorkflowAgent                 | Progressive workflow generation       |
+| redis-checkpointer.ts           | HybridCheckpointer            | PostgreSQL + Redis state management   |
+| intent-parser.ts                | IntentAgent                   | Intent extraction and analysis        |
 
 ## Detailed Code Implementation
 
@@ -26,7 +27,11 @@ The refactored service will transform:
 
 ```typescript
 // services/intelligence/backend/core/state/conversation-state.ts
-import { Annotation, StateGraph, MessagesAnnotation } from "@langchain/langgraph";
+import {
+  Annotation,
+  StateGraph,
+  MessagesAnnotation,
+} from "@langchain/langgraph";
 import { BaseMessage, HumanMessage, AIMessage } from "@langchain/core/messages";
 import { z } from "zod";
 
@@ -43,7 +48,7 @@ const WorkflowDraftSchema = z.object({
 const ConversationMetadataSchema = z.object({
   sessionId: z.string(),
   userId: z.string(),
-  tenantId: z.string(),
+  organizationId: z.string(),
   requestId: z.string(),
   startTime: z.number(),
   lastUpdateTime: z.number(),
@@ -53,22 +58,22 @@ const ConversationMetadataSchema = z.object({
 export const ConversationStateAnnotation = Annotation.Root({
   // Messages with built-in reducer for appending
   messages: MessagesAnnotation,
-  
+
   // Core workflow state
   currentStep: Annotation<string>({
     reducer: (curr, next) => next || curr,
     default: () => "initialization",
   }),
-  
+
   intent: Annotation<string | undefined>({
     reducer: (curr, next) => next || curr,
   }),
-  
+
   confidence: Annotation<number>({
     reducer: (curr, next) => Math.max(curr || 0, next || 0),
     default: () => 0,
   }),
-  
+
   // Workflow management with version tracking
   workflowDrafts: Annotation<Array<z.infer<typeof WorkflowDraftSchema>>>({
     reducer: (curr = [], next) => {
@@ -76,7 +81,9 @@ export const ConversationStateAnnotation = Annotation.Root({
       // Merge new drafts while preserving order
       const merged = [...curr];
       for (const draft of next) {
-        const existingIndex = merged.findIndex(d => d.version === draft.version);
+        const existingIndex = merged.findIndex(
+          (d) => d.version === draft.version,
+        );
         if (existingIndex >= 0) {
           merged[existingIndex] = draft;
         } else {
@@ -87,23 +94,23 @@ export const ConversationStateAnnotation = Annotation.Root({
     },
     default: () => [],
   }),
-  
+
   currentWorkflowVersion: Annotation<number>({
     reducer: (curr, next) => next ?? curr,
     default: () => 0,
   }),
-  
+
   // Entity extraction and requirements
   entities: Annotation<Record<string, any>>({
     reducer: (curr = {}, next) => ({ ...curr, ...next }),
     default: () => ({}),
   }),
-  
+
   requirements: Annotation<Record<string, any>>({
     reducer: (curr = {}, next) => ({ ...curr, ...next }),
     default: () => ({}),
   }),
-  
+
   // Progress tracking
   progress: Annotation<{
     completionPercentage: number;
@@ -117,40 +124,40 @@ export const ConversationStateAnnotation = Annotation.Root({
       remainingTasks: 0,
     }),
   }),
-  
+
   // Metadata
   metadata: Annotation<z.infer<typeof ConversationMetadataSchema>>({
     reducer: (curr, next) => ({ ...curr, ...next }),
   }),
-  
+
   // Error handling
   errorCount: Annotation<number>({
     reducer: (curr, next) => (curr || 0) + (next || 0),
     default: () => 0,
   }),
-  
+
   retryCount: Annotation<number>({
     reducer: (curr, next) => (curr || 0) + (next || 0),
     default: () => 0,
   }),
-  
+
   // Control flags
   readyToDeploy: Annotation<boolean>({
     reducer: (curr, next) => next ?? curr,
     default: () => false,
   }),
-  
+
   streaming: Annotation<boolean>({
     reducer: (curr, next) => next ?? curr,
     default: () => false,
   }),
-  
+
   // Agent coordination
   activeAgents: Annotation<string[]>({
     reducer: (curr = [], next) => Array.from(new Set([...curr, ...next])),
     default: () => [],
   }),
-  
+
   agentResults: Annotation<Record<string, any>>({
     reducer: (curr = {}, next) => ({ ...curr, ...next }),
     default: () => ({}),
@@ -168,7 +175,10 @@ import { StateGraph, END, START } from "@langchain/langgraph";
 import { ChatOpenAI } from "@langchain/openai";
 import { HumanMessage, SystemMessage } from "@langchain/core/messages";
 import { RunnableConfig } from "@langchain/core/runnables";
-import { ConversationStateAnnotation, ConversationState } from "../state/conversation-state";
+import {
+  ConversationStateAnnotation,
+  ConversationState,
+} from "../state/conversation-state";
 import { tool } from "@langchain/core/tools";
 import { z } from "zod";
 import log from "encore.dev/log";
@@ -182,16 +192,22 @@ const routeToAgentTool = tool(
     name: "route_to_agent",
     description: "Route a task to a specialized agent",
     schema: z.object({
-      agentName: z.enum(["intent", "workflow", "refinement", "validation", "deployment"]),
+      agentName: z.enum([
+        "intent",
+        "workflow",
+        "refinement",
+        "validation",
+        "deployment",
+      ]),
       task: z.string(),
     }),
-  }
+  },
 );
 
 // Supervisor decision node
 async function supervisorDecision(
   state: ConversationState,
-  config?: RunnableConfig
+  config?: RunnableConfig,
 ): Promise<Partial<ConversationState>> {
   const llm = new ChatOpenAI({
     model: "gpt-4-turbo",
@@ -199,7 +215,8 @@ async function supervisorDecision(
     streaming: false,
   }).bindTools([routeToAgentTool]);
 
-  const systemPrompt = new SystemMessage(`You are a supervisor agent coordinating the workflow generation process.
+  const systemPrompt =
+    new SystemMessage(`You are a supervisor agent coordinating the workflow generation process.
   
   Current state:
   - Step: ${state.currentStep}
@@ -218,24 +235,26 @@ async function supervisorDecision(
   Choose the most appropriate agent and provide a clear task description.`);
 
   const lastMessage = state.messages[state.messages.length - 1];
-  
+
   try {
     const response = await llm.invoke([systemPrompt, lastMessage], config);
-    
+
     // Extract tool calls
     const toolCalls = response.tool_calls || [];
-    const routingDecision = toolCalls.find(tc => tc.name === "route_to_agent");
-    
+    const routingDecision = toolCalls.find(
+      (tc) => tc.name === "route_to_agent",
+    );
+
     if (routingDecision) {
       const { agentName, task } = routingDecision.args;
-      
+
       log.info("Supervisor routing decision", {
         sessionId: state.metadata.sessionId,
         fromStep: state.currentStep,
         toAgent: agentName,
         task,
       });
-      
+
       return {
         currentStep: agentName,
         activeAgents: [agentName],
@@ -245,7 +264,7 @@ async function supervisorDecision(
         },
       };
     }
-    
+
     // Default routing based on state
     if (!state.intent) {
       return { currentStep: "intent", activeAgents: ["intent"] };
@@ -261,7 +280,7 @@ async function supervisorDecision(
       sessionId: state.metadata.sessionId,
       error: error instanceof Error ? error.message : String(error),
     });
-    
+
     return {
       errorCount: 1,
       currentStep: "error_recovery",
@@ -272,16 +291,16 @@ async function supervisorDecision(
 // Conditional routing function
 function routeBasedOnDecision(state: ConversationState): string {
   const step = state.currentStep;
-  
+
   // Check for terminal conditions
   if (state.errorCount > 3) {
     return "error_handler";
   }
-  
+
   if (state.readyToDeploy) {
     return "deployment";
   }
-  
+
   // Route to appropriate agent
   switch (step) {
     case "intent":
@@ -330,7 +349,7 @@ export function buildSupervisorGraph() {
 // Agent node implementations (example for intent agent)
 async function intentAgentNode(
   state: ConversationState,
-  config?: RunnableConfig
+  config?: RunnableConfig,
 ): Promise<Partial<ConversationState>> {
   const llm = new ChatOpenAI({
     model: "gpt-4-turbo",
@@ -338,7 +357,8 @@ async function intentAgentNode(
     streaming: state.streaming,
   });
 
-  const systemPrompt = new SystemMessage(`Extract the user's intent and requirements from their message.
+  const systemPrompt =
+    new SystemMessage(`Extract the user's intent and requirements from their message.
   Identify:
   1. Primary intent (create_workflow, refine_workflow, ask_question, etc.)
   2. Key entities (workflow type, data sources, processing steps)
@@ -348,17 +368,17 @@ async function intentAgentNode(
   Be thorough but concise.`);
 
   const lastMessage = state.messages[state.messages.length - 1];
-  
+
   try {
     const response = await llm.invoke([systemPrompt, lastMessage], config);
-    
+
     // Parse response and extract structured data
     const content = response.content.toString();
     const intent = extractIntent(content);
     const entities = extractEntities(content);
     const requirements = extractRequirements(content);
     const confidence = calculateConfidence(content);
-    
+
     return {
       intent,
       entities,
@@ -378,7 +398,7 @@ async function intentAgentNode(
       sessionId: state.metadata.sessionId,
       error: error instanceof Error ? error.message : String(error),
     });
-    
+
     return {
       errorCount: 1,
       currentStep: "error_recovery",
@@ -389,7 +409,12 @@ async function intentAgentNode(
 // Helper functions for intent extraction
 function extractIntent(content: string): string {
   // Implementation for intent extraction
-  const intents = ["create_workflow", "refine_workflow", "ask_question", "deploy_workflow"];
+  const intents = [
+    "create_workflow",
+    "refine_workflow",
+    "ask_question",
+    "deploy_workflow",
+  ];
   // ... extraction logic
   return "create_workflow";
 }
@@ -446,16 +471,16 @@ export class StreamingManager extends EventEmitter {
       this.redisClient = createClient({
         url: process.env.REDIS_URL || "redis://localhost:6379",
       });
-      
+
       await this.redisClient.connect();
-      
+
       // Subscribe to session channel for distributed streaming
       await this.redisClient.subscribe(
         `stream:${this.sessionId}`,
         (message) => {
           const chunk = JSON.parse(message) as StreamChunk;
           this.handleIncomingChunk(chunk);
-        }
+        },
       );
     } catch (error) {
       log.warn("Redis connection failed, using in-memory streaming", {
@@ -477,24 +502,29 @@ export class StreamingManager extends EventEmitter {
     this.emit("chunk", chunk);
 
     // Resume if we were paused and queue is manageable
-    if (this.paused && this.chunkQueue.length < this.backpressureThreshold / 2) {
+    if (
+      this.paused &&
+      this.chunkQueue.length < this.backpressureThreshold / 2
+    ) {
       this.paused = false;
       this.emit("resume");
     }
   }
 
-  public async* streamToSSE(): AsyncIterableIterator<string> {
+  public async *streamToSSE(): AsyncIterableIterator<string> {
     const encoder = new TextEncoder();
-    
+
     try {
       // Send initial connection event
-      yield `event: connected\ndata: ${JSON.stringify({ sessionId: this.sessionId })}\n\n`;
+      yield `event: connected\ndata: ${JSON.stringify({
+        sessionId: this.sessionId,
+      })}\n\n`;
 
       // Stream chunks as they arrive
       while (true) {
         if (this.chunkQueue.length > 0) {
           const chunk = this.chunkQueue.shift()!;
-          
+
           // Format as SSE
           const event = this.formatSSEEvent(chunk);
           yield event;
@@ -505,7 +535,7 @@ export class StreamingManager extends EventEmitter {
           }
         } else {
           // Wait for new chunks
-          await new Promise(resolve => {
+          await new Promise((resolve) => {
             this.once("chunk", resolve);
           });
         }
@@ -524,7 +554,7 @@ export class StreamingManager extends EventEmitter {
       timestamp: chunk.timestamp,
       sequence: chunk.sequence,
     });
-    
+
     return `event: ${event}\nid: ${chunk.id}\ndata: ${data}\n\n`;
   }
 
@@ -541,7 +571,7 @@ export class StreamingManager extends EventEmitter {
     if (this.redisClient) {
       await this.redisClient.publish(
         `stream:${this.sessionId}`,
-        JSON.stringify(chunk)
+        JSON.stringify(chunk),
       );
     }
 
@@ -553,7 +583,7 @@ export class StreamingManager extends EventEmitter {
     return new Transform({
       objectMode: true,
       highWaterMark: this.bufferHighWaterMark,
-      
+
       transform: async (chunk: any, encoding, callback) => {
         try {
           // Transform LangGraph updates to stream chunks
@@ -564,7 +594,7 @@ export class StreamingManager extends EventEmitter {
           } else if (chunk.type === "metadata") {
             await this.sendChunk("metadata", chunk.data);
           }
-          
+
           callback(null, chunk);
         } catch (error) {
           callback(error as Error);
@@ -593,11 +623,11 @@ export class SSEAdapter {
     // Set up SSE headers
     yield this.encoder.encode(
       "HTTP/1.1 200 OK\r\n" +
-      "Content-Type: text/event-stream\r\n" +
-      "Cache-Control: no-cache\r\n" +
-      "Connection: keep-alive\r\n" +
-      "X-Accel-Buffering: no\r\n" +
-      "\r\n"
+        "Content-Type: text/event-stream\r\n" +
+        "Cache-Control: no-cache\r\n" +
+        "Connection: keep-alive\r\n" +
+        "X-Accel-Buffering: no\r\n" +
+        "\r\n",
     );
 
     // Stream events
@@ -608,12 +638,12 @@ export class SSEAdapter {
 
   createReadableStream(): ReadableStream<Uint8Array> {
     const generator = this.generateSSEStream();
-    
+
     return new ReadableStream({
       async pull(controller) {
         try {
           const { value, done } = await generator.next();
-          
+
           if (done) {
             controller.close();
           } else {
@@ -623,7 +653,7 @@ export class SSEAdapter {
           controller.error(error);
         }
       },
-      
+
       cancel() {
         // Cleanup on cancellation
         generator.return?.();
@@ -654,7 +684,7 @@ export const validateWorkflowTool = tool(
           "X-API-Key": process.env.PLATFORM_API_KEY!,
         },
         body: JSON.stringify({
-          tenantId: "system",
+          organizationId: "system",
           specification,
         }),
       });
@@ -679,17 +709,17 @@ export const validateWorkflowTool = tool(
     schema: z.object({
       specification: z.record(z.any()),
     }),
-  }
+  },
 );
 
 // Tool for simulating workflow execution
 export const simulateWorkflowTool = tool(
-  async ({ 
-    workflowId, 
+  async ({
+    workflowId,
     sampleData,
-    state 
-  }: { 
-    workflowId: string; 
+    state,
+  }: {
+    workflowId: string;
     sampleData: any;
     state: ConversationState;
   }) => {
@@ -703,12 +733,12 @@ export const simulateWorkflowTool = tool(
         body: JSON.stringify({
           workflowId,
           sampleData,
-          tenantId: state.metadata.tenantId,
+          organizationId: state.metadata.organizationId,
         }),
       });
 
       const result = await response.json();
-      
+
       // Update state with simulation results
       return Command({
         update: {
@@ -738,36 +768,39 @@ export const simulateWorkflowTool = tool(
       sampleData: z.record(z.any()),
       state: z.any().describe("Injected state"),
     }),
-  }
+  },
 );
 
 // Tool for deploying workflows
 export const deployWorkflowTool = tool(
-  async ({ 
+  async ({
     specification,
     metadata,
-    state 
-  }: { 
+    state,
+  }: {
     specification: any;
     metadata: any;
     state: ConversationState;
   }) => {
     try {
       // Create workflow in database
-      const createResponse = await fetch("http://localhost:4000/workflow/create", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "X-API-Key": process.env.PLATFORM_API_KEY!,
+      const createResponse = await fetch(
+        "http://localhost:4000/workflow/create",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "X-API-Key": process.env.PLATFORM_API_KEY!,
+          },
+          body: JSON.stringify({
+            name: specification.name,
+            specification,
+            metadata,
+            organizationId: state.metadata.organizationId,
+            userId: state.metadata.userId,
+          }),
         },
-        body: JSON.stringify({
-          name: specification.name,
-          specification,
-          metadata,
-          tenantId: state.metadata.tenantId,
-          userId: state.metadata.userId,
-        }),
-      });
+      );
 
       const workflow = await createResponse.json();
 
@@ -819,7 +852,7 @@ export const deployWorkflowTool = tool(
       metadata: z.record(z.any()),
       state: z.any().describe("Injected state"),
     }),
-  }
+  },
 );
 
 // Create tool node with all workflow tools
@@ -851,21 +884,21 @@ export class CircuitBreaker {
   private failures = 0;
   private lastFailureTime = 0;
   private state: "closed" | "open" | "half-open" = "closed";
-  
+
   constructor(
     private threshold = 3,
     private timeout = 60000, // 1 minute
-    private resetTimeout = 120000 // 2 minutes
+    private resetTimeout = 120000, // 2 minutes
   ) {}
 
   async execute<T>(
     fn: () => Promise<T>,
-    fallback?: () => Promise<T>
+    fallback?: () => Promise<T>,
   ): Promise<T> {
     // Check circuit state
     if (this.state === "open") {
       const elapsed = Date.now() - this.lastFailureTime;
-      
+
       if (elapsed > this.resetTimeout) {
         this.state = "half-open";
         this.failures = 0;
@@ -879,18 +912,18 @@ export class CircuitBreaker {
 
     try {
       const result = await fn();
-      
+
       // Reset on success
       if (this.state === "half-open") {
         this.state = "closed";
         this.failures = 0;
       }
-      
+
       return result;
     } catch (error) {
       this.failures++;
       this.lastFailureTime = Date.now();
-      
+
       if (this.failures >= this.threshold) {
         this.state = "open";
         log.error("Circuit breaker opened", {
@@ -898,7 +931,7 @@ export class CircuitBreaker {
           threshold: this.threshold,
         });
       }
-      
+
       throw error;
     }
   }
@@ -918,42 +951,42 @@ export class RetryStrategy {
     private maxRetries = 3,
     private baseDelay = 1000,
     private maxDelay = 30000,
-    private factor = 2
+    private factor = 2,
   ) {}
 
   async execute<T>(
     fn: () => Promise<T>,
-    onRetry?: (attempt: number, error: Error) => void
+    onRetry?: (attempt: number, error: Error) => void,
   ): Promise<T> {
     let lastError: Error;
-    
+
     for (let attempt = 0; attempt <= this.maxRetries; attempt++) {
       try {
         return await fn();
       } catch (error) {
         lastError = error as Error;
-        
+
         if (attempt < this.maxRetries) {
           const delay = Math.min(
             this.baseDelay * Math.pow(this.factor, attempt),
-            this.maxDelay
+            this.maxDelay,
           );
-          
+
           if (onRetry) {
             onRetry(attempt + 1, lastError);
           }
-          
+
           log.info("Retrying after delay", {
             attempt: attempt + 1,
             delay,
             error: lastError.message,
           });
-          
-          await new Promise(resolve => setTimeout(resolve, delay));
+
+          await new Promise((resolve) => setTimeout(resolve, delay));
         }
       }
     }
-    
+
     throw lastError!;
   }
 }
@@ -961,7 +994,7 @@ export class RetryStrategy {
 // Error recovery node for the graph
 export async function errorHandlerNode(
   state: ConversationState,
-  config?: RunnableConfig
+  config?: RunnableConfig,
 ): Promise<Partial<ConversationState>> {
   const errorContext: ErrorContext = {
     error: new Error("Processing error"),
@@ -1006,7 +1039,7 @@ export async function errorHandlerNode(
         ...state.messages,
         new SystemMessage(
           "I encountered multiple errors and need human assistance. " +
-          "Please try rephrasing your request or contact support."
+            "Please try rephrasing your request or contact support.",
         ),
       ],
     };
@@ -1016,18 +1049,18 @@ export async function errorHandlerNode(
 function determinePreviousStep(state: ConversationState): string {
   const steps = ["intent", "workflow", "refinement", "validation"];
   const currentIndex = steps.indexOf(state.currentStep);
-  
+
   if (currentIndex > 0) {
     return steps[currentIndex - 1];
   }
-  
+
   return "intent";
 }
 
 // Fallback generation for simple workflows
 export async function fallbackGenerationNode(
   state: ConversationState,
-  config?: RunnableConfig
+  config?: RunnableConfig,
 ): Promise<Partial<ConversationState>> {
   // Generate a simplified workflow template
   const template = {
@@ -1080,7 +1113,7 @@ export async function fallbackGenerationNode(
       ...state.messages,
       new AIMessage(
         "I've generated a simplified workflow template. " +
-        "You can refine it by providing more specific requirements."
+          "You can refine it by providing more specific requirements.",
       ),
     ],
   };
@@ -1099,7 +1132,7 @@ export async function fallbackGenerationNode(
 ```typescript
 // Migration utility example
 export async function migrateExistingState(
-  oldState: any
+  oldState: any,
 ): Promise<ConversationState> {
   return {
     messages: oldState.messages || [],
@@ -1118,7 +1151,7 @@ export async function migrateExistingState(
     metadata: {
       sessionId: oldState.sessionId,
       userId: oldState.userId,
-      tenantId: oldState.tenantId,
+      organizationId: oldState.organizationId,
       requestId: oldState.requestId || crypto.randomUUID(),
       startTime: oldState.startTime || Date.now(),
       lastUpdateTime: Date.now(),
@@ -1173,7 +1206,7 @@ export class AdaptiveStreamBuffer {
       this.paused = true;
       await this.waitForDrain();
     }
-    
+
     this.buffer.push(item);
   }
 
@@ -1182,12 +1215,12 @@ export class AdaptiveStreamBuffer {
       if (this.buffer.length > 0) {
         const item = this.buffer.shift();
         this.updateConsumptionRate();
-        
+
         if (this.paused && this.buffer.length <= this.lowWaterMark) {
           this.paused = false;
           this.emit("drain");
         }
-        
+
         yield item;
       } else {
         await this.waitForData();
@@ -1200,14 +1233,14 @@ export class AdaptiveStreamBuffer {
     const elapsed = now - this.lastConsumptionTime;
     this.consumptionRate = 1000 / elapsed; // items per second
     this.lastConsumptionTime = now;
-    
+
     // Adjust water marks based on consumption rate
     if (this.consumptionRate > 10) {
       this.highWaterMark = Math.min(200, this.highWaterMark + 10);
     } else if (this.consumptionRate < 5) {
       this.highWaterMark = Math.max(50, this.highWaterMark - 10);
     }
-    
+
     this.lowWaterMark = Math.floor(this.highWaterMark * 0.2);
   }
 }
@@ -1220,19 +1253,19 @@ export class AdaptiveStreamBuffer {
 export async function executeAgentsInParallel(
   state: ConversationState,
   agents: string[],
-  config?: RunnableConfig
+  config?: RunnableConfig,
 ): Promise<Partial<ConversationState>> {
   const results = await Promise.allSettled(
-    agents.map(agent => executeAgent(agent, state, config))
+    agents.map((agent) => executeAgent(agent, state, config)),
   );
 
   const successfulResults = results
-    .filter(r => r.status === "fulfilled")
-    .map(r => (r as PromiseFulfilledResult<any>).value);
+    .filter((r) => r.status === "fulfilled")
+    .map((r) => (r as PromiseFulfilledResult<any>).value);
 
   const failedResults = results
-    .filter(r => r.status === "rejected")
-    .map(r => (r as PromiseRejectedResult).reason);
+    .filter((r) => r.status === "rejected")
+    .map((r) => (r as PromiseRejectedResult).reason);
 
   if (failedResults.length > 0) {
     log.error("Some agents failed", {
@@ -1242,10 +1275,7 @@ export async function executeAgentsInParallel(
   }
 
   // Merge results
-  return successfulResults.reduce(
-    (acc, result) => ({ ...acc, ...result }),
-    {}
-  );
+  return successfulResults.reduce((acc, result) => ({ ...acc, ...result }), {});
 }
 ```
 
@@ -1257,10 +1287,10 @@ export class MultiLayerCache {
   private l1Cache = new Map<string, any>(); // In-memory
   private l1MaxSize = 100;
   private l1TTL = 60000; // 1 minute
-  
+
   constructor(
     private redisClient: any,
-    private l2TTL = 3600 // 1 hour
+    private l2TTL = 3600, // 1 hour
   ) {}
 
   async get(key: string): Promise<any> {
@@ -1288,13 +1318,9 @@ export class MultiLayerCache {
   async set(key: string, value: any): Promise<void> {
     // Set in both layers
     this.setL1(key, value);
-    
+
     try {
-      await this.redisClient.setex(
-        key,
-        this.l2TTL,
-        JSON.stringify(value)
-      );
+      await this.redisClient.setex(key, this.l2TTL, JSON.stringify(value));
     } catch (error) {
       log.warn("L2 cache set error", { key, error });
     }
@@ -1306,7 +1332,7 @@ export class MultiLayerCache {
       const firstKey = this.l1Cache.keys().next().value;
       this.l1Cache.delete(firstKey);
     }
-    
+
     this.l1Cache.set(key, {
       value,
       timestamp: Date.now(),
@@ -1347,7 +1373,7 @@ describe("Supervisor Agent", () => {
       metadata: {
         sessionId: "test-session",
         userId: "test-user",
-        tenantId: "test-tenant",
+        organizationId: "test-organization",
         requestId: "test-request",
         startTime: Date.now(),
         lastUpdateTime: Date.now(),
@@ -1363,7 +1389,7 @@ describe("Supervisor Agent", () => {
 
   it("should route to intent agent when intent is unknown", async () => {
     const result = await supervisorDecision(mockState);
-    
+
     expect(result.currentStep).toBe("intent");
     expect(result.activeAgents).toContain("intent");
   });
@@ -1371,9 +1397,9 @@ describe("Supervisor Agent", () => {
   it("should route to workflow agent when intent is known but no drafts exist", async () => {
     mockState.intent = "create_workflow";
     mockState.confidence = 0.9;
-    
+
     const result = await supervisorDecision(mockState);
-    
+
     expect(result.currentStep).toBe("workflow");
     expect(result.activeAgents).toContain("workflow");
   });
@@ -1388,9 +1414,9 @@ describe("Supervisor Agent", () => {
         specification: {},
       },
     ];
-    
+
     const result = await supervisorDecision(mockState);
-    
+
     expect(result.currentStep).toBe("refinement");
     expect(result.activeAgents).toContain("refinement");
   });
@@ -1421,11 +1447,15 @@ describe("Workflow Generation Integration", () => {
     };
 
     const input = {
-      messages: [new HumanMessage("Create a workflow that processes CSV files and stores them in a database")],
+      messages: [
+        new HumanMessage(
+          "Create a workflow that processes CSV files and stores them in a database",
+        ),
+      ],
       metadata: {
         sessionId: "test-session",
         userId: "test-user",
-        tenantId: "test-tenant",
+        organizationId: "test-organization",
         requestId: "test-request",
         startTime: Date.now(),
         lastUpdateTime: Date.now(),
@@ -1435,7 +1465,9 @@ describe("Workflow Generation Integration", () => {
     const result = await graph.invoke(input, config);
 
     expect(result.workflowDrafts).toHaveLength(1);
-    expect(result.workflowDrafts[0].specification).toHaveProperty("specVersion");
+    expect(result.workflowDrafts[0].specification).toHaveProperty(
+      "specVersion",
+    );
     expect(result.workflowDrafts[0].specification).toHaveProperty("states");
     expect(result.intent).toBe("create_workflow");
     expect(result.confidence).toBeGreaterThan(0.7);
@@ -1452,7 +1484,7 @@ describe("Workflow Generation Integration", () => {
       metadata: {
         sessionId: "test-session",
         userId: "test-user",
-        tenantId: "test-tenant",
+        organizationId: "test-organization",
         requestId: "test-request-1",
         startTime: Date.now(),
         lastUpdateTime: Date.now(),
@@ -1471,9 +1503,11 @@ describe("Workflow Generation Integration", () => {
     };
 
     const result2 = await graph.invoke(input2, config);
-    
+
     expect(result2.workflowDrafts).toHaveLength(2);
-    expect(result2.workflowDrafts[1].refinementNotes).toContain("error handling");
+    expect(result2.workflowDrafts[1].refinementNotes).toContain(
+      "error handling",
+    );
     expect(result2.currentWorkflowVersion).toBe(2);
   });
 });
@@ -1486,9 +1520,9 @@ describe("Workflow Generation Integration", () => {
 export class StreamingTestHarness {
   private chunks: any[] = [];
   private errors: Error[] = [];
-  
+
   async collectStream(
-    stream: AsyncIterableIterator<any>
+    stream: AsyncIterableIterator<any>,
   ): Promise<{ chunks: any[]; errors: Error[] }> {
     try {
       for await (const chunk of stream) {
@@ -1497,7 +1531,7 @@ export class StreamingTestHarness {
     } catch (error) {
       this.errors.push(error as Error);
     }
-    
+
     return {
       chunks: this.chunks,
       errors: this.errors,
@@ -1506,7 +1540,7 @@ export class StreamingTestHarness {
 
   assertStreamingOrder() {
     let lastSequence = -1;
-    
+
     for (const chunk of this.chunks) {
       expect(chunk.sequence).toBeGreaterThan(lastSequence);
       lastSequence = chunk.sequence;
@@ -1515,18 +1549,18 @@ export class StreamingTestHarness {
 
   assertBackpressure(threshold: number) {
     const delays = [];
-    
+
     for (let i = 1; i < this.chunks.length; i++) {
       const delay = this.chunks[i].timestamp - this.chunks[i - 1].timestamp;
       delays.push(delay);
     }
-    
+
     const maxDelay = Math.max(...delays);
     expect(maxDelay).toBeLessThan(threshold);
   }
 
   getChunksByType(type: string) {
-    return this.chunks.filter(c => c.type === type);
+    return this.chunks.filter((c) => c.type === type);
   }
 }
 
@@ -1535,19 +1569,17 @@ describe("Streaming Manager", () => {
   it("should handle backpressure correctly", async () => {
     const manager = new StreamingManager("test-session");
     const harness = new StreamingTestHarness();
-    
+
     // Generate many chunks quickly
     const generator = async function* () {
       for (let i = 0; i < 1000; i++) {
         yield { type: "text", data: `Chunk ${i}` };
       }
     };
-    
+
     const stream = manager.createTransformStream();
-    const result = await harness.collectStream(
-      stream.transform(generator())
-    );
-    
+    const result = await harness.collectStream(stream.transform(generator()));
+
     harness.assertStreamingOrder();
     harness.assertBackpressure(100); // Max 100ms delay
     expect(result.errors).toHaveLength(0);
@@ -1593,7 +1625,7 @@ export function traceNode(nodeName: string) {
   return function (
     target: any,
     propertyKey: string,
-    descriptor: PropertyDescriptor
+    descriptor: PropertyDescriptor,
   ) {
     const originalMethod = descriptor.value;
 
@@ -1603,14 +1635,14 @@ export function traceNode(nodeName: string) {
           "node.name": nodeName,
           "session.id": args[0]?.metadata?.sessionId,
           "user.id": args[0]?.metadata?.userId,
-          "tenant.id": args[0]?.metadata?.tenantId,
+          "organization.id": args[0]?.metadata?.organizationId,
         },
       });
 
       try {
         const result = await context.with(
           trace.setSpan(context.active(), span),
-          () => originalMethod.apply(this, args)
+          () => originalMethod.apply(this, args),
         );
 
         span.setStatus({ code: SpanStatusCode.OK });
@@ -1661,7 +1693,7 @@ export class DebugLogger {
   logStateTransition(
     fromState: string,
     toState: string,
-    metadata?: Record<string, any>
+    metadata?: Record<string, any>,
   ) {
     log.debug("State transition", {
       ...this.context,
@@ -1678,7 +1710,7 @@ export class DebugLogger {
     agentName: string,
     input: any,
     output: any,
-    duration: number
+    duration: number,
   ) {
     log.debug("Agent invocation", {
       ...this.context,
@@ -1707,7 +1739,7 @@ export class DebugLogger {
     operation: "save" | "load" | "list",
     threadId: string,
     duration: number,
-    success: boolean
+    success: boolean,
   ) {
     log.debug("Checkpoint operation", {
       ...this.context,
@@ -1722,8 +1754,9 @@ export class DebugLogger {
 }
 
 // Usage
-const logger = new DebugLogger("supervisor-agent")
-  .withContext({ sessionId: "test-session" });
+const logger = new DebugLogger("supervisor-agent").withContext({
+  sessionId: "test-session",
+});
 
 logger.logStateTransition("intent", "workflow", {
   confidence: 0.95,
@@ -1739,7 +1772,7 @@ import { register, Counter, Histogram, Gauge } from "prom-client";
 
 export class PerformanceMetrics {
   private static instance: PerformanceMetrics;
-  
+
   // Counters
   private nodeExecutions = new Counter({
     name: "intelligence_node_executions_total",
@@ -1795,7 +1828,11 @@ export class PerformanceMetrics {
     return this.instance;
   }
 
-  recordNodeExecution(nodeName: string, status: "success" | "error", duration: number) {
+  recordNodeExecution(
+    nodeName: string,
+    status: "success" | "error",
+    duration: number,
+  ) {
     this.nodeExecutions.inc({ node_name: nodeName, status });
     this.nodeLatency.observe({ node_name: nodeName }, duration / 1000);
   }
@@ -1911,10 +1948,10 @@ export interface ProductionConfig {
 
 export function getProductionConfig(): ProductionConfig {
   const env = process.env.NODE_ENV || "development";
-  
+
   return {
     llm: {
-      provider: process.env.LLM_PROVIDER as any || "azure",
+      provider: (process.env.LLM_PROVIDER as any) || "azure",
       model: process.env.LLM_MODEL || "gpt-4-turbo",
       temperature: parseFloat(process.env.LLM_TEMPERATURE || "0.3"),
       maxTokens: parseInt(process.env.LLM_MAX_TOKENS || "4000"),
@@ -1960,8 +1997,8 @@ export function getProductionConfig(): ProductionConfig {
         path: process.env.METRICS_PATH || "/metrics",
       },
       logging: {
-        level: process.env.LOG_LEVEL as any || "info",
-        format: process.env.LOG_FORMAT as any || "json",
+        level: (process.env.LOG_LEVEL as any) || "info",
+        format: (process.env.LOG_FORMAT as any) || "json",
       },
     },
     resilience: {
@@ -2005,32 +2042,32 @@ spec:
         app: intelligence-service
     spec:
       containers:
-      - name: intelligence-service
-        image: intelligence-service:latest
-        resources:
-          requests:
-            memory: "2Gi"
-            cpu: "1000m"
-          limits:
-            memory: "4Gi"
-            cpu: "2000m"
-        env:
-        - name: NODE_OPTIONS
-          value: "--max-old-space-size=3072"
-        - name: UV_THREADPOOL_SIZE
-          value: "16"
-        livenessProbe:
-          httpGet:
-            path: /health
-            port: 8080
-          initialDelaySeconds: 30
-          periodSeconds: 10
-        readinessProbe:
-          httpGet:
-            path: /ready
-            port: 8080
-          initialDelaySeconds: 10
-          periodSeconds: 5
+        - name: intelligence-service
+          image: intelligence-service:latest
+          resources:
+            requests:
+              memory: "2Gi"
+              cpu: "1000m"
+            limits:
+              memory: "4Gi"
+              cpu: "2000m"
+          env:
+            - name: NODE_OPTIONS
+              value: "--max-old-space-size=3072"
+            - name: UV_THREADPOOL_SIZE
+              value: "16"
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8080
+            initialDelaySeconds: 30
+            periodSeconds: 10
+          readinessProbe:
+            httpGet:
+              path: /ready
+              port: 8080
+            initialDelaySeconds: 10
+            periodSeconds: 5
 ---
 apiVersion: autoscaling/v2
 kind: HorizontalPodAutoscaler
@@ -2044,25 +2081,25 @@ spec:
   minReplicas: 2
   maxReplicas: 10
   metrics:
-  - type: Resource
-    resource:
-      name: cpu
-      target:
-        type: Utilization
-        averageUtilization: 70
-  - type: Resource
-    resource:
-      name: memory
-      target:
-        type: Utilization
-        averageUtilization: 80
-  - type: Pods
-    pods:
-      metric:
-        name: intelligence_active_streams
-      target:
-        type: AverageValue
-        averageValue: "50"
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: 70
+    - type: Resource
+      resource:
+        name: memory
+        target:
+          type: Utilization
+          averageUtilization: 80
+    - type: Pods
+      pods:
+        metric:
+          name: intelligence_active_streams
+        target:
+          type: AverageValue
+          averageValue: "50"
 ```
 
 ### 3. Rollback Procedures
@@ -2132,18 +2169,18 @@ async function drainActiveStreams() {
   // Wait for active streams to complete or timeout
   const timeout = 30000; // 30 seconds
   const start = Date.now();
-  
+
   while (Date.now() - start < timeout) {
     const activeStreams = await getActiveStreamCount();
     if (activeStreams === 0) break;
-    await new Promise(resolve => setTimeout(resolve, 1000));
+    await new Promise((resolve) => setTimeout(resolve, 1000));
   }
 }
 
 async function checkpointActiveSessions() {
   // Save all active session states
   const sessions = await getActiveSessions();
-  
+
   for (const session of sessions) {
     await saveCheckpoint(session.id, session.state);
   }
@@ -2157,7 +2194,7 @@ async function switchVersion(version: string) {
 async function validateRollback() {
   // Run health checks on rolled back version
   const healthCheck = await fetch("http://localhost:8080/health");
-  
+
   if (!healthCheck.ok) {
     throw new Error("Health check failed after rollback");
   }

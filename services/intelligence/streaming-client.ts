@@ -121,7 +121,7 @@ class EncoreStreamingClient {
         if (error.message.includes('401')) {
           reject(new Error('Authentication failed. Check API key.'));
         } else if (error.message.includes('403')) {
-          reject(new Error('Access denied. Check tenant permissions.'));
+          reject(new Error('Access denied. Check organization permissions.'));
         } else if (error.message.includes('404')) {
           reject(new Error('Endpoint not found. Verify the streaming endpoint path.'));
         } else if (error.message.includes('400')) {
@@ -210,7 +210,7 @@ async function main() {
 
   const request: ProcessRequestDto = {
     session_id: `ts-session-${Date.now()}`,
-    tenant_id: '00000000-c7aa-44d4-be0c-7481f8bebb74',
+    organization_id: '00000000-c7aa-44d4-be0c-7481f8bebb74',
     user_id: '00000000-0000-4000-8000-000000000000',
     message: 'Can you help me create a data processing workflow with error handling?',
     conversation_step: 'initial',

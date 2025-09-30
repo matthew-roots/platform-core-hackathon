@@ -56,7 +56,7 @@ export const analyzeIntent = api(
 
       log.info("Analyzing intent", {
         userId: authContext.userId,
-        tenantId: authContext.tenantId,
+        organizationId: authContext.organizationId,
         messageLength: message.length,
         analysisType: request.analysis_type,
         hasContext: !!request.context,
@@ -156,7 +156,7 @@ export const analyzeText = api(
 
       log.info("Analyzing text", {
         userId: authContext.userId,
-        tenantId: authContext.tenantId,
+        organizationId: authContext.organizationId,
         textLength: text.length,
         analysisTypes: request.analysis_types,
         hasContext: !!request.context,
@@ -268,7 +268,7 @@ export const extractStructuredData = api(
 
       log.info("Extracting structured data", {
         userId: authContext.userId,
-        tenantId: authContext.tenantId,
+        organizationId: authContext.organizationId,
         textLength: text.length,
         extractionType: request.extraction_type,
         hasSchema: !!request.schema,

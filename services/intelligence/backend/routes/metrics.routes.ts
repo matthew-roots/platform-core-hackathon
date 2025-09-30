@@ -36,7 +36,7 @@ export const getMetrics = api(
 
       log.info("Getting system metrics", {
         userId: authContext.userId,
-        tenantId: authContext.tenantId,
+        organizationId: authContext.organizationId,
       });
 
       // Get session metrics
@@ -265,7 +265,7 @@ export const getUsageAnalytics = api(
 
       log.info("Getting usage analytics", {
         userId: authContext.userId,
-        tenantId: authContext.tenantId,
+        organizationId: authContext.organizationId,
         timeRange,
         groupBy,
       });
@@ -369,7 +369,7 @@ export const resetMetrics = api(
 
       log.warn("Resetting metrics", {
         userId: authContext.userId,
-        tenantId: authContext.tenantId,
+        organizationId: authContext.organizationId,
       });
 
       // Reset metrics

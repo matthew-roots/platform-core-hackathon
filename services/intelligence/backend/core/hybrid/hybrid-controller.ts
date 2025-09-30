@@ -16,12 +16,12 @@ import type { EnhancedState } from "../state/enhanced-state";
 // Mock knowledge graph client until the actual service is available
 const knowledgeGraph = {
   listGraphs: async (params: any) => ({ data: [] }),
-  createGraph: async (params: any) => ({ 
-    data: { 
-      id: `graph-${Date.now()}`, 
+  createGraph: async (params: any) => ({
+    data: {
+      id: `graph-${Date.now()}`,
       sessionId: params.sessionId,
       graph: { nodes: {}, edges: [] }
-    } 
+    }
   }),
   searchEntities: async (params: any) => ({ data: [] }),
   detectPatterns: async (params: any) => ({ data: [] }),
@@ -47,7 +47,7 @@ interface GraphResponseDto {
 export interface EnrichedMessage {
   text: string;
   sessionId: string;
-  tenantId: string;
+  organizationId: string;
   userId: string;
   // Knowledge graph enrichment
   entities: Map<string, any>;
@@ -83,7 +83,7 @@ export interface ConversationTurn {
 export class HybridController {
   private graphCache: Map<string, GraphResponseDto> = new Map();
   private embeddingCache: Map<string, number[]> = new Map();
-  
+
   /**
    * Enrich message with knowledge graph context
    * This runs in parallel with existing processing to minimize latency
@@ -91,27 +91,27 @@ export class HybridController {
   async enrichMessage(
     message: string,
     sessionId: string,
-    tenantId: string,
+    organizationId: string,
     userId: string
   ): Promise<EnrichedMessage> {
     const startTime = performance.now();
-    
+
     try {
       // Get or create session graph
-      const graph = await this.getOrCreateSessionGraph(sessionId, tenantId);
-      
+      const graph = await this.getOrCreateSessionGraph(sessionId, organizationId);
+
       // Parallel enrichment operations
       const [entities, history, patterns, semanticContext] = await Promise.all([
-        this.extractEntitiesFromMessage(message, graph.id, tenantId),
-        this.getConversationHistory(sessionId, graph.id, tenantId),
-        this.findRelevantPatterns(message, graph.id, tenantId),
-        this.getSemanticContext(message, graph.id, tenantId)
+        this.extractEntitiesFromMessage(message, graph.id, organizationId),
+        this.getConversationHistory(sessionId, graph.id, organizationId),
+        this.findRelevantPatterns(message, graph.id, organizationId),
+        this.getSemanticContext(message, graph.id, organizationId)
       ]);
-      
+
       // Determine topic and confidence
       const topic = this.determineTopic(history, entities);
       const confidence = this.calculateConfidence(patterns, semanticContext);
-      
+
       log.info("Message enriched with knowledge graph", {
         sessionId,
         enrichmentTime: performance.now() - startTime,
@@ -120,11 +120,11 @@ export class HybridController {
         patternsMatched: patterns.length,
         confidence
       });
-      
+
       return {
         text: message,
         sessionId,
-        tenantId,
+        organizationId,
         userId,
         entities,
         relationships: semanticContext.relationships || [],
@@ -140,11 +140,11 @@ export class HybridController {
         sessionId,
         error: error instanceof Error ? error.message : String(error)
       });
-      
+
       return {
         text: message,
         sessionId,
-        tenantId,
+        organizationId,
         userId,
         entities: new Map(),
         relationships: [],
@@ -155,7 +155,7 @@ export class HybridController {
       };
     }
   }
-  
+
   /**
    * Persist interaction to knowledge graph for future context
    * This runs async after response generation to not block streaming
@@ -168,39 +168,39 @@ export class HybridController {
     try {
       const graph = await this.getSessionGraph(
         enrichedMessage.sessionId,
-        enrichedMessage.tenantId
+        enrichedMessage.organizationId
       );
-      
+
       if (!graph) {
         log.warn("Session graph not found for persistence", {
           sessionId: enrichedMessage.sessionId
         });
         return;
       }
-      
+
       // Create conversation turn entities
       const userTurn = await this.createConversationTurn(
         graph.id,
-        enrichedMessage.tenantId,
+        enrichedMessage.organizationId,
         enrichedMessage.sessionId,
         "user",
         enrichedMessage.text,
         metadata.userMetadata
       );
-      
+
       const assistantTurn = await this.createConversationTurn(
         graph.id,
-        enrichedMessage.tenantId,
+        enrichedMessage.organizationId,
         enrichedMessage.sessionId,
         "assistant",
         response,
         metadata.assistantMetadata
       );
-      
+
       // Create relationship between turns
       if (userTurn && assistantTurn) {
         await knowledgeGraph.createRelationship({
-          tenantId: enrichedMessage.tenantId,
+          organizationId: enrichedMessage.organizationId,
           graphId: graph.id,
           source: userTurn.id,
           target: assistantTurn.id,
@@ -211,12 +211,12 @@ export class HybridController {
           }
         });
       }
-      
+
       // Store extracted entities and their relationships
       for (const [name, entity] of enrichedMessage.entities) {
-        await this.storeEntity(graph.id, enrichedMessage.tenantId, entity);
+        await this.storeEntity(graph.id, enrichedMessage.organizationId, entity);
       }
-      
+
       log.debug("Interaction persisted to knowledge graph", {
         sessionId: enrichedMessage.sessionId,
         userTurnId: userTurn?.id,
@@ -231,7 +231,7 @@ export class HybridController {
       });
     }
   }
-  
+
   /**
    * Stream-compatible context injection
    * Injects context into the stream without disrupting flow
@@ -262,7 +262,7 @@ export class HybridController {
         agent: "hybrid-controller"
       }
     };
-    
+
     // Then pass through all original stream packets
     let sequence = 1;
     for await (const packet of originalStream) {
@@ -278,99 +278,99 @@ export class HybridController {
       };
     }
   }
-  
+
   // Private helper methods
-  
+
   private async getOrCreateSessionGraph(
     sessionId: string,
-    tenantId: string
+    organizationId: string
   ): Promise<GraphResponseDto> {
     // Check cache first
-    const cacheKey = `${tenantId}:${sessionId}`;
+    const cacheKey = `${organizationId}:${sessionId}`;
     if (this.graphCache.has(cacheKey)) {
       return this.graphCache.get(cacheKey)!;
     }
-    
+
     try {
       // Try to get existing graph
       const graphs = await knowledgeGraph.listGraphs({
-        tenantId,
+        organizationId,
         sessionId
       });
-      
+
       if (graphs.data && graphs.data.length > 0) {
         const graph = graphs.data[0];
         this.graphCache.set(cacheKey, graph);
         return graph;
       }
-      
+
       // Create new graph for session
       const newGraph = await knowledgeGraph.createGraph({
-        tenantId,
+        organizationId,
         sessionId,
         metadata: {
           type: "conversation",
           createdAt: new Date().toISOString()
         }
       });
-      
+
       if (newGraph.data) {
         this.graphCache.set(cacheKey, newGraph.data);
         return newGraph.data;
       }
-      
+
       throw new Error("Failed to create session graph");
     } catch (error) {
       log.error("Failed to get or create session graph", {
         sessionId,
-        tenantId,
+        organizationId,
         error: error instanceof Error ? error.message : String(error)
       });
       throw error;
     }
   }
-  
+
   private async getSessionGraph(
     sessionId: string,
-    tenantId: string
+    organizationId: string
   ): Promise<GraphResponseDto | null> {
-    const cacheKey = `${tenantId}:${sessionId}`;
+    const cacheKey = `${organizationId}:${sessionId}`;
     if (this.graphCache.has(cacheKey)) {
       return this.graphCache.get(cacheKey)!;
     }
-    
+
     try {
       const graphs = await knowledgeGraph.listGraphs({
-        tenantId,
+        organizationId,
         sessionId
       });
-      
+
       if (graphs.data && graphs.data.length > 0) {
         const graph = graphs.data[0];
         this.graphCache.set(cacheKey, graph);
         return graph;
       }
-      
+
       return null;
     } catch (error) {
       log.error("Failed to get session graph", {
         sessionId,
-        tenantId,
+        organizationId,
         error: error instanceof Error ? error.message : String(error)
       });
       return null;
     }
   }
-  
+
   private async extractEntitiesFromMessage(
     message: string,
     graphId: string,
-    tenantId: string
+    organizationId: string
   ): Promise<Map<string, any>> {
     // This would integrate with NER or use the knowledge graph's entity extraction
     // For now, return a simple implementation
     const entities = new Map();
-    
+
     // Extract potential entities (simplified)
     const words = message.split(/\s+/);
     for (const word of words) {
@@ -382,18 +382,18 @@ export class HybridController {
         });
       }
     }
-    
+
     return entities;
   }
-  
+
   private async getConversationHistory(
     sessionId: string,
     graphId: string,
-    tenantId: string
+    organizationId: string
   ): Promise<ConversationTurn[]> {
     try {
       const entities = await knowledgeGraph.searchEntities({
-        tenantId,
+        organizationId,
         graphId,
         query: sessionId,
         filters: [
@@ -405,11 +405,11 @@ export class HybridController {
         ],
         limit: 20
       });
-      
+
       if (!entities.data) {
         return [];
       }
-      
+
       return entities.data.map(entity => ({
         id: entity.id,
         sessionId,
@@ -426,19 +426,19 @@ export class HybridController {
       return [];
     }
   }
-  
+
   private async findRelevantPatterns(
     message: string,
     graphId: string,
-    tenantId: string
+    organizationId: string
   ): Promise<any[]> {
     try {
       const patterns = await knowledgeGraph.detectPatterns({
-        tenantId,
+        organizationId,
         graphId,
         patternType: "behavioral"
       });
-      
+
       return patterns.data || [];
     } catch (error) {
       log.warn("Failed to find patterns", {
@@ -448,15 +448,15 @@ export class HybridController {
       return [];
     }
   }
-  
+
   private async getSemanticContext(
     message: string,
     graphId: string,
-    tenantId: string
+    organizationId: string
   ): Promise<any> {
     try {
       const searchResult = await knowledgeGraph.semanticSearch({
-        tenantId,
+        organizationId,
         graphId,
         query: message,
         options: {
@@ -465,7 +465,7 @@ export class HybridController {
           includeRelationships: true
         }
       });
-      
+
       return searchResult.data || { relationships: [], embeddings: undefined };
     } catch (error) {
       log.warn("Failed to get semantic context", {
@@ -475,7 +475,7 @@ export class HybridController {
       return { relationships: [], embeddings: undefined };
     }
   }
-  
+
   private determineTopic(history: ConversationTurn[], entities: Map<string, any>): string {
     // Simple topic determination based on recent history and entities
     if (history.length > 0) {
@@ -484,36 +484,36 @@ export class HybridController {
         return recentTurn.metadata.intent;
       }
     }
-    
+
     // Check for workflow-related entities
     for (const [_, entity] of entities as Map<string, any>) {
       if (entity.type === "WORKFLOW" || entity.type === "PROCESS") {
         return "workflow_management";
       }
     }
-    
+
     return "general";
   }
-  
+
   private calculateConfidence(patterns: any[], semanticContext: any): number {
     let confidence = 0.5; // Base confidence
-    
+
     // Boost confidence based on pattern matches
     if (patterns.length > 0) {
       confidence += 0.2 * Math.min(patterns.length / 3, 1);
     }
-    
+
     // Boost confidence based on semantic matches
     if (semanticContext.relationships && semanticContext.relationships.length > 0) {
       confidence += 0.3 * Math.min(semanticContext.relationships.length / 5, 1);
     }
-    
+
     return Math.min(confidence, 1.0);
   }
-  
+
   private async createConversationTurn(
     graphId: string,
-    tenantId: string,
+    organizationId: string,
     sessionId: string,
     role: "user" | "assistant",
     content: string,
@@ -521,7 +521,7 @@ export class HybridController {
   ): Promise<any> {
     try {
       const entity = await knowledgeGraph.createEntity({
-        tenantId,
+        organizationId,
         graphId,
         type: "CUSTOM", // Using CUSTOM as CONVERSATION_TURN is not in the defined types
         properties: {
@@ -533,7 +533,7 @@ export class HybridController {
           metadata: metadata || {}
         }
       });
-      
+
       return entity.data;
     } catch (error) {
       log.error("Failed to create conversation turn", {
@@ -544,15 +544,15 @@ export class HybridController {
       return null;
     }
   }
-  
+
   private async storeEntity(
     graphId: string,
-    tenantId: string,
+    organizationId: string,
     entity: any
   ): Promise<void> {
     try {
       await knowledgeGraph.createEntity({
-        tenantId,
+        organizationId,
         graphId,
         type: entity.type || "CUSTOM",
         properties: entity

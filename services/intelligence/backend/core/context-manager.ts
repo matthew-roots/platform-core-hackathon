@@ -18,7 +18,7 @@ export interface ConversationMessage {
 export interface ConversationContext {
   sessionId: string;
   userId: string;
-  tenantId: string;
+  organizationId: string;
   messages: ConversationMessage[];
   entities: Record<string, any>;
   intents: Array<{ intent: string; confidence: number; timestamp: string }>;
@@ -69,19 +69,19 @@ export class ContextManager {
   async getContext(
     sessionId: string,
     userId: string,
-    tenantId: string,
+    organizationId: string,
     domain?: string
   ): Promise<ConversationContext> {
     let context = this.contexts.get(sessionId);
 
     if (!context) {
-      context = this.createNewContext(sessionId, userId, tenantId, domain);
+      context = this.createNewContext(sessionId, userId, organizationId, domain);
       this.contexts.set(sessionId, context);
-      
+
       log.info('Created new conversation context', {
         sessionId,
         userId,
-        tenantId,
+        organizationId,
         domain,
       });
     } else {
@@ -289,7 +289,7 @@ export class ContextManager {
 
     try {
       const startTime = Date.now();
-      
+
       // Separate recent messages (keep last 20) from older ones
       const recentMessages = context.messages.slice(-20);
       const olderMessages = context.messages.slice(0, -20);
@@ -302,7 +302,7 @@ export class ContextManager {
       if (olderMessages.length > 0) {
         // Create summary of older messages
         summary = this.createMessageSummary(olderMessages, context.entities, context.requirements);
-        
+
         // Calculate token reduction
         const oldTokens = TokenCounter.estimateConversationTokens(
           olderMessages.map(m => ({ role: m.role, content: m.content }))
@@ -385,7 +385,7 @@ export class ContextManager {
       .filter(([key, value]) => value && typeof value !== 'object')
       .slice(0, 5)
       .map(([key, value]) => `${key}: ${value}`);
-    
+
     if (keyEntities.length > 0) {
       summaryParts.push(`Key entities: ${keyEntities.join(', ')}`);
     }
@@ -395,7 +395,7 @@ export class ContextManager {
       .filter(([key, value]) => value && typeof value !== 'object')
       .slice(0, 3)
       .map(([key, value]) => `${key}: ${value}`);
-    
+
     if (keyRequirements.length > 0) {
       summaryParts.push(`Requirements: ${keyRequirements.join(', ')}`);
     }
@@ -501,20 +501,20 @@ export class ContextManager {
     const messageCount = context.messages.length;
     const tokenCount = context.tokenUsage.currentSession;
     const lastOptimization = context.tokenUsage.lastOptimization;
-    
+
     // Optimize if too many messages
     if (messageCount > this.maxMessages) return true;
-    
+
     // Optimize if too many tokens
     if (tokenCount > this.maxTokens) return true;
-    
+
     // Optimize if haven't optimized in a while and have significant content
     if (lastOptimization) {
       const timeSinceOptimization = Date.now() - new Date(lastOptimization).getTime();
       const hoursSinceOptimization = timeSinceOptimization / (1000 * 60 * 60);
       if (hoursSinceOptimization > 2 && messageCount > 30) return true;
     }
-    
+
     return false;
   }
 
@@ -524,13 +524,13 @@ export class ContextManager {
   private createNewContext(
     sessionId: string,
     userId: string,
-    tenantId: string,
+    organizationId: string,
     domain?: string
   ): ConversationContext {
     return {
       sessionId,
       userId,
-      tenantId,
+      organizationId,
       messages: [],
       entities: {},
       intents: [],

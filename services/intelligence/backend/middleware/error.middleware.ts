@@ -141,20 +141,6 @@ export function validateSessionId(sessionId: string): string {
   return sessionId;
 }
 
-export function validateTenantId(tenantId: string): string {
-  const tenantIdPattern = /^[a-zA-Z0-9_-]+$/;
-
-  if (!tenantIdPattern.test(tenantId)) {
-    throw APIError.invalidArgument("Invalid tenant ID format");
-  }
-
-  if (tenantId.length < 1 || tenantId.length > 50) {
-    throw APIError.invalidArgument("Tenant ID must be between 1 and 50 characters");
-  }
-
-  return tenantId;
-}
-
 export function validateOrganizationId(organizationId: string): string {
   const organizationIdPattern = /^[a-zA-Z0-9_-]+$/;
 

@@ -4,7 +4,7 @@ import { IntelligenceMessage, WorkflowSpecification } from '../lib/types';
 
 export interface UseIntelligenceStreamOptions {
   apiUrl?: string;
-  tenantId: string;
+  organizationId: string;
   userId: string;
   apiKey: string;
   autoConnect?: boolean;
@@ -57,7 +57,7 @@ export function useIntelligenceStream(options: UseIntelligenceStreamOptions): Us
 
     const clientOptions = {
       ...options,
-      tenantId: options.tenantId,
+      organizationId: options.organizationId,
       userId: options.userId,
       apiKey: options.apiKey
     };
@@ -131,7 +131,7 @@ export function useIntelligenceStream(options: UseIntelligenceStreamOptions): Us
       unsubscribeConnection();
       clientRef.current?.disconnect();
     };
-  }, [options.tenantId, options.userId, options.apiKey]);
+  }, [options.organizationId, options.userId, options.apiKey]);
 
   const connect = useCallback(async () => {
     // WebSocket connection is established when sending a message

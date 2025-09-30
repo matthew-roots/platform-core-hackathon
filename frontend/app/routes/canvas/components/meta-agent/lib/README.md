@@ -44,7 +44,7 @@ const client = new IntelligenceClient(LocalBaseURL, {
 ```typescript
 const response = await client.processRequest({
   session_id: "session-123",
-  tenant_id: "tenant-456",
+  organization_id: "organization-456",
   user_id: "user-789",
   message: "Create a workflow for processing orders",
   conversation_step: "initial_request",
@@ -78,7 +78,7 @@ streamingClient.on("error", (error) => {
 // Start streaming
 await streamingClient.connect({
   session_id: "session-123",
-  tenant_id: "tenant-456",
+  organization_id: "organization-456",
   user_id: "user-789",
   message: "Create a complex workflow with multiple steps",
   conversation_step: "workflow_creation",
@@ -148,7 +148,7 @@ async generateRecommendations(request: RecommendationRequestDto): Promise<Recomm
 async getOptimizationSuggestions(request: { workflow_spec: Record<string, any>; context?: Record<string, any> }): Promise<any>
 
 // Get template recommendations
-async getTemplateRecommendations(request: { requirements: Record<string, any>; tenant_id: string }): Promise<any>
+async getTemplateRecommendations(request: { requirements: Record<string, any>; organization_id: string }): Promise<any>
 ```
 
 #### Synthesis Methods
@@ -177,10 +177,10 @@ async clearSession(sessionId: string): Promise<{ success: boolean }>
 async updateSessionContext(sessionId: string, context: Record<string, any>): Promise<{ success: boolean }>
 
 // List user sessions
-async listUserSessions(userId: string, tenantId: string): Promise<SessionInfoResponseDto[]>
+async listUserSessions(userId: string, organizationId: string): Promise<SessionInfoResponseDto[]>
 
 // Cleanup old sessions
-async cleanupSessions(tenantId: string, maxAge?: number): Promise<{ cleaned: number }>
+async cleanupSessions(organizationId: string, maxAge?: number): Promise<{ cleaned: number }>
 ```
 
 #### Health & Metrics
@@ -254,7 +254,7 @@ isConnectedToStream(): boolean
 ```typescript
 interface ProcessRequestDto {
   session_id: string;
-  tenant_id: string;
+  organization_id: string;
   user_id: string;
   message: string;
   conversation_step: string;

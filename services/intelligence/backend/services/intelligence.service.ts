@@ -104,7 +104,7 @@ export class IntelligenceService implements IIntelligenceService {
 
       log.info('Processing intelligence request', {
         sessionId: request.session_id,
-        tenantId: request.organization_id,
+        organizationId: request.organization_id,
         userId: request.user_id,
         conversationStep: request.conversation_step,
         messageLength: request.message.length,

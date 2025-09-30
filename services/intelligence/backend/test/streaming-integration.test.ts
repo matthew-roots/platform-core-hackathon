@@ -9,10 +9,10 @@ import { ProcessRequestDto } from '../dto';
 // Mock test since we can't easily test HTTP streaming in unit tests
 describe('Intelligence Streaming API Integration', () => {
   const baseUrl = 'http://localhost:4000';
-  
+
   const testRequest: ProcessRequestDto = {
     session_id: 'integration_test_session',
-    tenant_id: 'test_tenant_integration',
+    organization_id: 'test_organization_integration',
     user_id: 'test_user_integration',
     message: 'Create a data processing workflow',
     conversation_step: 'requirements_gathering',
@@ -34,7 +34,7 @@ describe('Intelligence Streaming API Integration', () => {
     // Test the endpoint structure is correct
     expect(testRequest.stream).toBe(true);
     expect(testRequest.session_id).toBeDefined();
-    expect(testRequest.tenant_id).toBeDefined();
+    expect(testRequest.organization_id).toBeDefined();
     expect(testRequest.user_id).toBeDefined();
     expect(testRequest.message).toBeDefined();
     expect(testRequest.conversation_step).toBeDefined();
@@ -75,7 +75,7 @@ describe('Intelligence Streaming API Integration', () => {
         },
         body: JSON.stringify({
           session_id: 'session_123',
-          tenant_id: 'tenant_456',
+          organization_id: 'organization_456',
           user_id: 'user_789',
           message: 'Create a workflow',
           conversation_step: 'requirements_gathering',

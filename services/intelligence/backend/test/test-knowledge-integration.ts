@@ -12,21 +12,21 @@ import log from "encore.dev/log";
 
 async function testKnowledgeLoading() {
   console.log("🧪 Testing Knowledge Loader Service...\n");
-  
+
   // Test loading knowledge
   await knowledgeLoader.loadKnowledge();
-  
+
   // Test getting system integrator guide
   const guide = knowledgeLoader.getSystemIntegratorGuide();
   console.log("✅ SI Guide loaded:", guide ? `${guide.length} characters` : "Not found");
-  
+
   // Test getting workflow patterns
   const patterns = knowledgeLoader.getWorkflowPatterns();
   console.log("✅ Workflow patterns loaded:", patterns.length, "patterns");
   patterns.forEach(p => {
     console.log(`  - ${p.name}: ${p.description}`);
   });
-  
+
   // Test getting best practices
   const practices = knowledgeLoader.getBestPractices();
   console.log("✅ Best practices loaded:", practices.length, "practices");
@@ -34,23 +34,23 @@ async function testKnowledgeLoading() {
   practices.slice(0, 3).forEach(p => {
     console.log(`  - ${p}`);
   });
-  
+
   // Test searching knowledge
   const searchResults = knowledgeLoader.searchKnowledge("Try block");
   console.log("✅ Search results for 'Try block':", searchResults.length, "matches");
-  
+
   // Test getting relevant context
   const context = knowledgeLoader.getRelevantContext("security vault credentials");
   console.log("✅ Relevant context retrieved:", context ? `${context.length} characters` : "None");
-  
+
   console.log("\n✅ Knowledge Loader Service test passed!\n");
 }
 
 async function testIntentAgentWithKnowledge() {
   console.log("🧪 Testing Intent Agent with Knowledge...\n");
-  
+
   const agent = new IntentAgent();
-  
+
   // Create a test state
   const testState: EnhancedState = {
     messages: [
@@ -59,7 +59,7 @@ async function testIntentAgentWithKnowledge() {
     sessionMetadata: {
       sessionId: "test-session",
       userId: "test-user",
-      tenantId: "test-tenant",
+      organizationId: "test-organization",
       startTime: new Date().toISOString(),
       conversationStep: "initial"
     },
@@ -118,38 +118,38 @@ async function testIntentAgentWithKnowledge() {
       agentInvocations: {}
     }
   };
-  
+
   // Process intent
   const result = await agent.processIntent(testState);
-  
+
   console.log("Intent Analysis Results:");
   console.log("  Primary Intent:", result.understanding?.intent);
   console.log("  Confidence:", result.understanding?.confidence);
   console.log("  Entities:", JSON.stringify(result.understanding?.entities, null, 2));
-  
+
   // Check if knowledge was used in response
   const responseMessage = result.messages?.[result.messages.length - 1];
   if (responseMessage) {
     console.log("\nGenerated Response:");
     console.log(responseMessage.content);
-    
-    const hasKnowledgeReference = 
+
+    const hasKnowledgeReference =
       responseMessage.content.toString().includes("SI") ||
       responseMessage.content.toString().includes("best practice") ||
       responseMessage.content.toString().includes("vault") ||
       responseMessage.content.toString().includes("Try block");
-    
+
     console.log("\n✅ Knowledge integration:", hasKnowledgeReference ? "Detected" : "Not detected");
   }
-  
+
   console.log("\n✅ Intent Agent test completed!\n");
 }
 
 async function testWorkflowAgentWithKnowledge() {
   console.log("🧪 Testing Workflow Agent with Knowledge...\n");
-  
+
   const agent = new WorkflowAgent();
-  
+
   // Create a test state with intent already analyzed
   const testState: EnhancedState = {
     messages: [
@@ -158,7 +158,7 @@ async function testWorkflowAgentWithKnowledge() {
     sessionMetadata: {
       sessionId: "test-session",
       userId: "test-user",
-      tenantId: "test-tenant",
+      organizationId: "test-organization",
       startTime: new Date().toISOString(),
       conversationStep: "workflow_generation"
     },
@@ -224,34 +224,34 @@ async function testWorkflowAgentWithKnowledge() {
       agentInvocations: {}
     }
   };
-  
+
   // Process workflow generation
   const result = await agent.processWorkflow(testState);
-  
+
   console.log("Workflow Generation Results:");
   console.log("  Current Version:", result.workflow?.currentVersion);
   console.log("  Drafts Created:", result.workflow?.drafts?.length);
   console.log("  Deployment Ready:", result.workflow?.deploymentReady);
-  
+
   if (result.workflow?.currentSpec) {
     console.log("\nGenerated Workflow Specification:");
     console.log("  Name:", result.workflow.currentSpec.name);
     console.log("  States:", result.workflow.currentSpec.states?.length || 0);
     console.log("  Functions:", result.workflow.currentSpec.functions?.length || 0);
-    
+
     // Check for SI patterns
-    const hasErrorHandling = result.workflow.currentSpec.states?.some((s: any) => 
+    const hasErrorHandling = result.workflow.currentSpec.states?.some((s: any) =>
       s.onErrors || s.type === "try"
     );
-    const hasSubflows = result.workflow.currentSpec.states?.some((s: any) => 
+    const hasSubflows = result.workflow.currentSpec.states?.some((s: any) =>
       s.type === "subflow"
     );
-    
+
     console.log("\n✅ SI Patterns Applied:");
     console.log("  Error Handling:", hasErrorHandling ? "Yes" : "No");
     console.log("  Subflows:", hasSubflows ? "Possible" : "No");
   }
-  
+
   // Check RAG patterns
   if (result.rag?.patterns) {
     console.log("\nPatterns Used:", result.rag.patterns.length);
@@ -259,7 +259,7 @@ async function testWorkflowAgentWithKnowledge() {
       console.log(`  - ${p.name} (${p.applicability} relevance)`);
     });
   }
-  
+
   console.log("\n✅ Workflow Agent test completed!\n");
 }
 
@@ -267,12 +267,12 @@ async function runAllTests() {
   console.log("========================================");
   console.log("🚀 Intelligence Service Knowledge Integration Tests");
   console.log("========================================\n");
-  
+
   try {
     await testKnowledgeLoading();
     await testIntentAgentWithKnowledge();
     await testWorkflowAgentWithKnowledge();
-    
+
     console.log("========================================");
     console.log("✅ All tests completed successfully!");
     console.log("========================================");

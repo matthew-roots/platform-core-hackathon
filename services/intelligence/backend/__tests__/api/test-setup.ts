@@ -9,10 +9,10 @@ import { vi, beforeAll, afterAll } from 'vitest';
 vi.mock('~encore/auth', () => ({
   getAuthData: vi.fn(() => ({
     userID: 'test-user-123',
-    tenantID: 'test-tenant-123',
+    organizationID: 'test-organization-123',
     roles: ['user'],
     permissions: ['read', 'write'],
-    tenantId: 'test-tenant-123',
+    organizationId: 'test-organization-123',
     userId: 'test-user-123'
   }))
 }));

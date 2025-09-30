@@ -24,17 +24,17 @@ vi.mock('../config/llm.config', () => ({
 
 // Import after mocking
 import type { ConversationState } from '../core/conversation-graph';
-import { 
+import {
   getLatestWorkflowDraft,
   detectRefinementIntent,
   generateWorkflowChangelog,
   createInitialState
 } from '../core/conversation-graph';
-import type { 
-  ProcessRequestDto, 
-  ProcessStreamChunkDto, 
+import type {
+  ProcessRequestDto,
+  ProcessStreamChunkDto,
   CurrentWorkflowStateDto,
-  ProcessContextDto 
+  ProcessContextDto
 } from '../dto';
 
 describe('Workflow Iterative Refinement', () => {
@@ -77,7 +77,7 @@ describe('Workflow Iterative Refinement', () => {
     mockState = {
       sessionId: 'test-session',
       userId: 'test-user',
-      tenantId: 'test-tenant',
+      organizationId: 'test-organization',
       messages: [],
       currentStep: 'analyzing_intent',
       confidence: 0.8,
@@ -230,11 +230,11 @@ describe('Workflow Iterative Refinement', () => {
       ];
 
       const result = generateWorkflowChangelog(mockState.workflowDrafts);
-      
+
       // Check version 1
       expect(result).toContain('Version 1 (Draft #1)');
       expect(result).toContain('Create an e-commerce order workflow');
-      
+
       // Check version 2
       expect(result).toContain('Version 2 (Draft #2)');
       expect(result).toContain('Add error handling and retry logic');
@@ -250,7 +250,7 @@ describe('Workflow Iterative Refinement', () => {
       // Set up state with currentWorkflow
       mockState.workflowSpec = mockCurrentWorkflow;
       mockState.currentWorkflowVersion = 1;
-      
+
       // Create a refinement context
       const refinementContext: ProcessContextDto = {
         currentWorkflow: mockCurrentWorkflow,
@@ -261,19 +261,19 @@ describe('Workflow Iterative Refinement', () => {
           isIncremental: true
         }
       };
-      
+
       // Verify workflow is properly stored
       expect(refinementContext.currentWorkflow).toBeDefined();
       expect(refinementContext.currentWorkflow?.id).toBe('test-workflow');
       expect(refinementContext.currentWorkflow?.states).toHaveLength(2);
-      
+
       // Verify refinement context
       expect(refinementContext.refinementContext?.isRefinement).toBe(true);
       expect(refinementContext.refinementContext?.baseWorkflowId).toBe('test-workflow');
       expect(refinementContext.refinementContext?.baseVersion).toBe('1.0.0');
       expect(refinementContext.refinementContext?.isIncremental).toBe(true);
     });
-    
+
     it('should preserve existing workflow when refining', () => {
       // Initial workflow in state
       mockState.workflowSpec = mockCurrentWorkflow;
@@ -283,7 +283,7 @@ describe('Workflow Iterative Refinement', () => {
         triggerMessage: 'Initial creation',
         specification: mockCurrentWorkflow
       }];
-      
+
       // Simulate refinement with new state
       const refinedWorkflow = {
         ...mockCurrentWorkflow,
@@ -301,7 +301,7 @@ describe('Workflow Iterative Refinement', () => {
           }
         ]
       };
-      
+
       // Add refined version to drafts
       mockState.workflowDrafts.push({
         version: 2,
@@ -311,15 +311,15 @@ describe('Workflow Iterative Refinement', () => {
         changes: ['Added ErrorHandler state'],
         refinementNotes: 'Enhanced with error handling'
       });
-      
+
       // Verify workflow evolution
       expect(mockState.workflowDrafts).toHaveLength(2);
-      
+
       const latestDraft = getLatestWorkflowDraft(mockState);
       expect(latestDraft.version).toBe(2);
       expect(latestDraft.draft?.specification.version).toBe('1.1.0');
       expect(latestDraft.draft?.specification.states).toHaveLength(3);
-      
+
       // Verify original states are preserved
       const stateNames = latestDraft.draft?.specification.states.map((s: any) => s.name);
       expect(stateNames).toContain('ValidateInput');
@@ -438,7 +438,7 @@ describe('Workflow Iterative Refinement', () => {
         metadata: {
           name: 'Existing Order Workflow',
           description: 'A workflow for processing orders',
-          tenantId: 'test-tenant',
+          organizationId: 'test-organization',
           ownerId: 'test-user',
           status: 'active',
           createdAt: '2024-01-01T10:00:00Z',
@@ -448,7 +448,7 @@ describe('Workflow Iterative Refinement', () => {
 
       const refinementRequest: ProcessRequestDto = {
         session_id: 'test-session',
-        tenant_id: 'test-tenant',
+        organization_id: 'test-organization',
         user_id: 'test-user',
         message: 'Add error handling to the payment step',
         conversation_step: 'refining_workflow',
@@ -463,8 +463,8 @@ describe('Workflow Iterative Refinement', () => {
 
       const initialState = createInitialState(
         'test-session',
-        'test-user', 
-        'test-tenant',
+        'test-user',
+        'test-organization',
         refinementRequest
       );
 
@@ -492,7 +492,7 @@ describe('Workflow Iterative Refinement', () => {
     it('should create normal state for new workflow creation', () => {
       const newWorkflowRequest: ProcessRequestDto = {
         session_id: 'test-session',
-        tenant_id: 'test-tenant',
+        organization_id: 'test-organization',
         user_id: 'test-user',
         message: 'Create a new order processing workflow',
         conversation_step: 'analyzing_intent',
@@ -502,7 +502,7 @@ describe('Workflow Iterative Refinement', () => {
       const initialState = createInitialState(
         'test-session',
         'test-user',
-        'test-tenant',
+        'test-organization',
         newWorkflowRequest
       );
 
@@ -601,7 +601,7 @@ describe('Workflow Iterative Refinement', () => {
           },
           metadata: {
             name: 'Test Workflow',
-            tenantId: 'test-tenant',
+            organizationId: 'test-organization',
             ownerId: 'test-user',
             status: 'active',
           }

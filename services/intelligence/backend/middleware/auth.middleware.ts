@@ -9,7 +9,7 @@ import log from "encore.dev/log";
 
 export interface AuthContext {
   userId: string;
-  tenantId: string;
+  organizationId: string;
   roles: string[];
   permissions: string[];
 }
@@ -24,26 +24,26 @@ export function requireAuth(): AuthContext {
 
     // Extract user information from auth data
     const userId = authData.userID; // TODO || authData.user_id;
-    const tenantId = authData.tenantId; // TODO || authData.tenant_id;
+    const organizationId = authData.organizationId; // TODO || authData.organization_id;
 
     if (!userId) {
       throw APIError.unauthenticated("Invalid authentication data: missing user ID");
     }
 
-    if (!tenantId) {
-      throw APIError.unauthenticated("Invalid authentication data: missing tenant ID");
+    if (!organizationId) {
+      throw APIError.unauthenticated("Invalid authentication data: missing organization ID");
     }
 
     const context: AuthContext = {
       userId,
-      tenantId,
+      organizationId,
       roles: authData.roles || [], // TODO
       permissions: authData.permissions || [],
     };
 
     log.debug("Authentication successful", {
       userId: context.userId,
-      tenantId: context.tenantId,
+      organizationId: context.organizationId,
       roleCount: context.roles.length,
       permissionCount: context.permissions.length,
     });
@@ -65,7 +65,7 @@ export function requirePermission(permission: string): AuthContext {
   if (!context.permissions.includes(permission) && !context.roles.includes("admin")) {
     log.warn("Permission denied", {
       userId: context.userId,
-      tenantId: context.tenantId,
+      organizationId: context.organizationId,
       requiredPermission: permission,
       userPermissions: context.permissions,
     });
@@ -87,7 +87,7 @@ export function requireRole(role: string): AuthContext {
   if (!context.roles.includes(role) && !context.roles.includes("admin")) {
     log.warn("Role required", {
       userId: context.userId,
-      tenantId: context.tenantId,
+      organizationId: context.organizationId,
       requiredRole: role,
       userRoles: context.roles,
     });
@@ -112,31 +112,31 @@ export function optionalAuth(): AuthContext | null {
   }
 }
 
-export function validateTenantAccess(context: AuthContext, requestedTenantId: string): void {
-  if (context.tenantId !== requestedTenantId && !context.roles.includes("admin")) {
-    log.warn("Tenant access denied", {
+export function validateOrganizationAccess(context: AuthContext, requestedOrganizationId: string): void {
+  if (context.organizationId !== requestedOrganizationId && !context.roles.includes("admin")) {
+    log.warn("Organization access denied", {
       userId: context.userId,
-      userTenantId: context.tenantId,
-      requestedTenantId,
+      userOrganizationId: context.organizationId,
+      requestedOrganizationId,
     });
 
-    throw APIError.permissionDenied("Access denied to requested tenant");
+    throw APIError.permissionDenied("Access denied to requested organization");
   }
 }
 
 export function validateSessionOwnership(
   context: AuthContext,
   sessionUserId: string,
-  sessionTenantId: string
+  sessionOrganizationId: string
 ): void {
-  // Users can only access their own sessions within their tenant
-  if (context.userId !== sessionUserId || context.tenantId !== sessionTenantId) {
+  // Users can only access their own sessions within their organization
+  if (context.userId !== sessionUserId || context.organizationId !== sessionOrganizationId) {
     if (!context.roles.includes("admin")) {
       log.warn("Session access denied", {
         userId: context.userId,
-        tenantId: context.tenantId,
+        organizationId: context.organizationId,
         sessionUserId,
-        sessionTenantId,
+        sessionOrganizationId,
       });
 
       throw APIError.permissionDenied("Access denied to requested session");

@@ -10,7 +10,7 @@ import type { NodeData } from '../../routes/canvas/lib/workflow-transformer';
 
 export interface ChatActorInput {
   sessionId: string;
-  tenantId: string;
+  organizationId: string;
   userId: string;
   apiKey: string;
   onMessage: (message: ChatMessage) => void;
@@ -344,7 +344,7 @@ export const chatStreamingService = fromCallback(({
 
     try {
       // Connect to the enhanced intelligence service WebSocket with tool calling support
-      const wsUrl = `/intelligence/websocket/enhanced-stream?api_key=${input.apiKey}&tenant_id=${input.tenantId}&user_id=${input.userId}&session_id=${input.sessionId}`;
+      const wsUrl = `/intelligence/websocket/enhanced-stream?api_key=${input.apiKey}&organization_id=${input.organizationId}&user_id=${input.userId}&session_id=${input.sessionId}`;
       ws = new WebSocket(wsUrl);
 
       ws.onopen = () => {
@@ -454,7 +454,7 @@ export const chatStreamingService = fromCallback(({
 
       const requestData = {
         session_id: input.sessionId,
-        tenant_id: input.tenantId,
+        organization_id: input.organizationId,
         user_id: input.userId,
         message,
         conversation_step: 'user_input',
@@ -501,7 +501,7 @@ export const messageProcessingService = fromPromise(async ({
     message: string;
     context: any;
     sessionId: string;
-    tenantId: string;
+    organizationId: string;
     userId: string;
   };
 }) => {

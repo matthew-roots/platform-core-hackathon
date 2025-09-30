@@ -43,7 +43,7 @@ export const getSessionInfo = api(
 
       log.info("Getting session info", {
         userId: authContext.userId,
-        tenantId: authContext.tenantId,
+        organizationId: authContext.organizationId,
         sessionId: validatedSessionId,
       });
 
@@ -56,7 +56,7 @@ export const getSessionInfo = api(
       }
 
       // Validate ownership
-      validateSessionOwnership(authContext, session.user_id, session.tenant_id);
+      validateSessionOwnership(authContext, session.user_id, session.organization_id);
 
       const response: SessionInfoResponseDto = {
         session_id: session.session_id,
@@ -131,7 +131,7 @@ export const clearSession = api(
 
       log.info("Clearing session", {
         userId: authContext.userId,
-        tenantId: authContext.tenantId,
+        organizationId: authContext.organizationId,
         sessionId: validatedSessionId,
       });
 
@@ -140,7 +140,7 @@ export const clearSession = api(
 
       if (session) {
         // Validate ownership
-        validateSessionOwnership(authContext, session.user_id, session.tenant_id);
+        validateSessionOwnership(authContext, session.user_id, session.organization_id);
 
         // Delete the session
         await sessionService.deleteSession(validatedSessionId);
@@ -220,7 +220,7 @@ export const updateSessionContext = api(
 
       log.info("Updating session context", {
         userId: authContext.userId,
-        tenantId: authContext.tenantId,
+        organizationId: authContext.organizationId,
         sessionId: validatedSessionId,
         hasContext: !!request.context,
         hasMetadata: !!request.metadata,
@@ -235,7 +235,7 @@ export const updateSessionContext = api(
       }
 
       // Validate ownership
-      validateSessionOwnership(authContext, session.user_id, session.tenant_id);
+      validateSessionOwnership(authContext, session.user_id, session.organization_id);
 
       // Prepare updates
       const updates: any = {};
@@ -334,7 +334,7 @@ export const listUserSessions = api(
 
       log.info("Listing user sessions", {
         userId: authContext.userId,
-        tenantId: authContext.tenantId,
+        organizationId: authContext.organizationId,
         limit,
         statusFilter,
       });
@@ -449,7 +449,7 @@ export const cleanupSessions = api(
 
       log.info("Starting session cleanup", {
         userId: authContext.userId,
-        tenantId: authContext.tenantId,
+        organizationId: authContext.organizationId,
       });
 
       // Cleanup expired sessions

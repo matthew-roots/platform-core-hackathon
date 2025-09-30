@@ -55,7 +55,7 @@ export interface CurrentWorkflowStateDto {
   metadata?: {
     name?: string;
     description?: string;
-    tenantId: string;
+    organizationId: string;
     projectId?: string;
     ownerId: string;
     status?: 'draft' | 'active' | 'inactive' | 'deprecated';

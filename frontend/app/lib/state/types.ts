@@ -140,7 +140,7 @@ export interface GlobalContext {
   globalSettings: GlobalSettings;
   session: {
     userId: string;
-    tenantId: string;
+    organizationId: string;
     workflowId: string | null;
     permissions: string[];
   };

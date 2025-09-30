@@ -48,7 +48,6 @@ The Intelligence Service implements a sophisticated multi-agent system using Lan
   - Manages conversation state and flow
   - Handles streaming response generation
   - Coordinates workflow generation and refinement
-  
 - **`backend/core/state/enhanced-state.ts`**: Comprehensive state management
   - Uses LangGraph's `Annotation.Root` pattern
   - Type-safe state composition with automatic merging
@@ -57,21 +56,25 @@ The Intelligence Service implements a sophisticated multi-agent system using Lan
 #### Specialized Agents
 
 - **`backend/core/agents/supervisor-agent.ts`**: Orchestration and routing
+
   - Routes tasks to appropriate specialized agents
   - Assesses progress and determines next steps
   - Manages agent coordination and parallel execution
 
 - **`backend/core/agents/intent-agent.ts`**: Natural language understanding
+
   - Classifies user intent with confidence scoring
   - Extracts entities and requirements
   - Builds contextual understanding from conversation history
 
 - **`backend/core/agents/workflow-agent.ts`**: Workflow generation
+
   - Generates Serverless Workflow 1.0.0 specifications
   - Matches patterns from knowledge base
   - Supports progressive chunk generation for streaming
 
 - **`backend/core/agents/refinement-agent.ts`**: Workflow refinement
+
   - **CRITICAL**: Preserves existing workflow elements unless explicitly told to remove
   - Analyzes refinement requirements and applies targeted changes
   - Tracks version changes and impact assessment
@@ -91,6 +94,7 @@ The Intelligence Service implements a sophisticated multi-agent system using Lan
 #### API and Integration
 
 - **`backend/routes/process.routes.ts`**: REST API endpoints
+
   - `/intelligence/process`: Synchronous processing
   - `/intelligence/process/stream`: Server-sent events streaming
 
@@ -108,17 +112,18 @@ When refining workflows, the system MUST preserve existing elements unless expli
 // Example from refinement-agent.ts
 // ALWAYS preserve existing states, functions, events unless user explicitly says "remove"
 const allExistingElements = [
-  ...existingStates.map(s => `state:${s}`),
-  ...existingFunctions.map(f => `function:${f}`),
-  ...existingEvents.map(e => `event:${e}`)
+  ...existingStates.map((s) => `state:${s}`),
+  ...existingFunctions.map((f) => `function:${f}`),
+  ...existingEvents.map((e) => `event:${e}`),
 ];
 
 for (const element of allExistingElements) {
-  const isBeingRemoved = analysis.operations.some(op => 
-    op.type === "remove" && 
-    op.target.toLowerCase().includes(name.toLowerCase())
+  const isBeingRemoved = analysis.operations.some(
+    (op) =>
+      op.type === "remove" &&
+      op.target.toLowerCase().includes(name.toLowerCase()),
   );
-  
+
   if (!isBeingRemoved && !analysis.preservedFeatures.includes(element)) {
     analysis.preservedFeatures.push(element);
   }
@@ -271,7 +276,7 @@ curl -X POST http://localhost:4000/intelligence/process \
   -H "Content-Type: application/json" \
   -d '{
     "session_id": "session-123",
-    "tenant_id": "tenant-456",
+    "organization_id": "organization-456",
     "user_id": "user-789",
     "message": "Create a workflow for processing insurance claims",
     "conversation_step": "initial"
@@ -284,9 +289,9 @@ curl -X POST http://localhost:4000/intelligence/process \
 const eventSource = new EventSource(
   `/intelligence/process/stream?api_key=${apiKey}`,
   {
-    method: 'POST',
-    body: JSON.stringify(requestData)
-  }
+    method: "POST",
+    body: JSON.stringify(requestData),
+  },
 );
 
 eventSource.onmessage = (event) => {
@@ -300,7 +305,7 @@ eventSource.onmessage = (event) => {
 1. **RAG Integration**: Full retrieval-augmented generation with vector search
 2. **Deployment Agent**: Re-enable for production environments
 3. **Pattern Learning**: Implement adaptive pattern matching from successful workflows
-4. **Multi-tenant Isolation**: Enhanced tenant-specific knowledge bases
+4. **Multi-organization Isolation**: Enhanced organization-specific knowledge bases
 5. **Workflow Versioning**: Full git-like versioning with branching/merging
 
 ## Important Notes

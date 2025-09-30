@@ -63,7 +63,7 @@ export const synthesizeResponse = api(
 
       log.info("Synthesizing multi-modal response", {
         userId: authContext.userId,
-        tenantId: authContext.tenantId,
+        organizationId: authContext.organizationId,
         responseType,
         hasConversationContext: Object.keys(conversationContext).length > 0,
         hasAnalyticsData: Object.keys(analyticsData).length > 0,
@@ -196,7 +196,7 @@ export const generateComprehensiveReport = api(
 
       log.info("Generating comprehensive report", {
         userId: authContext.userId,
-        tenantId: authContext.tenantId,
+        organizationId: authContext.organizationId,
         reportType: request.report_type,
         dataSourceCount: request.data_sources.length,
         timeRange: request.time_range,
@@ -334,7 +334,7 @@ export const generateNextSteps = api(
 
       log.info("Generating next steps", {
         userId: authContext.userId,
-        tenantId: authContext.tenantId,
+        organizationId: authContext.organizationId,
         contextKeys: Object.keys(currentContext),
         goalCount: request.user_goals.length,
         completedActionCount: request.completed_actions.length,

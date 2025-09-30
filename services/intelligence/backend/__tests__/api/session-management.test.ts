@@ -4,9 +4,9 @@
  */
 
 import { describe, it, expect, beforeEach, vi } from 'vitest';
-import { 
-  getSessionInfo, 
-  clearSession, 
+import {
+  getSessionInfo,
+  clearSession,
   updateSessionContext,
   listUserSessions,
   cleanupSessions
@@ -16,7 +16,7 @@ import type { SessionInfoResponseDto } from '@/dto';
 import {
   createMockSession,
   mockCurrentWorkflowState,
-  TEST_TENANT_ID,
+  TEST_ORGANIZATION_ID,
   TEST_USER_ID,
   TEST_SESSION_ID
 } from './test-utils/mock-data';
@@ -87,7 +87,7 @@ describe('Session Management API Integration Tests', () => {
       // Arrange
       const otherUserSession = createMockSession({
         user_id: 'other-user-456',
-        tenant_id: 'other-tenant-456'
+        organization_id: 'other-organization-456'
       });
 
       mockSessionService.getSession.mockResolvedValue(otherUserSession);
@@ -217,7 +217,7 @@ describe('Session Management API Integration Tests', () => {
       // Assert
       expect(response.context.conversation_step).toBe('refinement');
       expect(response.context.last_message).toBe('Add error handling');
-      
+
       // Verify existing context is preserved
       expect(response.context.currentWorkflow).toBeDefined();
       expect(response.context.user_preferences).toBeDefined();
@@ -247,7 +247,7 @@ describe('Session Management API Integration Tests', () => {
           message_count: 5
         }),
         createMockSession({
-          session_id: 'session-2', 
+          session_id: 'session-2',
           status: 'idle',
           context: { conversation_step: 'refinement' },
           message_count: 3
@@ -354,7 +354,7 @@ describe('Session Management API Integration Tests', () => {
       const conversationFlow = [
         {
           step: 'workflow_created',
-          context: { 
+          context: {
             currentWorkflow: mockCurrentWorkflowState,
             last_intent: 'create_workflow'
           },
@@ -405,7 +405,7 @@ describe('Session Management API Integration Tests', () => {
         // Assert
         expect(response.context.conversation_step).toBe(turn.step);
         expect(response.message_count).toBe(turn.message_count);
-        
+
         if (turn.context.currentWorkflow) {
           expect(response.context.currentWorkflow).toBeDefined();
           expect(response.context.currentWorkflow.versionInfo.currentVersion).toBe(

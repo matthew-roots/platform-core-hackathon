@@ -14,11 +14,11 @@ export interface WorkflowStreamChunk {
   type: StreamingMessageType;
   sequence: number;
   timestamp: number;
-  
+
   // For text streaming
   textDelta?: string;
   textContent?: string;
-  
+
   // For workflow chunks
   workflowChunk?: {
     type: 'metadata' | 'skeleton' | 'state' | 'function' | 'error_handling' | 'validation' | 'complete';
@@ -27,21 +27,21 @@ export interface WorkflowStreamChunk {
     completeness: number;
     phase: string;
   };
-  
+
   // For progress updates
   progress?: {
     phase: string;
     percentage: number;
     message: string;
   };
-  
+
   // Error information
   error?: {
     code: string;
     message: string;
     recoverable: boolean;
   };
-  
+
   // Control flags
   finished: boolean;
   hasMore: boolean;
@@ -70,7 +70,7 @@ export interface StreamingWorkflowState {
 
 export interface WorkflowStreamingRequestDto {
   sessionId: string;
-  tenantId: string;
+  organizationId: string;
   userId: string;
   message: string;
   conversationStep: string;
@@ -90,7 +90,7 @@ export interface WorkflowStreamingRequestDto {
     metadata?: {
       name?: string;
       description?: string;
-      tenantId: string;
+      organizationId: string;
       projectId?: string;
       ownerId: string;
     };
