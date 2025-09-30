@@ -579,15 +579,24 @@ def evaluate_trigger_matchers(
 ) -> bool:
     context_data = context.model_dump(mode="json")
 
-    # If context has a body that's bytes, decode it to JSON for JSONPath queries
-    if hasattr(context, "body") and isinstance(context.body, bytes):
+    # If context_data has a body that's Base64 encoded string, decode it to JSON for JSONPath queries
+    if "body" in context_data and isinstance(context_data["body"], str):
         try:
-            body_str = context.body.decode("utf-8")
+            import base64
+
+            # Try to decode as Base64 first
+            body_bytes = base64.b64decode(context_data["body"])
+            body_str = body_bytes.decode("utf-8")
             body_json = json.loads(body_str)
             context_data["body"] = body_json
-        except (UnicodeDecodeError, json.JSONDecodeError):
-            # If decoding fails, keep the original body
-            pass
+        except (ValueError, UnicodeDecodeError, json.JSONDecodeError):
+            # If Base64 decoding fails, try direct JSON parsing
+            try:
+                body_json = json.loads(context_data["body"])
+                context_data["body"] = body_json
+            except json.JSONDecodeError:
+                # If both fail, keep the original body string
+                pass
 
     for matcher in matchers:
         if isinstance(matcher, dict):
