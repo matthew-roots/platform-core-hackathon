@@ -186,6 +186,8 @@ services:
       TEMPORAL_CLUSTER_URL: temporal-server:7233
       TEMPORAL_CLUSTER_NAMESPACE: default
       DATABASE_URL: postgresql://temporal:temporal@temporal-postgres:5432/core?sslmode=disable
+      ENCORE_API_URL: ${ENCORE_API_URL}
+      ENCORE_API_KEY: ${ENCORE_API_KEY}
     networks:
       - platform-network
     # restart: unless-stopped
@@ -224,7 +226,8 @@ services:
       TEMPORAL_ADDRESS: temporal-server:7233
       TEMPORAL_NAMESPACE: default
       # The typescript worker needs to connect to the encore db
-      DATABASE_URL: postgresql://postgres:postgres@${ENCORE_DB_URL}:5432/core?sslmode=disable
+      # run encore db conn-uri core to get the connection string
+      DATABASE_URL: ${ENCORE_DB_URL}
     networks:
       - platform-network
     # restart: unless-stopped
@@ -243,11 +246,11 @@ services:
       TEMPORAL_CLUSTER_NAMESPACE: default
       ORGANIZATION_ID: ${ORGANIZATION_ID}
       WORKSPACE_ID: ${WORKSPACE_ID}
-      CREATED_BY: ${CREATED_BY}
+      CREATED_BY: ${USER_ID}
       TEXTRACT_ACCESS_KEY: ${TEXTRACT_ACCESS_KEY}
       TEXTRACT_SECRET_KEY: ${TEXTRACT_SECRET_KEY}
       TEXTRACT_REGION: ${TEXTRACT_REGION}
-      ENCORE_API_URL: http://host.docker.internal:4000/
+      ENCORE_API_URL: ${ENCORE_API_URL}
       DOC_CONVERTER_API_URL: ${DOC_CONVERTER_API_URL}
       AZURE_STORAGE_ACCOUNT_URL: ${AZURE_STORAGE_ACCOUNT_URL}
       AZURE_STORAGE_ACCOUNT_KEY: ${AZURE_STORAGE_ACCOUNT_KEY}

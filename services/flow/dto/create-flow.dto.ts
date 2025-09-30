@@ -3,5 +3,5 @@ export interface CreateFlowDto {
   projectId: string;
   description?: string;
   category?: string;
-  configuration?: any;
+  specification?: any;
 }

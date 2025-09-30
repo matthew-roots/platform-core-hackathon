@@ -131,6 +131,14 @@ class State:
     def error(self, value: str | dict) -> None:
         self.variables["$error"] = value
 
+    @property
+    def execution(self) -> dict:
+        return self.variables.get(RuntimeExpressionArg.EXECUTION.value, {})
+
+    @execution.setter
+    def execution(self, value: dict) -> None:
+        self.__set_arg_value(RuntimeExpressionArg.EXECUTION.value, value)
+
 
 class RuntimeExpressionArg(str, Enum):
     """Represents different runtime expression arguments"""
@@ -139,6 +147,7 @@ class RuntimeExpressionArg(str, Enum):
     INPUT = "$input"  # The task's transformed input.
     OUTPUT = "$output"  # The task's transformed output.
     SECRETS = "$secrets"  # A key/value map of the workflow secrets. To avoid unintentional bleeding, secrets can only be used in the input.from runtime expression.
+    EXECUTION = "$execution"  # Execution metadata (flowId, organizationId, configurationId, executedAt)
     # descriptors
     TASK = "$task"  #  [taskDescriptor] Describes the current task.
     WORKFLOW = "$workflow"  # [workflowDescriptor] Describes the current workflow.

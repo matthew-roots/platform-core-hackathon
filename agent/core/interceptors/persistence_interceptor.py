@@ -31,6 +31,9 @@ from typing import TYPE_CHECKING
 if TYPE_CHECKING:
     from .persistence import PersistenceConfig
 
+# Import for runtime expression arguments
+from dsl.classes import RuntimeExpressionArg
+
 
 @dataclass
 class EntityDetectionResult:
@@ -552,39 +555,58 @@ class PersistenceWorkflowInterceptor(WorkflowInboundInterceptor):
         if not args:
             return None
 
-        # Check first argument for organization ID
-        if args and hasattr(args[0], "__dict__"):
-            # Look for organization_id in the object's dictionary
-            obj_dict = args[0].__dict__
-            if "organization_id" in obj_dict:
-                return obj_dict["organization_id"]
-            elif "organizationId" in obj_dict:
-                return obj_dict["organizationId"]
-            return self.entity_detector.extract_organization_id(obj_dict)
-        elif args and isinstance(args[0], dict):
-            if "organization_id" in args[0]:
-                return args[0]["organization_id"]
-            elif "organizationId" in args[0]:
-                return args[0]["organizationId"]
-            return self.entity_detector.extract_organization_id(args[0])
-        elif args and isinstance(args[0], str):
-            # If first arg is a string, it might be the organization_id itself
-            return args[0]
+        # Check top-level attributes first (e.g., EncoreRunWorkflowInput)
+        if hasattr(args[0], "organization_id") and args[0].organization_id:
+            return args[0].organization_id
+        if hasattr(args[0], "organizationId") and args[0].organizationId:
+            return args[0].organizationId
+
+        # Check in variables.$execution (e.g., DSLInput)
+        if hasattr(args[0], "variables") and isinstance(args[0].variables, dict):
+            execution_meta = args[0].variables.get(RuntimeExpressionArg.EXECUTION.value, {})
+            # Check both camelCase and snake_case
+            if "organizationId" in execution_meta:
+                return execution_meta["organizationId"]
+            if "organization_id" in execution_meta:
+                return execution_meta["organization_id"]
+
+        # Check in plain dict args with $execution (e.g., custom module workflows)
+        if isinstance(args[0], dict) and RuntimeExpressionArg.EXECUTION.value in args[0]:
+            execution_meta = args[0][RuntimeExpressionArg.EXECUTION.value]
+            if "organizationId" in execution_meta:
+                return execution_meta["organizationId"]
+            if "organization_id" in execution_meta:
+                return execution_meta["organization_id"]
 
         return None
 
     def _extract_flow_id(self, args: tuple) -> Optional[str]:
         """Extract flow ID from workflow arguments."""
-        if not args or len(args) < 2:
+        if not args:
             return None
 
-        # Check second argument for flow ID
-        if isinstance(args[1], str):
-            return args[1]
-        elif hasattr(args[1], "__dict__") and "flow_id" in args[1].__dict__:
-            return args[1].__dict__.get("flow_id")
-        elif isinstance(args[1], dict) and "flow_id" in args[1]:
-            return args[1].get("flow_id")
+        # Check top-level attributes first (e.g., EncoreRunWorkflowInput)
+        if hasattr(args[0], "flow_id") and args[0].flow_id:
+            return args[0].flow_id
+        if hasattr(args[0], "flowId") and args[0].flowId:
+            return args[0].flowId
+
+        # Check in variables.$execution (e.g., DSLInput)
+        if hasattr(args[0], "variables") and isinstance(args[0].variables, dict):
+            execution_meta = args[0].variables.get(RuntimeExpressionArg.EXECUTION.value, {})
+            # Check both camelCase and snake_case
+            if "flowId" in execution_meta:
+                return execution_meta["flowId"]
+            if "flow_id" in execution_meta:
+                return execution_meta["flow_id"]
+
+        # Check in plain dict args with $execution (e.g., custom module workflows)
+        if isinstance(args[0], dict) and RuntimeExpressionArg.EXECUTION.value in args[0]:
+            execution_meta = args[0][RuntimeExpressionArg.EXECUTION.value]
+            if "flowId" in execution_meta:
+                return execution_meta["flowId"]
+            if "flow_id" in execution_meta:
+                return execution_meta["flow_id"]
 
         return None
 

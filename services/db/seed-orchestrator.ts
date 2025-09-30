@@ -101,6 +101,9 @@ export class SeedOrchestrator {
       apiKeySeeder.setOrganizations(organizations);
       apiKeySeeder.setProjects(projects);
       apiKeySeeder.setPermissions(permissions);
+      // Pass project IDs with flows so API keys prioritize them
+      const projectsWithFlows = [...new Set(allFlows.map((f) => f.projectId))];
+      apiKeySeeder.setProjectsWithFlows(projectsWithFlows);
       const { test: apiKeys } = await apiKeySeeder.run();
 
       // 9. User-Organization relationships (needs users, organizations, permissions, and roles)
@@ -121,7 +124,9 @@ export class SeedOrchestrator {
       persistenceSeeder.setFlows(allFlows);
       const { test: persistenceData } = await persistenceSeeder.run();
       const flowExecutions = persistenceSeeder.getFlowExecutions();
-      this.logger.info("Flow executions created", { count: flowExecutions.length });
+      this.logger.info("Flow executions created", {
+        count: flowExecutions.length,
+      });
 
       // 11. Documents - SKIPPED (DocumentSeeder needs to be rewritten for workflows.Document model)
       // const documentSeeder = new DocumentSeeder(this.prisma, config);
@@ -149,14 +154,22 @@ export class SeedOrchestrator {
       // Get files created by work item seeder
       const files = await this.prisma.file.findMany({ take: 20 });
       itemReviewSeeder.setFiles(files);
-      const { base: baseItemReviews, test: testItemReviews } = await itemReviewSeeder.run();
+      const { base: baseItemReviews, test: testItemReviews } =
+        await itemReviewSeeder.run();
       const allItemReviews = [...baseItemReviews, ...testItemReviews];
 
       // 14. Field Extractions (needs item reviews)
-      const fieldExtractionSeeder = new FieldExtractionSeeder(this.prisma, config);
+      const fieldExtractionSeeder = new FieldExtractionSeeder(
+        this.prisma,
+        config,
+      );
       fieldExtractionSeeder.setItemReviews(allItemReviews);
-      const { base: baseFieldExtractions, test: testFieldExtractions } = await fieldExtractionSeeder.run();
-      const allFieldExtractions = [...baseFieldExtractions, ...testFieldExtractions];
+      const { base: baseFieldExtractions, test: testFieldExtractions } =
+        await fieldExtractionSeeder.run();
+      const allFieldExtractions = [
+        ...baseFieldExtractions,
+        ...testFieldExtractions,
+      ];
       const allFieldVersions = fieldExtractionSeeder.getFieldVersions();
 
       // 15. Optionally link some items to document versions and field versions
@@ -183,8 +196,15 @@ export class SeedOrchestrator {
 
         // Link some other items to field versions
         if (allFieldVersions.length > 0) {
-          const itemsToUpdate = faker.helpers.arrayElements(workItemData, Math.min(5, workItemData.length));
-          for (let i = 0; i < itemsToUpdate.length && i < allFieldVersions.length; i++) {
+          const itemsToUpdate = faker.helpers.arrayElements(
+            workItemData,
+            Math.min(5, workItemData.length),
+          );
+          for (
+            let i = 0;
+            i < itemsToUpdate.length && i < allFieldVersions.length;
+            i++
+          ) {
             await this.prisma.item.update({
               where: {
                 itemId: {
@@ -198,15 +218,6 @@ export class SeedOrchestrator {
             });
           }
         }
-      }
-
-      // Log test data for API testing
-      if (
-        allOrganizations.length > 0 &&
-        projects.length > 0 &&
-        allUsers.length > 0
-      ) {
-        await this.logTestDataTable(allOrganizations, projects, allUsers, apiKeys);
       }
 
       // Summary
@@ -234,6 +245,25 @@ export class SeedOrchestrator {
       });
       if (apiKeys.length > 0) {
         await this.logApiKeysTable(apiKeys, projects, apiKeySeeder);
+      }
+
+      // Print environment variables at the end in color
+      if (
+        allOrganizations.length > 0 &&
+        projects.length > 0 &&
+        allUsers.length > 0
+      ) {
+        const projectsWithFlows = [
+          ...new Set(allFlows.map((f) => f.projectId)),
+        ];
+        await this.logEnvironmentVariables(
+          allOrganizations,
+          projects,
+          allUsers,
+          apiKeys,
+          projectsWithFlows,
+          apiKeySeeder,
+        );
       }
     } catch (error) {
       this.logger.error("Database seeding failed", { error });
@@ -306,39 +336,54 @@ export class SeedOrchestrator {
   }
 
   /**
-   * Log test data table for easy API testing
+   * Log environment variables for API testing at the end
    */
-  private async logTestDataTable(
+  private async logEnvironmentVariables(
     organizations: any[],
     projects: any[],
     users: any[],
     apiKeys: any[],
+    projectsWithFlows: string[] = [],
+    apiKeySeeder?: any,
   ): Promise<void> {
-    console.log("\n╔═══════════════════════════════════════════════════════╗");
-    console.log("║           TEST DATA FOR API TESTING                 ║");
-    console.log("╚═══════════════════════════════════════════════════════╝");
-    console.log("═".repeat(80));
+    // ANSI color codes
+    const cyan = "\x1b[36m";
+    const green = "\x1b[32m";
+    const yellow = "\x1b[33m";
+    const reset = "\x1b[0m";
+    const bold = "\x1b[1m";
 
-    console.log(`\nSample Organization:`);
-    console.log(`  ID:   ${organizations[0].id}`);
-    console.log(`  Name: ${organizations[0].name}`);
+    // Show project with flows if available, otherwise projects[0]
+    const sampleProject = projectsWithFlows[0]
+      ? projects.find((p) => p.id === projectsWithFlows[0]) || projects[0]
+      : projects[0];
+    const sampleOrg =
+      organizations.find((o) => o.id === sampleProject.organizationId) ||
+      organizations[0];
 
-    console.log(`\nSample User:`);
-    console.log(`  ID:   ${users[0].id}`);
-    console.log(`  Name: ${users[0].firstName} ${users[0].lastName || ""}`);
+    // Get the first workspace for this organization
+    const sampleWorkspace = await this.prisma.workspace.findFirst({
+      where: { organizationId: sampleOrg.id },
+    });
 
-    console.log(`\nSample Project:`);
-    console.log(`  ID:        ${projects[0].id}`);
-    console.log(`  Name:      ${projects[0].name}`);
-    console.log(`  Organization ID: ${projects[0].organizationId}`);
+    // Get the first API key (which should have the sample project)
+    const firstApiKey = apiKeys[0];
+    const fullApiKey = apiKeySeeder?.getFullApiKey(firstApiKey?.id);
 
-    console.log("\n" + "═".repeat(80));
-    console.log("Copy these values for your API test script:\n");
-    console.log(`ORGANIZATION_ID="${organizations[0].id}"`);
-    console.log(`USER_ID="${users[0].id}"`);
-    console.log(`PROJECT_ID="${projects[0].id}"`);
-    console.log("# API Key will be shown in the detailed API keys table below");
-    console.log("\n" + "═".repeat(80) + "\n");
+    console.log(`\n${bold}${cyan}${"═".repeat(80)}${reset}`);
+    console.log(
+      `${bold}${green}Copy these values to your local .env file:${reset}\n`,
+    );
+    if (fullApiKey) {
+      console.log(`${yellow}ENCORE_API_KEY${reset}=${fullApiKey}`);
+    }
+    console.log(`${yellow}ORGANIZATION_ID${reset}=${sampleOrg.id}`);
+    console.log(`${yellow}USER_ID${reset}=${users[0].id}`);
+    console.log(`${yellow}PROJECT_ID${reset}=${sampleProject.id}`);
+    if (sampleWorkspace) {
+      console.log(`${yellow}WORKSPACE_ID${reset}=${sampleWorkspace.id}`);
+    }
+    console.log(`${bold}${cyan}${"═".repeat(80)}${reset}\n`);
   }
 
   /**
@@ -436,10 +481,7 @@ export class SeedOrchestrator {
         });
 
         Object.entries(permsByScope).forEach(([scope, actions]) => {
-          console.log(`  ${scope}:`);
-          actions.forEach((action) => {
-            console.log(`    - ${action}`);
-          });
+          console.log(`  ${scope}: ${actions.join(", ")}`);
         });
       } else {
         console.log("Permissions: None");

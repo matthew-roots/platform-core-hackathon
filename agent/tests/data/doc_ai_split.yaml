@@ -1,7 +1,7 @@
 document:
   dsl: 1.0.0
   namespace: default
-  name: doc-prep-workflow
+  name: doc-prep-split-workflow
   version: 1.0.0
 
 output:

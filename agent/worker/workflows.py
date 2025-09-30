@@ -364,6 +364,10 @@ class DSLWorkflow:
             handle_task_input(ref, task, self.state, self.logger)
             args = resolve_task_parameters(task.with_, self.state.variables)
 
+            # Inject $execution metadata into args for child workflows
+            if self.state.execution:
+                args[RuntimeExpressionArg.EXECUTION.value] = self.state.execution
+
             # flush raw_input
             self.state.clear_raw_values()
 
@@ -685,7 +689,7 @@ class EncoreRunWorkflow:
         flow_results = results[1]
         config_results = results[2] if len(results) > 2 else None
 
-        workflow_json = flow_results.get("configuration", {})
+        workflow_json = flow_results.get("specification", {})
         id = str(uuid_results[0])
 
         # Merge variables: configuration variables (if any) + request variables
@@ -806,7 +810,7 @@ class TriggerWorkflow:
 
             # gather and unpack results
             uuid_results, flow_results, *config_results = await asyncio.gather(*futures)
-            workflow_json = flow_results.get("configuration", {})
+            workflow_json = flow_results.get("specification", {})
             variables = config_results[0].get("value", {}) if config_results else {}
             id = str(uuid_results[0])
             dsl_workflow = Workflow.model_validate(workflow_json)

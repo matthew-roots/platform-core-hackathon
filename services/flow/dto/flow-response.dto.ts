@@ -3,7 +3,7 @@ export interface FlowResponseDto {
   name: string;
   description?: string;
   category?: string;
-  configuration?: any;
+  specification?: any;
   status: string;
   createdBy: string;
   createdAt: Date;

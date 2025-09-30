@@ -25,9 +25,8 @@ export const flowService = {
         description: data.description,
         version: "1.0.0", // Default version
         status: "active", // Default status
-        specification: data.configuration || {}, // Use configuration as specification
+        specification: data.specification || {},
         category: data.category,
-        configuration: data.configuration,
         createdBy: authData.userID, // Use userID as createdBy
       },
     });
@@ -37,7 +36,7 @@ export const flowService = {
       name: flow.name,
       description: flow.description ?? undefined,
       category: flow.category ?? undefined,
-      configuration: flow.configuration ?? undefined,
+      specification: flow.specification,
       status: flow.status,
       createdBy: flow.createdBy,
       createdAt: flow.createdAt,
@@ -66,7 +65,7 @@ export const flowService = {
       name: flow.name,
       description: flow.description ?? undefined,
       category: flow.category ?? undefined,
-      configuration: flow.configuration ?? undefined,
+      specification: flow.specification,
       status: flow.status,
       createdBy: flow.createdBy,
       createdAt: flow.createdAt,
@@ -91,7 +90,7 @@ export const flowService = {
       name: flow.name,
       description: flow.description ?? undefined,
       category: flow.category ?? undefined,
-      configuration: flow.configuration ?? undefined,
+      specification: flow.specification,
       status: flow.status,
       createdBy: flow.createdBy,
       createdAt: flow.createdAt,
@@ -119,15 +118,6 @@ export const flowService = {
 
     if (!flow) {
       throw new APIError(ErrCode.NotFound, `Flow with id ${flowId} not found`);
-    }
-
-    // Get flow configuration as workflow JSON
-    const workflowJson = flow.configuration;
-    if (!workflowJson) {
-      throw new APIError(
-        ErrCode.InvalidArgument,
-        `Flow ${flowId} has no configuration defined`,
-      );
     }
 
     try {

@@ -1,10 +1,21 @@
 import { faker } from "@faker-js/faker";
 import { BaseSeeder } from "./base-seeder";
 import type { Organization, Project, Flow } from "../client/client";
+import * as yaml from "js-yaml";
+import { readFileSync } from "node:fs";
+import { join, dirname } from "node:path";
+import { fileURLToPath } from "node:url";
+import { createHash } from "node:crypto";
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = dirname(__filename);
 
 export class FlowSeeder extends BaseSeeder {
   private organizations: Organization[] = [];
   private projects: Project[] = [];
+
+  // List of workflow YAML files to seed from agent/tests/data/
+  private workflowFiles = ['doc_ai.yaml', 'doc_ai_split.yaml'];
 
   get name(): string {
     return "Flow";
@@ -16,6 +27,39 @@ export class FlowSeeder extends BaseSeeder {
 
   setProjects(projects: Project[]): void {
     this.projects = projects;
+  }
+
+  /**
+   * Load and parse a workflow YAML file from agent/tests/data/
+   */
+  private loadWorkflowFromYaml(filename: string): {
+    name: string;
+    version: string;
+    description: string;
+    specification: any;
+  } {
+    const yamlPath = join(__dirname, '../../../agent/tests/data', filename);
+    const yamlContent = readFileSync(yamlPath, 'utf8');
+    const parsed = yaml.load(yamlContent) as any;
+
+    const doc = parsed.document;
+    const name = doc.name;
+    const version = doc.version;
+    const description = `${doc.name} - DSL ${doc.dsl}`;
+
+    // The specification is the entire parsed YAML (DSL format)
+    const specification = parsed;
+
+    return { name, version, description, specification };
+  }
+
+  /**
+   * Generate a deterministic UUID based on workflow name for stable seeding
+   */
+  private generateDeterministicUUID(name: string): string {
+    const hash = createHash('sha256').update(name).digest('hex');
+    // Format as UUID v4: xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx
+    return `${hash.substring(0, 8)}-${hash.substring(8, 12)}-4${hash.substring(13, 16)}-${hash.substring(16, 20)}-${hash.substring(20, 32)}`;
   }
 
   async seedBaseData(): Promise<Flow[]> {
@@ -81,7 +125,43 @@ export class FlowSeeder extends BaseSeeder {
       });
       flows.push(testFlow);
 
-      // Stop after creating one test flow
+      // Load and seed workflows from YAML files
+      for (const filename of this.workflowFiles) {
+        const workflow = this.loadWorkflowFromYaml(filename);
+        const flowId = this.generateDeterministicUUID(workflow.name);
+
+        const yamlFlow = await this.prisma.flow.upsert({
+          where: {
+            flowId: {
+              organizationId: organization.id,
+              id: flowId,
+            },
+          },
+          update: {
+            projectId: project.id,
+            name: workflow.name,
+            description: workflow.description,
+            version: workflow.version,
+            status: "active",
+            specification: workflow.specification,
+          },
+          create: {
+            id: flowId,
+            organizationId: organization.id,
+            projectId: project.id,
+            name: workflow.name,
+            description: workflow.description,
+            version: workflow.version,
+            status: "active",
+            specification: workflow.specification,
+            createdBy: this.generateUUID(),
+            createdAt: new Date(),
+          },
+        });
+        flows.push(yamlFlow);
+      }
+
+      // Stop after creating flows for first organization
       break;
     }
 
